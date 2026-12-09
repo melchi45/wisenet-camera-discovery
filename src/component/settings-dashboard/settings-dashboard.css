@@ -1,0 +1,60 @@
+/* Settings Dashboard component styles -- see docs/settings-dashboard-component/
+   (MRD/PRD/SRS/DESIGN/TC). The modal chrome itself (backdrop/box/close
+   button) is src/shared/css/modal.css's existing .modal-popup/
+   .modal-content-popup/.close-popup -- reused as-is, not duplicated here.
+   Header bar styling also lives here since it's this component's only
+   consumer (the ⚙️ settings button). */
+
+#app_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: var(--surface, var(--bg));
+  border-bottom: 1px solid var(--border-color);
+  /* Content-sized, never shrunk -- see window.css's `body { display: flex;
+     flex-direction: column }`, which this and #container (split-layout.css)
+     rely on so #container's height is "the rest of the viewport" instead of
+     a full 100% that overflows body's fixed height and gets clipped. */
+  flex: 0 0 auto;
+}
+
+#app_header h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+#settings_button {
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+.sd-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sd-settings-row label {
+  color: var(--text-muted);
+}
+
+.sd-settings-row input {
+  width: 100px;
+  flex-grow: 0;
+}
+
+.sd-settings-hint {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}

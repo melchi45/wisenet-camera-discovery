@@ -109,6 +109,17 @@ body {
   color: var(--font-color);
   margin: 0;
   -webkit-font-smoothing: antialiased;
+  /* Column flex so src/shared-v2/'s #app_header (a normal-flow sibling before
+     #container, see settings-dashboard.css) is budgeted out of the fixed
+     100% height above instead of #container silently overflowing the
+     `overflow: hidden` clip below by the header's own height -- #container's
+     `flex: 1 1 auto; min-height: 0` (split-layout.css) is what actually
+     shrinks to the remaining space; this rule alone is a no-op without that.
+     src/shared/'s own window.html has no header and #container there is
+     `position: absolute` (below), which is removed from normal flow and thus
+     unaffected by this becoming a flex container. */
+  display: flex;
+  flex-direction: column;
 }
 
 ::selection {

@@ -1,0 +1,296 @@
+// A small, general settings surface (currently holding just
+// src/component/log-archive/'s rotation settings, but structured so a
+// later, unrelated setting could reuse the same store/modal rather than
+// inventing its own) -- see docs/settings-dashboard-component/ for the
+// full spec.
+//
+// Backed by localStorage, not chrome.storage.local -- works identically in
+// both dist targets (the Chrome extension and the plain nodejs page) with
+// no IS_EXTENSION branching, and localStorage is available in a
+// chrome-extension:// page's own origin same as any other page's. Settings
+// changes take effect immediately (read fresh at the point of use, e.g.
+// logArchive.ts's rotate()) -- no reload needed, and no separate "Save"
+// button, matching this codebase's existing toggle/checkbox convention.
+
+export interface LogArchiveSettings {
+  /** Once a target's current archive file would exceed this many
+   *  megabytes, it rotates to a new file instead of continuing to grow. */
+  rotateThresholdMB: number;
+  /** Rotated-out files beyond this count (oldest first) are deleted as
+   *  part of rotating. The current, not-yet-rotated file never counts
+   *  against this. */
+  maxRotatedFiles: number;
+}
+
+/** How much text each log panel's `<textarea>` itself holds -- i.e. how far
+ *  back the user can scroll within the panel, and the panel's own memory
+ *  footprint. Deliberately a SECOND, separate store rather than more fields
+ *  on `LogArchiveSettings`: these govern the live panels, not the on-disk
+ *  archive, and MRD.md's "Why one general store" section already calls for
+ *  a plain function group per setting group rather than one growing
+ *  catch-all. Anything trimmed past these limits is still preserved to disk
+ *  whenever a folder is connected (see ../log-archive-component/). */
+export interface LogPanelSettings {
+  /** Normal ceiling, in characters, applied while a panel is following its
+   *  own bottom (not paused). */
+  liveMaxChars: number;
+  /** Ceiling applied instead while a panel is paused (scrolled away from
+   *  its bottom, an active search, or a manual text selection) -- trimming
+   *  shifts every character after the cut, which would drift whatever the
+   *  user is currently looking at, so a paused panel is allowed to grow
+   *  further before it trims. */
+  pausedMaxChars: number;
+}
+
+const STORAGE_KEY = 'wisenet-log-archive-settings';
+const DEFAULT_SETTINGS: LogArchiveSettings = { rotateThresholdMB: 10, maxRotatedFiles: 20 };
+
+const PANEL_STORAGE_KEY = 'wisenet-log-panel-settings';
+const DEFAULT_PANEL_SETTINGS: LogPanelSettings = { liveMaxChars: 100_000, pausedMaxChars: 2_000_000 };
+
+type SettingsChangeListener = (settings: LogArchiveSettings) => void;
+const listeners: SettingsChangeListener[] = [];
+
+type PanelSettingsChangeListener = (settings: LogPanelSettings) => void;
+const panelListeners: PanelSettingsChangeListener[] = [];
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+export function getLogArchiveSettings(): LogArchiveSettings {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) {
+      return { ...DEFAULT_SETTINGS };
+    }
+    const parsed = JSON.parse(raw) as Partial<LogArchiveSettings>;
+    return {
+      rotateThresholdMB: isFiniteNumber(parsed.rotateThresholdMB) && parsed.rotateThresholdMB > 0
+        ? parsed.rotateThresholdMB
+        : DEFAULT_SETTINGS.rotateThresholdMB,
+      maxRotatedFiles: isFiniteNumber(parsed.maxRotatedFiles) && parsed.maxRotatedFiles >= 0
+        ? parsed.maxRotatedFiles
+        : DEFAULT_SETTINGS.maxRotatedFiles,
+    };
+  } catch {
+    // localStorage unavailable (private mode/blocked) or corrupt JSON --
+    // fall back to defaults rather than breaking the caller.
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function setLogArchiveSettings(settings: LogArchiveSettings): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Best-effort -- if storage is blocked, the in-memory listeners below
+    // still get notified for this session, just not persisted.
+  }
+  listeners.forEach((listener) => listener(settings));
+}
+
+/** Returns an unsubscribe function. */
+export function onLogArchiveSettingsChanged(listener: SettingsChangeListener): () => void {
+  listeners.push(listener);
+  return () => {
+    const index = listeners.indexOf(listener);
+    if (index !== -1) {
+      listeners.splice(index, 1);
+    }
+  };
+}
+
+/** Read fresh at the point of use (`helpers.ts`'s `appendLogPanelLine()`),
+ *  same convention as `getLogArchiveSettings()` -- a change takes effect on
+ *  the very next appended line, no reload needed. */
+export function getLogPanelSettings(): LogPanelSettings {
+  try {
+    const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+    if (raw === null) {
+      return { ...DEFAULT_PANEL_SETTINGS };
+    }
+    const parsed = JSON.parse(raw) as Partial<LogPanelSettings>;
+    const liveMaxChars = isFiniteNumber(parsed.liveMaxChars) && parsed.liveMaxChars > 0
+      ? parsed.liveMaxChars
+      : DEFAULT_PANEL_SETTINGS.liveMaxChars;
+    return {
+      liveMaxChars,
+      // Never below the live ceiling -- a paused panel that trimmed HARDER
+      // than a following one would drift exactly the content the pause
+      // exists to hold still.
+      pausedMaxChars: isFiniteNumber(parsed.pausedMaxChars) && parsed.pausedMaxChars >= liveMaxChars
+        ? parsed.pausedMaxChars
+        : Math.max(liveMaxChars, DEFAULT_PANEL_SETTINGS.pausedMaxChars),
+    };
+  } catch {
+    return { ...DEFAULT_PANEL_SETTINGS };
+  }
+}
+
+export function setLogPanelSettings(settings: LogPanelSettings): void {
+  try {
+    localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Best-effort, same as setLogArchiveSettings().
+  }
+  panelListeners.forEach((listener) => listener(settings));
+}
+
+/** Returns an unsubscribe function. */
+export function onLogPanelSettingsChanged(listener: PanelSettingsChangeListener): () => void {
+  panelListeners.push(listener);
+  return () => {
+    const index = panelListeners.indexOf(listener);
+    if (index !== -1) {
+      panelListeners.splice(index, 1);
+    }
+  };
+}
+
+/** Idempotent -- guarded by `data-settings-form-mounted`, same convention
+ *  as every other mount*() component here. Renders two number inputs into
+ *  an existing empty container, wired to the store above. */
+export function mountSettingsForm(containerId: string): void {
+  const container = document.getElementById(containerId);
+  if (container === null) {
+    throw new Error(`mountSettingsForm: no element with id "${containerId}"`);
+  }
+  if (container.dataset.settingsFormMounted === 'true') {
+    return;
+  }
+  container.classList.add('sd-settings-form');
+
+  const thresholdRow = document.createElement('div');
+  thresholdRow.className = 'sd-settings-row';
+  const thresholdLabel = document.createElement('label');
+  thresholdLabel.htmlFor = 'settings_rotate_threshold_mb';
+  thresholdLabel.textContent = 'Rotate log file at (MB)';
+  const thresholdInput = document.createElement('input');
+  thresholdInput.type = 'number';
+  thresholdInput.id = 'settings_rotate_threshold_mb';
+  thresholdInput.min = '1';
+  thresholdInput.step = '1';
+  thresholdRow.append(thresholdLabel, thresholdInput);
+
+  const retentionRow = document.createElement('div');
+  retentionRow.className = 'sd-settings-row';
+  const retentionLabel = document.createElement('label');
+  retentionLabel.htmlFor = 'settings_max_rotated_files';
+  retentionLabel.textContent = 'Keep last N rotated files';
+  const retentionInput = document.createElement('input');
+  retentionInput.type = 'number';
+  retentionInput.id = 'settings_max_rotated_files';
+  retentionInput.min = '0';
+  retentionInput.step = '1';
+  retentionRow.append(retentionLabel, retentionInput);
+
+  const hint = document.createElement('p');
+  hint.className = 'sd-settings-hint';
+  hint.textContent = 'Applies to the "💾 Save to file" log archive in Debug Information/Discovery/RTSP/ONVIF Information. Takes effect on the next rotation -- no reload needed.';
+
+  const liveRow = document.createElement('div');
+  liveRow.className = 'sd-settings-row';
+  const liveLabel = document.createElement('label');
+  liveLabel.htmlFor = 'settings_live_panel_max_chars';
+  liveLabel.textContent = 'Keep in panel (characters)';
+  const liveInput = document.createElement('input');
+  liveInput.type = 'number';
+  liveInput.id = 'settings_live_panel_max_chars';
+  liveInput.min = '1000';
+  liveInput.step = '1000';
+  liveRow.append(liveLabel, liveInput);
+
+  const pausedRow = document.createElement('div');
+  pausedRow.className = 'sd-settings-row';
+  const pausedLabel = document.createElement('label');
+  pausedLabel.htmlFor = 'settings_paused_panel_max_chars';
+  pausedLabel.textContent = 'Keep while paused (characters)';
+  const pausedInput = document.createElement('input');
+  pausedInput.type = 'number';
+  pausedInput.id = 'settings_paused_panel_max_chars';
+  pausedInput.min = '1000';
+  pausedInput.step = '1000';
+  pausedRow.append(pausedLabel, pausedInput);
+
+  const panelHint = document.createElement('p');
+  panelHint.className = 'sd-settings-hint';
+  panelHint.textContent = 'How much each log panel itself holds -- lower uses less memory, higher lets you scroll back further. The paused limit applies while a panel is scrolled up, searching, or has selected text, so incoming lines do not shift what you are reading. Anything past these limits still goes to the log archive above when a folder is connected.';
+
+  container.append(thresholdRow, retentionRow, hint, liveRow, pausedRow, panelHint);
+
+  function renderFromSettings(settings: LogArchiveSettings): void {
+    thresholdInput.value = String(settings.rotateThresholdMB);
+    retentionInput.value = String(settings.maxRotatedFiles);
+  }
+  renderFromSettings(getLogArchiveSettings());
+
+  function renderFromPanelSettings(settings: LogPanelSettings): void {
+    liveInput.value = String(settings.liveMaxChars);
+    pausedInput.value = String(settings.pausedMaxChars);
+  }
+  renderFromPanelSettings(getLogPanelSettings());
+
+  function saveFromInputs(): void {
+    const rotateThresholdMB = Number(thresholdInput.value);
+    const maxRotatedFiles = Number(retentionInput.value);
+    if (!isFiniteNumber(rotateThresholdMB) || rotateThresholdMB <= 0 || !isFiniteNumber(maxRotatedFiles) || maxRotatedFiles < 0) {
+      return; // Ignore incomplete/invalid input rather than persisting garbage.
+    }
+    setLogArchiveSettings({ rotateThresholdMB, maxRotatedFiles });
+  }
+  thresholdInput.addEventListener('change', saveFromInputs);
+  retentionInput.addEventListener('change', saveFromInputs);
+
+  function savePanelFromInputs(): void {
+    const liveMaxChars = Number(liveInput.value);
+    const pausedMaxChars = Number(pausedInput.value);
+    if (!isFiniteNumber(liveMaxChars) || liveMaxChars <= 0 || !isFiniteNumber(pausedMaxChars) || pausedMaxChars <= 0) {
+      return; // Same "ignore incomplete/invalid input" rule as saveFromInputs().
+    }
+    // getLogPanelSettings() enforces the same floor on read; clamping here
+    // too keeps what's persisted consistent with what's displayed.
+    setLogPanelSettings({ liveMaxChars, pausedMaxChars: Math.max(liveMaxChars, pausedMaxChars) });
+  }
+  liveInput.addEventListener('change', savePanelFromInputs);
+  pausedInput.addEventListener('change', savePanelFromInputs);
+
+  onLogArchiveSettingsChanged(renderFromSettings);
+  onLogPanelSettingsChanged(renderFromPanelSettings);
+
+  container.dataset.settingsFormMounted = 'true';
+}
+
+export interface MountSettingsDashboardTriggerOptions {
+  /** id of the EXISTING button that opens the dashboard (e.g. the header's ⚙️). */
+  buttonId: string;
+  /** id of the EXISTING modal element (same `.modal-popup` shape as `#myModal`) to show/hide. */
+  modalId: string;
+}
+
+/** Wires the settings button to open the modal, and the modal's own
+ *  `.close-popup` element(s) to close it -- a dedicated modal instance, not
+ *  modals.ts's window.popup() (that takes a raw HTML string and does
+ *  `.innerHTML = message`, fine for its own static alert-style messages
+ *  but not suited to mounting real, live-listening <input> elements). */
+export function mountSettingsDashboardTrigger(config: MountSettingsDashboardTriggerOptions): void {
+  const button = document.getElementById(config.buttonId);
+  const modal = document.getElementById(config.modalId);
+  if (button === null || modal === null) {
+    throw new Error(`mountSettingsDashboardTrigger: missing "${config.buttonId}" or "${config.modalId}"`);
+  }
+  if (button.dataset.settingsTriggerMounted === 'true') {
+    return;
+  }
+
+  button.addEventListener('click', () => {
+    modal.style.display = 'block';
+  });
+  modal.querySelectorAll('.close-popup').forEach((closeEl) => {
+    closeEl.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+  });
+
+  button.dataset.settingsTriggerMounted = 'true';
+}
