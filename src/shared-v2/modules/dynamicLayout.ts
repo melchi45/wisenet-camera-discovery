@@ -12,6 +12,10 @@
 // src/component/split-layout/split-layout.css (src/shared-v2/-only, not
 // shared with src/shared/, which keeps the original #left_panel/#right_panel
 // ids -- #video-panel/#control-panel are a src/shared-v2/-only rename).
+//
+// The row-mode ratio a drag leaves behind persists to localStorage
+// (requested directly by the user) and is restored on the next load --
+// see loadPersistedRowSplitRatio()/persistRowSplitRatio() below.
 
 import { state } from './state';
 
@@ -20,6 +24,39 @@ const MAX_RATIO = 90;
 
 function clampRatio(value: number): number {
   return Math.min(MAX_RATIO, Math.max(MIN_RATIO, value));
+}
+
+/** Persists #drag's own row-mode split position across reloads --
+ *  requested directly by the user. A UI-convenience preference (not a
+ *  functional setting like #auto_discovery_toggle, which persists via
+ *  chrome.storage.local + a server-side /settings endpoint because it
+ *  drives real background behavior in both dist targets), so plain
+ *  localStorage is enough: no server/background-script involvement, and it
+ *  works identically in the extension and the nodejs page alike. Column
+ *  mode has no ratio to persist at all -- #video-panel is content-sized
+ *  there (applyLayout()'s own comment). */
+const ROW_SPLIT_RATIO_STORAGE_KEY = 'wisenet-row-split-ratio';
+
+function loadPersistedRowSplitRatio(): number | null {
+  try {
+    const raw = localStorage.getItem(ROW_SPLIT_RATIO_STORAGE_KEY);
+    if (raw === null) {
+      return null;
+    }
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? clampRatio(parsed) : null;
+  } catch {
+    return null; // localStorage unavailable (private mode/blocked) -- fall back to the default.
+  }
+}
+
+function persistRowSplitRatio(ratio: number): void {
+  try {
+    localStorage.setItem(ROW_SPLIT_RATIO_STORAGE_KEY, String(ratio));
+  } catch {
+    // Best-effort -- a blocked/full localStorage just means this session's
+    // drag doesn't survive the next reload, nothing else depends on it.
+  }
 }
 
 /** Row mode only: applies `state.rowSplitRatio` as #video-panel's flex-basis
@@ -59,6 +96,11 @@ export function setupSplitLayout(): void {
   const videoPanel = document.getElementById('video-panel') as HTMLElement;
   const dragHandle = document.getElementById('drag') as HTMLElement;
 
+  const persistedRatio = loadPersistedRowSplitRatio();
+  if (persistedRatio !== null) {
+    state.rowSplitRatio = persistedRatio;
+  }
+
   updateOrientation(container, videoPanel);
 
   // ResizeObserver over #container itself (not `window`'s resize event) --
@@ -91,6 +133,13 @@ export function setupSplitLayout(): void {
   });
 
   document.addEventListener('mouseup', () => {
+    // Persisted once here (drag end), not on every mousemove during the
+    // drag itself -- applyLayout() already keeps the visible split live in
+    // real time; writing to localStorage dozens of times a second while
+    // dragging would be pure waste.
+    if (state.isResizing) {
+      persistRowSplitRatio(state.rowSplitRatio);
+    }
     state.isResizing = false;
   });
 }
