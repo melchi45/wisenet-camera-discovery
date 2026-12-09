@@ -3016,3 +3016,813 @@ active state. Worth remembering generally for this app: don't trust a `page.eval
 immediately after `waitUntil: 'load'` as proof that page-init JS (as opposed to just HTML) hasn't
 run yet — `waitForSelector` on a static element doesn't prove it either, since the element exists in
 markup before any script executes.
+
+## `#talk_toggle`'s mic icon: "icon on a 2-option pill" isn't the same as "one icon that changes color" — new `'icon-toggle'` switch variant
+
+Requested directly by the user, `src/shared-v2/` only: replace `#talk_toggle`'s "Off"/"On" text with
+a microphone icon. First attempt stayed inside the existing `mountSwitch()` `'segmented'` variant and
+added an `icon: 'mic'` option (new `SwitchOptionConfig.icon` field, `docs/switch-component/SRS.md`
+FR-13) to *both* options — technically what was asked ("mic icon instead of text"), but visually
+wrong: a segmented switch always renders **both** options' content side by side, so this produced two
+mic glyphs next to each other, reading as "two microphones." The user corrected it live: they wanted
+**one** icon whose *color* changes (gray Off, blue On), not two icons where the pill background
+happens to move. That's a structurally different DOM shape — a segmented/slider/button-group switch
+is fundamentally "N options' content, one of which is highlighted"; what was actually wanted is "one
+element, recolored by state" — no existing variant did that, so it became a new one, `'icon-toggle'`
+(FR-14): `mountCheckbox()` gained a third branch that creates exactly one `<label>` (from
+`options[1]`, the checked-state option), and a plain `:checked ~` CSS rule recolors it, no JS-side
+re-rendering needed on toggle. Also added a circular hover background, since a lone icon (unlike two
+labeled pill segments) gives no other visual hint that it's clickable.
+
+**How to apply**: "render X instead of the label" and "the whole control should look like X" are not
+the same request — the former can usually reuse however many DOM elements the current variant already
+produces, the latter may need a genuinely different element count/structure. When a visual request
+names a *count* ("one icon," "a single X") as well as content, that count is often the harder
+constraint to satisfy and worth checking against the target component's existing structural
+assumptions before implementing, not just swapping the content itself.
+
+## `npm run build:shared-v2` alone does NOT refresh `css/switch.css` (or `window.css`/`table.css`/`disclosure.css`/`modal.css`) in the shipped `dist/`
+
+CLAUDE.md already documents which files `build:shared-v2`'s overwrite step touches in
+`dist/chrome-extension/`/`dist/nodejs/examples/public/`: `window.html`/`window.js`/`window.js.map`/
+`scripts/socket.js`/`css/calendar.css`/`css/event-timeline.css`/`css/split-layout.css`. `css/
+switch.css` (along with `window.css`/`table.css`/`disclosure.css`/`modal.css`) is **not** in that
+list — it's copied into `dist/` only by the full assemble step (`npm run build:no-shared-v2`, i.e.
+`node scripts/build.js` with no/other target), since it's a shared static asset reused byte-for-byte
+by both `src/shared/` and `src/shared-v2/`, not something `buildSharedV2()` owns.
+
+Confirmed to also apply to `src/shared/scripts/legacy-globals-bridge.js` (2026-09-15, FR-8.8's
+`window.XmlParser` addition): it's copied verbatim (not compiled) by the full assemble step, same as
+the CSS files above, and `build:shared-v2` alone does not touch it either. Right sequence after
+editing it: `npm run build:no-shared-v2` (copies the updated bridge file, but also temporarily
+overwrites `window.js` with the *legacy* `src/shared/` build) then `npm run build:shared-v2` (puts
+the `src/shared-v2/` build back on top) — same two-step order as `@melchi45/rtsp-over-websocket`
+vendored-bundle changes and the CSS files, for the same underlying reason.
+
+Hit for real during the SIP call feature (FR-8.7): edited `src/component/switch/switch.css`'s new
+`.ws-icon-btn-*` icon rules (a follow-up color fix, Called/Disconnect icons), then only ran `npm run
+build:shared-v2` to verify — the change showed up correctly in `dist/shared-v2-preview/` (which
+`build:shared-v2` *does* fully rebuild from scratch every time) but **not** in
+`dist/chrome-extension/`/`dist/nodejs/examples/public/`, since those still had the `css/switch.css`
+copy from the last `build:no-shared-v2` run, which predated the CSS edit. The user reported "아이콘은
+변경이 안되었습니다" (the icon hasn't changed) against the real running app — a live repro of exactly
+this gap, not a caching/browser issue on their end.
+
+**How to apply**: this is the same two-step ordering already known for `@melchi45/rtsp-over-websocket`
+vendored-bundle changes (`build:no-shared-v2` then `build:shared-v2`, in that order) — but it applies
+even for a `src/shared-v2/`-only change, if that change touches one of these five shared CSS files
+specifically (not `.ts`/`.html` files, which `build:shared-v2` does own). When in doubt, run both
+steps in order rather than assuming `build:shared-v2` alone is enough just because the change was
+`src/shared-v2/`-scoped in source.
+
+## SIP call support (FR-8.7) silently never activated on the native-TLS-proxy path
+
+Reported directly by the user against a real SIP-capable device (self-signed cert, "Bypass
+Untrusted Certificate (Native Host)" checked): "`/stw-cgi/network.cgi?msubmenu=sipcall&action=check`
+처리가 안되고 있습니다" — the endpoint never seemed to be hit. Root cause traced into
+`@melchi45/rtsp-over-websocket`'s `SunapiManager`: `detectSipSupport()` (private) was only ever
+called from `init()`'s own internal `attributes.cgi` success handler, but `init()` is never called
+at all on this repo's native-TLS-proxy branch (`device.ts`'s `initSunapiManager()` — see
+FR-4.8/`docs/native-https-proxy/`) — `NativeSunapiClient.initDevice()` (`src/shared/scripts/
+nativeSunapiClient.ts`) replicates `init()`'s device-normalization and first `attributes.cgi` GET by
+hand instead, precisely because `init()` unconditionally builds its own internal XHR-based
+`SunapiClient` and can't be redirected through the native-messaging proxy. That file's own doc
+comment already flagged the duplication; it just didn't (couldn't, since the method was private)
+also replicate the SIP-detection call. Result: `_supportSIP` stayed permanently `false` on this
+path, `startSipCallPolling()` never started, and `action=check` was never sent — with zero error
+output anywhere, since nothing ever attempted the request. Live-confirmed via the console log: the
+real device's `attributes.cgi` XML correctly reported `Network/Support/SIP` as `True`, but the
+logged SUNAPI request sequence went `attributes.cgi` → `getclientip`/`deviceinfo`/`videosource`/…
+with no `sipcall` request ever appearing.
+
+A first fix attempt (also landed, and worth keeping on its own merits) changed
+`startSipCallPolling()`'s poll-failure `.catch()` from the gated `this.debugLog.debug(...)` — silent
+unless a consumer opts into `debug: { network: true, level: 'debug' }`, which nothing in this repo
+does — to an unconditional `console.error('[SunapiManager] sipcall status poll failed', error)`,
+matching that codebase's own convention (`AttributeService.ts`'s raw `console.error` calls) of
+always surfacing real request failures regardless of debug config. This did **not** fix the actual
+report: re-testing produced no console error either, which was the tell that the poll was never
+starting in the first place, not failing silently.
+
+Actual fix: made `SunapiManager.detectSipSupport()` public (`@melchi45/rtsp-over-websocket`, see
+that repo's own `docs/player/02-network.md`/`MEMORY.md`) and added an explicit
+`state.getSunapiManager().detectSipSupport(attributes)` call in `initSunapiManager()`
+(`src/shared-v2/modules/device.ts`), right before the existing `applySipSupport(...)` read —
+using the exact same already-resolved `attributes` value on both branches. Harmless idempotent
+re-run of what `init()` already did internally on the plain (non-proxy) path; the only way
+`detectSipSupport()` ever runs at all on the native-proxy path.
+
+**How to apply**: any future SUNAPI capability/state that only gets derived inside `SunapiManager
+.init()`'s own `attributes.cgi` handler needs a second thought for the native-TLS-proxy consumer,
+which bypasses `init()` entirely via `attach()` + `NativeSunapiClient.initDevice()` — either the
+derivation method needs to be public so `device.ts` can re-run it explicitly (this fix's shape), or
+`nativeSunapiClient.ts`'s own duplication of `init()`'s logic needs to grow to cover it too. And
+more generally: when a report says a SUNAPI feature "just doesn't seem to work" with literally no
+error anywhere (not even after wiring up proper `console.error`), suspect the request is never being
+sent at all rather than failing silently — check whether the code path that would trigger it
+actually runs on whichever connection method (`init()` vs. native-proxy `attach()`) the user is
+really using; this repo's two connection paths have diverged in non-obvious ways before.
+
+## Temperature context-menu group (FR-8.8) — this repo's whole job is one capability flag
+
+Added 2026-09-15, requested directly by the user: a "Temperature" context-menu group in the player
+(`<rtsp-over-websocket>`) showing red/blue Min/Max box-temperature dots from ONVIF Radiometry
+events. The entire feature — parsing, overlay rendering, the context-menu group/toggle — lives in
+`@melchi45/rtsp-over-websocket` (see that repo's own `docs/player/10-onvif-metadata-overlay.md`
+REQ-PLY-119/120 and `MEMORY.md`); this repo's *only* responsibility is reading `attributes.cgi`'s
+per-channel `Eventsource/Support/BoxTemperatureDetection` flag for the connected channel and setting
+it onto the player's new `temperatureDetection` property (`device.ts`'s `initSunapiManager()`,
+mirroring the pre-existing `player.android = ...IsAndroid` line).
+
+Finding the exact XML path was the actual blocker, not the code: the user's initial spec only
+quoted the bare `<attribute name="BoxTemperatureDetection".../>` alongside a `<channel number="0">`
+wrapper, with no enclosing `<group>`/`<category>` — insufficient to write a correct
+`XmlParser.parseAttributeSectionByChannel()` call (guessing wrong here would have silently just
+never shown the Temperature group, the same class of bug FR-8.7's SIP JSON-candidate-key guess
+already risks). Confirmed live via a real TNM-C2712TDR thermal camera's full `attributes.cgi`
+response (the user pasted it after fetching it themselves in a plain browser tab): it's
+`<group name="Eventsource"><category name="Support"><channel number="N"><attribute
+name="BoxTemperatureDetection" type="bool" .../>` — sibling to plenty of other per-channel
+Eventsource/Support flags (`FaceDetection`, `TamperingDetection`, `EarlyFireDetection`, etc.), a
+group name with no obvious reason to guess correctly ahead of time (not `Recording`, not
+`VideoAnalytics`, not a dedicated `Radiometry`/`Thermal` group).
+
+**This session could not fetch attributes.cgi from the real device itself, even when handed the
+camera's IP and admin credentials directly** — a real limitation worth remembering: this
+environment (a cloud/sandboxed agent session, not a plain WSL bash on the user's own PC) has *zero*
+network path to the user's LAN, confirmed by a raw `curl --digest`, a bare `/dev/tcp` connect, and
+even `ping` all timing out identically against the camera's IP. This is a different, more total
+constraint than `CLAUDE.md`'s existing "WSL2 can't reach real UDP-broadcast devices" note (which is
+about broadcast specifically, on the user's own WSL2, which *can* still reach a unicast IP) — worth
+distinguishing if this comes up again: a normal interactive WSL session on the user's machine might
+still be able to reach a LAN device directly, this kind of session cannot, period.
+
+**How to apply**: (1) when a spec names an `attributes.cgi` attribute without its full
+group/category path, ask for either the full XML context or a pointer to where the user can look it
+up (their own browser hitting the device URL directly, or the app's own Debug Information panel,
+which already logs the full `attributes.cgi` payload via `changedebug('onattributes: ...')`) — don't
+guess a plausible-sounding group name for a per-channel capability flag; (2) if a task seems to call
+for fetching something from the user's own network/device directly, don't assume it's possible just
+because credentials are offered — verify connectivity first (a cheap `curl`/`/dev/tcp` probe) before
+promising to check it "directly," and say so plainly if it fails, rather than retrying blindly.
+
+**Follow-up, 2026-09-15 (entirely inside `@melchi45/rtsp-over-websocket`, no change on this repo's
+side):** the user reported live that a device with multiple Radiometry detection areas only ever
+showed one area's Min/Max dots at a time — each `ItemID` arrives in its own separate metadata
+message, and the player's original cache/renderer assumed exactly one reading existed. Fixed by
+accumulating readings per `ItemID` instead of replacing a single cached value, plus an `AreaName`
+(falling back to `ItemID`) label per area. See that repo's own `docs/player/10-onvif-metadata-overlay.md`
+and `MEMORY.md` for the full writeup — `device.ts`'s `player.temperatureDetection` wiring above is
+unaffected, this was purely a rendering/accumulation bug in the vendored player.
+
+**Build gotcha found while shipping that follow-up**: `external-lib/rtsp-over-websocket/
+rtsp-over-websocket.esm.js` (the vendored player bundle) turns out to belong to the exact same
+"`build:shared-v2` alone does NOT refresh this" category as `css/switch.css` et al. (see that
+dedicated MEMORY.md entry above) — `scripts/build.js`'s `buildSharedV2()` overwrite loop only
+touches `window.html`/`window.js`/`window.js.map`/`scripts/socket.js`/`css/calendar.css`/
+`css/event-timeline.css`/`css/split-layout.css`; `external-lib/` is copied only by the full assemble
+(`copySharedWebAssets()`, called from `build:no-shared-v2`/`npm run build`), on the (previously
+correct, now stale) assumption in that function's own comment that it's "identical between
+src/shared/ and src/shared-v2/ already... so nothing needs re-copying there" — true for the file's
+*origin* (both trees load the same vendored bundle) but not for how often its *content* changes: a
+`@melchi45/rtsp-over-websocket` source edit + `npm run build:player` regenerates it on every
+iteration, unlike the genuinely-static assets that comment was written for.
+
+Hit for real while iterating on the multi-area/dot-size Temperature fixes: after the very first
+round (multi-area accumulation) a `build:no-shared-v2` had incidentally already run for an unrelated
+reason (the `legacy-globals-bridge.js` `XmlParser` change earlier the same session), so
+`build:player` + `build:shared-v2` alone *appeared* to be sufficient and got verified as such — a
+false confirmation, since the full assemble from that unrelated change was doing the actual work.
+The very next round (dot/label size + per-dot labels) had no such incidental full build, so
+`build:player` + `build:shared-v2` silently shipped **zero** of the new player code to
+`dist/chrome-extension/`/`dist/nodejs/examples/public/` — caught only by explicitly `grep`-checking
+the shipped `external-lib/` file for new symbol names after the "successful" build, not by any error
+or warning.
+
+**How to apply**: any change to `@melchi45/rtsp-over-websocket`'s source needs, in order: (1)
+`npm run build:player` in that repo, (2) `npm run build:no-shared-v2` in this repo (refreshes
+`external-lib/` from the now-updated `node_modules/@melchi45/rtsp-over-websocket` symlink — plus, as
+a side effect, temporarily puts the *legacy* `src/shared/` build in `window.js`), (3) `npm run
+build:shared-v2` again (restores the `src/shared-v2/` build on top). Verify by `grep`ing the shipped
+`dist/chrome-extension/external-lib/rtsp-over-websocket/rtsp-over-websocket.esm.js` for a symbol
+unique to the change — don't trust "the build command exited 0" alone, since this exact gap produces
+no error, just silently stale output.
+
+## Temperature Difference (FR-8.9) — same "this repo just feeds capability + one fetch" shape as FR-8.8
+
+Added 2026-09-15, requested directly by the user right after Temperature/Coordinate (FR-8.8): a
+"Difference" row in the same context-menu group, showing a persistent banner per currently-active
+Temperature Difference rule. Same architecture as Coordinate — the actual UI lives entirely in
+`@melchi45/rtsp-over-websocket` (`docs/player/10-onvif-metadata-overlay.md` REQ-PLY-122/123 there);
+`device.ts` only detects the capability (`attributes.cgi`'s `Eventsource/Support/TemperatureDifference`
+— confirmed the *same* group/category as `BoxTemperatureDetection`, so
+`detectTemperatureDetectionSupport()`'s XML/JSON dual-shape logic was refactored into a shared
+`detectEventsourceSupportFlag(attributes, attributeName, channelIndex)` rather than duplicated) and,
+new for this feature, also fetches a one-shot rule catalog (`SunapiManager
+.getTemperatureDifferenceRules(channelIndex)`) since a live Temperature Difference event carries no
+`ThresholdTemperature` of its own — only `RuleName`+`State`.
+
+**Endpoint confusion, worth remembering**: asked the user for `eventsources.cgi?
+msubmenu=temperaturedifference`'s actual response (same reasoning as `BoxTemperatureDetection`'s own
+group/category ambiguity earlier — don't guess a per-channel REST shape). The user's first reply
+pasted `msubmenu=boxtemperaturedetection`/`boxtemperaturedetectionoptions` instead — genuinely
+similar-looking data (`AreaName`/`ThresholdTemperature` per ROI) that looked like it might cover the
+new feature too, and the user explicitly asked whether it could be reused by matching ROI/rule
+identifiers. It could not: the live ONVIF event's `RuleName` ("test2") is a free-form name from a
+different identifier space than ROI `AreaName` ("A"/"B") — confirmed only once the user fetched the
+actual `temperaturedifference` endpoint and it returned its own independent `Rule` list unrelated to
+ROI names, and confirmed further by `attributes.cgi`'s own independent `MaxBoxTemperatureDetectionArea`/
+`MaxTemperatureDifferenceRule` limits (two separate rule systems, not one feature with two views).
+
+**Also confirmed this session**: `eventsources.cgi`'s `Channel=` query param is 0-based, the same
+index `BoxTemperatureDetection` already uses (not the 1-based UI channel number) — asked explicitly
+rather than assumed, since guessing wrong here would have silently returned an empty/wrong-channel
+rule list with no error.
+
+**Multi-session note**: this feature was implemented in this session while a *separate*, concurrent
+session was simultaneously building "Early Fire Detection" (a related but distinct
+`Eventsource/Support`-gated capability) in the very same shared files (`device.ts`,
+`RTSPOverWebSocket.ts`, `SunapiManager.ts`, `OnvifOverlay.ts` in the companion repo). Both sessions'
+changes landed compatibly in the end (the Early Fire Detection session's own code reuses this
+session's `detectEventsourceSupportFlag()` refactor correctly), but a build attempt mid-way hit a
+real, if transient, `tsc` error (`applyOnvifEventMenuStructure` referenced before the other session
+had finished defining it) — resolved by simply waiting ~90s and retrying, not by touching the other
+session's in-progress code. See `@melchi45/rtsp-over-websocket`'s own `MEMORY.md` for the endpoint
+confusion writeup from that repo's side.
+
+**How to apply**: (1) when two similarly-named SUNAPI features/endpoints exist, don't assume one's
+already-known response shape covers the other just because field names overlap
+(`ThresholdTemperature`, `AreaName`-vs-`RuleName`) — confirm the actual endpoint's real response
+first. (2) If a build fails on a symbol that looks like it should obviously exist (e.g. a method
+referenced but not yet defined) and nothing in *this* session's own diff explains it, check whether
+another concurrent session is mid-edit on the same shared file before trying to "fix" it yourself —
+briefly waiting and retrying is usually correct; guessing at someone else's in-progress design is not.
+
+## Early Fire Detection (FR-8.10) — same capability-flag shape as FR-8.8/8.9, but network work is toggle-gated, not eager
+
+Added 2026-09-15, requested directly by the user (the spec named `SunapiManager.ts` as the starting
+point). Same `detectEventsourceSupportFlag()` reuse as FR-8.9 — `Eventsource/Support/EarlyFireDetection`
+is confirmed the same group/category as `BoxTemperatureDetection`/`TemperatureDifference` (a
+concurrent session working FR-8.9 in this exact window independently confirmed the same three
+attributes are siblings under one real device's `attributes.cgi`, see that section's own note below).
+Real architectural difference from FR-8.8/8.9 though: Coordinate/Difference fetch their rule data
+*eagerly*, the moment the capability is detected, regardless of whether the row's own toggle is ever
+switched on (the toggle only hides/shows already-flowing data). Early Fire Detection's own SUNAPI REST
+calls (`getEarlyFireDetectionConfig()`/`getEarlyFireDetectionOptions()`, plus the 1s `action=check`
+poll) instead only start once the player's "Early Fire Detection" Show/Hide toggle is actually turned
+on, per the user's explicit spec ("Show인 경우... 요청하여 파싱") — so this repo needed a new event-driven
+module (`earlyFireDetection.ts`) rather than a plain one-shot fetch inline in `initSunapiManager()`'s
+promise chain the way FR-8.9's `getTemperatureDifferenceRules()` call is.
+
+**Two `eventsources.cgi` view endpoints requested without `Channel=`**: unlike FR-8.9's
+`getTemperatureDifferenceRules(channel)` (which appends `&Channel=<N>`), the user's own exact URLs for
+`earlyfiredetection`/`earlyfiredetectionoptions` (`action=view`) omit the query param entirely — kept
+literal rather than "corrected" to match FR-8.9's shape, since the two endpoints may simply behave
+differently (return every channel vs. one). The companion repo's `SunapiManager` picks the connected
+channel's entry out of the full response array client-side instead of assuming `[0]`.
+
+**Multi-session note** (see FR-8.9's own section above for the fuller writeup from that side): this
+feature was built in parallel with a separate concurrent session's Temperature Difference (FR-8.9)
+work, touching the same shared files (`device.ts` here; `SunapiManager.ts`/`RTSPOverWebSocket.ts`/
+`OnvifOverlay.ts` in `@melchi45/rtsp-over-websocket`). Landed compatibly — this session's own
+`earlyFireDetection` capability wiring in `device.ts` sits right alongside FR-8.9's
+`temperatureDifference` block without conflict, and both sessions' companion-repo changes type-check
+and build together cleanly (`npm run build:player` → `build:no-shared-v2` → `build:shared-v2`, all
+clean; both `dist/` targets' `window.js` and vendored `external-lib/.../rtsp-over-websocket.esm.js`
+confirmed via `grep` to carry both features' new symbols). See `@melchi45/rtsp-over-websocket`'s own
+`MEMORY.md` for the full technical writeup (coordinate-space assumption, box-vs-polygon rendering
+choice, why the poll lives in `SunapiManager` rather than `RTSPOverWebSocket`).
+
+**Follow-up, same day**: the user reported that `stop()` needed to also reset the "Smoke"/"Early Fire
+Detection" switches themselves back to Off (not just hide their overlay) — fixed entirely inside
+`@melchi45/rtsp-over-websocket`'s `RTSPOverWebSocket.stop()` (no `wisenet-camera-discovery`-side
+change needed), which now also calls the switches' `setValue(false)` and, for Early Fire Detection
+specifically, hides its own overlay flag, clears the cached rule/reading data, and dispatches
+`earlyfiredetectionshow` so `earlyFireDetection.ts`'s poll actually stops. See that repo's own
+`MEMORY.md`/`docs/SRS.md` REQ-PLY-125 for the full writeup. Verified with the same
+`build:player` → `build:no-shared-v2` → `build:shared-v2` sequence, all clean.
+
+**Second follow-up, same day — `stop()` alone wasn't enough**: the user reported the `action=check`
+poll *still* firing after playback stopped. Real cause: the poll runs on this page's own
+`state.getSunapiManager()` instance, whose lifecycle is the *SUNAPI connection*, not the RTSP stream
+`player.stop()` covers — turning `#use_sunapi_client_checkbox` off, or reconnecting via
+`changehostname`/`changeport`/`changehttptype`/`changechannel`/the checkbox's own On branch, never
+calls `player.stop()` at all, so a poll started for a previous connection just kept running.
+`@melchi45/rtsp-over-websocket` extracted the reset logic into a public `stopEarlyFireDetection()`
+method (REQ-PLY-126); `device.ts` now calls it directly from `on_change_use_sunapi_client()`'s Off
+branch and from `initSunapiManager()` itself (the one place every reconnect path funnels through, so
+a single call there covers all of them rather than needing one per trigger). **How to apply**: when a
+poll is driven by a UI toggle but the poll's own resource (here: a SUNAPI connection) has a different
+lifecycle than the toggle's host element (here: the RTSP player), tie the stop condition to every real
+teardown/reconnect point of the *resource's* lifecycle, not just the host element's most obvious
+"stop" method.
+
+## Box Temperature Detection ROI overlay (FR-8.11) — first capability flag in this family that isn't a plain `attributes.cgi` read
+
+Added 2026-09-15, requested directly by the user with a real device capture as proof (also the "Onvif
+Event" menu consolidation, REQ-PLY-135, on the `@melchi45/rtsp-over-websocket` side). This repo's own
+change is small: inside the existing `if (player.temperatureDetection)` block (FR-8.8), a new eager
+`state.getSunapiManager().getBoxTemperatureDetectionConfig(connectedChannelIndex)` call sets
+`player.temperatureRoiEnable`/`player.temperatureRois`.
+
+**What's actually new, worth flagging for the next similar feature**: every prior FR-8.x capability
+flag (FR-8.8/8.9/8.10) reads `attributes.cgi` — already fetched once per reconnect, synchronous from
+this function's own perspective. `Enable` here is the first one that ISN'T — it only exists in
+`eventsources.cgi`'s own runtime `action=view` response, requiring a real second fetch. It also gates
+*three* rows jointly (Coordinate/Difference/the new Temperature row) rather than just its own row —
+confirmed by direct question to the user rather than assumed, since "disable the Temperature group"
+was genuinely ambiguous between "just the new row" and "everything in the group."
+
+**Verified**: full 3-step sequence per this file's own `external-lib/` gotcha entry above —
+`npm run build:player` (rtsp-over-websocket) → `npm run build:no-shared-v2` → `npm run build:shared-v2`,
+all clean. `grep` confirmed `getBoxTemperatureDetectionConfig`/`temperatureRoiEnable` (survive
+minification as class method/property names) and the literal topic string
+`RuleEngine/Radiometry/TemperatureAlarm`/`boxtemperaturedetection` (survive as string constants) in
+both `dist/chrome-extension/` and `dist/nodejs/examples/public/`'s vendored
+`external-lib/rtsp-over-websocket/rtsp-over-websocket.esm.js` — the internal parser function name
+itself (`parseOnvifTemperatureAlarmEvents`) does NOT survive minification (a local, non-exported-class
+symbol), which is expected and not itself a sign of anything missing; don't rely on grepping for those
+kinds of names to verify a shipped build. See `@melchi45/rtsp-over-websocket`'s own `MEMORY.md` for the
+full technical writeup (the new SUNAPI endpoint's real JSON shape, `PolygonCoordinates` vs
+`Coordinates`, the three-state red/green/neutral-gray color design).
+
+## Motion Detection (FR-8.12) — a follow-up message reversed REQ-PLY-131's own "no capability gate" answer, and the build verification hit the native-host lock gotcha mid-session
+
+Added 2026-09-15, requested directly by the user in a message separate from the one that shipped
+REQ-PLY-131 (the "Motion Detection" row's original version) earlier the same day. Two things worth
+recording:
+
+**A confirmed design answer got reversed by a later message, not contradicted by a bug.**
+REQ-PLY-131's own `AskUserQuestion` round explicitly asked whether the row should apply to every
+channel always or be capability-gated, and the user picked "always" at the time. The follow-up message
+gave a real `attributes.cgi` capture (`<attribute name="VA.MotionDetection" type="bool" value="True"
+.../>`) and asked for the row to be gated on it after all — this is a legitimate revision, not a
+contradiction to flag or push back on; `device.ts`'s new `detectMotionDetectionSupport()` just reuses
+the same `detectEventsourceSupportFlag()` helper every other FR-8.x capability check already shares,
+against `Eventsource/Support/VA.MotionDetection`.
+
+**Cross-repo REQ ID hygiene mattered here too** (see `@melchi45/rtsp-over-websocket`'s own `MEMORY.md`
+for the fuller story): a concurrent session was active in that repo shipping FR-8.11's own
+REQ-PLY-134/135 work while this follow-up was being written, so confirming the actual next-free
+`REQ-PLY-*`/`FR-8.*` numbers (via `grep` immediately before writing, not from memory of what was true
+earlier in the conversation) was necessary — this became REQ-PLY-136/FR-8.12, not the
+REQ-PLY-132/FR-8.9-shaped guess an out-of-date mental model would have produced.
+
+**Verified, with a real gap**: `npm run build:player` (rtsp-over-websocket, `tsc -b` + `vitest run`
+clean) → `npm run build:shared-v2` → `npm run build:extension`, both type-check clean. Could NOT
+complete this file's own documented mandatory 3-step sequence's `npm run build:no-shared-v2` step —
+its `rm -rf dist/chrome-extension` failed repeatedly with `Permission denied` on
+`dist/chrome-extension/native-host` (`CLAUDE.md`'s own "Environment gotchas" entry: something on the
+Windows side, almost always Edge/Chrome with the extension loaded, was holding that folder open at the
+time), so the vendored `external-lib/rtsp-over-websocket.esm.js` copy inside `dist/` was never
+confirmed to actually carry `getMotionDetectionConfig`/`motionDetection`/`motionDetectionRois` this
+session. **How to apply**: don't treat `build:shared-v2`/`build:extension` alone as equivalent to the
+full 3-step sequence's own verification value — they confirm this repo's TypeScript compiles against
+whatever `@melchi45/rtsp-over-websocket` build already happens to be sitting in `node_modules`
+(symlinked to the sibling repo via `file:../rtsp-over-websocket`), not that the *newest* player build
+actually made it into `dist/`'s shipped, vendored copy; a full `npm run build:no-shared-v2` (or
+`npm run build`) is still owed once the native-host lock clears.
+
+**Follow-up, 2026-09-16**: the lock cleared on its own by the next session (closing the browser, per
+the gotcha's own note, is the usual fix) — `npm run build:no-shared-v2` → `npm run build:shared-v2` ran
+clean, and `grep` confirmed `getMotionDetectionConfig`/`motionDetectionRois`/`clip-path` (the REQ-PLY-137
+fix that landed in the meantime, on top of REQ-PLY-136) present in both `dist/` targets' vendored
+`external-lib/rtsp-over-websocket.esm.js`. No `device.ts` change was needed for REQ-PLY-137 itself — it
+only touches how `OnvifOverlay` renders the `rois` this repo already passes through unchanged.
+
+## Motion Detection ROI shape type (FR-8.13) — the first `attributes.cgi` capability flag in this whole family that's device-wide, not per-channel
+
+Added 2026-09-16, requested directly by the user as a same-day follow-up right after REQ-PLY-137
+(exact-polygon ROI rendering) shipped, with the exact `attributes.cgi` attribute given
+(`<attribute name="ROIType" type="enum" value="Polygon" accesslevel="admin"/>`). Worth recording because
+it broke an assumption every earlier FR-8.x capability flag in this feature area shared without anyone
+having to think about it: `BoxTemperatureDetection`/`TemperatureDifference`/`EarlyFireDetection`/
+`VA.MotionDetection` are all **per-channel** (`Eventsource/Support/<Channel N>/<Flag>`,
+`detectEventsourceSupportFlag()`'s own `parseAttributeSectionByChannel` call). `ROIType` (and its
+sibling `MaxROI`) are **device-wide** instead — confirmed, same trick as REQ-PLY-136's own
+`VA.MotionDetection` lookup, by `grep`-ing the player library's `AttributeService.ts` first:
+`mAttributes.ROIType = xmlParser.parseAttributeSection(response.data, 'Eventsource/Support/ROIType')`
+uses `parseAttributeSection` (no channel indexing at all), not `parseAttributeSectionByChannel`. Had
+this not been checked and `detectEventsourceSupportFlag()` been reused as-is (with a `channelIndex`
+that doesn't apply to this flag), the per-channel `Channel[N]` lookup would have silently found nothing
+and always fallen through to the "not found" default — a plausible-looking bug that would only surface
+as "the ROI still looks wrong" on some devices, hard to distinguish from REQ-PLY-137's own already-fixed
+issue.
+
+**How to apply**: don't assume a new `attributes.cgi` flag shares its sibling flags' scope (per-channel
+vs. device-wide) just because it lives in the same `Eventsource/Support` group/category — check
+`AttributeService.ts`'s own parse call (`parseAttributeSection` vs. `parseAttributeSectionByChannel`)
+for that *specific* flag before writing a new `detect*()` helper, same as always confirming the XPath
+itself rather than guessing.
+
+## `npm run build` fails with `SyntaxError: Unexpected token '?'` inside `tsc.js` itself — this WSL environment's default `node` is v12, too old for the installed TypeScript
+
+Hit 2026-09-16 while building the new `textarea-search` component. `node --version` (plain `/usr/bin/node`,
+what a bare `node`/`npm run build` invocation picks up on `PATH`) resolves to v12.22.9 — old enough
+that TypeScript's own compiled `tsc.js` (which uses `??` internally) fails to even *load*, throwing a
+raw `SyntaxError` inside `node_modules/typescript/lib/_tsc.js` before any of this repo's own code runs.
+This is an environment/PATH issue, not a project or code bug — nvm has newer versions already installed
+(`~/.nvm/versions/node/`, v20.20.2 and v22.23.2 confirmed present this session). Fix: `export
+NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use 22` before any `npm run build*`/`npm run start` in
+a fresh shell — this session's default shell does NOT appear to auto-load nvm's newer version (no
+`.nvmrc` in this repo pins one either). The two empty, untracked `node`/`npx` files sitting at the repo
+root (`git status`, dated 2026-09-07) are a red herring, not the cause — they're empty regular files, not
+shell shims, and `which node`/`which npx` both resolve to `/usr/bin/node`/`/usr/bin/npx` regardless of
+their presence.
+
+**How to apply**: if `npm run build`/`npm run start`/any `npx tsc`/`npx vite` invocation fails with a
+`SyntaxError` pointing *inside* `node_modules/` (not this repo's own `src/`), check `node --version`
+first — `nvm use 22` (or 20) before retrying, rather than assuming a real compile error or a broken
+dependency install.
+
+## `instanceof`-narrowing on a `let`/`const` from `document.getElementById()` does NOT survive into a nested `function` declaration's body
+
+Hit 2026-09-16 writing `src/component/textarea-search/textarea-search.ts`'s `mountTextareaSearch()`:
+`const target = document.getElementById(id); if (target === null || !(target instanceof
+HTMLTextAreaElement)) throw ...;` narrows `target` to `HTMLTextAreaElement` for the rest of that
+function's *own* body, but a nested `function revealMatch() { target.setSelectionRange(...); }`
+declared later in the same outer function body saw `target` back as the *original* `HTMLElement`
+type (`tsc -p src/shared-v2/tsconfig.window.json` failed: `Property 'setSelectionRange' does not
+exist on type 'HTMLElement'`) — TypeScript's control-flow narrowing doesn't carry into a separate
+function scope, `const`-ness notwithstanding, since the nested function could in principle be invoked
+later after conditions changed (even though nothing here actually does that). Fix: rebind the
+narrowed value to its own separately-declared, explicitly-typed `const` right after the guard
+(`const target: HTMLTextAreaElement = targetEl;`, shadowing/replacing the original union-typed
+binding) — every closure that captures *that* `const` sees the concrete type directly, no narrowing
+required.
+
+**How to apply**: whenever a `document.getElementById()` result gets narrowed via an `instanceof`/
+`=== null` guard and then used inside a `function`/arrow function declared later in the same scope
+(a very common shape for this codebase's `mount*()` components, which all define inner event-handler
+functions after their initial element lookups), give the narrowed value its own explicitly-typed
+`const` right after the guard rather than trusting the narrowing to reach every closure below it.
+
+## `textarea-search`'s `revealMatch()` calling `target.focus()` would have broken typing in its own search input — caught before shipping, not by a user report
+
+Written 2026-09-16 while implementing `src/component/textarea-search/`'s search bar
+(`docs/textarea-search-component/`). The first version called `target.focus({ preventScroll: true
+})` right before `target.setSelectionRange(...)` in `revealMatch()`, reasoning that the native
+textarea selection only renders in its vivid "active" color while the element has focus. Missed
+until a design-doc review pass (not testing): `revealMatch()` runs on **every keystroke** in the
+search `<input>` itself, via `runSearch()`'s `input` event listener — so focusing the target
+`<textarea>` on every match would immediately steal focus back out of the search input the user is
+actively typing into, meaning only the *first* character of any query could ever be typed before
+focus jumped away. This would have shipped as "the search box is broken, you can only type one
+letter" had it reached real use. Fix: dropped the `.focus()` call entirely —
+`setSelectionRange()` still sets/shows the selection without moving focus (rendered in the
+browser's own muted "inactive selection" color when unfocused, still clearly visible), which is
+also the more correct behavior anyway (the user's focus should stay wherever *they* put it, not
+wherever the script last selected something).
+
+**How to apply**: any DOM method that can move focus (`.focus()`, sometimes `.select()`/`.click()`
+on a different element) called from inside a handler that itself runs while another element likely
+has focus (an `input`/`keydown` listener on a text field, in particular) needs a second look before
+shipping — trace whether calling it would blur the field the user is presumably mid-interaction
+with. This class of bug is easy to write (each piece looks locally correct) and easy to miss without
+either tracing the actual call chain by hand or interactively trying to type more than one character.
+
+## Setting `.value` on a focused `<textarea>` can silently reset its own `scrollTop`/selection — a gating flag that only guards a SEPARATE explicit scroll assignment does not prevent this
+
+Found 2026-09-16, reported by the user as "the scroll doesn't stop" against
+`src/component/textarea-search/`'s sticky-scroll-pause feature, right after the previous
+`target.focus()` entry (above) was fixed — turned out to be a *second*, independent bug behind the
+same symptom, not a re-occurrence of the first one. `helpers.ts`'s `scrollbottom()` correctly skips
+its own explicit `psconsole.scrollTop = psconsole.scrollHeight - psconsole.clientHeight` line
+whenever `shouldAutoScrollToBottom()` is false — but `appendLogPanelLine()`'s own, separate
+`el.value = next` assignment (which ALWAYS runs, unconditionally, one line earlier) can itself reset
+the element's scrollTop/selection as a native browser side effect, most reliably reproduced while
+the element currently has focus (e.g. the user clicked directly into the panel to read/select some
+text). The gating flag was never in a position to prevent this — it only ever guarded one specific,
+separate line of code, not every possible way the browser might move the view.
+
+**How to apply**: when adding a "pause/skip this explicit scroll-to-bottom" gate around ONE
+assignment, check whether anything ELSE in the same code path (especially any earlier `.value =`/
+`.innerHTML =`/similar bulk-content reassignment on the same focusable element) has its own,
+independent potential to move scroll position or selection as a native side effect — a flag that
+correctly gates the assignment you added it for can still leave the bug fully intact if the browser
+itself resets things one line earlier for an unrelated reason. Reproducing this kind of bug reliably
+during testing may specifically require the element to have focus (an unfocused element didn't
+reproduce it in this codebase's own Playwright testing) — don't conclude "not reproducible" from an
+unfocused-only test pass.
+
+## `#video-panel`'s size is locked to exactly the video element — never add UI inside it
+
+Learned 2026-09-16 while planning `docs/settings-dashboard-component/`: the user's first request for
+a new "Log" settings panel was to put it inside the left panel (`#video-panel`). `dynamicLayout.ts`'s
+own comments (`applyLayout()`) state this panel's size must always be "exactly the video's own
+aspect-ratio-driven height, never a fixed percentage of `#container`" — fixing a previously real,
+user-reported gap/overflow bug (screenshot-verified at the time). Adding any new section inside
+`#video-panel` grows its content size beyond just the video, which would very likely reintroduce that
+exact bug. Caught by reading `dynamicLayout.ts`'s comments before implementing, not by testing — the
+final design instead puts new page-level UI (`#app_header`) as a sibling of `#container` entirely,
+outside its flex layout, and confirmed the settings content itself lives only in a modal, not a new
+permanent panel anywhere in `#container`.
+
+**How to apply**: before adding ANY new element inside `#video-panel` or `#control-panel`, read
+`dynamicLayout.ts`'s own comments first — both panels have deliberate, bug-motivated sizing
+constraints (`#video-panel`: locked to the video's own dimensions; `#control-panel`: the flexible
+remainder) that new content can silently violate. New page-level chrome that isn't part of the video/
+control split at all (headers, global modals) belongs OUTSIDE `#container`, not squeezed into either
+side of it.
+
+## File System Access API (`showDirectoryPicker`/`showSaveFilePicker`) works fine from this extension's `window.html` — verified, not assumed
+
+Researched 2026-09-16 while building `docs/log-archive-component/`, since the user directly asked
+whether it works in the extension (not just the nodejs page). Confirmed via web search (Chrome for
+Developers docs, Chromium issue 40240444): both pickers work from extension pages; the one documented
+failure (`showDirectoryPicker()`) is specific to extension **popups** (`manifest.json`'s
+`default_popup`), which this extension doesn't use for `window.html` — it's opened via
+`chrome.windows.create()` (a real, separate browser window), confirmed in `background.ts`. No
+`manifest.json` `permissions`/`host_permissions` entry is needed either — it's a standard Web
+Platform API gated by secure-context + user-activation, not a `chrome.*` extension API.
+
+**How to apply**: don't assume a browser API "probably doesn't work in an extension" or "probably
+needs a manifest permission" without checking — extension **pages** (options pages, `window.html`-
+style separate windows, side panels) behave like ordinary web pages for most Web Platform APIs; the
+real gotchas tend to be specific to service workers (no window context at all) or popups (too
+short-lived/constrained for some multi-step flows like directory pickers). Check which of those
+categories actually applies before ruling an API out.
+
+## `rotate()`'s own-file guard (`writtenLength > 0`) means the write that CROSSES the threshold is never the one that rotates — the NEXT write is
+
+Noted 2026-09-16 while writing `log-archive.ts`'s Playwright coverage: a naive test that writes one
+chunk larger than the rotation threshold and then checks for a second file will fail, because
+`flush()` only rotates when `entry.writtenLength > 0` (i.e. the CURRENT file has already received at
+least one prior write) AND the incoming chunk would push it over — a single oversized first write to
+a brand-new, empty file is deliberately never itself a rotation trigger (see `log-archive.ts`'s own
+comment on why: rotating an empty file before it ever receives content achieves nothing). Testing
+rotation for real needs at least two separate flushes: one to establish `writtenLength > 0` (even if
+that first write alone already exceeds the threshold), and a second, separate one to actually trigger
+the rotate.
+
+**How to apply**: when testing or reasoning about this rotation logic, remember the threshold check
+is evaluated *before* each write using the file's state *before* that write — "the file is now over
+the threshold" and "the file rotates" are not the same event; rotation always happens on the write
+*after* the one that pushed it over.
+
+## "Scrolling doesn't reach the match" was actually TWO more bugs, not a re-occurrence of the earlier scroll-preservation fix — moving an element's own internal scrollTop does nothing if the element itself isn't visible on the page
+
+Found 2026-09-16, reported directly by the user as still not being able to reach a revealed search
+match after the earlier `appendLogPanelLine()` scroll-preservation fix (`MEMORY.md`'s own entry just
+above) had already shipped — a *different* root cause, easy to conflate with that earlier one since
+the symptom sounded identical at first ("scroll doesn't work"). The user's own framing turned out to
+be the key: they described it as the textarea's scroll "freezing the page's scroll" and explicitly
+asked to treat the two as separate concerns. Two real, previously-unfound bugs in
+`textarea-search.ts`'s `revealMatch()`:
+
+1. It only ever set `target.scrollTop` (the textarea's OWN internal scroll position) — it never
+   checked whether the *panel itself* was currently visible within the page's own scroll chain
+   (`.disclosure-content` → `#control-panel` → the window). If the panel was scrolled out of view,
+   moving only its internal scroll was completely invisible to the user — no different from doing
+   nothing at all from their perspective.
+2. Independently, the internal scrollTop calculation itself (`lineIndex × lineHeight`) assumed every
+   `\n`-delimited logical line renders as exactly one row — false for any line long enough to wrap
+   (common for `fastJsonStringfy()`-serialized debug entries), so even when the panel WAS visible,
+   the computed position could be meaningfully off whenever wrapped content preceded the match.
+
+Fixed with `target.scrollIntoView({block:'nearest', inline:'nearest'})` (page-level, run first, never
+touches the target's own scrollTop so it can't conflict with step 2) plus a hidden-mirror-`<div>`
+"textarea caret position" measurement (`measureOffsetTop()`) replacing the naive line-count math.
+
+**How to apply**: "the element's own internal scroll" and "is the element visible on the page at
+all" are two completely independent concerns for ANY nested-scrollable UI (not just this textarea) —
+fixing/testing one in isolation, as the earlier `appendLogPanelLine()` fix did, can leave the other
+completely broken while looking like the same bug from a user's description alone. When a user
+reports "scroll doesn't work" a second time after a scroll-related fix already shipped, don't assume
+it's the same bug recurring — re-derive which of these two categories (or a still-different third
+one) actually explains the new report, especially if their own description hints at a different
+mechanism (here: "it's freezing the page's scroll," not "it drifts/moves on its own"). Also: never
+assume "1 logical line = 1 rendered row" for scroll-position math against a wrapping text container —
+check for wrapping explicitly (or measure directly, as `measureOffsetTop()` now does) whenever lines
+can be arbitrarily long.
+
+## "Preserving scrollTop" is not enough if something ELSE keeps shifting the content underneath that fixed position — a THIRD distinct bug behind the same "scroll keeps moving" report
+
+Found 2026-09-16, reported directly by the user as a revealed search match's gutter tick continuously
+drifting upward, AFTER both the `scrollIntoView()` fix and the line-wrap-aware `measureOffsetTop()`
+fix (the two entries directly above) had already shipped. A genuinely different, deeper bug from
+either of those: `helpers.ts`'s `appendLogPanelLine()` trims old content off the FRONT of the buffer
+once it exceeds `LOG_PANEL_MAX_CHARS` (100,000 characters) — this shifts the position of every
+character AFTER the cut, including whatever the user currently has revealed via search. Even though
+`scrollTop` itself was already being carefully preserved (an earlier fix in this same file's own
+history), the TEXT actually shown at that fixed pixel position kept changing underneath the user as
+trimming continued — a fixed `scrollTop` value with progressively different content behind it is
+functionally indistinguishable from continuous scrolling, even though the `scrollTop` property itself
+genuinely never changed. Worth noting: this exact risk had actually been *named* in this repo's own
+docs before it was reported as a real bug (`docs/textarea-search-component/DESIGN.md`'s "Why
+`appendLogPanelLine()` also needs to preserve scrollTop/selection" closing paragraph, written when the
+scrollTop-preservation fix shipped) — but dismissed there as a "rare edge case" gated behind the
+100,000-character threshold. In practice, for any panel receiving content at a real rate (ONVIF
+metadata above all, one append per video frame), crossing that threshold takes seconds, not rarely —
+the documented caveat was directionally correct but badly underestimated how often it would actually
+fire.
+
+**How to apply**: "preserving a numeric scroll/position property" and "the content at that position
+staying stable" are two DIFFERENT guarantees — fixing the first doesn't automatically give you the
+second if anything else in the same code path mutates the underlying data in a way that shifts
+positions (here: trimming from the front of a string). When a user reports the same class of symptom
+a second or third time after a scroll-related fix already shipped, don't assume incremental
+resistance to the fix — actively look for a DIFFERENT mechanism that produces the identical visible
+symptom, especially one the codebase's own prior comments may have already flagged and then
+dismissed as unlikely; being named once is a strong hint it's worth re-checking under real load
+rather than trusting the original probability estimate. Also: a numeric threshold-gated "rare edge
+case" claim should itself be checked against the ACTUAL rate of whatever crosses that threshold in
+practice (events/second × time), not assumed rare just because the threshold number sounds large.
+
+## Adding a new normal-flow sibling before a `height: 100%` element doesn't just "sit above it" — it silently overflows the fixed height and gets clipped, not scrolled
+
+Found 2026-09-16 (reported by the user with a screenshot) while adding `#app_header` (the Settings
+Dashboard's gear-icon header, `docs/settings-dashboard-component/`) as a new element before
+`#container` in `window.html`. `window.css`'s `html, body { height: 100%; overflow: hidden; }` was
+written when `#container` was the ONLY child of `body` — with a second, real-height sibling added
+before it, `body`'s own fixed `100%` height doesn't automatically shrink to make room; the header
+just adds its own height on top, and the combined box overflows `body`'s fixed height by exactly the
+header's height. Because the overflow rule is `hidden`, not `auto`/`scroll`, this failure is
+**silent** — no scrollbar appears to signal anything is cut off, the excess (here, the bottom of
+`#control-panel` — worst case, the last panel, "ONVIF Information") is just gone from the rendered
+page as if it were never there. Fixed by making `body` a column flex container
+(`display: flex; flex-direction: column`) so the header (`flex: 0 0 auto`, content-sized) is
+budgeted out of the fixed height first, and `#container` (`flex: 1 1 auto; min-height: 0`) claims
+only whatever's genuinely left.
+
+**How to apply**: `height: 100%` (or any fixed-height rule) plus `overflow: hidden` on a container is
+only safe as long as its children's combined natural height never exceeds that fixed value — adding
+a SECOND sibling to a container that previously had exactly one always needs this checked explicitly,
+since the failure mode (silent clipping, no scrollbar, no console warning, no layout-obviously-broken
+visual cue near the actual missing content since it just doesn't render at all) gives no signal that
+anything went wrong short of a user noticing specific content is missing. When adding page-level
+chrome (headers, toolbars) above an existing full-height layout, either make the new parent a flex/
+grid container that budgets space explicitly (this fix), or switch the fixed-height rule to
+`min-height` instead of `height` so it can grow to fit real content rather than clip it.
+
+## Motion Detection ROI/event follow-up fixes (REQ-PLY-139) — no `device.ts` change needed, same as REQ-PLY-137
+
+Added 2026-09-16, requested directly by the user with real device data (a stuck-blink report and a
+screenshot showing a large filled ROI covering the video) within hours of FR-8.12/8.13 shipping. Both
+fixes are entirely inside `@melchi45/rtsp-over-websocket` — a parser change (an inactive Motion
+Detection event with no `Window` index, confirmed live, now clears every active window instead of
+being dropped) and an `OnvifOverlay` rendering change (ROI boxes are hollow again — a real CSS border
+for Rectangle-mode, an `evenodd` `clip-path` ring for Polygon-mode — instead of REQ-PLY-137/138's
+filled interior). This repo's `device.ts` code (`player.motionDetectionRois`/`motionDetectionRoiType`)
+is untouched by either fix, same "no wiring change needed" shape REQ-PLY-137's own entry already
+established. Verified: `npm run build:no-shared-v2` → `npm run build:shared-v2`, `grep` confirmed
+`onvif-motion-detection-roi-ring`/`onvif-motion-detection-roi-rect`/`path(evenodd` present in both
+`dist/` targets' vendored `external-lib/rtsp-over-websocket/rtsp-over-websocket.esm.js`. See
+`@melchi45/rtsp-over-websocket`'s own `docs/SRS.md` REQ-PLY-139/`MEMORY.md` for the full technical
+writeup.
+
+## Raising a paused-content memory ceiling (to fix a correctness bug) silently reintroduced a performance/CPU symptom that LOOKED like the original memory leak
+
+Found 2026-09-16, reported directly by the user from a live screenshot of the ONVIF Information panel
+(actively streaming, a search in progress) as "the browser slows down and eventually crashes." The
+immediately-preceding fix in this file (`LOG_PANEL_PAUSED_MAX_CHARS`, raising the paused-panel trim
+ceiling from 100,000 to 2,000,000 characters, to stop content shifting under a revealed match) was
+itself correct and is NOT what leaked — but it changed a precondition an unrelated piece of code had
+implicitly relied on. `textarea-search.ts`'s `notifyContentChanged()` is called unconditionally on
+EVERY appended line (`helpers.ts`'s `scrollbottom()`/`scrollbottomrtsp()`/`scrollbottomonvif()`), and
+ran its real work — a full `findMatchingLines()` regex scan over the ENTIRE target value plus a full
+gutter DOM rebuild — synchronously, every single call. Against the old 100,000-char cap this was
+cheap enough not to matter; once a paused/searching panel could grow to 2,000,000 chars, the exact
+same per-append recompute got dramatically more expensive, AND kept running at the same
+per-video-frame rate a busy ONVIF feed produces (potentially dozens of times per second) — a
+compounding cost that scales with BOTH the new, larger buffer ceiling and the source's frame rate at
+once. Fixed by throttling the actual recompute (not the notification call, which stays cheap/O(1)) to
+at most once per 500ms — a "schedule once, ignore further calls until the timer fires" coalescing
+pattern (`NOTIFY_CONTENT_CHANGED_THROTTLE_MS` in `textarea-search.ts`).
+
+**How to apply**: when a memory-bound fix works by RAISING a size ceiling (rather than adding a cap
+that didn't exist before), audit every OTHER piece of code that runs proportional to that same
+buffer's size on every mutation — a per-append O(1) amortized cost against the old, smaller ceiling
+can become a real, user-visible performance problem against the new, larger one, even though nothing
+about that other code changed at all. A user report that sounds identical to a previously-fixed
+memory leak ("browser slows down/crashes") is not necessarily the same bug recurring or the fix being
+insufficient — profile/reason about what actually scales with the new ceiling before assuming the cap
+itself is leaking; see also the "actively look for a DIFFERENT mechanism" lesson in the "Preserving
+scrollTop is not enough..." entry above, same principle applied one level up the causal chain.
+
+## A pause/"don't disturb" gate keyed only on scroll position and search-active state missed a THIRD real reason a user doesn't want content mutated out from under them: an active manual selection
+
+Found 2026-09-16, reported directly by the user as Ctrl+A immediately followed by Ctrl+C copying
+nothing/stale content while a log panel was actively streaming (its "Use" checkbox still checked).
+`textarea-search.ts`'s `shouldAutoScrollToBottom()` — which `helpers.ts`'s `appendLogPanelLine()` also
+consults to decide whether to preserve `scrollTop`/selection around its own `.value =` reassignment —
+only ever considered two conditions: scrolled away from the bottom, and an active search query. Both
+were false for the ordinary case of a user sitting at the bottom of a streaming panel and just
+selecting text to copy — so the very next incoming line's `.value =` assignment silently collapsed
+the selection back to a caret, often within milliseconds for a high-frequency source. Fixed by adding
+a third condition, tracked via the target's native `select` event (`hasManualSelection`), folded into
+the same `shouldAutoScrollToBottom()` check everything else already gated on — required zero changes
+to `helpers.ts` itself, since its preserve-position logic already keyed entirely off that one function.
+
+**How to apply**: when a component's "is the user actively engaged with this content right now" gate
+is built from multiple OR'd conditions, each one discovered from a separate bug report over time
+(here: scroll position, then search-active, now selection), treat that pattern itself as a signal —
+audit whether there's a comprehensive underlying concept (something closer to "does the user have any
+form of manual engagement with this element right now") rather than only patching the specific
+symptom of whichever report just came in. A native DOM event that already exists for the exact state
+you need (`select`, here) is worth checking for before inventing a custom polling/tracking mechanism.
+
+## A THIRD, genuinely different root cause behind "ONVIF Information memory keeps climbing" — re-trimming the whole buffer on every single over-cap append, not a logical size leak
+
+Found 2026-09-16, reported directly by the user AFTER both `LOG_PANEL_PAUSED_MAX_CHARS` (raising the
+paused-panel trim ceiling) and `notifyContentChanged()`'s 500ms throttle (the two entries directly
+above) had already shipped — memory kept climbing specifically while the ONVIF Information panel was
+actively receiving data. Re-verified the cap itself still genuinely held (it did — this wasn't either
+earlier fix silently regressing). The actual cause was in `helpers.ts`'s `appendLogPanelLine()`'s trim
+*condition*, `if (next.length > cap)`: once a panel reaches its steady-state size (near-instant for a
+per-video-frame source), one more appended line always pushes it back over `cap` again immediately —
+so this condition is true on essentially **every single call**, meaning the full `el.value` read-back
++ `indexOf` boundary scan + `slice()` copy (each an O(buffer size) operation — up to 100,000 or, while
+paused, 2,000,000 characters) ran on every single incoming frame, at whatever rate the camera sent
+them. Not unbounded *reachable* memory (the logical content size was always correctly capped), but
+sustained, high-frequency large-string churn — each trim flattens/copies a large string and
+immediately produces the old one as garbage, fast enough to outpace how promptly the engine reclaims
+it and a task manager reading reflects that back. Fixed with hysteresis: only actually trim once the
+buffer exceeds `cap × 1.25` (not the instant it exceeds `cap`), but still trim back down to ~`cap`
+when it does fire — same final bound, roughly a 10×-100× reduction in how often the expensive path
+runs (`TRIM_HYSTERESIS_RATIO` in `helpers.ts`).
+
+**How to apply**: this is the THIRD distinct root cause found behind the same-sounding "log panel
+memory" report across this session (see the two entries above it) — each time, the *previous* fix's
+correctness held up under re-verification, and the new report was a genuinely different mechanism
+producing a similar-looking symptom. A capped/bounded buffer can still produce a "memory keeps
+growing" symptom if something re-processes the ENTIRE buffer on every single mutation once it's near
+its cap — check the *frequency* a bounded structure's own maintenance cost runs at, not just whether
+the bound itself is correct, especially for a per-frame/high-frequency source where "every append"
+means many times per second. This user explicitly asked for a *plan* before this fix (not an
+immediate patch) — planned via `EnterPlanMode`/`ExitPlanMode`, including presenting the (rejected)
+bigger alternative of decoupling the display from the retained buffer entirely, before implementing
+the smaller, targeted hysteresis change. See `docs/textarea-search-component/DESIGN.md`'s "Trim
+hysteresis: the cap itself was never the leak" for the full writeup.
+
+## Motion Detection re-show wiring (FR-8.14) — new module mirrors `earlyFireDetection.ts` but is simpler, no poll involved
+
+Added 2026-09-16, requested directly by the user right after FR-8.12/8.13 shipped. `motionDetection.ts`
+is a near-copy of `earlyFireDetection.ts`'s own `onEarlyFireDetectionShow()`/`setupEarlyFireDetection()`
+shape (listen for a player DOM event, re-fetch via `SunapiManager`, push the result back into the player
+via a property setter) — worth noting the ONE place it's genuinely simpler, not just shorter: Early Fire
+Detection's own listener has to branch on `!detail.visible` to *stop a poll*; Motion Detection's ROI
+endpoint has no poll at all (a one-shot fetch, same as the pre-existing FR-8.12 eager fetch), so
+`onMotionDetectionShow()` just returns early on `visible: false` with nothing further to do. Don't
+copy the poll-stopping branch reflexively when porting this pattern to a future capability that also
+has no poll — check whether the new endpoint actually needs one before assuming the template requires
+it.
+
+## Three "how often" fixes in a row missed that the expensive thing ran on EVERY append — `<textarea>` as a value to rebuild vs. a buffer to splice
+
+Found 2026-09-17, after the user asked for a fundamental review of log-panel memory rather than
+another cap tweak. Three consecutive fixes had already shipped against "memory keeps climbing"
+(`LOG_PANEL_PAUSED_MAX_CHARS`, `notifyContentChanged()` throttling, `TRIM_HYSTERESIS_RATIO`) and each
+one was individually correct — but all three changed only *how often* something expensive ran, and
+none touched what ran unconditionally on **every single append**: `el.value + data + '\r\n'` followed
+by assigning the result back. That is a full read of the buffer into a JS string, a full copy, and a
+full write back, whether or not anything was trimmed. With the paused ceiling at 2,000,000 characters
+and one append per video frame, that is tens of megabytes per second of large-string garbage. The
+hysteresis fix in particular looked like it should have helped and barely did, precisely because it
+only gated the scan/slice, not the copy.
+
+Rewritten to treat the element as a buffer to splice rather than a value to rebuild:
+`el.setRangeText(line, textLength, textLength, 'preserve')` to append, `setRangeText('', 0, n,
+'preserve')` to trim, with a small per-panel numeric record (total length + each retained line's
+length) so the trim boundary never needs a buffer scan. Per-append cost drops from O(buffer) to
+O(line).
+
+Four things verified in a real browser with a throwaway probe BEFORE the rewrite, because this file's
+own TC-54 entry is a standing reminder that assumed `<textarea>` spec behavior has bitten here
+before: `setRangeText()` is **not** limited by the markup's `maxlength="5000"`; it fires **no**
+`input` event (critical — `debugPanels.ts` has a listener that would have truncated every panel to
+5,000 chars); `'preserve'` keeps an existing selection intact across the splice (which is now what
+makes Ctrl+A/Ctrl+C survive incoming lines, replacing a manual save/restore that could not correct
+for a front-trim); and `setRangeText('', 0, n)` front-trims exactly `n`.
+
+The subtle one that would have silently reverted the whole optimization: **the inserted length must
+be re-read from `el.textLength`, never assumed from the appended string's own `.length`.**
+`beautifyXml()` joins ONVIF metadata with `\r\n` and the element collapses each to a single `\n`, so
+assuming the pre-insert length drifts the accounting by one character per embedded newline on every
+append — at which point the self-healing "accounting disagrees with reality, rebuild from a full
+read" path fires *every single time*, turning the optimization back into exactly the full-buffer read
+it replaced. Caught by self-review before running, and now covered by TC-36, which asserts **ordering**
+(a drifted offset splices new frames into the middle of the buffer) rather than total length, since
+length alone cannot detect it.
+
+Also found while mapping the data paths: **`#result` had no ceiling at all.**
+`src/shared/scripts/socket.ts`'s `logStatus()`/`displayResult()` write it with `value +=` directly
+and that file is reused unmodified from `src/shared/` (a documented Non-Goal to fork), so it never
+went through `appendLogPanelLine()` and grew for the life of the page. Bounded now by hooking the
+`discover` event `socket.ts` already dispatches on `window`.
+
+**How to apply**: when a performance fix "should have helped" and measurably didn't, check whether it
+gated the *frequency* of a cost while leaving a second, unconditional instance of the same cost in
+the hot path — three rounds were spent tuning trim frequency while the per-append full-buffer copy
+sat untouched a few lines above it. More generally, for any DOM element with a large text value,
+prefer the in-place mutation API (`setRangeText`) over read-modify-write on `.value`, and treat
+"derived bookkeeping that mirrors DOM state" as needing a cheap authoritative cross-check
+(`textLength`) rather than trusting arithmetic that assumes the DOM stored exactly what you handed
+it.
+
+## SIP Call button outlived its SUNAPI connection; StartVMS failures were silent (2026-12-02)
+
+Reported against a real device (192.168.44.40). Three separate things, fixed in `src/shared-v2/modules/sipCall.ts`/`device.ts`:
+- Nothing ever turned SIP off: the `#sip_call_field` and `SunapiManager`'s 500ms `action=check` poll stayed alive after SUNAPI Off / init failure / reconnect. `resetSipCall()` now runs on all three. Teardown goes through the public `detectSipSupport(null)` (→ `supportSIP=false` + `stopSipCallPolling()`), because `stopSipCallPolling()` itself is private and `dettach()` would also null the client.
+- `SunapiManager._callState`/`_testCallState` are private, survive reconnects, and the poll only dispatches on a change against *them*. So re-enabling the UI must render from the `callState`/`testCallState` getters, never a hardcoded `Idle`, or a device reporting the same value as the stale one never produces an event.
+- `request()` resolves any HTTP 200, so a `{"Response":"Fail","Error":{"Code":610,"Reason":"Already in a call"}}` body from StartVMS was silently dropped. Now popped up. That 610 came from the camera's own SIP state machine being stuck in-call (`state=4` in its log), not from this page.
