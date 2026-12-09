@@ -137,10 +137,17 @@ export function setupAudio(): void {
   document.getElementById('audio_shift')!.addEventListener('change', setaudioshift);
 
   document.getElementById('talk')!.addEventListener('change', changetalk);
+  // Single mic icon button instead of "Off"/"On" text -- requested directly
+  // by the user, who then corrected a first attempt (two pill segments,
+  // each with the same mic icon) as reading like "two microphones" rather
+  // than one that changes color. `variant: 'icon-toggle'` renders exactly
+  // one icon element; only its color (gray/accent, via CSS :checked) shows
+  // state, with a circular hover background as the "this is clickable"
+  // affordance.
   mountSwitch({
     containerId: 'talk_toggle',
-    variant: 'segmented',
-    options: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
+    variant: 'icon-toggle',
+    options: [{ value: 'off', label: 'Talk Off', icon: 'mic' }, { value: 'on', label: 'Talk On', icon: 'mic' }],
   });
 
   ['unmute', 'mute', 'volume', 'getaudiovolume', 'talk'].forEach((id) => {
