@@ -211,3 +211,177 @@
   border-radius: 50%;
   background: var(--ws-switch-dot-color, var(--accent));
 }
+
+/* ------------------------------------------------------------------------ */
+/* Icon content -- an option rendered as a named icon instead of text.      */
+/* `background-color: currentColor` through a CSS mask (not `fill`/`color`  */
+/* on an inline <svg>, which would need its own JS-side markup) -- this way */
+/* the icon picks up the exact same color this option's text would have    */
+/* gotten from the existing `.ws-switch-option`/`.active`/`:checked` rules  */
+/* above, with no new color logic of its own. Requested directly by the    */
+/* user for #talk_toggle ("Off"/"On" text -> a microphone glyph that only   */
+/* changes color between the two states).                                  */
+/* ------------------------------------------------------------------------ */
+
+.ws-switch-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.ws-switch-icon-mic {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z'/%3E%3Cpath d='M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3z'/%3E%3Cpath d='M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------------ */
+/* 'icon-toggle' variant -- a single icon button (checkbox targets only)    */
+/* whose color alone shows state: gray when unchecked, accent when checked. */
+/* Unlike 'segmented'/'slider', only ONE option's content ever exists in the */
+/* DOM (see mountCheckbox()'s icon-toggle branch) -- there is no second,    */
+/* differently-styled element to toggle between. A circular hover          */
+/* background is the "this is interactive" affordance (the same convention */
+/* a toolbar icon button uses elsewhere), since color alone doesn't imply   */
+/* clickability the way two labeled pill segments already do. Requested    */
+/* directly by the user for #talk_toggle, replacing an earlier two-option, */
+/* same-icon-both-sides attempt that read as "two microphones" instead of  */
+/* one that changes color.                                                 */
+/* ------------------------------------------------------------------------ */
+
+.ws-switch--icon-toggle {
+  display: inline-flex;
+}
+
+.ws-switch--icon-toggle .ws-switch-input[type="checkbox"] {
+  display: none;
+}
+
+.ws-switch-icon-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.ws-switch-icon-toggle-label:hover {
+  background: var(--accent-soft);
+}
+
+.ws-switch--icon-toggle .ws-switch-input[type="checkbox"]:checked ~ .ws-switch-icon-toggle-label {
+  color: var(--accent);
+}
+
+.ws-switch--icon-toggle .ws-switch-input[type="checkbox"]:disabled ~ .ws-switch-icon-toggle-label {
+  color: var(--button-disable-font-color);
+  cursor: not-allowed;
+}
+
+.ws-switch--icon-toggle .ws-switch-input[type="checkbox"]:disabled ~ .ws-switch-icon-toggle-label:hover {
+  background: none;
+}
+
+/* ------------------------------------------------------------------------ */
+/* SIP call icon buttons (#sip_call_field, src/shared-v2/modules/sipCall.ts) */
+/* -- NOT part of the switch component / mountSwitch() (this is a 4-state   */
+/* call state machine -- Call/Ringing/Refuse/Disconnect -- not an on/off or */
+/* N-way switch), but reuses the exact `.ws-switch-icon` mask-image +       */
+/* `background-color: currentColor` glyph technique above so a new icon's   */
+/* color still just follows whatever CSS rule colors its container, with no */
+/* separate color logic of its own.                                        */
+/* Read docs/window-ui/ (not docs/switch-component/) before changing these. */
+/* ------------------------------------------------------------------------ */
+
+.ws-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0 2px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.ws-icon-btn:hover {
+  background: var(--accent-soft);
+}
+
+.ws-icon-btn::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.ws-icon-btn-call::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E");
+}
+
+.ws-icon-btn-call {
+  color: var(--accent);
+}
+
+/* Ringing (waiting to answer) -- the same phone glyph as Call/Disconnect,
+   not a bell -- requested directly by the user: every SIP call icon should
+   be phone-shaped, colors alone carrying the state (an earlier version used
+   a bell here, corrected live once the user saw it rendered). Green so it
+   reads as "answer" alongside Refuse's red. */
+.ws-icon-btn-ringing::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E");
+}
+
+.ws-icon-btn-ringing {
+  color: var(--success);
+}
+
+/* Refuse (cancel while Ringing) -- the same phone glyph too, not an X --
+   same reasoning as Ringing above, red to pair with Disconnect. */
+.ws-icon-btn-refuse::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E");
+}
+
+.ws-icon-btn-refuse {
+  color: var(--danger);
+}
+
+/* Disconnect (end an established Call) -- the same phone glyph as Call, not
+   rotated, danger-colored (red) -- requested directly by the user with a
+   screenshot, replacing an earlier rotated-135deg presentation. Call state
+   shows Disconnect alone (no separate "Called" badge next to it -- an
+   earlier version had one; the user corrected this live once they actually
+   saw it rendered, see sipCall.ts's renderSipCallState()). */
+.ws-icon-btn-disconnect::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'/%3E%3C/svg%3E");
+}
+
+.ws-icon-btn-disconnect {
+  color: var(--danger);
+}

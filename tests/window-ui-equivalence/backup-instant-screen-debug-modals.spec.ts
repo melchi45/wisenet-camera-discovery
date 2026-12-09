@@ -106,13 +106,20 @@ test.describe('FR-13 Modals', () => {
 // `maxlength="5000"` only ever limited *typed* input), which is the real
 // ~9GB-over-a-long-Live-session leak reported by the user; the new page caps
 // each panel at LOG_PANEL_MAX_CHARS (100,000 chars), trimming whole lines
-// from the front.
+// from the front. `helpers.ts`'s TRIM_HYSTERESIS_RATIO (1.25) means the
+// buffer isn't re-trimmed back down to exactly MAX the instant it's crossed
+// -- it's allowed to grow up to MAX * TRIM_HYSTERESIS_RATIO between trims
+// (see helpers.ts/MEMORY.md/docs/textarea-search-component/DESIGN.md for
+// why), so a flood ending mid-cycle can legitimately still sit anywhere up
+// to that higher ceiling, not exactly MAX.
 test.describe('FR-12.7 log panels are bounded (new page only)', () => {
   let pages: BothPages;
   test.beforeEach(async ({ browser }) => { pages = await openBothPages(browser); });
   test.afterEach(async () => { await pages.close(); });
 
   const MAX = 100_000;
+  const TRIM_HYSTERESIS_RATIO = 1.25; // mirrors helpers.ts's own constant
+  const MAX_WITH_HYSTERESIS = MAX * TRIM_HYSTERESIS_RATIO;
 
   test('TC-54a: #onvif_info stays within LOG_PANEL_MAX_CHARS under a flood of meta events', async () => {
     test.setTimeout(60_000);
@@ -131,7 +138,7 @@ test.describe('FR-12.7 log panels are bounded (new page only)', () => {
       const value = (document.getElementById('onvif_info') as HTMLTextAreaElement).value;
       return { length: value.length, startsWholeLine: value.startsWith('onmeta: '), endsWithLast: value.trimEnd().endsWith('</tt:MetadataStream>'), hasLastId: value.includes('ObjectId="399"'), hasFirstId: value.includes('ObjectId="0"') };
     }, MAX);
-    expect(result.length).toBeLessThanOrEqual(MAX);
+    expect(result.length).toBeLessThanOrEqual(MAX_WITH_HYSTERESIS);
     expect(result.length).toBeGreaterThan(MAX / 2);
     expect(result.startsWholeLine).toBe(true);
     expect(result.endsWithLast).toBe(true);
@@ -155,7 +162,7 @@ test.describe('FR-12.7 log panels are bounded (new page only)', () => {
       const value = (document.getElementById('debug') as HTMLTextAreaElement).value;
       return { length: value.length, startsWholeLine: value.startsWith('onstatechange: '), hasLast: value.includes(`"seq":${count - 1}`), hasFirst: value.includes('"seq":0}') };
     }, { max: MAX, count: COUNT });
-    expect(result.length).toBeLessThanOrEqual(MAX);
+    expect(result.length).toBeLessThanOrEqual(MAX_WITH_HYSTERESIS);
     expect(result.startsWholeLine).toBe(true);
     expect(result.hasLast).toBe(true);
     expect(result.hasFirst).toBe(false);

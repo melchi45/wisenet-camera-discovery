@@ -20,6 +20,7 @@ import {
   RTSPOverWebSocketPlayState,
   SunapiManager,
   Transport,
+  XmlParser,
 } from '../external-lib/rtsp-over-websocket/rtsp-over-websocket.esm.js';
 
 window.AuthError = AuthError;
@@ -31,6 +32,12 @@ window.RTSPOverWebSocketBaseError = RTSPOverWebSocketBaseError;
 window.RTSPOverWebSocketPlayType = RTSPOverWebSocketPlayType;
 window.RTSPOverWebSocketPlayState = RTSPOverWebSocketPlayState;
 window.SunapiManager = SunapiManager;
+// Temperature context-menu group (docs/player/10-onvif-metadata-overlay.md,
+// REQ-PLY-119/120) -- device.ts's applyTemperatureDetectionCapability() uses
+// this directly to read attributes.cgi's per-channel
+// Eventsource/Support/BoxTemperatureDetection flag, the same way legacy
+// code already reads other per-channel capability attributes.
+window.XmlParser = XmlParser;
 // Base class for the "Bypass Untrusted Certificate" WebSocket relay — see
 // scripts/nativeWebSocketTransport.ts and docs/native-https-proxy/DESIGN.md.
 // Subclassed there (extends Transport, overriding just the protected

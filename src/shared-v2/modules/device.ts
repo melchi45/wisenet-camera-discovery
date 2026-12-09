@@ -10,11 +10,119 @@ import { state } from './state';
 import { changedebug, checkUserAccount, applySearchByUTCTimeCapability, fastJsonStringfy } from './helpers';
 import { populateChannelSelect, renderVideoProfileInfo, setChannelWidgetMode, setProfileWidgetMode } from './videoProfile';
 import { updatePlaybackSunapiUIVisibility, refreshRuleSelectForChannelChange, resetPlaybackSearchStateForChannelChange, fetchDeviceLanguage } from './playbackCalendar';
+import { applySipSupport, resetSipCall } from './sipCall';
 
 declare var IS_EXTENSION: boolean;
 declare var SunapiError: any;
 declare var RTSPOverWebSocketBaseError: any;
 declare var AuthError: any;
+declare var XmlParser: any;
+
+// docs/player/10-onvif-metadata-overlay.md REQ-PLY-119/120 (Temperature
+// context-menu group) -- attributes.cgi's per-channel capability flags,
+// confirmed live against a real TNM-C2712TDR, both under the same
+// <group name="Eventsource"><category name="Support">
+//   <channel number="N"><attribute name="BoxTemperatureDetection" type="bool" .../>
+//   <channel number="N"><attribute name="TemperatureDifference" type="bool" .../>
+const EVENTSOURCE_SUPPORT_GROUP = 'Eventsource/Support/';
+
+/** Mirrors `SunapiManager.detectSipSupport()`'s own dual-shape handling
+ *  (`attributes` is either the raw XML string or an already-parsed JSON
+ *  object -- see that method's doc comment for why both exist), but this
+ *  capability is per-*channel*, not device-wide, so it needs `channelIndex`
+ *  (0-based, matching attributes.cgi's own `channel number="N"`) too.
+ *  Shared by `detectTemperatureDetectionSupport()`/
+ *  `detectTemperatureDifferenceSupport()` below -- both flags live under the
+ *  same `Eventsource/Support` group/category, differing only in attribute
+ *  name.
+ *
+ *  The XML branch is confirmed against a real device (see the comment
+ *  above), via the same `XmlParser` class `SunapiManager` itself uses
+ *  internally (`window.XmlParser`, exposed by `legacy-globals-bridge.js`
+ *  specifically for this). The JSON-object branch is an **unverified
+ *  guess** -- no existing code in this repo documents attributes.cgi's
+ *  per-channel JSON shape at all (see `SunapiManager.ts`'s own
+ *  `detectSipSupport()` comment on the analogous, device-wide-only, gap);
+ *  adjust the candidate lookup here if a real JSON-firmware device proves
+ *  it wrong. */
+function detectEventsourceSupportFlag(attributes: unknown, attributeName: string, channelIndex: number): boolean {
+  if (typeof attributes === 'string') {
+    const perChannel = new XmlParser().parseAttributeSectionByChannel(attributes, EVENTSOURCE_SUPPORT_GROUP + attributeName);
+    return perChannel[channelIndex] === true;
+  }
+  if (typeof attributes === 'object' && attributes !== null) {
+    const record = attributes as Record<string, any>;
+    const candidate =
+      record?.Eventsource?.Support?.Channel?.[channelIndex]?.[attributeName] ??
+      record?.Channel?.[channelIndex]?.Eventsource?.Support?.[attributeName];
+    return candidate === true || candidate === 'True' || candidate === 'true';
+  }
+  return false;
+}
+
+function detectTemperatureDetectionSupport(attributes: unknown, channelIndex: number): boolean {
+  return detectEventsourceSupportFlag(attributes, 'BoxTemperatureDetection', channelIndex);
+}
+
+function detectTemperatureDifferenceSupport(attributes: unknown, channelIndex: number): boolean {
+  return detectEventsourceSupportFlag(attributes, 'TemperatureDifference', channelIndex);
+}
+
+// Early Fire Detection context-menu group (REQ-PLY-121/124, requested directly
+// by the user) -- same Eventsource/Support/<N> shape as
+// BoxTemperatureDetection/TemperatureDifference above:
+//   <channel number="N"><attribute name="EarlyFireDetection" type="bool" .../>
+function detectEarlyFireDetectionSupport(attributes: unknown, channelIndex: number): boolean {
+  return detectEventsourceSupportFlag(attributes, 'EarlyFireDetection', channelIndex);
+}
+
+// REQ-PLY-136 ("Motion Detection" row, rtsp-over-websocket's Onvif Event
+// group), requested directly by the user with the exact attribute given:
+//   <channel number="N"><attribute name="VA.MotionDetection" type="bool" value="True" .../>
+// Same `Eventsource/Support/<N>` shape as BoxTemperatureDetection/
+// TemperatureDifference/EarlyFireDetection above -- confirmed by the player
+// library's own `AttributeService.ts` (rtsp-over-websocket's
+// src/player/network/http/AttributeService.ts), which independently looks up
+// the identical `'Eventsource/Support/VA.MotionDetection'` path (a separate,
+// more general attributes.cgi parser not otherwise wired into this file's own
+// capability detection).
+function detectMotionDetectionSupport(attributes: unknown, channelIndex: number): boolean {
+  return detectEventsourceSupportFlag(attributes, 'VA.MotionDetection', channelIndex);
+}
+
+// REQ-PLY-138 (rtsp-over-websocket's `motionDetectionRoiType` property),
+// requested directly by the user with the exact attribute given:
+//   <attribute name="ROIType" type="enum" value="Polygon" accesslevel="admin"/>
+// Confirmed live at `Eventsource/Support/ROIType` by the player library's own
+// `AttributeService.ts` (`mAttributes.ROIType = xmlParser.parseAttributeSection(
+// response.data, 'Eventsource/Support/ROIType')`) -- unlike
+// `detectEventsourceSupportFlag()`'s own flags above, this is device-wide
+// (`parseAttributeSection`, no per-channel `Channel[]` array/`channelIndex`
+// param), matching how `attributes.cgi`'s sibling `Eventsource/Limit/MaxROI`
+// (the max point count a `"Polygon"`-mode ROI can have -- `8` on the device
+// the user's own capture came from) is also device-wide there. Per explicit
+// user answer, anything other than exactly `"Polygon"` (including the
+// attribute being absent entirely, e.g. an older device predating this
+// capability) MUST be treated as `"Rectangle"` -- a Rectangle-mode ROI's
+// `Coordinates` is exactly two points (`[topLeft, bottomRight]`), not an
+// arbitrary polygon.
+function detectRoiType(attributes: unknown): 'Rectangle' | 'Polygon' {
+  if (typeof attributes === 'string') {
+    const result = new XmlParser().parseAttributeSection(attributes, EVENTSOURCE_SUPPORT_GROUP + 'ROIType');
+    return Array.isArray(result) && result[0] === 'Polygon' ? 'Polygon' : 'Rectangle';
+  }
+  if (typeof attributes === 'object' && attributes !== null) {
+    // Unverified guess, same "no existing code documents attributes.cgi's
+    // JSON shape" gap `detectEventsourceSupportFlag()`'s own JSON branch
+    // already flags -- adjust if a real JSON-firmware device proves it
+    // wrong. Device-wide, so no `Channel?.[channelIndex]` indexing here.
+    const record = attributes as Record<string, any>;
+    const candidate = record?.Eventsource?.Support?.ROIType;
+    const value = Array.isArray(candidate) ? candidate[0] : candidate;
+    return value === 'Polygon' ? 'Polygon' : 'Rectangle';
+  }
+  return 'Rectangle';
+}
 
 export function setdevicetype(): void {
   try {
@@ -193,6 +301,25 @@ export function initSunapiManager(): void {
     let videoChannels: any[] = [];
 
     const player = state.getSelectedPlayer();
+    // REQ-PLY-125 (rtsp-over-websocket) follow-up, reported directly by the
+    // user: every reconnect path (changehostname/changeport/changehttptype/
+    // changechannel, plus on_change_use_sunapi_client()'s own On branch) ends
+    // up here, and each one discards `state.device`/re-inits `state
+    // .getSunapiManager()` against a possibly different device/channel --
+    // without this, a 1s `action=check` poll left running from the
+    // *previous* connection's Early Fire Detection Show toggle would keep
+    // hitting whatever channel it was started for, stale or not, since
+    // nothing about `init()` itself stops it. Stopping it unconditionally
+    // here (before the new connection's own `attributes.cgi`/capability
+    // re-detection even runs) guarantees a fresh connection never inherits a
+    // leftover poll; the Show toggle itself (still visually reset to Off by
+    // this same call) starts a new one cleanly if turned back on against the
+    // new connection. Idempotent -- see `stopEarlyFireDetection()`'s own doc
+    // comment.
+    player.stopEarlyFireDetection();
+    // FR-8.7: 같은 이유로 이전 연결의 SIP 폴링/버튼도 여기서 먼저 정리한다 --
+    // 새 연결이 SIP를 지원하면 아래 attributes.cgi 핸들러가 다시 켠다.
+    resetSipCall();
     state.device.user = state.device.username = (document.getElementById('username') as HTMLInputElement).value;
     state.device.password = (document.getElementById('password') as HTMLInputElement).value;
     state.device.deviceType = player.device;
@@ -240,9 +367,118 @@ export function initSunapiManager(): void {
         if (attributes) {
           player.sunapiClient = state.getSunapiManager().getSunapiClient();
 
+          // FR-8.x: real bug, found live against a SIP-capable device with
+          // an untrusted TLS cert (the useNativeTlsProxy branch above) --
+          // SunapiManager.init() runs detectSipSupport() internally against
+          // its own attributes.cgi response, but init() itself is never
+          // called on that branch (NativeSunapiClient.initDevice() replaces
+          // it -- see that file's own comment on why), so detectSipSupport()
+          // never ran and SIP call support silently never activated, with no
+          // error anywhere since nothing ever tried the sipcall endpoint.
+          // Calling it explicitly here with this same already-resolved
+          // `attributes` covers that branch; on the plain init() branch it's
+          // a harmless idempotent re-run of what init() already did
+          // internally (identical `attributes`, same detection logic).
+          state.getSunapiManager().detectSipSupport(attributes);
+          // This just syncs the UI's initial visibility from the getter
+          // detectSipSupport() above just set -- see sipCall.ts's own header
+          // note on why this can't wait for the 'sipstatechange' event alone.
+          applySipSupport(state.getSunapiManager().supportSIP === true);
+
           state.deviceInformation.attributes = attributes;
           (document.getElementById('is_android') as HTMLInputElement).checked = state.deviceInformation.attributes.IsAndroid;
           player.android = state.deviceInformation.attributes.IsAndroid;
+          // REQ-PLY-119/120: Temperature context-menu group, gated on the
+          // *connected* channel's own capability -- channel is 1-based in
+          // this UI (#channel/`<rtsp-over-websocket channel="1">`), 0-based
+          // in attributes.cgi's own `channel number="N"` -- and, confirmed
+          // live, also 0-based for eventsources.cgi's own `Channel=` query
+          // param below (not the 1-based UI value), so the same
+          // `connectedChannelIndex` serves both.
+          const connectedChannelIndex = Math.max(0, Number(player.channel) - 1);
+          player.temperatureDetection = detectTemperatureDetectionSupport(attributes, connectedChannelIndex);
+          // "Difference" row -- a second, independent capability on the same
+          // Temperature group (see RTSPOverWebSocket.ts's own
+          // `temperatureGroupElement` field comment for why the group and
+          // its two rows are gated separately). Requested directly by the
+          // user. Unlike Coordinate (whose data arrives entirely over the
+          // metadata track), Difference also needs its rule catalog
+          // (`RuleName` -> `ThresholdTemperature`) fetched once via SUNAPI
+          // REST before any live event can be resolved to a threshold value
+          // -- fired here as a background fetch (not awaited/chained into
+          // the rest of this promise chain, same "fire and forget" shape as
+          // fetchDeviceLanguage() below) since the Temperature group's own
+          // visibility and the Coordinate row don't need to wait for it.
+          player.temperatureDifference = detectTemperatureDifferenceSupport(attributes, connectedChannelIndex);
+          if (player.temperatureDifference) {
+            state
+              .getSunapiManager()
+              .getTemperatureDifferenceRules(connectedChannelIndex)
+              .then((rules: any) => {
+                player.temperatureDifferenceRules = rules;
+              })
+              .catch((error: any) => {
+                console.error('getTemperatureDifferenceRules', error);
+              });
+          }
+          // REQ-PLY-134/135: the "Temperature" row's own ROI catalog + live
+          // `Enable` flag, requested directly by the user with a real device
+          // capture as proof -- unlike `temperatureDetection`/
+          // `temperatureDifference` above (both plain `attributes.cgi`
+          // capability flags), `Enable` isn't in `attributes.cgi` at all, so
+          // it needs an actual SUNAPI fetch of its own. Gated on
+          // `player.temperatureDetection` (no point fetching Box Temperature
+          // Detection's own runtime config on a channel that doesn't support
+          // the feature at all), same eager "fire and forget" shape as
+          // Temperature Difference's own rule-catalog fetch just above --
+          // the new "Temperature" row's visibility doesn't need to wait for
+          // this to resolve, `RTSPOverWebSocket.applyTemperatureMenuState()`
+          // just keeps the row hidden until `temperatureRoiEnable` arrives.
+          if (player.temperatureDetection) {
+            state
+              .getSunapiManager()
+              .getBoxTemperatureDetectionConfig(connectedChannelIndex)
+              .then((config: any) => {
+                player.temperatureRoiEnable = config?.enable ?? false;
+                player.temperatureRois = config?.rois ?? [];
+              })
+              .catch((error: any) => {
+                console.error('getBoxTemperatureDetectionConfig', error);
+              });
+          }
+          // REQ-PLY-121: "Onvif Event" context-menu group (Smoke + Early
+          // Fire Detection rows), requested directly by the user -- unlike
+          // Temperature Difference above, the rule catalog itself is only
+          // fetched once the "Early Fire Detection" Show/Hide toggle is
+          // turned on (see earlyFireDetection.ts's own header comment), not
+          // eagerly here; this only sets the capability flag that decides
+          // whether the context menu shows the group at all.
+          player.earlyFireDetection = detectEarlyFireDetectionSupport(attributes, connectedChannelIndex);
+          // REQ-PLY-136: "Motion Detection" row (Onvif Event group),
+          // requested directly by the user with real attributes.cgi/
+          // eventsources.cgi captures as proof. Unlike Temperature's
+          // "Enable" flag (fetched from the ROI endpoint itself), this
+          // endpoint's response carries no such flag -- `attributes.cgi`'s
+          // `VA.MotionDetection` is the row's only gate, so the ROI catalog
+          // fetch below is unconditional once that capability is true (no
+          // separate `motionDetectionEnable`-style property needed).
+          player.motionDetection = detectMotionDetectionSupport(attributes, connectedChannelIndex);
+          // REQ-PLY-138: device-wide, independent of `motionDetection`
+          // itself (the ROI shape convention isn't per-channel) -- set
+          // unconditionally, not just inside the `if` below, so it's already
+          // correct by the time any ROI catalog resolves.
+          player.motionDetectionRoiType = detectRoiType(attributes);
+          if (player.motionDetection) {
+            state
+              .getSunapiManager()
+              .getMotionDetectionConfig(connectedChannelIndex)
+              .then((config: any) => {
+                player.motionDetectionRois = config?.rois ?? [];
+              })
+              .catch((error: any) => {
+                console.error('getMotionDetectionConfig', error);
+              });
+          }
           applySearchByUTCTimeCapability(attributes, changeusegmt);
           // FR-7.8.1 v2: fired here, only once attributes.cgi's 200 OK is in
           // hand, not synchronously alongside init() from
@@ -358,6 +594,9 @@ export function initSunapiManager(): void {
       })
       .catch((error: any) => {
         console.error('error', error);
+        // FR-8.7: init 실패는 아래에서 SUNAPI 체크박스를 Off로 되돌리므로, SIP
+        // 폴링/버튼도 같이 정리해서 "SUNAPI Off인데 Call 버튼만 남는" 상태를 막는다.
+        resetSipCall();
         if (error instanceof SunapiError) {
           (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = false;
           (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.errorCode) + '<br>Error: ' + error.message + '</h4></div>');
@@ -385,6 +624,20 @@ export function on_change_use_sunapi_client(): void {
   const checkbox = document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement;
   if (checkbox.checked === false) {
     state.getSelectedPlayer().sunapiClient = null;
+    // REQ-PLY-125 (rtsp-over-websocket) follow-up, reported directly by the
+    // user: `eventsources.cgi?msubmenu=earlyfiredetection&action=check` kept
+    // firing after the SUNAPI connection itself was turned off here -- the
+    // player's own `stop()` only covers the RTSP-stream lifecycle, but the
+    // 1s check poll (running on this page's own `state.getSunapiManager()`
+    // instance) belongs to the *SUNAPI connection's* lifecycle instead,
+    // which this branch owns. The reconnect branch below doesn't need its
+    // own call here -- see `initSunapiManager()`'s own comment, which covers
+    // every reconnect path (this `else` branch included) in one place.
+    // Idempotent (a no-op if nothing was ever shown) -- see
+    // `stopEarlyFireDetection()`'s own doc comment.
+    state.getSelectedPlayer().stopEarlyFireDetection();
+    // FR-8.7: SUNAPI Off -- SIP 폴링 중지 + Call 버튼 숨김(Talk 아이콘 복원).
+    resetSipCall();
     // No SUNAPI channel/profile list to choose from anymore.
     setChannelWidgetMode(false);
     setProfileWidgetMode(false);

@@ -1,0 +1,122 @@
+/* Textarea search-bar component styles -- see docs/textarea-search-component/
+   (MRD/PRD/SRS/DESIGN/TC) for the full spec. Reuses window.css's --accent/
+   --text-muted/--danger/etc. custom properties, same as switch.css/
+   disclosure.css, so it always matches the page's current light/dark theme.
+   input/button base look (border, padding, focus ring) already comes from
+   window.css's global `input, select, textarea` / `button` rules -- only
+   layout and the few state-specific rules below are needed here. */
+
+.ts-search {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ts-search-input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.ts-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.ts-search-input-error {
+  border-color: var(--danger) !important;
+}
+
+.ts-search-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-family: monospace;
+  font-size: 1.1rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ts-search-count {
+  min-width: 3.5em;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Wraps the target <textarea> only to give the match gutter below a
+   positioning context -- no visual effect of its own (the textarea's own
+   width/height/border/background are all untouched). */
+.ts-textarea-wrap {
+  position: relative;
+  display: block;
+}
+
+/* A slim minimap-style strip along the textarea's right edge, one tick per
+   matching line at its proportional position in the full (unscrolled)
+   content -- not tied to current scroll position, so it never needs
+   updating on scroll. pointer-events: none so it never blocks clicking the
+   textarea or its native scrollbar underneath. */
+.ts-match-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 2px;
+  width: 5px;
+  pointer-events: none;
+}
+
+.ts-match-tick {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0.5;
+  /* Overrides .ts-match-gutter's own pointer-events: none -- individual
+     ticks are clickable (jump to that match, SRS FR-17.1) even though the
+     rest of the gutter strip stays click-through to the textarea/scrollbar
+     underneath. */
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ts-match-tick-current {
+  opacity: 1;
+  height: 4px;
+}
+
+/* Archived-search results (src/component/log-archive/'s onSearchArchive) --
+   a plain, read-only list, deliberately styled distinctly from the live
+   textarea (monospace, boxed) rather than looking like part of it, since
+   these lines live in a file on disk, not in the target <textarea>. */
+.ts-archive-results {
+  flex-basis: 100%;
+  max-height: 160px;
+  overflow-y: auto;
+  margin-top: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: monospace;
+  font-size: 1.05rem;
+}
+
+.ts-archive-results-item {
+  padding: 2px 6px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ts-archive-results-item:last-child {
+  border-bottom: none;
+}
+
+.ts-archive-results-note {
+  padding: 2px 6px;
+  color: var(--text-muted);
+  font-style: italic;
+}

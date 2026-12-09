@@ -30,6 +30,9 @@
     <link rel="stylesheet" type="text/css" href="css/split-layout.css" async>
     <link rel="stylesheet" type="text/css" href="css/switch.css" async>
     <link rel="stylesheet" type="text/css" href="css/disclosure.css" async>
+    <link rel="stylesheet" type="text/css" href="css/textarea-search.css" async>
+    <link rel="stylesheet" type="text/css" href="css/log-archive.css" async>
+    <link rel="stylesheet" type="text/css" href="css/settings-dashboard.css" async>
     <link rel="stylesheet" type="text/css" href="css/calendar.css" async>
     <link rel="stylesheet" type="text/css" href="css/modal.css" async>
 
@@ -44,6 +47,16 @@
     <script type="text/javascript" src="window.js"></script>
   </head>
   <body>
+    <!-- Deliberately OUTSIDE #container -- a plain header, not a flex item
+         inside #container's own row/column split, so it can never affect
+         #video-panel/#control-panel sizing (see dynamicLayout.ts's own
+         comments on why #video-panel's size is locked to exactly the video
+         element's own dimensions; adding UI inside it broke that once
+         already). See docs/settings-dashboard-component/. -->
+    <header id="app_header">
+      <h1>Wisenet IP Installer</h1>
+      <button id="settings_button" type="button" aria-label="Settings" title="Settings">⚙️</button>
+    </header>
     <div id="container" class="container">
       <div id="video-panel">
         <div class="video sameRow">
@@ -498,6 +511,15 @@
                       <input type="checkbox" id="talk">
                     </div>
                   </div>
+                  <div id="sip_call_field" class="field" style="display:none">
+                    <label class="switch">Call:</label>
+                    <div id="sip_call_control">
+                      <button id="sip_call_start" class="ws-icon-btn ws-icon-btn-call" data-icon="call" title="Call"></button>
+                      <button id="sip_call_ringing" class="ws-icon-btn ws-icon-btn-ringing" data-icon="ringing" title="Ringing - click to answer" style="display:none"></button>
+                      <button id="sip_call_refuse" class="ws-icon-btn ws-icon-btn-refuse" data-icon="refuse" title="Refuse" style="display:none"></button>
+                      <button id="sip_call_disconnect" class="ws-icon-btn ws-icon-btn-disconnect" data-icon="disconnect" title="Disconnect" style="display:none"></button>
+                    </div>
+                  </div>
                   <div class="field">
                     <label for="audio_shift">Audio shift</label>
                     <input id="audio_shift" type="number" min="-5000" max="5000" step="1" value="0" size="6">
@@ -579,6 +601,8 @@
               </summary>
               <div class="disclosure-content">
                 <textarea id="debug" maxlength="5000" rows="50" cols="100"></textarea>
+                <div id="debug_search"></div>
+                <div id="debug_archive"></div>
               </div>
             </details>
           </div>
@@ -590,6 +614,8 @@
               </summary>
               <div class="disclosure-content">
                 <textarea id="result" maxlength="10000" rows="10" cols="200"></textarea>
+                <div id="discovery_search"></div>
+                <div id="discovery_archive"></div>
               </div>
             </details>
           </div>
@@ -603,6 +629,8 @@
               </summary>
               <div class="disclosure-content">
                 <textarea id="rtsp" maxlength="5000" rows="50" cols="100"></textarea>
+                <div id="rtsp_search"></div>
+                <div id="rtsp_archive"></div>
               </div>
             </details>
           </div>
@@ -628,10 +656,26 @@
                   </div>
                 </div>
                 <textarea id="onvif_info" maxlength="5000" rows="50" cols="100"></textarea>
+                <div id="onvif_search"></div>
+                <div id="onvif_archive"></div>
               </div>
             </details>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- A dedicated modal instance (docs/settings-dashboard-component/), not
+         modals.ts's window.popup()/#myModal below -- that API replaces
+         #myModal's content via innerHTML(message), fine for its own static
+         alert-style text but not suited to mounting real, live-listening
+         <input> elements. Reuses modal.css's existing .modal-popup/
+         .modal-content-popup/.close-popup classes for visual consistency. -->
+    <div id="settings_modal" class="modal-popup">
+      <div class="modal-content-popup">
+        <span class="close-popup">&times;</span>
+        <h2>Settings</h2>
+        <div id="settings_form"></div>
       </div>
     </div>
 

@@ -21,7 +21,20 @@ const { URL } = require('url');
 
 const PORT = Number(process.argv[2]) || 9301;
 
-const ATTRIBUTES = { Initialized: true, IsAndroid: false, SearchByUTCTime: true, MaxChannel: 1 };
+const ATTRIBUTES = { Initialized: true, IsAndroid: false, SearchByUTCTime: true, MaxChannel: 1, SIP: true };
+
+// network.cgi?msubmenu=sipcall (SIP call support) -- mutable, in-memory
+// fixture state so a Playwright spec can drive the real Idle -> Ringing ->
+// Call -> Idle flow without faking real SIP signaling. `action=check` just
+// reads the current state; `action=control&CallRequest=StartVMS` flips to
+// Ringing immediately and auto-advances to Call after a short delay (real
+// SIP call setup isn't instant); `CallRequest=StopVMS` resets to Idle right
+// away (covers both "refuse while Ringing" and "disconnect an active Call").
+// Field names/shape are this codebase's own best-effort guess (see
+// SunapiManager.ts's `detectSipSupport()`/`startSipCallPolling()` doc
+// comments) -- unverified against a real SIP-capable device.
+const SIP_CALL_STATE = { CallState: 'Idle', TestCallState: 'Idle' };
+let sipCallAdvanceTimer = null;
 
 // getDeviceInfo (FR-7.8.1) -- exact shape the user supplied, `Language`
 // included since that's the field FR-7.8.1's language-dropdown default
@@ -285,6 +298,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const pathname = url.pathname;
   const msubmenu = url.searchParams.get('msubmenu');
+  const action = url.searchParams.get('action');
   console.log('[mock-sunapi]', req.method, req.url);
 
   if (pathname === '/stw-cgi/attributes.cgi' || pathname === '/stw-cgi/attributes.cgi/attributes') {
@@ -349,6 +363,44 @@ const server = http.createServer((req, res) => {
     if (msubmenu === 'timeline') {
       json(res, 200, TIMELINE);
       return;
+    }
+  }
+
+  if (pathname === '/stw-cgi/network.cgi') {
+    if (msubmenu === 'sipcall') {
+      if (action === 'check') {
+        json(res, 200, SIP_CALL_STATE);
+        return;
+      }
+      if (action === 'control') {
+        const callRequest = url.searchParams.get('CallRequest');
+        if (callRequest === 'StartVMS') {
+          if (sipCallAdvanceTimer) {
+            clearTimeout(sipCallAdvanceTimer);
+          }
+          SIP_CALL_STATE.CallState = 'Ringing';
+          SIP_CALL_STATE.TestCallState = 'Idle';
+          // Real SIP call setup isn't instant -- auto-advance to Call after
+          // a short delay so a Playwright spec can observe the full
+          // Idle -> Ringing -> Call transition without faking signaling.
+          sipCallAdvanceTimer = setTimeout(() => {
+            SIP_CALL_STATE.CallState = 'Call';
+            sipCallAdvanceTimer = null;
+          }, 2000);
+          json(res, 200, { Channel: 0 });
+          return;
+        }
+        if (callRequest === 'StopVMS') {
+          if (sipCallAdvanceTimer) {
+            clearTimeout(sipCallAdvanceTimer);
+            sipCallAdvanceTimer = null;
+          }
+          SIP_CALL_STATE.CallState = 'Idle';
+          SIP_CALL_STATE.TestCallState = 'Idle';
+          json(res, 200, { Channel: 0 });
+          return;
+        }
+      }
     }
   }
 

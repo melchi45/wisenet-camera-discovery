@@ -1,10 +1,20 @@
 // Debug/Discovery/RTSP disclosure panels -- SRS FR-12. See
-// docs/disclosure-component/ for the mountDisclosure() component itself.
+// docs/disclosure-component/ for the mountDisclosure() component itself,
+// docs/textarea-search-component/ for the per-panel mountTextareaSearch()
+// sticky-scroll + search bar wired in alongside each one below, and
+// docs/log-archive-component/ for the mountLogArchive() "Save to file"
+// button + rotation (whose settings live in
+// docs/settings-dashboard-component/, mounted once at the bottom of
+// setupDebugPanels() below since this function already owns everything
+// about the four log panels).
 
 import { mountDisclosure } from '../../component/disclosure/disclosure';
+import { mountTextareaSearch } from '../../component/textarea-search/textarea-search';
+import { mountLogArchive } from '../../component/log-archive/log-archive';
+import { mountSettingsDashboardTrigger, mountSettingsForm } from '../../component/settings-dashboard/settings-dashboard';
 import { mountSwitch } from '../../component/switch/switch';
 import { state } from './state';
-import { scrollbottom, scrollbottomonvif } from './helpers';
+import { scrollbottom, scrollbottomonvif, trimLogPanel } from './helpers';
 
 export function oncleardebug(): void {
   (document.getElementById('debug') as HTMLTextAreaElement).value = '';
@@ -63,12 +73,45 @@ export function setupDebugPanels(): void {
     headerCheckboxId: 'use_debug',
     headerButtonId: 'clear_debug',
   });
+  const debugArchive = mountLogArchive({ containerId: 'debug_archive', targetId: 'debug' });
+  mountTextareaSearch({ containerId: 'debug_search', targetId: 'debug', onSearchArchive: debugArchive.searchArchive });
+
   mountDisclosure({ containerId: 'discovery_disclosure', defaultOpen: false });
+  const discoveryArchive = mountLogArchive({ containerId: 'discovery_archive', targetId: 'result' });
+  mountTextareaSearch({ containerId: 'discovery_search', targetId: 'result', onSearchArchive: discoveryArchive.searchArchive });
+
   mountDisclosure({ containerId: 'rtsp_disclosure', defaultOpen: false });
+  const rtspArchive = mountLogArchive({ containerId: 'rtsp_archive', targetId: 'rtsp' });
+  mountTextareaSearch({ containerId: 'rtsp_search', targetId: 'rtsp', onSearchArchive: rtspArchive.searchArchive });
+
   mountDisclosure({
     containerId: 'onvif_disclosure',
     defaultOpen: false,
     headerCheckboxId: 'use_onvif',
     headerButtonId: 'clear_onvif',
   });
+  const onvifArchive = mountLogArchive({ containerId: 'onvif_archive', targetId: 'onvif_info' });
+  mountTextareaSearch({ containerId: 'onvif_search', targetId: 'onvif_info', onSearchArchive: onvifArchive.searchArchive });
+
+  // `#result` is the one log panel this codebase does NOT own the append
+  // path for: `src/shared/scripts/socket.ts`'s logStatus()/displayResult()
+  // write `resultTextarea.value += ...` directly and are reused unmodified
+  // from `src/shared/` (docs/window-ui/PRD.md's Non-Goals), so it never went
+  // through appendLogPanelLine() and had no ceiling at all -- it grew for the
+  // life of the page. Hooking the `discover` event socket.ts already
+  // dispatches on `window` (from displayResult(), i.e. once per discovered
+  // device) applies the same limit as the other three panels without forking
+  // socket.ts. logStatus()'s own status-line writes don't dispatch it, so
+  // those are only accounted for at the next discover -- fine, since
+  // helpers.ts's syncPanelTrimState() re-derives the accounting from
+  // `textLength` whenever it finds it stale.
+  window.addEventListener('discover', () => {
+    const resultEl = document.getElementById('result') as HTMLTextAreaElement | null;
+    if (resultEl !== null) {
+      trimLogPanel(resultEl);
+    }
+  });
+
+  mountSettingsDashboardTrigger({ buttonId: 'settings_button', modalId: 'settings_modal' });
+  mountSettingsForm('settings_form');
 }

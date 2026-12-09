@@ -1,0 +1,19 @@
+/* Log archive component styles -- see docs/log-archive-component/
+   (MRD/PRD/SRS/DESIGN/TC). Reuses window.css's --text-muted/etc custom
+   properties, same convention as switch.css/disclosure.css/
+   textarea-search.css. The "Save to file" button itself needs no rules of
+   its own -- it looks like every other button via window.css's global
+   `button` rule. */
+
+.la-archive {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.la-status {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}

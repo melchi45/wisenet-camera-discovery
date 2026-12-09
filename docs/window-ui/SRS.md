@@ -94,6 +94,26 @@
 | 2.51 | 2026-09-10 | Youngho Kim | FR-7.1/FR-7.8 real bug fix, reported directly by the user: turning SUNAPI Off while Play Type was already Playback silently re-connected SUNAPI and re-checked the switch. Root cause: `updatePlaybackSunapiUIVisibility()`'s `showManual` was `isPlayback && !showCalendar` — with SUNAPI just turned Off, `showCalendar` (`isPlayback && isSunapiOn`) went `false`, making `showManual` `true`, which fired `updateManualPlaybackPanelVisibility(true)`'s default "1 day ending now" search; `runManualTimelineSearch()`'s own FR-7.1 "self-initializing a SUNAPI session if needed" convenience then re-called `initSunapiManager()` (since `on_change_use_sunapi_client()`'s Off branch had just nulled `player.sunapiClient`), whose success handler re-checks `#use_sunapi_client_checkbox`. Asked the user which behavior they wanted (preserve the auto-reconnect-on-fresh-entry convenience but suppress it specifically for an explicit Off, vs. simply require SUNAPI On for any Playback search UI) — chose the latter for simplicity. `showManual` now also requires `isSunapiOn`; combined with `showCalendar`'s own identical requirement, Playback search (`#playback_control`/`#playback_control_calendar`) and `#timeline`'s wrapper (`#playback-calendar-timeline`) are now ALL hidden whenever SUNAPI is Off, regardless of Play Type — retiring FR-7.1's self-init convenience in practice (the panel it was attached to is never shown without SUNAPI already On any more). Verified with a Playwright script simulating SUNAPI On -> Playback -> SUNAPI Off (no real device needed, `player.sunapiClient` set to a dummy object directly): before the fix this reproduced the re-check; after, `#use_sunapi_client_checkbox` stays unchecked, both search panels and `#timeline`'s wrapper hide, and no SUNAPI-ish request fires. See `docs/window-ui/DESIGN.md`'s corresponding entry. |
 | 2.52 | 2026-09-10 | Youngho Kim | Added FR-8.6, requested directly by the user against `src/shared-v2/` right after the identical fix landed in `src/shared/window.ts` (that file's own `MEMORY.md`/`docs/architecture.md` entries) — same day, same shape: `#talk`/`#unmute`/`#mute` restyled to match `#sunapi_toggle`'s segmented-pill look (`#talk_toggle` checkbox target, `#mute_toggle` button-group target), and `#talk` — previously a "Known dead control", removed from that table below — wired to the player's real `talk(flag)` method via new `changetalk()` in `audio.ts`. Not a `src/shared/`-vs-`src/shared-v2/` deviation — both trees now wire `#talk` identically. Verified with a Playwright script (`player.talk` stubbed, `isplay` overridden via `Object.defineProperty` since it's getter-only) confirming `changetalk()` calls `talk(true)`/`talk(false)` on toggle, and a screenshot matching `src/shared/`'s own rendering pixel-for-pixel in layout. See `docs/window-ui/DESIGN.md`'s corresponding entry. |
 | 2.53 | 2026-09-10 | Youngho Kim | FR-8.1/FR-8.4/FR-8.5/FR-8.6 real bug fix, reported directly by the user: clicking Mute/Unmute appeared to trigger a full RTSP reconnect (a real device RTSP log was pasted: TEARDOWN of the old `Session`, then a fresh `OPTIONS`(`CSeq: 1`)/`DESCRIBE`/`SETUP`×3/`PLAY` with a brand-new `Session` id). Traced through `@melchi45/rtsp-over-websocket`'s full call chain for both commands: `mute()`/`unmute()` (`cmd: 'audioIn'`) route to `MediaRouter.ts`'s `controlAudioPlayer()` — purely local (a `mute` flag plus, for canvas-type players, creating/destroying the local `AudioPlayerAAC`/`AudioPlayerGxx` decoder) — no `RtspClient`/network involvement at all. `talk()` (`cmd: 'audioOut'`) instead routes to `StreamPlayer.ts`'s `controlAudioOut()` → `open(null, audioOutStatus)`, whose `info === null` branch unconditionally does `close()` then `startStreaming()` once Teardown/Options is reached — exactly the pasted log's shape. Root cause of the user's confusion: `onchangemute()` was tying `#talk`'s `disabled` state to mute/unmute status, an unrelated coupling — the user provided the correct full lifecycle instead: page load — `#unmute`/`#mute` disabled, default Muted; connect+Play — enabled, still Muted (Unmute plays incoming RTP audio locally, no reconnect); Talk — disabled at page load, enabled only once Live mode is `PLAYING`, disabled for Playback (where turning it on would be the real, expected RTSP reconnect for 2-way audio). Implemented: `onstatechange()`'s `PLAYING` case (`videoControl.ts`) now sets `#talk.disabled = playType !== LIVE` directly; `onchangemute()` (`audio.ts`) no longer touches `#talk` at all; `setupAudio()` now calls `muteSwitch.setValue('muted')` right after mounting, matching `MediaRouter.ts`'s own `_mute = true` default (previously showed "Unmute" active by default, a real mismatch — `mountSwitch()`'s button-group default is simply "first option," unaware of this field). Verified with Playwright (`waitUntil: 'networkidle'`, since an earlier attempt with `waitUntil: 'load'` read state before `setupAudio()` had actually run and looked like the fix hadn't taken effect) — default state now correctly shows "Mute" active. `src/shared/window.ts` intentionally left unchanged, per the user's explicit instruction earlier this session not to touch that tree. |
+| 2.54 | 2026-09-10 | Youngho Kim | FR-8.6, requested directly by the user against `src/shared-v2/` only (explicitly confirmed, not `src/shared/`): `#talk_toggle` restyled from the Off\|On text pill to a single microphone icon whose color alone shows state — gray (`var(--text-muted)`) when Off, accent-blue when On, with a circular hover background as the "this is clickable" cue. A first attempt kept the existing `'segmented'` variant and gave both pill options `icon: 'mic'` (`docs/switch-component/SRS.md` FR-13) — the user corrected this live: two mic-icon segments read as "two microphones," not the one-icon-that-changes-color they'd asked for. Landed as FR-14's new `'icon-toggle'` variant instead (`docs/switch-component/`), a single icon element recolored via the checkbox's own `:checked` state — `audio.ts`'s `mountSwitch()` call for `#talk_toggle` now passes `variant: 'icon-toggle'` (still 2 `options` entries, both `icon: 'mic'`, per FR-14's "checked option's icon wins" rule — value/label bookkeeping only, same as before). Verified visually via Playwright screenshots: default (gray, unchecked), hover (circular highlight), and forced-checked (accent blue). |
+| 2.55 | 2026-09-10 | Youngho Kim | Added FR-8.7: SIP call support for SIP-capable devices, requested directly by the user with a full spec (Talk icon replacement, 0.5s status polling, Call/Ringing/Refuse/Disconnect flow), refined via `AskUserQuestion` (distinct icons over a single recolored one; poll always while SUNAPI is connected, not just during an active call; TestCallState Success/Failure also surfaced as a toast; the mock server extended to cover this). Companion `@melchi45/rtsp-over-websocket` change: `SunapiManager` gained `EventTarget`, SIP capability detection in `init()`, 500ms status polling, and `startSipCall()`/`stopSipCall()` (see that repo's own `docs/player/02-network.md`). `src/shared/window.ts` untouched, per this session's scope constraint. Verified with `tests/window-ui-equivalence/sip-call.spec.ts` against an extended `tools/mock-sunapi-server/` fixture (both `npx tsc -b` in `rtsp-over-websocket` and `npx tsc -p src/shared-v2/tsconfig.window.json` type-check clean). See `docs/window-ui/DESIGN.md`'s corresponding entry. |
+| 2.56 | 2026-09-11 | Youngho Kim | FR-8.7 real bug fix, reported directly by the user against a real SIP-capable device as "`/stw-cgi/network.cgi?msubmenu=sipcall&action=check` 처리가 안되고 있습니다": `action=check` was never being sent at all when connecting via the native-TLS-proxy checkbox (FR-4.8). Root cause: `SunapiManager.detectSipSupport()` was private, callable only from `init()`'s own internal `attributes.cgi` success handler, but `NativeSunapiClient.initDevice()` (used instead of `init()` whenever the native-proxy checkbox is on) issues its own `attributes.cgi` GET and never had any way to reach it — confirmed live via the browser console: `attributes.cgi`'s XML correctly reported `Network/Support/SIP` as `True`, but the SUNAPI request sequence went straight from `attributes.cgi` to `getclientip`/`deviceinfo`/`videosource`/etc. with no `sipcall` request ever appearing, and (after a first, insufficient fix below) no error either. A first fix attempt changed `startSipCallPolling()`'s `.catch()` from the gated `debugLog.debug(...)` (silent unless a consumer opts into `debug: { network: true, level: 'debug' }`) to an unconditional `console.error(...)`, matching this codebase's convention for real request failures — correct on its own terms (the poll's failure path really was silent) but not the actual bug here, since the poll was never starting in the first place. Actual fix: made `detectSipSupport()` public and added an explicit `state.getSunapiManager().detectSipSupport(attributes)` call in `initSunapiManager()` right before the existing `applySipSupport()` read, using the same already-resolved `attributes` value on both the `init()` and native-proxy paths. See `@melchi45/rtsp-over-websocket`'s own `docs/player/02-network.md`/`MEMORY.md` for the full investigation and `docs/window-ui/DESIGN.md`'s corresponding entry. |
+| 2.57 | 2026-09-15 | Youngho Kim | Added FR-8.8: Temperature context-menu group capability wiring (`device.ts` reads `attributes.cgi`'s per-channel `Eventsource/Support/BoxTemperatureDetection` and sets `player.temperatureDetection`) — the actual context-menu group/overlay lives in `@melchi45/rtsp-over-websocket` (REQ-PLY-119/120). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
+| 2.58 | 2026-09-15 | Youngho Kim | Added FR-8.9: Temperature Difference row capability + rule-catalog wiring (`device.ts` reads `attributes.cgi`'s per-channel `Eventsource/Support/TemperatureDifference`, sets `player.temperatureDifference`, and fetches `SunapiManager.getTemperatureDifferenceRules(channelIndex)` in the background once detected) — the actual "Difference" row/banner lives in `@melchi45/rtsp-over-websocket` (REQ-PLY-122/123). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
+| 2.59 | 2026-09-15 | Youngho Kim | Added FR-8.10: Early Fire Detection group capability wiring, requested directly by the user. `device.ts` reads `attributes.cgi`'s per-channel `Eventsource/Support/EarlyFireDetection` (same group/category shape confirmed live for FR-8.8/8.9) and sets `player.earlyFireDetection`. Unlike FR-8.8/8.9's rule catalog (fetched eagerly once the capability is detected), Early Fire Detection's rule catalog is only fetched once the player's own "Early Fire Detection" Show/Hide toggle is turned on — new `earlyFireDetection.ts` module (wired from `playerEvents.ts`, same pattern as `sipCall.ts`) listens for the player's `earlyfiredetectionshow` event, calls `state.getSunapiManager()`'s new `getEarlyFireDetectionConfig()`/`getEarlyFireDetectionOptions()`, starts/stops its 1s `action=check` poll (`startEarlyFireDetectionPolling()`), and forwards results back via `earlyFireDetectionRules`/`earlyFireDetectionReadings` properties. The actual context-menu group ("Onvif Event" replacing the flat "ONVIF Event" row, with "Smoke"/"Early Fire Detection" rows) and overlay rendering live in `@melchi45/rtsp-over-websocket` (REQ-PLY-121/124). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
+| 2.60 | 2026-09-15 | Youngho Kim | FR-8.10 real bug fix, reported directly by the user: the `action=check` poll kept firing after playback stopped. Root cause: the poll runs on this page's own `state.getSunapiManager()` instance, whose lifecycle is the *SUNAPI connection*, not the RTSP stream `player.stop()` covers — turning `#use_sunapi_client_checkbox` off, or reconnecting via `changehostname`/`changeport`/`changehttptype`/`changechannel`/the checkbox's own On branch, never called `player.stop()` at all, so a poll started for a previous connection just kept running. Fixed by calling the player's new `stopEarlyFireDetection()` method (companion `@melchi45/rtsp-over-websocket` change, REQ-PLY-126) directly from `on_change_use_sunapi_client()`'s Off branch and from `initSunapiManager()` itself (covering every reconnect path in one place, since they all funnel through it). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
+| 2.61 | 2026-09-15 | Youngho Kim | Added FR-8.11: Box Temperature Detection ROI overlay + "Onvif Event" consolidation capability wiring, requested directly by the user with a real device capture as proof. `device.ts` fetches `SunapiManager.getBoxTemperatureDetectionConfig(channelIndex)` (gated on `player.temperatureDetection`, same eager shape as FR-8.9) and sets the new `player.temperatureRoiEnable`/`player.temperatureRois` — a live `eventsources.cgi`-sourced `Enable` flag, unlike every prior capability flag here, which all read `attributes.cgi` synchronously. The actual "Temperature" row/ROI overlay (colored red/green/neutral-gray by a new `tns1:RuleEngine/Radiometry/TemperatureAlarm` ONVIF event parser) and the Coordinate/Difference/Temperature rows' consolidation out of their own standalone "Temperature" group into "Onvif Event" both live in `@melchi45/rtsp-over-websocket` (REQ-PLY-134/135). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
+| 2.62 | 2026-09-15 | Youngho Kim | Added FR-8.12: "Motion Detection" row capability + ROI-catalog wiring, requested directly by the user with real `attributes.cgi`/`eventsources.cgi` captures as proof, revising FR-8.10's sibling REQ-PLY-131 (originally uncapability-gated) to require `attributes.cgi`'s per-channel `Eventsource/Support/VA.MotionDetection`. `device.ts` sets `player.motionDetection` from that flag and, when true, eagerly fetches the new `SunapiManager.getMotionDetectionConfig(channelIndex)` (`eventsources.cgi?msubmenu=videoanalysis2`, filtered to the `DetectionType: "MotionDetection"` entry) and sets `player.motionDetectionRois` — same eager, no-live-Enable-flag shape as FR-8.9 (unlike FR-8.11's `Enable` gate, this endpoint's response carries none). The actual ROI-box rendering + per-box blink (replacing REQ-PLY-131's original whole-video border blink) lives in `@melchi45/rtsp-over-websocket` (REQ-PLY-136). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
+| 2.63 | 2026-09-16 | Youngho Kim | Added FR-8.13: Motion Detection ROI shape-type wiring, requested directly by the user with the exact `attributes.cgi` attribute given, as a same-day follow-up after `@melchi45/rtsp-over-websocket`'s own REQ-PLY-137 ROI rendering fix shipped. `device.ts` reads `attributes.cgi`'s **device-wide** (not per-channel) `Eventsource/Support/ROIType` and sets the new `player.motionDetectionRoiType` (`'Polygon'`/`'Rectangle'`, defaulting to `'Rectangle'` when the attribute is anything else or absent). The actual Rectangle-vs-Polygon rendering branch (a Rectangle-type ROI's two-point `Coordinates` drawn as a plain rectangle instead of an invalid 2-point `clip-path` polygon) lives entirely in `@melchi45/rtsp-over-websocket` (REQ-PLY-138). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
+| 2.64 | 2026-09-16 | Youngho Kim | Added FR-12.8: sticky-scroll pause/resume + search bar for all four log panels, requested directly by the user. New component `src/component/textarea-search/` (`mountTextareaSearch()`) — see `docs/textarea-search-component/` for its own MRD/PRD/SRS/DESIGN/TC. `src/shared-v2/`-only per explicit user decision. See `docs/window-ui/DESIGN.md`'s corresponding entry. |
+| 2.65 | 2026-09-16 | Youngho Kim | FR-12.8 follow-up, requested directly by the user: Escape-to-clear, a case-sensitive toggle, a match gutter (every matching line, not just the current one), and content-change sync (`notifyContentChanged()`) so an active search doesn't go stale against newly-appended log lines. All in `docs/textarea-search-component/`'s own FR-14..FR-18 — no `window-ui` SRS changes beyond this entry, since the component's own public surface (`mountTextareaSearch()`'s call sites in `debugPanels.ts`) is unchanged. |
+| 2.66 | 2026-09-16 | Youngho Kim | Two real bugs in FR-12.8, reported directly by the user against the shipped build, both fixed in `docs/textarea-search-component/`'s own FR-19/FR-20/FR-21 — no `window-ui` SRS changes beyond this entry. (1) Typing could still disturb the target/steal focus (the v2.65-adjacent fix had been incomplete) — redesigned as deferred reveal + a new Search button. (2) `helpers.ts`'s `appendLogPanelLine()` now preserves scrollTop/selection around its own `.value =` assignment while paused, independent of `scrollbottom()`'s own gating. See `docs/textarea-search-component/DESIGN.md` and `MEMORY.md`. |
+| 2.67 | 2026-09-16 | Youngho Kim | User asked to remove the log panels' 100,000-character total cap and solve the resulting day-long-session memory concern another way. Two new sibling components, both `src/shared-v2/`-only, no `window-ui` SRS changes beyond this entry (their own SRS docs are authoritative, same convention as v2.65/v2.66): (1) `docs/log-archive-component/` (`mountLogArchive()`) — trimmed-off content is now preserved to a shared, user-picked folder (File System Access API's `showDirectoryPicker()`) instead of discarded, one `<targetId>.<N>.log` per panel, rotating at a configurable size threshold with configurable retention; wired into `docs/textarea-search-component/`'s search bar so a commit also searches that entire archived history (`onSearchArchive`, FR-22..FR-24 there). (2) `docs/settings-dashboard-component/` (`#app_header`/`#settings_button`/`#settings_modal`) makes the rotation threshold/retention count user-configurable at runtime — `manifest.json`/`.env` were both requested first and ruled out as not reaching browser-side code in either dist target (see `docs/settings-dashboard-component/MRD.md`). |
+| 2.68 | 2026-09-16 | Youngho Kim | Two more real bugs in `revealMatch()` (FR-12.8), reported directly by the user, both fixed in `docs/textarea-search-component/`'s own FR-8 — no `window-ui` SRS changes beyond this entry. (1) It never scrolled the PAGE to bring an off-screen panel into view, only its own internal scroll — fixed with `scrollIntoView()`. (2) The internal scrollTop calculation ignored line-wrapping — fixed with a hidden-mirror-`<div>` measurement. See `docs/textarea-search-component/DESIGN.md` and `MEMORY.md`. |
+| 2.69 | 2026-09-16 | Youngho Kim | A deeper root cause behind the same class of report (FR-12.8), found after v2.68 shipped and reported directly by the user (a revealed match's gutter tick continuously drifting upward) — fixed in `docs/textarea-search-component/`'s own FR-25, no `window-ui` SRS changes beyond this entry. `helpers.ts`'s `appendLogPanelLine()` trimming shifts every character after the cut regardless of scrollTop preservation; now deferred to a much higher ceiling (`LOG_PANEL_PAUSED_MAX_CHARS`) while paused. See `docs/textarea-search-component/DESIGN.md` and `MEMORY.md`. |
+| 2.70 | 2026-09-16 | Youngho Kim | FR-2.6's row-mode `state.rowSplitRatio` now persists to `localStorage` on drag end and is restored on load, requested directly by the user. Considered and rejected `chrome.storage.local`/a server `/settings` endpoint (the `#auto_discovery_toggle` pattern) and cookies/the Cache API (both suggested first) — this is a pure UI-convenience preference local to `window.html`, with no background/server process needing it, so plain `localStorage` is the simplest fit and matches `docs/settings-dashboard-component/`'s own precedent. New Playwright coverage: `tests/window-ui-equivalence/split-layout-persistence.spec.ts`. |
+| 2.72 | 2026-09-17 | Youngho Kim | Revised FR-12.7 for the log-panel memory redesign: `appendLogPanelLine()` no longer reads or assigns `el.value` at all (in-place `setRangeText()` splices against its own character accounting), both ceilings are user-configurable via the Settings Dashboard, and `#result` — which `socket.ts` writes directly and which therefore had NO ceiling at all — is now trimmed on the `discover` event from `debugPanels.ts`. Requested directly by the user as a fundamental review of log-panel memory use after three incremental cap/throttle fixes hadn't resolved it; see `docs/textarea-search-component/` FR-31..FR-34 and `MEMORY.md`. |
+| 2.71 | 2026-09-16 | Youngho Kim | Added FR-8.14: Motion Detection re-show wiring, requested directly by the user. New `motionDetection.ts` module (mirroring `earlyFireDetection.ts`'s own shape) listens for the player's new `'motiondetectionshow'` event and, on every `visible: true` (not just the first), re-fetches `SunapiManager.getMotionDetectionConfig(channelIndex)` and re-sets `player.motionDetectionRois` — layered on top of, not replacing, FR-8.12's existing eager connect-time fetch. Wired from `playerEvents.ts`'s `setupPlayerEvents()`, same one-call-per-element shape as `setupEarlyFireDetection()`. The actual event dispatch lives in `@melchi45/rtsp-over-websocket` (REQ-PLY-144). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
+| 2.72 | 2026-12-02 | Youngho Kim | FR-8.7 follow-up, reported directly by the user against a real device (192.168.44.40): (1) SIP teardown — the SIP button field and `SunapiManager`'s 500ms `action=check` poll were never turned off once started, so after SUNAPI Off / a failed init / reconnecting to another device, the previous connection's Call button stayed visible. New `sipCall.ts` `resetSipCall()` (stops an active `talk()`, calls the public `detectSipSupport(null)` → `supportSIP=false` + `stopSipCallPolling()`, then `applySipSupport(false)`) is now called from `on_change_use_sunapi_client()`'s Off branch, the start of `initSunapiManager()` (every reconnect path), and that chain's `.catch()`; a successful reconnect re-enables it via the existing `detectSipSupport(attributes)` call. (2) `applySipSupport(true)` now renders from `SunapiManager.callState`/`testCallState` instead of a hardcoded `Idle` — the poll only dispatches on a change against the manager's own private state, which survives reconnects, so rendering `Idle` while the manager still held e.g. `Ringing` could leave the UI permanently stale. (3) StartVMS/StopVMS failure bodies (HTTP 200 with `{"Response":"Fail","Error":{Code,Reason}}` — real capture: Code 610 "Already in a call" from a device whose own SIP state machine was stuck in-call) are now surfaced via `popup()`; previously `request()` resolved them silently. The underlying .40 symptom (device rejecting StartVMS as already-in-call, and its `action=check` `CallState` not matching `Ringing`/`Call`) is device-side and still under investigation. |
 
 ## Conventions
 
@@ -152,7 +172,11 @@
   centered in row mode, anchored to the top in column mode.
   - **Row mode**: `#drag` resizes the split by dragging horizontally, clamped to `[10%, 90%]` of
     `#container`'s width, remembered independently as `state.rowSplitRatio` (default 30%) across
-    orientation switches.
+    orientation switches, and persisted to `localStorage` (`wisenet-row-split-ratio`) on drag end,
+    restored on the next page load — a UI-convenience preference, not a functional setting, so plain
+    `localStorage` is used (not `chrome.storage.local` + a server `/settings` endpoint, the pattern
+    `#auto_discovery_toggle` uses because that one drives real background behavior in both dist
+    targets — this ratio never leaves `window.html` itself). Requested directly by the user.
   - **Column mode**: `#video-panel` MUST be sized to exactly the video's own rendered height (never
     more, never less) so `#control-panel` always sits flush against it with no gap and `#video-panel`
     never needs its own internal scrollbar. There is no user-adjustable ratio for this axis — `#drag`
@@ -853,7 +877,9 @@
   independently).
 - **FR-8.6 (v2.52; enablement rewritten v2.53)**: `#talk`, previously a "Known dead control" (no
   listener, `.checked` never read — see that section below), is wired: relabeled "Talk:" and mounted
-  as a `mountSwitch()` segmented Off|On switch (`#talk_toggle`), same style as `#sunapi_toggle`.
+  as a `mountSwitch()` segmented Off|On switch (`#talk_toggle`), same style as `#sunapi_toggle`. **As
+  of v2.54**, restyled again to a single color-changing microphone icon (`variant: 'icon-toggle'`,
+  `docs/switch-component/SRS.md` FR-14) instead of the Off|On pill — see that entry for why.
   `changetalk()` calls the player's `talk(flag: boolean)` method — an `'audioOut'` control command
   (`@melchi45/rtsp-over-websocket`'s `RTSPOverWebSocket.ts`), not a gettable/settable property the
   way `GMT`/`startTime` are — gated on `isplay`. **v2.53, real bug fix**: `#talk`'s `disabled` state
@@ -874,6 +900,247 @@
   (the TEARDOWN+reconnect is expected *there*, not from Mute/Unmute). `src/shared/window.ts` is
   **not** updated to match (out of scope — the user's explicit prior instruction this session was not
   to touch that tree).
+- **FR-8.7 (v2.55)**: SIP call support, `src/shared-v2/`-only, requested directly by the user for
+  SIP-capable devices. `@melchi45/rtsp-over-websocket`'s `SunapiManager` (a new `EventTarget`
+  subclass as of this version) detects `Network/Support/SIP` — XML `attributes.cgi` via
+  `XmlParser.parseAttributeSection()`, JSON via a flat `SIP`/`SIPSupport` key — during `init()`, and
+  if supported, polls `network.cgi?msubmenu=sipcall&action=check` every 500ms, dispatching a
+  `sipstatechange` `CustomEvent` (`{supportSIP, callState, testCallState}`) whenever either state
+  value actually changes. `initSunapiManager()` (`device.ts`) additionally reads
+  `SunapiManager.supportSIP` directly right after `init()`/`NativeSunapiClient.initDevice()`
+  resolves and calls the new `sipCall.ts` module's `applySipSupport()` — the poll's own
+  change-detection means the very first poll after connecting (both states still `Idle`, the
+  default) fires no event, so the initial UI flip can't rely on the event alone. **Real bug, fixed
+  2026-09-11** (see History v2.56): SIP detection only ran via `init()`'s own internal
+  `attributes.cgi` call, so it never ran at all on the native-TLS-proxy path (FR-4.8,
+  `NativeSunapiClient.initDevice()` bypasses `init()` entirely) — `SunapiManager.detectSipSupport()`
+  was made public in `@melchi45/rtsp-over-websocket` and `initSunapiManager()` now calls it directly
+  with the already-resolved `attributes` right before reading `supportSIP`, on both paths (a
+  harmless idempotent re-run on the plain `init()` path, the only way it ever runs at all on the
+  proxy path). When `supportSIP` is true, `#talk_toggle`'s field is hidden
+  and a new `#sip_call_field` (4 icon buttons: Call/Ringing/Refuse/Disconnect, `.ws-icon-btn` in
+  `switch.css` — hand-rolled, not `mountSwitch()`, since this is a 4-state machine rather than an
+  on/off/N-way switch) is shown instead. All 4 use the identical phone-receiver glyph, distinguished
+  only by color (Call `var(--accent)` blue, Ringing `var(--success)` green, Refuse/Disconnect
+  `var(--danger)` red) — an earlier version used a bell glyph for Ringing and an X for Refuse
+  (closer to the original spec text's own "Ringing"/"Refuse" wording), which the user corrected live
+  after actually seeing it rendered: every SIP call icon should be phone-shaped. State machine
+  (`sipCall.ts`'s `renderSipCallState()`):
+  `CallState==='Ringing'` or `TestCallState==='Trying'` → show Ringing+Refuse; `CallState==='Call'`
+  → show Disconnect alone (an earlier version also showed a separate "Called" status badge
+  alongside it — the user corrected this live, once actually seeing it rendered, to Disconnect only);
+  otherwise (`Idle`/`None`, treated identically) → show only Call (start). Click handlers: Call →
+  `SunapiManager.startSipCall()` (`CallRequest=StartVMS`); Ringing → the existing RTSPOverWebSocket
+  `talk(true)` directly (not routed through the now-hidden `#talk` checkbox/`changetalk()`, which
+  stays reserved for the non-SIP path); Refuse and Disconnect → `SunapiManager.stopSipCall()`
+  (`CallRequest=StopVMS` — the same wire command serves both, per the SIP spec this was written
+  against). `TestCallState` transitioning into `Success`/`Failure` (not just remaining there on
+  later polls) additionally shows a one-shot `popup()` toast. Disconnect (and, symmetrically, the
+  call ending on its own — the remote side hanging up, `CallState` leaving `'Call'` on a later poll
+  without any button click) also stops the `talk()` RTSP session started when Ringing was answered
+  (`stopTalkIfActive()`), requested directly by the user — ending the SIP call must end the 2-way
+  audio session too, not just the SIP signaling. On the rising edge into `CallState==='Call'`, the
+  player is also unmuted and Volume raised to max (`ensureAudioMaximizedForCall()`), also requested
+  directly by the user — once, not every 500ms poll while the call stays connected, so a user
+  re-muting or lowering volume mid-call isn't fought on the next poll. This unmute/volume step
+  waits for the player's own `isplay`/next `'statechange'` `PLAYING` event rather than applying
+  immediately: a real bug, reported directly by the user, where applying it right on the
+  `CallState` transition raced `talk()`'s own reconnect (`answerCall()` → `open(null,
+  audioOutStatus)` → `close()`+`startStreaming()`) — `unmute()` landed and updated the UI, but the
+  in-flight reconnect then reset `MediaRouter.ts`'s own `_mute` default (`true`) underneath it,
+  leaving the switch showing "Unmute" while the camera's audio was still actually silent. Verified
+  with a Playwright spec (`tests/window-ui-equivalence/sip-call.spec.ts`) against
+  `tools/mock-sunapi-server/`'s extended `network.cgi`/`sipcall` fixture (an in-memory state
+  machine: `action=check` reads current state, `StartVMS` flips to Ringing then auto-advances to
+  Call after ~2s, `StopVMS` resets to Idle) covering both the Refuse-while-Ringing and the full
+  answer→Call(Disconnect only)→Disconnect paths (including the unmute/max-volume and
+  talk-stop-on-Disconnect assertions), `talk()`/`unmute()`/`volume` stubbed the same way FR-8.6's
+  own test stubs `talk()`. `src/shared/window.ts` is **not** updated to match (out of scope —
+  untouched per this session's scope constraint). Three assumptions are explicitly unverified
+  against real SIP hardware (flagged, not blocking): the JSON-response SIP capability key name, the
+  `CallState`/`TestCallState` field names/shape, and treating `None` identically to `Idle`.
+- **FR-8.8 (v2.57)**: Temperature context-menu group capability wiring, requested directly by the
+  user, `src/shared-v2/`-only. The actual "Temperature"/"Coordinate" context-menu group and its
+  Min/Max box-temperature overlay (red Max / blue Min dots) live entirely inside
+  `@melchi45/rtsp-over-websocket`'s `<rtsp-over-websocket>` element (see that repo's own
+  `docs/player/10-onvif-metadata-overlay.md` REQ-PLY-119/120) — this app's own responsibility is
+  just reading `attributes.cgi`'s per-channel `Eventsource/Support/BoxTemperatureDetection`
+  capability flag for whichever channel is actually connected and setting it onto the player
+  element's new `temperatureDetection` property, mirroring how `player.android` is already set
+  from `IsAndroid`. `initSunapiManager()` (`device.ts`) computes the connected channel's 0-based
+  index (`#channel`/`<rtsp-over-websocket channel="...">` is 1-based) and calls a new
+  `detectTemperatureDetectionSupport(attributes, channelIndex)` right alongside the existing
+  `applySipSupport`/`detectSipSupport` calls, using the same already-resolved `attributes` value.
+  Confirmed live against a real TNM-C2712TDR thermal camera: `attributes.cgi` returns raw XML
+  (`<group name="Eventsource"><category name="Support"><channel number="N"><attribute
+  name="BoxTemperatureDetection" type="bool" .../>`), parsed via
+  `XmlParser.parseAttributeSectionByChannel()` — the same `@melchi45/rtsp-over-websocket` class
+  `SunapiManager` itself uses internally, now also exposed as a `window.XmlParser` global via
+  `legacy-globals-bridge.js` (`src/shared/scripts/`, shared by both `dist/` targets) specifically
+  for this. The JSON-response candidate-key branch (for a device whose `attributes.cgi` returns
+  parsed JSON rather than XML, mirroring `SunapiManager.detectSipSupport()`'s own dual-shape
+  handling) is an **unverified guess**, flagged the same way that method's own JSON branch already
+  is — no existing code in this repo documents attributes.cgi's per-channel JSON shape at all.
+  Companion `@melchi45/rtsp-over-websocket` change: `SunapiManager.detectSipSupport()`'s neighbor
+  gap doesn't apply here since this capability isn't derived by `SunapiManager` at all; instead
+  `RTSPOverWebSocket.ts` gained the `temperatureDetection` property (mirroring `android`'s own
+  shape) plus the "Temperature" context-menu group, and `OnvifOverlay` gained a second overlay
+  surface for the two dots (see that repo's `docs/player/10-onvif-metadata-overlay.md`/`MEMORY.md`).
+  `src/shared/window.ts` untouched, per this session's scope constraint.
+- **FR-8.9 (v2.58)**: Temperature Difference row capability + rule-catalog wiring, requested directly
+  by the user, `src/shared-v2/`-only. Same "this app only feeds capability/data in, the actual UI
+  lives in `@melchi45/rtsp-over-websocket`" shape as FR-8.8 — the "Difference" row, its Show/Hide
+  toggle, and the fixed-position rule banner all live in `<rtsp-over-websocket>` (that repo's own
+  `docs/player/10-onvif-metadata-overlay.md` REQ-PLY-122/123). `device.ts` reads `attributes.cgi`'s
+  per-channel `Eventsource/Support/TemperatureDifference` flag (confirmed live to be the same
+  `Eventsource/Support` group/category as `BoxTemperatureDetection`, differing only in attribute
+  name — `detectTemperatureDetectionSupport()`'s own detection logic was refactored into a shared
+  `detectEventsourceSupportFlag(attributes, attributeName, channelIndex)` so
+  `detectTemperatureDifferenceSupport()` reuses it rather than duplicating the XML/JSON dual-shape
+  handling) and sets `player.temperatureDifference`. Unlike Coordinate, Difference also needs a rule
+  catalog before any live event is meaningful — `ThresholdTemperature` isn't carried on the ONVIF
+  event itself, only `RuleName`+`State` are (see the companion repo's own `MEMORY.md` for why:
+  a spec ambiguity between this feature's `RuleName` identifier space and Box Temperature Detection's
+  own ROI `AreaName` space, resolved once the user fetched the actual `eventsources.cgi?
+  msubmenu=temperaturedifference` endpoint and it returned an independent `Rule` list, confirmed
+  0-based `Channel=<N>`, same index as `BoxTemperatureDetection`'s own). `initSunapiManager()` fires
+  `state.getSunapiManager().getTemperatureDifferenceRules(channelIndex)` as a background fetch (not
+  chained into the rest of the promise sequence, same "fire and forget" shape as
+  `fetchDeviceLanguage()`) once the capability is detected, setting the resolved array onto the
+  player's new `temperatureDifferenceRules` property on success. Companion
+  `@melchi45/rtsp-over-websocket` change: `SunapiManager` gained `getTemperatureDifferenceRules()`
+  and `TemperatureDifferenceRule`; `RTSPOverWebSocket.ts` gained the `temperatureDifference`/
+  `temperatureDifferenceRules` properties, the "Difference" row, and `OnvifOverlay` gained a third
+  overlay surface (a fixed banner, not coordinate-mapped) pooling one badge per currently-active rule
+  (see that repo's `docs/player/10-onvif-metadata-overlay.md`/`MEMORY.md`). `src/shared/window.ts`
+  untouched, per this session's scope constraint.
+- **FR-8.10 (v2.59)**: Early Fire Detection group capability wiring, requested directly by the user,
+  `src/shared-v2/`-only. Same "this app only feeds capability/data in, the actual UI lives in
+  `@melchi45/rtsp-over-websocket`" shape as FR-8.8/8.9, but with a real difference in *when* the rule
+  catalog is fetched: unlike Coordinate/Difference (fetched once the capability is detected,
+  regardless of whether the row's own toggle is ever turned on), Early Fire Detection's rule catalog
+  and 1-second `action=check` poll only start once the player's own "Early Fire Detection" Show/Hide
+  toggle is actually switched on — turning it off stops the poll. `device.ts` reads `attributes.cgi`'s
+  per-channel `Eventsource/Support/EarlyFireDetection` flag (same `Eventsource/Support` group/category
+  as `BoxTemperatureDetection`/`TemperatureDifference`, via the same shared
+  `detectEventsourceSupportFlag()` helper) and sets `player.earlyFireDetection`. New
+  `earlyFireDetection.ts` module (wired from `playerEvents.ts`'s `setupPlayerEvents()`, same
+  attach-once-per-element pattern as `sipCall.ts`'s own `setupSipCall()`) listens for the player's
+  `earlyfiredetectionshow` event (`{channel, visible}`, dispatched by the context-menu toggle itself)
+  — on `visible: true`, calls `state.getSunapiManager()`'s new `getEarlyFireDetectionConfig(channel)`/
+  `getEarlyFireDetectionOptions(channel)` (both requested without a `Channel=` query param, per the
+  exact `eventsources.cgi` URLs the user gave, so the connected channel's entry is picked out of the
+  full response array client-side), sets the resolved rule list onto `player.earlyFireDetectionRules`,
+  then starts `state.getSunapiManager().startEarlyFireDetectionPolling(channel)`; on `visible: false`,
+  stops it. A second, persistent listener on `state.getSunapiManager()`'s own
+  `earlyfiredetectionreading` event (dispatched once per second while polling) forwards each tick's
+  per-rule `Avg`/`Min`/`MaxTemperature` readings into `player.earlyFireDetectionReadings`. Companion
+  `@melchi45/rtsp-over-websocket` change: `SunapiManager` gained `getEarlyFireDetectionConfig()`/
+  `getEarlyFireDetectionOptions()`/`startEarlyFireDetectionPolling()`/`stopEarlyFireDetectionPolling()`
+  (the poll itself is self-contained inside `SunapiManager`, same architecture as its existing SIP-call
+  poll — just invoked on this app's own page-owned instance rather than the player element's internal
+  one, since that's where the fetch already happens); `RTSPOverWebSocket.ts` gained the
+  `earlyFireDetection`/`earlyFireDetectionRules`/`earlyFireDetectionReadings` properties and replaced
+  the flat "ONVIF Event" toggle with an "Onvif Event" group ("Smoke" — the same box overlay, filtered
+  to Smoke-classified objects only — and "Early Fire Detection" Show/Hide) for a capable channel only,
+  keeping the original flat toggle unchanged for every other channel; `OnvifOverlay` gained a fourth
+  overlay surface drawing one bounding-rectangle box + `RuleName`/temperature label per configured rule
+  (see that repo's `docs/player/10-onvif-metadata-overlay.md` REQ-PLY-121/124 and `MEMORY.md`).
+  `src/shared/window.ts` untouched, per this session's scope constraint.
+- **FR-8.11 (v2.61)**: Box Temperature Detection ROI overlay + "Onvif Event" consolidation capability
+  wiring, requested directly by the user with a real device capture as proof, `src/shared-v2/`-only.
+  Same "this app only feeds capability/data in, the actual UI lives in `@melchi45/rtsp-over-websocket`"
+  shape as FR-8.8-8.10, but with a genuinely new kind of gate: unlike FR-8.8/8.9/8.10 (each gated on a
+  plain `attributes.cgi` capability flag), the new "Temperature" row is *also* gated on a **live**
+  `Enable` flag that isn't in `attributes.cgi` at all — it only exists in
+  `eventsources.cgi?msubmenu=boxtemperaturedetection&action=view&Channel=<N>`'s own runtime response,
+  so reading it requires an actual SUNAPI fetch, not a synchronous `attributes.cgi` field read like
+  every other capability flag here. `device.ts` (inside the same `if (player.temperatureDetection)`
+  block FR-8.8 already gates the Coordinate row on) calls the new
+  `state.getSunapiManager().getBoxTemperatureDetectionConfig(connectedChannelIndex)` and sets
+  `player.temperatureRoiEnable`/`player.temperatureRois` from its `enable`/`rois` fields — eager,
+  fire-and-forget, same shape as FR-8.9's Temperature Difference rule-catalog fetch (not FR-8.10's
+  deferred-until-toggled-on shape). This `Enable` flag, once set, gates all three Temperature-related
+  rows jointly (Coordinate/Difference/the new Temperature row) *in addition to* each row's own existing
+  `attributes.cgi` flag — an AND across two independently-sourced flags, not a replacement, per explicit
+  user answer. Companion `@melchi45/rtsp-over-websocket` change: `SunapiManager` gained
+  `getBoxTemperatureDetectionConfig()` (`BoxTemperatureDetectionRoi`/`BoxTemperatureDetectionConfig`
+  types) and a new ONVIF Event parser, `parseOnvifTemperatureAlarmEvents()`
+  (`tns1:RuleEngine/Radiometry/TemperatureAlarm`); `RTSPOverWebSocket.ts` gained the
+  `temperatureRoiEnable`/`temperatureRois` properties, a sixth `OnvifOverlay` surface drawing each ROI
+  as a box colored red/green/neutral-gray by the latest live alarm state for that `AreaName`, and (a
+  pure `@melchi45/rtsp-over-websocket`-side restructure, no `device.ts` change) folded the pre-existing
+  "Coordinate"/"Difference" rows and the new "Temperature" row out of their own standalone "Temperature"
+  submenu-trigger group into "Onvif Event" as flat sibling rows (see that repo's
+  `docs/player/10-onvif-metadata-overlay.md` REQ-PLY-134/135 and `MEMORY.md`). `src/shared/window.ts`
+  untouched, per this session's scope constraint.
+- **FR-8.12 (v2.62)**: "Motion Detection" row capability + ROI-catalog wiring, requested directly by
+  the user with real `attributes.cgi`/`eventsources.cgi` captures as proof, `src/shared-v2/`-only.
+  Same "this app only feeds capability/data in, the actual UI lives in `@melchi45/rtsp-over-websocket`"
+  shape as FR-8.8-8.11, revising the "Motion Detection" row's own original design (REQ-PLY-131, shipped
+  earlier the same day with no capability gate at all — every channel showed it unconditionally): the
+  row is now gated on `attributes.cgi`'s per-channel `Eventsource/Support/VA.MotionDetection` (same
+  `Eventsource/Support` group/category shape as FR-8.8-8.10, confirmed live by the exact attribute the
+  user gave, and independently cross-checked against the player library's own, otherwise-unwired
+  `AttributeService.ts`, which already looks up the identical `'Eventsource/Support/VA.MotionDetection'`
+  path). `device.ts` sets `player.motionDetection` from `detectMotionDetectionSupport()` (a new sibling
+  of `detectEarlyFireDetectionSupport()`, reusing the same shared `detectEventsourceSupportFlag()`
+  helper) and, when true, eagerly fetches the new `state.getSunapiManager().getMotionDetectionConfig(connectedChannelIndex)`
+  (`eventsources.cgi?msubmenu=videoanalysis2&action=view&Channel=<N>`, filtered to the response entry
+  whose `DetectionType` is `"MotionDetection"`) and sets `player.motionDetectionRois` from its `rois`
+  field — same eager, fire-and-forget shape as FR-8.9's Temperature Difference rule-catalog fetch, not
+  FR-8.11's live-`Enable`-flag gate (this endpoint's response carries no equivalent flag, so
+  `attributes.cgi`'s capability flag is this row's only gate). Companion
+  `@melchi45/rtsp-over-websocket` change: `SunapiManager` gained `getMotionDetectionConfig()`
+  (`MotionDetectionRoi`/`MotionDetectionConfig` types); `RTSPOverWebSocket.ts` gained the
+  `motionDetection`/`motionDetectionRois` properties; `OnvifOverlay` now draws each configured ROI as a
+  static neutral-gray box (labeled `"ROI N"`) that blinks only when its `roiIndex` matches a currently
+  active window (`roiIndex === windowIndex + 1`, confirmed by explicit user answer), replacing
+  REQ-PLY-131's original design of blinking a single border around the whole video whenever any window
+  was active (see that repo's `docs/player/10-onvif-metadata-overlay.md` REQ-PLY-136 and `MEMORY.md`).
+  `src/shared/window.ts` untouched, per this session's scope constraint.
+- **FR-8.13 (v2.63)**: Motion Detection ROI shape-type wiring, requested directly by the user with the
+  exact `attributes.cgi` attribute given, as a same-day follow-up once `@melchi45/rtsp-over-websocket`'s
+  own REQ-PLY-137 (exact-polygon ROI rendering) had already shipped. Genuinely new here: unlike every
+  prior FR-8.x capability flag (all per-channel, `Eventsource/Support/Channel[N]/<Flag>`), `ROIType` is
+  **device-wide** — confirmed via the player library's own `AttributeService.ts`
+  (`Eventsource/Support/ROIType`, read with `parseAttributeSection`, not the per-channel
+  `parseAttributeSectionByChannel` every other flag here uses) — so the new `detectRoiType()` doesn't
+  take a `channelIndex` parameter at all, unlike `detectMotionDetectionSupport()`/its FR-8.x siblings.
+  `device.ts` sets `player.motionDetectionRoiType` to `'Polygon'` only when that attribute's value is
+  exactly `"Polygon"`; anything else (including the attribute being absent, e.g. an older device) sets
+  `'Rectangle'` — per explicit user answer, a Rectangle-type ROI's `Coordinates` is exactly two points
+  (`[topLeft, bottomRight]`), not an arbitrary polygon. Set unconditionally (not gated on
+  `player.motionDetection`), since the ROI shape convention itself isn't tied to whether Motion
+  Detection happens to be supported. The actual Rectangle-vs-Polygon rendering branch (clearing
+  `clip-path` entirely for Rectangle, since a 2-point `clip-path: polygon(...)` is invalid CSS) lives
+  entirely in `@melchi45/rtsp-over-websocket` (REQ-PLY-138) — this repo's `device.ts` change is
+  untouched by any of that rendering detail. Verified: `npm run build:player` (rtsp-over-websocket,
+  `tsc -b` + `vitest run` clean) → `npm run build:no-shared-v2` → `npm run build:shared-v2` (all clean;
+  the native-host lock that blocked FR-8.12's own verification had cleared by this session), `grep`
+  confirmed `motionDetectionRoiType`/`ROIType` present in both `dist/` targets' vendored
+  `external-lib/rtsp-over-websocket/rtsp-over-websocket.esm.js`. `src/shared/window.ts` untouched, per
+  this session's scope constraint. See `@melchi45/rtsp-over-websocket`'s own `docs/DESIGN.md` §2.7/
+  `docs/SRS.md` REQ-PLY-138/`MEMORY.md`, and this repo's own `MEMORY.md`.
+- **FR-8.14 (v2.71)**: Motion Detection re-show wiring, requested directly by the user. Same "this repo
+  only feeds data in, reacting to the player's own DOM event" shape as `earlyFireDetection.ts`'s own
+  `'earlyfiredetectionshow'` listener — new `motionDetection.ts` listens for the player's new
+  `'motiondetectionshow'` event (`{channel, visible}`) and, on every `visible: true` (not just the
+  first), calls `state.getSunapiManager().getMotionDetectionConfig(channelIndex)` and sets
+  `player.motionDetectionRois` — layered on top of, not replacing, FR-8.12's existing eager
+  connect-time fetch (`device.ts`'s own `if (player.motionDetection) { ... }` block, unchanged).
+  Genuinely simpler than `earlyFireDetection.ts`: no poll to start/stop on Hide (this endpoint has none),
+  so `onMotionDetectionShow()` just returns early on `visible: false` rather than needing an
+  `if (!detail.visible) { stopPolling(); return; }` branch. Wired from `playerEvents.ts`'s
+  `setupPlayerEvents()` (`setupMotionDetection(element)`, right alongside `setupEarlyFireDetection(element)`),
+  same one-listener-per-element shape. The actual event dispatch (the switch's `onChange` now firing
+  unconditionally, on both On and Off) lives entirely in `@melchi45/rtsp-over-websocket` (REQ-PLY-144)
+  — this repo's own change is the new module plus its one wiring line. Verified: `npm run build:player`
+  (rtsp-over-websocket, `tsc -b` clean) → `npm run build:no-shared-v2` → `npm run build:shared-v2` (all
+  clean), `grep` confirmed `motiondetectionshow` present in both `dist/` targets' vendored
+  `external-lib/rtsp-over-websocket/rtsp-over-websocket.esm.js`. `src/shared/window.ts` untouched, per
+  this session's scope constraint. See `@melchi45/rtsp-over-websocket`'s own `docs/DESIGN.md` §2.7/
+  `docs/SRS.md` REQ-PLY-144/`MEMORY.md`, and this repo's own `MEMORY.md`.
 
 ## FR-9: Backup
 
@@ -930,16 +1197,33 @@
   behavior".
 - **FR-12.7** (`src/shared-v2/`-only, DEVIATION): **every log panel is bounded.** All four append
   paths — `changedebug()`, `changertsp()`, `changeonvif()`, and `onError()`'s own `#debug` append —
-  go through one helper, `helpers.ts`'s `appendLogPanelLine(el, data)`, which appends
-  `data + "\r\n"` and then drops the oldest whole lines from the front until the textarea's value is
-  at most `LOG_PANEL_MAX_CHARS` (100,000 characters). A single line longer than the cap keeps only
-  its own tail. The markup's `maxlength="5000"` and the `input` listeners (FR-12.2/FR-12.5) are
-  unchanged but only ever bounded *typed* input — neither applies to programmatic `.value`
-  assignment, which is how every log line arrives — so before this the panels grew without limit
-  for the life of the page. `src/shared/`'s original has the same unbounded growth (same markup,
-  same `el.value = el.value + ...` pattern) and is deliberately not reproduced here; see DESIGN.md's
-  "Deviations from legacy behavior" for the reported symptom (a ~9GB browser footprint over a long
-  Live session) and why `#onvif_info` is the dominant feed.
+  go through one helper, `helpers.ts`'s `appendLogPanelLine(el, data)`, which appends the line and
+  then drops the oldest whole lines from the front until the textarea is back at or under its
+  configured ceiling (default 100,000 characters; see `docs/textarea-search-component/` FR-33 for
+  the Settings Dashboard controls and FR-25 for the higher ceiling used while a panel is paused).
+  A single line longer than the ceiling keeps only its own tail. The markup's `maxlength="5000"`
+  and the `input` listeners (FR-12.2/FR-12.5) are unchanged but only ever bounded *typed* input —
+  neither applies to programmatic value changes, which is how every log line arrives — so before
+  this the panels grew without limit for the life of the page. `src/shared/`'s original has the
+  same unbounded growth (same markup, same `el.value = el.value + ...` pattern) and is deliberately
+  not reproduced here; see DESIGN.md's "Deviations from legacy behavior" for the reported symptom
+  (a ~9GB browser footprint over a long Live session) and why `#onvif_info` is the dominant feed.
+  **Neither appending nor trimming reads the element's value back** — both are in-place
+  `setRangeText()` splices against the helper's own character accounting
+  (`docs/textarea-search-component/` FR-31), since rebuilding `value` per appended line was itself a
+  major memory-churn source at ONVIF frame rates. `#result` is bounded too, but through a different
+  hook (FR-34 there): `socket.ts` writes it directly, so `debugPanels.ts` trims it on the `discover`
+  event instead.
+- **FR-12.8** (`src/shared-v2/`-only, DEVIATION): **each of the four panels gets a sticky-scroll +
+  search bar**, `src/component/textarea-search/`'s `mountTextareaSearch()` — see
+  `docs/textarea-search-component/` for the component's own full MRD/PRD/SRS/DESIGN/TC. In brief:
+  `changedebug()`/`changertsp()`/`changeonvif()`'s own `scrollbottom()`/`scrollbottomrtsp()`/
+  `scrollbottomonvif()` calls (FR-12.3/12.4/12.5) are gated on the new
+  `shouldAutoScrollToBottom(targetId)`, which is false once the user has scrolled that panel away
+  from its bottom (resuming once scrolled back within 4px of it) or while that panel's search query
+  is non-empty. `#result` (Discovery) gets the same search bar for consistency but has no
+  `scrollbottom()`-equivalent to gate — it was never force-scrolled in the original either.
+  `src/shared/window.ts`'s three `scrollbottom*()` functions are unchanged and still unconditional.
 
 ## FR-13: Modals
 

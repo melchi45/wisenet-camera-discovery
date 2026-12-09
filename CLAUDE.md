@@ -28,11 +28,19 @@ npm run build:extension    # just the extension side (background.ts + shared win
 npm run build:node         # just tsc -p tsconfig.node.json
 npm run build:shared-v2    # builds src/shared-v2/ to dist/shared-v2-preview/, and (if dist/chrome-extension/ or
                             # dist/nodejs/examples/public/ already exist) also overwrites their window.html/
-                            # window.js/scripts/socket.js/css/calendar.css/css/event-timeline.css with it --
+                            # window.js/scripts/socket.js/css/calendar.css/css/event-timeline.css/
+                            # css/split-layout.css/css/textarea-search.css with it --
                             # must run AFTER a dist/chrome-extension//dist/nodejs/ assemble to have anything to
                             # overwrite; `npm run build` already does this automatically (see above) -- run this
                             # on its own only when iterating on src/shared-v2/ alone, to skip redoing the
-                            # (slower) full build every time
+                            # (slower) full build every time. Does NOT re-copy external-lib/ (including the
+                            # vendored @melchi45/rtsp-over-websocket player bundle) or the shared css/switch.css
+                            # /window.css/table.css/disclosure.css/modal.css -- those are only refreshed by a
+                            # full assemble (`npm run build:no-shared-v2` or plain `npm run build`). A
+                            # rtsp-over-websocket-only change needs that full assemble FIRST (to pick up the new
+                            # node_modules/@melchi45/rtsp-over-websocket/dist/player/*.js), THEN build:shared-v2
+                            # again on top of it (to restore src/shared-v2/'s own window.js, which the full
+                            # assemble alone would leave on the old src/shared/ build) -- see MEMORY.md
 npm run build:shared-v2:dev # same as build:shared-v2, unminified (vite build --mode development) --
                             # for browser debugging; sourcemaps are on for both, see below
 npm run start               # builds dist/nodejs/, then dist/shared-v2-preview/ (overwriting dist/nodejs/'s shared
@@ -63,6 +71,26 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   "Name = 'node.exe'"` is the lower-friction alternative when you don't want to lose other browser
   state. `npm run build:extension` alone (skips the `dist/` clean+assemble step) still works for
   verifying the TypeScript/Vite side compiles while the lock is in place.
+- **Switching between WSL bash and native Windows `npm install` breaks the other side's native
+  binaries**: this repo's `node_modules` sits on the same `/mnt/<drive>` (WSL) / `<drive>:\` (native
+  Windows) folder either environment can run `npm install` from, and Vite's `rollup`/`esbuild`
+  dependencies only keep the *current* platform's optional native binary
+  (`@rollup/rollup-<platform>-*`, `@esbuild/<platform>-*`) in `node_modules` after an install —
+  `package-lock.json` still lists every platform's variant, but only one is actually unpacked to
+  disk. Running an install from the other environment (e.g. a native Windows `npm run start` after
+  a WSL `npm install`, or vice versa) surfaces as `npm run build`/`npm run start` immediately
+  crashing with `Error: Cannot find module '@rollup/rollup-linux-x64-gnu'` (or a `win32-x64`/`-musl`
+  equivalent), citing npm's own known optional-dependency bug
+  (github.com/npm/cli/issues/4828) and suggesting a full `node_modules`+`package-lock.json` wipe —
+  that's overkill here. A plain `npm install` (no flags, no wipe) from whichever side just failed is
+  enough: npm adds that platform's missing binary packages alongside the other side's already-
+  installed ones without touching `package.json`/`package-lock.json` (both already declare every
+  platform as an optional dependency) — confirmed via `git diff` showing zero change to either file
+  after the fix. A transient `cp: cannot create regular file .../assets/...` / `ENOENT` on
+  `dist/shared-v2-preview/window.html` can also show up on the *first* build immediately after such
+  a cross-platform reinstall while `retryOnTransientFsError` exhausts its retries — this is the same
+  DrvFs/antivirus transient-lock class as the entry below (nothing was actually broken), and a
+  second plain `npm run build` right after succeeds cleanly.
 - **WSL2 can't reach real UDP-broadcast devices**: run discovery-testing tools (native host,
   `npm run start`) from a real Windows process, not inside WSL bash — WSL2's virtual/NAT
   network isn't on the same broadcast domain as your physical LAN, so `dgram`/native UDP either
@@ -122,6 +150,60 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   `aria-expanded` widget — read [`docs/disclosure-component/`](docs/disclosure-component/)
   (MRD/PRD/SRS/DESIGN/TC) before adding a new collapsible panel or a new header control to an
   existing one.
+- Each of `src/shared-v2/`'s four log panels (Debug Information/Discovery/RTSP/ONVIF Information)
+  has a sticky-scroll pause/resume + search bar (plain-text or regex, Prev/Next line navigation)
+  underneath its `<textarea>`, mounted via `src/component/textarea-search/`'s
+  `mountTextareaSearch()` — unlike `mountSwitch()`/`mountDisclosure()`, this one DOES generate its
+  own markup (there's no pre-existing search UI to progressively enhance). `helpers.ts`'s
+  `scrollbottom()`/`scrollbottomrtsp()`/`scrollbottomonvif()` are gated on its
+  `shouldAutoScrollToBottom()` — a `src/shared-v2/`-only deviation from `src/shared/`'s always-
+  unconditional originals, and now `true` only when NONE of three conditions hold: scrolled away from
+  the bottom, an active search query, or a manual (non-collapsed) text selection in the target — the
+  last one exists so Ctrl+A/Ctrl+C on a still-streaming panel isn't wiped out by the next incoming
+  line. `appendLogPanelLine()`'s own 100,000-character trim also defers to a much higher ceiling
+  (`LOG_PANEL_PAUSED_MAX_CHARS`) while paused — trimming shifts every character after the cut, which
+  drifts whatever's currently revealed even with `scrollTop` itself preserved; see `MEMORY.md`. The
+  match gutter's per-tick position is a cheap proportional approximation EXCEPT the current match's
+  own tick, which reuses the same accurate line-wrap-aware offset the reveal itself computed, and
+  every tick is clickable (jumps to that match). `notifyContentChanged()` (called on every appended
+  line to keep an active search's match list/gutter in sync) is throttled to at most once per 500ms —
+  a real user report traced a browser slowdown/crash while searching a busy panel to this recompute's
+  O(buffer size) cost compounding against the raised paused-ceiling above at a high append rate, not
+  to the ceiling itself leaking. **`appendLogPanelLine()` never reads or assigns `el.value`** — it
+  appends and trims through `setRangeText()` in-place splices, keeping its own per-panel character
+  accounting (self-healing against `el.textLength` whenever something else writes the element) so the
+  trim boundary needs no buffer scan. Rebuilding `value` on every append was the actual source of
+  panel memory churn (a full copy of up to the paused ceiling, per appended line, at video frame
+  rate); the earlier cap/throttle/hysteresis fixes only changed how often the *trim* ran. Lines go to
+  the log archive on APPEND, not on trim (a numeric trim has no trimmed-off text), so archive search
+  results are de-duplicated against live matches. Both ceilings are user-settable (⚙️ → "Keep in
+  panel"/"Keep while paused"), and `#result` — which `socket.ts` writes directly, bypassing this path
+  entirely and previously having NO ceiling at all — is trimmed via the `discover` event. When
+  changing this path, note `setRangeText()`'s verified properties (ignores `maxlength`, fires no
+  `input`, `'preserve'` keeps selections) and that appended chunks containing `\r\n` are collapsed to
+  `\n` by the element, so inserted length must be re-read from `textLength`, never assumed; see
+  `MEMORY.md`. Read
+  [`docs/textarea-search-component/`](docs/textarea-search-component/) (MRD/PRD/SRS/DESIGN/TC) before
+  changing its matching/highlight/scroll behavior, or before adding it to a fifth panel.
+- Content trimmed off any of the four log panels is preserved to a real file on disk instead of
+  discarded, once the user connects a shared folder via that panel's "💾 Save to file" button
+  (`src/component/log-archive/`'s `mountLogArchive()`, File System Access API's
+  `showDirectoryPicker()`) — one file per panel inside that folder, rotating at a configurable size
+  threshold with configurable retention, fully searchable (wired into `textarea-search.ts`'s search
+  bar via `onSearchArchive`). The rotation threshold/retention count live in
+  `src/component/settings-dashboard/` (`#app_header`'s ⚙️ button → `#settings_modal`,
+  `localStorage`-backed) — **not** `manifest.json`/`.env`, both of which were requested first and
+  don't actually reach this browser-side code in either dist target (see
+  `docs/settings-dashboard-component/MRD.md`). Read
+  [`docs/log-archive-component/`](docs/log-archive-component/) and
+  [`docs/settings-dashboard-component/`](docs/settings-dashboard-component/) (each MRD/PRD/SRS/
+  DESIGN/TC) before changing either. `#app_header` sits OUTSIDE `#container` deliberately — never
+  add page chrome inside `#video-panel`, whose size `dynamicLayout.ts` locks to exactly the video
+  element's own dimensions (fixing a previously real layout bug); see that file's own comments.
+  Being a sibling alone wasn't enough, though — `window.css`'s `body` is now a column flex container
+  so the header's own height is budgeted out of `body`'s fixed 100% height, or `#container` silently
+  overflows it and gets clipped (not scrolled) by `overflow: hidden`; see `MEMORY.md`. Any FUTURE
+  new `body`-level sibling needs the same check.
 - The Playback recording timeline (`#timeline` in `window.html`, `updateTimeline()` in
   `src/shared-v2/modules/playback.ts`) is a hand-rolled widget mounted via
   `src/component/event-timeline/`'s `mountEventTimeline()` — a collapsible "ALL EVENTS" overview/

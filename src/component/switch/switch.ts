@@ -23,9 +23,18 @@ export interface SwitchOptionConfig {
   dot?: boolean;
   /** CSS color for the dot; defaults to var(--accent). Ignored unless `dot` is true. */
   dotColor?: string;
+  /** Render a named icon instead of the label text. Currently only `'mic'`
+   *  (microphone, e.g. Talk on/off) is defined. The icon's color follows
+   *  the option's own text color (`currentColor`) -- the SAME
+   *  `.ws-switch-option`/`.active`/`:checked` rules that already recolor a
+   *  text label recolor the icon too, so "icon that changes color" needs no
+   *  new color logic, only a shape. Ignored if `dot` is also true (`dot`
+   *  takes precedence); still uses `label` (if given) as the accessible
+   *  name/tooltip, same as `dot` does. */
+  icon?: 'mic';
 }
 
-export type SwitchVariant = 'slider' | 'segmented';
+export type SwitchVariant = 'slider' | 'segmented' | 'icon-toggle';
 
 export interface MountSwitchOptions {
   /** id of the EXISTING wrapper element in the page that already contains
@@ -34,7 +43,12 @@ export interface MountSwitchOptions {
    *  matching one of `options[].value`). */
   containerId: string;
   /** 'slider' = classic iOS on/off knob -- checkbox targets only, exactly 2
-   *  options. 'segmented' = pill selector, every other case. Default: 'segmented'. */
+   *  options. 'icon-toggle' = a single icon button (checkbox targets only,
+   *  exactly 2 options) whose color alone shows state -- unlike every other
+   *  variant, only ONE option's content ever renders in the DOM at a time;
+   *  `options[1]`'s (or, if absent, `options[0]`'s) `icon` is what's shown,
+   *  recolored on `:checked`. 'segmented' = pill selector, every other case.
+   *  Default: 'segmented'. */
   variant?: SwitchVariant;
   /** 2 entries = On|Off or Text1|Text2; 3+ = an N-way switch. */
   options: SwitchOptionConfig[];
@@ -62,6 +76,13 @@ function renderOptionContent(el: HTMLElement, option: SwitchOptionConfig, fallba
     dot.setAttribute('aria-label', accessibleName);
     dot.title = accessibleName;
     el.appendChild(dot);
+  } else if (option.icon !== undefined) {
+    const icon = document.createElement('span');
+    icon.className = `ws-switch-icon ws-switch-icon-${option.icon}`;
+    const accessibleName = option.label ?? fallbackText;
+    icon.setAttribute('aria-label', accessibleName);
+    icon.title = accessibleName;
+    el.appendChild(icon);
   } else {
     el.textContent = option.label ?? fallbackText;
   }
@@ -85,6 +106,22 @@ function mountCheckbox(
       const knob = document.createElement('div');
       knob.className = 'ws-switch-knob';
       container.appendChild(knob);
+    }
+  } else if (variant === 'icon-toggle') {
+    // Single icon, not two options -- `:checked` alone recolors it (CSS),
+    // so only one <label> needs to exist at all. `options[1]` (checked
+    // state) wins for which icon/label to use if the two differ; falls back
+    // to `options[0]` so a caller can still supply just one real option
+    // (mountSwitch()'s own "at least 2" validation still requires passing
+    // two entries, but they're allowed to be identical, as `#talk_toggle`
+    // below does -- same icon both states, only the color differs).
+    if (container.querySelector('.ws-switch-icon-toggle-label') === null) {
+      const [offOption, onOption] = config.options;
+      const iconLabel = document.createElement('label');
+      iconLabel.setAttribute('for', checkbox.id);
+      iconLabel.className = 'ws-switch-icon-toggle-label';
+      renderOptionContent(iconLabel, onOption ?? offOption, 'Toggle');
+      container.insertBefore(iconLabel, checkbox.nextSibling);
     }
   } else {
     const [offOption, onOption] = config.options;
@@ -235,14 +272,16 @@ export function mountSwitch(config: MountSwitchOptions): SwitchController {
   }
 
   const variant: SwitchVariant = config.variant ?? 'segmented';
-  container.classList.add('ws-switch', variant === 'slider' ? 'ws-switch--slider' : 'ws-switch--segmented');
+  const variantClass =
+    variant === 'slider' ? 'ws-switch--slider' : variant === 'icon-toggle' ? 'ws-switch--icon-toggle' : 'ws-switch--segmented';
+  container.classList.add('ws-switch', variantClass);
 
   const checkbox = container.querySelector<HTMLInputElement>('input[type="checkbox"]');
   const radios = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
   const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('button'));
 
-  if (variant === 'slider' && checkbox === null) {
-    throw new Error(`mountSwitch: "${config.containerId}" uses variant 'slider', which requires a checkbox`);
+  if ((variant === 'slider' || variant === 'icon-toggle') && checkbox === null) {
+    throw new Error(`mountSwitch: "${config.containerId}" uses variant '${variant}', which requires a checkbox`);
   }
 
   if (checkbox !== null) {

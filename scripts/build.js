@@ -301,6 +301,24 @@ function buildSharedV2({ dev = false } = {}) {
     path.join(ROOT, 'src', 'component', 'disclosure', 'disclosure.css'),
     path.join(DIST_SHARED_V2, 'css', 'disclosure.css')
   );
+  // src/shared-v2/-only (docs/textarea-search-component/) -- not copied by
+  // copySharedWebAssets() above, since src/shared/ never references it.
+  copyFile(
+    path.join(ROOT, 'src', 'component', 'textarea-search', 'textarea-search.css'),
+    path.join(DIST_SHARED_V2, 'css', 'textarea-search.css')
+  );
+  // src/shared-v2/-only (docs/log-archive-component/) -- not copied by
+  // copySharedWebAssets() above, since src/shared/ never references it.
+  copyFile(
+    path.join(ROOT, 'src', 'component', 'log-archive', 'log-archive.css'),
+    path.join(DIST_SHARED_V2, 'css', 'log-archive.css')
+  );
+  // src/shared-v2/-only (docs/settings-dashboard-component/) -- not copied
+  // by copySharedWebAssets() above, since src/shared/ never references it.
+  copyFile(
+    path.join(ROOT, 'src', 'component', 'settings-dashboard', 'settings-dashboard.css'),
+    path.join(DIST_SHARED_V2, 'css', 'settings-dashboard.css')
+  );
   // src/shared-v2/-only (FR-2.6 dynamic split layout, docs/window-ui/DESIGN.md) --
   // overrides window.css's static #container/#left_panel/#right_panel/#drag
   // rules (desktop split + <=768px breakpoint alike) for shared-v2 only; not
@@ -373,11 +391,13 @@ function buildSharedV2({ dev = false } = {}) {
   // Per explicit user instruction: if dist/chrome-extension/ and/or
   // dist/nodejs/examples/public/ already exist (i.e. `npm run build` ran
   // first), overwrite their window.html/window.js/window.js.map/scripts/
-  // socket.js/css/calendar.css/css/event-timeline.css/css/split-layout.css
-  // with this shared-v2 build too -- so the actual shipped Chrome extension
-  // and nodejs example server both get FR-7.8's Calendar-driven Playback UI,
-  // FR-7.6 v1.16's custom event-timeline widget, and FR-2.6's dynamic split
-  // layout, not just dist/shared-v2-preview/. Every OTHER file the real
+  // socket.js/css/calendar.css/css/event-timeline.css/css/split-layout.css/
+  // css/textarea-search.css with this shared-v2 build too -- so the actual
+  // shipped Chrome extension and nodejs example server both get FR-7.8's
+  // Calendar-driven Playback UI, FR-7.6 v1.16's custom event-timeline
+  // widget, FR-2.6's dynamic split layout, and the sticky-scroll/search bar
+  // under each log panel (docs/textarea-search-component/), not just
+  // dist/shared-v2-preview/. Every OTHER file the real
   // build produced (manifest.json, native-host/, sunapi/, icons/,
   // css/window.css, css/switch.css, css/disclosure.css, css/timeline.css,
   // external-lib/) is untouched -- those are identical between src/shared/
@@ -400,6 +420,9 @@ function buildSharedV2({ dev = false } = {}) {
     copyFile(path.join(DIST_SHARED_V2, 'css', 'calendar.css'), path.join(realTargetDir, 'css', 'calendar.css'));
     copyFile(path.join(DIST_SHARED_V2, 'css', 'event-timeline.css'), path.join(realTargetDir, 'css', 'event-timeline.css'));
     copyFile(path.join(DIST_SHARED_V2, 'css', 'split-layout.css'), path.join(realTargetDir, 'css', 'split-layout.css'));
+    copyFile(path.join(DIST_SHARED_V2, 'css', 'textarea-search.css'), path.join(realTargetDir, 'css', 'textarea-search.css'));
+    copyFile(path.join(DIST_SHARED_V2, 'css', 'log-archive.css'), path.join(realTargetDir, 'css', 'log-archive.css'));
+    copyFile(path.join(DIST_SHARED_V2, 'css', 'settings-dashboard.css'), path.join(realTargetDir, 'css', 'settings-dashboard.css'));
     // window.html's new favicon <link>s -- a no-op re-copy for DIST_EXT
     // (already has icons/ from the extension-only copy below), but the only
     // place dist/nodejs/examples/public/icons/ ever gets created, since that
