@@ -32,6 +32,12 @@
 
 .disclosure-chevron {
   flex: 0 0 auto;
+  /* Always the rightmost item in <summary>, regardless of where it sits in
+     DOM order relative to header controls (e.g. Debug Information/ONVIF
+     Information's "Use" checkbox and "Clear" button, which follow it in
+     markup) -- every other summary child keeps flexbox's default `order: 0`,
+     so this alone pushes the chevron after all of them. */
+  order: 1;
   color: var(--text-muted);
   font-size: 1.1rem;
   line-height: 1;
