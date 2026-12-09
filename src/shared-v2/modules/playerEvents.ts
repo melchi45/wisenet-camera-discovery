@@ -11,6 +11,8 @@ import { ontimestamp, onchangespeed } from './playback';
 import { onchangemute, onchangevolume } from './audio';
 import { onchangefullscreen } from './screen';
 import { onchangetimezone, onchangeprotocol } from './device';
+import { setupEarlyFireDetection } from './earlyFireDetection';
+import { setupMotionDetection } from './motionDetection';
 
 declare var IS_EXTENSION: boolean;
 
@@ -139,6 +141,16 @@ export function setupPlayerEvents(): void {
     element.addEventListener('changetimezone', onchangetimezone);
     element.addEventListener('changeprotocol', onchangeprotocol);
     element.addEventListener('changespeed', onchangespeed);
+
+    // REQ-PLY-124 (rtsp-over-websocket): "Onvif Event" group's "Early Fire
+    // Detection" Show/Hide toggle -- see earlyFireDetection.ts's own header
+    // comment for why the actual SUNAPI REST work lives there instead of on
+    // the player element itself.
+    setupEarlyFireDetection(element);
+    // REQ-PLY-144 (rtsp-over-websocket): "Onvif Event" group's "Motion
+    // Detection" Show/Hide toggle -- re-fetches the ROI catalog every time
+    // it's turned back on, see motionDetection.ts's own header comment.
+    setupMotionDetection(element);
 
     // FR-14.2
     element.loading = true;
