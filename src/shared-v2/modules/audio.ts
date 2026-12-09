@@ -3,6 +3,7 @@
 import { state } from './state';
 import { changedebug, fastJsonStringfy } from './helpers';
 import { mountSwitch, SwitchController } from '../../component/switch/switch';
+import { setupSipCall } from './sipCall';
 
 // Unmute|Mute button-group switch -- onchangemute() (the player's own
 // 'changemute' event handler) syncs this via setValue() so an externally
@@ -153,4 +154,6 @@ export function setupAudio(): void {
   ['unmute', 'mute', 'volume', 'getaudiovolume', 'talk'].forEach((id) => {
     (document.getElementById(id) as HTMLButtonElement | HTMLSelectElement | HTMLInputElement).disabled = true;
   });
+
+  setupSipCall();
 }
