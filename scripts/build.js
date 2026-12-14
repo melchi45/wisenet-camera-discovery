@@ -78,6 +78,37 @@ function copyFile(src, dest) {
   );
 }
 
+/**
+ * Copies manifest.json into the extension dist, overwriting its
+ * `externally_connectable.ids` with the player-extension allowlist from
+ * src/shared/scripts/player-extension-ids.json — the SAME single source of
+ * truth socket.js's `playerExtensionIds` (and background.js's
+ * onMessageExternal sender check) are built from, so the manifest's platform-
+ * layer "who may connect" list can never silently drift from the code's own
+ * sender allowlist. The committed src manifest.json carries the same ids for
+ * readability/direct `load unpacked` of src; this just guarantees the shipped
+ * dist copy matches the JSON regardless. Throws on a malformed JSON file
+ * rather than shipping an empty/`["*"]` list by accident.
+ */
+function copyManifestWithPlayerIds(src, dest) {
+  const idsPath = path.join(ROOT, 'src', 'shared', 'scripts', 'player-extension-ids.json');
+  const parsed = JSON.parse(fs.readFileSync(idsPath, 'utf8'));
+  const ids = parsed.player_extension_ids;
+  if (!Array.isArray(ids) || ids.length === 0 || !ids.every((id) => typeof id === 'string' && id.length > 0)) {
+    throw new Error(`copyManifestWithPlayerIds: ${path.relative(ROOT, idsPath)} must have a non-empty "player_extension_ids" array of strings — got ${JSON.stringify(parsed)}`);
+  }
+  const manifest = JSON.parse(fs.readFileSync(src, 'utf8'));
+  if (!manifest.externally_connectable || typeof manifest.externally_connectable !== 'object') {
+    throw new Error(`copyManifestWithPlayerIds: ${path.relative(ROOT, src)} has no externally_connectable object to populate`);
+  }
+  manifest.externally_connectable.ids = ids;
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  retryOnTransientFsError(
+    () => fs.writeFileSync(dest, JSON.stringify(manifest, null, 2) + '\n'),
+    path.relative(ROOT, src)
+  );
+}
+
 /** Copies a directory tree; no-ops (with a warning) if src doesn't exist. */
 function copyDir(src, dest) {
   if (!fs.existsSync(src)) {
@@ -482,7 +513,7 @@ run('npx', ['tsc', '-p', 'tsconfig.node.json']);
 
 if (buildExtension) {
 console.log('Assembling dist/chrome-extension/...');
-copyFile(
+copyManifestWithPlayerIds(
   path.join(ROOT, 'src', 'chrome-extension', 'manifest.json'),
   path.join(DIST_EXT, 'manifest.json')
 );

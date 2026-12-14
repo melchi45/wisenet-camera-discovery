@@ -1,0 +1,66 @@
+name: CI
+
+# Runs the test suites on every push and pull request, so regressions are
+# caught before a release tag is ever pushed (release.yml only runs on a
+# `v*` tag or a manual dispatch — it publishes, it isn't where day-to-day
+# testing happens). Two suites run here:
+#   - test:unit        -- src/sunapi/ wire-format round-trip tests (node:test,
+#                          no browser needed; see tests/sunapi/).
+#   - test:equivalence -- the Playwright window-ui-equivalence suite
+#                          (tests/window-ui-equivalence/), which needs a full
+#                          `npm run build` first and drives a headless
+#                          Chromium against the two built pages.
+#
+# NOTE on the private dependency: @melchi45/rtsp-over-websocket resolves from
+# GitHub Packages, so `npm ci` needs the same authenticated .npmrc +
+# GH_PACKAGES_TOKEN secret release.yml uses. That secret is available to
+# pushes and to pull requests opened from branches of THIS repo, but not to
+# pull requests opened from a fork (GitHub withholds secrets from fork PRs) —
+# such a PR's CI run will fail at `npm ci`. That's an inherent constraint of
+# this repo's private-package setup, the same one release.yml already lives
+# with; it is not something this workflow can work around.
+
+on:
+  push:
+    branches:
+      - '**'
+    tags-ignore:
+      - 'v*' # a `v*` tag push is a release — release.yml handles (and builds) that one
+  pull_request: {}
+
+permissions:
+  contents: read
+  packages: read # installing @melchi45/rtsp-over-websocket from GitHub Packages
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Configure npm auth for @melchi45 GitHub Packages
+        run: |
+          echo "@melchi45:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GH_PACKAGES_TOKEN }}" >> .npmrc
+
+      - run: npm ci
+
+      # Builds both dist/ trees + the src/shared-v2/ overlay — the Playwright
+      # suite serves dist/nodejs/examples/public/ and dist/shared-v2-preview/,
+      # and the unit suite requires dist/nodejs/sunapi/ (build's node step).
+      - name: Build (dist/chrome-extension/ + dist/nodejs/ + src/shared-v2/ overlay)
+        run: npm run build
+
+      - name: Unit tests (src/sunapi/ wire format)
+        run: npm run test:unit
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Equivalence tests (window-ui, Playwright)
+        run: npm run test:equivalence

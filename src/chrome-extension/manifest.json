@@ -27,7 +27,11 @@
     "<all_urls>"
   ],
   "externally_connectable": {
-    "ids": ["*"],
+    "ids": [
+      "knldjmfmopnpolahpmmgbagdohdnhkik",
+      "cgjnljkgkhlalpippgcamfefhfbkbnid",
+      "aleblbammdopgjlaainhggebjfgfkpdf"
+    ],
     "matches": ["http://my.localhost/*"],
     "accepts_tls_channel_id": false
   },
