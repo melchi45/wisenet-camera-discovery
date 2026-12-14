@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-08-26 | Youngho Kim | Initial DESIGN for the native-host HTTPS proxy feature. |
 | 1.1 | 2026-08-28 | Youngho Kim | Added Title/Abstract/Author/Milestone/History metadata. |
+| 1.2 | 2026-12-14 | Youngho Kim | `wsOpen` optional `username`/`password` (one Digest retry on a 401 upgrade) and `wsSend` optional `binary: false` (text frame), for window-ui SRS FR-8.15's SIP call status DataStream. Defaults unchanged for the RTSP stream. |
 
 ## Feasibility finding: `SunapiManager.attach()` is a supported extension point
 
@@ -177,6 +178,12 @@ sequenceDiagram
   `wsClose`, using the `ws` npm package (Node has no built-in WebSocket *client*) with
   `rejectUnauthorized: false` and the same `isAllowedProxyHost` allowlist as `httpRequest`. Binary
   frames cross native messaging base64-encoded (JSON-only protocol) in both directions.
+  Later extension (window-ui SRS FR-8.15, SIP call status over `wss://<device>/ws/datastream`):
+  `wsOpen` takes optional `username`/`password` — on a `401` + `WWW-Authenticate: Digest` upgrade
+  response the host reconnects once with an `Authorization: Digest` header (same
+  `buildDigestAuthHeader()` as `httpRequest`; a second 401 is reported as `wsError`) — and `wsSend`
+  takes optional `binary: false` to send a text frame. Both default to the original behavior, so
+  the RTSP `/StreamingServer` stream (no credentials, binary) is unaffected.
 
 - **`src/shared/scripts/nativeWebSocketTransport.ts`** (new) — `NativeWebSocketLike implements
   WebSocketLike`, one dedicated native-messaging port per active stream (mirrors

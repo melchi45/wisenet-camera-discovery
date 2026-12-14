@@ -3913,3 +3913,45 @@ scroll then exposed textarea-search FR-1 treating content-driven `scroll` events
 (latching "paused", which re-enabled the per-line `scrollTop` read) — so FR-1 now requires recent
 user input (wheel/touch/pointer/key) to pause. Profile the **dev** build (`build:shared-v2:dev`):
 in the minified one, inlining attributed the whole cost to `scrollbottomonvif()` alone.
+
+## SIP call status over the SUNAPI WebSocket DataStream (FR-8.15, 2026-12-14)
+
+hanwhavision/wisenet_product PR #939 added `get_sip_call_status` to the camera's WebSocket
+DataStream (`ws(s)://<device>/ws/datastream`, JSON-RPC 2.0, `req_type` once/start/stop, 1s pushes
+after start). `sipCallStatusSocket.ts` subscribes to it and stops `SunapiManager`'s 0.5s
+`network.cgi?msubmenu=sipcall&action=check` poll — at the user's request.
+
+Non-obvious points:
+
+- **A browser WebSocket cannot authenticate to it.** The upgrade request gets `401` +
+  `WWW-Authenticate: Digest`, and Chromium (Edge Canary 161) answers none of: URL userinfo
+  (`wss://user:pw@host/...`), an auth cache primed by a prior XHR digest, or an extension's
+  `chrome.webRequest.onAuthRequired` (+`webRequestAuthProvider`) — the listener is never even
+  invoked for the WebSocket handshake. `Origin` is not the problem (Node `ws` with a
+  `chrome-extension://` origin and a Digest header connects fine). So the socket goes through the
+  native host: `wsOpen` gained optional credentials (one Digest retry) and `wsSend` gained
+  `binary: false` (JSON-RPC needs text frames; the RTSP stream still sends binary). Extension-only;
+  the nodejs example page keeps polling.
+- **Polling is stopped only after `subscription_id` arrives**, and restarted if the socket drops.
+  Firmware support can't be predicted — both lab units (TID-A800 .32, TID-A801 .33) report
+  `99.99.99_20230305` yet have the endpoint — so it's try-then-fall-back.
+- **Uses the package's TypeScript-private `stopSipCallPolling()`/`startSipCallPolling()`**
+  (feature-detected at runtime). The public `detectSipSupport(null)` also stops the poll but flips
+  `supportSIP` to false, which `resetSipCall()` relies on meaning "SIP off for this connection".
+  If the package ever exposes a public pause/resume, switch to it.
+- **Testing polling counts**: with the cert-bypass checkbox on, `SunapiManager`'s requests go
+  through the native port, invisible to Playwright's `page.on('request')`; count them by wrapping
+  `chrome.runtime.connectNative(...).postMessage` in the page. Plain HTTP with bypass off wasn't
+  usable either: after one HTTPS visit the camera's HSTS header makes the browser upgrade
+  `http://` SUNAPI requests to https, which then fail on the self-signed certificate.
+- **SIP-capable models only** (user requirement): both the polling and the WebSocket run only when
+  `attributes.cgi` reports `Network/Support/SIP`. The channel re-checks it on the start answer and
+  before restarting polling, so a reconnect to a non-SIP model mid-handshake can't leave polling
+  wrongly stopped or restarted.
+- **Where the tests live**: the Playwright suite only drives the nodejs page (`IS_EXTENSION=false`,
+  no native host), so the extension path's rules are unit-tested instead. That's why the logic is
+  in the DOM-free `sipCallStatusChannel.ts` (transpiled in memory with esbuild by
+  `tests/unit/sip-call-status-channel.test.js`), and `tests/unit/native-host-ws-digest.test.js`
+  spawns the compiled host against a local Digest-protected `ws` server. Both run in
+  `npm run test:unit`, which CI (`ci.yml`) and `release.yml` already run. Playwright
+  `sip-call.spec.ts` covers the non-SIP model (TC-62) and the nodejs polling path (TC-63).

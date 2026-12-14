@@ -8,10 +8,27 @@
 import { test, expect, Page } from '@playwright/test';
 import { NEW_URL, MOCK_SUNAPI_PORT } from '../../playwright.config';
 
-async function connectToSipDevice(browser: any): Promise<Page> {
+async function connectToSipDevice(
+  browser: any,
+  options: { sipSupport?: boolean; onRequest?: (url: string) => void } = {}
+): Promise<Page> {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 2200 } });
   const page = await context.newPage();
   await page.route('https://img.icons8.com/**', (route: any) => route.abort());
+  if (options.onRequest) {
+    const onRequest = options.onRequest;
+    page.on('request', (req: any) => onRequest(req.url()));
+    page.on('websocket', (ws: any) => onRequest(ws.url()));
+  }
+  if (options.sipSupport === false) {
+    // FR-8.15 / TC-62: a model whose attributes.cgi does NOT report
+    // Network/Support/SIP -- same mock fixture, SIP flag flipped.
+    await page.route('**/stw-cgi/attributes.cgi**', async (route: any) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      await route.fulfill({ response, json: { ...body, SIP: false } });
+    });
+  }
   await page.goto(NEW_URL);
   await page.waitForTimeout(200);
 
@@ -127,5 +144,34 @@ test.describe('SIP call support (new page only)', () => {
     // click handler calls talk(false) immediately (endCall() -> stopTalkIfActive()).
     const talkCallsAfterDisconnect = await page.evaluate(() => (window as any).__talkCalls);
     expect(talkCallsAfterDisconnect).toEqual([true, false]);
+  });
+
+  // FR-8.15 (SRS v2.78) / TC-62: SIP call state checking -- action=check
+  // polling AND the WebSocket DataStream subscription -- only ever happens for
+  // a model whose attributes.cgi reports Network/Support/SIP.
+  test('non-SIP model: no sipcall action=check polling, no /ws/datastream, Talk icon kept', async ({ browser }) => {
+    const urls: string[] = [];
+    const page = await connectToSipDevice(browser, { sipSupport: false, onRequest: (u) => urls.push(u) });
+    await expect.poll(() => urls.some((u) => u.includes('/stw-cgi/attributes.cgi')), { timeout: 15000 }).toBe(true);
+    // Several 500ms poll periods after attributes.cgi resolved.
+    await page.waitForTimeout(3000);
+    expect(urls.filter((u) => /msubmenu=sipcall&action=check/.test(u))).toEqual([]);
+    expect(urls.filter((u) => u.includes('/ws/datastream'))).toEqual([]);
+    await expect(page.locator('#sip_call_field')).toBeHidden();
+    await expect(page.locator('#talk_toggle')).toBeVisible();
+  });
+
+  // FR-8.15 / TC-63: on the nodejs page (IS_EXTENSION=false -- no native
+  // host, so no Digest-capable WebSocket transport) a SIP-capable model keeps
+  // FR-8.7's 0.5s action=check polling and never attempts /ws/datastream.
+  test('SIP model without the native WebSocket transport (nodejs page): action=check polling continues, no /ws/datastream', async ({ browser }) => {
+    const urls: string[] = [];
+    const page = await connectToSipDevice(browser, { onRequest: (u) => urls.push(u) });
+    await page.waitForSelector('#sip_call_field', { state: 'visible', timeout: 15000 });
+    const before = urls.filter((u) => /msubmenu=sipcall&action=check/.test(u)).length;
+    await page.waitForTimeout(2500);
+    const after = urls.filter((u) => /msubmenu=sipcall&action=check/.test(u)).length;
+    expect(after - before).toBeGreaterThanOrEqual(3);
+    expect(urls.filter((u) => u.includes('/ws/datastream'))).toEqual([]);
   });
 });

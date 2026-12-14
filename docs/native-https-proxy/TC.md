@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-08-26 | Youngho Kim | Initial TC for the native-host HTTPS proxy feature. |
 | 1.1 | 2026-08-28 | Youngho Kim | Added Title/Abstract/Author/Milestone/History metadata. |
+| 1.2 | 2026-12-14 | Youngho Kim | Added TC-15 (`wsOpen` Digest credentials + `wsSend` text frames, automated by `tests/unit/native-host-ws-digest.test.js`). |
 
 These are **manual** test procedures, not automated tests. This repository's sandbox runs under
 WSL2, which cannot reach real LAN broadcast/HTTPS devices (see `CLAUDE.md`'s "WSL2 can't reach real
@@ -38,3 +39,4 @@ installed (`src/chrome-extension/native-host/README.md`).
 | TC-12 | Stopping playback cleanly closes the native WS connection | Same device as TC-10, stream playing | Press Stop | The native host's `ws` connection to the camera closes (`wsClose` observed in console logs / no orphaned `node.exe` process lingering after the extension's own native port disconnects — see `process.stdin.on('end', ...)`'s cleanup in `wisenet-udp-host.ts`). |
 | TC-13 | Non-private-IP `wss://` URL rejected | Checkbox on | Somehow point the stream at a non-LAN host (e.g. a modified `hostname` field) | `wsOpen` is refused (`wsError`, "refusing to proxy to...") before any WebSocket handshake is attempted — same allowlist as TC-6, now also covering the streaming path (SRS FR-10). |
 | TC-14 | Switching devices doesn't leak the previous stream's native port | Two devices, both playing over the bypass path | Play device A, Stop, select device B, Play | No leaked `node.exe`/native port from device A's stream — each `NativeWebSocketLike` instance owns and disconnects its own port on `close()`/`wsClose`. |
+| TC-15 | `wsOpen` Digest auth + text frames (window-ui SRS FR-8.15) | `npm run test:unit` (no device needed) | `tests/unit/native-host-ws-digest.test.js`: compiled host vs. a local Digest-protected `ws` server on 127.0.0.1 | With credentials: one 401, one Digest retry, open; `binary: false` arrives as a text frame, default stays binary. Wrong password: `wsError` after exactly one retry. No credentials (RTSP stream): `wsError`, no retry. |

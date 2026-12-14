@@ -53,7 +53,11 @@ src/
       socket.ts                (discovery transport — see "socket.ts" below)
       legacy-globals-bridge.js (rtsp-over-websocket ESM -> window globals bridge)
       nativeSunapiClient.ts, nativeWebSocketTransport.ts (native-host proxy — see
-                                docs/native-https-proxy/)
+                                docs/native-https-proxy/; nativeWebSocketTransport.ts
+                                also exports createNativeWebSocket(url, auth), used
+                                only by src/shared-v2/'s sipCallStatusSocket.ts —
+                                window-ui SRS FR-8.15. src/shared/window.ts itself
+                                does not use it and still polls SIP status)
     types/globals.d.ts
     tsconfig.window.json        (type-check only, module: ESNext, feeds Vite)
     tsconfig.socket.json        (emits, module: none — classic global script)

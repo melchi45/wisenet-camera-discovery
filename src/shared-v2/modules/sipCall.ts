@@ -16,8 +16,15 @@
 // device.ts's initSunapiManager()), not solely inferred from the event --
 // applySipSupport() is exported for exactly that call site, and the event
 // listener below only needs to carry state changes from then on.
+//
+// FR-8.8: on firmware with the SUNAPI WebSocket DataStream's
+// `get_sip_call_status` (extension only), sipCallStatusSocket.ts replaces that
+// 0.5s polling with a 1s push subscription and feeds the same
+// renderSipCallState() through applySipStatusFromSocket() below; polling is
+// the fallback whenever the subscription isn't (or stops being) available.
 
 import { state } from './state';
+import { stopSipCallStatusSocket } from './sipCallStatusSocket';
 
 declare var RTSPOverWebSocketPlayState: any;
 
@@ -129,12 +136,23 @@ export function applySipSupport(supportSIP: boolean): void {
  *  initSunapiManager()의 attributes.cgi 핸들러가 detectSipSupport(attributes)로 다시 켠다. */
 export function resetSipCall(): void {
   stopTalkIfActive();
+  // FR-8.8: the WSS status subscription is per-connection too.
+  stopSipCallStatusSocket();
   try {
     state.getSunapiManager().detectSipSupport(null);
   } catch (error) {
     console.error(error);
   }
   applySipSupport(false);
+}
+
+/** FR-8.8: one status update from sipCallStatusSocket.ts's WSS subscription
+ *  -- the push counterpart of onSipStateChange() below (already de-duplicated
+ *  to changes only by the caller). supportSIP is necessarily true here: the
+ *  socket is only opened after detectSipSupport() reported it. */
+export function applySipStatusFromSocket(callState: SipCallState, testCallState: SipTestCallState): void {
+  applySipSupport(true);
+  renderSipCallState(callState, testCallState);
 }
 
 function onSipStateChange(evt: any): void {
