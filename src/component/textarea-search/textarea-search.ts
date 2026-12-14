@@ -103,6 +103,11 @@ export interface TextareaSearchController {
 }
 
 const BOTTOM_THRESHOLD_PX = 4;
+/** FR-1 (v1.9): a 'scroll' event away from the bottom only pauses sticky-
+ *  scroll if real user input (wheel/touch/pointer/key) on the target
+ *  happened within this window -- long enough to cover a scrollbar drag's
+ *  or a smooth wheel scroll's trailing events. */
+const USER_SCROLL_INTENT_WINDOW_MS = 1000;
 const DEFAULT_EXAMPLE_PATTERN = 'error|warn|\\d+';
 /** See notifyContentChanged()'s own comment below (SRS FR-18.1) -- caps how
  *  often an active search actually re-scans the target's full value in
@@ -636,8 +641,34 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
   nextButton.addEventListener('click', () => goTo(1));
   prevButton.addEventListener('click', () => goTo(-1));
 
+  // FR-1 (revised v1.9): resuming is still a pure function of position
+  // (FR-2), but PAUSING now also requires recent real user input. Real bug,
+  // reproduced live on a TID-A801 (192.168.44.33) streaming one ONVIF
+  // metadata frame per video frame into an open #onvif_info: helpers.ts now
+  // defers the auto-scroll-to-bottom to the next animation frame (FR-12.8 --
+  // a synchronous scrollHeight read per appended line froze the page), so
+  // the browser's own content-change-driven 'scroll' events (front trim,
+  // growth) land while the view is momentarily not at the bottom. Treated as
+  // a user scroll-up, they latched the panel into "paused" forever -- which
+  // both stopped following new lines and made appendLogPanelLine() read
+  // scrollTop (a forced layout) on every line again.
+  let lastUserScrollIntentAt = -Infinity;
+  const markUserScrollIntent = (): void => {
+    lastUserScrollIntentAt = performance.now();
+  };
+  ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((type) => {
+    target.addEventListener(type, markUserScrollIntent, { passive: true });
+  });
   target.addEventListener('scroll', () => {
-    scrollPositionPaused = !isNearBottom(target);
+    if (isNearBottom(target)) {
+      scrollPositionPaused = false;
+      // Arriving at the bottom consumes the intent: otherwise a content-
+      // driven 'scroll' event within the next window (e.g. right after the
+      // user wheel-scrolled back down) would re-pause it immediately.
+      lastUserScrollIntentAt = -Infinity;
+    } else if (performance.now() - lastUserScrollIntentAt < USER_SCROLL_INTENT_WINDOW_MS) {
+      scrollPositionPaused = true;
+    }
   });
 
   // A manual selection (Ctrl+A, drag-select, double-click-to-select-word) is

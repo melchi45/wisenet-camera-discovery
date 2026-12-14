@@ -11,6 +11,7 @@ import { changedebug, checkUserAccount, applySearchByUTCTimeCapability, fastJson
 import { populateChannelSelect, renderVideoProfileInfo, setChannelWidgetMode, setProfileWidgetMode } from './videoProfile';
 import { updatePlaybackSunapiUIVisibility, refreshRuleSelectForChannelChange, resetPlaybackSearchStateForChannelChange, fetchDeviceLanguage } from './playbackCalendar';
 import { applySipSupport, resetSipCall } from './sipCall';
+import { applyConnectionTargetChange } from './connectionChange';
 
 declare var IS_EXTENSION: boolean;
 declare var SunapiError: any;
@@ -126,7 +127,10 @@ function detectRoiType(attributes: unknown): 'Rectangle' | 'Polygon' {
 
 export function setdevicetype(): void {
   try {
-    state.getSelectedPlayer().device = (document.getElementById('device_type') as HTMLSelectElement).value;
+    // FR-4.11: stops a Playing/Paused stream first; Play again to apply.
+    applyConnectionTargetChange(() => {
+      state.getSelectedPlayer().device = (document.getElementById('device_type') as HTMLSelectElement).value;
+    }, { reinitSunapi: false });
   } catch (error) {
     console.error(error);
   }
@@ -134,10 +138,12 @@ export function setdevicetype(): void {
 
 export function changehostname(this: HTMLInputElement): void {
   try {
-    state.getSelectedPlayer().hostname = this.value;
-    if ((document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked === true) {
-      initSunapiManager();
-    }
+    // FR-4.11: stop a Playing/Paused stream, discard the stale session and
+    // re-init SUNAPI if On. The user presses Play again to connect.
+    const value = this.value;
+    applyConnectionTargetChange(() => {
+      state.getSelectedPlayer().hostname = value;
+    }, { reinitSunapi: true });
   } catch (error) {
     console.error(error);
   }
@@ -145,10 +151,11 @@ export function changehostname(this: HTMLInputElement): void {
 
 export function changeport(this: HTMLInputElement): void {
   try {
-    state.getSelectedPlayer().port = this.value;
-    if ((document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked === true) {
-      initSunapiManager();
-    }
+    // FR-4.11 -- same as changehostname().
+    const value = this.value;
+    applyConnectionTargetChange(() => {
+      state.getSelectedPlayer().port = value;
+    }, { reinitSunapi: true });
   } catch (error) {
     console.error(error);
   }
@@ -164,11 +171,12 @@ export function changeport(this: HTMLInputElement): void {
  *  Type, panel visibility) rather than this caller checking first. */
 export function changechannel(this: HTMLInputElement): void {
   try {
-    state.getSelectedPlayer().channel = this.value;
-    renderVideoProfileInfo();
-    if ((document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked === true) {
-      initSunapiManager();
-    }
+    // FR-4.11 -- same as changehostname().
+    const value = this.value;
+    applyConnectionTargetChange(() => {
+      state.getSelectedPlayer().channel = value;
+      renderVideoProfileInfo();
+    }, { reinitSunapi: true });
     refreshRuleSelectForChannelChange();
     resetPlaybackSearchStateForChannelChange();
   } catch (error) {
@@ -179,13 +187,18 @@ export function changechannel(this: HTMLInputElement): void {
 /** FR-4.4. */
 export function changeprofile(this: HTMLInputElement): void {
   try {
-    if (!isNaN(parseInt(this.value, 10))) {
-      state.getSelectedPlayer().profile = null;
-      state.getSelectedPlayer().profile_number = this.value;
-    } else {
-      state.getSelectedPlayer().profile_number = null;
-      state.getSelectedPlayer().profile = this.value;
-    }
+    // FR-4.11: no SUNAPI re-init (same device/channel), but a Playing/
+    // Paused stream is stopped so the next Play uses the new profile.
+    const value = this.value;
+    applyConnectionTargetChange(() => {
+      if (!isNaN(parseInt(value, 10))) {
+        state.getSelectedPlayer().profile = null;
+        state.getSelectedPlayer().profile_number = value;
+      } else {
+        state.getSelectedPlayer().profile_number = null;
+        state.getSelectedPlayer().profile = value;
+      }
+    }, { reinitSunapi: false });
   } catch (error) {
     console.error(error);
   }
@@ -196,11 +209,13 @@ export function changeprofile(this: HTMLInputElement): void {
 function changehttptype(): void {
   try {
     const checkedHttpType = document.querySelector('input[type="radio"][name="http_type"]:checked') as HTMLInputElement | null;
-    (document.getElementById('port') as HTMLInputElement).value = checkedHttpType && checkedHttpType.value === 'https' ? '443' : '80';
-    state.getSelectedPlayer().port = (document.getElementById('port') as HTMLInputElement).value;
-    if ((document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked === true) {
-      initSunapiManager();
-    }
+    // FR-4.11 -- same as changehostname(). onchangehttptype() (registered
+    // after this one) writes player.https right after, well before the
+    // user's next Play.
+    applyConnectionTargetChange(() => {
+      (document.getElementById('port') as HTMLInputElement).value = checkedHttpType && checkedHttpType.value === 'https' ? '443' : '80';
+      state.getSelectedPlayer().port = (document.getElementById('port') as HTMLInputElement).value;
+    }, { reinitSunapi: true });
   } catch (error) {
     console.error(error);
   }
@@ -284,6 +299,21 @@ export function onchangeandroid(): void {
   state.getSelectedPlayer().android = (document.getElementById('is_android') as HTMLInputElement).checked;
 }
 
+/** FR-4.11: ends an initSunapiManager() chain -- runs the one queued
+ *  re-run if a change arrived mid-chain. */
+function settleSunapiInit(): void {
+  state.sunapiInitInFlight = false;
+  if (state.sunapiInitRerunRequested) {
+    state.sunapiInitRerunRequested = false;
+    // Only ever queued by a caller that saw SUNAPI On. A failed chain has
+    // just turned the checkbox Off -- but it failed against the OLD target
+    // the queued change replaced, so restore it and re-run regardless.
+    (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = true;
+    initSunapiManager();
+    return;
+  }
+}
+
 /** FR-4.5: the full SUNAPI bootstrap chain. */
 export function initSunapiManager(): void {
   if (state.getSelectedPlayer() === null) {
@@ -293,6 +323,12 @@ export function initSunapiManager(): void {
   // a chain is already running instead of starting a redundant, fully
   // concurrent second one -- the original has no such guard.
   if (state.sunapiInitInFlight) {
+    // FR-4.11: don't silently drop a request that arrives mid-chain -- the
+    // running chain was started against the PREVIOUS hostname/port/
+    // credentials, so a change made now (e.g. editing #hostname while the
+    // ~6-7-round-trip chain is still running) used to leave SUNAPI bound to
+    // the old device. Queue exactly one re-run for when it settles.
+    state.sunapiInitRerunRequested = true;
     return;
   }
   state.sunapiInitInFlight = true;
@@ -590,7 +626,7 @@ export function initSunapiManager(): void {
         }
 
         (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = true;
-        state.sunapiInitInFlight = false;
+        settleSunapiInit();
       })
       .catch((error: any) => {
         console.error('error', error);
@@ -607,10 +643,10 @@ export function initSunapiManager(): void {
           (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex((error as any).errorCode) + '<br>Error: ' + error.message + '</h4></div>');
         }
         (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = false;
-        state.sunapiInitInFlight = false;
+        settleSunapiInit();
       });
   } catch (error: any) {
-    state.sunapiInitInFlight = false;
+    settleSunapiInit();
     changedebug('initSunapiManager: ' + fastJsonStringfy(error));
     if (error instanceof AuthError) {
       (document.querySelector('input[id="use_sunapi_client_checkbox"]') as HTMLInputElement).checked = false;

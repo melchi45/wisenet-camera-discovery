@@ -96,6 +96,13 @@ export function play(): void {
       state.getSelectedPlayer().play();
     }
     // NVR path is fully commented out in the original -- no-op here too.
+    // TODO (Milestone: NVR playback) -- selecting a device of type 'nvr' and
+    // pressing Play currently does nothing by design. Implementing NVR live/
+    // playback is deferred future work, not a bug: see docs/window-ui/SRS.md
+    // FR-6.1's "TODO (Milestone: NVR playback)" note and its History row dated
+    // 2026-12-14. Deferred because it needs a real NVR account to design and
+    // verify against (the lab XRN-series NVRs are reachable over HTTPS but no
+    // working credentials were available when this was recorded).
   } catch (error: any) {
     changedebug('play error: ' + fastJsonStringfy(error));
     if (error instanceof AuthError) {
@@ -272,6 +279,55 @@ export function setrenderertype(): void {
 export function setaudioencodermode(): void {
   try {
     state.getSelectedPlayer().audioEncoderMode = (document.getElementById('audio_encoder_mode') as HTMLSelectElement).value;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/** FR-6.13: `#bestshotfileter` / `#use_bestshotfilter`, previously two
+ *  "Known dead controls" (the select stayed `disabled` forever, no listener
+ *  on either), wired to the player's already-implemented bestshot filter --
+ *  the same pattern as FR-6.11's `#forward`/`#backward` (a real method that
+ *  existed in `@melchi45/rtsp-over-websocket` all along, never called from
+ *  either UI tree). `<rtsp-over-websocket>` observes a `bestshotfilter`
+ *  attribute whose `attributeChangedCallback` forwards to the player's
+ *  `setBestshotFilter()` (and dispatches `changebestshotfilter`); that method
+ *  lower-cases and matches the string forms `person`/`face`/`facerecognition`/
+ *  `vehicle`/`licenseplate` -- exactly the `#bestshotfileter` <option> values
+ *  (Person/Face/FaceRecognition/Vehicle/LicensePlate). We set it via the
+ *  ATTRIBUTE rather than the public `bestshotfilter` property setter on
+ *  purpose: that setter takes a numeric enum index (0..4) and the enum isn't
+ *  exposed as a global to this tree, whereas the attribute path takes the
+ *  select's own string value directly. Setting it forwards to a running
+ *  session immediately, same live-update shape as `setrenderertype()`/
+ *  `setaudioencodermode()` above. See `docs/window-ui/DESIGN.md`'s FR-6.13
+ *  entry; this is a `src/shared-v2/`-only wire-up (`src/shared/` leaves both
+ *  dead, same as it does `#forward`/`#backward`/`#talk`). */
+export function setbestshotfilter(): void {
+  try {
+    const select = document.getElementById('bestshotfileter') as HTMLSelectElement;
+    state.getSelectedPlayer().setAttribute('bestshotfilter', select.value);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/** `#use_bestshotfilter` gate for FR-6.13: checked enables the
+ *  `#bestshotfileter` select and applies its current value; unchecked
+ *  disables it and clears the filter (`removeAttribute` ->
+ *  `setBestshotFilter(null)` -> no filter), so the player isn't left filtering
+ *  bestshots by a selection the user has since turned off. */
+export function onchangeusebestshotfilter(): void {
+  try {
+    const enabled = (document.getElementById('use_bestshotfilter') as HTMLInputElement).checked;
+    const select = document.getElementById('bestshotfileter') as HTMLSelectElement;
+    select.disabled = !enabled;
+    const player = state.getSelectedPlayer();
+    if (enabled) {
+      player.setAttribute('bestshotfilter', select.value);
+    } else {
+      player.removeAttribute('bestshotfilter');
+    }
   } catch (error) {
     console.error(error);
   }
@@ -535,8 +591,11 @@ export function setupVideoControl(): void {
   (document.getElementById('capture2_button') as HTMLButtonElement).disabled = true;
   (document.getElementById('minimap') as HTMLInputElement).disabled = true;
   (document.getElementById('minimap') as HTMLInputElement).checked = false;
-  // #bestshotfileter is a known dead control (SRS "Known dead controls")
-  // -- stays disabled forever, same as the original.
+  // FR-6.13: #bestshotfileter starts disabled and #use_bestshotfilter
+  // unchecked (filter off by default); the gate (onchangeusebestshotfilter)
+  // enables the select and applies the filter when the user turns it on.
+  // No longer a "Known dead control" -- see setbestshotfilter() above.
+  (document.getElementById('use_bestshotfilter') as HTMLInputElement).checked = false;
   (document.getElementById('bestshotfileter') as HTMLSelectElement).disabled = true;
   (document.getElementById('reconnect') as HTMLInputElement).checked = false;
   (document.getElementById('bestshot') as HTMLInputElement).checked = false;
@@ -571,4 +630,6 @@ export function setupVideoControl(): void {
   document.getElementById('bestshot')!.addEventListener('change', onchangebestshot);
   document.getElementById('renderer_type')!.addEventListener('change', setrenderertype);
   document.getElementById('audio_encoder_mode')!.addEventListener('change', setaudioencodermode);
+  document.getElementById('use_bestshotfilter')!.addEventListener('change', onchangeusebestshotfilter);
+  document.getElementById('bestshotfileter')!.addEventListener('change', setbestshotfilter);
 }

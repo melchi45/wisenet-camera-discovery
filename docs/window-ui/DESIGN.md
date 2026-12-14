@@ -111,6 +111,10 @@
 | 1.94 | 2026-09-16 | Youngho Kim | User reported (screenshot) the bottom of `#control-panel` — worst-case the last "ONVIF Information" disclosure panel — permanently unreachable no matter how the page was scrolled. Root cause: v1.90's `#app_header` sits in normal document flow above `#container` as a real sibling inside `body`, but `css/window.css`'s `html, body { height: 100%; overflow: hidden }` (predating the header, written when `#container` was `body`'s only child) was never updated to budget for the header's own rendered height — `#app_header` + `#container`'s old `height: 100%` together silently overflowed body's fixed viewport height, clipped (not scrolled) off the bottom. Fixed by making `body` a column flex container (`display: flex; flex-direction: column`), `#app_header` `flex: 0 0 auto` (content-sized), and `#container` (`split-layout.css`) `flex: 1 1 auto; min-height: 0` in place of `height: 100%` — `#container` now always resolves to exactly "the rest of the viewport," so `#control-panel`'s existing `overflow-y: auto` (unchanged) does the actual scrolling, matching the pre-header page-scroll design intent below rather than adding a second outer scrollbar. `src/shared/window.html` (no header, `#container` still `position: absolute`) is unaffected, since an absolutely-positioned element ignores its parent's `display: flex`. See `docs/settings-dashboard-component/DESIGN.md`'s new "Height budgeting: body's flex column layout" section for the full before/after. |
 | 1.95 | 2026-09-16 | Youngho Kim | SRS.md FR-8.14 v2.71: Motion Detection re-show wiring, requested directly by the user right after FR-8.13/REQ-PLY-136-139 shipped. New `motionDetection.ts` (mirroring `earlyFireDetection.ts`'s own shape, but simpler -- no poll to start/stop, so it just returns early on `visible: false`) listens for the player's new `'motiondetectionshow'` event and re-fetches `SunapiManager.getMotionDetectionConfig(channelIndex)`/re-sets `player.motionDetectionRois` on every `visible: true`, layered on top of (not replacing) FR-8.12's existing eager connect-time fetch. Wired from `playerEvents.ts` alongside `setupEarlyFireDetection()`. The actual event dispatch (the switch's `onChange` now unconditional, firing on both On and Off) lives in `@melchi45/rtsp-over-websocket` (REQ-PLY-144). Verified: `npm run build:player` (rtsp-over-websocket, `tsc -b` clean) → `npm run build:no-shared-v2` → `npm run build:shared-v2` (all clean), `grep` confirmed `motiondetectionshow` present in both `dist/` targets' vendored `external-lib/rtsp-over-websocket/rtsp-over-websocket.esm.js`. See `@melchi45/rtsp-over-websocket`'s own `docs/SRS.md` REQ-PLY-144/`MEMORY.md`, and this repo's own `MEMORY.md`. |
 | 1.96 | 2026-12-02 | Youngho Kim | SRS.md FR-8.7 v2.72: `sipCall.ts` gained `resetSipCall()` (called from `device.ts`'s SUNAPI Off branch, `initSunapiManager()` start, and its `.catch()`), `applySipSupport(true)` renders from the manager's current `callState`/`testCallState` getters, and `sendSipControl()` pops up a StartVMS/StopVMS `Response: "Fail"` body (Code/Reason). `detectSipSupport(null)` is used as the teardown hook because `stopSipCallPolling()` is private in `@melchi45/rtsp-over-websocket` — no library change needed. |
+| 1.97 | 2026-12-14 | Youngho Kim | Added FR-6.13 (BestshotFilter), `src/shared-v2/`-only: `#bestshotfileter` + `#use_bestshotfilter`, previously two "Known dead controls", wired to the player's existing bestshot filter via the `bestshotfilter` observed attribute (not the numeric-only public property setter, since the `RTSPOverWebSocketBestshotFilter` enum isn't bridged onto `window` here). Same "capability existed all along, never called from either UI" shape as `#forward`/`#backward` (v1.42). New "Deviations from legacy behavior" bullet added below; removed the matching row from SRS.md's § Known dead controls. No equivalence-test change needed (`dead-controls-deviation.spec.ts`'s `DEAD_CONTROL_IDS` never listed these two). Verified via the local-dependency build chain; see SRS.md FR-6.13 v2.74 and this repo's own `MEMORY.md`. |
+| 1.98 | 2026-12-14 | Youngho Kim | SRS.md FR-4.11 v2.75: new `connectionChange.ts`. Connection-target changes (Discovery selection, Hostname/Port/HTTP-HTTPS/Channel/Profile/Device type/User/Password) now stop the stream, discard the element's stale internal `StreamPlayer` (which had kept the previous device's sunapiClient for RTSP digest), and restart an active Live stream; `initSunapiManager()` requests arriving mid-chain are queued for one re-run instead of dropped. Reported directly by the user (selecting .33 after .32 still connected to .32). New deviation entry below; TC-57 (manual). |
+| 1.99 | 2026-12-14 | Youngho Kim | SRS.md FR-4.11 v2.76: per explicit user decision, a connection-target change now only stops (+ discards the stale `StreamPlayer`, re-inits SUNAPI) — the automatic Live re-play of v1.98 was removed, along with `videoProfile.ts`'s v1.57 profile-pick live restart. Deviation entry below updated. |
+| 2.00 | 2026-12-14 | Youngho Kim | SRS.md v2.77: FR-12.8 (no per-line forced layout in the log-panel append/auto-scroll path) + FR-4.11 extension (Discovery selection runs the full SUNAPI Off branch). Also fixed `scripts/build.js` bundling every module twice when built from a lowercase-drive cwd (two `state` singletons, two textarea-search controller maps) — see the new deviation entry and `MEMORY.md`. |
 
 ## `src/shared-v2/` module structure
 
@@ -139,6 +143,9 @@ src/shared-v2/
                                 below)
     session.ts                   (FR-3)
     device.ts                     (FR-4 — satisfies docs/control-panel-data-binding.md §1/§3 too)
+    connectionChange.ts            (FR-4.11, src/shared-v2/-only — stop + discard the stale
+                                    StreamPlayer on a connection-target change; called from
+                                    discovery.ts, device.ts, session.ts)
     videoProfile.ts                (FR-5 — satisfies docs/control-panel-data-binding.md §4 too)
     videoControl.ts                 (FR-6)
     playback.ts                      (FR-7.1-FR-7.7 — satisfies docs/architecture.md's "Playback
@@ -930,6 +937,33 @@ go through the native host's Digest logic at all; the mock server just returns `
 
 ## Deviations from legacy behavior (intentional, listed so equivalence tests don't chase them)
 
+- **Log panels never force a layout per appended line (FR-12.8, v2.00).** Found live: a TID-A801
+  (192.168.44.33) emits one large ONVIF metadata frame per video frame; `changeonvif()` →
+  `appendLogPanelLine()` read `scrollTop` unconditionally and `scrollbottomonvif()` read `scrollHeight`
+  synchronously, each forcing a layout of a textarea holding up to 100,000 chars of wrapped XML. CPU
+  profile: ~22-41s of a 25-46s window in those two functions, page unresponsive, no video drawn — and
+  it happened with the panel collapsed too. Now: `scrollTop` is read only while paused, the scroll to
+  bottom is one `requestAnimationFrame` per panel and skipped while its `<details>` is closed (scrolled
+  once on `toggle` open instead). Verified live against .33 with ONVIF on, panels both collapsed and
+  open: page stays responsive, 30fps, `#onvif_info` keeps following the bottom. Pairs with
+  `docs/textarea-search-component/` FR-1 v1.9.
+- **A connection-target change stops the running stream and drops its stale player (FR-4.11, v1.98,
+  revised v1.99).** The original only wrote the new hostname/port/channel/credentials onto the
+  `<rtsp-over-websocket>` element (device selection additionally stopped it), so a Live stream kept
+  running against the old device. Worse, even a manual Stop → Play reused the element's internal
+  `StreamPlayer`, which captures its sunapiClient/`transportFactory` once at construction — after
+  device selection (`sunapiClient = null`, which only detaches, never discards), RTSP digest answers
+  were still computed by the *previous* camera's `security.cgi?msubmenu=digestauth`. Reported
+  directly by the user: selecting 192.168.44.33 after 192.168.44.32 still connected to .32.
+  `connectionChange.ts`'s `applyConnectionTargetChange()` stops a Playing/Paused stream, sets
+  `element.player = null` (the same discard the library's own non-null `sunapiClient` setter
+  performs), applies the change, and optionally re-inits SUNAPI. It does **not** play again — the
+  user presses Play (explicit user decision, v1.99; v1.98 auto-restarted Live, and v1.57's
+  profile-pick live restart in `videoProfile.ts` was removed for the same reason). Also,
+  `initSunapiManager()` no longer drops a call made while `sunapiInitInFlight` (FR-15.5) — that chain
+  targets the old fields — but queues exactly one re-run (`state.sunapiInitRerunRequested`). Device
+  selection still turns SUNAPI Off as before. TC-57 (manual; the equivalence harness has only one
+  fixture WS endpoint).
 - **Dead controls stay dead, not `ReferenceError`-throwing.** SRS's "Known dead controls" table is
   reproduced as *no listener at all* rather than literal `onclick="undefinedFn()"` attributes — from
   a user's perspective both are indistinguishable ("nothing happens"), and intentionally shipping
@@ -1215,6 +1249,29 @@ go through the native host's Digest logic at all; the mock server just returns `
   Required a local `file:../rtsp-over-websocket` dependency during development (see this repo's own
   `MEMORY.md`) since the property didn't exist in any published registry version at the time this
   was added.
+- **FR-6.13: BestshotFilter (`#bestshotfileter` + `#use_bestshotfilter`, `videoControl.ts`'s
+  `setbestshotfilter()`/`onchangeusebestshotfilter()`, v2.74) — wired in `src/shared-v2/` only;
+  `src/shared/` leaves both inert.** These were two "Known dead controls" in both trees (the select
+  stayed `disabled` forever, no listener on either). Same class of fix as `#forward`/`#backward`
+  (v1.42): the capability already existed in `@melchi45/rtsp-over-websocket` and was simply never
+  called. The player lists `bestshotfilter` in `observedAttributes`; its `attributeChangedCallback`
+  forwards to `setBestshotFilter(value)`, which lower-cases the string and matches
+  `person`/`face`/`facerecognition`/`vehicle`/`licenseplate` — exactly the `#bestshotfileter`
+  `<option>` values. We deliberately set it through the **attribute**
+  (`player.setAttribute('bestshotfilter', select.value)`) rather than the public `set
+  bestshotfilter(v: number)` property: that setter validates a numeric enum index (0..4) and the
+  `RTSPOverWebSocketBestshotFilter` enum is not bridged onto `window` in this tree (unlike
+  `RTSPOverWebSocketPlayType` etc.), so there is no clean way to turn the select's string into the
+  index here — the attribute path takes the string directly. Passing a string to the numeric
+  property setter happens not to throw (its `parseInt`/`<=` range check comes out `false` for a
+  `NaN`), but relying on that is fragile; the attribute path is the documented, string-native one.
+  `#use_bestshotfilter` gates it: checked enables the select and applies its value; unchecked
+  disables the select and `removeAttribute('bestshotfilter')` → `setBestshotFilter(null)` → no
+  filter. Starts unchecked/disabled (filter off). Not covered by
+  `tests/window-ui-equivalence/dead-controls-deviation.spec.ts`'s `DEAD_CONTROL_IDS` (which lists
+  only `talk`/`media_record_stop`/`media_record_show`/`use_waiting_icon`), so wiring these needed no
+  test change; the equivalence contract for them is now "new page applies a real filter, old page
+  still inert" — the same asymmetry `#forward`/`#backward`/`#talk` already carry.
 - **`gettimezonestring()` (`helpers.ts`, v1.56) computes a correct `+HH:MM`/`-HH:MM` GMT offset
   string instead of reproducing the original's broken one.** `src/shared/window.ts`'s original
   (line ~2689) detects a "30 minutes" case via a regex (`/\d*.?(\w{2})?/`) whose every component is
@@ -1248,7 +1305,9 @@ go through the native host's Digest logic at all; the mock server just returns `
   directly by the user, in exactly those terms, against `src/shared-v2/`. Fixed there by having the
   row-click handler call `changeprofile()` directly (imported from `device.ts` — circular with this
   module the same already-established way `changechannel` is, see this file's own comment) instead
-  of depending on a `change` event that direct `.value` assignment never dispatches. Also newly
+  of depending on a `change` event that direct `.value` assignment never dispatches. **(Superseded
+  by v1.99 / FR-4.11: the live restart described next was removed — a profile pick while playing now
+  only stops; the next Play uses the new profile.)** Also newly
   restarts an already-playing Live stream (`player.stop(); player.play();`) so a profile switch
   takes effect immediately rather than only on the next explicit Play — `@melchi45/rtsp-over-
   websocket` has no live/mid-stream profile-switch API, it only reads `.profile`/`.profile_number`

@@ -220,28 +220,66 @@ export function checkAIEventSubGroup(eventType: string): EventSubGroup {
  *  unconditionally, independent of the auto-scroll gate above. */
 export function scrollbottom(): void {
   notifyContentChanged('debug');
-  const psconsole = document.getElementById('debug') as HTMLTextAreaElement | null;
-  if (psconsole !== null && shouldAutoScrollToBottom('debug')) {
-    psconsole.scrollTop = psconsole.scrollHeight - psconsole.clientHeight;
-  }
+  scheduleScrollToBottom('debug');
 }
 
 /** See scrollbottom()'s comment -- same deviation, for #rtsp. */
 export function scrollbottomrtsp(): void {
   notifyContentChanged('rtsp');
-  const psrtsp = document.getElementById('rtsp') as HTMLTextAreaElement | null;
-  if (psrtsp !== null && shouldAutoScrollToBottom('rtsp')) {
-    psrtsp.scrollTop = psrtsp.scrollHeight - psrtsp.clientHeight;
-  }
+  scheduleScrollToBottom('rtsp');
 }
 
 /** See scrollbottom()'s comment -- same deviation, for #onvif_info. */
 export function scrollbottomonvif(): void {
   notifyContentChanged('onvif_info');
-  const psonvif = document.getElementById('onvif_info') as HTMLTextAreaElement | null;
-  if (psonvif !== null && shouldAutoScrollToBottom('onvif_info')) {
-    psonvif.scrollTop = psonvif.scrollHeight - psonvif.clientHeight;
+  scheduleScrollToBottom('onvif_info');
+}
+
+/** FR-12.8 (src/shared-v2/-only): real freeze, reproduced live against a
+ *  TID-A801 (192.168.44.33) and reported directly by the user as "that camera
+ *  won't play": the three scrollbottom*() functions above used to set
+ *  `scrollTop = scrollHeight - clientHeight` synchronously on EVERY appended
+ *  line. Reading `scrollHeight` right after `setRangeText()` forces a full
+ *  layout of the textarea (up to the 100,000-char ceiling of wrapped XML),
+ *  and that camera's per-frame ONVIF metadata turned it into a continuous
+ *  main-thread lock -- a CPU profile showed ~41.6s of a 46s window spent in
+ *  scrollbottomonvif() alone, with the page unresponsive and no video drawn.
+ *  It happened with the ONVIF panel collapsed too: a closed `<details>`'s
+ *  content still gets laid out on demand when script reads its geometry.
+ *  Now coalesced to at most one layout read per panel per animation frame,
+ *  skipped entirely while the panel's `<details>` is closed (the
+ *  disclosure's 'toggle' listener in debugPanels.ts scrolls it to the
+ *  bottom once on open instead). shouldAutoScrollToBottom() (which itself
+ *  reads scroll geometry) is evaluated inside the frame callback too. */
+const pendingScrollToBottom = new Set<string>();
+let scrollToBottomFrame: number | null = null;
+
+function isInsideClosedDetails(el: HTMLElement): boolean {
+  const details = el.closest('details');
+  return details !== null && !details.open;
+}
+
+export function scrollLogPanelToBottomNow(targetId: string): void {
+  const el = document.getElementById(targetId) as HTMLTextAreaElement | null;
+  if (el === null || isInsideClosedDetails(el)) {
+    return;
   }
+  if (shouldAutoScrollToBottom(targetId)) {
+    el.scrollTop = el.scrollHeight - el.clientHeight;
+  }
+}
+
+function scheduleScrollToBottom(targetId: string): void {
+  pendingScrollToBottom.add(targetId);
+  if (scrollToBottomFrame !== null) {
+    return;
+  }
+  scrollToBottomFrame = requestAnimationFrame(() => {
+    scrollToBottomFrame = null;
+    const ids = [...pendingScrollToBottom];
+    pendingScrollToBottom.clear();
+    ids.forEach(scrollLogPanelToBottomNow);
+  });
 }
 
 /** FR-12.3: the single choke point most player/SUNAPI handlers funnel
@@ -428,7 +466,14 @@ export function appendLogPanelLine(el: HTMLTextAreaElement, data: string): void 
   const panelSettings = getLogPanelSettings();
   const cap = paused ? panelSettings.pausedMaxChars : panelSettings.liveMaxChars;
 
-  const prevScrollTop = el.scrollTop;
+  // FR-12.8: read ONLY when paused (the one case that restores it below).
+  // Reading `scrollTop` right after the previous append's `setRangeText()`
+  // forces a synchronous layout of the whole (up to 100,000-char) textarea --
+  // on every appended line. Unconditional, this was the real cause of a
+  // reproduced full-page freeze on a TID-A801 (192.168.44.33) whose per-frame
+  // ONVIF metadata hit #onvif_info: a CPU profile put 22.4s of a 25s window
+  // in this function's own self time, page unresponsive, no video drawn.
+  const prevScrollTop = paused ? el.scrollTop : 0;
 
   // Re-read `textLength` (cheap -- a plain IDL number, no string
   // materialization) rather than assuming `line.length` characters landed:
@@ -475,7 +520,7 @@ export function trimLogPanel(el: HTMLTextAreaElement): void {
   const state = syncPanelTrimState(el);
   const panelSettings = getLogPanelSettings();
   const paused = !shouldAutoScrollToBottom(el.id);
-  const prevScrollTop = el.scrollTop;
+  const prevScrollTop = paused ? el.scrollTop : 0; // FR-12.8 -- see appendLogPanelLine()
   const removed = trimToCapacity(el, state, paused ? panelSettings.pausedMaxChars : panelSettings.liveMaxChars);
   if (removed > 0 && paused) {
     el.scrollTop = prevScrollTop;
