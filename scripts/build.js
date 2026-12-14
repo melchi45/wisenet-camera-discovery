@@ -21,7 +21,18 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+// Canonical on-disk casing (`fs.realpathSync.native`), not `__dirname` as
+// launched. Real bug, found while debugging a src/shared-v2/ freeze: on
+// Windows, a build started from a lowercase-drive cwd (`e:\...` -- Git Bash,
+// and VS Code's integrated terminal by default) made Vite/Rollup bundle
+// every src/shared-v2/ module TWICE (once per drive-letter casing it
+// resolved the same file under), so module-level singletons -- `state`,
+// textarea-search's controller map -- silently split in two. E.g. log panel
+// sticky-scroll never paused (helpers.ts queried an empty controller map),
+// and a TID-A801's ONVIF metadata stream froze the page. Every child process
+// below runs with `cwd: ROOT`, so canonicalizing it here fixes all of them.
+// Verify with: the built window.js.map's `sources` has no duplicate entries.
+const ROOT = fs.realpathSync.native(path.join(__dirname, '..'));
 const DIST_EXT = path.join(ROOT, 'dist', 'chrome-extension');
 const DIST_NODE = path.join(ROOT, 'dist', 'nodejs');
 const BUILD_NODE = path.join(ROOT, 'build', 'node');
