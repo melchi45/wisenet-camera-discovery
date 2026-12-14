@@ -3826,3 +3826,90 @@ Reported against a real device (192.168.44.40). Three separate things, fixed in 
 - Nothing ever turned SIP off: the `#sip_call_field` and `SunapiManager`'s 500ms `action=check` poll stayed alive after SUNAPI Off / init failure / reconnect. `resetSipCall()` now runs on all three. Teardown goes through the public `detectSipSupport(null)` (→ `supportSIP=false` + `stopSipCallPolling()`), because `stopSipCallPolling()` itself is private and `dettach()` would also null the client.
 - `SunapiManager._callState`/`_testCallState` are private, survive reconnects, and the poll only dispatches on a change against *them*. So re-enabling the UI must render from the `callState`/`testCallState` getters, never a hardcoded `Idle`, or a device reporting the same value as the stale one never produces an event.
 - `request()` resolves any HTTP 200, so a `{"Response":"Fail","Error":{"Code":610,"Reason":"Already in a call"}}` body from StartVMS was silently dropped. Now popped up. That 610 came from the camera's own SIP state machine being stuck in-call (`state=4` in its log), not from this page.
+
+## BestshotFilter wiring: set via attribute, not the numeric property setter (FR-6.13)
+
+`#bestshotfileter` + `#use_bestshotfilter` were two "Known dead controls" (disabled select, no
+listener) in both UI trees. Wired in `src/shared-v2/` (`videoControl.ts`'s `setbestshotfilter()`/
+`onchangeusebestshotfilter()`, v2.74 / DESIGN v1.97) to the player's existing bestshot filter — the
+same "the capability was always there, just never called" situation as `#forward`/`#backward`.
+
+Non-obvious bit, kept here so nobody "simplifies" it back: we set the filter through the
+**attribute** (`player.setAttribute('bestshotfilter', select.value)`), *not* the public
+`set bestshotfilter(v)` property, even though every sibling control (`#renderer_type`,
+`#audio_encoder_mode`) uses a property. Two reasons:
+
+1. `@melchi45/rtsp-over-websocket`'s `set bestshotfilter(v: number)` takes a **numeric** enum index
+   (0..4) and validates it (`parseInt(String(v),10) < 0 || Object.keys(enum).length <= v` throws).
+   The `#bestshotfileter` `<option>` values are **strings** (`Person`/`Face`/`FaceRecognition`/
+   `Vehicle`/`LicensePlate`). The `RTSPOverWebSocketBestshotFilter` enum is NOT bridged onto
+   `window` in this tree (unlike `RTSPOverWebSocketPlayType`/`PlayState`/etc. in
+   `legacy-globals-bridge.js`), so there's no clean in-tree way to map the string to the index.
+2. The player's `observedAttributes` includes `bestshotfilter`, and its `attributeChangedCallback`
+   forwards the raw string straight to the private `setBestshotFilter(value)`, which lower-cases and
+   matches `person`/`face`/`facerecognition`/`vehicle`/`licenseplate` — i.e. it's string-native.
+
+Passing the string to the numeric property setter happens not to throw (its range check is
+`false` for a `NaN`, then it calls the same private `setBestshotFilter`), but that's incidental —
+the attribute path is the documented, string-accepting one. `#use_bestshotfilter` unchecked does
+`removeAttribute('bestshotfilter')` → `setBestshotFilter(null)` → no filter. Not in
+`dead-controls-deviation.spec.ts`'s `DEAD_CONTROL_IDS`, so no equivalence-test change was needed.
+
+## Changing device/hostname/credentials kept connecting to the OLD camera (FR-4.11, 2026-12-14)
+
+Reported: selecting 192.168.44.33 in the Discovery list after playing 192.168.44.32 (or editing
+Hostname/Port/User/Password/Channel) still connected to .32. Two causes, neither visible from
+`src/shared-v2/` alone:
+
+- **`<rtsp-over-websocket>` caches its `StreamPlayer`.** `RTSPOverWebSocket.play()` builds
+  `element.player` only when it is null, and `StreamPlayer`'s constructor captures the sunapiClient
+  (RtspClient answers the RTSP 401 by asking THAT client's device to compute the digest via
+  `security.cgi?msubmenu=digestauth`) and the `transportFactory`. Only a *non-null*
+  `element.sunapiClient = …` assignment discards it; `= null` (device selection, SUNAPI Off) just
+  detaches the element's SunapiManager, so the next Play kept using .32 for digest auth. Fix sets
+  `element.player = null` directly (public field) — the same discard the library's own setter does.
+  A cleaner fix would be the library's null branch discarding too; not done here because the library
+  is a separate repo (`file:../rtsp-over-websocket`).
+- **Nothing restarted a running stream**, and `initSunapiManager()` silently returned while
+  `sunapiInitInFlight` — so a hostname edit made during the ~6-7-round-trip chain left SUNAPI bound to
+  the old device. Now queued as one re-run (`state.sunapiInitRerunRequested`).
+
+Behavior decided explicitly by the user (same day, after a first version auto-restarted Live): a
+change while Playing/Paused **only stops** and drops the stale StreamPlayer — no automatic re-play;
+the next manual Play connects with the new values. This also removed `videoProfile.ts`'s earlier
+(v1.57) "restart a playing Live stream on profile pick" behavior — don't reintroduce either restart
+without asking. (If it ever comes back: wait for the old session's `statechange` STOPPED before
+play(), or the old StreamPlayer's `mediaRouter.terminate()` can hit the same `<video>`.) Not automated (TC-57 manual): the equivalence harness
+has one fixture WS endpoint. While verifying, TC-10/TC-11 and TC-14 in `tests/window-ui-equivalence/`
+were confirmed failing *without* this change too (pre-existing, not investigated here).
+
+## Building from a lowercase drive letter bundled every module TWICE (2026-12-14)
+
+On Windows, `npm run build` started from `e:\...` (Git Bash; VS Code's integrated terminal also
+reports the workspace as lowercase `e:`) produced a `window.js` with each `src/shared-v2/` module and
+`src/component/*` module included twice — the sourcemap's `sources` listed `state.ts`, `helpers.ts`,
+`device.ts`, `textarea-search.ts`, … two times each. Rollup resolved the same file under both
+`e:\` and `E:\` and treated them as different modules, so **module-level singletons split**: two
+`state` objects, two textarea-search controller maps (helpers.ts's `shouldAutoScrollToBottom()`
+queried the empty one and always got `true`, so log-panel pause/search-pause never worked in the
+shipped build). Building from `E:\` (PowerShell) produced no duplicates. Fix: `scripts/build.js`'s
+`ROOT = fs.realpathSync.native(...)` — canonical casing — since every child (tsc/vite) runs with
+`cwd: ROOT`. **Check after any build-script change:** `JSON.parse` the built `window.js.map` and
+confirm `sources` has no duplicates. Several equivalence-test failures previously written off as
+"pre-existing" may have been this; not all re-verified (the old-page `src/shared` output needs a full
+`npm run build`, blocked at the time by Edge holding `dist/chrome-extension/native-host`).
+
+## TID-A801 (192.168.44.33) "won't play": the ONVIF log panel froze the page (FR-12.8, 2026-12-14)
+
+Not a connection problem (RTSP to .33 was fine). That camera emits one large ONVIF metadata frame
+per video frame; `changeonvif()` → `appendLogPanelLine()` read `scrollTop` on every line and
+`scrollbottomonvif()` read `scrollHeight` synchronously — each a forced layout of a ≤100k-char
+textarea of wrapped XML. CPU profile (CDP `Profiler`, driven by Playwright against a throwaway Edge
+Canary profile with the unpacked extension) put 22–41s of a 25–46s window there; turning ONVIF
+"Use" off made it play at 30fps. A **collapsed** `<details>` didn't help: reading geometry still
+lays out its content. Fix: read `scrollTop` only when paused; scroll-to-bottom once per
+`requestAnimationFrame`, skipped while the panel is closed (caught up on `toggle`). Deferring the
+scroll then exposed textarea-search FR-1 treating content-driven `scroll` events as a user scroll-up
+(latching "paused", which re-enabled the per-line `scrollTop` read) — so FR-1 now requires recent
+user input (wheel/touch/pointer/key) to pause. Profile the **dev** build (`build:shared-v2:dev`):
+in the minified one, inlining attributed the whole cost to `scrollbottomonvif()` alone.

@@ -119,30 +119,19 @@ export function setProfileWidgetMode(useSelect: boolean): HTMLElement {
 }
 
 /** FR-5.3: writes the given #profile element's value onto the selected
- *  player (FR-4.4's changeprofile()) and, if a Live stream is already
- *  playing, restarts it so the newly selected profile actually takes
- *  effect immediately -- reported directly by the user (a profile picked
- *  in Video Source wasn't taking effect on the rtsp-over-websocket
- *  player). The player only reads .profile/.profile_number when
- *  generating the RTSP URL at play() time (see @melchi45/rtsp-over-
- *  websocket's RTSPOverWebSocket.ts) -- it does not hot-switch mid-stream.
- *  Playback is excluded: profile selection doesn't apply to an
- *  already-recorded segment, and #video_source_group is hidden during
- *  Playback already (see docs/window-ui/DESIGN.md's History). stop()
- *  synchronously flips .readyState to STOPPED before returning, so
- *  calling play() right after is safe -- same sequencing the
- *  STOPPED-statechange #reconnect path (FR-6.5, videoControl.ts) already
- *  relies on. Shared by both ways of picking a profile: the #profile
- *  <select> itself (onProfileFieldChange below) and clicking a row in the
- *  profile list. */
+ *  player via FR-4.4's changeprofile(). Shared by both ways of picking a
+ *  profile: the #profile <select> itself (onProfileFieldChange below) and
+ *  clicking a row in the profile list.
+ *
+ *  FR-4.11 (supersedes the earlier "restart a playing Live stream so the
+ *  new profile takes effect immediately" behavior): changeprofile() goes
+ *  through connectionChange.ts's applyConnectionTargetChange(), which stops
+ *  a Playing/Paused stream and discards the stale StreamPlayer; per the
+ *  user's explicit choice the stream then stays stopped, and the next Play
+ *  connects with the newly selected profile (the player only reads
+ *  .profile/.profile_number when generating the RTSP URL at play() time). */
 function applyProfileSelection(profileEl: HTMLInputElement | HTMLSelectElement): void {
   changeprofile.call(profileEl as any);
-
-  const player = state.getSelectedPlayer();
-  if (player.playType === RTSPOverWebSocketPlayType.LIVE && player.readyState === RTSPOverWebSocketPlayState.PLAYING) {
-    player.stop();
-    player.play();
-  }
 }
 
 /** #profile's own 'change' listener while it's in <select> mode -- applies

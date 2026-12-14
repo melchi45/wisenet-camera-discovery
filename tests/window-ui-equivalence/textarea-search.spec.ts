@@ -94,10 +94,15 @@ test.describe('textarea-search: sticky-scroll pause/resume (FR-1/FR-2)', () => {
       el.dispatchEvent(new Event('scroll'));
     });
     await appendRealDebugLine();
-    expect(isAtBottom(await geometry())).toBe(true);
+    // FR-12.8: the auto-scroll is deferred to the next animation frame.
+    await expect.poll(async () => isAtBottom(await geometry())).toBe(true);
 
     // Scroll away from the bottom, then append -- must NOT jump back (FR-1).
     await page.locator('#debug').evaluate((el: HTMLTextAreaElement) => {
+      // FR-1 v1.9: a scroll away from the bottom only pauses when preceded
+      // by real user input on the target -- simulate the wheel that would
+      // have caused it.
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true }));
       el.scrollTop = 0;
       el.dispatchEvent(new Event('scroll'));
     });
@@ -111,7 +116,8 @@ test.describe('textarea-search: sticky-scroll pause/resume (FR-1/FR-2)', () => {
       el.dispatchEvent(new Event('scroll'));
     });
     await appendRealDebugLine();
-    expect(isAtBottom(await geometry())).toBe(true);
+    // FR-12.8: the auto-scroll is deferred to the next animation frame.
+    await expect.poll(async () => isAtBottom(await geometry())).toBe(true);
   });
 
   test('an active search keeps sticky-scroll paused even while scrolled to the bottom (FR-3)', async ({ page }) => {
@@ -150,6 +156,10 @@ test.describe('textarea-search: sticky-scroll pause/resume (FR-1/FR-2)', () => {
     await setDebugContent(page, Array.from({ length: 80 }, (_, i) => `line ${i}`));
     await page.locator('#debug').evaluate((el: HTMLTextAreaElement) => {
       el.focus();
+      // FR-1 v1.9: a scroll away from the bottom only pauses when preceded
+      // by real user input on the target -- simulate the wheel that would
+      // have caused it.
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true }));
       el.scrollTop = 0;
       el.dispatchEvent(new Event('scroll'));
     });

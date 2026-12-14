@@ -101,6 +101,11 @@ class State {
   // (sub-millisecond), but each redundant chain is 6-7 real network round
   // trips against a real camera, compounding real perceived latency.
   sunapiInitInFlight = false;
+  // FR-4.11: set when initSunapiManager() is called while a chain is
+  // already in flight -- that chain targets the PREVIOUS hostname/port/
+  // credentials, so exactly one re-run follows once it settles (device.ts's
+  // settleSunapiInit()) instead of the request being silently dropped.
+  sunapiInitRerunRequested = false;
 
   // FR-2.6 (dynamic split layout -- see docs/window-ui/DESIGN.md)
   isResizing = false;

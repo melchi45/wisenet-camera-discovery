@@ -21,7 +21,18 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+// Canonical on-disk casing (`fs.realpathSync.native`), not `__dirname` as
+// launched. Real bug, found while debugging a src/shared-v2/ freeze: on
+// Windows, a build started from a lowercase-drive cwd (`e:\...` -- Git Bash,
+// and VS Code's integrated terminal by default) made Vite/Rollup bundle
+// every src/shared-v2/ module TWICE (once per drive-letter casing it
+// resolved the same file under), so module-level singletons -- `state`,
+// textarea-search's controller map -- silently split in two. E.g. log panel
+// sticky-scroll never paused (helpers.ts queried an empty controller map),
+// and a TID-A801's ONVIF metadata stream froze the page. Every child process
+// below runs with `cwd: ROOT`, so canonicalizing it here fixes all of them.
+// Verify with: the built window.js.map's `sources` has no duplicate entries.
+const ROOT = fs.realpathSync.native(path.join(__dirname, '..'));
 const DIST_EXT = path.join(ROOT, 'dist', 'chrome-extension');
 const DIST_NODE = path.join(ROOT, 'dist', 'nodejs');
 const BUILD_NODE = path.join(ROOT, 'build', 'node');
@@ -74,6 +85,37 @@ function copyFile(src, dest) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   retryOnTransientFsError(
     () => fs.copyFileSync(src, dest),
+    path.relative(ROOT, src)
+  );
+}
+
+/**
+ * Copies manifest.json into the extension dist, overwriting its
+ * `externally_connectable.ids` with the player-extension allowlist from
+ * src/shared/scripts/player-extension-ids.json — the SAME single source of
+ * truth socket.js's `playerExtensionIds` (and background.js's
+ * onMessageExternal sender check) are built from, so the manifest's platform-
+ * layer "who may connect" list can never silently drift from the code's own
+ * sender allowlist. The committed src manifest.json carries the same ids for
+ * readability/direct `load unpacked` of src; this just guarantees the shipped
+ * dist copy matches the JSON regardless. Throws on a malformed JSON file
+ * rather than shipping an empty/`["*"]` list by accident.
+ */
+function copyManifestWithPlayerIds(src, dest) {
+  const idsPath = path.join(ROOT, 'src', 'shared', 'scripts', 'player-extension-ids.json');
+  const parsed = JSON.parse(fs.readFileSync(idsPath, 'utf8'));
+  const ids = parsed.player_extension_ids;
+  if (!Array.isArray(ids) || ids.length === 0 || !ids.every((id) => typeof id === 'string' && id.length > 0)) {
+    throw new Error(`copyManifestWithPlayerIds: ${path.relative(ROOT, idsPath)} must have a non-empty "player_extension_ids" array of strings — got ${JSON.stringify(parsed)}`);
+  }
+  const manifest = JSON.parse(fs.readFileSync(src, 'utf8'));
+  if (!manifest.externally_connectable || typeof manifest.externally_connectable !== 'object') {
+    throw new Error(`copyManifestWithPlayerIds: ${path.relative(ROOT, src)} has no externally_connectable object to populate`);
+  }
+  manifest.externally_connectable.ids = ids;
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  retryOnTransientFsError(
+    () => fs.writeFileSync(dest, JSON.stringify(manifest, null, 2) + '\n'),
     path.relative(ROOT, src)
   );
 }
@@ -482,7 +524,7 @@ run('npx', ['tsc', '-p', 'tsconfig.node.json']);
 
 if (buildExtension) {
 console.log('Assembling dist/chrome-extension/...');
-copyFile(
+copyManifestWithPlayerIds(
   path.join(ROOT, 'src', 'chrome-extension', 'manifest.json'),
   path.join(DIST_EXT, 'manifest.json')
 );

@@ -5,6 +5,8 @@
 import * as vis from 'vis';
 import { state, TOPOLOGY_GROUP_COLORS, TOPOLOGY_GROUP_COLUMN } from './state';
 import { onPlayerSelect } from './session';
+import { applyConnectionTargetChange } from './connectionChange';
+import { on_change_use_sunapi_client } from './device';
 
 declare var IS_EXTENSION: boolean;
 declare var chrome: any;
@@ -14,15 +16,29 @@ declare var chrome: any;
 // leaf-node click handlers.
 // ---------------------------------------------------------------------
 export function applyDiscoveredDeviceSelection(row_data: string[]): void {
+  // FR-4.11: previously just `if (player.isplay) player.stop()` here -- the
+  // element then kept its internal StreamPlayer bound to the previous
+  // device's sunapiClient (RTSP digest computed by the OLD camera), and a
+  // selecting .33 after .32 and pressing Play still connected to .32
+  // (reported directly by the user). The helper stops a Playing/Paused
+  // stream, discards the stale StreamPlayer and applies the writes below;
+  // the user presses Play again to connect to the new device.
+  // SUNAPI is still turned Off here (legacy behavior), so no re-init.
+  applyConnectionTargetChange(() => applyDiscoveredDeviceFields(row_data), { reinitSunapi: false });
+}
+
+function applyDiscoveredDeviceFields(row_data: string[]): void {
   const player = state.getSelectedPlayer();
-  if (player.isplay) {
-    player.stop();
-  }
 
   const sunapiCheckbox = document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement;
   if (sunapiCheckbox.checked === true) {
     sunapiCheckbox.checked = false;
-    player.sunapiClient = null;
+    // FR-4.11: run the SUNAPI switch's own full Off branch, not just
+    // `player.sunapiClient = null` -- found live (.32 -> .33): without it the
+    // previous device's SIP `sipcall&action=check` poll kept running every
+    // 500ms against .32, and the Channel/Profile widgets + Video Source list
+    // kept showing .32's profiles (2560x1920) for the newly selected .33.
+    on_change_use_sunapi_client();
   }
   const isAndroidCheckbox = document.getElementById('is_android') as HTMLInputElement;
   if (isAndroidCheckbox.checked === true) {

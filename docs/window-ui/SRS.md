@@ -114,6 +114,11 @@
 | 2.72 | 2026-09-17 | Youngho Kim | Revised FR-12.7 for the log-panel memory redesign: `appendLogPanelLine()` no longer reads or assigns `el.value` at all (in-place `setRangeText()` splices against its own character accounting), both ceilings are user-configurable via the Settings Dashboard, and `#result` — which `socket.ts` writes directly and which therefore had NO ceiling at all — is now trimmed on the `discover` event from `debugPanels.ts`. Requested directly by the user as a fundamental review of log-panel memory use after three incremental cap/throttle fixes hadn't resolved it; see `docs/textarea-search-component/` FR-31..FR-34 and `MEMORY.md`. |
 | 2.71 | 2026-09-16 | Youngho Kim | Added FR-8.14: Motion Detection re-show wiring, requested directly by the user. New `motionDetection.ts` module (mirroring `earlyFireDetection.ts`'s own shape) listens for the player's new `'motiondetectionshow'` event and, on every `visible: true` (not just the first), re-fetches `SunapiManager.getMotionDetectionConfig(channelIndex)` and re-sets `player.motionDetectionRois` — layered on top of, not replacing, FR-8.12's existing eager connect-time fetch. Wired from `playerEvents.ts`'s `setupPlayerEvents()`, same one-call-per-element shape as `setupEarlyFireDetection()`. The actual event dispatch lives in `@melchi45/rtsp-over-websocket` (REQ-PLY-144). See `docs/window-ui/DESIGN.md`'s corresponding entry and `MEMORY.md`. |
 | 2.72 | 2026-12-02 | Youngho Kim | FR-8.7 follow-up, reported directly by the user against a real device (192.168.44.40): (1) SIP teardown — the SIP button field and `SunapiManager`'s 500ms `action=check` poll were never turned off once started, so after SUNAPI Off / a failed init / reconnecting to another device, the previous connection's Call button stayed visible. New `sipCall.ts` `resetSipCall()` (stops an active `talk()`, calls the public `detectSipSupport(null)` → `supportSIP=false` + `stopSipCallPolling()`, then `applySipSupport(false)`) is now called from `on_change_use_sunapi_client()`'s Off branch, the start of `initSunapiManager()` (every reconnect path), and that chain's `.catch()`; a successful reconnect re-enables it via the existing `detectSipSupport(attributes)` call. (2) `applySipSupport(true)` now renders from `SunapiManager.callState`/`testCallState` instead of a hardcoded `Idle` — the poll only dispatches on a change against the manager's own private state, which survives reconnects, so rendering `Idle` while the manager still held e.g. `Ringing` could leave the UI permanently stale. (3) StartVMS/StopVMS failure bodies (HTTP 200 with `{"Response":"Fail","Error":{Code,Reason}}` — real capture: Code 610 "Already in a call" from a device whose own SIP state machine was stuck in-call) are now surfaced via `popup()`; previously `request()` resolved them silently. The underlying .40 symptom (device rejecting StartVMS as already-in-call, and its `action=check` `CallState` not matching `Ringing`/`Call`) is device-side and still under investigation. |
+| 2.73 | 2026-12-14 | Youngho Kim | FR-6.1: recorded NVR playback as an explicit Milestone TODO rather than silently-dead behavior. `play()`'s NVR branch stays a no-op (unchanged from the original's fully-commented-out NVR path), but the spec's FR-6.1 bullet and `videoControl.ts`'s `play()` comment now flag it as deferred future work with the reason: it needs a real NVR account to design/verify, and none was available at the time (the lab's XRN-series NVRs — e.g. 192.168.82.164 — answer over HTTPS/443 with `Digest realm="Wisenet NVR"` but the tried `admin` credentials all returned 401). No behavior change; documentation/marker only. |
+| 2.74 | 2026-12-14 | Youngho Kim | Added FR-6.13: `#bestshotfileter` + `#use_bestshotfilter`, previously two "Known dead controls", wired to the player's existing bestshot filter via the `bestshotfilter` observed attribute (`setBestshotFilter()` matches the select's `person`/`face`/`facerecognition`/`vehicle`/`licenseplate` string forms). Same "real capability that was never called from either UI" fix as FR-6.11's `#forward`/`#backward`. Set via the attribute, not the numeric-only public property setter, since the `RTSPOverWebSocketBestshotFilter` enum isn't a global here. The `#use_bestshotfilter` checkbox gates it (unchecked → `removeAttribute` → filter cleared); starts unchecked/disabled. Removed the corresponding row from § Known dead controls. `src/shared-v2/` only — `src/shared/` leaves both dead, same asymmetry as `#forward`/`#backward`/`#talk`. See DESIGN.md's FR-6.13 entry. |
+| 2.75 | 2026-12-14 | Youngho Kim | Added FR-4.11 (`src/shared-v2/`-only): a connection-target change (Discovery row/topology selection, `#hostname`/`#port`/HTTP-HTTPS/`#channel`/`#profile`/`#device_type`/`#username`/`#password`) now stops an active stream, discards the element's stale internal `StreamPlayer`, and restarts an active Live stream against the new target; `initSunapiManager()` calls arriving mid-chain are queued for one re-run instead of dropped. Reported directly by the user: selecting 192.168.44.33 after 192.168.44.32 still connected to .32. New module `connectionChange.ts`. See DESIGN.md's matching deviation entry and TC-57. |
+| 2.76 | 2026-12-14 | Youngho Kim | FR-4.11 revised per explicit user decision: a connection-target change while Playing/Paused now only stops the stream (and discards the stale `StreamPlayer`/re-inits SUNAPI as before) — no automatic re-play; the user presses Play to connect with the new values. This also supersedes FR-5.3's v1.57-era "restart a playing Live stream on profile pick" behavior (`applyProfileSelection()` now only calls `changeprofile()`). TC-57 updated. |
+| 2.77 | 2026-12-14 | Youngho Kim | Added FR-12.8 (log-panel auto-scroll never forces a layout per appended line) and extended FR-4.11 (Discovery selection runs the SUNAPI switch's full Off branch). Both reproduced live against a TID-A801 (192.168.44.33), reported directly by the user as "that camera won't play": the page froze (main thread ~90% in `appendLogPanelLine()`/`scrollbottomonvif()` per CPU profile) under its per-frame ONVIF metadata, and after switching .32 → .33 the SIP `sipcall&action=check` poll kept hitting .32 while the Video Source list still showed .32's profiles. See DESIGN.md v2.00 and `MEMORY.md`. |
 
 ## Conventions
 
@@ -266,6 +271,29 @@
   port (`row_data[3]`, unchanged); outside it, `applyDiscoveredDeviceSelection()` now defaults it to
   `'80'`/`'443'` matching the locked scheme instead, so a device on a non-standard port never leaves
   `player.port` inconsistent with the locked HTTP/HTTPS choice. Requested directly by the user.
+- **FR-4.11 (`src/shared-v2/`-only, v2.75, revised v2.76)**: every connection-target change — FR-2.5's
+  device selection, FR-4.1 `#device_type`, FR-4.2 `#hostname`/`#port`, FR-4.3 `#channel`, FR-4.4/FR-5.3
+  `#profile` (incl. a profile-list row click), FR-4.7's HTTP/HTTPS radios, FR-3.2 `#username`/
+  `#password` (only when the value actually changed, FR-15.5) — goes through `connectionChange.ts`'s
+  `applyConnectionTargetChange(mutate, {reinitSunapi})`, which MUST, in order:
+  1. stop the stream if it is Playing or Paused;
+  2. set the element's internal `player` (`StreamPlayer`) to `null`, so the next `play()` builds a fresh
+     one — `RTSPOverWebSocket.play()` only constructs it when null, and its constructor captures the
+     sunapiClient (RTSP digest answers come from *that* client's device via
+     `security.cgi?msubmenu=digestauth`) and `transportFactory` in effect at that moment;
+     `element.sunapiClient = null` alone does not discard it;
+  3. apply the caller's own writes (`mutate`);
+  4. re-run `initSunapiManager()` if `reinitSunapi` and SUNAPI is On (`false` for `#profile`/
+     `#device_type`, and for FR-2.5, which still turns SUNAPI Off itself as before — since v2.77 by
+     calling the switch's own `on_change_use_sunapi_client()` Off branch, so the previous device's SIP
+     poll/Early Fire poll stop and the Channel/Profile widgets + Video Source list are cleared, instead
+     of only `player.sunapiClient = null`).
+  It MUST NOT play again by itself: the stream stays stopped until the user presses Play, which then
+  connects with the new values (explicit user decision, v2.76 — v2.75 auto-restarted a Live stream).
+  Additionally, `initSunapiManager()` called while `state.sunapiInitInFlight` (FR-15.5) no longer
+  silently returns: it sets `state.sunapiInitRerunRequested`, and the running chain's end
+  (`settleSunapiInit()`) runs exactly one more chain against the current fields (re-checking SUNAPI On
+  if the old-target chain had failed).
 
 ## FR-5: Video Source / Profile List
 
@@ -295,9 +323,9 @@
   the compact `#profile` field always reflect the same profile set.
 - **FR-5.3**: Picking a profile — via `#profile`'s own `<select>` (FR-5.1, v2.38) or by clicking a
   profile row — applies to the player through one shared `applyProfileSelection()` helper: it calls
-  `changeprofile()` (FR-4.4), then, if a Live stream is already playing, restarts it
-  (`player.stop(); player.play();`) so the new profile takes effect immediately instead of only on the
-  next explicit Play; not applicable to Playback, where `#video_source_group` is already hidden
+  `changeprofile()` (FR-4.4), which — per FR-4.11 (v2.76) — stops a Playing/Paused stream; the new
+  profile takes effect on the next explicit Play (the earlier immediate Live restart here was removed
+  by explicit user decision). Not applicable to Playback, where `#video_source_group` is already hidden
   (v1.34). Clicking a profile row still sets `#profile`'s value via direct `.value =` assignment
   first (works whether `#profile` is currently an `<input>` or `<select>`) — since that never fires
   the native `change` event, the row-click handler calls `applyProfileSelection()` directly instead of
@@ -314,6 +342,14 @@
 - **FR-6.1**: `#play_button`/`#stop_button`/`#pause_button`/`#resume_button` call the player's
   `.play()`/`.stop()`/`.pause()`/`.resume()`; `play()` only calls through when player `.device ===
   'camera'`.
+  - **TODO (Milestone: NVR playback)**: the NVR branch of `play()` is intentionally a no-op —
+    preserved verbatim from the original, whose NVR path is fully commented out — so selecting a
+    device of type `nvr` and pressing Play currently does nothing. Implementing NVR live/playback
+    is tracked as future work (see the History row dated 2026-12-14 and the `TODO` marker in
+    `src/shared-v2/modules/videoControl.ts`'s `play()`). It was deferred, not dropped, because it
+    needs a real NVR account to design and verify against — the test NVRs on the lab network
+    (XRN-series, e.g. 192.168.82.164) are reachable over HTTPS but no working credentials were
+    available at the time this was recorded.
 - **FR-6.2**: `#capture_button` sets player `.filename` (from `#backup_filename`, or an ISO-timestamp
   fallback) then `.capture(filename)`; `#capture2_button` nulls `.filename` then calls `.capture()`
   with no argument (in-memory capture). The player's `capture` event populates `#capture`'s `<img>`
@@ -450,6 +486,26 @@
   session immediately (that package's own live-refresh design, mirroring its `debug` property),
   so no extra "only take effect on the next connect" handling is needed here. `src/shared/` has no
   equivalent control.
+- **FR-6.13 (v2.74, `src/shared-v2/` only — no longer a "Known dead control")**: `#bestshotfileter`
+  and its `#use_bestshotfilter` gate are wired to the player's bestshot filter, previously inert in
+  both trees (the select stayed `disabled` forever, no listener on either — see § Known dead
+  controls, from which they are now removed). Same class of fix as FR-6.11's `#forward`/`#backward`:
+  a real capability that already existed in `@melchi45/rtsp-over-websocket` all along, just never
+  called from either UI. `<rtsp-over-websocket>` lists `bestshotfilter` in `observedAttributes`;
+  `attributeChangedCallback` forwards it to the player's `setBestshotFilter()` (and dispatches
+  `changebestshotfilter`), which lower-cases and matches the string forms
+  `person`/`face`/`facerecognition`/`vehicle`/`licenseplate` — exactly the `#bestshotfileter`
+  `<option>` values. `setbestshotfilter()` (`videoControl.ts`) sets it via the **attribute**
+  (`player.setAttribute('bestshotfilter', value)`), not the public `bestshotfilter` property setter:
+  that setter takes a numeric enum index (0..4) and the `RTSPOverWebSocketBestshotFilter` enum isn't
+  exposed as a global to this tree, whereas the attribute path accepts the select's own string value
+  directly and the setter forwards to a running session immediately (same live-update shape as
+  FR-6.12). `onchangeusebestshotfilter()` gates it: checked enables the select and applies its
+  current value; unchecked disables the select and `removeAttribute('bestshotfilter')` →
+  `setBestshotFilter(null)` → no filter, so the player isn't left filtering by a selection the user
+  turned off. Starts unchecked/disabled at setup (filter off by default). `src/shared/` leaves both
+  dead, same asymmetry as `#forward`/`#backward`/`#talk`. See `docs/window-ui/DESIGN.md`'s FR-6.13
+  entry.
 
 ## FR-7: Playback
 
@@ -1225,6 +1281,16 @@
   `scrollbottom()`-equivalent to gate — it was never force-scrolled in the original either.
   `src/shared/window.ts`'s three `scrollbottom*()` functions are unchanged and still unconditional.
 
+- **FR-12.8** (`src/shared-v2/`-only, v2.77): appending a line to `#debug`/`#rtsp`/`#onvif_info` MUST
+  NOT synchronously read layout geometry. `appendLogPanelLine()` reads `scrollTop` only while the panel
+  is paused (the one case that restores it); `scrollbottom()`/`scrollbottomrtsp()`/`scrollbottomonvif()`
+  coalesce the scroll-to-bottom into at most one per panel per animation frame
+  (`requestAnimationFrame`), skipped entirely while that panel's `<details>` is closed — a closed
+  disclosure's content is still laid out on demand when script reads its geometry. Opening a panel
+  (`toggle`, wired in `debugPanels.ts`) scrolls it to the bottom once. Because the deferred scroll
+  means content-driven `scroll` events can land off-bottom, this depends on
+  `docs/textarea-search-component/` FR-1 v1.9 (pausing requires recent user input).
+
 ## FR-13: Modals
 
 - **FR-13.1**: `initModal()` binds every `.close-popup` element's `click` to hide **both**
@@ -1306,7 +1372,6 @@ must keep every one of these inert (no listener), not wire them up and not liter
 | Control(s) | Current behavior |
 |---|---|
 | `#search_aitimeline`, `#search_three_month_aitimeline` | No click handler at all. |
-| `#use_bestshotfilter`, `#bestshotfileter` | No listeners; the select stays disabled forever. |
 | `#timestamp_date`, `#timestamp_time` | Written to (FR-7.7, both `live` and `playback` modes as of v2.2), never read back — no action exists to use them. (Formerly two separate pairs — `live` mode's own `#timestamp_date`/`#timestamp_time` plus a `playback`-only `#seeking_date`/`#seeking_time` — unified into this one pair.) |
 | `#getaudiovolume` | Display-only; written to (FR-8.4), never read despite being editable. |
 | `#backup_time` | Completely unreferenced. |

@@ -6,6 +6,7 @@
 
 import { state } from './state';
 import { initSunapiManager } from './device';
+import { applyConnectionTargetChange } from './connectionChange';
 import { createEl } from './helpers';
 
 // FR-3.1: #player_list_div starts empty in window.html -- the original
@@ -132,9 +133,15 @@ export function setupSession(): void {
         // away and fires one even though nothing changed), which used to
         // mean a full second ~6-7-round-trip SUNAPI chain for free.
         const changed = player.username !== this.value;
-        player.username = this.value;
-        if (changed && (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked === true) {
-          initSunapiManager();
+        const value = this.value;
+        if (changed) {
+          // FR-4.11: stop a Playing/Paused stream, discard the stale
+          // session and re-init SUNAPI if On; Play again to reconnect.
+          applyConnectionTargetChange(() => {
+            player.username = value;
+          }, { reinitSunapi: true });
+        } else {
+          player.username = value;
         }
       }
     } catch (error) {
@@ -148,9 +155,15 @@ export function setupSession(): void {
         const player = state.getSelectedPlayer();
         // Same reasoning as #username's handler above.
         const changed = player.password !== this.value;
-        player.password = this.value;
-        if (changed && (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked === true) {
-          initSunapiManager();
+        const value = this.value;
+        if (changed) {
+          // FR-4.11: stop a Playing/Paused stream, discard the stale
+          // session and re-init SUNAPI if On; Play again to reconnect.
+          applyConnectionTargetChange(() => {
+            player.password = value;
+          }, { reinitSunapi: true });
+        } else {
+          player.password = value;
         }
       }
     } catch (error) {

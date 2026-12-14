@@ -14,7 +14,7 @@ import { mountLogArchive } from '../../component/log-archive/log-archive';
 import { mountSettingsDashboardTrigger, mountSettingsForm } from '../../component/settings-dashboard/settings-dashboard';
 import { mountSwitch } from '../../component/switch/switch';
 import { state } from './state';
-import { scrollbottom, scrollbottomonvif, trimLogPanel } from './helpers';
+import { scrollbottom, scrollbottomonvif, scrollLogPanelToBottomNow, trimLogPanel } from './helpers';
 
 export function oncleardebug(): void {
   (document.getElementById('debug') as HTMLTextAreaElement).value = '';
@@ -105,6 +105,17 @@ export function setupDebugPanels(): void {
   // those are only accounted for at the next discover -- fine, since
   // helpers.ts's syncPanelTrimState() re-derives the accounting from
   // `textLength` whenever it finds it stale.
+  // FR-12.8: scrollbottom*() skip collapsed panels entirely (helpers.ts's
+  // scheduleScrollToBottom()), so catch each panel up once when it opens.
+  (['debug', 'rtsp', 'onvif_info'] as const).forEach((targetId) => {
+    const details = document.getElementById(targetId)?.closest('details');
+    details?.addEventListener('toggle', () => {
+      if (details.open) {
+        scrollLogPanelToBottomNow(targetId);
+      }
+    });
+  });
+
   window.addEventListener('discover', () => {
     const resultEl = document.getElementById('result') as HTMLTextAreaElement | null;
     if (resultEl !== null) {

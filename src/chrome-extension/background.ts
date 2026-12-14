@@ -147,6 +147,21 @@ chrome.runtime.onMessageExternal.addListener(
   function (message, sender, sendResponse) {
     console.log("sender" + JSON.stringify(sender));
     console.log("message" + JSON.stringify(message));
+    // SECURITY: only act on messages from one of our own known player
+    // extensions (socket.playerExtensionIds, substituted at build time from
+    // src/shared/scripts/player-extension-ids.json — the same single source
+    // of truth manifest.json's externally_connectable.ids is built from).
+    // manifest.json already restricts WHO can send here at the platform
+    // layer, but this is defense in depth: without it, any extension allowed
+    // through could start discovery or pop open the app window. A message
+    // from any other sender (or one with no id) is acknowledged as rejected
+    // and otherwise ignored.
+    const allowedIds: string[] = Array.isArray(socket.playerExtensionIds) ? socket.playerExtensionIds : [];
+    if (!sender || typeof sender.id !== 'string' || allowedIds.indexOf(sender.id) === -1) {
+      console.warn('onMessageExternal: ignoring message from unrecognized sender', sender && sender.id);
+      sendResponse({ success: false, error: 'unrecognized sender' });
+      return;
+    }
     if (message.discovery) {
       // Discovery already runs continuously in this service worker; just
       // make sure it's going (or re-broadcast if it already is). This
