@@ -157,13 +157,17 @@ test.describe('FR-7.8 SUNAPI-driven Calendar search (new page only)', () => {
     // here, test-side only, so this test can exercise the channel-change
     // codepath without widening the mock fixture (and every other test that
     // assumes a single channel) just for this one case.
+    // Added, selected and 'change'-dispatched in one step: on CI the
+    // SUNAPI bootstrap rebuilt #channel between a separate append and
+    // selectOption(), dropping the test-side option.
     await page.locator('#channel').evaluate((el: HTMLSelectElement) => {
       const option = document.createElement('option');
       option.value = '2';
       option.textContent = 'Channel 2';
       el.append(option);
+      el.value = '2';
+      el.dispatchEvent(new Event('change'));
     });
-    await page.selectOption('#channel', '2');
     await page.waitForFunction(() => (document.getElementById('event_rules_type') as HTMLSelectElement | null)?.options.length === 6);
     expect(dynamicRulesRequests).toBeGreaterThan(0);
 
