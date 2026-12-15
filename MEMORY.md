@@ -4007,3 +4007,25 @@ Quad / Rotate / Hemisphere / 1O+3R / 1O+8R / 4R). See `docs/window-ui/SRS.md` FR
   blank pixels two frames after a draw (measured), so the dewarp view would flash black on a 30fps stream.
   The package's `CanvasRenderer` now signals `rtspframedrawn` after each draw and the view uploads in that
   same task. TC-70 simulates exactly this (WebGL canvas redrawn at 30fps outside rAF) and fails without it.
+
+## Playwright equivalence suite: both sides were the same page, and CI never got that far (2026-12-15)
+
+- **CI had never run it.** `ci.yml`/`release.yml` used Node 20, and `test:unit` passes globs to
+  `node --test` (`"tests/sunapi/**/*.test.js"`), which only Node 21+ expands — every CI run failed there
+  first. Moving to Node 22 exposed 18 Playwright failures that had piled up unseen.
+- **Old side = new side.** Since `npm run build` chains `build:shared-v2` (a43e046), it overwrites
+  `dist/nodejs/examples/public/` — the suite's "old page" — with the `src/shared-v2/` build (identical
+  md5). Every "old page stays a dead control" deviation test then failed. `scripts/build.js` now also
+  assembles the untouched `src/shared/` page into `dist/legacy-preview/` (not shipped), and
+  `playwright.config.ts` serves the old side from there.
+- **FR-4.10 port lock vs the mock server.** Selecting a device on the new page sets `#port` to 80/443,
+  so SUNAPI went to `127.0.0.1:80` (refused) instead of the mock on 9301. `support.ts`'s
+  `selectFirstDeviceBoth()` re-fills the mock port on the new page after the row click (the newer
+  new-page-only specs already did this inline).
+- **Tests older than later behavior changes**, updated to assert the current, documented behavior rather
+  than "fixed" in the app: SRS v2.51 (Playback search only with SUNAPI On → reach `#timeline` via the
+  Calendar), FR-4.6 `#use_gmt`, FR-4.10 scheme lock (TC-6/TC-12), FR-4.11 (hostname change re-inits, so
+  TC-27 uses an unchanged `#password` change), f1b78a2 (one step click disables both step buttons).
+- **Debugging trap**: killing a running Playwright run left the next run's SUNAPI calls failing on both
+  pages even though nothing was wrong; a clean rerun was fine. Check the mock server answers
+  (`curl 127.0.0.1:9301/stw-cgi/attributes.cgi`) before chasing an app bug.

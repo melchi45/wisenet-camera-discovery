@@ -1,5 +1,6 @@
 // TC-1..TC-6 -- SRS FR-1 (Toolbar) and FR-2 (Discovery result panel).
 import { test, expect } from '@playwright/test';
+import { MOCK_SUNAPI_PORT } from '../../playwright.config';
 import { openBothPages, startDiscoveryBoth, expectSameState, BothPages } from './support';
 
 test.describe('FR-1 Toolbar', () => {
@@ -113,7 +114,12 @@ test.describe('FR-2 Discovery result panel', () => {
     await pages.newPage.locator('#datatable tbody tr').first().click();
 
     await expectSameState(pages, '#hostname', ['value']);
-    await expectSameState(pages, '#port', ['value']);
+    // Documented deviation (SRS.md FR-4.10 v2.9): outside the extension the
+    // new page defaults #port to 80/443 to match the page's own scheme
+    // instead of the device's advertised port, which the old page still
+    // copies (the fixture advertises MOCK_SUNAPI_PORT).
+    expect(await pages.oldPage.locator('#port').inputValue()).toBe(String(MOCK_SUNAPI_PORT));
+    expect(await pages.newPage.locator('#port').inputValue()).toBe('80');
     await expectSameState(pages, '#https_radio', ['checked']);
     await expectSameState(pages, '#http_radio', ['checked']);
     await expectSameState(pages, '#use_native_tls_proxy_checkbox', ['checked']);

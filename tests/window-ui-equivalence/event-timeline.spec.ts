@@ -52,12 +52,17 @@ async function openNewPageWithTimeline(browser: any): Promise<Page> {
   await page.locator('#password').fill('admin1234');
   await page.locator('#password').dispatchEvent('change');
 
-  // v2.0 (docs/window-ui/SRS.md FR-7.1): #playback_control's own default
-  // "1 day ending now" search auto-fires as soon as it becomes visible --
-  // no button clicks needed to reach a populated #timeline any more.
+  // SRS.md v2.51: Playback search needs SUNAPI On (the manual
+  // #playback_control panel and its auto-fired "1 day ending now" search
+  // are never shown any more), so #timeline is reached through the FR-7.8
+  // Calendar flow: SUNAPI On -> Playback -> click a day with recordings.
+  // Same path as playback-calendar.spec.ts's TC-32.
   await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+  await page.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
   await page.waitForFunction(() => (document.getElementById('channel') as HTMLElement)?.tagName === 'SELECT');
-  await page.waitForSelector('#timeline .event-timeline-overview-row .event-timeline-item');
+  await page.waitForFunction(() => ((document.getElementById('event_rules_type') as HTMLSelectElement | null)?.options.length ?? 0) > 0);
+  await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
+  await page.waitForSelector('#timeline .event-timeline-overview-row .event-timeline-item', { timeout: 10000 });
 
   return page;
 }
@@ -82,13 +87,13 @@ test.describe('Event Timeline component (new page only)', () => {
     expect(totalItemCount).toBeGreaterThan(overviewItemCount);
 
     // v2.7 (docs/event-timeline-component/SRS.md FR-2): the widget's data
-    // extent now comes from the search's own requested range (dataRange),
-    // not the item extent -- the default search requests exactly "1 day
-    // ending now", so 1D correctly starts active (previously, before
-    // dataRange existed, the item-derived extent never exactly matched a
-    // fixed preset width, so nothing started active; that was an artifact
-    // of the old extent-computation, not a real requirement).
-    await expect(page.locator('.event-timeline-preset-btn-active')).toHaveText('1D');
+    // extent comes from the search's own requested range (dataRange). A
+    // preset is active only when the window width matches it within 1s AND
+    // ends at the data end. The Calendar day click used here (SRS.md v2.51)
+    // requests 00:00:00-23:59:59, one second short of 1D, so no preset
+    // starts active; the old manual "1 day ending now" search made 1D
+    // active, but that panel is no longer shown.
+    await expect(page.locator('.event-timeline-preset-btn-active')).toHaveCount(0);
 
     await page.context().close();
   });

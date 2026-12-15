@@ -4,7 +4,7 @@
 // the new one, then assert identical resulting DOM state.
 
 import { Browser, Page, expect } from '@playwright/test';
-import { NEW_URL, OLD_URL } from '../../playwright.config';
+import { MOCK_SUNAPI_PORT, NEW_URL, OLD_URL } from '../../playwright.config';
 
 export interface BothPages {
   oldPage: Page;
@@ -47,6 +47,20 @@ export async function startDiscoveryBoth(pages: BothPages): Promise<void> {
   await pages.newPage.locator('#init').click();
   await expect(pages.oldPage.locator('#datatable tbody tr')).toHaveCount(2);
   await expect(pages.newPage.locator('#datatable tbody tr')).toHaveCount(2);
+}
+
+/** Clicks the first discovered row on both pages, then points the new
+ *  page's #port back at the mock SUNAPI server. FR-4.10 (src/shared-v2/
+ *  only) defaults #port to 80/443 on device selection outside the
+ *  extension instead of the device's advertised port; the old page still
+ *  takes the advertised one (MOCK_SUNAPI_PORT). Without this, every new-page
+ *  SUNAPI call goes to 127.0.0.1:80 and is refused. Same fill + 'change'
+ *  pattern as fillCredentialsBoth(), so changeport() updates player.port. */
+export async function selectFirstDeviceBoth(pages: BothPages): Promise<void> {
+  await pages.oldPage.locator('#datatable tbody tr').first().click();
+  await pages.newPage.locator('#datatable tbody tr').first().click();
+  await pages.newPage.locator('#port').fill(String(MOCK_SUNAPI_PORT));
+  await pages.newPage.locator('#port').dispatchEvent('change');
 }
 
 /** Fills #username/#password on both pages and dispatches 'change' (matches

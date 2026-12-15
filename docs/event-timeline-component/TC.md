@@ -28,13 +28,14 @@
 | 1.11 | 2026-09-01 | Youngho Kim | Added TC-20 for FR-8 v2.14: `onDoubleClick` passes the double-clicked `item` through when one was hit, and its pixel→time ratio math is corrected (previously not subtracting the row-header column width). Reported directly by the user with a console trace. |
 | 1.12 | 2026-09-01 | Youngho Kim | TC-8/TC-16 replaced by a single TC-8 for FR-3/FR-10 v2.15: the per-row Hide button is removed, and the overview row's collapse button now hides all detail rows instead of its own track. Requested directly by the user. |
 | 1.13 | 2026-09-02 | Youngho Kim | Added TC-21 for FR-3 v2.16: `.event-timeline-item-point`'s missing `margin-left: -5px;` made every point marker render 5px right of its true time. Reported directly by the user. |
+| 1.14 | 2026-12-15 | Youngho Kim | The suite reaches a populated `#timeline` through the FR-7.8 Calendar (SUNAPI On, Playback, click a day with recordings) instead of the retired default "1 day ending now" search (`docs/window-ui/SRS.md` v2.51). A day search spans 00:00:00-23:59:59, one second short of 1D, so TC-1 now expects no preset button to start active. |
 
 ## Method
 
 `tests/window-ui-equivalence/event-timeline.spec.ts`, driven against `dist/shared-v2-preview/` (the
 `newPage` side of the existing Playwright harness) and `tools/mock-sunapi-server/`'s ~150-item
 Timeline fixture, same setup `docs/window-ui/TC.md`'s TC-15..18 already use to reach a populated
-`#timeline`. New-page-only — `src/shared/`'s own timeline is unaffected by this component and has
+`#timeline` (SUNAPI On, Playback, click a Calendar day with recordings). New-page-only — `src/shared/`'s own timeline is unaffected by this component and has
 nothing to compare against. Wheel-zoom and drag-pan/drag-resize are exercised via Playwright's
 `mouse.wheel()`/`mouse.down()`+`mouse.move()`+`mouse.up()`, not asserted pixel-for-pixel (this suite
 checks the resulting *state* — window width, active preset, selected item — not exact coordinates).

@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import {
   openBothPages, startDiscoveryBoth, fillCredentialsBoth, clickCheckboxBoth,
-  expectSameState, BothPages,
+  expectSameState, BothPages, selectFirstDeviceBoth,
 } from './support';
 
 /** Common setup shared by TC-8 through TC-13: discover, select the camera
@@ -10,8 +10,7 @@ import {
 async function setupSelectedDevice(browser: any): Promise<BothPages> {
   const pages = await openBothPages(browser);
   await startDiscoveryBoth(pages);
-  await pages.oldPage.locator('#datatable tbody tr').first().click();
-  await pages.newPage.locator('#datatable tbody tr').first().click();
+  await selectFirstDeviceBoth(pages);
   await fillCredentialsBoth(pages, 'admin', 'admin1234');
   return pages;
 }
@@ -77,8 +76,7 @@ test.describe('FR-4 Device (client-side only)', () => {
   test.beforeEach(async ({ browser }) => {
     pages = await openBothPages(browser);
     await startDiscoveryBoth(pages);
-    await pages.oldPage.locator('#datatable tbody tr').first().click();
-    await pages.newPage.locator('#datatable tbody tr').first().click();
+    await selectFirstDeviceBoth(pages);
   });
   test.afterEach(async () => { await pages.close(); });
 
@@ -101,15 +99,28 @@ test.describe('FR-4 Device (client-side only)', () => {
     expect(newHost).toBe(oldHost);
   });
 
-  test('TC-12: HTTP/HTTPS switch sets #port default and player .https identically', async () => {
-    await clickCheckboxBoth(pages, '#https_radio');
-    await expectSameState(pages, '#port', ['value']);
-    const oldHttps = await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).https);
-    const newHttps = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).https);
-    expect(newHttps).toBe(oldHttps);
+  test('TC-12: HTTP/HTTPS switch sets #port default and player .https on the old page; locked on the new page (documented deviation)', async () => {
+    // Old page: FR-4.7 -- the switch is free and sets the default port.
+    // New page: FR-4.10 (SRS.md v2.5) -- outside the extension both radios
+    // are disabled and locked to the page's own scheme (http:// here), so
+    // the user cannot pick HTTPS and #port/player.https stay as they were.
+    // Clicked the same way a user would (Playwright's own actionability
+    // check refuses a disabled control), not via a scripted .click().
+    const newPortBefore = await pages.newPage.locator('#port').inputValue();
+    await expect(pages.newPage.locator('#https_radio')).toBeDisabled();
+    await expect(pages.newPage.locator('#http_radio')).toBeDisabled();
+    await expect(pages.newPage.locator('#http_radio')).toBeChecked();
 
-    await clickCheckboxBoth(pages, '#http_radio');
-    await expectSameState(pages, '#port', ['value']);
+    await pages.oldPage.locator('#https_radio').evaluate((el: HTMLElement) => (el as HTMLInputElement).click());
+    expect(await pages.oldPage.locator('#port').inputValue()).toBe('443');
+    expect(await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).https)).toBe(true);
+
+    await pages.oldPage.locator('#http_radio').evaluate((el: HTMLElement) => (el as HTMLInputElement).click());
+    expect(await pages.oldPage.locator('#port').inputValue()).toBe('80');
+    expect(await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).https)).toBe(false);
+
+    expect(await pages.newPage.locator('#port').inputValue()).toBe(newPortBefore);
+    expect(await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).https)).toBe(false);
   });
 });
 
@@ -135,7 +146,12 @@ test.describe('FR-4.5/FR-5 Device SUNAPI bootstrap + Video Profile List (mock SU
     // this now causes (new page: <select> auto-defaults to the channel's
     // first profile, highlighting its row; old page: #profile stays an
     // empty <input>, no row highlighted).
-    await expectSameState(pages, '#use_gmt', ['checked']);
+    // Documented deviation (SRS.md FR-4.6): once SUNAPI reports the
+    // device's TimeZoneIndex, the new page's onchangetimezone() force-CHECKS
+    // #use_gmt; the original force-unchecks it (which made the switch
+    // impossible to turn on). #timezone's value/disabled still match.
+    expect(await pages.newPage.locator('#use_gmt').isChecked()).toBe(true);
+    expect(await pages.oldPage.locator('#use_gmt').isChecked()).toBe(false);
     await expectSameState(pages, '#timezone', ['value', 'disabled']);
     await expectSameState(pages, '#play_button', ['disabled']);
   });
@@ -158,27 +174,27 @@ test.describe('FR-4.5/FR-5 Device SUNAPI bootstrap + Video Profile List (mock SU
     // handlers): a re-entrancy flag for genuinely-overlapping calls, and
     // a same-value check for this specific stale-blur case.
     //
-    // Uses #hostname's own 'change' handler (unconditional re-init when
-    // the SUNAPI checkbox is checked, same as the original -- only
-    // #username/#password got the same-value fix, since that's the one
-    // real-world trigger this was found from) as the second trigger,
-    // deliberately NOT #playback_radio/#search_date -- FR-7.8 (added
-    // after this test) hides #playback_control whenever SUNAPI is also
-    // checked while in Playback mode, so those controls aren't a usable
-    // trigger here anymore.
+    // The second trigger is that exact case: a 'change' on #password whose
+    // value did not change. It used to be #hostname's 'change', but since
+    // FR-4.11 (connection-target change) a hostname change legitimately
+    // restarts the SUNAPI session for the new target, so it is no longer a
+    // redundant chain.
     let attributesRequests = 0;
     pages.newPage.on('request', (req) => {
       if (req.url().includes('attributes.cgi')) attributesRequests += 1;
     });
 
     await pages.newPage.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#hostname').dispatchEvent('change');
+    await pages.newPage.locator('#password').dispatchEvent('change');
     await pages.newPage.waitForTimeout(1000);
 
     expect(attributesRequests).toBe(1);
   });
 
   test('TC-13: clicking a profile row sets #profile identically; new page also applies it to the player (fixed deviation)', async () => {
+    // The old page's #profile starts with its <rtsp-over-websocket>
+    // element's own profile="H.264" attribute (onPlayerSelect() copies it).
+    const oldProfileBeforeSunapi = await pages.oldPage.locator('#profile').inputValue();
     await clickCheckboxBoth(pages, '#use_sunapi_client_checkbox');
     await pages.oldPage.waitForSelector('.profile-row');
     await pages.newPage.waitForSelector('.profile-row');
@@ -191,7 +207,8 @@ test.describe('FR-4.5/FR-5 Device SUNAPI bootstrap + Video Profile List (mock SU
     // so it silently defaults to the channel's first profile without
     // firing 'change' -- same precedent #channel's own select already
     // set (defaults to its first channel the same way). The old page's
-    // #profile stays a plain, still-empty <input> until a row is clicked.
+    // #profile stays a plain <input>, unchanged by SUNAPI, until a row is
+    // clicked.
     const newProfileTag = await pages.newPage.locator('#profile').evaluate((el) => el.tagName);
     const oldProfileTag = await pages.oldPage.locator('#profile').evaluate((el) => el.tagName);
     expect(newProfileTag).toBe('SELECT');
@@ -199,7 +216,7 @@ test.describe('FR-4.5/FR-5 Device SUNAPI bootstrap + Video Profile List (mock SU
     const newDefaultedValue = await pages.newPage.locator('#profile').inputValue();
     const oldDefaultedValue = await pages.oldPage.locator('#profile').inputValue();
     expect(newDefaultedValue).not.toBe('');
-    expect(oldDefaultedValue).toBe('');
+    expect(oldDefaultedValue).toBe(oldProfileBeforeSunapi);
 
     await pages.oldPage.locator('.profile-row').first().click();
     await pages.newPage.locator('.profile-row').first().click();

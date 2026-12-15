@@ -54,7 +54,7 @@ async function openNewPageInPlaybackSunapiMode(browser: any): Promise<Page> {
 }
 
 test.describe('FR-7.8 SUNAPI-driven Calendar search (new page only)', () => {
-  test('TC-28: panel switch -- Playback+SUNAPI-On shows the calendar panel, Playback+SUNAPI-Off keeps the old one', async ({ browser }) => {
+  test('TC-28: panel switch -- Playback+SUNAPI-On shows the calendar panel, Playback+SUNAPI-Off hides both (SRS.md v2.51)', async ({ browser }) => {
     const context = await browser.newContext({ ignoreHTTPSErrors: true });
     const page = await context.newPage();
     await page.route('https://img.icons8.com/**', (route) => route.abort());
@@ -65,17 +65,12 @@ test.describe('FR-7.8 SUNAPI-driven Calendar search (new page only)', () => {
     await expect(page.locator('#playback_control')).toHaveCSS('display', 'none');
     await expect(page.locator('#playback_control_calendar')).toHaveCSS('display', 'none');
 
-    // Playback + SUNAPI Off: old panel only.
+    // Playback + SUNAPI Off: both panels hidden. SRS.md v2.51: Playback
+    // search always needs SUNAPI On (the manual panel used to show here and
+    // auto-search, which silently turned SUNAPI back On).
     await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
-    await expect(page.locator('#playback_control')).not.toHaveCSS('display', 'none');
+    await expect(page.locator('#playback_control')).toHaveCSS('display', 'none');
     await expect(page.locator('#playback_control_calendar')).toHaveCSS('display', 'none');
-    // #search_overlapped_id no longer exists (v2.0 Playback search
-    // redesign, docs/window-ui/SRS.md FR-7.1) -- #search_aitimeline is
-    // this manual panel's own remaining, always-rendered control.
-    // Overlapped Id (FR-15, event-timeline-component's SRS) no longer lives
-    // in this panel's own markup at all any more -- moved into the shared
-    // Event Timeline widget's own toolbar (#timeline).
-    await expect(page.locator('#search_aitimeline')).toBeVisible();
 
     // Playback + SUNAPI On: new panel only.
     await page.locator('#init').click();
@@ -93,18 +88,13 @@ test.describe('FR-7.8 SUNAPI-driven Calendar search (new page only)', () => {
     await expect(page.locator('#playback_control')).toHaveCSS('display', 'none');
     await expect(page.locator('#playback_control_calendar')).not.toHaveCSS('display', 'none');
 
-    // Back to SUNAPI Off: old panel returns, with its own ids/state
-    // untouched by any of the above.
+    // Back to SUNAPI Off: both hidden again, and the switch stays Off (the
+    // v2.51 bug was this exact step re-checking it via an auto-search).
     await page.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
-    await expect(page.locator('#playback_control')).not.toHaveCSS('display', 'none');
+    await expect(page.locator('#playback_control')).toHaveCSS('display', 'none');
     await expect(page.locator('#playback_control_calendar')).toHaveCSS('display', 'none');
-    // #search_overlapped_id no longer exists (v2.0 Playback search
-    // redesign, docs/window-ui/SRS.md FR-7.1) -- #search_aitimeline is
-    // this manual panel's own remaining, always-rendered control.
-    // Overlapped Id (FR-15, event-timeline-component's SRS) no longer lives
-    // in this panel's own markup at all any more -- moved into the shared
-    // Event Timeline widget's own toolbar (#timeline).
-    await expect(page.locator('#search_aitimeline')).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(await page.locator('#use_sunapi_client_checkbox').isChecked()).toBe(false);
 
     await context.close();
   });
