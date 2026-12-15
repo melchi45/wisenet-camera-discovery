@@ -3955,3 +3955,55 @@ Non-obvious points:
   spawns the compiled host against a local Digest-protected `ws` server. Both run in
   `npm run test:unit`, which CI (`ci.yml`) and `release.yml` already run. Playwright
   `sip-call.spec.ts` covers the non-SIP model (TC-62) and the nodejs polling path (TC-63).
+
+## Fisheye dewarp (FR-6.14, 2026-12-15)
+
+`src/shared-v2/`-only on the page side. For cameras whose `attributes.cgi` reports
+`Image/Support/FisheyeLens`, the page works out the lens and sets the player's `fisheye` property; the
+player's own right-click menu then has a **Dewarp** group (Original / Dewarp / Panorama / Double Panorama /
+Quad / Rotate / Hemisphere / 1O+3R / 1O+8R / 4R). See `docs/window-ui/SRS.md` FR-6.14 and DESIGN v2.03.
+
+- **The dewarp UI lives in the player package, not here.** A first version (same day, never committed) had a
+  page-side Dewarp switch and its own WebGL overlay; the user asked for the layouts in the player's context
+  menu, shown only for fisheye cameras, so the rendering moved into melchi45/rtsp-over-websocket
+  (`src/player/util/fisheyeDewarp.ts` math + `FisheyeDewarpView.ts` WebGL1 shader, element properties
+  `fisheye`/`fisheyeDewarpMode`, event `changefisheyedewarp`). The page owns only the lens
+  (`fisheyeLens.ts`) and the image-circle check. That package change must be published/linked for the menu
+  to exist; with an older bundle the page reports "no Dewarp menu" in `#fisheye_status`.
+- **SUNAPI has no FOV/projection.** Checked live on an XNF-A8014R (192.168.212.88): `attributes.cgi`
+  gives only `FisheyeLens`/`DewarpedView`/view modes, and `image.cgi?msubmenu=fisheyelens` gives
+  `LensModel=AL1`, `CameraPosition`, `RPLNumber` — `AL1` is an undocumented code. So the FOV and
+  projection come from `fisheyeLens.ts`'s `FISHEYE_LENS_PROFILES`, keyed by `deviceinfo` `Model`.
+  Only add an entry after confirming BOTH the FOV and the projection from a datasheet/product page;
+  unknown models fall back to the package default (equidistant 170°) and are labelled "unverified".
+  Only `CameraPosition=Ceiling` has been seen on a device; `Wall`/`Ground` are mapped by name (TODO in code).
+- **The legacy 170° equidistant model was wrong for this camera.** Hanwha's product page lists the
+  XNF-A8014R as 185° stereographic; at mid-radius the two differ by ~12.7° of ray angle. An attempt to
+  measure the FOV automatically from the picture (plumb-line fit on ceiling grout lines, no OpenCV)
+  could NOT tell 170° from 190°: selecting lines with any model just returned that model (selection
+  bias), and model-free line chaining didn't yield enough long lines. Don't retry that as an
+  "automatic FOV" feature without a calibration target; the table is the reliable source.
+- **Why not the package's `Fisheye3D`/`Fisheye3DMulti`**: both preserve legacy `ReferenceError`s
+  (`Fisheye3D` throws `livecanvas is not defined` every frame for a `<canvas>` source — the player's
+  default renderer), use three@0.84 meshes and draw a single view. The new view is one fragment shader that
+  computes each output pixel's ray and maps it through the lens projection, so every layout is just a list
+  of viewports. All views are right-handed (right, down, forward) bases of the lens frame (x right, y down,
+  z optical axis) — pure rotations, never mirrors; the package's vitest suite checks this per mount.
+- **The test camera is installed facing UP** (the "floor" in its picture is the ceiling grid with lights)
+  while configured `CameraPosition=Ceiling`, so with the reported mount its dewarped views are upside
+  down. That is correct for the configured mount; forcing `mount: 'ground'` renders it upright (checked).
+- **Statistics panel stays above the dewarp view** (z-index 1000 vs 1) on purpose — it is a panel the user
+  turned on. In the small Playwright player it covers the right half, so TC-68 drags the bottom-left view.
+- **SunapiClient text responses**: success is wrapped as `{ data }`, and without `isText` a
+  `a.b.c=value` body is turned into a nested object. `fisheyelens` is requested with `isText=true`
+  and parsed from the raw text.
+- **Image circle check**: measured on a ≤256px copy, so it must be compared against that copy's size,
+  not the original frame (a first version did the latter and always reported a 45% offset). "No circle
+  found" is only logged — a WebGL canvas without `preserveDrawingBuffer` can read back blank.
+- **Verification**: the camera became unreachable during the work (ping loss, HTTP/HTTPS resets), so the
+  check used the real XNF-A8014R snapshot drawn into the player's canvas: all nine layouts render, straight
+  lines come out straight, text reads unmirrored. A live-stream check on the camera is still pending.
+- **Reading the player's WebGL canvas**: it has no `preserveDrawingBuffer`, and reading it from rAF returned
+  blank pixels two frames after a draw (measured), so the dewarp view would flash black on a 30fps stream.
+  The package's `CanvasRenderer` now signals `rtspframedrawn` after each draw and the view uploads in that
+  same task. TC-70 simulates exactly this (WebGL canvas redrawn at 30fps outside rAF) and fails without it.

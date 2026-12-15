@@ -12,6 +12,7 @@ import { populateChannelSelect, renderVideoProfileInfo, setChannelWidgetMode, se
 import { updatePlaybackSunapiUIVisibility, refreshRuleSelectForChannelChange, resetPlaybackSearchStateForChannelChange, fetchDeviceLanguage } from './playbackCalendar';
 import { applySipSupport, resetSipCall } from './sipCall';
 import { startSipCallStatusSocket } from './sipCallStatusSocket';
+import { applyFisheyeSupport, resetFisheyeDewarp } from './fisheyeDewarp';
 import { applyConnectionTargetChange } from './connectionChange';
 
 declare var IS_EXTENSION: boolean;
@@ -357,6 +358,7 @@ export function initSunapiManager(): void {
     // FR-8.7: 같은 이유로 이전 연결의 SIP 폴링/버튼도 여기서 먼저 정리한다 --
     // 새 연결이 SIP를 지원하면 아래 attributes.cgi 핸들러가 다시 켠다.
     resetSipCall();
+    resetFisheyeDewarp();
     state.device.user = state.device.username = (document.getElementById('username') as HTMLInputElement).value;
     state.device.password = (document.getElementById('password') as HTMLInputElement).value;
     state.device.deviceType = player.device;
@@ -429,6 +431,8 @@ export function initSunapiManager(): void {
             startSipCallStatusSocket();
           }
 
+          // FR-6.14 (2): Image/Support/FisheyeLens 모델이면 렌즈 정보를 조회해 플레이어(fisheye)에 넘긴다 -> 우클릭 메뉴에 Dewarp.
+          applyFisheyeSupport(attributes);
           state.deviceInformation.attributes = attributes;
           (document.getElementById('is_android') as HTMLInputElement).checked = state.deviceInformation.attributes.IsAndroid;
           player.android = state.deviceInformation.attributes.IsAndroid;
@@ -641,6 +645,7 @@ export function initSunapiManager(): void {
         // FR-8.7: init 실패는 아래에서 SUNAPI 체크박스를 Off로 되돌리므로, SIP
         // 폴링/버튼도 같이 정리해서 "SUNAPI Off인데 Call 버튼만 남는" 상태를 막는다.
         resetSipCall();
+        resetFisheyeDewarp();
         if (error instanceof SunapiError) {
           (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = false;
           (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.errorCode) + '<br>Error: ' + error.message + '</h4></div>');
@@ -682,6 +687,7 @@ export function on_change_use_sunapi_client(): void {
     state.getSelectedPlayer().stopEarlyFireDetection();
     // FR-8.7: SUNAPI Off -- SIP 폴링 중지 + Call 버튼 숨김(Talk 아이콘 복원).
     resetSipCall();
+    resetFisheyeDewarp();
     // No SUNAPI channel/profile list to choose from anymore.
     setChannelWidgetMode(false);
     setProfileWidgetMode(false);
