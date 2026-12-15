@@ -119,6 +119,7 @@
 | 2.02 | 2026-12-14 | Youngho Kim | SRS.md FR-8.15 v2.79: the subscription logic moved into the new DOM-free `sipCallStatusChannel.ts` (`SipCallStatusChannel` class + `buildSipDataStreamUrl()`; every side effect — socket factory, polling pause/resume, SIP-support check, status sink, timers — injected), leaving `sipCallStatusSocket.ts` as page glue. Reason: the extension-only path can't run in the Playwright suite (nodejs page, no native host), so the rules are pinned by `npm run test:unit` instead — `tests/unit/sip-call-status-channel.test.js` (esbuild-transpiled in memory, no extra build) and `tests/unit/native-host-ws-digest.test.js` (spawns the compiled host against a local Digest-protected `ws` server). `test:unit` now globs `tests/unit/**` too; CI (`ci.yml`) and `release.yml` already run it. Explicit SIP-capable-only gate (`Network/Support/SIP`) re-checked on the start answer and before a polling restart. |
 | 2.03 | 2026-12-15 | Youngho Kim | SRS.md FR-6.14 v2.80: fisheye dewarp. New `fisheyeLens.ts` (DOM-free: `FisheyeLens` detection, `fisheyelens` view parsing, model → lens table, image-circle fit/check) and `fisheyeDewarp.ts` (page glue: lens lookup → the player's `fisheye` property, circle check, reset). The dewarp UI and rendering are **not** in this repo: the player package's context menu has a Dewarp group (Original / Dewarp / Panorama / Double Panorama / Quad / Rotate / Hemisphere / 1O + 3R / 1O + 8R / 4R) drawn by its own `FisheyeDewarpView` (WebGL1 shader, no three.js) once `fisheye` is set. The package's older `Fisheye3D` (three@0.84) is not used — it preserves a legacy bug that throws `livecanvas is not defined` every frame for a `<canvas>` source. A first version of this change had a page-side Dewarp switch and its own WebGL renderer; replaced by the menu at the user's request the same day, before commit. Verified with the real XNF-A8014R snapshot as the player's source (the camera itself was unreachable on 2026-12-15) and by TC-64..TC-70. |
 | 2.04 | 2026-12-15 | Youngho Kim | SRS.md FR-15.5 v2.81: SUNAPI Off cancels an in-flight `initSunapiManager()` chain via `state.sunapiInitGeneration`; the Off branch's body moved into `applySunapiOffState()`, which a cancelled chain re-applies when it settles. |
+| 2.05 | 2026-12-15 | Youngho Kim | SRS.md FR-2.7 v2.82: extension-only Discovery log. `discovery.ts`'s `wisenet-discover-result` listener and known-devices catch-up call the new `appendDiscoveryLogLine()` (`helpers.ts`), which appends `JSON.stringify(result)` to `#result` via `appendLogPanelLine()`. `debugPanels.ts`'s open-panel scroll catch-up now includes `#result`. New "Deviations from legacy behavior" bullet. |
 
 ## `src/shared-v2/` module structure
 
@@ -1488,3 +1489,11 @@ go through the native host's Digest logic at all; the mock server just returns `
   `logStatus()` never force-scrolled it even in the original, so nothing changed there beyond
   adding search. `src/shared/window.ts`'s three `scrollbottom*()` functions are untouched and still
   unconditional. See `docs/textarea-search-component/` for the component's own MRD/PRD/SRS/DESIGN/TC.
+
+- **Extension Discovery log (FR-2.7, v2.05).** In the extension, the legacy page's `#result` stays
+  empty: discovery runs in the background service worker, whose `socket.ts` `displayResult()` returns
+  before writing (no `document`), and the page's `wisenet-discover-result` listener only adds table
+  rows. `src/shared-v2/` now also appends `JSON.stringify(result)` to `#result` from that listener and
+  from the on-load known-devices catch-up, through `appendLogPanelLine()` (so, unlike the nodejs
+  target's direct `value +=` write, these lines do reach the log archive). Not covered by
+  `tests/window-ui-equivalence/`, which only drives the nodejs target (see TC.md TC-72).

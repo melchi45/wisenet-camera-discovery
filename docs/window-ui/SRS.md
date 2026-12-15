@@ -123,6 +123,7 @@
 | 2.79 | 2026-12-14 | Youngho Kim | FR-8.15 tightened per the user: SIP call state checking — both FR-8.7's `action=check` polling and the WebSocket DataStream subscription — happens only for a model whose `attributes.cgi` reports `Network/Support/SIP` (item 0, now an explicit, tested requirement: the channel re-checks it before taking over polling and before restarting it). Logic split into the DOM-free `sipCallStatusChannel.ts` so it is covered by `npm run test:unit` (TC-60, TC-61); Playwright TC-62/TC-63 cover the non-SIP and no-native-transport paths. |
 | 2.80 | 2026-12-15 | Youngho Kim | Added FR-6.14 (`src/shared-v2/`-only): fisheye dewarp. For cameras whose `attributes.cgi` reports `Image/Support/FisheyeLens`, the page works out the lens (FOV/projection from a verified model table — SUNAPI exposes neither — and mount from `image.cgi?msubmenu=fisheyelens`) and hands it to the player's `fisheye` property; the player's right-click menu then offers a **Dewarp** group (Original / Dewarp / Panorama / Double Panorama / Quad / Rotate / Hemisphere / 1O + 3R / 1O + 8R / 4R) drawn by the player package itself (melchi45/rtsp-over-websocket: `FisheyeDewarpView`). Non-fisheye cameras never see the group. Image-circle check when a layout is first picked. |
 | 2.81 | 2026-12-15 | Youngho Kim | FR-15.5 real bug fix, found by TC-28 on CI's slower runner: turning SUNAPI Off while an `initSunapiManager()` chain was still running did not stick — the chain's last step re-checked `#use_sunapi_client_checkbox` and re-attached `player.sunapiClient`. The Off branch now bumps `state.sunapiInitGeneration` and drops any queued re-run; a chain that settles under an older generation re-applies the Off state (`applySunapiOffState()`, the Off branch's own body) instead, and shows no error popup if it failed. TC-71. |
+| 2.82 | 2026-12-15 | Youngho Kim | Added FR-2.7 (`src/shared-v2/`-only, extension target): the DISCOVERY log panel (`#result`) now shows one `JSON.stringify(result)` line per discovery result in the extension too. Requested directly by the user. Before this it stayed empty there — legacy behavior as well — because the service worker runs discovery and its `socket.ts` has no `document`; the page only got results as runtime messages, which fed the table alone. |
 
 ## Conventions
 
@@ -164,6 +165,13 @@
 - **FR-2.4**: `addDiscoveredDeviceRow()` dedupes by IP and appends to `dataSet`; called from the
   `discover` window `CustomEvent`, and (extension-only) `chrome.runtime.onMessage`
   `wisenet-discover-result` plus a one-time known-devices catch-up on load.
+- **FR-2.7** (`src/shared-v2/`-only, extension target, v2.82): every `wisenet-discover-result` runtime
+  message, and every device in the on-load known-devices catch-up, also appends
+  `JSON.stringify(result)` as one line to `#result` (`helpers.ts`'s `appendDiscoveryLogLine()`), the
+  same line the nodejs target's `socket.ts` `displayResult()` writes itself. It goes through
+  `appendLogPanelLine()`, so FR-12.7's ceiling, the log archive and sticky-scroll apply. Lines are
+  logged for every result, not only new IPs (same as the nodejs target). The nodejs `discover` event
+  does not append (socket.ts already wrote the line).
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

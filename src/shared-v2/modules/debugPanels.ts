@@ -107,7 +107,7 @@ export function setupDebugPanels(): void {
   // `textLength` whenever it finds it stale.
   // FR-12.8: scrollbottom*() skip collapsed panels entirely (helpers.ts's
   // scheduleScrollToBottom()), so catch each panel up once when it opens.
-  (['debug', 'rtsp', 'onvif_info'] as const).forEach((targetId) => {
+  (['debug', 'rtsp', 'onvif_info', 'result'] as const).forEach((targetId) => {
     const details = document.getElementById(targetId)?.closest('details');
     details?.addEventListener('toggle', () => {
       if (details.open) {

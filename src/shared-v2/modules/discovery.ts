@@ -7,6 +7,7 @@ import { state, TOPOLOGY_GROUP_COLORS, TOPOLOGY_GROUP_COLUMN } from './state';
 import { onPlayerSelect } from './session';
 import { applyConnectionTargetChange } from './connectionChange';
 import { on_change_use_sunapi_client } from './device';
+import { appendDiscoveryLogLine } from './helpers';
 
 declare var IS_EXTENSION: boolean;
 declare var chrome: any;
@@ -389,6 +390,8 @@ export function setupDiscovery(): void {
   if (IS_EXTENSION) {
     chrome.runtime.onMessage.addListener((message: any) => {
       if (message && message.type === 'wisenet-discover-result' && message.detail) {
+        // FR-2.7: the service worker's socket.ts can't write #result itself.
+        appendDiscoveryLogLine(message.detail);
         addDiscoveredDeviceRow(message.detail);
       }
     });
@@ -397,7 +400,10 @@ export function setupDiscovery(): void {
         return;
       }
       if (response && Array.isArray(response.devices)) {
-        response.devices.forEach((device: any) => addDiscoveredDeviceRow(device));
+        response.devices.forEach((device: any) => {
+          appendDiscoveryLogLine(device);
+          addDiscoveredDeviceRow(device);
+        });
       }
     });
   }

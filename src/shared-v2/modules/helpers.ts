@@ -229,6 +229,25 @@ export function scrollbottomrtsp(): void {
   scheduleScrollToBottom('rtsp');
 }
 
+/** FR-2.7 (src/shared-v2/-only): extension-only Discovery log. In the
+ *  extension, discovery usually runs in the background service worker, whose
+ *  socket.ts displayResult() has no `document` and so never writes
+ *  `#result` -- the page only gets each result as a `wisenet-discover-result`
+ *  runtime message (and the known-devices catch-up on load). This writes the
+ *  same `JSON.stringify(result)` line socket.ts writes in the nodejs target,
+ *  but through appendLogPanelLine() (ceiling, archive, sticky-scroll) since
+ *  this file owns this append path. Not called for the nodejs `discover`
+ *  event: socket.ts has already written that line itself. */
+export function appendDiscoveryLogLine(result: unknown): void {
+  const el = document.getElementById('result') as HTMLTextAreaElement | null;
+  if (el === null) {
+    return;
+  }
+  appendLogPanelLine(el, JSON.stringify(result));
+  notifyContentChanged('result');
+  scheduleScrollToBottom('result');
+}
+
 /** See scrollbottom()'s comment -- same deviation, for #onvif_info. */
 export function scrollbottomonvif(): void {
   notifyContentChanged('onvif_info');
