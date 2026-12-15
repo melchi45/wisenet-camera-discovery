@@ -334,6 +334,10 @@ export function initSunapiManager(): void {
     return;
   }
   state.sunapiInitInFlight = true;
+  const generation = state.sunapiInitGeneration;
+  // Turned Off while this chain was running (and not turned back On, which
+  // would have queued a re-run): leave SUNAPI Off.
+  const cancelled = () => generation !== state.sunapiInitGeneration && !state.sunapiInitRerunRequested;
   try {
     checkUserAccount();
     let videoChannels: any[] = [];
@@ -620,6 +624,13 @@ export function initSunapiManager(): void {
         }
       })
       .then(() => {
+        if (cancelled()) {
+          // The steps above may have rebuilt the channel/profile widgets
+          // after the Off branch reset them -- apply the Off state again.
+          applySunapiOffState();
+          settleSunapiInit();
+          return;
+        }
         player.sunapiClient = state.getSunapiManager().getSunapiClient();
 
         if (player.isplay !== true) {
@@ -642,6 +653,13 @@ export function initSunapiManager(): void {
       })
       .catch((error: any) => {
         console.error('error', error);
+        if (cancelled()) {
+          // The user already turned SUNAPI Off; no error popup for a
+          // connection they abandoned.
+          applySunapiOffState();
+          settleSunapiInit();
+          return;
+        }
         // FR-8.7: init 실패는 아래에서 SUNAPI 체크박스를 Off로 되돌리므로, SIP
         // 폴링/버튼도 같이 정리해서 "SUNAPI Off인데 Call 버튼만 남는" 상태를 막는다.
         resetSipCall();
@@ -668,31 +686,44 @@ export function initSunapiManager(): void {
   }
 }
 
+/** FR-4.5: SUNAPI Off -- detach the client and revert the SUNAPI-driven UI.
+ *  Also re-applied by a cancelled initSunapiManager() chain when it settles. */
+function applySunapiOffState(): void {
+  (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = false;
+  state.getSelectedPlayer().sunapiClient = null;
+  // REQ-PLY-125 (rtsp-over-websocket) follow-up, reported directly by the
+  // user: `eventsources.cgi?msubmenu=earlyfiredetection&action=check` kept
+  // firing after the SUNAPI connection itself was turned off here -- the
+  // player's own `stop()` only covers the RTSP-stream lifecycle, but the
+  // 1s check poll (running on this page's own `state.getSunapiManager()`
+  // instance) belongs to the *SUNAPI connection's* lifecycle instead,
+  // which this branch owns. The reconnect branch below doesn't need its
+  // own call here -- see `initSunapiManager()`'s own comment, which covers
+  // every reconnect path (this `else` branch included) in one place.
+  // Idempotent (a no-op if nothing was ever shown) -- see
+  // `stopEarlyFireDetection()`'s own doc comment.
+  state.getSelectedPlayer().stopEarlyFireDetection();
+  // FR-8.7: SUNAPI Off -- SIP 폴링 중지 + Call 버튼 숨김(Talk 아이콘 복원).
+  resetSipCall();
+  resetFisheyeDewarp();
+  // No SUNAPI channel/profile list to choose from anymore.
+  setChannelWidgetMode(false);
+  setProfileWidgetMode(false);
+  state.deviceInformation.channels = undefined;
+  renderVideoProfileInfo();
+  updatePlaybackSunapiUIVisibility();
+}
+
 /** FR-4.5: the switch itself (docs/switch-component/) and its Off/On branch. */
 export function on_change_use_sunapi_client(): void {
   const checkbox = document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement;
   if (checkbox.checked === false) {
-    state.getSelectedPlayer().sunapiClient = null;
-    // REQ-PLY-125 (rtsp-over-websocket) follow-up, reported directly by the
-    // user: `eventsources.cgi?msubmenu=earlyfiredetection&action=check` kept
-    // firing after the SUNAPI connection itself was turned off here -- the
-    // player's own `stop()` only covers the RTSP-stream lifecycle, but the
-    // 1s check poll (running on this page's own `state.getSunapiManager()`
-    // instance) belongs to the *SUNAPI connection's* lifecycle instead,
-    // which this branch owns. The reconnect branch below doesn't need its
-    // own call here -- see `initSunapiManager()`'s own comment, which covers
-    // every reconnect path (this `else` branch included) in one place.
-    // Idempotent (a no-op if nothing was ever shown) -- see
-    // `stopEarlyFireDetection()`'s own doc comment.
-    state.getSelectedPlayer().stopEarlyFireDetection();
-    // FR-8.7: SUNAPI Off -- SIP 폴링 중지 + Call 버튼 숨김(Talk 아이콘 복원).
-    resetSipCall();
-    resetFisheyeDewarp();
-    // No SUNAPI channel/profile list to choose from anymore.
-    setChannelWidgetMode(false);
-    setProfileWidgetMode(false);
-    state.deviceInformation.channels = undefined;
-    renderVideoProfileInfo();
+    // Cancels an initSunapiManager() chain still in flight (and any re-run
+    // queued for it) -- otherwise its success handler re-checked the switch
+    // and re-attached player.sunapiClient after the user turned it Off.
+    state.sunapiInitGeneration += 1;
+    state.sunapiInitRerunRequested = false;
+    applySunapiOffState();
   } else {
     state.getSelectedPlayer().sunapiClient = null;
     // FR-7.8.1 v2 (src/shared-v2/-only): #event_rules_language now lives in

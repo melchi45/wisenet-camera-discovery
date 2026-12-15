@@ -243,7 +243,9 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   scripts/build.js shared-v2`), unaffected by this. A standalone `npm run build:shared-v2` (no prior
   `npm run build`) still just produces the side, non-shipping `dist/shared-v2-preview/` alone,
   unharmed. Verified against the original for functional equivalence by `tests/window-ui-equivalence/`
-  (Playwright; run `npx playwright test`, needs `npm run build` first), backed by
+  (Playwright; run `npx playwright test`, needs `npm run build` first — the old side is
+  `dist/legacy-preview/`, a copy of the untouched `src/shared/` page that `scripts/build.js` keeps aside,
+  because `dist/nodejs/examples/public/` itself holds the `src/shared-v2/` page after `npm run build`), backed by
   `tools/mock-sunapi-server/`
   (canned SUNAPI responses) and `tools/equivalence-test-server/` (serves either page + a fixture WS
   `/discover` feed). A handful of intentional, documented deviations from the original's behavior

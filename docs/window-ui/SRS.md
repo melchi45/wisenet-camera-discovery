@@ -122,6 +122,7 @@
 | 2.78 | 2026-12-14 | Youngho Kim | Added FR-8.15 (`src/shared-v2/`-only, extension-only): SIP call status over the SUNAPI WebSocket DataStream (`ws(s)://<device>/ws/datastream`, `get_sip_call_status`, hanwhavision/wisenet_product PR #939) replaces FR-8.7's 0.5s `network.cgi?msubmenu=sipcall&action=check` polling once a subscription is confirmed; polling remains the fallback whenever the socket isn't available or drops. Requested directly by the user. Verified live on TID-A800 192.168.44.32 and TID-A801 192.168.44.33. |
 | 2.79 | 2026-12-14 | Youngho Kim | FR-8.15 tightened per the user: SIP call state checking — both FR-8.7's `action=check` polling and the WebSocket DataStream subscription — happens only for a model whose `attributes.cgi` reports `Network/Support/SIP` (item 0, now an explicit, tested requirement: the channel re-checks it before taking over polling and before restarting it). Logic split into the DOM-free `sipCallStatusChannel.ts` so it is covered by `npm run test:unit` (TC-60, TC-61); Playwright TC-62/TC-63 cover the non-SIP and no-native-transport paths. |
 | 2.80 | 2026-12-15 | Youngho Kim | Added FR-6.14 (`src/shared-v2/`-only): fisheye dewarp. For cameras whose `attributes.cgi` reports `Image/Support/FisheyeLens`, the page works out the lens (FOV/projection from a verified model table — SUNAPI exposes neither — and mount from `image.cgi?msubmenu=fisheyelens`) and hands it to the player's `fisheye` property; the player's right-click menu then offers a **Dewarp** group (Original / Dewarp / Panorama / Double Panorama / Quad / Rotate / Hemisphere / 1O + 3R / 1O + 8R / 4R) drawn by the player package itself (melchi45/rtsp-over-websocket: `FisheyeDewarpView`). Non-fisheye cameras never see the group. Image-circle check when a layout is first picked. |
+| 2.81 | 2026-12-15 | Youngho Kim | FR-15.5 real bug fix, found by TC-28 on CI's slower runner: turning SUNAPI Off while an `initSunapiManager()` chain was still running did not stick — the chain's last step re-checked `#use_sunapi_client_checkbox` and re-attached `player.sunapiClient`. The Off branch now bumps `state.sunapiInitGeneration` and drops any queued re-run; a chain that settles under an older generation re-applies the Off state (`applySunapiOffState()`, the Off branch's own body) instead, and shows no error popup if it failed. TC-71. |
 
 ## Conventions
 
@@ -1430,7 +1431,10 @@
   to `#use_sunapi_client_checkbox` right after typing credentials) fires even when nothing was
   edited. See [DESIGN.md](DESIGN.md)'s "Deviations from legacy behavior" for the full reasoning
   (found via CPU profiling + live request counting after a real-device performance report, not by
-  reading source) and `docs/window-ui/TC.md`'s TC-27.
+  reading source) and `docs/window-ui/TC.md`'s TC-27. **v2.81**: turning SUNAPI Off cancels a chain
+  still in flight (`state.sunapiInitGeneration`): when it settles it re-applies the Off state instead of
+  re-checking the switch and re-attaching `player.sunapiClient`, and a failure shows no popup. Turning it
+  back On before it settles queues the usual re-run instead (FR-4.11). TC-71.
 
 ## NFR-1: Mobile layout
 

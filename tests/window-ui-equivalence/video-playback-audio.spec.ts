@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test';
 import {
   openBothPages, startDiscoveryBoth, fillCredentialsBoth,
-  expectSameState, BothPages,
+  expectSameState, BothPages, selectFirstDeviceBoth,
 } from './support';
 
 /** Dispatches a synthetic 'statechange' CustomEvent on the one
@@ -104,8 +104,9 @@ test.describe('FR-8 Audio (synthetic player events)', () => {
 // #support_end_time/1 Day-3 Month toggle/#search_timeline) has no
 // equivalent on the new page any more -- search is driven entirely by the
 // shared Event Timeline widget's own 1H/6H/1D/1W/1M/1Y preset buttons
-// (anchored to "now"), with a default "1 day ending now" search
-// auto-firing the moment #playback_control becomes visible. "Manual
+// (anchored to "now") and the FR-7.8 Calendar. (The v2.0 default "1 day
+// ending now" auto-search went away with SRS.md v2.51: Playback search
+// panels are only shown with SUNAPI On, which is the Calendar panel.) "Manual
 // Start/End Time" moved into that same widget as its own Selected Time
 // inputs (#selected_start_date/#selected_has_end_time/etc.), populated by
 // clicking a timeline item rather than typed in. Reported directly by the
@@ -118,8 +119,7 @@ test.describe('FR-7 Playback (mock SUNAPI)', () => {
   test.beforeEach(async ({ browser }) => {
     pages = await openBothPages(browser);
     await startDiscoveryBoth(pages);
-    await pages.oldPage.locator('#datatable tbody tr').first().click();
-    await pages.newPage.locator('#datatable tbody tr').first().click();
+    await selectFirstDeviceBoth(pages);
     await fillCredentialsBoth(pages, 'admin', 'admin1234');
 
     // #playback_control starts display:none -- FR-6.3's onchangeplaytype()
@@ -131,16 +131,22 @@ test.describe('FR-7 Playback (mock SUNAPI)', () => {
     // Old page (src/shared/, untouched): its own manual flow needs an
     // explicit click to self-init a SUNAPI session (`if (!sunapiClient)
     // initSunapiManager()` inside search_overlapped_id()). New page
-    // (v2.0): #playback_control's own default "1 day ending now" search
-    // auto-fires as soon as it's visible, which self-inits SUNAPI on its
-    // own -- no click needed, exactly per the redesign above.
+    // (SRS.md v2.51): Playback search needs SUNAPI On -- the manual
+    // #playback_control panel and its auto-fired "1 day ending now" search
+    // are never shown any more -- so it goes through the FR-7.8 Calendar
+    // flow: SUNAPI On, then click a day with recordings (same path as
+    // playback-calendar.spec.ts's TC-32).
     await pages.oldPage.locator('#search_overlapped_id').click();
     await pages.oldPage.waitForFunction(() => (document.getElementById('channel') as HTMLElement)?.tagName === 'SELECT');
+    await pages.newPage.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
     await pages.newPage.waitForFunction(() => (document.getElementById('channel') as HTMLElement)?.tagName === 'SELECT');
+    await pages.newPage.waitForFunction(() => ((document.getElementById('event_rules_type') as HTMLSelectElement | null)?.options.length ?? 0) > 0);
+    await pages.newPage.locator('#playback_calendar .calendar-day-has-recording').first().click();
+    await pages.newPage.waitForSelector('#timeline .event-timeline-item', { timeout: 10000 });
   });
   test.afterEach(async () => { await pages.close(); });
 
-  test('TC-15: new page auto-fires a default "1 day ending now" search on entering Playback (new page only)', async () => {
+  test('TC-15: new page fills the Event Timeline (Overlapped Id + items) from a Calendar day search in Playback (new page only)', async () => {
     await pages.newPage.waitForTimeout(500);
     // FR-15 (event-timeline-component's SRS): Overlapped Id now renders
     // inside the Event Timeline widget's own toolbar, not a standalone
@@ -206,6 +212,12 @@ test.describe('FR-7 Playback (mock SUNAPI)', () => {
 
   test('TC-17: Selected Time\'s "Has End Time" checkbox clears/restores the player\'s endTime (new page only)', async () => {
     await pages.newPage.waitForTimeout(500);
+    // Select an item first so Selected Time has both a start and an end
+    // (Has End Time checked) -- a Calendar day click alone does not fill
+    // Selected Time (TC.md v2.0), so the box would start unchecked and the
+    // uncheck() below would be a no-op that never fires 'change'.
+    await pages.newPage.locator('#timeline .event-timeline-item:not(.evt-normal)').first().click();
+    expect(await pages.newPage.locator('#selected_has_end_time').isChecked()).toBe(true);
     await pages.newPage.locator('#selected_has_end_time').uncheck();
     const endTimeAfterUncheck = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).endTime);
     expect(endTimeAfterUncheck).toBeNull();

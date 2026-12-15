@@ -1,10 +1,12 @@
 // Playwright config for the window-ui-equivalence suite -- see
 // docs/window-ui/TC.md for the full test-case table this implements, and
 // docs/window-ui/DESIGN.md/PRD.md for why this compares two pages
-// (dist/nodejs/examples/public/ vs. dist/shared-v2-preview/) rather than
-// testing src/shared-v2/ in isolation. Requires `npm run build` and
-// `npm run build:shared-v2` to have been run first (both dist/ outputs
-// must exist) -- this config does not build them itself.
+// (dist/legacy-preview/ vs. dist/shared-v2-preview/) rather than testing
+// src/shared-v2/ in isolation. Requires `npm run build` first (it produces
+// both) -- this config does not build them itself. The old side is
+// dist/legacy-preview/, not dist/nodejs/examples/public/: `npm run build`
+// overwrites the latter with the src/shared-v2/ page (see scripts/build.js's
+// buildSharedV2()), which made both sides the same build.
 import { defineConfig } from '@playwright/test';
 import path from 'path';
 
@@ -34,7 +36,7 @@ export default defineConfig({
       reuseExistingServer: true,
     },
     {
-      command: `node tools/equivalence-test-server/server.js ${path.join(repoRoot, 'dist/nodejs/examples/public')} ${OLD_PORT} ${MOCK_SUNAPI_PORT}`,
+      command: `node tools/equivalence-test-server/server.js ${path.join(repoRoot, 'dist/legacy-preview')} ${OLD_PORT} ${MOCK_SUNAPI_PORT}`,
       cwd: repoRoot,
       port: OLD_PORT,
       reuseExistingServer: true,

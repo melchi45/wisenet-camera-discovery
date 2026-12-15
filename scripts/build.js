@@ -37,6 +37,12 @@ const DIST_EXT = path.join(ROOT, 'dist', 'chrome-extension');
 const DIST_NODE = path.join(ROOT, 'dist', 'nodejs');
 const BUILD_NODE = path.join(ROOT, 'build', 'node');
 const BUILD_SHARED = path.join(ROOT, 'build', 'shared');
+// Untouched src/shared/ page, kept for tests/window-ui-equivalence/'s "old"
+// side only. buildSharedV2() overwrites dist/nodejs/examples/public/ (and
+// dist/chrome-extension/) with the src/shared-v2/ page, so after a plain
+// `npm run build` neither shipped dir still holds the legacy page and the
+// suite would compare src/shared-v2/ against itself. Not shipped anywhere.
+const DIST_LEGACY = path.join(ROOT, 'dist', 'legacy-preview');
 
 function run(cmd, args) {
   console.log(`> ${cmd} ${args.join(' ')}`);
@@ -500,6 +506,7 @@ const buildShared = buildExtension || buildNode;
 console.log('Cleaning previous build output...');
 if (buildExtension) rmrf(DIST_EXT);
 if (buildNode) rmrf(DIST_NODE);
+if (buildShared) rmrf(DIST_LEGACY);
 rmrf(path.join(ROOT, 'build'));
 
 if (buildExtension) {
@@ -606,6 +613,12 @@ copySharedWebAssets(path.join(DIST_NODE, 'examples', 'public'));
 copyDir(path.join(BUILD_NODE, 'sunapi'), path.join(DIST_NODE, 'sunapi'));
 }
 
+if (buildShared) {
+  console.log('Assembling dist/legacy-preview/ (src/shared/ page for the equivalence tests)...');
+  copySharedWebAssets(DIST_LEGACY);
+}
+
 console.log('Build complete:');
+if (buildShared) console.log(`  ${path.relative(ROOT, DIST_LEGACY)}/`);
 if (buildExtension) console.log(`  ${path.relative(ROOT, DIST_EXT)}/`);
 if (buildNode) console.log(`  ${path.relative(ROOT, DIST_NODE)}/`);

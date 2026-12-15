@@ -3,6 +3,7 @@
 // "Known dead controls" table and docs/window-ui/DESIGN.md's "Deviations
 // from legacy behavior" section.
 import { test, expect } from '@playwright/test';
+import { MOCK_SUNAPI_PORT } from '../../playwright.config';
 import {
   openBothPages, startDiscoveryBoth, fillCredentialsBoth, clickCheckboxBoth, BothPages,
 } from './support';
@@ -89,10 +90,17 @@ test.describe('Documented deviation: #forward/#backward wired (SRS.md FR-6.11 v2
       el.forward = () => { forwardCalled++; };
       el.backward = () => { backwardCalled++; };
       el.playType = (window as any).RTSPOverWebSocketPlayType.PLAYBACK;
-      el.dispatchEvent(new CustomEvent('statechange', {
+      const enableStepButtons = () => el.dispatchEvent(new CustomEvent('statechange', {
         detail: { readyState: (window as any).RTSPOverWebSocketPlayState.PAUSED, elementId: el.id },
       }));
+      // Either click disables BOTH buttons until the player reports the
+      // step finished (videoControl.ts's forward()/backward(), f1b78a2 --
+      // a second step while one is in flight corrupts its direction), so
+      // re-enable them before the second click, as the next statechange
+      // would on a real device.
+      enableStepButtons();
       (document.getElementById('forward') as HTMLButtonElement).click();
+      enableStepButtons();
       (document.getElementById('backward') as HTMLButtonElement).click();
       return { forwardCalled, backwardCalled };
     });
@@ -132,6 +140,10 @@ test.describe('Documented deviation: NVR dateInfo branch', () => {
     await startDiscoveryBoth(pages);
     await pages.oldPage.locator('#datatable tbody tr').nth(1).click(); // MOCK-NVR-01
     await pages.newPage.locator('#datatable tbody tr').nth(1).click();
+    // FR-4.10: the new page defaults #port to 80 on selection -- point it
+    // back at the mock SUNAPI server (see support.ts's selectFirstDeviceBoth()).
+    await pages.newPage.locator('#port').fill(String(MOCK_SUNAPI_PORT));
+    await pages.newPage.locator('#port').dispatchEvent('change');
     await pages.oldPage.selectOption('#device_type', { index: 1 }); // nvr
     await pages.newPage.selectOption('#device_type', { index: 1 });
     await fillCredentialsBoth(pages, 'admin', 'admin1234');
