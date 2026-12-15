@@ -121,6 +121,7 @@
 | 2.77 | 2026-12-14 | Youngho Kim | Added FR-12.8 (log-panel auto-scroll never forces a layout per appended line) and extended FR-4.11 (Discovery selection runs the SUNAPI switch's full Off branch). Both reproduced live against a TID-A801 (192.168.44.33), reported directly by the user as "that camera won't play": the page froze (main thread ~90% in `appendLogPanelLine()`/`scrollbottomonvif()` per CPU profile) under its per-frame ONVIF metadata, and after switching .32 → .33 the SIP `sipcall&action=check` poll kept hitting .32 while the Video Source list still showed .32's profiles. See DESIGN.md v2.00 and `MEMORY.md`. |
 | 2.78 | 2026-12-14 | Youngho Kim | Added FR-8.15 (`src/shared-v2/`-only, extension-only): SIP call status over the SUNAPI WebSocket DataStream (`ws(s)://<device>/ws/datastream`, `get_sip_call_status`, hanwhavision/wisenet_product PR #939) replaces FR-8.7's 0.5s `network.cgi?msubmenu=sipcall&action=check` polling once a subscription is confirmed; polling remains the fallback whenever the socket isn't available or drops. Requested directly by the user. Verified live on TID-A800 192.168.44.32 and TID-A801 192.168.44.33. |
 | 2.79 | 2026-12-14 | Youngho Kim | FR-8.15 tightened per the user: SIP call state checking — both FR-8.7's `action=check` polling and the WebSocket DataStream subscription — happens only for a model whose `attributes.cgi` reports `Network/Support/SIP` (item 0, now an explicit, tested requirement: the channel re-checks it before taking over polling and before restarting it). Logic split into the DOM-free `sipCallStatusChannel.ts` so it is covered by `npm run test:unit` (TC-60, TC-61); Playwright TC-62/TC-63 cover the non-SIP and no-native-transport paths. |
+| 2.80 | 2026-12-15 | Youngho Kim | Added FR-6.14 (`src/shared-v2/`-only): fisheye dewarp. For cameras whose `attributes.cgi` reports `Image/Support/FisheyeLens`, the page works out the lens (FOV/projection from a verified model table — SUNAPI exposes neither — and mount from `image.cgi?msubmenu=fisheyelens`) and hands it to the player's `fisheye` property; the player's right-click menu then offers a **Dewarp** group (Original / Dewarp / Panorama / Double Panorama / Quad / Rotate / Hemisphere / 1O + 3R / 1O + 8R / 4R) drawn by the player package itself (melchi45/rtsp-over-websocket: `FisheyeDewarpView`). Non-fisheye cameras never see the group. Image-circle check when a layout is first picked. |
 
 ## Conventions
 
@@ -508,6 +509,45 @@
   turned off. Starts unchecked/disabled at setup (filter off by default). `src/shared/` leaves both
   dead, same asymmetry as `#forward`/`#backward`/`#talk`. See `docs/window-ui/DESIGN.md`'s FR-6.13
   entry.
+- **FR-6.14 (v2.80, `src/shared-v2/` only): Fisheye dewarp.**
+  0. **Fisheye models only.** On every successful SUNAPI init, `attributes.cgi`'s
+     `Image/Support/FisheyeLens` (XML `<attribute name="FisheyeLens" value="True">` in the `Image`
+     group, or JSON `FisheyeLens`) decides whether the camera is treated as a fisheye at all. For every
+     other camera no extra request is made, `#fisheye_control` stays hidden and the player's `fisheye`
+     stays `null`, so its context menu shows **no** Dewarp group.
+  1. **Lens lookup.** For a fisheye model, `system.cgi?msubmenu=deviceinfo` (`Model`) and then
+     `image.cgi?msubmenu=fisheyelens&action=view` (`LensModel`, `CameraPosition`) are read, in that
+     order (not concurrently with `attributes.cgi` — see FR-7.8.1's digest-auth race). SUNAPI exposes no
+     FOV or projection, and `LensModel` (e.g. `AL1`) is an undocumented code, so the FOV/projection come
+     from `fisheyeLens.ts`'s `FISHEYE_LENS_PROFILES` keyed by `Model`. Only entries whose FOV **and**
+     projection were confirmed from a datasheet/product page go there (today: `XNF-A8014R` → 185°
+     stereographic). Any other model uses the player package's default lens (equidistant 170°) and is
+     shown as **unverified**. `CameraPosition` `Wall` → wall, `Ground` → ground, anything else →
+     ceiling (only `Ceiling` has been seen on a real device). `#fisheye_lens_info` shows e.g.
+     `XNF-A8014R · 185° stereographic · ceiling (LensModel AL1)` and `#fisheye_status` the hint
+     `Right-click the video → Dewarp`.
+  2. **Dewarp menu (player package).** The page sets the selected player's
+     `fisheye = { fov, projection, mount }`. The player's right-click menu then shows a **Dewarp** group
+     with one row per layout — Original / Dewarp / Panorama / Double Panorama / Quad / Rotate / Hemisphere / 1O + 3R / 1O + 8R / 4R — the active one check-marked; picking one sets the
+     player's `fisheyeDewarpMode`. The player draws the layout itself in a WebGL overlay
+     (`<canvas class="fisheye-dewarp-view">` inside its wrapper, z-index 1: above the video, below its
+     statistics panel and menu) from its own decoded-video surface, following `<video>`/`<canvas>` swaps.
+     Drag = pan/tilt a view (and select it), shift a panorama, orbit the hemisphere, or aim the selected
+     view on the original circle; wheel = zoom; double-click = reset the layout. The selected view of
+     Quad/1O+3R/1O+8R/4R is framed and its field of view outlined on the original. "Original" removes the
+     overlay. All of this is the package's behavior (`@melchi45/rtsp-over-websocket` `FisheyeDewarpView`,
+     `fisheyeDewarp.ts`); the page owns only the lens.
+  3. **Image circle check.** The first time a layout other than Original is picked
+     (`changefisheyedewarp`), the circle is measured on the first decodable frame (least-squares fit of the
+     bright/dark rim on a ≤256px copy). If the frame is not square, the centre is off by >2% or the radius
+     differs from half the frame by >5% — the lens assumption (centred circle inscribed in the short
+     side) — `#fisheye_status` shows the reason (warning only; dewarp keeps running). A frame where no
+     circle is found (e.g. an unreadable WebGL canvas) is logged, not warned about.
+  4. **Old player bundle.** If the player element has no `fisheye`/`fisheyeDewarpMode` (a bundle
+     without the Dewarp menu), `#fisheye_status` says so and nothing else happens.
+  5. **Reset.** SUNAPI Off, any reconnect (`initSunapiManager()`) and an init failure set the player's
+     `fisheye` back to `null` (which also turns dewarp off and hides the menu group) and hide the control
+     (same call sites as FR-8.7's `resetSipCall()`).
 
 ## FR-7: Playback
 

@@ -10,6 +10,7 @@ import { setupVideoControl } from './modules/videoControl';
 import { setupPlayback } from './modules/playback';
 import { setupPlaybackCalendar, updatePlaybackSunapiUIVisibility } from './modules/playbackCalendar';
 import { setupAudio } from './modules/audio';
+import { setupFisheyeDewarp } from './modules/fisheyeDewarp';
 import { setupBackup } from './modules/backup';
 import { setupInstantPlayback } from './modules/instantPlayback';
 import { setupScreen } from './modules/screen';
@@ -42,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // default doesn't otherwise call this, so set it explicitly once here.
   updatePlaybackSunapiUIVisibility();
   setupAudio();
+  setupFisheyeDewarp();
   setupBackup();
   setupInstantPlayback();
   setupScreen();

@@ -254,6 +254,11 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   target (`IS_EXTENSION=false`) — the extension-only `IS_EXTENSION`-gated code paths (native-host
   bypass checkbox, `chrome.*` APIs) are untested by that suite and are now load-bearing in the real
   shipped extension; see `docs/window-ui/PRD.md`'s Non-Goals.
+- Fisheye cameras (`attributes.cgi` `Image/Support/FisheyeLens`) get a **Dewarp** group in the player's
+  right-click menu (9 layouts) — drawn by the player package (`FisheyeDewarpView`), not this repo. The page
+  (`src/shared-v2/modules/fisheyeDewarp.ts`, FR-6.14) only sets the player's `fisheye` lens; SUNAPI exposes
+  no FOV/projection, so it comes from `fisheyeLens.ts`'s verified-only model table — read
+  `docs/window-ui/SRS.md` FR-6.14 and `MEMORY.md` before changing it.
 - Playback + SUNAPI On shows a Calendar-driven search flow (Language/Rule pickers feeding
   `eventrules.cgi`, a month calendar highlighting days with recordings, day-click → automatic
   Overlapped Id/Timeline search) instead of the manual date-range flow. This is `src/shared-v2/`-
