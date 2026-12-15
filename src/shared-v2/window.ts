@@ -18,9 +18,11 @@ import { setupDebugPanels } from './modules/debugPanels';
 import { setupDiscovery } from './modules/discovery';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
+import { setupStaticDemoBanner } from './modules/staticDemo';
 
 document.addEventListener('DOMContentLoaded', () => {
   setupToolbar();
+  setupStaticDemoBanner();
   setupSplitLayout();
 
   // Must run before setupSession()/setupPlayerEvents(): both assume

@@ -16,7 +16,13 @@ import { defineConfig } from 'vite';
 // `build:shared-v2:dev`): a minified bundle with a sourcemap is already
 // enough for the browser debugger to step through the original module.ts
 // files instead of the bundled window.js.
+//
+// WISENET_STATIC_DEMO=1 (set only by .github/workflows/pages.yml) compiles
+// modules/staticDemo.ts's banner in; every other build gets `false`.
 export default defineConfig(({ mode }) => ({
+  define: {
+    __WISENET_STATIC_DEMO__: JSON.stringify(process.env.WISENET_STATIC_DEMO === '1'),
+  },
   build: {
     outDir: resolve(__dirname, '../../build/shared-v2'),
     emptyOutDir: false,
