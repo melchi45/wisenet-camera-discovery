@@ -18,6 +18,47 @@ loaded manually in developer mode:
 **After changing anything under `src/`**, re-run `npm run build` and click the reload icon
 on this extension's card at `chrome://extensions` to pick up the change.
 
+## Web demo: https://melchi45.github.io/wisenet-camera-discovery/
+
+The window UI is also published to GitHub Pages on every push to `main`
+(`.github/workflows/pages.yml`). It's a static page with no server behind it, so on its own
+it can't discover anything. A banner at the top says so.
+
+**With the extension installed, that page lists the cameras/NVRs the extension discovers:**
+
+1. Install the extension as above (Chrome or Edge, **Load unpacked** →
+   `dist/chrome-extension`), and install its native messaging host once
+   ([src/chrome-extension/native-host/README.md](src/chrome-extension/native-host/README.md)).
+   The extension finds devices on your LAN in the background as soon as it's loaded.
+2. Open <https://melchi45.github.io/wisenet-camera-discovery/> in the same browser.
+3. The banner switches to *"device list and discovery come from the Wisenet extension"*.
+   The discovery table and the **DISCOVERY** log fill with every device the extension has found
+   so far, and keep updating as new ones answer.
+4. **Start Discovery** asks the extension for a new discovery round. **Stop Discovery**
+   disconnects from it; the list already shown stays.
+
+What does and doesn't work there:
+
+| | On the web demo |
+|---|---|
+| Device list, search, Table/Star Topology views | ✅ with the extension installed |
+| Start/Stop Discovery | ✅ with the extension installed (a round runs in the extension) |
+| Live/Playback video, SUNAPI settings | ❌ mostly: the https page can't reach `http://`/`ws://` cameras (mixed content), and https cameras need a trusted certificate and CORS. Use the extension's own window or `npm run start` for those |
+| "Run discovery automatically" toggle | disabled (it's the extension's own setting) |
+
+Notes:
+
+* The page finds the extension by its id, `ihcdpceodailngfjicepeliafblopphg`. The `key` in
+  `manifest.json` fixes that id for every unpacked install. A build signed with a different key
+  won't be found.
+* Only `https://melchi45.github.io` can get the list: the manifest's
+  `externally_connectable.matches` and an origin check in the extension's service worker both
+  enforce it. The page can only read the device list (IP, MAC, model) and ask for a discovery
+  round. It gets no access to the native host or anything else in the extension. See
+  [docs/architecture.md](docs/architecture.md#web-pages-the-github-pages-device-list-bridge).
+* After updating the extension (`npm run build`), reload it at `edge://extensions` /
+  `chrome://extensions` before opening the page.
+
 # Main GUI
 If you execute the discovery application, you can see the popup window like this.
 ![Chrome extension discovery UI](docs/images/chrome-extension.png)
