@@ -121,6 +121,7 @@
 | 2.04 | 2026-12-15 | Youngho Kim | SRS.md FR-15.5 v2.81: SUNAPI Off cancels an in-flight `initSunapiManager()` chain via `state.sunapiInitGeneration`; the Off branch's body moved into `applySunapiOffState()`, which a cancelled chain re-applies when it settles. |
 | 2.05 | 2026-12-15 | Youngho Kim | SRS.md FR-2.7 v2.82: extension-only Discovery log. `discovery.ts`'s `wisenet-discover-result` listener and known-devices catch-up call the new `appendDiscoveryLogLine()` (`helpers.ts`), which appends `JSON.stringify(result)` to `#result` via `appendLogPanelLine()`. `debugPanels.ts`'s open-panel scroll catch-up now includes `#result`. New "Deviations from legacy behavior" bullet. |
 | 2.06 | 2026-12-15 | Youngho Kim | SRS.md FR-1.5 v2.83: new `modules/staticDemo.ts` (`setupStaticDemoBanner()`, called right after `setupToolbar()`), gated on the `__WISENET_STATIC_DEMO__` Vite `define` (`vite.config.ts`, from `WISENET_STATIC_DEMO=1`). The banner is inserted inside `#app_header`, not as a new `<body>` sibling, so the header/`#container` height budget is unchanged. New `.github/workflows/pages.yml` publishes `dist/nodejs/examples/public/` (plus `index.html` = `window.html`) to GitHub Pages. |
+| 2.07 | 2026-12-15 | Youngho Kim | SRS.md FR-1.6 v2.84: new `modules/extensionBridge.ts` (`startExtensionBridge()`/`stopExtensionBridge()`), started from `window.ts` after `setupDiscovery()` in the Pages build only; `toolbar.ts`'s `#init`/`#disconnect` route to it there and `#auto_discovery_toggle` is disabled. `staticDemo.ts` gained `isStaticDemo()`/`setStaticDemoBannerState()`. Extension side: `manifest.json` `externally_connectable.matches` adds `https://melchi45.github.io/*`; `background.ts` `onConnectExternal` (origin-checked) replays `socket.knownDevices` and pushes each new result by wrapping `socket.displayResult`. |
 
 ## `src/shared-v2/` module structure
 
@@ -1503,3 +1504,9 @@ go through the native host's Digest logic at all; the mock server just returns `
   add a note inside `#app_header` explaining that discovery and camera access don't work on the
   static site. `src/shared/` has no header and no such build. Not in `tests/window-ui-equivalence/`:
   the suite's build never sets the flag (see TC.md TC-73).
+
+- **Extension device list on the static demo (FR-1.6, v2.07).** The Pages build connects to the
+  installed extension (`modules/extensionBridge.ts`) and fills the table and `#result` from it;
+  Start/Stop Discovery drive that connection instead of `socket.ts`'s `/discover` WebSocket, and
+  `#auto_discovery_toggle` is disabled. Nothing equivalent in `src/shared/`. Not in
+  `tests/window-ui-equivalence/` (no extension, flag never set — see TC.md TC-74).

@@ -181,6 +181,71 @@ chrome.runtime.onMessageExternal.addListener(
   }
 );
 
+// --- Web discovery bridge (GitHub Pages static demo) ---
+//
+// The static demo page on GitHub Pages (src/shared-v2/modules/
+// extensionBridge.ts, SRS FR-1.6) has no examples/server.ts behind it, so it
+// connects here instead with chrome.runtime.connect(<this extension's id>)
+// and gets the device list this service worker's discovery already holds,
+// then every new result as it arrives. Device list and discovery only: the
+// page gets no access to the native host or to any other extension API.
+//
+// SECURITY: manifest.json's externally_connectable.matches already limits
+// which pages can open a port, but this is a LAN device list (IP/MAC/model),
+// so the port's own origin is checked again here and anything else is
+// disconnected straight away. Ports from other extensions (no origin, only
+// an id) are refused too -- onMessageExternal above is their channel.
+const WEB_DISCOVERY_ORIGINS = ['https://melchi45.github.io'];
+const webDiscoveryPorts = new Set<chrome.runtime.Port>();
+
+function postToWebDiscoveryPorts(message: unknown): void {
+  webDiscoveryPorts.forEach(function (port) {
+    try {
+      port.postMessage(message);
+    } catch (error) {
+      // Port closed between onDisconnect and this call; drop it.
+      webDiscoveryPorts.delete(port);
+    }
+  });
+}
+
+// socket.ts's onDevice() calls socket.displayResult(), which records the
+// device in socket.knownDevices (in this service worker there is no
+// document, so that's all it does). Wrapping it is how every new result,
+// whichever round produced it, reaches the open web ports.
+const originalDisplayResult = socket.displayResult;
+socket.displayResult = function (data) {
+  originalDisplayResult.call(socket, data);
+  if (webDiscoveryPorts.size > 0 && data && socket.knownDevices[data.chIP]) {
+    postToWebDiscoveryPorts({ type: 'wisenet-discover-result', detail: socket.knownDevices[data.chIP] });
+  }
+};
+
+chrome.runtime.onConnectExternal.addListener(function (port) {
+  const origin = port.sender && port.sender.origin;
+  if (typeof origin !== 'string' || WEB_DISCOVERY_ORIGINS.indexOf(origin) === -1) {
+    console.warn('onConnectExternal: refusing port from', origin || (port.sender && port.sender.id));
+    port.disconnect();
+    return;
+  }
+  webDiscoveryPorts.add(port);
+  port.onDisconnect.addListener(function () {
+    webDiscoveryPorts.delete(port);
+  });
+  port.onMessage.addListener(function (message) {
+    if (message && message.type === 'wisenet-start-discovery') {
+      // Same as onMessageExternal's {discovery:true}: start, or re-broadcast
+      // if discovery is already running.
+      if (socket.hostPort !== null) {
+        socket.broadcast();
+      } else {
+        socket.start();
+      }
+    }
+  });
+  port.postMessage({ type: 'wisenet-known-devices', devices: Object.values(socket.knownDevices) });
+});
+
 chrome.runtime.onMessage.addListener(
   function (message, sender, sendResponse) {
     // window.js asks for this on load to catch up on devices automatic

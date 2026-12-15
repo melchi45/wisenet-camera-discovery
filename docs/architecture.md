@@ -22,6 +22,7 @@
 | 1.6 | 2026-09-15 | Youngho Kim | `legacy-globals-bridge.js` (shared by both `dist/` targets) now also bridges `XmlParser` (`@melchi45/rtsp-over-websocket`'s attribute-section parser) onto `window` — needed by `src/shared-v2/modules/device.ts`'s new per-channel `BoxTemperatureDetection` capability check (the player's own Temperature context-menu group, see `@melchi45/rtsp-over-websocket`'s `docs/player/10-onvif-metadata-overlay.md`). `src/shared/window.ts` itself has no equivalent consumer yet — this is a `src/shared-v2/`-only feature — but the bridge file is shared infrastructure, so the new global is available to both trees regardless. |
 | 1.7 | 2026-09-15 | Youngho Kim | New `src/shared-v2/modules/earlyFireDetection.ts` drives `@melchi45/rtsp-over-websocket`'s Early Fire Detection context-menu group (`docs/player/10-onvif-metadata-overlay.md`'s REQ-PLY-121/124 in that package) — `device.ts` sets the player's `earlyFireDetection` capability flag from `attributes.cgi`'s per-channel `EarlyFireDetection` (same `Eventsource/Support/<N>` shape as `BoxTemperatureDetection`/`TemperatureDifference` above); `earlyFireDetection.ts` (wired from `playerEvents.ts`, same pattern as `sipCall.ts`) reacts to the player's own `earlyfiredetectionshow` event by fetching the rule catalog via `state.getSunapiManager()`'s new `getEarlyFireDetectionConfig()`/`getEarlyFireDetectionOptions()`, starting/stopping its 1s `action=check` poll (`startEarlyFireDetectionPolling()`), and forwarding results back into the player via `earlyFireDetectionRules`/`earlyFireDetectionReadings` properties — this element has no `eventsources.cgi` access of its own by design, same reasoning as the existing Temperature Difference rule-catalog fetch just above it in `device.ts`. `src/shared/window.ts` has no equivalent — `src/shared-v2/`-only, same as 1.6. |
 | 1.8 | 2026-09-16 | Youngho Kim | `css/window.css`'s `html, body { height: 100% }` rule gained a real, user-reported bug once `src/shared-v2/`'s new `#app_header` (`docs/settings-dashboard-component/`) started rendering as a normal-flow sibling before `#container`: `body`'s fixed 100% height didn't account for the header's own height, so `#container` silently overflowed by that amount and got clipped (not scrolled) by the very next rule, `overflow: hidden` — permanently hiding the bottom of `#control-panel` (worst case: the last, "ONVIF Information" panel), reported with a screenshot. Fixed by making `body` a column flex container (`display: flex; flex-direction: column`) so `#app_header` (content-sized, `flex: 0 0 auto` in `settings-dashboard.css`) is budgeted out of the fixed height first, and `#container` (`flex: 1 1 auto; min-height: 0`, `split-layout.css`, overriding `window.css`'s own `position: absolute; height: 100%` for `src/shared-v2/`) shrinks to genuinely whatever space is left — see `docs/window-ui/DESIGN.md`'s "Why `#app_header` sits outside `#container`" and `MEMORY.md`. `src/shared/window.html` has no header at all and its own `#container` is still the original `position: absolute` rule, so `body`'s new flex layout is a no-op there — this is a `css/window.css` (`src/shared/`) file, but the bug/fix are both `src/shared-v2/`-only in effect. |
+| 1.9 | 2026-12-15 | Youngho Kim | `background.ts` accepts `onConnectExternal` ports from `https://melchi45.github.io` (the GitHub Pages static demo, `src/shared-v2/` SRS FR-1.6): replays `socket.knownDevices`, then pushes each new result; `manifest.json` `externally_connectable.matches` lists that origin. See "Web pages: the GitHub Pages device-list bridge". |
 
 ## Why this exists
 
@@ -165,6 +166,22 @@ other 4. See [`native-https-proxy/DESIGN.md`](native-https-proxy/DESIGN.md) for 
 in short, it substitutes a `SunapiClientLike` implementation into the vendored
 `@melchi45/rtsp-over-websocket` package's `SunapiManager.attach()`, a seam that package already
 exposes for exactly this kind of transport substitution.
+
+## Web pages: the GitHub Pages device-list bridge
+
+`.github/workflows/pages.yml` publishes the `src/shared-v2/` page as a static demo with no
+`examples/server.ts` behind it. To still show devices there, the extension lets that one origin in:
+
+- `manifest.json` `externally_connectable.matches` lists `https://melchi45.github.io/*` (next to
+  the existing `http://my.localhost/*`). Only pages matching it get `chrome.runtime.connect`.
+- `background.ts` `onConnectExternal` re-checks `port.sender.origin` against
+  `WEB_DISCOVERY_ORIGINS` and disconnects anything else, including ports from other extensions
+  (those use `onMessageExternal`, which stays limited to the player extension ids).
+- An accepted port gets `{type: 'wisenet-known-devices', devices}` (`socket.knownDevices`) at once,
+  then `{type: 'wisenet-discover-result', detail}` for every new result. The results come from
+  wrapping `socket.displayResult` in the service worker; `socket.ts` itself is unchanged.
+- The page may send `{type: 'wisenet-start-discovery'}` (start, or re-broadcast if running). That
+  is the whole surface: no native host, storage, or window access is exposed to the web page.
 
 ## `examples/server.ts`: mirroring `background.ts`'s role
 
