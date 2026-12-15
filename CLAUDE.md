@@ -46,6 +46,10 @@ npm run build:shared-v2:dev # same as build:shared-v2, unminified (vite build --
 npm run start               # builds dist/nodejs/, then dist/shared-v2-preview/ (overwriting dist/nodejs/'s shared
                              # web assets per the above), then runs the example server (http://localhost:8080/)
 npm run clean               # removes dist/ and build/
+npm run test:unit           # builds dist/nodejs/ + build/node/, then node:test over tests/sunapi/ and tests/unit/
+                            # (SUNAPI wire format, SIP call status channel, native-host WS Digest proxy) --
+                            # run by CI (.github/workflows/ci.yml) and release.yml
+npm run test:equivalence    # Playwright tests/window-ui-equivalence/ -- needs `npm run build` first
 ```
 
 Load `dist/chrome-extension/` unpacked in `chrome://extensions` (Developer mode) to run the

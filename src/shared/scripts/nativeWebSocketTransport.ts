@@ -56,6 +56,11 @@ const WS_CONNECT_TIMEOUT_MS = 15000;
 
 let connectionCounter = 0;
 
+export interface NativeWebSocketAuth {
+  username: string;
+  password: string;
+}
+
 function toUint8Array(data: unknown): Uint8Array {
   if (data instanceof Uint8Array) {
     return data;
@@ -111,7 +116,11 @@ class NativeWebSocketLike implements WebSocketLike {
   private readonly connectionId: string;
   private connectTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(url: string) {
+  // `auth` is optional and only forwarded to the native host's wsOpen, which
+  // answers a 401 Digest challenge on the upgrade request with it (see
+  // wisenet-udp-host.ts's handleWsOpen). The RTSP /StreamingServer path
+  // (createNativeTransportFactory below) never passes it.
+  constructor(url: string, private readonly auth?: NativeWebSocketAuth) {
     this.connectionId = 'nativeWs-' + (++connectionCounter) + '-' + Date.now();
     this.open(url);
   }
@@ -128,7 +137,12 @@ class NativeWebSocketLike implements WebSocketLike {
       port.onMessage.addListener((message: any) => this.onHostMessage(message));
       port.onDisconnect.addListener(() => this.onHostDisconnect());
       this.port = port;
-      port.postMessage({ command: 'wsOpen', connectionId: this.connectionId, url });
+      const openMessage: Record<string, unknown> = { command: 'wsOpen', connectionId: this.connectionId, url };
+      if (this.auth) {
+        openMessage.username = this.auth.username;
+        openMessage.password = this.auth.password;
+      }
+      port.postMessage(openMessage);
     } catch (error: any) {
       this.fail({ code: 1006, reason: error && error.message ? error.message : String(error) });
     }
@@ -200,6 +214,9 @@ class NativeWebSocketLike implements WebSocketLike {
       command: 'wsSend',
       connectionId: this.connectionId,
       data: uint8ArrayToBase64(toUint8Array(data)),
+      // A string is sent as a text frame (the SIP status DataStream's
+      // JSON-RPC); Transport.ts only ever sends binary, unchanged.
+      binary: typeof data !== 'string',
     });
   }
 
@@ -253,3 +270,14 @@ export function createNativeTransportFactory(): (serverAddr: string) => unknown 
 
   return (serverAddr: string) => new NativeTransport(serverAddr);
 }
+
+/** A plain WebSocketLike over the native host, for a caller that is not the
+ *  RTSP player's Transport -- currently the SUNAPI WebSocket DataStream SIP
+ *  call status channel (src/shared-v2/modules/sipCallStatusSocket.ts). Text
+ *  frames arrive as an ArrayBuffer (the host base64-encodes every frame);
+ *  decode with TextDecoder. Sending a string is encoded as UTF-8. */
+export function createNativeWebSocket(url: string, auth?: NativeWebSocketAuth): WebSocketLike {
+  return new NativeWebSocketLike(url, auth);
+}
+
+export type { WebSocketLike };

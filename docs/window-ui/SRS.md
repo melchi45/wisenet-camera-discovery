@@ -119,6 +119,8 @@
 | 2.75 | 2026-12-14 | Youngho Kim | Added FR-4.11 (`src/shared-v2/`-only): a connection-target change (Discovery row/topology selection, `#hostname`/`#port`/HTTP-HTTPS/`#channel`/`#profile`/`#device_type`/`#username`/`#password`) now stops an active stream, discards the element's stale internal `StreamPlayer`, and restarts an active Live stream against the new target; `initSunapiManager()` calls arriving mid-chain are queued for one re-run instead of dropped. Reported directly by the user: selecting 192.168.44.33 after 192.168.44.32 still connected to .32. New module `connectionChange.ts`. See DESIGN.md's matching deviation entry and TC-57. |
 | 2.76 | 2026-12-14 | Youngho Kim | FR-4.11 revised per explicit user decision: a connection-target change while Playing/Paused now only stops the stream (and discards the stale `StreamPlayer`/re-inits SUNAPI as before) — no automatic re-play; the user presses Play to connect with the new values. This also supersedes FR-5.3's v1.57-era "restart a playing Live stream on profile pick" behavior (`applyProfileSelection()` now only calls `changeprofile()`). TC-57 updated. |
 | 2.77 | 2026-12-14 | Youngho Kim | Added FR-12.8 (log-panel auto-scroll never forces a layout per appended line) and extended FR-4.11 (Discovery selection runs the SUNAPI switch's full Off branch). Both reproduced live against a TID-A801 (192.168.44.33), reported directly by the user as "that camera won't play": the page froze (main thread ~90% in `appendLogPanelLine()`/`scrollbottomonvif()` per CPU profile) under its per-frame ONVIF metadata, and after switching .32 → .33 the SIP `sipcall&action=check` poll kept hitting .32 while the Video Source list still showed .32's profiles. See DESIGN.md v2.00 and `MEMORY.md`. |
+| 2.78 | 2026-12-14 | Youngho Kim | Added FR-8.15 (`src/shared-v2/`-only, extension-only): SIP call status over the SUNAPI WebSocket DataStream (`ws(s)://<device>/ws/datastream`, `get_sip_call_status`, hanwhavision/wisenet_product PR #939) replaces FR-8.7's 0.5s `network.cgi?msubmenu=sipcall&action=check` polling once a subscription is confirmed; polling remains the fallback whenever the socket isn't available or drops. Requested directly by the user. Verified live on TID-A800 192.168.44.32 and TID-A801 192.168.44.33. |
+| 2.79 | 2026-12-14 | Youngho Kim | FR-8.15 tightened per the user: SIP call state checking — both FR-8.7's `action=check` polling and the WebSocket DataStream subscription — happens only for a model whose `attributes.cgi` reports `Network/Support/SIP` (item 0, now an explicit, tested requirement: the channel re-checks it before taking over polling and before restarting it). Logic split into the DOM-free `sipCallStatusChannel.ts` so it is covered by `npm run test:unit` (TC-60, TC-61); Playwright TC-62/TC-63 cover the non-SIP and no-native-transport paths. |
 
 ## Conventions
 
@@ -1197,6 +1199,49 @@
   `external-lib/rtsp-over-websocket/rtsp-over-websocket.esm.js`. `src/shared/window.ts` untouched, per
   this session's scope constraint. See `@melchi45/rtsp-over-websocket`'s own `docs/DESIGN.md` §2.7/
   `docs/SRS.md` REQ-PLY-144/`MEMORY.md`, and this repo's own `MEMORY.md`.
+- **FR-8.15 (v2.78)**: SIP call status over the SUNAPI WebSocket DataStream, requested directly by the
+  user — `src/shared-v2/modules/sipCallStatusChannel.ts` (DOM-free core, unit-tested) +
+  `sipCallStatusSocket.ts` (page glue). Replaces FR-8.7's 0.5s
+  `network.cgi?msubmenu=sipcall&action=check` polling on firmware that has the push channel
+  (hanwhavision/wisenet_product PR #939, `get_sip_call_status`); the polling stays as the fallback.
+  0. **SIP-capable models only (v2.79, requested directly by the user)**: SIP call state is checked —
+     by polling *or* by the WebSocket — only when the connected model's `attributes.cgi` reports
+     `Network/Support/SIP` = True (`SunapiManager.detectSipSupport()` → `supportSIP`). A non-SIP model
+     gets no `action=check` request and no `/ws/datastream` connection at all, and keeps the Talk icon
+     (TC-62). The channel re-reads this flag when the `start` answer arrives (a reconnect to a non-SIP
+     model in between → it does not stop polling) and before restarting polling after a drop.
+  1. **When**: `initSunapiManager()` calls `startSipCallStatusSocket()` right after
+     `detectSipSupport(attributes)`/`applySipSupport()`, only when `supportSIP` is true, only when
+     `IS_EXTENSION` (see 3), and only when `SunapiManager`'s runtime `stopSipCallPolling()`/
+     `startSipCallPolling()` exist (TypeScript-private in the package; feature-detected — absent, the
+     socket is never opened and polling simply stays on).
+  2. **Protocol**: `ws://` or `wss://` (from `#http_radio`/`#https_radio`) `<host>[:<port>]/ws/datastream`,
+     Digest auth on the upgrade request with `#username`/`#password`, JSON-RPC 2.0 text frames:
+     `{"method":"get_sip_call_status","params":{"req_type":"start"},"id":1}` → `result.subscription_id`
+     → a push `{"method":"get_sip_call_status","params":{"subscription_id","data":{CallState,
+     TestCallState,CallStateCode}}}` immediately and then every 1s. Each push is de-duplicated to
+     changes only (same contract as the poll's `sipstatechange`) and fed to the same
+     `renderSipCallState()` via `sipCall.ts`'s new `applySipStatusFromSocket()`.
+  3. **Transport — native messaging host only**: a browser `WebSocket` cannot answer the endpoint's
+     `401` Digest challenge (verified on Edge Canary 161: URL userinfo, a prior XHR digest and
+     `chrome.webRequest.onAuthRequired` all fail), so the socket is opened through
+     `nativeWebSocketTransport.ts`'s new `createNativeWebSocket(url, {username, password})`, whose
+     `wsOpen` now carries optional credentials (the host retries the upgrade once with an
+     `Authorization: Digest` header) and whose string sends go out as text frames (`wsSend`'s new
+     `binary: false`). Independent of the "Bypass Untrusted Certificate" checkbox. The nodejs example
+     target has no native host and keeps polling unchanged.
+  4. **Polling handover**: polling is stopped only once `subscription_id` is received. Any failure
+     before that — no native host, 401, older firmware without `/ws/datastream` or the method
+     (`-32601`), no start response within 5s — leaves polling running untouched. A failure after it
+     (socket error/close, native host exiting) restarts polling (`startSipCallPolling()`, only while
+     `supportSIP` is still true).
+  5. **Teardown**: `resetSipCall()` (every SUNAPI Off / reconnect / device-change / init-failure path)
+     calls `stopSipCallStatusSocket()` first — sends `req_type: "stop"` with the `subscription_id` if
+     subscribed, then closes; it does not restart polling (the reset itself turns SIP off for that
+     connection).
+  The firmware version string can't gate this up front (both lab units report `99.99.99_20230305`),
+  hence try-then-fall-back. Call control (StartVMS/StopVMS via `network.cgi?msubmenu=sipcall&action=
+  control`) is unchanged — the DataStream method is status-only.
 
 ## FR-9: Backup
 

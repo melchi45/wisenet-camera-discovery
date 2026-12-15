@@ -11,6 +11,7 @@ import { changedebug, checkUserAccount, applySearchByUTCTimeCapability, fastJson
 import { populateChannelSelect, renderVideoProfileInfo, setChannelWidgetMode, setProfileWidgetMode } from './videoProfile';
 import { updatePlaybackSunapiUIVisibility, refreshRuleSelectForChannelChange, resetPlaybackSearchStateForChannelChange, fetchDeviceLanguage } from './playbackCalendar';
 import { applySipSupport, resetSipCall } from './sipCall';
+import { startSipCallStatusSocket } from './sipCallStatusSocket';
 import { applyConnectionTargetChange } from './connectionChange';
 
 declare var IS_EXTENSION: boolean;
@@ -420,6 +421,13 @@ export function initSunapiManager(): void {
           // detectSipSupport() above just set -- see sipCall.ts's own header
           // note on why this can't wait for the 'sipstatechange' event alone.
           applySipSupport(state.getSunapiManager().supportSIP === true);
+          // FR-8.8: try the SUNAPI WebSocket DataStream push subscription in
+          // place of the 0.5s action=check polling (extension only; polling
+          // stays on until the subscription is confirmed, and comes back if
+          // it drops).
+          if (state.getSunapiManager().supportSIP === true) {
+            startSipCallStatusSocket();
+          }
 
           state.deviceInformation.attributes = attributes;
           (document.getElementById('is_android') as HTMLInputElement).checked = state.deviceInformation.attributes.IsAndroid;

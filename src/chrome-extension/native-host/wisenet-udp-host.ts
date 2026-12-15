@@ -318,7 +318,16 @@ const wsConnections = new Map(); // connectionId -> ws.WebSocket
 const WS_CONNECT_TIMEOUT_MS = 15000;
 
 function handleWsOpen(message) {
-  const { connectionId, url } = message;
+  // `username`/`password` are optional (added for the SUNAPI WebSocket
+  // DataStream, wss://<camera>/ws/datastream -- SIP call status, see
+  // src/shared-v2/modules/sipCallStatusSocket.ts). That endpoint answers the
+  // upgrade request with `401` + `WWW-Authenticate: Digest`, which a browser
+  // WebSocket cannot answer at all (no Authorization header API, and -- verified
+  // live on Edge Canary 161 -- neither URL userinfo, a prior XHR digest, nor
+  // chrome.webRequest.onAuthRequired gets a WebSocket handshake through). The
+  // RTSP /StreamingServer connection sends no credentials and is unaffected:
+  // it never gets a 401, so the retry below never triggers for it.
+  const { connectionId, url, username, password } = message;
   if (!connectionId || !url) {
     sendMessage({ type: 'wsError', connectionId, message: 'wsOpen requires "connectionId" and "url"' });
     return;
@@ -348,42 +357,87 @@ function handleWsOpen(message) {
   // The whole point of this proxy: this device runs its own trust
   // decision (the user opted in from window.ts), not the browser's — same
   // as performHttpRequest()'s rejectUnauthorized: false above.
-  const ws = new WebSocket(url, { rejectUnauthorized: false });
-  wsConnections.set(connectionId, ws);
-
   const connectTimeoutId = setTimeout(() => {
     sendMessage({ type: 'wsError', connectionId, message: 'connect to ' + url + ' timed out after ' + WS_CONNECT_TIMEOUT_MS + 'ms' });
+    const pending = wsConnections.get(connectionId);
     wsConnections.delete(connectionId);
-    try { ws.terminate(); } catch (err) { /* already gone */ }
+    try { if (pending) pending.terminate(); } catch (err) { /* already gone */ }
   }, WS_CONNECT_TIMEOUT_MS);
 
-  ws.on('open', () => {
-    clearTimeout(connectTimeoutId);
-    sendMessage({ type: 'wsOpen', connectionId });
-  });
-  ws.on('message', (data) => {
-    sendMessage({ type: 'wsMessage', connectionId, data: Buffer.from(data).toString('base64') });
-  });
-  ws.on('error', (err) => {
-    clearTimeout(connectTimeoutId);
-    sendMessage({ type: 'wsError', connectionId, message: String(err && err.message ? err.message : err) });
-  });
-  ws.on('close', (code, reason) => {
-    clearTimeout(connectTimeoutId);
-    wsConnections.delete(connectionId);
-    sendMessage({ type: 'wsClose', connectionId, code, reason: reason ? reason.toString() : '' });
-  });
+  // One Digest retry at most: the first attempt goes out without
+  // credentials; a 401 Digest challenge (only when the caller supplied a
+  // username) reconnects once with an Authorization header built from it.
+  // A second 401 -- wrong credentials -- is reported as a wsError, not
+  // retried again.
+  const connect = (authHeader) => {
+    const options: { rejectUnauthorized: boolean; headers?: Record<string, string> } = { rejectUnauthorized: false };
+    if (authHeader) {
+      options.headers = { Authorization: authHeader };
+    }
+    const ws = new WebSocket(url, options);
+    wsConnections.set(connectionId, ws);
+    ws.on('unexpected-response', (req, res) => {
+      const wwwAuthenticate = res.headers && res.headers['www-authenticate'];
+      res.resume();
+      try { req.destroy(); } catch (err) { /* already gone */ }
+      // Detach this attempt's handlers (it must not report open/close/error
+      // for a connection we are discarding), keeping a no-op 'error' listener
+      // so a late socket error on the dropped attempt cannot crash the host
+      // as an unhandled EventEmitter 'error'.
+      ws.removeAllListeners();
+      ws.on('error', () => {});
+      if (!authHeader && res.statusCode === 401 && wwwAuthenticate && /^digest/i.test(wwwAuthenticate) && username) {
+        const retryAuth = buildDigestAuthHeader({
+          method: 'GET',
+          uri: parsed.pathname + parsed.search,
+          username,
+          password: password || '',
+          challenge: parseWWWAuthenticateDigest(wwwAuthenticate),
+        });
+        connect(retryAuth);
+        return;
+      }
+      clearTimeout(connectTimeoutId);
+      wsConnections.delete(connectionId);
+      sendMessage({ type: 'wsError', connectionId, message: 'Unexpected server response: ' + res.statusCode });
+    });
+    attachWsHandlers(ws);
+  };
+
+  const attachWsHandlers = (ws) => {
+    ws.on('open', () => {
+      clearTimeout(connectTimeoutId);
+      sendMessage({ type: 'wsOpen', connectionId });
+    });
+    ws.on('message', (data) => {
+      sendMessage({ type: 'wsMessage', connectionId, data: Buffer.from(data).toString('base64') });
+    });
+    ws.on('error', (err) => {
+      clearTimeout(connectTimeoutId);
+      sendMessage({ type: 'wsError', connectionId, message: String(err && err.message ? err.message : err) });
+    });
+    ws.on('close', (code, reason) => {
+      clearTimeout(connectTimeoutId);
+      wsConnections.delete(connectionId);
+      sendMessage({ type: 'wsClose', connectionId, code, reason: reason ? reason.toString() : '' });
+    });
+  };
+
+  connect(null);
 }
 
 function handleWsSend(message) {
-  const { connectionId, data } = message;
+  // `binary: false` (optional, default binary) sends a TEXT frame -- the
+  // SUNAPI WebSocket DataStream speaks JSON-RPC text frames; the RTSP
+  // /StreamingServer stream keeps sending binary frames exactly as before.
+  const { connectionId, data, binary } = message;
   const ws = wsConnections.get(connectionId);
   if (!ws) {
     sendMessage({ type: 'wsError', connectionId, message: 'no such connection' });
     return;
   }
   try {
-    ws.send(Buffer.from(data, 'base64'));
+    ws.send(Buffer.from(data, 'base64'), { binary: binary !== false });
   } catch (err) {
     sendMessage({ type: 'wsError', connectionId, message: String(err && err.message ? err.message : err) });
   }
