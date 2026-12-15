@@ -4026,6 +4026,12 @@ Quad / Rotate / Hemisphere / 1O+3R / 1O+8R / 4R). See `docs/window-ui/SRS.md` FR
   than "fixed" in the app: SRS v2.51 (Playback search only with SUNAPI On → reach `#timeline` via the
   Calendar), FR-4.6 `#use_gmt`, FR-4.10 scheme lock (TC-6/TC-12), FR-4.11 (hostname change re-inits, so
   TC-27 uses an unchanged `#password` change), f1b78a2 (one step click disables both step buttons).
+- **Real bug it found (FR-15.5 v2.81)**: TC-28 failed only on CI — turning SUNAPI Off while
+  `initSunapiManager()` was still running got undone by the chain's last step (re-checked the switch,
+  re-attached `sunapiClient`). Local runs were too fast to land the Off click mid-chain; TC-71 holds
+  `attributes.cgi` back 1.5s with `page.route` to make it deterministic. Fixed with
+  `state.sunapiInitGeneration` (bumped by Off) + `applySunapiOffState()` re-applied by a cancelled chain.
+- **TC-22 flake**: two pages in one browser competed for fullscreen; read each page on its own.
 - **Debugging trap**: killing a running Playwright run left the next run's SUNAPI calls failing on both
   pages even though nothing was wrong; a clean rerun was fine. Check the mock server answers
   (`curl 127.0.0.1:9301/stw-cgi/attributes.cgi`) before chasing an app bug.

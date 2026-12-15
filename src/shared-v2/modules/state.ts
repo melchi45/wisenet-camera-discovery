@@ -106,6 +106,11 @@ class State {
   // credentials, so exactly one re-run follows once it settles (device.ts's
   // settleSunapiInit()) instead of the request being silently dropped.
   sunapiInitRerunRequested = false;
+  // Bumped when the user turns SUNAPI Off (device.ts's
+  // on_change_use_sunapi_client()). An initSunapiManager() chain started
+  // under an older value was cancelled mid-flight: when it settles it must
+  // not re-check the switch or re-attach player.sunapiClient.
+  sunapiInitGeneration = 0;
 
   // FR-2.6 (dynamic split layout -- see docs/window-ui/DESIGN.md)
   isResizing = false;

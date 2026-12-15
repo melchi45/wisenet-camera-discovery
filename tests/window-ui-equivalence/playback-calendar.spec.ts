@@ -49,6 +49,11 @@ async function openNewPageInPlaybackSunapiMode(browser: any): Promise<Page> {
   // returning falsy, and the element is genuinely null on the very first
   // poll, right after the checkbox click, before that fetch has resolved.
   await page.waitForFunction(() => ((document.getElementById('event_rules_type') as HTMLSelectElement | null)?.options.length ?? 0) > 0);
+  // The rest of the SUNAPI bootstrap can still be running here: its later
+  // steps rebuild #channel (populateChannelSelect()), which wiped TC-30's
+  // test-side option on slower runs. player.sunapiClient is only set by the
+  // chain's last step, so wait for it.
+  await page.waitForFunction(() => (document.querySelector('rtsp-over-websocket') as any)?.sunapiClient != null);
 
   return page;
 }

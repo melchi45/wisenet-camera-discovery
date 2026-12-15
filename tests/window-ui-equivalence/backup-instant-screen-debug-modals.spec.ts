@@ -37,13 +37,26 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
     // it synchronously right after the click is inherently racy (a
     // timing artifact, not a functional divergence) -- wait for
     // document.fullscreenElement to settle on each page first.
-    await pages.oldPage.locator('#fullscreen').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#fullscreen').evaluate((el: HTMLInputElement) => el.click());
-    await pages.oldPage.waitForFunction(() => !!document.fullscreenElement);
-    await pages.newPage.waitForFunction(() => !!document.fullscreenElement);
-    const oldFs = await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).fullscreen);
-    const newFs = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).fullscreen);
-    expect(newFs).toBe(oldFs);
+    // One page at a time: both run in the same browser, and a second page
+    // entering fullscreen can drop the first one out of it (its
+    // 'fullscreenchange' then sets .fullscreen back to false), which made
+    // this flaky on CI. Each page is read while it holds fullscreen, then
+    // leaves it before the other page's click.
+    const readFullscreenAfterClick = async (page: typeof pages.oldPage) => {
+      await page.locator('#fullscreen').evaluate((el: HTMLInputElement) => el.click());
+      await page.waitForFunction(() => !!document.fullscreenElement);
+      const state = await page.evaluate(() => ({
+        fullscreenElementId: document.fullscreenElement?.id ?? null,
+        playerFullscreen: (document.querySelector('rtsp-over-websocket') as any).fullscreen,
+      }));
+      await page.evaluate(() => document.exitFullscreen().catch(() => undefined));
+      await page.waitForFunction(() => !document.fullscreenElement);
+      return state;
+    };
+    const oldFs = await readFullscreenAfterClick(pages.oldPage);
+    const newFs = await readFullscreenAfterClick(pages.newPage);
+    expect(oldFs.fullscreenElementId).toBe('rtsp-over-websocket1');
+    expect(newFs).toEqual(oldFs);
   });
 });
 

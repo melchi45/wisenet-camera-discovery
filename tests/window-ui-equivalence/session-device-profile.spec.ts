@@ -191,6 +191,26 @@ test.describe('FR-4.5/FR-5 Device SUNAPI bootstrap + Video Profile List (mock SU
     expect(attributesRequests).toBe(1);
   });
 
+  test('TC-71: turning SUNAPI Off while its bootstrap is still running leaves it Off (new page only)', async () => {
+    // Real bug found by TC-28 on CI's slower runner: initSunapiManager()'s
+    // last step re-checked #use_sunapi_client_checkbox and re-attached
+    // player.sunapiClient even if the user had turned SUNAPI Off meanwhile.
+    // attributes.cgi (the chain's first request) is held back so the Off
+    // click always lands mid-chain.
+    await pages.newPage.route('**/stw-cgi/attributes.cgi*', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await pages.newPage.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
+    await pages.newPage.waitForTimeout(300);
+    await pages.newPage.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
+    await pages.newPage.waitForTimeout(3000);
+
+    expect(await pages.newPage.locator('#use_sunapi_client_checkbox').isChecked()).toBe(false);
+    expect(await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).sunapiClient ?? null)).toBeNull();
+    expect(await pages.newPage.locator('#channel').evaluate((el) => el.tagName)).toBe('INPUT');
+  });
+
   test('TC-13: clicking a profile row sets #profile identically; new page also applies it to the player (fixed deviation)', async () => {
     // The old page's #profile starts with its <rtsp-over-websocket>
     // element's own profile="H.264" attribute (onPlayerSelect() copies it).
