@@ -124,6 +124,7 @@
 | 2.80 | 2026-12-15 | Youngho Kim | Added FR-6.14 (`src/shared-v2/`-only): fisheye dewarp. For cameras whose `attributes.cgi` reports `Image/Support/FisheyeLens`, the page works out the lens (FOV/projection from a verified model table — SUNAPI exposes neither — and mount from `image.cgi?msubmenu=fisheyelens`) and hands it to the player's `fisheye` property; the player's right-click menu then offers a **Dewarp** group (Original / Dewarp / Panorama / Double Panorama / Quad / Rotate / Hemisphere / 1O + 3R / 1O + 8R / 4R) drawn by the player package itself (melchi45/rtsp-over-websocket: `FisheyeDewarpView`). Non-fisheye cameras never see the group. Image-circle check when a layout is first picked. |
 | 2.81 | 2026-12-15 | Youngho Kim | FR-15.5 real bug fix, found by TC-28 on CI's slower runner: turning SUNAPI Off while an `initSunapiManager()` chain was still running did not stick — the chain's last step re-checked `#use_sunapi_client_checkbox` and re-attached `player.sunapiClient`. The Off branch now bumps `state.sunapiInitGeneration` and drops any queued re-run; a chain that settles under an older generation re-applies the Off state (`applySunapiOffState()`, the Off branch's own body) instead, and shows no error popup if it failed. TC-71. |
 | 2.82 | 2026-12-15 | Youngho Kim | Added FR-2.7 (`src/shared-v2/`-only, extension target): the DISCOVERY log panel (`#result`) now shows one `JSON.stringify(result)` line per discovery result in the extension too. Requested directly by the user. Before this it stayed empty there — legacy behavior as well — because the service worker runs discovery and its `socket.ts` has no `document`; the page only got results as runtime messages, which fed the table alone. |
+| 2.83 | 2026-12-15 | Youngho Kim | Added FR-1.5 (`src/shared-v2/`-only): static demo banner for the GitHub Pages build (`.github/workflows/pages.yml`). Requested directly by the user. Compiled in only when the build runs with `WISENET_STATIC_DEMO=1`. |
 
 ## Conventions
 
@@ -153,6 +154,13 @@
   "Dark Mode"/"Light Mode".
 - **FR-1.4**: `#web` "Show Web Area" toggles `#webdiv` visibility; starts disabled and is enabled
   only once a device is selected (FR-2.5).
+- **FR-1.5** (`src/shared-v2/`-only, v2.83): when built with `WISENET_STATIC_DEMO=1` (only
+  `.github/workflows/pages.yml` sets it) and not running as the extension, `#app_header` shows a
+  `#static_demo_banner` note (`role="note"`) between the title and the ⚙️ button saying device
+  discovery and camera access are unavailable on the static GitHub Pages site. GitHub Pages has no
+  `examples/server.ts` behind it, so `/discover` and `/settings` fail, and an https:// page cannot
+  reach http:// cameras. Every other build compiles the banner out (`__WISENET_STATIC_DEMO__` is a
+  Vite `define` constant), so the Playwright suite and the shipped extension never see it.
 
 ## FR-2: Discovery result panel
 

@@ -1,0 +1,84 @@
+name: Pages
+
+# Publishes the built window UI (dist/nodejs/examples/public/, i.e. the
+# src/shared-v2/ page) to GitHub Pages as a static demo:
+# https://melchi45.github.io/wisenet-camera-discovery/
+#
+# Pages only serves static files. Nothing behind it answers examples/server.ts's
+# `/discover` WebSocket or `/settings`, and an https:// page cannot reach http://
+# cameras (mixed content), so discovery and camera access do not work there.
+# WISENET_STATIC_DEMO=1 compiles in a header banner that says so
+# (src/shared-v2/modules/staticDemo.ts, SRS FR-1.5); no other build sets it.
+#
+# Needs the repository's Pages source set to "GitHub Actions"
+# (Settings -> Pages -> Build and deployment -> Source).
+#
+# Same private-dependency note as ci.yml: @melchi45/rtsp-over-websocket comes
+# from GitHub Packages, so `npm ci` needs GH_PACKAGES_TOKEN.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  packages: read # installing @melchi45/rtsp-over-websocket from GitHub Packages
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push supersedes a queued one, but a run
+# that is already deploying is left to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configure npm auth for @melchi45 GitHub Packages
+        run: |
+          echo "@melchi45:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GH_PACKAGES_TOKEN }}" >> .npmrc
+
+      - run: npm ci
+
+      - name: Build (static demo banner on)
+        run: npm run build
+        env:
+          WISENET_STATIC_DEMO: '1'
+
+      # Pages serves index.html at the site root; the page itself is window.html.
+      # All of its asset paths are relative, so it works under the
+      # /wisenet-camera-discovery/ project-site prefix as is.
+      - name: Stage site
+        run: |
+          mkdir -p _site
+          cp -R dist/nodejs/examples/public/. _site/
+          cp _site/window.html _site/index.html
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

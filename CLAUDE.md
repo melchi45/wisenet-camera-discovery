@@ -52,6 +52,11 @@ npm run test:unit           # builds dist/nodejs/ + build/node/, then node:test 
 npm run test:equivalence    # Playwright tests/window-ui-equivalence/ -- needs `npm run build` first
 ```
 
+`.github/workflows/pages.yml` publishes `dist/nodejs/examples/public/` to GitHub Pages on every push
+to main, built with `WISENET_STATIC_DEMO=1` (header banner, SRS FR-1.5). It's a static UI demo only:
+no `/discover`/`/settings` server behind it, and https:// can't reach http:// cameras. Needs the
+repo's Pages source set to "GitHub Actions".
+
 Load `dist/chrome-extension/` unpacked in `chrome://extensions` (Developer mode) to run the
 extension. The native messaging host (`native-host/`) needs a one-time install per-machine —
 see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-host/README.md).

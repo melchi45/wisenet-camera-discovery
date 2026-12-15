@@ -120,6 +120,7 @@
 | 2.03 | 2026-12-15 | Youngho Kim | SRS.md FR-6.14 v2.80: fisheye dewarp. New `fisheyeLens.ts` (DOM-free: `FisheyeLens` detection, `fisheyelens` view parsing, model → lens table, image-circle fit/check) and `fisheyeDewarp.ts` (page glue: lens lookup → the player's `fisheye` property, circle check, reset). The dewarp UI and rendering are **not** in this repo: the player package's context menu has a Dewarp group (Original / Dewarp / Panorama / Double Panorama / Quad / Rotate / Hemisphere / 1O + 3R / 1O + 8R / 4R) drawn by its own `FisheyeDewarpView` (WebGL1 shader, no three.js) once `fisheye` is set. The package's older `Fisheye3D` (three@0.84) is not used — it preserves a legacy bug that throws `livecanvas is not defined` every frame for a `<canvas>` source. A first version of this change had a page-side Dewarp switch and its own WebGL renderer; replaced by the menu at the user's request the same day, before commit. Verified with the real XNF-A8014R snapshot as the player's source (the camera itself was unreachable on 2026-12-15) and by TC-64..TC-70. |
 | 2.04 | 2026-12-15 | Youngho Kim | SRS.md FR-15.5 v2.81: SUNAPI Off cancels an in-flight `initSunapiManager()` chain via `state.sunapiInitGeneration`; the Off branch's body moved into `applySunapiOffState()`, which a cancelled chain re-applies when it settles. |
 | 2.05 | 2026-12-15 | Youngho Kim | SRS.md FR-2.7 v2.82: extension-only Discovery log. `discovery.ts`'s `wisenet-discover-result` listener and known-devices catch-up call the new `appendDiscoveryLogLine()` (`helpers.ts`), which appends `JSON.stringify(result)` to `#result` via `appendLogPanelLine()`. `debugPanels.ts`'s open-panel scroll catch-up now includes `#result`. New "Deviations from legacy behavior" bullet. |
+| 2.06 | 2026-12-15 | Youngho Kim | SRS.md FR-1.5 v2.83: new `modules/staticDemo.ts` (`setupStaticDemoBanner()`, called right after `setupToolbar()`), gated on the `__WISENET_STATIC_DEMO__` Vite `define` (`vite.config.ts`, from `WISENET_STATIC_DEMO=1`). The banner is inserted inside `#app_header`, not as a new `<body>` sibling, so the header/`#container` height budget is unchanged. New `.github/workflows/pages.yml` publishes `dist/nodejs/examples/public/` (plus `index.html` = `window.html`) to GitHub Pages. |
 
 ## `src/shared-v2/` module structure
 
@@ -1497,3 +1498,8 @@ go through the native host's Digest logic at all; the mock server just returns `
   from the on-load known-devices catch-up, through `appendLogPanelLine()` (so, unlike the nodejs
   target's direct `value +=` write, these lines do reach the log archive). Not covered by
   `tests/window-ui-equivalence/`, which only drives the nodejs target (see TC.md TC-72).
+
+- **Static demo banner (FR-1.5, v2.06).** Builds with `WISENET_STATIC_DEMO=1` (GitHub Pages only)
+  add a note inside `#app_header` explaining that discovery and camera access don't work on the
+  static site. `src/shared/` has no header and no such build. Not in `tests/window-ui-equivalence/`:
+  the suite's build never sets the flag (see TC.md TC-73).
