@@ -9,14 +9,35 @@
 // the page, so socket.ts's `/discover` WebSocket and toolbar.ts's `/settings`
 // fetch both fail, and an https:// page cannot reach http:// cameras (mixed
 // content). The banner says so instead of leaving an empty discovery table
-// unexplained. It sits inside #app_header (not as a new <body> sibling), so
-// the header/#container height budget in window.css is unchanged.
+// unexplained. Since FR-1.6 the device list can still come from the installed
+// extension (extensionBridge.ts), and the banner text follows that
+// connection's state. It sits inside #app_header (not as a new <body>
+// sibling), so the header/#container height budget in window.css is unchanged.
 
 declare const __WISENET_STATIC_DEMO__: boolean;
 declare var IS_EXTENSION: boolean;
 
+/** True only in the GitHub Pages build, outside the extension. */
+export function isStaticDemo(): boolean {
+  return __WISENET_STATIC_DEMO__ && !IS_EXTENSION;
+}
+
+export type StaticDemoBannerState = 'unavailable' | 'connected' | 'disconnected';
+
+const BANNER_TEXT: Record<StaticDemoBannerState, string> = {
+  unavailable:
+    'Static demo (GitHub Pages): device discovery and camera access are not available here. ' +
+    'Install the Wisenet Chrome/Edge extension to list devices here, or use "npm run start" on your LAN.',
+  connected:
+    'Static demo (GitHub Pages): device list and discovery come from the Wisenet extension. ' +
+    'Camera access is not available here.',
+  disconnected:
+    'Static demo (GitHub Pages): disconnected from the Wisenet extension. ' +
+    'Click Start Discovery to reconnect. Camera access is not available here.',
+};
+
 export function setupStaticDemoBanner(): void {
-  if (!__WISENET_STATIC_DEMO__ || IS_EXTENSION) {
+  if (!isStaticDemo()) {
     return;
   }
   const header = document.getElementById('app_header');
@@ -27,9 +48,8 @@ export function setupStaticDemoBanner(): void {
   const banner = document.createElement('p');
   banner.id = 'static_demo_banner';
   banner.setAttribute('role', 'note');
-  banner.textContent =
-    'Static demo (GitHub Pages): device discovery and camera access are not available here. ' +
-    'Use the Chrome/Edge extension or "npm run start" on your LAN.';
+  banner.dataset.state = 'unavailable';
+  banner.textContent = BANNER_TEXT.unavailable;
   Object.assign(banner.style, {
     flex: '1 1 auto',
     margin: '0 12px',
@@ -40,4 +60,13 @@ export function setupStaticDemoBanner(): void {
     background: 'rgba(212, 160, 23, 0.15)',
   });
   title.after(banner);
+}
+
+export function setStaticDemoBannerState(state: StaticDemoBannerState): void {
+  const banner = document.getElementById('static_demo_banner');
+  if (banner === null) {
+    return;
+  }
+  banner.dataset.state = state;
+  banner.textContent = BANNER_TEXT[state];
 }

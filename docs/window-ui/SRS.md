@@ -125,6 +125,7 @@
 | 2.81 | 2026-12-15 | Youngho Kim | FR-15.5 real bug fix, found by TC-28 on CI's slower runner: turning SUNAPI Off while an `initSunapiManager()` chain was still running did not stick — the chain's last step re-checked `#use_sunapi_client_checkbox` and re-attached `player.sunapiClient`. The Off branch now bumps `state.sunapiInitGeneration` and drops any queued re-run; a chain that settles under an older generation re-applies the Off state (`applySunapiOffState()`, the Off branch's own body) instead, and shows no error popup if it failed. TC-71. |
 | 2.82 | 2026-12-15 | Youngho Kim | Added FR-2.7 (`src/shared-v2/`-only, extension target): the DISCOVERY log panel (`#result`) now shows one `JSON.stringify(result)` line per discovery result in the extension too. Requested directly by the user. Before this it stayed empty there — legacy behavior as well — because the service worker runs discovery and its `socket.ts` has no `document`; the page only got results as runtime messages, which fed the table alone. |
 | 2.83 | 2026-12-15 | Youngho Kim | Added FR-1.5 (`src/shared-v2/`-only): static demo banner for the GitHub Pages build (`.github/workflows/pages.yml`). Requested directly by the user. Compiled in only when the build runs with `WISENET_STATIC_DEMO=1`. |
+| 2.84 | 2026-12-15 | Youngho Kim | Added FR-1.6 (`src/shared-v2/`-only, GitHub Pages build): the static demo lists the devices the installed Wisenet extension discovers, and Start/Stop Discovery drive that connection. Requested directly by the user, scoped to the device list and discovery only (no camera access). FR-1.5's banner now has three states. |
 
 ## Conventions
 
@@ -161,6 +162,20 @@
   `examples/server.ts` behind it, so `/discover` and `/settings` fail, and an https:// page cannot
   reach http:// cameras. Every other build compiles the banner out (`__WISENET_STATIC_DEMO__` is a
   Vite `define` constant), so the Playwright suite and the shipped extension never see it.
+  Since v2.84 the banner has three states (`data-state`): `unavailable` (no extension reachable),
+  `connected` (FR-1.6), `disconnected` (the user clicked Stop Discovery).
+- **FR-1.6** (`src/shared-v2/`-only, GitHub Pages build, v2.84): on load, the static demo opens
+  `chrome.runtime.connect('ihcdpceodailngfjicepeliafblopphg')` (`modules/extensionBridge.ts`) without
+  starting a new round. When the extension answers `wisenet-known-devices`, every device in it, and
+  every later `wisenet-discover-result`, goes to the table (`addDiscoveredDeviceRow()`) and to
+  `#result` (FR-2.7's `appendDiscoveryLogLine()`); the banner shows `connected`, `#init` is disabled
+  and `#disconnect` enabled. `#init` sends `wisenet-start-discovery` (connecting first if needed);
+  `#disconnect` closes the port (the table keeps its rows). `#auto_discovery_toggle` is disabled (no
+  `/settings` server; the extension's own setting is not this page's to change). If
+  `chrome.runtime.connect` doesn't exist (no extension lists this origin) or the port closes, the
+  banner shows `unavailable`. The extension side (`background.ts` `onConnectExternal`) accepts only
+  ports whose `sender.origin` is `https://melchi45.github.io` and exposes nothing beyond the device
+  list and the start/re-broadcast request — see `docs/architecture.md`.
 
 ## FR-2: Discovery result panel
 

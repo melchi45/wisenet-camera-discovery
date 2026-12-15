@@ -55,7 +55,9 @@ npm run test:equivalence    # Playwright tests/window-ui-equivalence/ -- needs `
 `.github/workflows/pages.yml` publishes `dist/nodejs/examples/public/` to GitHub Pages on every push
 to main, built with `WISENET_STATIC_DEMO=1` (header banner, SRS FR-1.5). It's a static UI demo only:
 no `/discover`/`/settings` server behind it, and https:// can't reach http:// cameras. Needs the
-repo's Pages source set to "GitHub Actions".
+repo's Pages source set to "GitHub Actions". If the Wisenet extension is installed, that page lists the
+devices it discovers (SRS FR-1.6, `extensionBridge.ts` ↔ `background.ts` `onConnectExternal`, origin-
+checked) — device list and discovery only; see `docs/architecture.md`'s "Web pages" section.
 
 Load `dist/chrome-extension/` unpacked in `chrome://extensions` (Developer mode) to run the
 extension. The native messaging host (`native-host/`) needs a one-time install per-machine —

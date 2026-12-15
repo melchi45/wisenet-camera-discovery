@@ -1,6 +1,7 @@
 // Toolbar -- SRS FR-1.
 
 import { mountSwitch } from '../../component/switch/switch';
+import { isExtensionBridgeMode, startExtensionBridge, stopExtensionBridge } from './extensionBridge';
 
 declare var socket: any;
 declare var IS_EXTENSION: boolean;
@@ -45,8 +46,13 @@ function applyAutoDiscoverySettingUI(enabled: boolean): void {
 }
 
 export function setupToolbar(): void {
-  // FR-1.1
+  // FR-1.1 (FR-1.6: on the GitHub Pages static demo, Start/Stop drive the
+  // extension connection instead -- there is no /discover server there).
   document.getElementById('init')!.addEventListener('click', function () {
+    if (isExtensionBridgeMode()) {
+      startExtensionBridge(true);
+      return;
+    }
     socket.start();
     (document.getElementById('init') as HTMLButtonElement).disabled = true;
     document.getElementById('disconnect')!.removeAttribute('disabled');
@@ -64,6 +70,10 @@ export function setupToolbar(): void {
   }
 
   document.getElementById('disconnect')!.addEventListener('click', function () {
+    if (isExtensionBridgeMode()) {
+      stopExtensionBridge();
+      return;
+    }
     socket.stop();
     (document.getElementById('disconnect') as HTMLButtonElement).disabled = true;
     const broadcast = document.getElementById('broadcast');
@@ -73,8 +83,12 @@ export function setupToolbar(): void {
     document.getElementById('init')!.removeAttribute('disabled');
   });
 
-  // FR-1.2
-  if (IS_EXTENSION) {
+  // FR-1.2. FR-1.6: on the static demo there is no /settings server and the
+  // extension's own setting is not this page's to change, so the toggle is
+  // disabled rather than left to fail silently.
+  if (isExtensionBridgeMode()) {
+    (document.getElementById('auto_discovery_toggle') as HTMLInputElement).disabled = true;
+  } else if (IS_EXTENSION) {
     chrome.storage.local.get({ autoDiscoveryEnabled: true }, (data: any) => {
       applyAutoDiscoverySettingUI(data.autoDiscoveryEnabled);
     });

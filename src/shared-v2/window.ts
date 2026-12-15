@@ -19,6 +19,7 @@ import { setupDiscovery } from './modules/discovery';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
 import { setupStaticDemoBanner } from './modules/staticDemo';
+import { isExtensionBridgeMode, startExtensionBridge } from './modules/extensionBridge';
 
 document.addEventListener('DOMContentLoaded', () => {
   setupToolbar();
@@ -53,4 +54,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   setupDiscovery();
   setupModals();
+
+  // FR-1.6: GitHub Pages static demo only -- list the devices the installed
+  // extension already knows, without starting a new discovery round.
+  if (isExtensionBridgeMode()) {
+    startExtensionBridge(false);
+  }
 });

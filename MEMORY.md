@@ -4035,3 +4035,26 @@ Quad / Rotate / Hemisphere / 1O+3R / 1O+8R / 4R). See `docs/window-ui/SRS.md` FR
 - **Debugging trap**: killing a running Playwright run left the next run's SUNAPI calls failing on both
   pages even though nothing was wrong; a clean rerun was fine. Check the mock server answers
   (`curl 127.0.0.1:9301/stw-cgi/attributes.cgi`) before chasing an app bug.
+
+## GitHub Pages static demo gets its device list from the extension (FR-1.5/FR-1.6, 2026-12-15)
+
+The Pages build (`pages.yml`, `WISENET_STATIC_DEMO=1`) has no server, so discovery could only come
+from the installed extension. Chosen: `chrome.runtime.connect` from the page via
+`externally_connectable.matches` plus an origin-checked `onConnectExternal` in `background.ts`, not a
+content script (a content script can't receive the service worker's `runtime.sendMessage`
+broadcast either, so it would need the same port anyway, plus a `postMessage` hop).
+
+- **Scope was agreed as device list + discovery only.** Camera access from an https:// page still
+  hits mixed content / CORS / untrusted certs; the native-host proxy is `connectNative`-only and
+  is deliberately not exposed to web pages.
+- **The extension id is fixed by `manifest.json`'s `key`**: `ihcdpceodailngfjicepeliafblopphg`
+  (SHA-256 of the decoded key, first 32 hex digits mapped 0-f → a-p — recomputed and matched).
+  A store build signed with another key would not be found by the page.
+- **New results reach the port by wrapping `socket.displayResult` in the service worker.** The
+  worker's own `chrome.runtime.sendMessage` broadcast never comes back to itself, and changing
+  `socket.ts` (shared with `src/shared/`) wasn't needed.
+- **A port's own `disconnect()` doesn't fire its `onDisconnect`**, so Stop Discovery updates the
+  banner/buttons itself.
+- Verified end to end in Playwright Chromium with an extension copy and `ctx.route()` serving the
+  page AS `https://melchi45.github.io` (so `sender.origin` is genuine): 137 devices, Stop/Start,
+  and a second origin allowed in the copy's manifest only being refused by the origin check.
