@@ -71,7 +71,7 @@ function renderBadges(): void {
 }
 
 /** Called for every appended log line (helpers.ts's appendLogPanelLine(),
- *  and the 'discover' event for #result). O(1); the badge DOM is updated at
+ *  which every #result line goes through too since FR-12.10). O(1); the badge DOM is updated at
  *  most once per animation frame. */
 export function noteLogPanelAppend(targetId: string): void {
   const entry = panels.get(targetId);
@@ -159,9 +159,10 @@ export function setupLogDock(): void {
     });
   }
 
-  // #result is written by socket.ts directly (no appendLogPanelLine()); its
-  // 'discover' event fires once per discovered device.
-  window.addEventListener('discover', () => noteLogPanelAppend('result'));
+  // #result needs no 'discover' listener any more: since FR-12.10 every
+  // #result line (socket.ts's included, rerouted by debugPanels.ts's
+  // installDiscoveryLogHooks()) goes through appendLogPanelLine(), which
+  // already calls noteLogPanelAppend().
 
   new ResizeObserver(() => {
     dock.style.setProperty('--log-dock-tabs-height', `${tabs.offsetHeight}px`);

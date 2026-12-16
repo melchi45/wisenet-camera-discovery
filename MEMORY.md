@@ -4113,3 +4113,19 @@ Requested directly by the user (window-ui SRS FR-2.8). Non-obvious points:
   Canary against a real camera).
 - `#stage` now holds the row split's `flex-basis` (was `#video-panel`); the persisted
   `wisenet-row-split-ratio` key is unchanged, so saved ratios carry over.
+
+## Discovery Use/Clear/Beautify and RTSP Clear (2026-12-16)
+
+Requested directly by the user (window-ui SRS FR-12.10). Non-obvious points:
+- **`socket.ts` writes `#result` itself and is shared with `src/shared/`**, so Use/Beautify could not
+  just gate an existing page function. `debugPanels.ts`'s `installDiscoveryLogHooks()` replaces the
+  page's `socket.logStatus` and wraps `socket.displayResult`: during the original call `#result`'s
+  `id` is moved away, so the original hits its own "no `#result`" early return (no write, no
+  `discover`); the wrapper then reads the device back from `socket.knownDevices[data.chIP]`, appends
+  it itself and dispatches `discover` itself — always, so the table fills even with Use off.
+- **Side effect worth knowing:** every `#result` line now reaches `appendLogPanelLine()`, so the
+  `discover`-event badge count in `logDock.ts` was removed (it would double count), and the old
+  textarea-search/log-archive "`#result` is never synced/archived" gaps are closed.
+- **Header buttons can eat a summary click.** At the test viewport the RTSP tab is just "RTSP" +
+  Clear, and Playwright's summary click lands on Clear (which deliberately does not toggle). Tests
+  open that tab by `.disclosure-title`.

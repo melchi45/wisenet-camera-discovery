@@ -125,6 +125,7 @@
 | 2.08 | 2026-12-15 | Youngho Kim | SRS.md FR-4.10 v2.85: `setupDevice()`'s protocol lock sets `#port` and each player element's `.port`/`.https` directly instead of calling `changehttptype()`/`onchangehttptype()`. Those go through `state.getSelectedPlayer()`, which is still null before `setupDiscovery()`'s `onPlayerSelect()`. On an https:// page that left port 80 / `https` false, and SUNAPI requests went to `https://<host>:80`. |
 | 2.09 | 2026-12-16 | Youngho Kim | SRS.md FR-12.9 v2.86: new `modules/onvifEvents.ts` (DOM-free parsing + `OnvifEventEdgeTracker`) and `modules/onvifEventToast.ts` (page glue), called from `videoControl.ts`'s `onmeta()`; new component `src/component/toast/` (`mountToastStack()`); a third settings store in `src/component/settings-dashboard/`. See "FR-12.9: ONVIF event notifications" below. |
 | 2.10 | 2026-12-16 | Youngho Kim | SRS.md FR-2.8 v2.87: new `#stage` wrapper and `#log_dock` (window.html), `modules/logDock.ts`, dock rules in `split-layout.css`; `dynamicLayout.ts` applies the row split to `#stage`; `helpers.ts`'s `appendLogPanelLine()` feeds the tab badges; `onResize()` also sets `--video-aspect`. See "FR-2.8: Log dock" below. |
+| 2.11 | 2026-12-16 | Youngho Kim | SRS.md FR-12.10 v2.88: Discovery Use/Clear/Beautify and RTSP Clear (window.html, `debugPanels.ts`, `state.useDiscovery`/`discoveryBeautify`). New `helpers.ts` `appendDiscoveryLogText()`/`scrollbottomdiscovery()`; `debugPanels.ts`'s `installDiscoveryLogHooks()` reroutes `socket.ts`'s own `#result` writes through it. `logDock.ts` no longer counts `#result` lines from the `discover` event (they now reach `appendLogPanelLine()`). See "FR-12.10: Discovery/RTSP panel controls" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -522,8 +523,8 @@ plain `localStorage` is both the simplest fit and consistent with
   62 px (seen live in Edge Canary). Until the user drags, the dock takes `#stage`'s height minus the
   width-limited video's height; after a drag the dragged value is kept.
 - **Badges** are counted in `noteLogPanelAppend()` (O(1) per appended line, from
-  `appendLogPanelLine()` and the `discover` event) and rendered at most once per animation frame,
-  so a per-frame ONVIF feed costs no extra layout.
+  `appendLogPanelLine()` — every `#result` line included since FR-12.10) and rendered at most once
+  per animation frame, so a per-frame ONVIF feed costs no extra layout.
 
 ## FR-7.8: SUNAPI-driven Calendar search (`src/shared-v2/` only)
 
@@ -979,6 +980,34 @@ instead of resetting. See `docs/event-timeline-component/DESIGN.md`'s own file-c
   right-click menu outside the toasts.
 - **Not done (follow-up).** Clicking a toast opens the ONVIF panel but does not jump to the exact
   line: `mountTextareaSearch()` has no programmatic search API yet.
+
+## FR-12.10: Discovery/RTSP panel controls (`src/shared-v2/` only)
+
+- **Why wrap `socket` instead of changing `socket.ts`.** `socket.ts` is shared with `src/shared/`
+  (PRD.md's Non-Goals) and writes `#result` itself with `value +=`. `debugPanels.ts`'s
+  `installDiscoveryLogHooks()` changes the page's own global `socket` object instead:
+  - `socket.logStatus` is replaced: all it ever did was append a status line, so it now calls
+    `appendDiscoveryLogText()`.
+  - `socket.displayResult` is wrapped. The original still runs in full (it fills
+    `socket.knownDevices` and sends the `wisenet-discover-result` broadcast), but `#result`'s `id` is
+    moved to `result-suppressed` for the duration of the synchronous call, so the original takes its
+    own "no `#result`" early return: no `value +=` write and no `discover` dispatch. The wrapper then
+    reads the device object back from `socket.knownDevices[data.chIP]`, appends it through
+    `appendDiscoveryLogLine()` (Use/Beautify applied) and dispatches the same
+    `discover` `{detail: {data}}` event itself, unconditionally. `id` is restored in a `finally`.
+  - `socket.onDevice()` calls `socket.displayResult(...)` by property lookup, so replacing the
+    property covers the WebSocket path. Reimplementing `displayResult()` page-side was rejected: its
+    result-building code would drift from `socket.ts`.
+- **Effects beyond the three controls.** Because every `#result` line now reaches
+  `appendLogPanelLine()`, the nodejs target's Discovery lines are archived on append (previously never),
+  an active Discovery search stays in sync (`notifyContentChanged('result')`), and the panel
+  auto-scrolls like the other three (`scrollbottomdiscovery()`, gated on
+  `shouldAutoScrollToBottom()`). The `discover`-event trim from FR-12.7 stays as a backstop.
+- **Beautify default Off** (ONVIF's is On): Discovery lines are short, and Off keeps the one-line-per-
+  device output the panel always had.
+- **Clicking a tab with a header button.** At narrow widths the RTSP tab's summary is little more than
+  its title and Clear, so a click on the summary's centre can land on Clear, which (like every header
+  control) does not toggle. `log-dock.spec.ts` therefore opens RTSP by its title.
 
 ## Build wiring
 
@@ -1579,19 +1608,24 @@ go through the native host's Digest logic at all; the mock server just returns `
   now gated on `shouldAutoScrollToBottom()`: false while the user has scrolled that panel away from
   its bottom, or while its search box has a non-empty query, so neither a manual scrollback to read
   earlier lines nor an in-progress Prev/Next search gets yanked to the bottom by the next appended
-  line. `#result` (Discovery) gets the same search bar for UI consistency, but has no
-  `scrollbottom()`-equivalent to gate in the first place — `socket.ts`'s `displayResult()`/
-  `logStatus()` never force-scrolled it even in the original, so nothing changed there beyond
-  adding search. `src/shared/window.ts`'s three `scrollbottom*()` functions are untouched and still
+  line. `#result` (Discovery) gets the same search bar for UI consistency; `socket.ts`'s
+  `displayResult()`/`logStatus()` never force-scrolled it even in the original. Since FR-12.10 its
+  lines go through the same path (`scrollbottomdiscovery()`), so it now auto-scrolls under the same
+  gate. `src/shared/window.ts`'s three `scrollbottom*()` functions are untouched and still
   unconditional. See `docs/textarea-search-component/` for the component's own MRD/PRD/SRS/DESIGN/TC.
 
 - **Extension Discovery log (FR-2.7, v2.05).** In the extension, the legacy page's `#result` stays
   empty: discovery runs in the background service worker, whose `socket.ts` `displayResult()` returns
   before writing (no `document`), and the page's `wisenet-discover-result` listener only adds table
   rows. `src/shared-v2/` now also appends `JSON.stringify(result)` to `#result` from that listener and
-  from the on-load known-devices catch-up, through `appendLogPanelLine()` (so, unlike the nodejs
-  target's direct `value +=` write, these lines do reach the log archive). Not covered by
+  from the on-load known-devices catch-up, through `appendLogPanelLine()` (so these lines reach the log
+  archive; since FR-12.10 the nodejs target's lines do too). Not covered by
   `tests/window-ui-equivalence/`, which only drives the nodejs target (see TC.md TC-72).
+
+- **Discovery/RTSP panel controls (FR-12.10, v2.11).** The original's Discovery and RTSP panels
+  have no Use/Clear/Beautify controls, and its `#result` is written directly by `socket.ts`.
+  `src/shared-v2/` adds the controls and routes `#result` through the page's append path (see
+  "FR-12.10" above); `socket.ts` itself is unchanged.
 
 - **Static demo banner (FR-1.5, v2.06).** Builds with `WISENET_STATIC_DEMO=1` (GitHub Pages only)
   add a note inside `#app_header` explaining that discovery and camera access don't work on the

@@ -230,21 +230,40 @@ export function scrollbottomrtsp(): void {
   scheduleScrollToBottom('rtsp');
 }
 
-/** FR-2.7 (src/shared-v2/-only): extension-only Discovery log. In the
- *  extension, discovery usually runs in the background service worker, whose
- *  socket.ts displayResult() has no `document` and so never writes
+/** See scrollbottom()'s comment -- same deviation, for #result (FR-12.10). */
+export function scrollbottomdiscovery(): void {
+  notifyContentChanged('result');
+  scheduleScrollToBottom('result');
+}
+
+/** FR-2.7 / FR-12.10 (src/shared-v2/-only): the Discovery log's device line.
+ *  In the extension, discovery usually runs in the background service worker,
+ *  whose socket.ts displayResult() has no `document` and so never writes
  *  `#result` -- the page only gets each result as a `wisenet-discover-result`
- *  runtime message (and the known-devices catch-up on load). This writes the
- *  same `JSON.stringify(result)` line socket.ts writes in the nodejs target,
- *  but through appendLogPanelLine() (ceiling, archive, sticky-scroll) since
- *  this file owns this append path. Not called for the nodejs `discover`
- *  event: socket.ts has already written that line itself. */
+ *  runtime message (and the known-devices catch-up on load). When the page
+ *  runs discovery itself (nodejs target, extension manual mode),
+ *  debugPanels.ts's installDiscoveryLogHooks() suppresses socket.ts's own
+ *  `#result` write and calls this instead. Either way the line goes through
+ *  appendLogPanelLine() (ceiling, archive, sticky-scroll) and honours the
+ *  panel's Use/Beautify controls. */
 export function appendDiscoveryLogLine(result: unknown): void {
+  // FR-12.10: Beautify pretty-prints each device as indented JSON.
+  appendDiscoveryLogText(state.discoveryBeautify ? JSON.stringify(result, null, 2) : JSON.stringify(result));
+}
+
+/** FR-12.10: the single append path for #result -- device lines
+ *  (appendDiscoveryLogLine()) and socket.ts's logStatus() status lines
+ *  (routed here by debugPanels.ts's installDiscoveryLogHooks()) alike, gated
+ *  on the Discovery panel's "Use" checkbox (state.useDiscovery). */
+export function appendDiscoveryLogText(text: string): void {
+  if (!state.useDiscovery) {
+    return;
+  }
   const el = document.getElementById('result') as HTMLTextAreaElement | null;
   if (el === null) {
     return;
   }
-  appendLogPanelLine(el, JSON.stringify(result));
+  appendLogPanelLine(el, text);
   notifyContentChanged('result');
   scheduleScrollToBottom('result');
 }

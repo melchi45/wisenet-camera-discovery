@@ -129,6 +129,7 @@
 | 2.85 | 2026-12-15 | Youngho Kim | FR-4.10: on an `https://` page the lock never reached the player. It ran before any player was selected, so `changehttptype()`/`onchangehttptype()` threw silently, and `onPlayerSelect()` then copied the markup default `port="80"` back into `#port`. The result was HTTPS radios + port 80 + `player.https` false, so SUNAPI went to `https://<host>:80`. Reported directly by the user on GitHub Pages. The lock now writes `#port` and every player's `.port`/`.https` directly. |
 | 2.86 | 2026-12-16 | Youngho Kim | Added FR-12.9 (`src/shared-v2/`-only): ONVIF event popups. A `tt:Event` notification that turns on pops a short toast over the video (label, source, time), independent of the ONVIF Information panel's "Use" checkbox, configurable in the ⚙️ Settings dashboard. New component `src/component/toast/` — see `docs/toast-component/`. Requested directly by the user. See DESIGN.md v2.09. |
 | 2.87 | 2026-12-16 | Youngho Kim | Added FR-2.8 (`src/shared-v2/`-only): log dock. The four log panels (FR-12) move from `#control-panel` into `#log_dock` under the video, as a one-open-at-a-time tab row; a new `#stage` wrapper takes over FR-2.6's row-mode split from `#video-panel`. Requested directly by the user (the right column was far too long). See DESIGN.md v2.10. |
+| 2.88 | 2026-12-16 | Youngho Kim | Added FR-12.10 (`src/shared-v2/`-only): the Discovery panel gets the same header controls as Debug/ONVIF — a "Use" checkbox, a "Clear" button and a Beautify On/Off switch (default Off) — and the RTSP panel a "Clear" button. Requested directly by the user. `socket.ts`'s own `#result` writes are now routed through the page's append path. See DESIGN.md v2.11. |
 
 ## Conventions
 
@@ -1457,6 +1458,25 @@
     element's (the video's) top-right corner, not inside `#video-panel`. Hover pauses auto-dismiss; × dismisses; clicking the toast
     opens `#onvif_disclosure` and scrolls it into view. All camera-supplied text is set as text,
     never as markup.
+- **FR-12.10** (`src/shared-v2/`-only, v2.88): **Discovery and RTSP panel controls.** Requested
+  directly by the user.
+  - `#discovery_disclosure`'s `<summary>` holds `#use_discovery` ("Use", default checked) and
+    `#clear_discovery` ("Clear"); its content starts with a Beautify On/Off switch
+    (`#discovery_beautify_toggle`, `mountSwitch()` `segmented`, wrapping `#discovery_beautify`,
+    default **Off**, so the panel keeps its one-line-per-device output unless asked).
+    `#rtsp_disclosure`'s `<summary>` holds `#clear_rtsp` ("Clear"). Clicking any of them does not
+    toggle its tab (`mountDisclosure()`'s `headerCheckboxId`/`headerButtonId`).
+  - Every `#result` line goes through `helpers.ts`'s `appendDiscoveryLogText()` →
+    `appendLogPanelLine()` (FR-12.7's ceiling, the log archive, FR-12.8's sticky-scroll and search
+    sync): `socket.ts`'s `logStatus()` status lines and `displayResult()` device lines in the page
+    (nodejs target, extension manual mode), as well as FR-2.7's extension runtime-message lines and
+    FR-1.6's static-demo lines. `#use_discovery` off drops them all; it never stops the `discover`
+    event, so the discovery table keeps filling.
+  - With Beautify on, a device line is `JSON.stringify(result, null, 2)` (indented, multi-line);
+    off, `JSON.stringify(result)` as before. Like FR-12.6, a toggle only affects later lines.
+  - `#clear_discovery`/`#clear_rtsp` empty `#result`/`#rtsp`; later appends continue normally.
+  - `socket.ts` itself is unchanged (still shared with `src/shared/`): `debugPanels.ts` replaces the
+    page's `socket.logStatus` and wraps `socket.displayResult` (see DESIGN.md).
 
 ## FR-13: Modals
 

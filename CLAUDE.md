@@ -188,8 +188,11 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   rate); the earlier cap/throttle/hysteresis fixes only changed how often the *trim* ran. Lines go to
   the log archive on APPEND, not on trim (a numeric trim has no trimmed-off text), so archive search
   results are de-duplicated against live matches. Both ceilings are user-settable (⚙️ → "Keep in
-  panel"/"Keep while paused"), and `#result` — which `socket.ts` writes directly, bypassing this path
-  entirely and previously having NO ceiling at all — is trimmed via the `discover` event. When
+  panel"/"Keep while paused"). `#result` — which `socket.ts` writes directly and which previously had
+  NO ceiling at all — now goes through this path too: `debugPanels.ts`'s `installDiscoveryLogHooks()`
+  replaces the page's `socket.logStatus` and wraps `socket.displayResult` (SRS FR-12.10, which also
+  added the Discovery panel's Use/Clear/Beautify and the RTSP panel's Clear), with the old
+  `discover`-event trim kept only as a backstop. When
   changing this path, note `setRangeText()`'s verified properties (ignores `maxlength`, fires no
   `input`, `'preserve'` keeps selections) and that appended chunks containing `\r\n` are collapsed to
   `\n` by the element, so inserted length must be re-read from `textLength`, never assumed; see

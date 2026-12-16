@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-09-16 | Youngho Kim | Initial SRS. |
 | 1.1 | 2026-09-17 | Youngho Kim | Added FR-5.1: content is handed to `appendToArchive()` on APPEND rather than on trim, a consequence of the log-panel memory redesign (`../textarea-search-component/` FR-31/FR-32) removing the full-buffer read that trimming used to depend on. The archive now holds recent content too — an improvement — at the cost of faster file growth (still bounded by FR-6/FR-7) and of archive search results overlapping live matches, which the search bar now de-duplicates. |
+| 1.2 | 2026-12-16 | Youngho Kim | FR-12.10 in `docs/window-ui/` (`src/shared-v2/`): every `#result` line, `socket.ts`'s included, now goes through `appendLogPanelLine()`, so Discovery's search stays in sync and its lines are archived on append. The `#result` gaps below are closed for `src/shared-v2/`; left in place as history. |
 
 ## Interface
 
@@ -69,6 +70,8 @@ export function appendToArchive(targetId: string, text: string): void;
   therefore grow at the full incoming rate — bounded as before by FR-6/FR-7's rotation and
   retention (default 10MB × 20 files per panel). `#result` is the one exception: `socket.ts` writes
   it directly with no append-time hook here, so its trimmed content is not archived at all.
+  *(v1.2: closed in `src/shared-v2/` by `docs/window-ui/` FR-12.10 — `#result` lines are archived
+  on append like the other panels.)*
 - **FR-6 (rotation)**: once a target's current file would exceed the configured threshold (default
   10MB, `../settings-dashboard-component/`) on the next flush, a new `<targetId>.<N+1>.log` is
   created and becomes current *before* that flush's chunk is written — the chunk that crossed the
