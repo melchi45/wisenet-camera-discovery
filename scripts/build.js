@@ -367,6 +367,13 @@ function buildSharedV2({ dev = false } = {}) {
     path.join(ROOT, 'src', 'component', 'settings-dashboard', 'settings-dashboard.css'),
     path.join(DIST_SHARED_V2, 'css', 'settings-dashboard.css')
   );
+  // src/shared-v2/-only (FR-12.9 ONVIF event popups, docs/toast-component/)
+  // -- not copied by copySharedWebAssets() above, since src/shared/ never
+  // references it.
+  copyFile(
+    path.join(ROOT, 'src', 'component', 'toast', 'toast.css'),
+    path.join(DIST_SHARED_V2, 'css', 'toast.css')
+  );
   // src/shared-v2/-only (FR-2.6 dynamic split layout, docs/window-ui/DESIGN.md) --
   // overrides window.css's static #container/#left_panel/#right_panel/#drag
   // rules (desktop split + <=768px breakpoint alike) for shared-v2 only; not
@@ -471,6 +478,7 @@ function buildSharedV2({ dev = false } = {}) {
     copyFile(path.join(DIST_SHARED_V2, 'css', 'textarea-search.css'), path.join(realTargetDir, 'css', 'textarea-search.css'));
     copyFile(path.join(DIST_SHARED_V2, 'css', 'log-archive.css'), path.join(realTargetDir, 'css', 'log-archive.css'));
     copyFile(path.join(DIST_SHARED_V2, 'css', 'settings-dashboard.css'), path.join(realTargetDir, 'css', 'settings-dashboard.css'));
+    copyFile(path.join(DIST_SHARED_V2, 'css', 'toast.css'), path.join(realTargetDir, 'css', 'toast.css'));
     // window.html's new favicon <link>s -- a no-op re-copy for DIST_EXT
     // (already has icons/ from the extension-only copy below), but the only
     // place dist/nodejs/examples/public/icons/ ever gets created, since that

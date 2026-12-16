@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-09-16 | Youngho Kim | Initial DESIGN. |
 | 1.1 | 2026-09-16 | Youngho Kim | Documented the body height-budgeting fix below — `#app_header` sitting in normal flow above `#container` was overflowing `html`/`body`'s fixed 100%-viewport height by the header's own rendered height, silently clipped (not scrolled) by `window.css`'s `overflow: hidden`, permanently hiding the bottom of `#control-panel` (worst-case: the last, "ONVIF Information" collapsible panel). User-reported with a screenshot. |
+| 1.2 | 2026-12-16 | Youngho Kim | SRS FR-10: third store `getOnvifToastSettings()`/`setOnvifToastSettings()`/`onOnvifToastSettingsChanged()` and three more form rows, consumed by `src/shared-v2/modules/onvifEventToast.ts`. |
 
 ## Why `#app_header` sits outside `#container`
 
@@ -74,7 +75,8 @@ elsewhere.
 ## Components (Files)
 
 - `src/component/settings-dashboard/settings-dashboard.ts` — the store (`getLogArchiveSettings()`/
-  `setLogArchiveSettings()`/`onLogArchiveSettingsChanged()`), `mountSettingsForm()`,
+  `setLogArchiveSettings()`/`onLogArchiveSettingsChanged()`; the same trio for `LogPanelSettings` and,
+  since v1.2, `OnvifToastSettings`), `mountSettingsForm()`,
   `mountSettingsDashboardTrigger()`.
 - `src/component/settings-dashboard/settings-dashboard.css` — `#app_header`/`#settings_button`
   styling (this component's only consumer of header chrome) and the settings form's row layout; the

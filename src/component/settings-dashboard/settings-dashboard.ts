@@ -42,11 +42,33 @@ export interface LogPanelSettings {
   pausedMaxChars: number;
 }
 
+/** ONVIF event popups (src/shared-v2/modules/onvifEventToast.ts, window-ui
+ *  SRS FR-12.9). A third store, same "one function group per setting
+ *  group" rule as LogPanelSettings above. */
+export interface OnvifToastSettings {
+  /** Pop up ONVIF event notifications over the video. Independent of the
+   *  ONVIF Information panel's own "Use" checkbox. */
+  enabled: boolean;
+  /** How long each popup stays, in seconds (hovering pauses it). */
+  durationSec: number;
+  /** Comma-separated, case-insensitive substrings matched against the
+   *  event's label/topic; empty shows every event. */
+  topicFilter: string;
+}
+
 const STORAGE_KEY = 'wisenet-log-archive-settings';
 const DEFAULT_SETTINGS: LogArchiveSettings = { rotateThresholdMB: 10, maxRotatedFiles: 20 };
 
 const PANEL_STORAGE_KEY = 'wisenet-log-panel-settings';
 const DEFAULT_PANEL_SETTINGS: LogPanelSettings = { liveMaxChars: 100_000, pausedMaxChars: 2_000_000 };
+
+const ONVIF_TOAST_STORAGE_KEY = 'wisenet-onvif-toast-settings';
+const DEFAULT_ONVIF_TOAST_SETTINGS: OnvifToastSettings = { enabled: true, durationSec: 4, topicFilter: '' };
+const MIN_ONVIF_TOAST_DURATION_SEC = 1;
+const MAX_ONVIF_TOAST_DURATION_SEC = 30;
+
+type OnvifToastSettingsChangeListener = (settings: OnvifToastSettings) => void;
+const onvifToastListeners: OnvifToastSettingsChangeListener[] = [];
 
 type SettingsChangeListener = (settings: LogArchiveSettings) => void;
 const listeners: SettingsChangeListener[] = [];
@@ -148,6 +170,47 @@ export function onLogPanelSettingsChanged(listener: PanelSettingsChangeListener)
   };
 }
 
+/** Read fresh at the point of use (every popup), same convention as the
+ *  two getters above. */
+export function getOnvifToastSettings(): OnvifToastSettings {
+  try {
+    const raw = localStorage.getItem(ONVIF_TOAST_STORAGE_KEY);
+    if (raw === null) {
+      return { ...DEFAULT_ONVIF_TOAST_SETTINGS };
+    }
+    const parsed = JSON.parse(raw) as Partial<OnvifToastSettings>;
+    return {
+      enabled: typeof parsed.enabled === 'boolean' ? parsed.enabled : DEFAULT_ONVIF_TOAST_SETTINGS.enabled,
+      durationSec: isFiniteNumber(parsed.durationSec)
+        ? Math.min(MAX_ONVIF_TOAST_DURATION_SEC, Math.max(MIN_ONVIF_TOAST_DURATION_SEC, parsed.durationSec))
+        : DEFAULT_ONVIF_TOAST_SETTINGS.durationSec,
+      topicFilter: typeof parsed.topicFilter === 'string' ? parsed.topicFilter : DEFAULT_ONVIF_TOAST_SETTINGS.topicFilter,
+    };
+  } catch {
+    return { ...DEFAULT_ONVIF_TOAST_SETTINGS };
+  }
+}
+
+export function setOnvifToastSettings(settings: OnvifToastSettings): void {
+  try {
+    localStorage.setItem(ONVIF_TOAST_STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Best-effort, same as setLogArchiveSettings().
+  }
+  onvifToastListeners.forEach((listener) => listener(settings));
+}
+
+/** Returns an unsubscribe function. */
+export function onOnvifToastSettingsChanged(listener: OnvifToastSettingsChangeListener): () => void {
+  onvifToastListeners.push(listener);
+  return () => {
+    const index = onvifToastListeners.indexOf(listener);
+    if (index !== -1) {
+      onvifToastListeners.splice(index, 1);
+    }
+  };
+}
+
 /** Idempotent -- guarded by `data-settings-form-mounted`, same convention
  *  as every other mount*() component here. Renders two number inputs into
  *  an existing empty container, wired to the store above. */
@@ -217,7 +280,64 @@ export function mountSettingsForm(containerId: string): void {
   panelHint.className = 'sd-settings-hint';
   panelHint.textContent = 'How much each log panel itself holds -- lower uses less memory, higher lets you scroll back further. The paused limit applies while a panel is scrolled up, searching, or has selected text, so incoming lines do not shift what you are reading. Anything past these limits still goes to the log archive above when a folder is connected.';
 
-  container.append(thresholdRow, retentionRow, hint, liveRow, pausedRow, panelHint);
+  const toastEnabledRow = document.createElement('div');
+  toastEnabledRow.className = 'sd-settings-row';
+  const toastEnabledLabel = document.createElement('label');
+  toastEnabledLabel.htmlFor = 'settings_onvif_toast_enabled';
+  toastEnabledLabel.textContent = 'Pop up ONVIF events';
+  const toastEnabledInput = document.createElement('input');
+  toastEnabledInput.type = 'checkbox';
+  toastEnabledInput.id = 'settings_onvif_toast_enabled';
+  toastEnabledRow.append(toastEnabledLabel, toastEnabledInput);
+
+  const toastDurationRow = document.createElement('div');
+  toastDurationRow.className = 'sd-settings-row';
+  const toastDurationLabel = document.createElement('label');
+  toastDurationLabel.htmlFor = 'settings_onvif_toast_duration_sec';
+  toastDurationLabel.textContent = 'Popup duration (seconds)';
+  const toastDurationInput = document.createElement('input');
+  toastDurationInput.type = 'number';
+  toastDurationInput.id = 'settings_onvif_toast_duration_sec';
+  toastDurationInput.min = String(MIN_ONVIF_TOAST_DURATION_SEC);
+  toastDurationInput.max = String(MAX_ONVIF_TOAST_DURATION_SEC);
+  toastDurationInput.step = '1';
+  toastDurationRow.append(toastDurationLabel, toastDurationInput);
+
+  const toastFilterRow = document.createElement('div');
+  toastFilterRow.className = 'sd-settings-row';
+  const toastFilterLabel = document.createElement('label');
+  toastFilterLabel.htmlFor = 'settings_onvif_toast_topic_filter';
+  toastFilterLabel.textContent = 'Only these events';
+  const toastFilterInput = document.createElement('input');
+  toastFilterInput.type = 'text';
+  toastFilterInput.id = 'settings_onvif_toast_topic_filter';
+  toastFilterInput.placeholder = 'e.g. Motion, Relay (empty = all)';
+  toastFilterRow.append(toastFilterLabel, toastFilterInput);
+
+  const toastHint = document.createElement('p');
+  toastHint.className = 'sd-settings-hint';
+  toastHint.textContent = 'Shows a short popup over the video when an ONVIF event turns on (motion, relay, digital input, tampering, ...). Works even when the ONVIF Information panel\'s "Use" is off. Click a popup to open the ONVIF Information panel.';
+
+  container.append(thresholdRow, retentionRow, hint, liveRow, pausedRow, panelHint, toastEnabledRow, toastDurationRow, toastFilterRow, toastHint);
+
+  function renderFromOnvifToastSettings(settings: OnvifToastSettings): void {
+    toastEnabledInput.checked = settings.enabled;
+    toastDurationInput.value = String(settings.durationSec);
+    toastFilterInput.value = settings.topicFilter;
+  }
+  renderFromOnvifToastSettings(getOnvifToastSettings());
+
+  function saveOnvifToastFromInputs(): void {
+    const durationSec = Number(toastDurationInput.value);
+    if (!isFiniteNumber(durationSec) || durationSec < MIN_ONVIF_TOAST_DURATION_SEC || durationSec > MAX_ONVIF_TOAST_DURATION_SEC) {
+      return; // Same "ignore incomplete/invalid input" rule as saveFromInputs().
+    }
+    setOnvifToastSettings({ enabled: toastEnabledInput.checked, durationSec, topicFilter: toastFilterInput.value });
+  }
+  toastEnabledInput.addEventListener('change', saveOnvifToastFromInputs);
+  toastDurationInput.addEventListener('change', saveOnvifToastFromInputs);
+  toastFilterInput.addEventListener('change', saveOnvifToastFromInputs);
+  onOnvifToastSettingsChanged(renderFromOnvifToastSettings);
 
   function renderFromSettings(settings: LogArchiveSettings): void {
     thresholdInput.value = String(settings.rotateThresholdMB);

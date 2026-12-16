@@ -123,6 +123,7 @@
 | 2.06 | 2026-12-15 | Youngho Kim | SRS.md FR-1.5 v2.83: new `modules/staticDemo.ts` (`setupStaticDemoBanner()`, called right after `setupToolbar()`), gated on the `__WISENET_STATIC_DEMO__` Vite `define` (`vite.config.ts`, from `WISENET_STATIC_DEMO=1`). The banner is inserted inside `#app_header`, not as a new `<body>` sibling, so the header/`#container` height budget is unchanged. New `.github/workflows/pages.yml` publishes `dist/nodejs/examples/public/` (plus `index.html` = `window.html`) to GitHub Pages. |
 | 2.07 | 2026-12-15 | Youngho Kim | SRS.md FR-1.6 v2.84: new `modules/extensionBridge.ts` (`startExtensionBridge()`/`stopExtensionBridge()`), started from `window.ts` after `setupDiscovery()` in the Pages build only; `toolbar.ts`'s `#init`/`#disconnect` route to it there and `#auto_discovery_toggle` is disabled. `staticDemo.ts` gained `isStaticDemo()`/`setStaticDemoBannerState()`. Extension side: `manifest.json` `externally_connectable.matches` adds `https://melchi45.github.io/*`; `background.ts` `onConnectExternal` (origin-checked) replays `socket.knownDevices` and pushes each new result by wrapping `socket.displayResult`. |
 | 2.08 | 2026-12-15 | Youngho Kim | SRS.md FR-4.10 v2.85: `setupDevice()`'s protocol lock sets `#port` and each player element's `.port`/`.https` directly instead of calling `changehttptype()`/`onchangehttptype()`. Those go through `state.getSelectedPlayer()`, which is still null before `setupDiscovery()`'s `onPlayerSelect()`. On an https:// page that left port 80 / `https` false, and SUNAPI requests went to `https://<host>:80`. |
+| 2.09 | 2026-12-16 | Youngho Kim | SRS.md FR-12.9 v2.86: new `modules/onvifEvents.ts` (DOM-free parsing + `OnvifEventEdgeTracker`) and `modules/onvifEventToast.ts` (page glue), called from `videoControl.ts`'s `onmeta()`; new component `src/component/toast/` (`mountToastStack()`); a third settings store in `src/component/settings-dashboard/`. See "FR-12.9: ONVIF event notifications" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -176,6 +177,9 @@ src/shared-v2/
     screen.ts                            (FR-11)
     debugPanels.ts                        (FR-12 — mounts docs/disclosure-component/ same as original,
                                             plus the src/shared-v2/-only ONVIF Information panel)
+    onvifEvents.ts                         (FR-12.9 — DOM-free: NotificationMessage parsing,
+                                            on/off edge tracking, topic labels/filter)
+    onvifEventToast.ts                     (FR-12.9 — page glue: onmeta() → src/component/toast/)
     modals.ts                              (FR-13)
     playerEvents.ts                         (FR-14 — wires every <rtsp-over-websocket> listener,
                                             delegating into the modules above)
@@ -887,6 +891,49 @@ selection has nothing to do with it) — and that same resolved value is passed 
 `updateTimeline()`'s new `selectedOverlappedId` parameter so the remounted select keeps showing it
 instead of resetting. See `docs/event-timeline-component/DESIGN.md`'s own file-changes entry for
 `playbackCalendar.ts` for the fuller mechanical explanation.
+
+## FR-12.9: ONVIF event notifications (`src/shared-v2/` only)
+
+```
+<rtsp-over-websocket> 'meta' ──► videoControl.ts onmeta()
+                                   ├─► onvifEventToast.ts handleOnvifMetaForToast(xml, player id)
+                                   │     ├─ hasOnvifEventNotification()   cheap string gate
+                                   │     ├─ getOnvifToastSettings()       enabled? (⚙️ store)
+                                   │     ├─ parseOnvifEventNotifications() DOMParser, localName lookup
+                                   │     ├─ OnvifEventEdgeTracker.shouldNotify()  edge + cooldown
+                                   │     ├─ describeOnvifEvent() / matchesTopicFilter()
+                                   │     └─ ToastStackController.show()  (src/component/toast/)
+                                   └─► changeonvif()  FR-12.5 panel log, gated on #use_onvif
+```
+
+- **Why page-side parsing, not the player's own.** The player package's `onvifMetadata.ts` parses a
+  handful of specific topics for its own overlays (motion windows, temperature, early fire) and does
+  not expose them; the public `meta` event carries only `{ xml, json }`, and `xml` is always set
+  (`MetaDataParser`). A generic page-side parser covers every topic without a package change.
+- **Why `DOMParser` and a string gate.** `meta` can fire once per video frame (TC-54a floods 400 of
+  them). `hasOnvifEventNotification()` keeps that path to one `indexOf`; only real event payloads,
+  which are rare, pay for `DOMParser`. Lookups use `getElementsByTagNameNS('*', ...)`/`localName`,
+  because prefixes are the vendor's choice. A stream that leaves a prefix undeclared makes
+  `DOMParser` fail; `declareMissingPrefixes()` adds placeholder `xmlns:` declarations and retries.
+- **Why edges, not messages.** Cameras repeat state. `Initialized` replays every property's current
+  state when a stream starts, so popping on it would burst a toast per configured rule on every Play.
+  A real Wisenet motion "off" omits `tt:Key` (which window), which is why an off without Key clears
+  every key under the topic + Source (same rule as the player's own `mergeMotionDetectionEvents()`).
+  The tracker sees every notification before the topic filter, so changing the filter later does not
+  leave stale on/off state.
+- **Why independent of `#use_onvif`.** That checkbox controls the log panel's cost (FR-12.7/12.8);
+  users who turn the log off still want alerts.
+- **Placement.** `mountToastStack()` appends one `position: fixed` element to `<body>` and only
+  positions it over the selected player element's top-right corner (`getAnchor`, re-measured on
+  show, window resize and a `ResizeObserver` on the anchor). Not `#video-panel`: in row (landscape)
+  layout it spans the whole left column, so its corner sits far above the video (caught in a
+  screenshot during development). Over the video the stack can briefly cover the player's own
+  statistics overlay; toasts are short-lived and hover-pausable, so that was accepted. Nothing is added inside `#video-panel` (dynamicLayout.ts locks
+  its size to the video) and nothing joins `<body>`'s column-flex flow (`#app_header` note in
+  CLAUDE.md). The stack itself has `pointer-events: none`, so it never blocks the video's own
+  right-click menu outside the toasts.
+- **Not done (follow-up).** Clicking a toast opens the ONVIF panel but does not jump to the exact
+  line: `mountTextareaSearch()` has no programmatic search API yet.
 
 ## Build wiring
 
