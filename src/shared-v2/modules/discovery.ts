@@ -8,6 +8,7 @@ import { onPlayerSelect } from './session';
 import { applyConnectionTargetChange } from './connectionChange';
 import { on_change_use_sunapi_client } from './device';
 import { appendDiscoveryLogLine } from './helpers';
+import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
 
 declare var IS_EXTENSION: boolean;
 declare var chrome: any;
@@ -121,6 +122,7 @@ export function renderDiscoveryTable(): void {
       td.textContent = cell;
       tr.append(td);
     });
+    tr.append(createRowActionsCell());
     tbody.append(tr);
   });
 
@@ -132,6 +134,55 @@ export function renderDiscoveryTable(): void {
       'Showing 1 to ' + filtered.length + ' of ' + filtered.length + ' entries' +
       (filtered.length !== state.dataSet.length ? ' (filtered from ' + state.dataSet.length + ' total entries)' : '');
   }
+}
+
+/** FR-4.12.4: per-row Connect / Open web page buttons (after the six data
+ *  cells, so FR-2.5's `cells[0..5]` reads are unaffected). Their glyphs come
+ *  from CSS (control-panel.css), not text nodes, so the row's textContent --
+ *  compared against the legacy page by TC-4 -- stays the six cells only. */
+function createRowActionsCell(): HTMLTableCellElement {
+  const td = document.createElement('td');
+  td.className = 'row-actions';
+  const connect = document.createElement('button');
+  connect.type = 'button';
+  connect.className = 'row-action row-connect';
+  connect.dataset.action = 'connect';
+  connect.title = 'Connect';
+  connect.setAttribute('aria-label', 'Connect');
+  const web = document.createElement('button');
+  web.type = 'button';
+  web.className = 'row-action row-web';
+  web.dataset.action = 'web';
+  web.title = 'Open web page';
+  web.setAttribute('aria-label', 'Open web page');
+  td.append(connect, web);
+  return td;
+}
+
+function rowData(tr: HTMLTableRowElement): string[] {
+  const cells = tr.querySelectorAll('td');
+  return [
+    cells[0].textContent!, cells[1].textContent!, cells[2].textContent!,
+    cells[3].textContent!, cells[4].textContent!, cells[5].textContent!,
+  ];
+}
+
+/** Selects `tr` (FR-2.5) unless it already is. */
+function selectRow(tr: HTMLTableRowElement): void {
+  if (tr.classList.contains('selected')) return;
+  document.querySelectorAll('#datatable tbody tr.selected').forEach((selectedRow) => {
+    selectedRow.classList.remove('selected');
+  });
+  tr.classList.add('selected');
+  applyDiscoveredDeviceSelection(rowData(tr));
+}
+
+/** FR-4.12.4: the device's web page -- its advertised Http URL, or one built
+ *  from IP/port/protocol when it advertises none. */
+function deviceWebUrl(data: string[]): string {
+  if (/^https?:\/\//i.test(data[4])) return data[4];
+  const protocol = data[5] === 'https' ? 'https' : 'http';
+  return `${protocol}://${data[1]}${data[3] !== '' ? ':' + data[3] : ''}/`;
 }
 
 function updateDiscoverySortIndicator(): void {
@@ -311,7 +362,8 @@ export function setDiscoveryViewType(viewType: string): void {
 // split, a broader layout concern than this module's own scope.
 // ---------------------------------------------------------------------
 export function setupDiscovery(): void {
-  document.querySelectorAll('#datatable thead th').forEach((th) => {
+  setDeviceSelectionHandler(applyDiscoveredDeviceSelection);
+  document.querySelectorAll('#datatable thead th[data-column]').forEach((th) => {
     th.addEventListener('click', () => {
       const column = Number((th as HTMLElement).dataset.column);
       if (state.discoverySortColumn === column) {
@@ -355,6 +407,18 @@ export function setupDiscovery(): void {
     const tr = (event.target as HTMLElement).closest('tr');
     if (tr === null) return;
 
+    // FR-4.12.4: row action buttons act on their row without toggling it.
+    const action = (event.target as HTMLElement).closest<HTMLElement>('.row-action');
+    if (action !== null) {
+      if (action.dataset.action === 'web') {
+        window.open(deviceWebUrl(rowData(tr)), '_blank', 'noopener');
+      } else {
+        selectRow(tr);
+        connectCamera();
+      }
+      return;
+    }
+
     if (tr.classList.contains('selected')) {
       tr.classList.remove('selected');
       (document.getElementById('web') as HTMLButtonElement).disabled = true;
@@ -363,14 +427,17 @@ export function setupDiscovery(): void {
         selectedRow.classList.remove('selected');
       });
       tr.classList.add('selected');
-
-      const cells = tr.querySelectorAll('td');
-      const row_data = [
-        cells[0].textContent!, cells[1].textContent!, cells[2].textContent!,
-        cells[3].textContent!, cells[4].textContent!, cells[5].textContent!,
-      ];
-      applyDiscoveredDeviceSelection(row_data);
+      applyDiscoveredDeviceSelection(rowData(tr));
     }
+  });
+
+  // FR-4.12.4: double-click a row to connect. Its two clicks have toggled the
+  // selection on and off again, so select it once more first.
+  document.querySelector('#datatable tbody')!.addEventListener('dblclick', (event) => {
+    const tr = (event.target as HTMLElement).closest('tr');
+    if (tr === null || (event.target as HTMLElement).closest('.row-action') !== null) return;
+    selectRow(tr as HTMLTableRowElement);
+    connectCamera();
   });
 
   window.addEventListener(

@@ -209,6 +209,8 @@ test.describe('Fisheye dewarp (new page only)', () => {
 
     await pickMode(page, 'panorama');
     await expect(view).toHaveCount(1);
+    // FR-4.12.3: the SUNAPI switch lives on the Control panel's Advanced tab.
+    await page.locator('#control_tab_advanced_button').click();
     await page.locator('#sunapi_toggle').getByText('Off', { exact: true }).click();
     await expect(view).toHaveCount(0);
     await expect(page.locator('#fisheye_control')).toBeHidden();

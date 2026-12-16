@@ -14,6 +14,7 @@ import { applySipSupport, resetSipCall } from './sipCall';
 import { startSipCallStatusSocket } from './sipCallStatusSocket';
 import { applyFisheyeSupport, resetFisheyeDewarp } from './fisheyeDewarp';
 import { applyConnectionTargetChange } from './connectionChange';
+import { noteSunapiInitStarted, noteSunapiInitSucceeded, noteSunapiInitFailed, noteSunapiOff } from './connectionPanel';
 
 declare var IS_EXTENSION: boolean;
 declare var SunapiError: any;
@@ -334,6 +335,7 @@ export function initSunapiManager(): void {
     return;
   }
   state.sunapiInitInFlight = true;
+  noteSunapiInitStarted(); // FR-4.12.1 status line
   const generation = state.sunapiInitGeneration;
   // Turned Off while this chain was running (and not turned back On, which
   // would have queued a re-run): leave SUNAPI Off.
@@ -649,6 +651,10 @@ export function initSunapiManager(): void {
         }
 
         (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = true;
+        // FR-4.12.1: unless a queued re-run is about to replace this result.
+        if (!state.sunapiInitRerunRequested) {
+          noteSunapiInitSucceeded();
+        }
         settleSunapiInit();
       })
       .catch((error: any) => {
@@ -674,9 +680,13 @@ export function initSunapiManager(): void {
           (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex((error as any).errorCode) + '<br>Error: ' + error.message + '</h4></div>');
         }
         (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = false;
+        if (!state.sunapiInitRerunRequested) {
+          noteSunapiInitFailed(error); // FR-4.12.1
+        }
         settleSunapiInit();
       });
   } catch (error: any) {
+    noteSunapiInitFailed(error); // FR-4.12.1
     settleSunapiInit();
     changedebug('initSunapiManager: ' + fastJsonStringfy(error));
     if (error instanceof AuthError) {
@@ -712,6 +722,7 @@ function applySunapiOffState(): void {
   state.deviceInformation.channels = undefined;
   renderVideoProfileInfo();
   updatePlaybackSunapiUIVisibility();
+  noteSunapiOff(); // FR-4.12.1
 }
 
 /** FR-4.5: the switch itself (docs/switch-component/) and its Off/On branch. */

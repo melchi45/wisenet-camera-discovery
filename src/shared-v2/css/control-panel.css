@@ -1,0 +1,271 @@
+/* src/shared-v2/-only: Control panel layout (docs/window-ui/SRS.md FR-4.12) --
+   connection card, device summary, Control tabs and the discovery table's
+   row actions / recent devices. Loaded after css/window.css, uses its theme
+   variables, so light/dark mode need no rules of their own. */
+
+/* ---- Connection card (FR-4.12.1) ---------------------------------------- */
+
+.connect-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.connect-card #user {
+  /* session.ts's onPlayerSelect() sets #user's inline display to
+     block/none (legacy behavior); keep its children on one wrapping line
+     either way. */
+  align-items: center;
+}
+
+.connect-card #user > * {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.connect-actions {
+  margin-left: auto;
+}
+
+#camera_connect.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+#camera_connect.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+#camera_connect:disabled {
+  background: var(--button-disable-color);
+  border-color: var(--button-disable-color);
+  color: var(--button-disable-font-color);
+}
+
+.connection-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  font-size: 1.2rem;
+  color: var(--font-color);
+}
+
+.connection-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--text-subtle);
+}
+
+.connection-status[data-phase="connecting"] .connection-dot {
+  background: #f59e0b;
+  animation: connection-pulse 1s ease-in-out infinite;
+}
+
+.connection-status[data-phase="connected"] .connection-dot {
+  background: var(--success);
+}
+
+.connection-status[data-phase="failed"] {
+  border-color: var(--danger);
+}
+
+.connection-status[data-phase="failed"] .connection-dot {
+  background: var(--danger);
+}
+
+@keyframes connection-pulse {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connection-status[data-phase="connecting"] .connection-dot {
+    animation: none;
+  }
+}
+
+.stream-status {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stream-status[data-state="paused"] {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+}
+
+.connection-hint {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+
+/* ---- Device summary (FR-4.12.2) ----------------------------------------- */
+
+.device-summary-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.device-summary-list > div {
+  min-width: 0;
+}
+
+.device-summary-list dt {
+  font-size: 1.05rem;
+  color: var(--text-subtle);
+}
+
+.device-summary-list dd {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--font-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.device-capabilities:empty {
+  display: none;
+}
+
+.capability-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color-strong);
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+/* ---- Control tabs (FR-4.12.3) ------------------------------------------- */
+
+.control-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.control-tabs [role="tab"] {
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  margin-bottom: -1px;
+}
+
+.control-tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--border-color);
+  background: var(--surface);
+  color: var(--font-color);
+  font-weight: 600;
+}
+
+.control-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.control-tabpanel[hidden] {
+  display: none;
+}
+
+/* ---- Discovery table: row actions + recent devices (FR-4.12.4) ---------- */
+
+#datatable td.row-actions {
+  white-space: nowrap;
+  text-align: right;
+  width: 1%;
+}
+
+#datatable .row-connect::before {
+  content: "\25B6"; /* ▶ */
+}
+
+#datatable .row-web::before {
+  content: "\1F310"; /* 🌐 */
+}
+
+#datatable .row-action {
+  padding: 0 6px;
+  min-width: 26px;
+  line-height: 20px;
+  font-size: 1.1rem;
+}
+
+.recent-devices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.recent-devices[hidden] {
+  display: none;
+}
+
+.recent-devices-label {
+  font-size: 1.1rem;
+  color: var(--text-subtle);
+}
+
+.recent-device {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 1.1rem;
+}
+
+.discovery-collapse {
+  font-size: 1.1rem;
+  padding: 2px 10px;
+}
+
+.discovery.is-collapsed {
+  display: none;
+}
+
+.panel-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.panel-title-row .panel-title {
+  flex: 1 1 auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

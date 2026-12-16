@@ -126,6 +126,7 @@
 | 2.09 | 2026-12-16 | Youngho Kim | SRS.md FR-12.9 v2.86: new `modules/onvifEvents.ts` (DOM-free parsing + `OnvifEventEdgeTracker`) and `modules/onvifEventToast.ts` (page glue), called from `videoControl.ts`'s `onmeta()`; new component `src/component/toast/` (`mountToastStack()`); a third settings store in `src/component/settings-dashboard/`. See "FR-12.9: ONVIF event notifications" below. |
 | 2.10 | 2026-12-16 | Youngho Kim | SRS.md FR-2.8 v2.87: new `#stage` wrapper and `#log_dock` (window.html), `modules/logDock.ts`, dock rules in `split-layout.css`; `dynamicLayout.ts` applies the row split to `#stage`; `helpers.ts`'s `appendLogPanelLine()` feeds the tab badges; `onResize()` also sets `--video-aspect`. See "FR-2.8: Log dock" below. |
 | 2.11 | 2026-12-16 | Youngho Kim | SRS.md FR-12.10 v2.88: Discovery Use/Clear/Beautify and RTSP Clear (window.html, `debugPanels.ts`, `state.useDiscovery`/`discoveryBeautify`). New `helpers.ts` `appendDiscoveryLogText()`/`scrollbottomdiscovery()`; `debugPanels.ts`'s `installDiscoveryLogHooks()` reroutes `socket.ts`'s own `#result` writes through it. `logDock.ts` no longer counts `#result` lines from the `discover` event (they now reach `appendLogPanelLine()`). See "FR-12.10: Discovery/RTSP panel controls" below. |
+| 2.12 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12 v2.89: Control panel layout. `window.html`'s Session/Device subgroups are replaced by the connection card (`#device`, id kept) + `#device_summary` + `#control_tabs` with four tab panels; every control keeps its id. New `modules/connectionPanel.ts` and `css/control-panel.css` (copied by `scripts/build.js`); `device.ts` reports chain start/success/failure/Off to it, `playbackCalendar.ts`'s `fetchDeviceLanguage()` hands it `deviceinfo`, `discovery.ts` adds row actions/double-click. See "FR-4.12: Control panel layout" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -156,6 +157,8 @@ src/shared-v2/
                                 "FR-2.8: Log dock" below)
     session.ts                   (FR-3)
     device.ts                     (FR-4 — satisfies docs/control-panel-data-binding.md §1/§3 too)
+    connectionPanel.ts             (FR-4.12, src/shared-v2/-only — connection card, device summary,
+                                    Control tabs, recent devices; see "FR-4.12: Control panel layout")
     connectionChange.ts            (FR-4.11, src/shared-v2/-only — stop + discard the stale
                                     StreamPlayer on a connection-target change; called from
                                     discovery.ts, device.ts, session.ts)
@@ -526,6 +529,51 @@ plain `localStorage` is both the simplest fit and consistent with
   `appendLogPanelLine()` — every `#result` line included since FR-12.10) and rendered at most once
   per animation frame, so a per-frame ONVIF feed costs no extra layout.
 
+## FR-4.12: Control panel layout (`src/shared-v2/` only)
+
+```
+Control
+├─ #device.connect-card   Hostname · Port · Protocol / User · Password / Bypass · [Connect] [Disconnect]
+│                         #connection_status (+ #stream_status), #connection_hint
+├─ #device_summary        shown while connected: deviceinfo fields + capability badges
+├─ #control_tabs          Video | Audio | Tools | Advanced
+└─ #control_tab_*         the existing subgroups, moved (ids unchanged)
+```
+
+- **Connect drives the existing switch, it is not a second connection path.** `connectCamera()` clicks
+  `#use_sunapi_client_checkbox` (or calls `initSunapiManager()` when it is already On), so FR-4.11's
+  re-run queueing, FR-15.5's cancellation and the native TLS proxy all still apply. A flag makes the
+  next successful chain call `play()` once. Disconnect is Stop + the switch's Off branch.
+- **Where the status comes from.** `device.ts` calls `connectionPanel.ts`'s `noteSunapiInitStarted()`
+  when a chain starts, `noteSunapiInitSucceeded()`/`noteSunapiInitFailed(error)` when it ends — skipped
+  while a queued re-run is about to replace the result — and `noteSunapiOff()` from
+  `applySunapiOffState()`. A failed chain only unchecks the switch (no Off branch), so its reason stays
+  until the next attempt. `#stream_status` follows the selected player's own `statechange` events.
+- **Failure reasons come from the codes the player package really produces.** Its `SunapiClient` fails
+  with the XHR status: 401 after its one Digest retry, 490 (account lock), 408 (its own 5 s timeout),
+  and 0 when the request never completes — unreachable host, closed port, or a TLS certificate the
+  browser refused (the page cannot tell these apart, hence one "Camera not reachable" message with
+  both hints). Verified against the mock server (closed port → 0; routed 401 → 401).
+- **Device summary data** is what the page already fetches: `system.cgi deviceinfo` (now also handed to
+  `noteDeviceInfo()` by `fetchDeviceLanguage()`), the chain's channel list and time zone, and the
+  capability flags `device.ts`/`fisheyeDewarp.ts`/`SunapiManager` already set. No new requests.
+- **Why tabs hide whole subgroups instead of re-ordering fields.** Moving existing elements by id keeps
+  every listener and every `display` toggle (Playback panels, SIP, Fisheye) working unchanged. Tests
+  that need a control on another tab open that tab first (`sip-call.spec.ts`: Audio;
+  `fisheye-dewarp.spec.ts`: Advanced for the SUNAPI switch). Hidden panels use the `hidden` attribute;
+  `.control-tabpanel[hidden]` keeps it winning over the panels' flex display.
+- **`#device` kept as the connection card's id.** `session.ts`'s `onPlayerSelect()` still toggles
+  `#device`/`#user` display (legacy behavior, always "show" in practice); keeping the ids keeps that
+  working.
+- **Row action glyphs are CSS `::before` content.** TC-4 compares `#datatable tbody`'s `textContent`
+  with the legacy page; text glyphs would add `▶🌐` to every row. The header gets an empty
+  (visually hidden "Actions") cell; the sort handler now binds only `th[data-column]`.
+- **Double-click.** Its two clicks select and then deselect the row (FR-2.5's toggle), so the
+  `dblclick` handler selects it again before connecting.
+- **Recent devices never store credentials**, and a chip goes through the same row-selection function
+  (`setDeviceSelectionHandler()` injects `discovery.ts`'s `applyDiscoveredDeviceSelection()` to avoid
+  an import cycle), so FR-4.10's port lock applies outside the extension.
+
 ## FR-7.8: SUNAPI-driven Calendar search (`src/shared-v2/` only)
 
 Requested directly by the user, not part of the original SDD pass or found via equivalence
@@ -721,7 +769,8 @@ user once it did. Fixed with `flex: 1 1 auto; width: 100%` on `#playback_calenda
 within the new row.
 
 **`#event_rules_language` moved out of `#playback_control_calendar` entirely, into the Device
-panel's `#time_info` row next to `#is_android` (SRS.md v1.30/v2.16).** Requested directly by the
+panel's `#time_info` row next to `#is_android` (SRS.md v1.30/v2.16; since FR-4.12 that row is the
+Advanced tab).** Requested directly by the
 user. Unlike Rule (a Timeline search filter, tied to a specific search), Language is a device-wide
 `attributes.cgi` setting unrelated to any search — always visible now regardless of Play Type, and
 fetched (`getDeviceInfo()`) as soon as SUNAPI turns On (`device.ts`'s
@@ -1621,6 +1670,12 @@ go through the native host's Digest logic at all; the mock server just returns `
   from the on-load known-devices catch-up, through `appendLogPanelLine()` (so these lines reach the log
   archive; since FR-12.10 the nodejs target's lines do too). Not covered by
   `tests/window-ui-equivalence/`, which only drives the nodejs target (see TC.md TC-72).
+
+- **Control panel layout (FR-4.12, v2.12).** The original's Control panel is one long list (Session,
+  Device, Video Control, Playback, Audio, Backup, Instant playback, Screen) with no connect action or
+  connection status. `src/shared-v2/` regroups it into a connection card, a device summary and four
+  tabs, adds row actions/recent devices to the discovery list, and fixes the "Plyaer List" and
+  "Show AI Bestshotp" label typos. Element ids and behavior are unchanged.
 
 - **Discovery/RTSP panel controls (FR-12.10, v2.11).** The original's Discovery and RTSP panels
   have no Use/Clear/Beautify controls, and its `#result` is written directly by `socket.ts`.
