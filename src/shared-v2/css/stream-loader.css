@@ -1,0 +1,82 @@
+/* src/shared-v2/-only: "waiting for video" overlay (docs/window-ui/SRS.md
+   FR-6.15, modules/streamLoader.ts). Replaces the player package's own
+   `.loader` spinner. Sits over the player (the player fills `.video`, which is
+   position: relative), never takes pointer events, and fades in/out. */
+
+.stream-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(10, 12, 16, 0.35) 0%, rgba(10, 12, 16, 0.05) 70%);
+  animation: stream-loader-fade-in 200ms ease-out;
+}
+
+.stream-loader[hidden] {
+  display: none;
+}
+
+.stream-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 168px;
+  padding: 18px 22px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(20, 22, 27, 0.62);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color: #f3f4f6;
+  text-align: center;
+}
+
+/* A gradient ring (conic-gradient masked to a 4px band) -- no image, scales
+   with the card. */
+.stream-loader-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(96, 165, 250, 0) 0deg, rgba(96, 165, 250, 0.25) 90deg, #60a5fa 300deg, #93c5fd 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  animation: stream-loader-spin 900ms linear infinite;
+}
+
+.stream-loader-text {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.stream-loader-detail {
+  font-size: 1.1rem;
+  color: rgba(243, 244, 246, 0.7);
+}
+
+.stream-loader-detail:empty {
+  display: none;
+}
+
+@keyframes stream-loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes stream-loader-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-loader {
+    animation: none;
+  }
+  .stream-loader-ring {
+    animation-duration: 2.4s;
+  }
+}

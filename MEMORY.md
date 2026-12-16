@@ -4146,3 +4146,19 @@ FR-4.12). Non-obvious points:
 - **Recent devices never store credentials**; a chip goes through the row-selection function, so the
   FR-4.10 port lock (80/443 outside the extension) applies to it too.
 
+
+## Stream-stall loader and the player's one-listener-per-type rule (2026-12-16)
+
+Reported directly by the user: the player's `div#loader.loader` stayed on screen after playback had
+stopped (window-ui SRS FR-6.15). Non-obvious points:
+- **The loader is the player package's**, not this repo's: with `element.loading = true` it appends a
+  new `div#loader` on every `waiting` event, and skips removing it once the player is STOPPED. The page
+  now sets `loading = false` and draws its own overlay (`streamLoader.ts`), shown only while PLAYING
+  with no video progress for 2.5 s or an explicit `waiting` true. A proper fix in the package
+  (melchi45/rtsp-over-websocket) is still open.
+- **`RTSPOverWebSocket.addEventListener` keeps only ONE listener per event type** and silently ignores
+  the rest; its `dispatchEvent` sets `target` but never `currentTarget`. A second module calling
+  `element.addEventListener('statechange', …)` simply never fires — this is why FR-4.12's stream
+  indicator never worked. Subscribe through `playerEventHub.ts`'s `subscribePlayerEvent()` (fed by
+  `playerEvents.ts`'s `fanOut()`), and identify the player via `event.target`.
+- **`#use_waiting_icon` is no longer a dead control** on the new page; TC-25's list dropped it.

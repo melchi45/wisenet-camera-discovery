@@ -18,6 +18,7 @@ import { setupDebugPanels } from './modules/debugPanels';
 import { setupOnvifEventToast } from './modules/onvifEventToast';
 import { setupLogDock } from './modules/logDock';
 import { setupConnectionPanel } from './modules/connectionPanel';
+import { setupStreamLoader } from './modules/streamLoader';
 import { setupDiscovery } from './modules/discovery';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
@@ -64,6 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Before setupDiscovery(), whose initial onPlayerSelect() may already
   // start a SUNAPI chain that reports into the status line.
   setupConnectionPanel();
+  // FR-6.15: page-owned "waiting for video" loader (after setupPlayerEvents(),
+  // which set each element's loading = false).
+  setupStreamLoader();
 
   setupDiscovery();
   setupModals();

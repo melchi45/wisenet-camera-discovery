@@ -182,4 +182,20 @@ test.describe('FR-4.12 Control panel layout', () => {
     await page.locator('#discovery_collapse').click();
     await expect(page.locator('#datatable')).toBeVisible();
   });
+
+  test('TC-79i: the stream indicator follows the selected player (subscribed through playerEventHub)', async ({ page }) => {
+    await open(page);
+    const fireState = (name: string) => page.evaluate((n) => {
+      const el = document.getElementById('rtsp-over-websocket1')!;
+      const readyState = (window as any).RTSPOverWebSocketPlayState[n];
+      el.dispatchEvent(new CustomEvent('statechange', { detail: { elementId: el.id, readyState, error: 0 } }));
+    }, name);
+    await expect(page.locator('#stream_status')).toBeHidden();
+    await fireState('PLAYING');
+    await expect(page.locator('#stream_status')).toHaveText('● Live');
+    await fireState('PAUSED');
+    await expect(page.locator('#stream_status')).toHaveText('Paused');
+    await fireState('STOPPED');
+    await expect(page.locator('#stream_status')).toBeHidden();
+  });
 });

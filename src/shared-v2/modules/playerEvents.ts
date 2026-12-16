@@ -13,6 +13,7 @@ import { onchangefullscreen } from './screen';
 import { onchangetimezone, onchangeprotocol } from './device';
 import { setupEarlyFireDetection } from './earlyFireDetection';
 import { setupMotionDetection } from './motionDetection';
+import { fanOut } from './playerEventHub';
 
 declare var IS_EXTENSION: boolean;
 
@@ -117,15 +118,17 @@ export function setupPlayerEvents(): void {
   document.querySelectorAll('rtsp-over-websocket').forEach((element: any) => {
     element.addEventListener('error', onError);
     element.addEventListener('meta', onmeta);
-    element.addEventListener('close', onClose);
+    // The element accepts ONE listener per type (see playerEventHub.ts), so
+    // the types other modules also need go through fanOut().
+    element.addEventListener('close', fanOut('close', onClose));
     element.addEventListener('resize', onResize);
-    element.addEventListener('statechange', onstatechange);
-    element.addEventListener('timestamp', ontimestamp);
+    element.addEventListener('statechange', fanOut('statechange', onstatechange));
+    element.addEventListener('timestamp', fanOut('timestamp', ontimestamp));
     element.addEventListener('capture', oncapture);
-    element.addEventListener('statistics', onstatistics);
-    element.addEventListener('waiting', onWaiting);
+    element.addEventListener('statistics', fanOut('statistics', onstatistics));
+    element.addEventListener('waiting', fanOut('waiting', onWaiting));
     element.addEventListener('playerstatechange', onPlayerStateChange);
-    element.addEventListener('rtsp', onrtsp);
+    element.addEventListener('rtsp', fanOut('rtsp', onrtsp));
 
     element.addEventListener('changedevicetype', onchangedevicetype);
     element.addEventListener('changeprofilenumber', onchangeprofilenumber);
@@ -152,8 +155,9 @@ export function setupPlayerEvents(): void {
     // it's turned back on, see motionDetection.ts's own header comment.
     setupMotionDetection(element);
 
-    // FR-14.2
-    element.loading = true;
+    // FR-14.2 -- `loading` is false since FR-6.15: the package's own loader
+    // div could outlive Stop; streamLoader.ts draws the page's own instead.
+    element.loading = false;
     element.framedrop = false;
     element.GMT = null;
     // Default Renderer Type to "video tag" -- matches #renderer_type's

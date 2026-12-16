@@ -16,7 +16,8 @@ import {
 const DEAD_CONTROL_IDS = [
   'talk',
   'media_record_stop', 'media_record_show',
-  'use_waiting_icon',
+  // 'use_waiting_icon' left this list in FR-6.15 (SRS v2.90): the new page
+  // now wires it to the stream-stall loader (TC-80g covers it).
 ];
 
 test.describe('Known dead controls', () => {
