@@ -273,6 +273,14 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   and laid out so every `<summary>` stays visible as a tab — keep it that way: TC-23 and the log-archive
   tests click those summaries directly. Read `docs/window-ui/DESIGN.md` "FR-2.8: Log dock" before
   changing the dock, `#stage`, or how the video is fitted into `#video-panel` in row mode.
+- `src/shared-v2/`'s Control panel is a connection card (`#device`, Connect/Disconnect + a status line
+  naming the failure reason), a device summary card, and Video/Audio/Tools/Advanced tabs
+  (`src/shared-v2/modules/connectionPanel.ts` + `css/control-panel.css`, SRS FR-4.12). Every control kept
+  its id; only its place moved, so a Playwright test that clicks a control on a non-default tab must open
+  that tab first (`#control_tab_<name>_button`) — e.g. the SUNAPI switch is on Advanced, SIP/Talk on
+  Audio. Connect drives the existing SUNAPI switch + `play()`; it is not a second connection path.
+  The discovery table's row Connect/web buttons draw their glyphs with CSS so row `textContent` still
+  matches the legacy page (TC-4). Read `docs/window-ui/DESIGN.md` "FR-4.12" before changing any of it.
 - ONVIF events (`tt:Event` notifications in the player's `meta` stream) also pop a short toast over the
   video (`src/shared-v2/modules/onvifEvents.ts` parsing/edge tracking + `onvifEventToast.ts`, via
   `src/component/toast/`'s `mountToastStack()`), independent of the ONVIF Information panel's "Use"

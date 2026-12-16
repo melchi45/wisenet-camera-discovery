@@ -13,13 +13,14 @@ import { createEl } from './helpers';
 // creates its <label>+<select id="player_list"> here, once, before
 // anything else references #player_list (playerEvents.ts's option-append,
 // setupSession() below, and onPlayerSelect() itself all assume it already
-// exists). Must run before both -- see window.ts's call order. "Plyaer
-// List: " typo preserved verbatim (user-visible legacy text, not a bug).
+// exists). Must run before both -- see window.ts's call order. The legacy
+// label's "Plyaer List: " typo was fixed in FR-4.12 (requested directly by the
+// user's Control-panel review); src/shared/ keeps it.
 export function createPlayerListSelect(): void {
   document.getElementById('player_list_div')!.append(
     createEl('label', {
       id: 'player_list_label',
-      text: 'Plyaer List: ',
+      text: 'Player List: ',
       for: 'player_list',
       style: 'margin-right: 5px;',
     }),

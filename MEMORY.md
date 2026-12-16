@@ -4129,3 +4129,20 @@ Requested directly by the user (window-ui SRS FR-12.10). Non-obvious points:
 - **Header buttons can eat a summary click.** At the test viewport the RTSP tab is just "RTSP" +
   Clear, and Playwright's summary click lands on Clear (which deliberately does not toggle). Tests
   open that tab by `.disclosure-title`.
+
+## Control panel: connection card, device summary, tabs (2026-12-16)
+
+Requested directly by the user ("implement all" of a proposed Control-panel review; window-ui SRS
+FR-4.12). Non-obvious points:
+- **SRS FR-13 is Modals** — the new requirement is FR-4.12 (Control panel). Check the FR number is free
+  before using it; this repo has collided twice already (FR-12.8, FR-2.7).
+- **Connect is the SUNAPI switch + one `play()`**, so FR-4.11/FR-15.5 rules keep applying. Status comes
+  from `device.ts` hooks; a failed chain only unchecks the switch, so its reason stays visible.
+- **The failure codes are XHR statuses from the player package's `SunapiClient`**: 401 (after its one
+  Digest retry), 490 (account lock), 408 (its 5 s timeout), 0 (never completed: wrong host/port, or a
+  certificate the browser rejected — indistinguishable, so one message carries both hints).
+- **Tabs hide whole subgroups**; ids are unchanged. Tests needing a control on another tab click its
+  tab first. Row action glyphs are CSS `::before` because TC-4 compares row `textContent` with legacy.
+- **Recent devices never store credentials**; a chip goes through the row-selection function, so the
+  FR-4.10 port lock (80/443 outside the extension) applies to it too.
+
