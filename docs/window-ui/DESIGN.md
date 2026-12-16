@@ -130,6 +130,7 @@
 | 2.13 | 2026-12-16 | Youngho Kim | SRS.md FR-6.15 v2.90: stream-stall loader. New `modules/streamLoader.ts` + `css/stream-loader.css` (copied by `scripts/build.js`) and `modules/playerEventHub.ts`. Found while doing it: the player package's `addEventListener` keeps only **one** listener per event type, so FR-4.12's stream indicator (`connectionPanel.ts`'s own `statechange` listener) had never fired; `playerEvents.ts` now registers through `fanOut()` and other modules subscribe via `subscribePlayerEvent()`. See "FR-6.15: Stream-stall loader" below. |
 | 2.14 | 2026-12-16 | Youngho Kim | SRS.md FR-7.9 v2.91: Playback UI. `window.html` (transport group, filter row, legend), new `css/playback-ui.css` (copied by `scripts/build.js`), `videoControl.ts` `goLive()`, `playback.ts` readout, `playbackCalendar.ts` visibility; Event Timeline FR-17. See "FR-7.9: Playback UI" below. |
 | 2.15 | 2026-12-16 | Youngho Kim | SRS.md FR-6.4 v2.92: I Frame Only wired (`videoControl.ts` `onchangeiframe()`, `playerEvents.ts` initial checked state); Go Live's wait-for-STOPPED logic generalized into `runAfterStop()`. Player-side fix: rtsp-over-websocket REQ-PLY-148. |
+| 2.16 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12.5 v2.93: connection form layout. `window.html`'s `#device` is a label-above grid (`.connect-fields` > `.connect-grid-target` + `#user` > `.connect-grid-account`, then `.connect-option`, `.connect-footer`); `control-panel.css` lays it out with a container query; `connectionPanel.ts` adds the `attention` phase. See "FR-4.12.5: Connection form layout" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -540,8 +541,10 @@ plain `localStorage` is both the simplest fit and consistent with
 
 ```
 Control
-├─ #device.connect-card   Hostname · Port · Protocol / User · Password / Bypass · [Connect] [Disconnect]
-│                         #connection_status (+ #stream_status), #connection_hint
+├─ #device.connect-card   Hostname / IP · Port · Protocol | User · Password  (labels above; FR-4.12.5)
+│                         Bypass
+│                         #connection_status (+ #stream_status) · [Disconnect] [Connect]
+│                         #connection_hint
 ├─ #device_summary        shown while connected: deviceinfo fields + capability badges
 ├─ #control_tabs          Video | Audio | Tools | Advanced
 └─ #control_tab_*         the existing subgroups, moved (ids unchanged)
@@ -575,6 +578,25 @@ Control
 - **Row action glyphs are CSS `::before` content.** TC-4 compares `#datatable tbody`'s `textContent`
   with the legacy page; text glyphs would add `▶🌐` to every row. The header gets an empty
   (visually hidden "Actions") cell; the sort handler now binds only `th[data-column]`.
+- **FR-4.12.5: Connection form layout (v2.16).** The v2.12 card reused `window.css`'s `.field-row`
+  (an inline, left-packed flex row: label beside a `size=16` input), so on a wide panel every input sat
+  on the left at its intrinsic width, and the card's own `display: flex; gap: 8px` never applied —
+  `session.ts`'s `onPlayerSelect()` sets `#device`'s inline `display` to `block` (legacy behavior that
+  TC-7 compares with the old page). Now:
+  - Spacing between the card's rows is a `margin-top` on `.connect-card > * + *`, not a flex gap, for
+    that reason. The same applies to `#user` (inline `display` block/none, also compared by TC-7), so
+    its grid lives on an inner `.connect-grid-account` wrapper instead of on `#user` itself.
+  - `.connect-fields` holds the target grid (`minmax(0,1fr) 88px auto`) and `#user`; a container query
+    on `.connect-card` (`container: connect-card / inline-size`) puts them side by side at ≥ 960px and
+    wraps Protocol/Password at ≤ 440px. The viewport is the wrong signal: `#drag` resizes the panel.
+  - `.connect-card .connect-field` overrides `.field`'s inline row to a label-above column; the
+    Protocol switch's options get `min-height: 32px` so all three labels in the row line up.
+  - Connect/Disconnect moved into `.connect-footer` beside `#connection_status` (Connect last, the
+    primary action at the right edge). Ids and listeners are unchanged.
+  - A `checkUserAccount()` AuthError is a missing input, not a failed connection (nothing was sent), so
+    `noteSunapiInitFailed()` maps it to the `attention` phase with one line naming the field
+    (`MISSING_FIELD`, keyed by the error's message) and marks that input `aria-invalid`; the old red
+    "Missing connection details" + raw "Invalid User Password" hint said the same thing twice.
 - **Double-click.** Its two clicks select and then deselect the row (FR-2.5's toggle), so the
   `dblclick` handler selects it again before connecting.
 - **Recent devices never store credentials**, and a chip goes through the same row-selection function

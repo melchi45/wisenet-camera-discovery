@@ -134,6 +134,7 @@
 | 2.90 | 2026-12-16 | Youngho Kim | Added FR-6.15 (`src/shared-v2/`-only): stream-stall loader. Reported directly by the user: the player's own `div#loader.loader` stayed on screen after playback had stopped. The package loader is now turned off (FR-14.2 `.loading = false`) and replaced by a page overlay that shows only while the player is PLAYING and no video frame has arrived for 2.5 s (or the player reports `waiting`), and says whether RTSP traffic (e.g. GET_PARAMETER keep-alives) is still arriving. Stop/Pause/close always hide it. `#use_waiting_icon` is now wired (removed from the dead-controls table). See DESIGN.md v2.13. |
 | 2.91 | 2026-12-16 | Youngho Kim | Added FR-7.9 (`src/shared-v2/`-only): Playback UI cleanup from a review the user asked for, then "implement all": transport group next to Play/Pause (frame-step icons, speed, Go Live), one locale-independent position readout, Playback filter row, calendar legend, FrameDrop hidden in Playback; plus the Event Timeline changes in `docs/event-timeline-component/SRS.md` v2.19 (playhead label, axis end labels, Selected Time chip, single Overlapped Id hidden). See DESIGN.md v2.14. |
 | 2.92 | 2026-12-16 | Youngho Kim | FR-6.4 (`src/shared-v2/`-only): I Frame Only works — `#iframe` gets its own handler that sets the player's `iframe` and restarts a running session; needs rtsp-over-websocket REQ-PLY-148 (requested directly by the user: "I Frame Only 플레이어 패키지 수정해줘"). See DESIGN.md v2.15. |
+| 2.93 | 2026-12-16 | Youngho Kim | Added FR-4.12.5 (`src/shared-v2/`-only): the connection card is a label-above grid form (host field takes the free width, User/Password share a row, side by side with the target row on a wide card; Connect/Disconnect beside the status line). A `checkUserAccount()` AuthError is now an amber `attention` status naming the empty field (marked `aria-invalid`) instead of a red "Missing connection details" plus the raw message. Requested directly by the user (connection inputs crowded to the left with too little spacing). See DESIGN.md v2.16. |
 
 ## Conventions
 
@@ -369,12 +370,13 @@
       the player is already playing. Disabled while a chain is running.
     - `#camera_disconnect` stops a Playing/Paused stream and turns SUNAPI Off. Enabled while
       connected, connecting, or streaming.
-    - `#connection_status` (`data-phase` = `idle`/`connecting`/`connected`/`failed`) shows
+    - `#connection_status` (`data-phase` = `idle`/`attention`/`connecting`/`connected`/`failed`) shows
       "Not connected", "Connecting to <protocol>://<host>:<port> …", "Connected · <Model> · FW
       <FirmwareVersion>" (target address until `deviceinfo` arrives), or a failure reason, plus
       `#stream_status` ("● Live", "● Playback", "Paused") while the selected player streams.
     - A failed chain names its reason in `#connection_status_text` and what to do in
-      `#connection_hint`: a `checkUserAccount()` AuthError → "Missing connection details"; SUNAPI
+      `#connection_hint`: a `checkUserAccount()` AuthError → see FR-4.12.5 (v2.93; was "Missing
+      connection details"); SUNAPI
       code 401 → "Authentication failed (401)"; 490 → "Account locked (490)"; 408 → "Timed out
       (408)"; 0 (request never completed) → "Camera not reachable", with a certificate hint when the
       protocol is HTTPS (the "Bypass Untrusted Certificate" option only in the extension); anything
@@ -405,6 +407,22 @@
       and connects.
     - `#discovery_collapse` ("Hide list"/"Show list") hides `#discovery_body` (search, table,
       topology); the recent-device chips stay visible.
+  - **FR-4.12.5 Connection form layout** (v2.93). Requested directly by the user: the inputs sat
+    crowded on the left of a wide card with too little spacing.
+    - Each field's label sits above its input. Target row: Hostname / IP (takes the free width), Port
+      (fixed, 88px), Protocol. Account row: User and Password, equal widths. All inputs and the
+      Protocol switch are 34px tall. Labels drop their trailing colon ("Hostname / IP", "Port",
+      "Protocol", "User", "Password").
+    - Breakpoints follow the card's own width (container query, since the right panel is resizable):
+      ≥ 960px the target and account rows sit side by side (3:2); ≤ 440px Protocol and Password wrap
+      to their own lines.
+    - Below the fields: the Bypass checkbox (extension only), then a footer row separated by a rule —
+      `#connection_status` on the left, Disconnect then Connect (primary, last) on the right.
+    - A `checkUserAccount()` AuthError (Connect with an empty field; nothing is sent) sets `data-phase`
+      `attention` (amber dot, no red border) and one line naming the field — "Enter a user name to
+      connect", "Enter the password to connect", "Enter a hostname or IP address to connect", "Enter a
+      port number to connect" — with no hint line. That input gets `aria-invalid="true"` (amber
+      border) until it is typed into or the status changes. The existing error popup is unchanged.
 
 ## FR-5: Video Source / Profile List
 

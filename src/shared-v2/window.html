@@ -238,55 +238,67 @@
                    (docs/window-ui/DESIGN.md "FR-4.12: Control panel layout"). -->
               <div id="device" class="panel-subgroup connect-card">
                 <p class="subgroup-title">Connection</p>
-                <div class="field-row">
-                  <div id="hostname_info" class="field">
-                    <label for="hostname">Hostname:</label>
-                    <input type="text" id="hostname" size="16" value="">
+                <!-- FR-4.12.5: label-above grid form. Target row (host takes the free
+                     width) and account row stack, or sit side by side on a wide card.
+                     #user stays the element session.ts shows/hides with an inline
+                     display, so its grid lives on an inner wrapper. -->
+                <div class="connect-fields">
+                  <div class="connect-grid connect-grid-target">
+                    <div id="hostname_info" class="field connect-field connect-field-host">
+                      <label for="hostname">Hostname / IP</label>
+                      <input type="text" id="hostname" size="16" value="" placeholder="e.g. 192.168.1.100" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div id="port_info" class="field connect-field connect-field-port">
+                      <label for="port">Port</label>
+                      <input type="text" id="port" size="4" value="" inputmode="numeric" autocomplete="off">
+                    </div>
+                    <div class="field connect-field connect-field-protocol">
+                      <label class="switch">Protocol</label>
+                      <div id="http_type_toggle" role="tablist" aria-label="Protocol">
+                        <input type="radio" name="http_type" id="http_radio" value="http" checked>
+                        <label for="http_radio">HTTP</label>
+                        <input type="radio" name="http_type" id="https_radio" value="https">
+                        <label for="https_radio">HTTPS</label>
+                      </div>
+                    </div>
                   </div>
-                  <div id="port_info" class="field">
-                    <label for="port">Port:</label>
-                    <input type="text" id="port" size="4" value="">
-                  </div>
-                  <div class="field">
-                    <label class="switch">Protocol:</label>
-                    <div id="http_type_toggle" role="tablist" aria-label="Protocol">
-                      <input type="radio" name="http_type" id="http_radio" value="http" checked>
-                      <label for="http_radio">HTTP</label>
-                      <input type="radio" name="http_type" id="https_radio" value="https">
-                      <label for="https_radio">HTTPS</label>
+                  <div id="user">
+                    <div class="connect-grid connect-grid-account">
+                      <div class="field connect-field">
+                        <label for="username">User</label>
+                        <input type="text" id="username" value="admin" autocomplete="off" spellcheck="false">
+                      </div>
+                      <div class="field connect-field">
+                        <label for="password">Password</label>
+                        <div class="password-field">
+                          <input type="password" id="password" value="password">
+                          <button type="button" id="password_toggle" class="password-toggle" aria-label="Show password" aria-pressed="false">
+                            <svg class="icon-eye" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                              <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
+                            </svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                              <path d="M2 4.27 3.28 3 21 20.72 19.73 22l-3.06-3.06A11.6 11.6 0 0 1 12 19c-5 0-9.27-3.11-11-7a12.4 12.4 0 0 1 4.11-5.14L2 4.27zM12 7c5 0 9.27 3.11 11 7a12.4 12.4 0 0 1-3.16 4.15l-2.2-2.2A5 5 0 0 0 12 8c-.36 0-.71.03-1.05.09L8.9 6.04A11.6 11.6 0 0 1 12 7zm-3.47 2.53L12 13a3 3 0 0 1-3.47-3.47z"/>
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div id="user" class="field-row">
-                  <label for="username">User:</label>
-                  <input type="text" id="username" value="admin">
-                  <label for="password">Password:</label>
-                  <div class="password-field">
-                    <input type="password" id="password" value="password">
-                    <button type="button" id="password_toggle" class="password-toggle" aria-label="Show password" aria-pressed="false">
-                      <svg class="icon-eye" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-                        <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
-                      </svg>
-                      <svg class="icon-eye-off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-                        <path d="M2 4.27 3.28 3 21 20.72 19.73 22l-3.06-3.06A11.6 11.6 0 0 1 12 19c-5 0-9.27-3.11-11-7a12.4 12.4 0 0 1 4.11-5.14L2 4.27zM12 7c5 0 9.27 3.11 11 7a12.4 12.4 0 0 1-3.16 4.15l-2.2-2.2A5 5 0 0 0 12 8c-.36 0-.71.03-1.05.09L8.9 6.04A11.6 11.6 0 0 1 12 7zm-3.47 2.53L12 13a3 3 0 0 1-3.47-3.47z"/>
-                      </svg>
-                    </button>
-                  </div>
+                <div id="native_tls_proxy_field" class="field connect-option">
+                  <input id="use_native_tls_proxy_checkbox" type="checkbox">
+                  <label for="use_native_tls_proxy_checkbox">Bypass Untrusted Certificate (Native Host)</label>
                 </div>
-                <div class="field-row">
-                  <div id="native_tls_proxy_field" class="field">
-                    <input id="use_native_tls_proxy_checkbox" type="checkbox">
-                    <label for="use_native_tls_proxy_checkbox">Bypass Untrusted Certificate (Native Host)</label>
+                <div class="connect-footer">
+                  <div id="connection_status" class="connection-status" data-phase="idle" role="status" aria-live="polite">
+                    <span class="connection-dot" aria-hidden="true"></span>
+                    <span id="connection_status_text">Not connected</span>
+                    <span id="stream_status" class="stream-status" hidden></span>
                   </div>
-                  <div class="field connect-actions">
-                    <button type="button" id="camera_connect" class="primary">Connect</button>
+                  <div class="connect-actions">
                     <button type="button" id="camera_disconnect" disabled>Disconnect</button>
+                    <button type="button" id="camera_connect" class="primary">Connect</button>
                   </div>
-                </div>
-                <div id="connection_status" class="connection-status" data-phase="idle" role="status" aria-live="polite">
-                  <span class="connection-dot" aria-hidden="true"></span>
-                  <span id="connection_status_text">Not connected</span>
-                  <span id="stream_status" class="stream-status" hidden></span>
                 </div>
                 <p id="connection_hint" class="connection-hint" hidden></p>
               </div>

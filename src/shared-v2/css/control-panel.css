@@ -6,25 +6,156 @@
 /* ---- Connection card (FR-4.12.1) ---------------------------------------- */
 
 .connect-card {
+  /* The breakpoints below follow the card's own width, not the viewport:
+     the right panel is user-resizable (#drag), so the viewport says little. */
+  container: connect-card / inline-size;
+}
+
+/* Spacing by margin, not flex gap: session.ts sets #device's inline display
+   to block/none (legacy behavior, compared by TC-7), so a flex/grid display
+   on the card itself would be overridden. */
+.connect-card > * + * {
+  margin-top: 14px;
+}
+
+.connect-card > .connection-hint {
+  margin-top: 6px;
+}
+
+/* FR-4.12.5: label-above grid form. Target row and account row stack; on
+   a wide card they sit side by side. */
+.connect-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px 28px;
+}
+
+.connect-grid {
+  display: grid;
+  gap: 14px 16px;
+  align-items: start;
+}
+
+/* Host takes the free width; Port is fixed; Protocol is as wide as its
+   segmented switch. */
+.connect-grid-target {
+  grid-template-columns: minmax(0, 1fr) 88px auto;
+}
+
+.connect-grid-account {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container connect-card (min-width: 960px) {
+  .connect-fields {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+@container connect-card (max-width: 440px) {
+  .connect-grid-target {
+    grid-template-columns: minmax(0, 1fr) 88px;
+  }
+
+  .connect-field-protocol {
+    grid-column: 1 / -1;
+  }
+
+  .connect-grid-account {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* window.css's .field is an inline row (label beside input); in the card
+   the label sits above the input and the input fills its grid cell. */
+.connect-card .connect-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  white-space: normal;
 }
 
-.connect-card #user {
-  /* session.ts's onPlayerSelect() sets #user's inline display to
-     block/none (legacy behavior); keep its children on one wrapping line
-     either way. */
+.connect-card .connect-field > label {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.connect-card .connect-field input[type="text"],
+.connect-card .connect-field input[type="password"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 6px 10px;
+}
+
+.connect-card .connect-field .password-field {
+  width: 100%;
+}
+
+.connect-card .connect-field .password-field input {
+  padding-right: 34px;
+}
+
+.connect-card .connect-field .password-toggle {
+  right: 6px;
+}
+
+.connect-card .connect-field-protocol #http_type_toggle {
+  align-self: flex-start;
+}
+
+/* Same 34px height as the inputs beside it (32px + the switch's 1px
+   border), so the three labels in the row line up. */
+.connect-card .connect-field-protocol .ws-switch .ws-switch-option {
+  min-height: 32px;
+  padding: 0 16px;
+}
+
+/* A field the last Connect found empty (FR-4.12.1 "attention"). */
+.connect-card input[aria-invalid="true"] {
+  border-color: #f59e0b;
+}
+
+.connect-option {
+  align-self: flex-start;
+}
+
+.connect-footer {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 10px 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
 }
 
-.connect-card #user > * {
-  vertical-align: middle;
-  margin-right: 6px;
+.connect-footer .connection-status {
+  flex: 1 1 260px;
+  min-width: 0;
+  min-height: 34px;
+  box-sizing: border-box;
 }
 
 .connect-actions {
+  display: flex;
+  gap: 8px;
   margin-left: auto;
+}
+
+.connect-actions button {
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 18px;
+}
+
+#camera_connect.primary {
+  font-weight: 600;
 }
 
 #camera_connect.primary {
@@ -72,6 +203,10 @@
 
 .connection-status[data-phase="connected"] .connection-dot {
   background: var(--success);
+}
+
+.connection-status[data-phase="attention"] .connection-dot {
+  background: #f59e0b;
 }
 
 .connection-status[data-phase="failed"] {
@@ -159,7 +294,7 @@
   color: var(--text-muted);
 }
 
-/* ---- Control tabs (FR-4.12.3) ------------------------------------------- */
+/* ---- Control tabs (FR-4.12.5) ------------------------------------------- */
 
 .control-tabs {
   display: flex;

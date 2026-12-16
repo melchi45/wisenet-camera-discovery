@@ -198,4 +198,51 @@ test.describe('FR-4.12 Control panel layout', () => {
     await fireState('STOPPED');
     await expect(page.locator('#stream_status')).toBeHidden();
   });
+
+  test('TC-79j: connection card is a label-above grid form; Connect sits right of Disconnect on the status row', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await open(page);
+    const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+    // Labels sit above their inputs, left-aligned with them.
+    for (const id of ['hostname', 'port', 'username', 'password']) {
+      const label = await box(`label[for="${id}"]`);
+      const input = await box(`#${id}`);
+      expect(label.y + label.height).toBeLessThanOrEqual(input.y + 1);
+      expect(Math.abs(label.x - input.x)).toBeLessThanOrEqual(2);
+    }
+    await expect(page.locator('label[for="hostname"]')).toHaveText('Hostname / IP');
+    // The host field takes the free width (no longer a size=16 box).
+    const card = await box('#device');
+    const host = await box('#hostname');
+    expect(host.width).toBeGreaterThan(card.width * 0.25);
+    expect(host.width).toBeGreaterThan((await box('#port')).width * 2);
+    // User and Password share one row and the same width.
+    const user = await box('#username');
+    const pw = await box('#password');
+    expect(Math.abs(user.y - pw.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(user.width - pw.width)).toBeLessThanOrEqual(2);
+    // Footer: status on the left, Disconnect then Connect on the right, one row.
+    const status = await box('#connection_status');
+    const disconnect = await box('#camera_disconnect');
+    const connect = await box('#camera_connect');
+    expect(connect.x).toBeGreaterThan(disconnect.x);
+    expect(disconnect.x).toBeGreaterThan(status.x);
+    expect(Math.abs((status.y + status.height / 2) - (connect.y + connect.height / 2))).toBeLessThanOrEqual(2);
+    expect(connect.x + connect.width).toBeGreaterThan(card.x + card.width - 4);
+  });
+
+  test('TC-79k: Connect with an empty password asks for it without a red failure', async ({ page }) => {
+    await open(page);
+    await prepareFirstDevice(page);
+    await page.locator('#password').fill('');
+    await page.locator('#password').dispatchEvent('change');
+    page.on('dialog', (d) => d.dismiss().catch(() => {}));
+    await page.locator('#camera_connect').click();
+    await expect(statusText(page)).toHaveText('Enter the password to connect');
+    await expect(page.locator('#connection_status')).toHaveAttribute('data-phase', 'attention');
+    await expect(page.locator('#connection_hint')).toBeHidden();
+    await expect(page.locator('#password')).toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#password').pressSequentially('a');
+    await expect(page.locator('#password')).not.toHaveAttribute('aria-invalid', 'true');
+  });
 });
