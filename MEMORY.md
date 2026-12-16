@@ -4162,3 +4162,20 @@ stopped (window-ui SRS FR-6.15). Non-obvious points:
   indicator never worked. Subscribe through `playerEventHub.ts`'s `subscribePlayerEvent()` (fed by
   `playerEvents.ts`'s `fanOut()`), and identify the player via `event.target`.
 - **`#use_waiting_icon` is no longer a dead control** on the new page; TC-25's list dropped it.
+
+## Playback UI cleanup (2026-12-16)
+
+From a Playback-screen review the user asked for, then "implement all" (window-ui SRS FR-7.9,
+event-timeline SRS FR-17). Non-obvious points:
+- **`#timestamp_date`/`#timestamp_time` are hidden, not removed.** `videoControl.ts`'s STOPPED branch
+  reads them to resume from the last position; the visible `#timestamp_readout` is text, because native
+  time inputs render in the browser's locale ("오후 12시00분32.736초"). Selected Time's own time inputs
+  are still native and still locale-rendered.
+- **Go Live stops first and switches on STOPPED**, so the Playback-only STOPPED reset still sees
+  `playType` PLAYBACK.
+- **I Frame Only does nothing today**: `#iframe` shares FR-6.4's FrameDrop handler, and the player's
+  `iframe` attribute turns itself ON on any change (even removal), so it can't be switched off from the
+  page. Needs a player-package fix first.
+- **Mock data quirk for tests**: the calendar's recording day is not the day the timeline fixture
+  covers (the fixture is anchored to server start time), so a playhead test must use a preset (1D)
+  window, not the Calendar day's.

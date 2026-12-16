@@ -85,6 +85,10 @@
    immediately left of .event-timeline-presets inside .event-timeline-
    toolbar-left. Empty (no select rendered) hides entirely -- see
    event-timeline.ts's renderOverlappedIds(). */
+.event-timeline-overlapped-id[hidden] {
+  display: none;
+}
+
 .event-timeline-overlapped-id {
   display: flex;
   align-items: center;
@@ -185,16 +189,50 @@
   text-align: center;
 }
 
-/* Selected Time (docs/event-timeline-component/SRS.md FR-11) */
+/* Selected Time (docs/event-timeline-component/SRS.md FR-11) -- a compact
+   range chip at the start of the toolbar (v2.9). */
 .event-timeline-selected-time {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
   font-size: 11px;
   color: var(--font-color);
-  padding: 2px 0 4px;
-  border-bottom: 1px solid var(--border-color);
+  padding: 2px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--surface-alt);
+}
+
+.event-timeline-selected-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.event-timeline-selected-end[hidden] {
+  display: none;
+}
+
+.event-timeline-selected-arrow {
+  color: var(--text-muted);
+}
+
+.event-timeline-selected-time input[type="date"],
+.event-timeline-selected-time input[type="time"] {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Wide enough for the full "2026-12-16" / "00:00:00" plus the picker icon. */
+.event-timeline-selected-time input[type="date"] {
+  min-width: 124px;
+}
+
+.event-timeline-selected-time input[type="time"] {
+  min-width: 118px;
 }
 
 .event-timeline-selected-time-label {
@@ -477,6 +515,30 @@
   z-index: 5;
 }
 
+/* v2.9: playhead time label, right of the line (left of it near the end). */
+.event-timeline-custom-time-label {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-timeline-custom-time-label-flip {
+  left: auto;
+  right: 4px;
+}
+
+.event-timeline-custom-time-label:empty {
+  display: none;
+}
+
 /* Drag hit-target (FR-14, only when onCustomTimeSeek is provided) -- a
    separate, wider transparent element from `.event-timeline-custom-time`
    above, centered on the same position via negative margin so its own
@@ -560,6 +622,14 @@
   font-size: 10px;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+.event-timeline-axis-tick-first {
+  transform: none;
+}
+
+.event-timeline-axis-tick-last {
+  transform: translateX(-100%);
 }
 
 /* Mobile (<=768px, matches window.css's breakpoint): the fixed 150px label

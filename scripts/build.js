@@ -386,6 +386,11 @@ function buildSharedV2({ dev = false } = {}) {
     path.join(ROOT, 'src', 'shared-v2', 'css', 'stream-loader.css'),
     path.join(DIST_SHARED_V2, 'css', 'stream-loader.css')
   );
+  // src/shared-v2/-only (FR-7.9 Playback UI: transport group, readout, calendar legend).
+  copyFile(
+    path.join(ROOT, 'src', 'shared-v2', 'css', 'playback-ui.css'),
+    path.join(DIST_SHARED_V2, 'css', 'playback-ui.css')
+  );
   // src/shared-v2/-only (FR-2.6 dynamic split layout, docs/window-ui/DESIGN.md) --
   // overrides window.css's static #container/#left_panel/#right_panel/#drag
   // rules (desktop split + <=768px breakpoint alike) for shared-v2 only; not
@@ -493,6 +498,7 @@ function buildSharedV2({ dev = false } = {}) {
     copyFile(path.join(DIST_SHARED_V2, 'css', 'toast.css'), path.join(realTargetDir, 'css', 'toast.css'));
     copyFile(path.join(DIST_SHARED_V2, 'css', 'control-panel.css'), path.join(realTargetDir, 'css', 'control-panel.css'));
     copyFile(path.join(DIST_SHARED_V2, 'css', 'stream-loader.css'), path.join(realTargetDir, 'css', 'stream-loader.css'));
+    copyFile(path.join(DIST_SHARED_V2, 'css', 'playback-ui.css'), path.join(realTargetDir, 'css', 'playback-ui.css'));
     // window.html's new favicon <link>s -- a no-op re-copy for DIST_EXT
     // (already has icons/ from the extension-only copy below), but the only
     // place dist/nodejs/examples/public/icons/ ever gets created, since that

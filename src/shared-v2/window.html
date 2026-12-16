@@ -36,6 +36,7 @@
     <link rel="stylesheet" type="text/css" href="css/toast.css" async>
     <link rel="stylesheet" type="text/css" href="css/control-panel.css" async>
     <link rel="stylesheet" type="text/css" href="css/stream-loader.css" async>
+    <link rel="stylesheet" type="text/css" href="css/playback-ui.css" async>
     <link rel="stylesheet" type="text/css" href="css/calendar.css" async>
     <link rel="stylesheet" type="text/css" href="css/modal.css" async>
 
@@ -330,6 +331,42 @@
                       <button id="stop_button">Stop</button>
                       <button id="pause_button">Pause</button>
                       <button id="resume_button">Resume</button>
+                      <!-- FR-7.9 (v2.91): Playback transport, next to Play/Pause instead of a
+                           separate row; shown only in Playback (playbackCalendar.ts's
+                           updatePlaybackSunapiUIVisibility()). -->
+                      <span id="playback_transport" class="playback-transport" hidden>
+                        <button id="backward" class="step-button" title="Step back one frame" aria-label="Step back one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10" rx="0.5"/><path d="M14 3v10L5.5 8z"/></svg></button>
+                        <button id="forward" class="step-button" title="Step forward one frame" aria-label="Step forward one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3v10l8.5-5z"/><rect x="12" y="3" width="2" height="10" rx="0.5"/></svg></button>
+                        <select id="speed" title="Playback speed" aria-label="Playback speed">
+                          <option value="0.25">0.25x</option>
+                          <option value="0.5">0.5x</option>
+                          <option value="0.75">0.75x</option>
+                          <option value="+0.0">+0.0x</option>
+                          <option value="1" selected>1x</option>
+                          <option value="2">2x</option>
+                          <option value="4">4x</option>
+                          <option value="8">8x</option>
+                          <option value="16">16x</option>
+                          <option value="32">32x</option>
+                          <option value="64">64x</option>
+                          <option value="128">128x</option>
+                          <option value="256">256x</option>
+                          <option value="-0.25">-0.25x</option>
+                          <option value="-0.5">-0.5x</option>
+                          <option value="-0.75">-0.75x</option>
+                          <option value="-0.0">-0.0x</option>
+                          <option value="-1">-1x</option>
+                          <option value="-2">-2x</option>
+                          <option value="-4">-4x</option>
+                          <option value="-8">-8x</option>
+                          <option value="-16">-16x</option>
+                          <option value="-32">-32x</option>
+                          <option value="-64">-64x</option>
+                          <option value="-128">-128x</option>
+                          <option value="-256">-256x</option>
+                        </select>
+                        <button id="go_live" class="go-live-button" title="Switch to Live and play">● Go Live</button>
+                      </span>
                       <button id="capture_button">Download Img.</button>
                       <button id="capture2_button">Capture</button>
                     </div>
@@ -406,6 +443,12 @@
                     <div class="field-row">
                       <div id="playback_calendar"></div>
                     </div>
+                    <!-- FR-7.9 (v2.91): what the calendar's colours mean. -->
+                    <div id="playback_calendar_legend" class="calendar-legend" aria-label="Calendar legend">
+                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-recording"></span>Recording</span>
+                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-selected"></span>Selected</span>
+                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-empty"></span>No recording</span>
+                    </div>
                     <!-- Rule used to be a static field here (a "calendar_search_area"
                          field-row, shown/hidden together with Overlapped Id).
                          Manual Start/End Time lived here too until the v2.0
@@ -439,53 +482,13 @@
                        is simply this row's only child, unaffected. -->
                   <div class="field event-timeline-slot" id="timeline"></div>
                 </div>
-                <!-- Video-playback controls (Forward/Backward/Speed, ISO Type
-                     Data Time, Seeking Date/Time, BestshotFilter) -- these
-                     control an already-playing stream, they are not part of
-                     either flow's *search* UI, so (like #timeline above) this
-                     is a deliberate SIBLING of #playback_control/
-                     #playback_control_calendar, gated only on Playback mode
-                     itself (isPlayback), not on showManual/showCalendar. This
-                     used to live nested inside #playback_control, which meant
-                     switching to the Calendar/SUNAPI flow hid Seeking Date/
-                     Time (and every other control here) along with the manual
-                     search fields they had nothing to do with -- reported
-                     directly by the user. -->
+                <!-- Playback-only filter (BestshotFilter). Forward/Backward/Speed moved
+                     to #playback_transport next to Play/Pause (FR-7.9, v2.91). Gated
+                     on Playback mode itself (isPlayback), not on which search flow
+                     is active -- see updatePlaybackSunapiUIVisibility(). -->
                 <div id="playback_video_controls" class="panel-subgroup" style="display:none;">
+                  <p class="subgroup-title">Playback filter</p>
                   <div class="field-row">
-                    <div class="field">
-                      <label class="switch">Control:</label>
-                      <button id="forward">Forward</button>
-                      <button id="backward">Backward</button>
-                      <select id="speed">
-                        <option value="0.25">0.25x</option>
-                        <option value="0.5">0.5x</option>
-                        <option value="0.75">0.75x</option>
-                        <option value="+0.0">+0.0x</option>
-                        <option value="1" selected>1x</option>
-                        <option value="2">2x</option>
-                        <option value="4">4x</option>
-                        <option value="8">8x</option>
-                        <option value="16">16x</option>
-                        <option value="32">32x</option>
-                        <option value="64">64x</option>
-                        <option value="128">128x</option>
-                        <option value="256">256x</option>
-                        <option value="-0.25">-0.25x</option>
-                        <option value="-0.5">-0.5x</option>
-                        <option value="-0.75">-0.75x</option>
-                        <option value="-0.0">-0.0x</option>
-                        <option value="-1">-1x</option>
-                        <option value="-2">-2x</option>
-                        <option value="-4">-4x</option>
-                        <option value="-8">-8x</option>
-                        <option value="-16">-16x</option>
-                        <option value="-32">-32x</option>
-                        <option value="-64">-64x</option>
-                        <option value="-128">-128x</option>
-                        <option value="-256">-256x</option>
-                      </select>
-                    </div>
                     <!-- Seeking Date/Time used to be a separate, static field
                          pair here. Unified into #timestamp_date/#timestamp_time
                          (dynamically created in #live_control, same as 'live'

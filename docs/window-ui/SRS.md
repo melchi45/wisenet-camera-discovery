@@ -132,6 +132,7 @@
 | 2.88 | 2026-12-16 | Youngho Kim | Added FR-12.10 (`src/shared-v2/`-only): the Discovery panel gets the same header controls as Debug/ONVIF — a "Use" checkbox, a "Clear" button and a Beautify On/Off switch (default Off) — and the RTSP panel a "Clear" button. Requested directly by the user. `socket.ts`'s own `#result` writes are now routed through the page's append path. See DESIGN.md v2.11. |
 | 2.89 | 2026-12-16 | Youngho Kim | Added FR-4.12 (`src/shared-v2/`-only): Control panel layout — a connection card with Connect/Disconnect and a status line that names the failure reason, a device summary card, Video/Audio/Tools/Advanced tabs, and discovery-table row actions (Connect, web page), double-click to connect, recent devices and a collapsible list. Requested directly by the user ("implement all" of the proposed Control-panel review). FR-3.1's label typo fixed. See DESIGN.md v2.12. |
 | 2.90 | 2026-12-16 | Youngho Kim | Added FR-6.15 (`src/shared-v2/`-only): stream-stall loader. Reported directly by the user: the player's own `div#loader.loader` stayed on screen after playback had stopped. The package loader is now turned off (FR-14.2 `.loading = false`) and replaced by a page overlay that shows only while the player is PLAYING and no video frame has arrived for 2.5 s (or the player reports `waiting`), and says whether RTSP traffic (e.g. GET_PARAMETER keep-alives) is still arriving. Stop/Pause/close always hide it. `#use_waiting_icon` is now wired (removed from the dead-controls table). See DESIGN.md v2.13. |
+| 2.91 | 2026-12-16 | Youngho Kim | Added FR-7.9 (`src/shared-v2/`-only): Playback UI cleanup from a review the user asked for, then "implement all": transport group next to Play/Pause (frame-step icons, speed, Go Live), one locale-independent position readout, Playback filter row, calendar legend, FrameDrop hidden in Playback; plus the Event Timeline changes in `docs/event-timeline-component/SRS.md` v2.19 (playhead label, axis end labels, Selected Time chip, single Overlapped Id hidden). See DESIGN.md v2.14. |
 
 ## Conventions
 
@@ -1073,6 +1074,26 @@
     `onRangePresetSelect` — **v2.0**: a subsequent 1H/6H/1D/1W/1M/1Y click on that timeline re-runs
     this same Overlapped Id + Timeline sequence for `[now-preset, now]` instead of the clicked day's
     own range, via that same `runOverlappedAndTimelineSearch()`.
+
+- **FR-7.9 (v2.91, `src/shared-v2/` only): Playback UI.**
+  1. **Transport.** `#backward`/`#forward`/`#speed` and a new `#go_live` button sit in
+     `#playback_transport` inside `#live_control`, right after Resume, shown only in Playback
+     (`updatePlaybackSunapiUIVisibility()`). Step buttons are icons with `aria-label`/`title`
+     "Step back one frame"/"Step forward one frame"; their behavior (FR-6.11) is unchanged.
+  2. **Go Live.** Switches Play Type to Live and presses Play. If the player is not STOPPED it is
+     stopped first, and the switch waits for its STOPPED `statechange` (so FR-6.9's Playback STOPPED
+     handling still runs), with a 5 s fallback. Play is pressed only when `#play_button` is enabled.
+  3. **Position readout.** `#timestamp_date`/`#timestamp_time` keep their values (FR-7.7) but are
+     hidden; `#timestamp_readout` shows `YYYY-MM-DD HH:mm:ss.mmm` (plus ` UTC` when the player gave
+     only UTC digits). Native time inputs render per browser locale (e.g. "오후 12시00분32.736초").
+     Removed on STOPPED together with the inputs.
+  4. **Playback filter.** `#playback_video_controls` holds only BestshotFilter (FR-6.13), titled
+     "Playback filter".
+  5. **Calendar legend.** `#playback_calendar_legend` under the calendar: Recording / Selected / No
+     recording, using the calendar's own colours.
+  6. **FrameDrop** (`#framedrop_info`) is hidden in Playback (it is a live-latency control). I Frame
+     Only stays; note it is still bound to FR-6.4's shared handler, which applies FrameDrop only.
+  7. Event Timeline presentation: `docs/event-timeline-component/SRS.md` FR-17.
 
 ## FR-8: Audio
 

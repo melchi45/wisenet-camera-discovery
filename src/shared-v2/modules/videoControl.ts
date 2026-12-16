@@ -5,6 +5,7 @@ import { mountSwitch } from '../../component/switch/switch';
 import { state } from './state';
 import { appendLogPanelLine, beautifyXml, changedebug, changeonvif, fastJsonStringfy, scrollbottom } from './helpers';
 import { updatePlaybackSunapiUIVisibility } from './playbackCalendar';
+import { subscribePlayerEvent } from './playerEventHub';
 
 declare var AuthError: any;
 declare var RTSPOverWebSocketBaseError: any;
@@ -111,6 +112,58 @@ export function play(): void {
     } else if (error instanceof RTSPOverWebSocketBaseError) {
       (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.errorCode) + '<br>Error: ' + error.message + '</h4></div>');
     }
+  }
+}
+
+/** FR-7.9 (v2.91): "Go Live" -- leave Playback and play the live stream.
+ *  A playing/paused Playback session is stopped first, and the switch to
+ *  Live waits for its STOPPED statechange so onstatechange()'s Playback-
+ *  only STOPPED handling (resume position) still runs with playType
+ *  PLAYBACK. Play is only pressed when #play_button is enabled, i.e. the
+ *  session can actually play. */
+let goLivePending = false;
+let goLiveFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+function finishGoLive(): void {
+  goLivePending = false;
+  if (goLiveFallbackTimer !== null) {
+    clearTimeout(goLiveFallbackTimer);
+    goLiveFallbackTimer = null;
+  }
+  const liveRadio = document.getElementById('live_radio') as HTMLInputElement | null;
+  if (liveRadio !== null && !liveRadio.checked) {
+    liveRadio.click();
+  }
+  if (!(document.getElementById('play_button') as HTMLButtonElement).disabled) {
+    play();
+  }
+}
+
+export function goLive(): void {
+  let readyState: unknown;
+  try {
+    readyState = state.getSelectedPlayer()?.readyState;
+  } catch {
+    readyState = undefined;
+  }
+  const active = readyState !== undefined && readyState !== RTSPOverWebSocketPlayState.STOPPED;
+  if (!active) {
+    finishGoLive();
+    return;
+  }
+  goLivePending = true;
+  // A STOPPED that never arrives must not leave the button doing nothing.
+  goLiveFallbackTimer = setTimeout(() => {
+    if (goLivePending) {
+      finishGoLive();
+    }
+  }, 5000);
+  onStopClick();
+}
+
+function onStateChangeForGoLive(evt: any): void {
+  if (goLivePending && evt?.detail?.readyState === RTSPOverWebSocketPlayState.STOPPED) {
+    finishGoLive();
   }
 }
 
@@ -395,6 +448,7 @@ export function onstatechange(evt: any): void {
       const lastTimestampTime = (document.getElementById('timestamp_time') as HTMLInputElement | null)?.value;
       document.getElementById('timestamp_date')?.remove();
       document.getElementById('timestamp_time')?.remove();
+      document.getElementById('timestamp_readout')?.remove();
       // FR-14: ontimestamp() (playback.ts) stops firing once playback
       // isn't PLAYING, so nothing else would ever clear its timeline
       // marker on stop -- without this it stays frozen at the last
@@ -617,6 +671,8 @@ export function setupVideoControl(): void {
   document.getElementById('resume_button')!.addEventListener('click', resume);
   document.getElementById('forward')!.addEventListener('click', forward);
   document.getElementById('backward')!.addEventListener('click', backward);
+  document.getElementById('go_live')!.addEventListener('click', goLive);
+  subscribePlayerEvent('statechange', onStateChangeForGoLive);
   document.getElementById('capture_button')!.addEventListener('click', capture);
   document.getElementById('capture2_button')!.addEventListener('click', capture2);
   (document.getElementById('play_button') as HTMLButtonElement).disabled = true;
