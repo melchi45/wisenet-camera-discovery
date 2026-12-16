@@ -17,6 +17,7 @@ import { setupScreen } from './modules/screen';
 import { setupDebugPanels } from './modules/debugPanels';
 import { setupOnvifEventToast } from './modules/onvifEventToast';
 import { setupLogDock } from './modules/logDock';
+import { setupConnectionPanel } from './modules/connectionPanel';
 import { setupDiscovery } from './modules/discovery';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
@@ -59,6 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // FR-2.8: after setupDebugPanels() (the four <details> it mounts are the
   // dock's tabs).
   setupLogDock();
+  // FR-4.12: connection card, device summary, Control tabs, recent devices.
+  // Before setupDiscovery(), whose initial onPlayerSelect() may already
+  // start a SUNAPI chain that reports into the status line.
+  setupConnectionPanel();
 
   setupDiscovery();
   setupModals();

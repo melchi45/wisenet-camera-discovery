@@ -15,6 +15,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-09-16 | Youngho Kim | Initial PRD. |
+| 1.1 | 2026-12-16 | Youngho Kim | FR-12.10 in `docs/window-ui/` (`src/shared-v2/`): every `#result` line, `socket.ts`'s included, now goes through `appendLogPanelLine()`, so Discovery's search stays in sync and its lines are archived on append. The `#result` gaps below are closed for `src/shared-v2/`; left in place as history. |
 
 ## Problem
 
@@ -46,7 +47,7 @@ page for a long session (see [MRD.md](MRD.md)).
 - **Discovery's `#result` archive can go stale against newly-arrived content.** `socket.ts`
   (`displayResult()`/`logStatus()`) is reused unmodified from `src/shared/` and isn't wired to
   `notifyContentChanged()`/`appendToArchive()` — same asymmetry `../textarea-search-component/`
-  already documents for that panel.
+  already documents for that panel. *(Closed in `src/shared-v2/` by `docs/window-ui/` FR-12.10, v1.1.)*
 - **Not applied to `src/shared/`.** `src/shared-v2/`-only, consistent with every other feature added
   to this reimplementation.
 

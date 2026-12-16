@@ -45,6 +45,15 @@ class State {
   // above -- not a retroactive reformat of already-appended lines.
   onvifBeautify = true;
 
+  // FR-12.10: the Discovery panel's own "Use" checkbox and Beautify toggle.
+  // useDiscovery gates every #result append (socket.ts's status lines and
+  // per-device JSON lines alike -- see debugPanels.ts's
+  // installDiscoveryLogHooks()); it never gates the `discover` event, so the
+  // discovery table keeps filling. discoveryBeautify defaults to Off so the
+  // panel keeps its one-line-per-device output unless the user asks.
+  useDiscovery = true;
+  discoveryBeautify = false;
+
   // FR-4.5 (control-panel-data-binding.md §3)
   deviceInformation: any = {};
   device = {

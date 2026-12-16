@@ -23,6 +23,7 @@
 | 1.8 | 2026-09-17 | Youngho Kim | Root-cause redesign of the append path itself, after the user asked for a fundamental review of log-panel memory use rather than another incremental cap tweak. The three previous fixes (FR-25/FR-29/FR-30) all changed how OFTEN work ran; none touched the fact that `appendLogPanelLine()` copied the ENTIRE buffer on EVERY append (`el.value + data`, then assigning it back) whether or not anything was trimmed — tens of MB/sec of large-string garbage for a per-video-frame source. Added FR-31 (append/trim via `setRangeText()`, no `value` read-back), FR-32 (archive on append rather than on trim, with live-match de-duplication in the results list), FR-33 (both ceilings user-configurable via the Settings Dashboard), and FR-34 (`#result` bounded too — it had no ceiling at all, since `socket.ts` writes it directly). Browser-verified before the rewrite that `setRangeText()` ignores `maxlength`, fires no `input` event, and that `'preserve'` keeps a selection intact — see `MEMORY.md`. |
 | 1.9 | 2026-12-14 | Youngho Kim | FR-1 revised: a `scroll` event away from the bottom pauses only if real user input (`wheel`/`touchmove`/`pointerdown`/`keydown` on the target) happened within the last 1s; arriving at the bottom (FR-2) always resumes and clears that intent. Needed because `src/shared-v2/` FR-12.8 now defers the auto-scroll to the next animation frame, so content-driven `scroll` events (front trim, growth) land off-bottom and used to latch the panel into "paused" permanently. Found live against a TID-A801's per-frame ONVIF metadata. |
 | 1.7 | 2026-09-16 | Youngho Kim | A follow-up report after v1.6 shipped: memory still climbing specifically while the ONVIF Information panel actively received data, even with FR-25/FR-29 in place. A genuinely different root cause from either: `appendLogPanelLine()` re-trimmed the ENTIRE buffer (O(buffer size) read-back+scan+copy) on literally every single over-cap append once the panel reached steady state — for a per-video-frame source, continuous high-frequency large-string churn that outpaces GC reclamation, which is what showed up as climbing memory even though the cap itself genuinely held. Added FR-30 (trim hysteresis — trim less often, not less thoroughly). Planned via `EnterPlanMode`/`ExitPlanMode` before implementation, per the user's explicit request for a root-cause fix plan. |
+| 1.9 | 2026-12-16 | Youngho Kim | FR-12.10 in `docs/window-ui/` (`src/shared-v2/`): every `#result` line, `socket.ts`'s included, now goes through `appendLogPanelLine()`, so Discovery's search stays in sync and its lines are archived on append. The `#result` gaps below are closed for `src/shared-v2/`; left in place as history. FR-34's `discover`-event trim stays as a backstop. |
 
 ## Definitions
 
@@ -266,7 +267,7 @@ export function notifyContentChanged(targetId: string): void;
   of the page. `debugPanels.ts` now applies the same numeric trim (`helpers.ts`'s `trimLogPanel()`)
   on the `discover` event `socket.ts` already dispatches on `window`. Trimmed `#result` content is
   NOT archived — there is no append-time hook to archive from without forking `socket.ts`; accepted
-  gap, documented in DESIGN.md.
+  gap, documented in DESIGN.md. *(Closed in `src/shared-v2/` by `docs/window-ui/` FR-12.10, v1.9.)*
 
 ## Non-functional requirements
 

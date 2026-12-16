@@ -23,6 +23,7 @@
 | 1.8 | 2026-09-17 | Youngho Kim | Requested fundamental review of log-panel memory use. Added FR-31..FR-34 and "The append path itself was the cost, not how often it trimmed" below — `appendLogPanelLine()` now splices via `setRangeText()` instead of rebuilding `value`, trims from its own numeric line accounting, archives on append, reads both ceilings from the Settings Dashboard, and `#result` (previously uncapped entirely) is bounded via the `discover` event. Planned and approved via `EnterPlanMode`/`ExitPlanMode`, with the three `setRangeText()` assumptions browser-verified by a throwaway probe first. |
 | 1.9 | 2026-12-14 | Youngho Kim | SRS FR-1 v1.9: pausing now also requires recent user input (`lastUserScrollIntentAt`, 1000ms window, cleared on reaching the bottom). Host-side context: `src/shared-v2/` FR-12.8 defers the auto-scroll to `requestAnimationFrame` to stop a per-line forced layout that froze the page on a TID-A801's ONVIF feed; without this, the browser's own content-change `scroll` events latched panels into "paused". Also: this component was bundled twice in the shipped `window.js` when built from a lowercase-drive cwd, so `shouldAutoScrollToBottom()` queried an empty controller map and always returned `true` — fixed in `scripts/build.js` (see repo `MEMORY.md`). |
 | 1.7 | 2026-09-16 | Youngho Kim | A follow-up report after v1.6 shipped: memory still climbing specifically while ONVIF Information actively received data. Added FR-30 and "Trim hysteresis: the cap itself was never the leak" below — planned with the user via `EnterPlanMode`/`ExitPlanMode` before implementation, per their explicit request for a root-cause fix plan (not an immediate patch). |
+| 1.9 | 2026-12-16 | Youngho Kim | FR-12.10 in `docs/window-ui/` (`src/shared-v2/`): every `#result` line, `socket.ts`'s included, now goes through `appendLogPanelLine()`, so Discovery's search stays in sync and its lines are archived on append. The `#result` gaps below are closed for `src/shared-v2/`; left in place as history. |
 
 ## Why a new component, not an addition to `mountDisclosure()`
 
@@ -389,7 +390,9 @@ directly and is reused unmodified (`docs/window-ui/PRD.md`'s Non-Goals), so it n
 event `socket.ts` already dispatches on `window` and applies the same numeric trim, without forking
 `socket.ts`. Its trimmed content is not archived (there is no append-time hook to archive from);
 discovery output is low-volume and already mirrored in the discovery table, so that is an accepted
-gap rather than a reason to fork.
+gap rather than a reason to fork. *(v1.9: since `docs/window-ui/` FR-12.10, `debugPanels.ts` routes
+`socket.ts`'s `#result` writes through `appendLogPanelLine()` without forking it, so those lines are
+archived on append and the `discover`-event trim is only a backstop.)*
 
 **Capacity became a setting, not a constant.** Both ceilings now come from the Settings Dashboard
 (`getLogPanelSettings()`), read fresh per append, defaulting to the previous constants so nothing
@@ -563,7 +566,7 @@ scroll position or selection, so a log line arriving elsewhere on the page never
 from under a user who's mid-search. `#result` (Discovery) has no such call site to hook into at all
 — `socket.ts`'s `displayResult()`/`logStatus()` are reused unmodified from `src/shared/`
 (PRD.md's Non-Goals) — so an active search there can go stale against newly-arrived discovery
-results; documented as a known, accepted gap rather than forking `socket.ts` just for this.
+results; documented as a known, accepted gap rather than forking `socket.ts` just for this. *(Closed in `src/shared-v2/` by `docs/window-ui/` FR-12.10, v1.9.)*
 
 ## Idempotency
 

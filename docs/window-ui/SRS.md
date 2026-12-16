@@ -129,6 +129,8 @@
 | 2.85 | 2026-12-15 | Youngho Kim | FR-4.10: on an `https://` page the lock never reached the player. It ran before any player was selected, so `changehttptype()`/`onchangehttptype()` threw silently, and `onPlayerSelect()` then copied the markup default `port="80"` back into `#port`. The result was HTTPS radios + port 80 + `player.https` false, so SUNAPI went to `https://<host>:80`. Reported directly by the user on GitHub Pages. The lock now writes `#port` and every player's `.port`/`.https` directly. |
 | 2.86 | 2026-12-16 | Youngho Kim | Added FR-12.9 (`src/shared-v2/`-only): ONVIF event popups. A `tt:Event` notification that turns on pops a short toast over the video (label, source, time), independent of the ONVIF Information panel's "Use" checkbox, configurable in the ⚙️ Settings dashboard. New component `src/component/toast/` — see `docs/toast-component/`. Requested directly by the user. See DESIGN.md v2.09. |
 | 2.87 | 2026-12-16 | Youngho Kim | Added FR-2.8 (`src/shared-v2/`-only): log dock. The four log panels (FR-12) move from `#control-panel` into `#log_dock` under the video, as a one-open-at-a-time tab row; a new `#stage` wrapper takes over FR-2.6's row-mode split from `#video-panel`. Requested directly by the user (the right column was far too long). See DESIGN.md v2.10. |
+| 2.88 | 2026-12-16 | Youngho Kim | Added FR-12.10 (`src/shared-v2/`-only): the Discovery panel gets the same header controls as Debug/ONVIF — a "Use" checkbox, a "Clear" button and a Beautify On/Off switch (default Off) — and the RTSP panel a "Clear" button. Requested directly by the user. `socket.ts`'s own `#result` writes are now routed through the page's append path. See DESIGN.md v2.11. |
+| 2.89 | 2026-12-16 | Youngho Kim | Added FR-4.12 (`src/shared-v2/`-only): Control panel layout — a connection card with Connect/Disconnect and a status line that names the failure reason, a device summary card, Video/Audio/Tools/Advanced tabs, and discovery-table row actions (Connect, web page), double-click to connect, recent devices and a collapsible list. Requested directly by the user ("implement all" of the proposed Control-panel review). FR-3.1's label typo fixed. See DESIGN.md v2.12. |
 
 ## Conventions
 
@@ -246,10 +248,11 @@
     ratio (`--video-aspect`, set by `onResize()`; 16:9 before a stream) that fits both its width and
     its height. The box still matches the video exactly (no letterbox).
   - A closed tab shows a badge with the number of lines appended since it was last open (`999+` cap);
-    opening it clears the badge. `#result`'s count comes from the `discover` event.
+    opening it clears the badge. Every panel's count comes from `appendLogPanelLine()` (since FR-12.10
+    also `#result`'s).
 
 - **FR-3.1**: `#player_list_div` (empty in the markup) gets a `<label for="player_list">`
-  ("Plyaer List: " — typo preserved, user-visible legacy text) and a `<select id="player_list">`
+  ("Player List: " — `src/shared/` keeps its "Plyaer" typo; fixed here in v2.89) and a `<select id="player_list">`
   appended to it once at setup, *before* anything else touches `#player_list` — its `change`
   listener (`on_player_select()`) is attached at this same creation step, not separately. One
   `<option>` per `<rtsp-over-websocket>` element found on the page is appended after this; selecting
@@ -354,6 +357,51 @@
   silently returns: it sets `state.sunapiInitRerunRequested`, and the running chain's end
   (`settleSunapiInit()`) runs exactly one more chain against the current fields (re-checking SUNAPI On
   if the old-target chain had failed).
+- **FR-4.12 (`src/shared-v2/`-only, v2.89): Control panel layout.** Requested directly by the user.
+  Every existing control keeps its id and behavior; only its place changes.
+  - **FR-4.12.1 Connection card** (`#device.connect-card`, top of Control): `#hostname`, `#port`,
+    `#http_type_toggle`, `#username`/`#password`, `#native_tls_proxy_field`, and two new buttons.
+    - `#camera_connect` turns the SUNAPI switch On (or, if already On, re-runs
+      `initSunapiManager()`); when that chain succeeds it starts Play once (FR-6.1's `play()`), unless
+      the player is already playing. Disabled while a chain is running.
+    - `#camera_disconnect` stops a Playing/Paused stream and turns SUNAPI Off. Enabled while
+      connected, connecting, or streaming.
+    - `#connection_status` (`data-phase` = `idle`/`connecting`/`connected`/`failed`) shows
+      "Not connected", "Connecting to <protocol>://<host>:<port> …", "Connected · <Model> · FW
+      <FirmwareVersion>" (target address until `deviceinfo` arrives), or a failure reason, plus
+      `#stream_status` ("● Live", "● Playback", "Paused") while the selected player streams.
+    - A failed chain names its reason in `#connection_status_text` and what to do in
+      `#connection_hint`: a `checkUserAccount()` AuthError → "Missing connection details"; SUNAPI
+      code 401 → "Authentication failed (401)"; 490 → "Account locked (490)"; 408 → "Timed out
+      (408)"; 0 (request never completed) → "Camera not reachable", with a certificate hint when the
+      protocol is HTTPS (the "Bypass Untrusted Certificate" option only in the extension); anything
+      else → "SUNAPI error <code>" + its message. The existing error popups are unchanged.
+    - Any SUNAPI Off (switch, Disconnect, Discovery selection, cancelled chain) returns the status to
+      "Not connected".
+  - **FR-4.12.2 Device summary** (`#device_summary`, shown only while connected): Model, Name,
+    Firmware, Serial, MAC (`system.cgi deviceinfo`), Address, Channels, Time zone, SUNAPI (CGI) and
+    ONVIF versions, and capability badges for what the page already detects (SIP call, Fisheye,
+    Motion detection, Temperature, Early fire detection). Camera-supplied text is set as text.
+  - **FR-4.12.3 Control tabs** (`#control_tabs`, ARIA tablist; ←/→/Home/End move between tabs; the
+    last tab is kept in `localStorage` `wisenet-control-tab`):
+    - **Video** (default): Player List, Type, Channel, Profile; Video Control; Playback (manual and
+      Calendar flows, Timeline); Video Source; Fisheye.
+    - **Audio**: Audio Control, Volume, Talk, SIP Call, Audio shift.
+    - **Tools**: Backup, Instant playback (incl. Seek), Screen.
+    - **Advanced**: SUNAPI, GMT, Timezone, Language, Is Android?, Show Statistics, Reconnect,
+      Renderer Type, Audio Transcode Type.
+  - **FR-4.12.4 Discovery list** (FR-2):
+    - Each table row ends with a Connect (▶) and an Open web page (🌐) button, drawn by CSS so the row's
+      text is still the six cells. Connect selects the row (FR-2.5) if needed and runs FR-4.12.1's
+      Connect; the web button opens the row's Http URL, or `<protocol>://<ip>:<port>/` when it has
+      none, in a new tab, without changing the selection. Double-clicking a row connects too.
+    - `#recent_devices`: up to 6 chips for devices connected to successfully, newest first, stored in
+      `localStorage` `wisenet-recent-devices` as `{name, ip, port, protocol}` only — never the user
+      name or password. Name is the device's Model (else its discovered name). Clicking a chip applies
+      it like a row selection (FR-2.5, so FR-4.10's port lock still applies outside the extension)
+      and connects.
+    - `#discovery_collapse` ("Hide list"/"Show list") hides `#discovery_body` (search, table,
+      topology); the recent-device chips stay visible.
 
 ## FR-5: Video Source / Profile List
 
@@ -1457,6 +1505,25 @@
     element's (the video's) top-right corner, not inside `#video-panel`. Hover pauses auto-dismiss; × dismisses; clicking the toast
     opens `#onvif_disclosure` and scrolls it into view. All camera-supplied text is set as text,
     never as markup.
+- **FR-12.10** (`src/shared-v2/`-only, v2.88): **Discovery and RTSP panel controls.** Requested
+  directly by the user.
+  - `#discovery_disclosure`'s `<summary>` holds `#use_discovery` ("Use", default checked) and
+    `#clear_discovery` ("Clear"); its content starts with a Beautify On/Off switch
+    (`#discovery_beautify_toggle`, `mountSwitch()` `segmented`, wrapping `#discovery_beautify`,
+    default **Off**, so the panel keeps its one-line-per-device output unless asked).
+    `#rtsp_disclosure`'s `<summary>` holds `#clear_rtsp` ("Clear"). Clicking any of them does not
+    toggle its tab (`mountDisclosure()`'s `headerCheckboxId`/`headerButtonId`).
+  - Every `#result` line goes through `helpers.ts`'s `appendDiscoveryLogText()` →
+    `appendLogPanelLine()` (FR-12.7's ceiling, the log archive, FR-12.8's sticky-scroll and search
+    sync): `socket.ts`'s `logStatus()` status lines and `displayResult()` device lines in the page
+    (nodejs target, extension manual mode), as well as FR-2.7's extension runtime-message lines and
+    FR-1.6's static-demo lines. `#use_discovery` off drops them all; it never stops the `discover`
+    event, so the discovery table keeps filling.
+  - With Beautify on, a device line is `JSON.stringify(result, null, 2)` (indented, multi-line);
+    off, `JSON.stringify(result)` as before. Like FR-12.6, a toggle only affects later lines.
+  - `#clear_discovery`/`#clear_rtsp` empty `#result`/`#rtsp`; later appends continue normally.
+  - `socket.ts` itself is unchanged (still shared with `src/shared/`): `debugPanels.ts` replaces the
+    page's `socket.logStatus` and wraps `socket.displayResult` (see DESIGN.md).
 
 ## FR-13: Modals
 

@@ -42,6 +42,9 @@ async function connectToSipDevice(
   await page.locator('#password').fill('admin1234');
   await page.locator('#password').dispatchEvent('change');
   await page.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
+  // FR-4.12.3: the Audio controls (Talk, SIP Call) live on the Control
+  // panel's Audio tab.
+  await page.locator('#control_tab_audio_button').click();
 
   // Stub talk() so this spec doesn't need a real RTSP/WebSocket connection --
   // same technique used earlier this session to verify #talk_toggle's own

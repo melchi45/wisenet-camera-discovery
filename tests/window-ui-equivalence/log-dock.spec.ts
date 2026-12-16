@@ -1,6 +1,9 @@
 // docs/window-ui/TC.md TC-77 -- FR-2.8 log dock (src/shared-v2/modules/
 // logDock.ts + split-layout.css). New-page only (NEW_URL): src/shared-v2/-only,
 // same pattern as split-layout-persistence.spec.ts.
+// The RTSP tab is opened by clicking its title: since FR-12.10 its <summary>
+// also holds a Clear button, which can sit under the summary's centre point
+// (where a plain summary click lands) and deliberately does not toggle.
 
 import { test, expect, type Page } from '@playwright/test';
 import { NEW_URL } from '../../playwright.config';
@@ -40,14 +43,17 @@ test.describe('FR-2.8 log dock', () => {
       await expect(page.locator(`#${id} > summary`)).toBeVisible();
     }
     // Closed: the dock is only the tab row, and the resize handle is hidden.
-    expect((await box(page, '#log_dock')).height).toBeLessThan(140);
+    // (FR-12.10 added header controls to Discovery/RTSP, so at this test's
+    // narrow #stage the tabs wrap onto more rows -- compare against the tab
+    // row itself rather than a fixed pixel count.)
+    expect((await box(page, '#log_dock')).height).toBeLessThanOrEqual((await box(page, '#log_dock .log-dock-tabs')).height + 24);
     await expect(page.locator('#log_dock_drag')).toBeHidden();
   });
 
   test('TC-77b: opening a tab closes the others; the open panel fills the dock below the tab row', async ({ page }) => {
     await open(page);
     await page.locator('#debug_disclosure > summary').click();
-    await page.locator('#rtsp_disclosure > summary').click();
+    await page.locator('#rtsp_disclosure > summary .disclosure-title').click();
     const openStates = await page.evaluate((ids) => ids.map((id) => (document.getElementById(id) as HTMLDetailsElement).open), TABS);
     expect(openStates).toEqual([false, false, true, false]);
     await expect(page.locator('#stage')).toHaveClass(/log-dock-open/);
@@ -66,9 +72,9 @@ test.describe('FR-2.8 log dock', () => {
     }
 
     // Closing the open tab collapses the dock back to the tab row.
-    await page.locator('#rtsp_disclosure > summary').click();
+    await page.locator('#rtsp_disclosure > summary .disclosure-title').click();
     await expect(page.locator('#stage')).not.toHaveClass(/log-dock-open/);
-    expect((await box(page, '#log_dock')).height).toBeLessThan(140);
+    expect((await box(page, '#log_dock')).height).toBeLessThanOrEqual((await box(page, '#log_dock .log-dock-tabs')).height + 24);
   });
 
   test('TC-77c: a closed tab counts new lines in a badge; opening it clears the badge', async ({ page }) => {
@@ -84,7 +90,7 @@ test.describe('FR-2.8 log dock', () => {
     await expect(badge).toHaveText('5');
     await expect(page.locator('#debug_disclosure .log-dock-badge')).toBeHidden();
 
-    await page.locator('#rtsp_disclosure > summary').click();
+    await page.locator('#rtsp_disclosure > summary .disclosure-title').click();
     await expect(badge).toBeHidden();
     // While open, new lines don't count.
     await page.evaluate(() => {

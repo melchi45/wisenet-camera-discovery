@@ -17,6 +17,7 @@ import { mountEventTimeline } from '../../component/event-timeline/event-timelin
 import { state } from './state';
 import { changedebug, fastJsonStringfy, gettimezonestring } from './helpers';
 import { parseRecordedDaysFromCalendarSearch, updateTimeline, clearSelectedTime, updateManualPlaybackPanelVisibility } from './playback';
+import { noteDeviceInfo } from './connectionPanel';
 
 // SUNAPI's own documented attributes.cgi `Language` parameter enum (FR-7.8.1)
 // -- not server-fetched, since no endpoint returns "which languages does
@@ -162,6 +163,7 @@ let languageFetchPromise: Promise<unknown> | null = null;
 export function fetchDeviceLanguage(): void {
   languageFetchPromise = state.getSunapiManager().getDeviceInfo()
     .then((info: any) => {
+      noteDeviceInfo(info); // FR-4.12.2 device summary card
       const languageSelect = document.getElementById('event_rules_language') as HTMLSelectElement;
       if (info && typeof info.Language === 'string' && LANGUAGES.includes(info.Language)) {
         languageSelect.value = info.Language;

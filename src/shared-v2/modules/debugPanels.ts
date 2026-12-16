@@ -14,7 +14,19 @@ import { mountLogArchive } from '../../component/log-archive/log-archive';
 import { mountSettingsDashboardTrigger, mountSettingsForm } from '../../component/settings-dashboard/settings-dashboard';
 import { mountSwitch } from '../../component/switch/switch';
 import { state } from './state';
-import { scrollbottom, scrollbottomonvif, scrollLogPanelToBottomNow, trimLogPanel } from './helpers';
+import {
+  appendDiscoveryLogLine,
+  appendDiscoveryLogText,
+  scrollbottom,
+  scrollbottomdiscovery,
+  scrollbottomonvif,
+  scrollbottomrtsp,
+  scrollLogPanelToBottomNow,
+  trimLogPanel,
+} from './helpers';
+
+// The classic `scripts/socket.js` (src/shared/scripts/socket.ts) global.
+declare var socket: any;
 
 export function oncleardebug(): void {
   (document.getElementById('debug') as HTMLTextAreaElement).value = '';
@@ -36,6 +48,80 @@ export function onchangeuseonvif(): void {
 
 export function onchangeonvifbeautify(): void {
   state.onvifBeautify = (document.getElementById('onvif_beautify') as HTMLInputElement).checked;
+}
+
+/** FR-12.10 */
+export function oncleardiscovery(): void {
+  (document.getElementById('result') as HTMLTextAreaElement).value = '';
+  scrollbottomdiscovery();
+}
+
+/** FR-12.10 */
+export function onchangeusediscovery(): void {
+  state.useDiscovery = (document.getElementById('use_discovery') as HTMLInputElement).checked;
+}
+
+/** FR-12.10 */
+export function onchangediscoverybeautify(): void {
+  state.discoveryBeautify = (document.getElementById('discovery_beautify') as HTMLInputElement).checked;
+}
+
+/** FR-12.10 */
+export function onclearrtsp(): void {
+  (document.getElementById('rtsp') as HTMLTextAreaElement).value = '';
+  scrollbottomrtsp();
+}
+
+/** FR-12.10: route socket.ts's own `#result` writes through
+ *  appendDiscoveryLogText()/appendDiscoveryLogLine(), so the Discovery
+ *  panel's Use/Beautify controls (and appendLogPanelLine()'s ceiling,
+ *  archive and sticky-scroll) apply to them too. socket.ts is reused
+ *  unmodified from src/shared/ (docs/window-ui/PRD.md's Non-Goals), so this
+ *  wraps the page's own `socket` object instead of forking it:
+ *   - logStatus() is replaced outright -- all it does is append a line.
+ *   - displayResult() keeps running in full (knownDevices, the
+ *     `wisenet-discover-result` broadcast), but with `#result`'s id taken
+ *     away for the duration of the call, so its own `value +=` write and its
+ *     `discover` dispatch both hit the "no #result" early return. The device
+ *     object it built is read back from socket.knownDevices, written as one
+ *     gated/beautified line, and the same `discover` event is dispatched here
+ *     -- unconditionally, so the discovery table fills even with Use off.
+ *  socket.onDevice() calls `socket.displayResult(...)` by property lookup,
+ *  so replacing the property is enough. */
+function installDiscoveryLogHooks(): void {
+  if (typeof socket === 'undefined' || socket === null) {
+    return;
+  }
+  socket.logStatus = (text: string) => {
+    appendDiscoveryLogText(String(text));
+  };
+
+  const originalDisplayResult = socket.displayResult;
+  if (typeof originalDisplayResult !== 'function') {
+    return;
+  }
+  socket.displayResult = function (data: any) {
+    const resultEl = document.getElementById('result');
+    if (resultEl !== null) {
+      resultEl.id = 'result-suppressed';
+    }
+    try {
+      originalDisplayResult.call(socket, data);
+    } finally {
+      if (resultEl !== null) {
+        resultEl.id = 'result';
+      }
+    }
+    if (resultEl === null) {
+      return; // socket.ts's own behavior: no #result, no event.
+    }
+    const result = data && socket.knownDevices ? socket.knownDevices[data.chIP] : undefined;
+    if (result === undefined) {
+      return;
+    }
+    appendDiscoveryLogLine(result);
+    window.dispatchEvent(new CustomEvent('discover', { detail: { data: result } }));
+  };
 }
 
 export function setupDebugPanels(): void {
@@ -76,11 +162,30 @@ export function setupDebugPanels(): void {
   const debugArchive = mountLogArchive({ containerId: 'debug_archive', targetId: 'debug' });
   mountTextareaSearch({ containerId: 'debug_search', targetId: 'debug', onSearchArchive: debugArchive.searchArchive });
 
-  mountDisclosure({ containerId: 'discovery_disclosure', defaultOpen: false });
+  document.getElementById('clear_discovery')!.addEventListener('click', oncleardiscovery);
+  (document.getElementById('use_discovery') as HTMLInputElement).checked = true;
+  document.getElementById('use_discovery')!.addEventListener('change', onchangeusediscovery);
+
+  (document.getElementById('discovery_beautify') as HTMLInputElement).checked = false;
+  document.getElementById('discovery_beautify')!.addEventListener('change', onchangediscoverybeautify);
+  mountSwitch({
+    containerId: 'discovery_beautify_toggle',
+    variant: 'segmented',
+    options: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }],
+  });
+  installDiscoveryLogHooks();
+
+  mountDisclosure({
+    containerId: 'discovery_disclosure',
+    defaultOpen: false,
+    headerCheckboxId: 'use_discovery',
+    headerButtonId: 'clear_discovery',
+  });
   const discoveryArchive = mountLogArchive({ containerId: 'discovery_archive', targetId: 'result' });
   mountTextareaSearch({ containerId: 'discovery_search', targetId: 'result', onSearchArchive: discoveryArchive.searchArchive });
 
-  mountDisclosure({ containerId: 'rtsp_disclosure', defaultOpen: false });
+  document.getElementById('clear_rtsp')!.addEventListener('click', onclearrtsp);
+  mountDisclosure({ containerId: 'rtsp_disclosure', defaultOpen: false, headerButtonId: 'clear_rtsp' });
   const rtspArchive = mountLogArchive({ containerId: 'rtsp_archive', targetId: 'rtsp' });
   mountTextareaSearch({ containerId: 'rtsp_search', targetId: 'rtsp', onSearchArchive: rtspArchive.searchArchive });
 
@@ -93,18 +198,14 @@ export function setupDebugPanels(): void {
   const onvifArchive = mountLogArchive({ containerId: 'onvif_archive', targetId: 'onvif_info' });
   mountTextareaSearch({ containerId: 'onvif_search', targetId: 'onvif_info', onSearchArchive: onvifArchive.searchArchive });
 
-  // `#result` is the one log panel this codebase does NOT own the append
-  // path for: `src/shared/scripts/socket.ts`'s logStatus()/displayResult()
-  // write `resultTextarea.value += ...` directly and are reused unmodified
-  // from `src/shared/` (docs/window-ui/PRD.md's Non-Goals), so it never went
-  // through appendLogPanelLine() and had no ceiling at all -- it grew for the
-  // life of the page. Hooking the `discover` event socket.ts already
-  // dispatches on `window` (from displayResult(), i.e. once per discovered
-  // device) applies the same limit as the other three panels without forking
-  // socket.ts. logStatus()'s own status-line writes don't dispatch it, so
-  // those are only accounted for at the next discover -- fine, since
-  // helpers.ts's syncPanelTrimState() re-derives the accounting from
-  // `textLength` whenever it finds it stale.
+  // `#result` used to be the one log panel this codebase did NOT own the
+  // append path for: `src/shared/scripts/socket.ts`'s logStatus()/
+  // displayResult() write `resultTextarea.value += ...` directly, so it had
+  // no ceiling at all. Since FR-12.10, installDiscoveryLogHooks() above
+  // reroutes both through appendLogPanelLine() (which trims itself); this
+  // `discover`-event trim stays as a backstop for anything that still writes
+  // `#result` directly (TC-37 pins it). helpers.ts's syncPanelTrimState()
+  // re-derives the accounting from `textLength` whenever it finds it stale.
   // FR-12.8: scrollbottom*() skip collapsed panels entirely (helpers.ts's
   // scheduleScrollToBottom()), so catch each panel up once when it opens.
   (['debug', 'rtsp', 'onvif_info', 'result'] as const).forEach((targetId) => {

@@ -23,6 +23,7 @@
 | 1.6 | 2026-09-16 | Youngho Kim | Five more real reports from a live screenshot: a browser slowdown/crash while searching a busy panel (root cause was `notifyContentChanged()`'s recompute cost compounding against v1.5's raised ceiling, not the ceiling itself — fixed by throttling, FR-29); the gutter's current tick visibly disagreeing with the actual reveal position for wrapped content (FR-28); a request to make gutter ticks clickable (FR-27); the placeholder only showing a real example in Regex mode (revised FR-7 — now always shown, combined); and Ctrl+A/Ctrl+C not working on a still-streaming panel (a manual selection wasn't itself a pause condition — added FR-26). Added/revised Goals and Success Criteria accordingly. |
 | 1.8 | 2026-09-17 | Youngho Kim | Fundamental review of log-panel memory use, requested directly by the user after three incremental fixes hadn't resolved it. The append path itself — a full read-copy-write of the whole buffer per appended line — turned out to be the dominant cost; rewritten as in-place `setRangeText()` splices (FR-31), with archiving moved to append time (FR-32), both ceilings made user-configurable (FR-33, the user's explicit choice over one smaller fixed number), and `#result` bounded for the first time (FR-34). The user also chose to keep accumulating while paused rather than freezing the panel view, so the paused ceiling stays. |
 | 1.7 | 2026-09-16 | Youngho Kim | A follow-up report after v1.6 shipped: memory still climbing specifically while ONVIF Information actively received data — a third, distinct root cause (re-trimming the whole buffer on every single over-cap append, not a logical size leak). Added FR-30 (trim hysteresis). Planned with the user (`EnterPlanMode`/`ExitPlanMode`) before implementation, per their explicit request for a root-cause fix plan. |
+| 1.9 | 2026-12-16 | Youngho Kim | FR-12.10 in `docs/window-ui/` (`src/shared-v2/`): every `#result` line, `socket.ts`'s included, now goes through `appendLogPanelLine()`, so Discovery's search stays in sync and its lines are archived on append. The `#result` gaps below are closed for `src/shared-v2/`; left in place as history. |
 
 ## Problem
 
@@ -73,7 +74,7 @@ to find a specific line in a panel other than manual scrolling (see [MRD.md](MRD
   gets the search bar (and its internal, otherwise-unconsumed scroll-position tracking) for UI
   consistency only. Its own appends also aren't wired to `notifyContentChanged()` (`socket.ts` is
   reused unmodified from `src/shared/` — see DESIGN.md), so an active search there can go stale
-  against newly-arrived discovery results; the other three panels don't have this gap.
+  against newly-arrived discovery results; the other three panels don't have this gap. *(Closed in `src/shared-v2/` by `docs/window-ui/` FR-12.10, v1.9.)*
 - **No full-text highlight overlay of every match** — the gutter (FR-16) is a proportional tick
   indicator, not a `<mark>`-style tinted background behind the matching text itself; see DESIGN.md
   for why a full mirrored-text overlay was rejected in favor of the gutter.

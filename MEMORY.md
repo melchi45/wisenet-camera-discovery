@@ -4113,3 +4113,36 @@ Requested directly by the user (window-ui SRS FR-2.8). Non-obvious points:
   Canary against a real camera).
 - `#stage` now holds the row split's `flex-basis` (was `#video-panel`); the persisted
   `wisenet-row-split-ratio` key is unchanged, so saved ratios carry over.
+
+## Discovery Use/Clear/Beautify and RTSP Clear (2026-12-16)
+
+Requested directly by the user (window-ui SRS FR-12.10). Non-obvious points:
+- **`socket.ts` writes `#result` itself and is shared with `src/shared/`**, so Use/Beautify could not
+  just gate an existing page function. `debugPanels.ts`'s `installDiscoveryLogHooks()` replaces the
+  page's `socket.logStatus` and wraps `socket.displayResult`: during the original call `#result`'s
+  `id` is moved away, so the original hits its own "no `#result`" early return (no write, no
+  `discover`); the wrapper then reads the device back from `socket.knownDevices[data.chIP]`, appends
+  it itself and dispatches `discover` itself — always, so the table fills even with Use off.
+- **Side effect worth knowing:** every `#result` line now reaches `appendLogPanelLine()`, so the
+  `discover`-event badge count in `logDock.ts` was removed (it would double count), and the old
+  textarea-search/log-archive "`#result` is never synced/archived" gaps are closed.
+- **Header buttons can eat a summary click.** At the test viewport the RTSP tab is just "RTSP" +
+  Clear, and Playwright's summary click lands on Clear (which deliberately does not toggle). Tests
+  open that tab by `.disclosure-title`.
+
+## Control panel: connection card, device summary, tabs (2026-12-16)
+
+Requested directly by the user ("implement all" of a proposed Control-panel review; window-ui SRS
+FR-4.12). Non-obvious points:
+- **SRS FR-13 is Modals** — the new requirement is FR-4.12 (Control panel). Check the FR number is free
+  before using it; this repo has collided twice already (FR-12.8, FR-2.7).
+- **Connect is the SUNAPI switch + one `play()`**, so FR-4.11/FR-15.5 rules keep applying. Status comes
+  from `device.ts` hooks; a failed chain only unchecks the switch, so its reason stays visible.
+- **The failure codes are XHR statuses from the player package's `SunapiClient`**: 401 (after its one
+  Digest retry), 490 (account lock), 408 (its 5 s timeout), 0 (never completed: wrong host/port, or a
+  certificate the browser rejected — indistinguishable, so one message carries both hints).
+- **Tabs hide whole subgroups**; ids are unchanged. Tests needing a control on another tab click its
+  tab first. Row action glyphs are CSS `::before` because TC-4 compares row `textContent` with legacy.
+- **Recent devices never store credentials**; a chip goes through the row-selection function, so the
+  FR-4.10 port lock (80/443 outside the extension) applies to it too.
+
