@@ -133,6 +133,7 @@
 | 2.89 | 2026-12-16 | Youngho Kim | Added FR-4.12 (`src/shared-v2/`-only): Control panel layout — a connection card with Connect/Disconnect and a status line that names the failure reason, a device summary card, Video/Audio/Tools/Advanced tabs, and discovery-table row actions (Connect, web page), double-click to connect, recent devices and a collapsible list. Requested directly by the user ("implement all" of the proposed Control-panel review). FR-3.1's label typo fixed. See DESIGN.md v2.12. |
 | 2.90 | 2026-12-16 | Youngho Kim | Added FR-6.15 (`src/shared-v2/`-only): stream-stall loader. Reported directly by the user: the player's own `div#loader.loader` stayed on screen after playback had stopped. The package loader is now turned off (FR-14.2 `.loading = false`) and replaced by a page overlay that shows only while the player is PLAYING and no video frame has arrived for 2.5 s (or the player reports `waiting`), and says whether RTSP traffic (e.g. GET_PARAMETER keep-alives) is still arriving. Stop/Pause/close always hide it. `#use_waiting_icon` is now wired (removed from the dead-controls table). See DESIGN.md v2.13. |
 | 2.91 | 2026-12-16 | Youngho Kim | Added FR-7.9 (`src/shared-v2/`-only): Playback UI cleanup from a review the user asked for, then "implement all": transport group next to Play/Pause (frame-step icons, speed, Go Live), one locale-independent position readout, Playback filter row, calendar legend, FrameDrop hidden in Playback; plus the Event Timeline changes in `docs/event-timeline-component/SRS.md` v2.19 (playhead label, axis end labels, Selected Time chip, single Overlapped Id hidden). See DESIGN.md v2.14. |
+| 2.92 | 2026-12-16 | Youngho Kim | FR-6.4 (`src/shared-v2/`-only): I Frame Only works — `#iframe` gets its own handler that sets the player's `iframe` and restarts a running session; needs rtsp-over-websocket REQ-PLY-148 (requested directly by the user: "I Frame Only 플레이어 패키지 수정해줘"). See DESIGN.md v2.15. |
 
 ## Conventions
 
@@ -468,7 +469,11 @@
   player `.playType`, and resets player `.overlappedId = 0` when switching to Playback.
 - **FR-6.4**: `#framedrop` and `#iframe` share one handler, writing player `.framedrop` — a second,
   `#iframe`-specific function exists in source but is never wired to anything (dead, see § Known
-  dead controls).
+  dead controls). **`src/shared-v2/` (v2.92):** `#iframe` has its own handler, `onchangeiframe()`,
+  which sets the player's `iframe` (the RTSP URL's `iframe` parameter). A running session is stopped
+  and played again so it applies (Playback resumes from its last position via FR-6.9's STOPPED
+  handling). The checkbox starts from the player's value, not the markup's `checked` attribute. Needs
+  rtsp-over-websocket with REQ-PLY-148 (before it, `iframe = false` turned it on).
 - **FR-6.5**: `#reconnect` has no listener of its own; it is only *read* inside the player's
   `statechange` handler's `STOPPED` branch — if checked, playback restarts immediately.
 - **FR-6.6**: `#minimap` writes player `.minimap`; starts disabled, enabled only while playing.
@@ -1092,7 +1097,7 @@
   5. **Calendar legend.** `#playback_calendar_legend` under the calendar: Recording / Selected / No
      recording, using the calendar's own colours.
   6. **FrameDrop** (`#framedrop_info`) is hidden in Playback (it is a live-latency control). I Frame
-     Only stays; note it is still bound to FR-6.4's shared handler, which applies FrameDrop only.
+     Only stays and works since v2.92 (FR-6.4).
   7. Event Timeline presentation: `docs/event-timeline-component/SRS.md` FR-17.
 
 ## FR-8: Audio
@@ -1660,5 +1665,5 @@ must keep every one of these inert (no listener), not wire them up and not liter
 | Instant playback Play/Pause/Seek buttons | `onclick="instantplayback_play()"`/`"instantplayback_pause()"`/`"instantplayback_seek()"` — none of these functions exist; throws `ReferenceError` in the original. |
 | `#use_waiting_icon` | `onclick="useWaitIcon()"` — function doesn't exist; throws `ReferenceError` in the original. **`src/shared-v2/` wires it (v2.90, FR-6.15)** to the stream-stall loader. |
 | `#displayVideo` | Never referenced by any script. |
-| `onchangeiframeonly` | Defined but never wired — `#iframe` uses FR-6.4's shared handler instead. |
+| `onchangeiframeonly` | Defined but never wired — `#iframe` uses FR-6.4's shared handler instead. (`src/shared-v2/` wires `#iframe` to its own `onchangeiframe()`, v2.92.) |
 | `searchTree()`/`searchObject`, `popupWindow()` | Fully implemented, never called from anywhere. |

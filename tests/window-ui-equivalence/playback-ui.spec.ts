@@ -137,6 +137,39 @@ test.describe('FR-7.9 Playback UI (new page only)', () => {
     await page.context().close();
   });
 
+  test('TC-81h: I Frame Only toggles the player\'s iframe both ways, and restarts a running session', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    // Starts in step with the player (off), not with the markup's checked="false".
+    await expect(page.locator('#iframe')).not.toBeChecked();
+    const read = () => page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      return { iframe: el.iframe, attr: el.getAttribute('iframe') };
+    });
+    await page.locator('#iframe').check();
+    expect(await read()).toEqual({ iframe: true, attr: 'true' });
+    // The player package used to turn iframe ON for any attribute change.
+    await page.locator('#iframe').uncheck();
+    expect(await read()).toEqual({ iframe: false, attr: 'false' });
+
+    await dispatchState(page, 'STOPPED'); // enables #play_button
+    await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const w = window as any;
+      w.__calls = { play: 0, stop: 0 };
+      w.__fakeState = w.RTSPOverWebSocketPlayState.PLAYING;
+      Object.defineProperty(el, 'readyState', { configurable: true, get: () => w.__fakeState });
+      el.play = () => { w.__calls.play++; };
+      el.stop = () => { w.__calls.stop++; };
+    });
+    await page.locator('#iframe').check();
+    expect(await page.evaluate(() => (window as any).__calls)).toEqual({ play: 0, stop: 1 });
+    await page.evaluate(() => { (window as any).__fakeState = (window as any).RTSPOverWebSocketPlayState.STOPPED; });
+    await dispatchState(page, 'STOPPED');
+    expect(await page.evaluate(() => (window as any).__calls)).toEqual({ play: 1, stop: 1 });
+    expect((await read()).iframe).toBe(true);
+    await page.context().close();
+  });
+
   test('TC-81d: Overlapped Id is hidden with one id and shown with several', async ({ browser }) => {
     const single = await openPlaybackWithTimeline(browser);
     await expect(single.locator('#overlapped_id')).toHaveCount(1);

@@ -175,6 +175,9 @@ export function setupPlayerEvents(): void {
     (document.getElementById('port') as HTMLInputElement).value = element.port;
     (document.getElementById('framedrop') as HTMLInputElement).value = element.framedrop;
     (document.getElementById('iframe') as HTMLInputElement).value = element.iframe;
+    // FR-6.4 v2.92: #iframe is a real toggle now -- start it in step with the
+    // player (window.html's `checked="false"` attribute renders it checked).
+    (document.getElementById('iframe') as HTMLInputElement).checked = Boolean(element.iframe);
 
     document.getElementById('player_list')!.append(
       createEl('option', { value: element.id, text: element.id }),

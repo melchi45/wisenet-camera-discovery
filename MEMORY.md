@@ -4173,9 +4173,11 @@ event-timeline SRS FR-17). Non-obvious points:
   are still native and still locale-rendered.
 - **Go Live stops first and switches on STOPPED**, so the Playback-only STOPPED reset still sees
   `playType` PLAYBACK.
-- **I Frame Only does nothing today**: `#iframe` shares FR-6.4's FrameDrop handler, and the player's
-  `iframe` attribute turns itself ON on any change (even removal), so it can't be switched off from the
-  page. Needs a player-package fix first.
+- **I Frame Only (fixed later the same day)**: `#iframe` used to share FR-6.4's FrameDrop handler, and the
+  player's `iframe` attribute turned itself ON on any change (rtsp-over-websocket REQ-PLY-148 fixed that).
+  `#iframe` now has `onchangeiframe()`, which restarts a running session through `runAfterStop()` because
+  `iframe` is an RTSP URL parameter. The markup's `checked="false"` renders it CHECKED, so
+  `playerEvents.ts` sets `checked` from the player at setup.
 - **Mock data quirk for tests**: the calendar's recording day is not the day the timeline fixture
   covers (the fixture is anchored to server start time), so a playhead test must use a preset (1D)
   window, not the Calendar day's.

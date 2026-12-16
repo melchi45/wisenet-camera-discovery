@@ -129,6 +129,7 @@
 | 2.12 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12 v2.89: Control panel layout. `window.html`'s Session/Device subgroups are replaced by the connection card (`#device`, id kept) + `#device_summary` + `#control_tabs` with four tab panels; every control keeps its id. New `modules/connectionPanel.ts` and `css/control-panel.css` (copied by `scripts/build.js`); `device.ts` reports chain start/success/failure/Off to it, `playbackCalendar.ts`'s `fetchDeviceLanguage()` hands it `deviceinfo`, `discovery.ts` adds row actions/double-click. See "FR-4.12: Control panel layout" below. |
 | 2.13 | 2026-12-16 | Youngho Kim | SRS.md FR-6.15 v2.90: stream-stall loader. New `modules/streamLoader.ts` + `css/stream-loader.css` (copied by `scripts/build.js`) and `modules/playerEventHub.ts`. Found while doing it: the player package's `addEventListener` keeps only **one** listener per event type, so FR-4.12's stream indicator (`connectionPanel.ts`'s own `statechange` listener) had never fired; `playerEvents.ts` now registers through `fanOut()` and other modules subscribe via `subscribePlayerEvent()`. See "FR-6.15: Stream-stall loader" below. |
 | 2.14 | 2026-12-16 | Youngho Kim | SRS.md FR-7.9 v2.91: Playback UI. `window.html` (transport group, filter row, legend), new `css/playback-ui.css` (copied by `scripts/build.js`), `videoControl.ts` `goLive()`, `playback.ts` readout, `playbackCalendar.ts` visibility; Event Timeline FR-17. See "FR-7.9: Playback UI" below. |
+| 2.15 | 2026-12-16 | Youngho Kim | SRS.md FR-6.4 v2.92: I Frame Only wired (`videoControl.ts` `onchangeiframe()`, `playerEvents.ts` initial checked state); Go Live's wait-for-STOPPED logic generalized into `runAfterStop()`. Player-side fix: rtsp-over-websocket REQ-PLY-148. |
 
 ## `src/shared-v2/` module structure
 
@@ -1149,10 +1150,11 @@ STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so
 and finishes on the STOPPED `statechange` (subscribed via `playerEventHub`, FR-6.15), falling back
 after 5 s.
 
-**I Frame Only (not changed).** `#iframe` shares FR-6.4's handler, which only applies
-`#framedrop`, so the checkbox does nothing today. The player's `iframe` attribute adds `?iframe` to the
-RTSP URL at the next play, but any `attributeChangedCallback` for it (including removal) sets it
-**on**, so it can't be turned off page-side. Left as is pending a player-package fix.
+**I Frame Only (v2.15).** `#iframe` used to share FR-6.4's handler, which only applies `#framedrop`,
+and the player's `iframe` attribute turned itself on for any change. With rtsp-over-websocket
+REQ-PLY-148 (boolean parsing), `onchangeiframe()` sets `player.iframe` and, if a session is running,
+restarts it through the same stop → STOPPED → action helper (`runAfterStop()`) Go Live uses, so the new
+RTSP URL takes effect and Playback resumes where it was.
 
 ## FR-6.15: Stream-stall loader (`src/shared-v2/` only)
 
