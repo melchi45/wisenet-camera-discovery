@@ -288,6 +288,12 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   repeated `true`, 5 s cooldown per key) — read `docs/window-ui/SRS.md` FR-12.9 and
   [`docs/toast-component/`](docs/toast-component/) (MRD/PRD/SRS/DESIGN/TC) before changing the
   filtering or the toast stack; the stack is `position: fixed` on `<body>`, never inside `#video-panel`.
+- **`<rtsp-over-websocket>` keeps only ONE listener per event type** (the package overrides
+  `addEventListener`; extra listeners are silently dropped, and `currentTarget` is never set). In
+  `src/shared-v2/`, never call `element.addEventListener` for a player event outside `playerEvents.ts`:
+  subscribe via `modules/playerEventHub.ts`'s `subscribePlayerEvent()` and use `event.target`. The
+  package's own `div#loader` is disabled (`loading = false`); `modules/streamLoader.ts` shows a stall
+  overlay only while playing without video — read `docs/window-ui/SRS.md` FR-6.15 before changing it.
 - Fisheye cameras (`attributes.cgi` `Image/Support/FisheyeLens`) get a **Dewarp** group in the player's
   right-click menu (9 layouts) — drawn by the player package (`FisheyeDewarpView`), not this repo. The page
   (`src/shared-v2/modules/fisheyeDewarp.ts`, FR-6.14) only sets the player's `fisheye` lens; SUNAPI exposes

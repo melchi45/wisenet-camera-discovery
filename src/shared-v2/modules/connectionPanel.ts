@@ -13,6 +13,7 @@ import { state } from './state';
 import { initSunapiManager } from './device';
 import { play, onStopClick } from './videoControl';
 import { getFisheyeDewarpState } from './fisheyeDewarp';
+import { subscribePlayerEvent } from './playerEventHub';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
@@ -233,7 +234,7 @@ export function disconnectCamera(): void {
 // ---------------------------------------------------------------------
 
 function onPlayerStateChangeForStatus(evt: any): void {
-  const elementId = evt?.detail?.elementId ?? (evt?.currentTarget as HTMLElement | null)?.id;
+  const elementId = evt?.detail?.elementId ?? (evt?.target as HTMLElement | null)?.id;
   if (elementId !== state.selectedPlayerId) return;
   const indicator = byId('stream_status');
   if (indicator === null) return;
@@ -478,9 +479,9 @@ function setupDiscoveryCollapse(): void {
 export function setupConnectionPanel(): void {
   byId('camera_connect')?.addEventListener('click', connectCamera);
   byId('camera_disconnect')?.addEventListener('click', disconnectCamera);
-  document.querySelectorAll('rtsp-over-websocket').forEach((element) => {
-    element.addEventListener('statechange', onPlayerStateChangeForStatus);
-  });
+  // Not element.addEventListener(): the player keeps only one listener per
+  // type (playerEventHub.ts) -- this one was silently dropped before FR-6.15.
+  subscribePlayerEvent('statechange', onPlayerStateChangeForStatus);
   setupControlTabs();
   setupDiscoveryCollapse();
   renderRecentDevices();

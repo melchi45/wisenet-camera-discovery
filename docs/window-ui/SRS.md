@@ -131,6 +131,7 @@
 | 2.87 | 2026-12-16 | Youngho Kim | Added FR-2.8 (`src/shared-v2/`-only): log dock. The four log panels (FR-12) move from `#control-panel` into `#log_dock` under the video, as a one-open-at-a-time tab row; a new `#stage` wrapper takes over FR-2.6's row-mode split from `#video-panel`. Requested directly by the user (the right column was far too long). See DESIGN.md v2.10. |
 | 2.88 | 2026-12-16 | Youngho Kim | Added FR-12.10 (`src/shared-v2/`-only): the Discovery panel gets the same header controls as Debug/ONVIF — a "Use" checkbox, a "Clear" button and a Beautify On/Off switch (default Off) — and the RTSP panel a "Clear" button. Requested directly by the user. `socket.ts`'s own `#result` writes are now routed through the page's append path. See DESIGN.md v2.11. |
 | 2.89 | 2026-12-16 | Youngho Kim | Added FR-4.12 (`src/shared-v2/`-only): Control panel layout — a connection card with Connect/Disconnect and a status line that names the failure reason, a device summary card, Video/Audio/Tools/Advanced tabs, and discovery-table row actions (Connect, web page), double-click to connect, recent devices and a collapsible list. Requested directly by the user ("implement all" of the proposed Control-panel review). FR-3.1's label typo fixed. See DESIGN.md v2.12. |
+| 2.90 | 2026-12-16 | Youngho Kim | Added FR-6.15 (`src/shared-v2/`-only): stream-stall loader. Reported directly by the user: the player's own `div#loader.loader` stayed on screen after playback had stopped. The package loader is now turned off (FR-14.2 `.loading = false`) and replaced by a page overlay that shows only while the player is PLAYING and no video frame has arrived for 2.5 s (or the player reports `waiting`), and says whether RTSP traffic (e.g. GET_PARAMETER keep-alives) is still arriving. Stop/Pause/close always hide it. `#use_waiting_icon` is now wired (removed from the dead-controls table). See DESIGN.md v2.13. |
 
 ## Conventions
 
@@ -653,6 +654,24 @@
   5. **Reset.** SUNAPI Off, any reconnect (`initSunapiManager()`) and an init failure set the player's
      `fisheye` back to `null` (which also turns dewarp off and hides the menu group) and hide the control
      (same call sites as FR-8.7's `resetSipCall()`).
+- **FR-6.15 (v2.90, `src/shared-v2/` only): Stream-stall loader.**
+  1. **Never while stopped.** The player package's own loader (`element.loading`, which appends a
+     `div#loader.loader` on every `waiting` event and skips removing it once the player is STOPPED) is
+     turned off (FR-14.2). Any `div#loader.loader` still found as a direct child of a player is removed
+     on every state change away from PLAYING.
+  2. **Shown only while playing and stalled.** The page overlay (`.stream-loader`, `role="status"`) is
+     shown for a player only while its last `statechange` was PLAYING **and** either (a) no video
+     progress has been seen for 2.5 s, or (b) the player's last `waiting` event (video) was `true`.
+     Video progress = a `timestamp` event, a `statistics` event with video `fps > 0`, or a change in the
+     inner `<video>`'s `totalVideoFrames`/`currentTime` (sampled every 500 ms while playing). The 2.5 s
+     grace period restarts on every transition to PLAYING, so a normal start never flashes it.
+  3. **Connection hint.** The overlay reads "Waiting for video…" and "No video for N s"; if an `rtsp`
+     event (e.g. a GET_PARAMETER keep-alive response) arrived within the last 70 s it adds
+     "· connection alive", telling a live-but-silent session apart from one still being judged.
+  4. **Hidden immediately** on PAUSED/STOPPED/STEP, `close`, or the first video progress.
+  5. **`#use_waiting_icon`** (checked by default) turns the overlay on/off; off hides it at once.
+  6. The overlay is `pointer-events: none` (the player's own menu/controls stay usable) and honours
+     `prefers-reduced-motion`.
 
 ## FR-7: Playback
 
@@ -1541,6 +1560,8 @@
   note).
 - **FR-14.2**: At the same setup point, each element also gets non-listener defaults applied
   directly: `.loading = true`, `.framedrop = false`, `.GMT = null`, `.type = 'video'`.
+  `src/shared-v2/` sets `.loading = false` instead (v2.90, FR-6.15): the package loader outlived
+  playback, and the page draws its own stall overlay.
 
 ## FR-15: Module state & helpers (behavioral contracts, not UI controls)
 
@@ -1616,7 +1637,7 @@ must keep every one of these inert (no listener), not wire them up and not liter
 | `#media_record_stop`, `#media_record_show` | `onclick="mediaRecordStop()"`/`"mediaRecordShow()"` — neither function exists anywhere in the repo; throws `ReferenceError` in the original. |
 | `#instantplayback_start`, `#instantplayback_end`, `#instantplayback_seek_time` | Never read by any code. |
 | Instant playback Play/Pause/Seek buttons | `onclick="instantplayback_play()"`/`"instantplayback_pause()"`/`"instantplayback_seek()"` — none of these functions exist; throws `ReferenceError` in the original. |
-| `#use_waiting_icon` | `onclick="useWaitIcon()"` — function doesn't exist; throws `ReferenceError` in the original. |
+| `#use_waiting_icon` | `onclick="useWaitIcon()"` — function doesn't exist; throws `ReferenceError` in the original. **`src/shared-v2/` wires it (v2.90, FR-6.15)** to the stream-stall loader. |
 | `#displayVideo` | Never referenced by any script. |
 | `onchangeiframeonly` | Defined but never wired — `#iframe` uses FR-6.4's shared handler instead. |
 | `searchTree()`/`searchObject`, `popupWindow()` | Fully implemented, never called from anywhere. |

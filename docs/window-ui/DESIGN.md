@@ -127,6 +127,7 @@
 | 2.10 | 2026-12-16 | Youngho Kim | SRS.md FR-2.8 v2.87: new `#stage` wrapper and `#log_dock` (window.html), `modules/logDock.ts`, dock rules in `split-layout.css`; `dynamicLayout.ts` applies the row split to `#stage`; `helpers.ts`'s `appendLogPanelLine()` feeds the tab badges; `onResize()` also sets `--video-aspect`. See "FR-2.8: Log dock" below. |
 | 2.11 | 2026-12-16 | Youngho Kim | SRS.md FR-12.10 v2.88: Discovery Use/Clear/Beautify and RTSP Clear (window.html, `debugPanels.ts`, `state.useDiscovery`/`discoveryBeautify`). New `helpers.ts` `appendDiscoveryLogText()`/`scrollbottomdiscovery()`; `debugPanels.ts`'s `installDiscoveryLogHooks()` reroutes `socket.ts`'s own `#result` writes through it. `logDock.ts` no longer counts `#result` lines from the `discover` event (they now reach `appendLogPanelLine()`). See "FR-12.10: Discovery/RTSP panel controls" below. |
 | 2.12 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12 v2.89: Control panel layout. `window.html`'s Session/Device subgroups are replaced by the connection card (`#device`, id kept) + `#device_summary` + `#control_tabs` with four tab panels; every control keeps its id. New `modules/connectionPanel.ts` and `css/control-panel.css` (copied by `scripts/build.js`); `device.ts` reports chain start/success/failure/Off to it, `playbackCalendar.ts`'s `fetchDeviceLanguage()` hands it `deviceinfo`, `discovery.ts` adds row actions/double-click. See "FR-4.12: Control panel layout" below. |
+| 2.13 | 2026-12-16 | Youngho Kim | SRS.md FR-6.15 v2.90: stream-stall loader. New `modules/streamLoader.ts` + `css/stream-loader.css` (copied by `scripts/build.js`) and `modules/playerEventHub.ts`. Found while doing it: the player package's `addEventListener` keeps only **one** listener per event type, so FR-4.12's stream indicator (`connectionPanel.ts`'s own `statechange` listener) had never fired; `playerEvents.ts` now registers through `fanOut()` and other modules subscribe via `subscribePlayerEvent()`. See "FR-6.15: Stream-stall loader" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -179,6 +180,10 @@ src/shared-v2/
                                         fisheyelens view parsing, image-circle fit/check)
     fisheyeDewarp.ts                   (FR-6.14 — page glue: lens lookup → player.fisheye, circle
                                         check, reset; the Dewarp menu/rendering is the player's)
+    streamLoader.ts                    (FR-6.15 — stall overlay: shown only while PLAYING with no
+                                        video progress; replaces the package's div#loader)
+    playerEventHub.ts                  (FR-6.15 — fans one player listener out to several modules;
+                                        the package keeps one listener per event type)
     backup.ts                          (FR-9)
     instantPlayback.ts                  (FR-10)
     screen.ts                            (FR-11)
@@ -1122,6 +1127,40 @@ by inspecting the vendored `@melchi45/rtsp-over-websocket` bundle
 (PRD.md Non-Goals) and the plain-XHR path (the one Playwright's nodejs-target tests exercise) doesn't
 go through the native host's Digest logic at all; the mock server just returns `200` directly.
 
+## FR-6.15: Stream-stall loader (`src/shared-v2/` only)
+
+**Why.** The player package's loader (`element.loading = true`) appends a new `div#loader.loader` on
+every `waiting` event (no de-duplication), removes it with `document.querySelectorAll` +
+`this.removeChild` (throws if it was moved), and skips removal once the player is STOPPED — so the
+spinner stayed on screen after playback ended. It also says nothing about *why* there's no picture.
+
+**What.** `playerEvents.ts` sets `.loading = false`. `streamLoader.ts` keeps one `LoaderState` per
+`<rtsp-over-websocket>` and draws its own overlay (`div.stream-loader` > `.stream-loader-card` >
+ring + text + detail) inside the player element:
+
+| Input | Effect |
+|---|---|
+| `statechange` → PLAYING | `playing = true`, grace period restarts (`lastProgressAt = now`) |
+| `statechange` → anything else, `close` | hide, remove leftover package `div#loader` |
+| `timestamp`; `statistics` with video fps > 0; `totalVideoFrames`/`currentTime` moved | progress → hide |
+| `waiting` (video) `true`/`false` | `waitingHint` → show at once / clear |
+| `rtsp` | `lastRtspAt = now` (detail adds "· connection alive" for 70 s) |
+| `#use_waiting_icon` off | hide, stop evaluating |
+
+A 500 ms poll runs only while some player is playing or the overlay is shown; it shows the overlay
+once `now - lastProgressAt ≥ 2500 ms`. The CSS (`css/stream-loader.css`) is a dimmed backdrop with a
+frosted card and a conic-gradient ring, `pointer-events: none`, `z-index: 20`, and a static ring under
+`prefers-reduced-motion`.
+
+**Single listener per event type (player package).** `RTSPOverWebSocket` overrides
+`addEventListener` and keeps only the first listener per type on the element; later calls return
+silently. Its `dispatchEvent` sets `event.target` but not `currentTarget`. So every module that wants a
+player event must not call `element.addEventListener` itself: `playerEvents.ts` registers each event
+once through `playerEventHub.ts`'s `fanOut(type, primary)`, and `streamLoader.ts`/`connectionPanel.ts`
+use `subscribePlayerEvent(type, handler)` and identify the player via `event.target`. This is why
+FR-4.12's stream indicator never updated before v2.13. The root fix belongs in the player package
+(sibling repo), not here.
+
 ## Deviations from legacy behavior (intentional, listed so equivalence tests don't chase them)
 
 - **Log panels never force a layout per appended line (FR-12.8, v2.00).** Found live: a TID-A801
@@ -1670,6 +1709,11 @@ go through the native host's Digest logic at all; the mock server just returns `
   from the on-load known-devices catch-up, through `appendLogPanelLine()` (so these lines reach the log
   archive; since FR-12.10 the nodejs target's lines do too). Not covered by
   `tests/window-ui-equivalence/`, which only drives the nodejs target (see TC.md TC-72).
+
+- **Stream-stall loader (FR-6.15, v2.13).** The original turns the player package's loader on
+  (`.loading = true`) and leaves `#use_waiting_icon` dead (`useWaitIcon()` doesn't exist). The new page
+  turns the package loader off, shows its own overlay only while playing without video, and wires
+  `#use_waiting_icon` to it (TC-25 no longer lists it as dead; TC-80 covers it).
 
 - **Control panel layout (FR-4.12, v2.12).** The original's Control panel is one long list (Session,
   Device, Video Control, Playback, Audio, Backup, Instant playback, Screen) with no connect action or
