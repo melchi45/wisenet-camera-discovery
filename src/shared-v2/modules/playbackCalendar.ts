@@ -80,6 +80,11 @@ export function updatePlaybackSunapiUIVisibility(): void {
     // Calendar/SUNAPI flow no longer hides them along with the manual
     // flow's own search-only fields (Overlapped Id/AI Search).
     (document.getElementById('playback_video_controls') as HTMLElement).style.display = isPlayback ? 'block' : 'none';
+    // FR-7.9 (v2.91): the transport group (step back/forward, speed, Go Live)
+    // sits next to Play/Pause and is Playback-only. FrameDrop is a live-
+    // latency control (drop frames to catch up), so it is hidden in Playback.
+    (document.getElementById('playback_transport') as HTMLElement).hidden = !isPlayback;
+    (document.getElementById('framedrop_info') as HTMLElement).hidden = isPlayback;
     // FR-7.1 v2.0: mirrors this function's own showCalendar/panelInitialized
     // pattern below for the manual flow's default "1 day ending now" search.
     updateManualPlaybackPanelVisibility(showManual);

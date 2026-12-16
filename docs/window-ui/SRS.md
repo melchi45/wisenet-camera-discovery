@@ -132,6 +132,9 @@
 | 2.88 | 2026-12-16 | Youngho Kim | Added FR-12.10 (`src/shared-v2/`-only): the Discovery panel gets the same header controls as Debug/ONVIF — a "Use" checkbox, a "Clear" button and a Beautify On/Off switch (default Off) — and the RTSP panel a "Clear" button. Requested directly by the user. `socket.ts`'s own `#result` writes are now routed through the page's append path. See DESIGN.md v2.11. |
 | 2.89 | 2026-12-16 | Youngho Kim | Added FR-4.12 (`src/shared-v2/`-only): Control panel layout — a connection card with Connect/Disconnect and a status line that names the failure reason, a device summary card, Video/Audio/Tools/Advanced tabs, and discovery-table row actions (Connect, web page), double-click to connect, recent devices and a collapsible list. Requested directly by the user ("implement all" of the proposed Control-panel review). FR-3.1's label typo fixed. See DESIGN.md v2.12. |
 | 2.90 | 2026-12-16 | Youngho Kim | Added FR-6.15 (`src/shared-v2/`-only): stream-stall loader. Reported directly by the user: the player's own `div#loader.loader` stayed on screen after playback had stopped. The package loader is now turned off (FR-14.2 `.loading = false`) and replaced by a page overlay that shows only while the player is PLAYING and no video frame has arrived for 2.5 s (or the player reports `waiting`), and says whether RTSP traffic (e.g. GET_PARAMETER keep-alives) is still arriving. Stop/Pause/close always hide it. `#use_waiting_icon` is now wired (removed from the dead-controls table). See DESIGN.md v2.13. |
+| 2.91 | 2026-12-16 | Youngho Kim | Added FR-7.9 (`src/shared-v2/`-only): Playback UI cleanup from a review the user asked for, then "implement all": transport group next to Play/Pause (frame-step icons, speed, Go Live), one locale-independent position readout, Playback filter row, calendar legend, FrameDrop hidden in Playback; plus the Event Timeline changes in `docs/event-timeline-component/SRS.md` v2.19 (playhead label, axis end labels, Selected Time chip, single Overlapped Id hidden). See DESIGN.md v2.14. |
+| 2.92 | 2026-12-16 | Youngho Kim | FR-6.4 (`src/shared-v2/`-only): I Frame Only works — `#iframe` gets its own handler that sets the player's `iframe` and restarts a running session; needs rtsp-over-websocket REQ-PLY-148 (requested directly by the user: "I Frame Only 플레이어 패키지 수정해줘"). See DESIGN.md v2.15. |
+| 2.93 | 2026-12-16 | Youngho Kim | Added FR-4.12.5 (`src/shared-v2/`-only): the connection card is a label-above grid form (host field takes the free width, User/Password share a row, side by side with the target row on a wide card; Connect/Disconnect beside the status line). A `checkUserAccount()` AuthError is now an amber `attention` status naming the empty field (marked `aria-invalid`) instead of a red "Missing connection details" plus the raw message. Requested directly by the user (connection inputs crowded to the left with too little spacing). See DESIGN.md v2.16. |
 
 ## Conventions
 
@@ -367,12 +370,13 @@
       the player is already playing. Disabled while a chain is running.
     - `#camera_disconnect` stops a Playing/Paused stream and turns SUNAPI Off. Enabled while
       connected, connecting, or streaming.
-    - `#connection_status` (`data-phase` = `idle`/`connecting`/`connected`/`failed`) shows
+    - `#connection_status` (`data-phase` = `idle`/`attention`/`connecting`/`connected`/`failed`) shows
       "Not connected", "Connecting to <protocol>://<host>:<port> …", "Connected · <Model> · FW
       <FirmwareVersion>" (target address until `deviceinfo` arrives), or a failure reason, plus
       `#stream_status` ("● Live", "● Playback", "Paused") while the selected player streams.
     - A failed chain names its reason in `#connection_status_text` and what to do in
-      `#connection_hint`: a `checkUserAccount()` AuthError → "Missing connection details"; SUNAPI
+      `#connection_hint`: a `checkUserAccount()` AuthError → see FR-4.12.5 (v2.93; was "Missing
+      connection details"); SUNAPI
       code 401 → "Authentication failed (401)"; 490 → "Account locked (490)"; 408 → "Timed out
       (408)"; 0 (request never completed) → "Camera not reachable", with a certificate hint when the
       protocol is HTTPS (the "Bypass Untrusted Certificate" option only in the extension); anything
@@ -403,6 +407,22 @@
       and connects.
     - `#discovery_collapse` ("Hide list"/"Show list") hides `#discovery_body` (search, table,
       topology); the recent-device chips stay visible.
+  - **FR-4.12.5 Connection form layout** (v2.93). Requested directly by the user: the inputs sat
+    crowded on the left of a wide card with too little spacing.
+    - Each field's label sits above its input. Target row: Hostname / IP (takes the free width), Port
+      (fixed, 88px), Protocol. Account row: User and Password, equal widths. All inputs and the
+      Protocol switch are 34px tall. Labels drop their trailing colon ("Hostname / IP", "Port",
+      "Protocol", "User", "Password").
+    - Breakpoints follow the card's own width (container query, since the right panel is resizable):
+      ≥ 960px the target and account rows sit side by side (3:2); ≤ 440px Protocol and Password wrap
+      to their own lines.
+    - Below the fields: the Bypass checkbox (extension only), then a footer row separated by a rule —
+      `#connection_status` on the left, Disconnect then Connect (primary, last) on the right.
+    - A `checkUserAccount()` AuthError (Connect with an empty field; nothing is sent) sets `data-phase`
+      `attention` (amber dot, no red border) and one line naming the field — "Enter a user name to
+      connect", "Enter the password to connect", "Enter a hostname or IP address to connect", "Enter a
+      port number to connect" — with no hint line. That input gets `aria-invalid="true"` (amber
+      border) until it is typed into or the status changes. The existing error popup is unchanged.
 
 ## FR-5: Video Source / Profile List
 
@@ -467,7 +487,11 @@
   player `.playType`, and resets player `.overlappedId = 0` when switching to Playback.
 - **FR-6.4**: `#framedrop` and `#iframe` share one handler, writing player `.framedrop` — a second,
   `#iframe`-specific function exists in source but is never wired to anything (dead, see § Known
-  dead controls).
+  dead controls). **`src/shared-v2/` (v2.92):** `#iframe` has its own handler, `onchangeiframe()`,
+  which sets the player's `iframe` (the RTSP URL's `iframe` parameter). A running session is stopped
+  and played again so it applies (Playback resumes from its last position via FR-6.9's STOPPED
+  handling). The checkbox starts from the player's value, not the markup's `checked` attribute. Needs
+  rtsp-over-websocket with REQ-PLY-148 (before it, `iframe = false` turned it on).
 - **FR-6.5**: `#reconnect` has no listener of its own; it is only *read* inside the player's
   `statechange` handler's `STOPPED` branch — if checked, playback restarts immediately.
 - **FR-6.6**: `#minimap` writes player `.minimap`; starts disabled, enabled only while playing.
@@ -1074,6 +1098,26 @@
     this same Overlapped Id + Timeline sequence for `[now-preset, now]` instead of the clicked day's
     own range, via that same `runOverlappedAndTimelineSearch()`.
 
+- **FR-7.9 (v2.91, `src/shared-v2/` only): Playback UI.**
+  1. **Transport.** `#backward`/`#forward`/`#speed` and a new `#go_live` button sit in
+     `#playback_transport` inside `#live_control`, right after Resume, shown only in Playback
+     (`updatePlaybackSunapiUIVisibility()`). Step buttons are icons with `aria-label`/`title`
+     "Step back one frame"/"Step forward one frame"; their behavior (FR-6.11) is unchanged.
+  2. **Go Live.** Switches Play Type to Live and presses Play. If the player is not STOPPED it is
+     stopped first, and the switch waits for its STOPPED `statechange` (so FR-6.9's Playback STOPPED
+     handling still runs), with a 5 s fallback. Play is pressed only when `#play_button` is enabled.
+  3. **Position readout.** `#timestamp_date`/`#timestamp_time` keep their values (FR-7.7) but are
+     hidden; `#timestamp_readout` shows `YYYY-MM-DD HH:mm:ss.mmm` (plus ` UTC` when the player gave
+     only UTC digits). Native time inputs render per browser locale (e.g. "오후 12시00분32.736초").
+     Removed on STOPPED together with the inputs.
+  4. **Playback filter.** `#playback_video_controls` holds only BestshotFilter (FR-6.13), titled
+     "Playback filter".
+  5. **Calendar legend.** `#playback_calendar_legend` under the calendar: Recording / Selected / No
+     recording, using the calendar's own colours.
+  6. **FrameDrop** (`#framedrop_info`) is hidden in Playback (it is a live-latency control). I Frame
+     Only stays and works since v2.92 (FR-6.4).
+  7. Event Timeline presentation: `docs/event-timeline-component/SRS.md` FR-17.
+
 ## FR-8: Audio
 
 - **FR-8.1**: `#unmute`/`#mute` call the player's `.unmute()`/`.mute()`, only when currently in the
@@ -1639,5 +1683,5 @@ must keep every one of these inert (no listener), not wire them up and not liter
 | Instant playback Play/Pause/Seek buttons | `onclick="instantplayback_play()"`/`"instantplayback_pause()"`/`"instantplayback_seek()"` — none of these functions exist; throws `ReferenceError` in the original. |
 | `#use_waiting_icon` | `onclick="useWaitIcon()"` — function doesn't exist; throws `ReferenceError` in the original. **`src/shared-v2/` wires it (v2.90, FR-6.15)** to the stream-stall loader. |
 | `#displayVideo` | Never referenced by any script. |
-| `onchangeiframeonly` | Defined but never wired — `#iframe` uses FR-6.4's shared handler instead. |
+| `onchangeiframeonly` | Defined but never wired — `#iframe` uses FR-6.4's shared handler instead. (`src/shared-v2/` wires `#iframe` to its own `onchangeiframe()`, v2.92.) |
 | `searchTree()`/`searchObject`, `popupWindow()` | Fully implemented, never called from anywhere. |

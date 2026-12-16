@@ -1,0 +1,227 @@
+// TC-81 -- SRS FR-7.9 (v2.91, src/shared-v2/ only): Playback UI cleanup.
+// New page only. Player state is driven with synthetic events (same boundary
+// as TC-14/TC-80: no real stream in this environment).
+import { test, expect, Page } from '@playwright/test';
+import { NEW_URL, MOCK_SUNAPI_PORT } from '../../playwright.config';
+
+async function openNewPage(browser: any): Promise<Page> {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const page = await context.newPage();
+  await page.route('https://img.icons8.com/**', (route: any) => route.abort());
+  await page.goto(NEW_URL);
+  await page.waitForTimeout(200);
+  // state.getSelectedPlayer() needs #player_list's own change handler to run.
+  await page.locator('#player_list').dispatchEvent('change');
+  return page;
+}
+
+/** Same bootstrap as playback-calendar.spec.ts: Playback + SUNAPI On against
+ *  the mock server, then a Calendar day click so #timeline is populated. */
+async function openPlaybackWithTimeline(browser: any, overlappedIds?: string[]): Promise<Page> {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const page = await context.newPage();
+  await page.route('https://img.icons8.com/**', (route: any) => route.abort());
+  if (overlappedIds !== undefined) {
+    await page.route(/msubmenu=overlapped/, (route: any) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ OverlappedIDList: overlappedIds }),
+    }));
+  }
+  await page.goto(NEW_URL);
+  await page.waitForTimeout(200);
+  await page.locator('#init').click();
+  await page.waitForSelector('#datatable tbody tr:nth-child(1)');
+  await page.locator('#datatable tbody tr').first().click();
+  await page.locator('#port').fill(String(MOCK_SUNAPI_PORT));
+  await page.locator('#port').dispatchEvent('change');
+  await page.locator('#username').fill('admin');
+  await page.locator('#username').dispatchEvent('change');
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#password').dispatchEvent('change');
+  await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+  await page.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
+  await page.waitForFunction(() => ((document.getElementById('event_rules_type') as HTMLSelectElement | null)?.options.length ?? 0) > 0);
+  await page.waitForFunction(() => (document.querySelector('rtsp-over-websocket') as any)?.sunapiClient != null);
+  await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
+  await page.waitForSelector('#timeline .event-timeline-item', { timeout: 10000 });
+  return page;
+}
+
+/** `withLocal` false sends only the true-UTC `timestamp` field, which
+ *  ontimestamp() places on the timeline as that exact instant. */
+async function dispatchTimestamp(page: Page, utcMs: number, withLocal = true): Promise<void> {
+  await page.evaluate(({ utcMs, withLocal }) => {
+    const el = document.querySelector('rtsp-over-websocket') as any;
+    el.dispatchEvent(new CustomEvent('timestamp', { detail: { mode: 'live', local: withLocal ? utcMs : null, timestamp: utcMs } }));
+  }, { utcMs, withLocal });
+}
+
+async function dispatchState(page: Page, name: 'PLAYING' | 'PAUSED' | 'STOPPED'): Promise<void> {
+  await page.evaluate((name) => {
+    const el = document.querySelector('rtsp-over-websocket') as any;
+    const readyState = (window as any).RTSPOverWebSocketPlayState[name];
+    el.dispatchEvent(new CustomEvent('statechange', { detail: { readyState, elementId: el.id } }));
+  }, name);
+}
+
+test.describe('FR-7.9 Playback UI (new page only)', () => {
+  test('TC-81a: transport sits next to Play/Pause and only in Playback; FrameDrop only in Live', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    await expect(page.locator('#playback_transport')).toBeHidden();
+    await expect(page.locator('#framedrop_info')).toBeVisible();
+
+    await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+    await expect(page.locator('#playback_transport')).toBeVisible();
+    await expect(page.locator('#framedrop_info')).toBeHidden();
+    await expect(page.locator('#iframe_info')).toBeVisible();
+    for (const id of ['backward', 'forward', 'speed', 'go_live']) {
+      expect(await page.locator(`#live_control #playback_transport #${id}`).count()).toBe(1);
+    }
+    expect(await page.locator('#playback_video_controls #forward, #playback_video_controls #speed').count()).toBe(0);
+    await expect(page.locator('#playback_video_controls #use_bestshotfilter')).toBeVisible();
+    await expect(page.locator('#backward')).toHaveAttribute('aria-label', 'Step back one frame');
+    await expect(page.locator('#forward')).toHaveAttribute('aria-label', 'Step forward one frame');
+
+    await page.locator('#live_radio').evaluate((el: HTMLInputElement) => el.click());
+    await expect(page.locator('#playback_transport')).toBeHidden();
+    await expect(page.locator('#framedrop_info')).toBeVisible();
+    await page.context().close();
+  });
+
+  test('TC-81b: one locale-independent position readout; the native inputs keep the value but are hidden', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    await dispatchTimestamp(page, Date.UTC(2026, 11, 16, 12, 0, 32, 736));
+    await expect(page.locator('#timestamp_readout')).toHaveText('2026-12-16 12:00:32.736');
+    await expect(page.locator('#timestamp_date')).toHaveValue('2026-12-16');
+    await expect(page.locator('#timestamp_time')).toHaveValue('12:00:32.736');
+    await expect(page.locator('#timestamp_date')).toBeHidden();
+    await expect(page.locator('#timestamp_time')).toBeHidden();
+    expect(await page.locator('#timestamp_readout').count()).toBe(1);
+
+    await dispatchState(page, 'STOPPED');
+    expect(await page.locator('#timestamp_readout').count()).toBe(0);
+    await page.context().close();
+  });
+
+  test('TC-81c: Go Live -- stopped: switch to Live and play at once; playing: stop, then switch and play on STOPPED', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+    await dispatchState(page, 'STOPPED'); // enables #play_button
+    await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const w = window as any;
+      w.__calls = { play: 0, stop: 0 };
+      w.__fakeState = w.RTSPOverWebSocketPlayState.STOPPED;
+      Object.defineProperty(el, 'readyState', { configurable: true, get: () => w.__fakeState });
+      el.play = () => { w.__calls.play++; };
+      el.stop = () => { w.__calls.stop++; };
+    });
+
+    await page.locator('#go_live').click();
+    await expect(page.locator('#live_radio')).toBeChecked();
+    expect(await page.evaluate(() => (window as any).__calls)).toEqual({ play: 1, stop: 0 });
+    await expect(page.locator('#playback_transport')).toBeHidden();
+
+    // Back to Playback, "playing".
+    await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+    await page.evaluate(() => { (window as any).__fakeState = (window as any).RTSPOverWebSocketPlayState.PLAYING; });
+    await page.locator('#go_live').click();
+    expect(await page.evaluate(() => (window as any).__calls)).toEqual({ play: 1, stop: 1 });
+    await expect(page.locator('#playback_radio')).toBeChecked();
+
+    await page.evaluate(() => { (window as any).__fakeState = (window as any).RTSPOverWebSocketPlayState.STOPPED; });
+    await dispatchState(page, 'STOPPED');
+    await expect(page.locator('#live_radio')).toBeChecked();
+    expect(await page.evaluate(() => (window as any).__calls)).toEqual({ play: 2, stop: 1 });
+    await page.context().close();
+  });
+
+  test('TC-81h: I Frame Only toggles the player\'s iframe both ways, and restarts a running session', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    // Starts in step with the player (off), not with the markup's checked="false".
+    await expect(page.locator('#iframe')).not.toBeChecked();
+    const read = () => page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      return { iframe: el.iframe, attr: el.getAttribute('iframe') };
+    });
+    await page.locator('#iframe').check();
+    expect(await read()).toEqual({ iframe: true, attr: 'true' });
+    // The player package used to turn iframe ON for any attribute change.
+    await page.locator('#iframe').uncheck();
+    expect(await read()).toEqual({ iframe: false, attr: 'false' });
+
+    await dispatchState(page, 'STOPPED'); // enables #play_button
+    await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const w = window as any;
+      w.__calls = { play: 0, stop: 0 };
+      w.__fakeState = w.RTSPOverWebSocketPlayState.PLAYING;
+      Object.defineProperty(el, 'readyState', { configurable: true, get: () => w.__fakeState });
+      el.play = () => { w.__calls.play++; };
+      el.stop = () => { w.__calls.stop++; };
+    });
+    await page.locator('#iframe').check();
+    expect(await page.evaluate(() => (window as any).__calls)).toEqual({ play: 0, stop: 1 });
+    await page.evaluate(() => { (window as any).__fakeState = (window as any).RTSPOverWebSocketPlayState.STOPPED; });
+    await dispatchState(page, 'STOPPED');
+    expect(await page.evaluate(() => (window as any).__calls)).toEqual({ play: 1, stop: 1 });
+    expect((await read()).iframe).toBe(true);
+    await page.context().close();
+  });
+
+  test('TC-81d: Overlapped Id is hidden with one id and shown with several', async ({ browser }) => {
+    const single = await openPlaybackWithTimeline(browser);
+    await expect(single.locator('#overlapped_id')).toHaveCount(1);
+    await expect(single.locator('#timeline .event-timeline-overlapped-id')).toBeHidden();
+    await single.context().close();
+
+    const multi = await openPlaybackWithTimeline(browser, ['0', '1']);
+    await expect(multi.locator('#timeline .event-timeline-overlapped-id')).toBeVisible();
+    await expect(multi.locator('#overlapped_id option')).toHaveCount(2);
+    await multi.context().close();
+  });
+
+  test('TC-81e: Selected Time is a chip in the toolbar; end fields only with Has End Time', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    expect(await page.locator('#timeline .event-timeline-toolbar .event-timeline-selected-time').count()).toBe(1);
+    await expect(page.locator('#selected_has_end_time')).not.toBeChecked();
+    await expect(page.locator('#selected_end_date')).toBeHidden();
+    await page.locator('#selected_has_end_time').check();
+    await expect(page.locator('#selected_end_date')).toBeVisible();
+    await expect(page.locator('#selected_end_date')).toBeEnabled();
+    await page.locator('#selected_has_end_time').uncheck();
+    await expect(page.locator('#selected_end_date')).toBeHidden();
+    await page.context().close();
+  });
+
+  test('TC-81f: axis end labels stay inside the track; the playhead carries a time label', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const bounds = await page.evaluate(() => {
+      const track = document.querySelector('#timeline .event-timeline-axis-track') as HTMLElement;
+      const ticks = Array.from(track.querySelectorAll('.event-timeline-axis-tick')) as HTMLElement[];
+      const t = track.getBoundingClientRect();
+      const first = ticks[0].getBoundingClientRect();
+      const last = ticks[ticks.length - 1].getBoundingClientRect();
+      return { trackLeft: t.left, trackRight: t.right, firstLeft: first.left, lastRight: last.right };
+    });
+    expect(bounds.firstLeft).toBeGreaterThanOrEqual(bounds.trackLeft - 0.5);
+    expect(bounds.lastRight).toBeLessThanOrEqual(bounds.trackRight + 0.5);
+
+    // The 1D preset re-searches the 24 h ending now, so 2 h ago is inside
+    // the window. Sent as an exact instant (no `local` digits).
+    await page.locator('.event-timeline-preset-btn', { hasText: '1D' }).click();
+    await page.waitForTimeout(500);
+    await dispatchTimestamp(page, Date.now() - 2 * 60 * 60 * 1000, false);
+    await expect(page.locator('#event_timeline_custom_time_label')).toBeVisible();
+    await expect(page.locator('#event_timeline_custom_time_label')).toHaveText(/\d\d-\d\d \d\d:\d\d:\d\d/);
+    await page.context().close();
+  });
+
+  test('TC-81g: the calendar has a legend', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    await expect(page.locator('#playback_calendar_legend')).toBeVisible();
+    await expect(page.locator('#playback_calendar_legend .calendar-legend-item')).toHaveText(['Recording', 'Selected', 'No recording']);
+    await page.context().close();
+  });
+});

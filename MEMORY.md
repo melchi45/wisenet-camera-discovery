@@ -4162,3 +4162,41 @@ stopped (window-ui SRS FR-6.15). Non-obvious points:
   indicator never worked. Subscribe through `playerEventHub.ts`'s `subscribePlayerEvent()` (fed by
   `playerEvents.ts`'s `fanOut()`), and identify the player via `event.target`.
 - **`#use_waiting_icon` is no longer a dead control** on the new page; TC-25's list dropped it.
+
+## Playback UI cleanup (2026-12-16)
+
+From a Playback-screen review the user asked for, then "implement all" (window-ui SRS FR-7.9,
+event-timeline SRS FR-17). Non-obvious points:
+- **`#timestamp_date`/`#timestamp_time` are hidden, not removed.** `videoControl.ts`'s STOPPED branch
+  reads them to resume from the last position; the visible `#timestamp_readout` is text, because native
+  time inputs render in the browser's locale ("오후 12시00분32.736초"). Selected Time's own time inputs
+  are still native and still locale-rendered.
+- **Go Live stops first and switches on STOPPED**, so the Playback-only STOPPED reset still sees
+  `playType` PLAYBACK.
+- **I Frame Only (fixed later the same day)**: `#iframe` used to share FR-6.4's FrameDrop handler, and the
+  player's `iframe` attribute turned itself ON on any change (rtsp-over-websocket REQ-PLY-148 fixed that).
+  `#iframe` now has `onchangeiframe()`, which restarts a running session through `runAfterStop()` because
+  `iframe` is an RTSP URL parameter. The markup's `checked="false"` renders it CHECKED, so
+  `playerEvents.ts` sets `checked` from the player at setup.
+- **Mock data quirk for tests**: the calendar's recording day is not the day the timeline fixture
+  covers (the fixture is anchored to server start time), so a playhead test must use a preset (1D)
+  window, not the Calendar day's.
+
+## Connection card: label-above grid form (2026-12-16)
+
+The user reported the connection inputs crowded to the left with too little spacing (window-ui SRS
+FR-4.12.5). Non-obvious points:
+- **`#device` and `#user` can't carry the layout themselves.** `session.ts`'s `onPlayerSelect()` sets
+  their inline `display` to `block`/`none` (legacy behavior; TC-7 compares that `style` with the old
+  page). So the v2.12 card's own `display: flex; gap: 8px` had never applied — one cause of the
+  crowding. Spacing is now `margin-top` on `.connect-card > * + *`, and `#user`'s grid sits on an inner
+  wrapper. Any future layout on those two elements needs the same treatment.
+- **Breakpoints are a container query on the card**, not a media query: `#drag` resizes the panel.
+- **An empty field on Connect is `attention`, not `failed`**: `checkUserAccount()` throws an AuthError
+  before any request, so it gets an amber one-line "Enter the password to connect" and an
+  `aria-invalid` input, instead of a red "Missing connection details" + the raw message.
+- **`npm run build` and the extension's native host**: a running `wisenet-udp-host.js` (started by the
+  browser) has its cwd in `dist/chrome-extension/native-host/`, so `rm -rf dist/chrome-extension` empties
+  the folder and then fails on that directory, leaving the extension with no `manifest.json` until a full
+  build succeeds. `node scripts/build.js node && node scripts/build.js shared-v2` is enough for the
+  Playwright suite in the meantime.

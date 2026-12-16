@@ -19,7 +19,18 @@ declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
 declare var RTSPOverWebSocketPlayType: any;
 
-export type ConnectionPhase = 'idle' | 'connecting' | 'connected' | 'failed';
+/** 'attention': Connect found a required field empty (checkUserAccount()'s
+ *  AuthError) -- nothing was sent, so it is not a red 'failed'. */
+export type ConnectionPhase = 'idle' | 'attention' | 'connecting' | 'connected' | 'failed';
+
+/** checkUserAccount()'s AuthError messages (helpers.ts) -> the empty field
+ *  and what the status line says. FR-4.12.5. */
+const MISSING_FIELD: Record<string, { id: string; text: string }> = {
+  'Invalid User Name': { id: 'username', text: 'Enter a user name to connect' },
+  'Invalid User Password': { id: 'password', text: 'Enter the password to connect' },
+  'Invalid hostname': { id: 'hostname', text: 'Enter a hostname or IP address to connect' },
+  'Invalid port number': { id: 'port', text: 'Enter a port number to connect' },
+};
 
 const TAB_STORAGE_KEY = 'wisenet-control-tab';
 const RECENT_STORAGE_KEY = 'wisenet-recent-devices';
@@ -62,8 +73,20 @@ export function getConnectionPhase(): ConnectionPhase {
   return phase;
 }
 
-function setStatus(next: ConnectionPhase, text: string, hint = ''): void {
+function clearMissingField(): void {
+  document.querySelectorAll('#device input[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
+}
+
+function setStatus(next: ConnectionPhase, text: string, hint = '', missingFieldId = ''): void {
   phase = next;
+  clearMissingField();
+  if (missingFieldId !== '') {
+    const field = byId<HTMLInputElement>(missingFieldId);
+    if (field !== null) {
+      field.setAttribute('aria-invalid', 'true');
+      field.addEventListener('input', clearMissingField, { once: true });
+    }
+  }
   const status = byId('connection_status');
   if (status !== null) {
     status.dataset.phase = next;
@@ -112,10 +135,15 @@ function connectedText(): string {
  *  package's SunapiClient: an XHR status (401, 490 account lock, 408 its own
  *  5 s timeout) or 0 when the request never completed (unreachable host,
  *  refused port, or a TLS certificate the browser rejected). */
-export function describeConnectionFailure(error: any, target = currentTarget()): { text: string; hint: string } {
+export function describeConnectionFailure(error: any, target = currentTarget()): { text: string; hint: string; missingFieldId?: string } {
   const AuthErrorCtor = (window as any).AuthError;
   if (typeof AuthErrorCtor === 'function' && error instanceof AuthErrorCtor) {
-    return { text: 'Missing connection details', hint: String(error.message ?? 'Fill in hostname, port, user and password.') };
+    // FR-4.12.5: one neutral line naming the empty field -- the raw
+    // "Invalid User Password" message is not repeated as a hint.
+    const missing = MISSING_FIELD[String(error.message)];
+    return missing !== undefined
+      ? { text: missing.text, hint: '', missingFieldId: missing.id }
+      : { text: 'Fill in hostname, port, user and password to connect', hint: '' };
   }
   const code = Number(error?.errorCode);
   if (code === 401) {
@@ -167,8 +195,10 @@ export function noteSunapiInitSucceeded(): void {
 /** The chain failed (SUNAPI switch already turned back Off by device.ts). */
 export function noteSunapiInitFailed(error: unknown): void {
   playAfterConnect = false;
-  const { text, hint } = describeConnectionFailure(error);
-  setStatus('failed', text, hint);
+  const { text, hint, missingFieldId } = describeConnectionFailure(error);
+  const AuthErrorCtor = (window as any).AuthError;
+  const isMissingInput = typeof AuthErrorCtor === 'function' && error instanceof AuthErrorCtor;
+  setStatus(isMissingInput ? 'attention' : 'failed', text, hint, missingFieldId ?? '');
   renderDeviceSummary();
 }
 
@@ -315,7 +345,7 @@ export function renderDeviceSummary(): void {
 }
 
 // ---------------------------------------------------------------------
-// FR-4.12.3: Control tabs.
+// FR-4.12.5: Control tabs.
 // ---------------------------------------------------------------------
 
 export function selectControlTab(tab: ControlTab, focus = false): void {

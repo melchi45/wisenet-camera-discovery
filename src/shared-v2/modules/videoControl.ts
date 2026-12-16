@@ -5,6 +5,7 @@ import { mountSwitch } from '../../component/switch/switch';
 import { state } from './state';
 import { appendLogPanelLine, beautifyXml, changedebug, changeonvif, fastJsonStringfy, scrollbottom } from './helpers';
 import { updatePlaybackSunapiUIVisibility } from './playbackCalendar';
+import { subscribePlayerEvent } from './playerEventHub';
 
 declare var AuthError: any;
 declare var RTSPOverWebSocketBaseError: any;
@@ -111,6 +112,92 @@ export function play(): void {
     } else if (error instanceof RTSPOverWebSocketBaseError) {
       (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.errorCode) + '<br>Error: ' + error.message + '</h4></div>');
     }
+  }
+}
+
+/** Runs `action` once the selected player is STOPPED: at once if it already
+ *  is, otherwise after stopping it and receiving its STOPPED statechange (so
+ *  onstatechange()'s STOPPED handling -- e.g. Playback's resume position --
+ *  runs first), with a 5 s fallback if that event never arrives. A newer
+ *  request replaces a pending one. Used by Go Live (FR-7.9) and I Frame Only
+ *  (FR-6.4), whose RTSP URL parameter only applies to a new play(). */
+let pendingAfterStop: (() => void) | null = null;
+let afterStopFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+function isPlayerActive(): boolean {
+  let readyState: unknown;
+  try {
+    readyState = state.getSelectedPlayer()?.readyState;
+  } catch {
+    readyState = undefined;
+  }
+  return readyState !== undefined && readyState !== RTSPOverWebSocketPlayState.STOPPED;
+}
+
+function runPendingAfterStop(): void {
+  const action = pendingAfterStop;
+  pendingAfterStop = null;
+  if (afterStopFallbackTimer !== null) {
+    clearTimeout(afterStopFallbackTimer);
+    afterStopFallbackTimer = null;
+  }
+  action?.();
+}
+
+function runAfterStop(action: () => void): void {
+  if (!isPlayerActive()) {
+    action();
+    return;
+  }
+  pendingAfterStop = action;
+  if (afterStopFallbackTimer !== null) {
+    clearTimeout(afterStopFallbackTimer);
+  }
+  afterStopFallbackTimer = setTimeout(runPendingAfterStop, 5000);
+  onStopClick();
+}
+
+function onStateChangeForPendingAction(evt: any): void {
+  if (pendingAfterStop !== null && evt?.detail?.readyState === RTSPOverWebSocketPlayState.STOPPED) {
+    runPendingAfterStop();
+  }
+}
+
+/** Presses Play only when #play_button is enabled, i.e. the session can play. */
+function playIfReady(): void {
+  if (!(document.getElementById('play_button') as HTMLButtonElement).disabled) {
+    play();
+  }
+}
+
+/** FR-7.9 (v2.91): "Go Live" -- leave Playback and play the live stream. The
+ *  switch to Live happens after the stop, so the Playback-only STOPPED
+ *  handling still sees playType PLAYBACK. */
+export function goLive(): void {
+  runAfterStop(() => {
+    const liveRadio = document.getElementById('live_radio') as HTMLInputElement | null;
+    if (liveRadio !== null && !liveRadio.checked) {
+      liveRadio.click();
+    }
+    playIfReady();
+  });
+}
+
+/** FR-6.4 v2.92: I Frame Only. The player's `iframe` becomes the RTSP URL's
+ *  `iframe` parameter at the next play() (rtsp-over-websocket >= the fix that
+ *  made `iframe = false` actually turn it off), so a running session is
+ *  restarted -- Playback resumes from its last position via the STOPPED
+ *  handler. Previously #iframe shared onchangeframedrop() and did nothing. */
+export function onchangeiframe(): void {
+  try {
+    const player = state.getSelectedPlayer();
+    const enabled = (document.getElementById('iframe') as HTMLInputElement).checked;
+    player.iframe = enabled;
+    if (isPlayerActive()) {
+      runAfterStop(playIfReady);
+    }
+  } catch (error) {
+    console.error(error);
   }
 }
 
@@ -236,9 +323,9 @@ export function onchangeplaytype(): void {
   }
 }
 
-/** FR-6.4: shared by #framedrop and #iframe (matches the original -- a
- *  separate onchangeiframeonly() exists but is never wired to anything;
- *  see SRS "Known dead controls"). */
+/** FR-6.4: #framedrop. The original also bound #iframe to this handler (its
+ *  own onchangeiframeonly() is never wired); since v2.92 #iframe has its own
+ *  onchangeiframe() above. */
 export function onchangeframedrop(): void {
   try {
     state.getSelectedPlayer().framedrop = (document.getElementById('framedrop') as HTMLInputElement).checked;
@@ -395,6 +482,7 @@ export function onstatechange(evt: any): void {
       const lastTimestampTime = (document.getElementById('timestamp_time') as HTMLInputElement | null)?.value;
       document.getElementById('timestamp_date')?.remove();
       document.getElementById('timestamp_time')?.remove();
+      document.getElementById('timestamp_readout')?.remove();
       // FR-14: ontimestamp() (playback.ts) stops firing once playback
       // isn't PLAYING, so nothing else would ever clear its timeline
       // marker on stop -- without this it stays frozen at the last
@@ -617,6 +705,8 @@ export function setupVideoControl(): void {
   document.getElementById('resume_button')!.addEventListener('click', resume);
   document.getElementById('forward')!.addEventListener('click', forward);
   document.getElementById('backward')!.addEventListener('click', backward);
+  document.getElementById('go_live')!.addEventListener('click', goLive);
+  subscribePlayerEvent('statechange', onStateChangeForPendingAction);
   document.getElementById('capture_button')!.addEventListener('click', capture);
   document.getElementById('capture2_button')!.addEventListener('click', capture2);
   (document.getElementById('play_button') as HTMLButtonElement).disabled = true;
@@ -637,7 +727,7 @@ export function setupVideoControl(): void {
 
   document.getElementById('minimap')!.addEventListener('change', onchangeminimap);
   document.getElementById('framedrop')!.addEventListener('change', onchangeframedrop);
-  document.getElementById('iframe')!.addEventListener('change', onchangeframedrop);
+  document.getElementById('iframe')!.addEventListener('change', onchangeiframe);
   document.getElementById('bestshot')!.addEventListener('change', onchangebestshot);
   document.getElementById('renderer_type')!.addEventListener('change', setrenderertype);
   document.getElementById('audio_encoder_mode')!.addEventListener('change', setaudioencodermode);

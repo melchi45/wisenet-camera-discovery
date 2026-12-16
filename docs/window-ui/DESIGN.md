@@ -128,6 +128,9 @@
 | 2.11 | 2026-12-16 | Youngho Kim | SRS.md FR-12.10 v2.88: Discovery Use/Clear/Beautify and RTSP Clear (window.html, `debugPanels.ts`, `state.useDiscovery`/`discoveryBeautify`). New `helpers.ts` `appendDiscoveryLogText()`/`scrollbottomdiscovery()`; `debugPanels.ts`'s `installDiscoveryLogHooks()` reroutes `socket.ts`'s own `#result` writes through it. `logDock.ts` no longer counts `#result` lines from the `discover` event (they now reach `appendLogPanelLine()`). See "FR-12.10: Discovery/RTSP panel controls" below. |
 | 2.12 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12 v2.89: Control panel layout. `window.html`'s Session/Device subgroups are replaced by the connection card (`#device`, id kept) + `#device_summary` + `#control_tabs` with four tab panels; every control keeps its id. New `modules/connectionPanel.ts` and `css/control-panel.css` (copied by `scripts/build.js`); `device.ts` reports chain start/success/failure/Off to it, `playbackCalendar.ts`'s `fetchDeviceLanguage()` hands it `deviceinfo`, `discovery.ts` adds row actions/double-click. See "FR-4.12: Control panel layout" below. |
 | 2.13 | 2026-12-16 | Youngho Kim | SRS.md FR-6.15 v2.90: stream-stall loader. New `modules/streamLoader.ts` + `css/stream-loader.css` (copied by `scripts/build.js`) and `modules/playerEventHub.ts`. Found while doing it: the player package's `addEventListener` keeps only **one** listener per event type, so FR-4.12's stream indicator (`connectionPanel.ts`'s own `statechange` listener) had never fired; `playerEvents.ts` now registers through `fanOut()` and other modules subscribe via `subscribePlayerEvent()`. See "FR-6.15: Stream-stall loader" below. |
+| 2.14 | 2026-12-16 | Youngho Kim | SRS.md FR-7.9 v2.91: Playback UI. `window.html` (transport group, filter row, legend), new `css/playback-ui.css` (copied by `scripts/build.js`), `videoControl.ts` `goLive()`, `playback.ts` readout, `playbackCalendar.ts` visibility; Event Timeline FR-17. See "FR-7.9: Playback UI" below. |
+| 2.15 | 2026-12-16 | Youngho Kim | SRS.md FR-6.4 v2.92: I Frame Only wired (`videoControl.ts` `onchangeiframe()`, `playerEvents.ts` initial checked state); Go Live's wait-for-STOPPED logic generalized into `runAfterStop()`. Player-side fix: rtsp-over-websocket REQ-PLY-148. |
+| 2.16 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12.5 v2.93: connection form layout. `window.html`'s `#device` is a label-above grid (`.connect-fields` > `.connect-grid-target` + `#user` > `.connect-grid-account`, then `.connect-option`, `.connect-footer`); `control-panel.css` lays it out with a container query; `connectionPanel.ts` adds the `attention` phase. See "FR-4.12.5: Connection form layout" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -538,8 +541,10 @@ plain `localStorage` is both the simplest fit and consistent with
 
 ```
 Control
-├─ #device.connect-card   Hostname · Port · Protocol / User · Password / Bypass · [Connect] [Disconnect]
-│                         #connection_status (+ #stream_status), #connection_hint
+├─ #device.connect-card   Hostname / IP · Port · Protocol | User · Password  (labels above; FR-4.12.5)
+│                         Bypass
+│                         #connection_status (+ #stream_status) · [Disconnect] [Connect]
+│                         #connection_hint
 ├─ #device_summary        shown while connected: deviceinfo fields + capability badges
 ├─ #control_tabs          Video | Audio | Tools | Advanced
 └─ #control_tab_*         the existing subgroups, moved (ids unchanged)
@@ -573,6 +578,25 @@ Control
 - **Row action glyphs are CSS `::before` content.** TC-4 compares `#datatable tbody`'s `textContent`
   with the legacy page; text glyphs would add `▶🌐` to every row. The header gets an empty
   (visually hidden "Actions") cell; the sort handler now binds only `th[data-column]`.
+- **FR-4.12.5: Connection form layout (v2.16).** The v2.12 card reused `window.css`'s `.field-row`
+  (an inline, left-packed flex row: label beside a `size=16` input), so on a wide panel every input sat
+  on the left at its intrinsic width, and the card's own `display: flex; gap: 8px` never applied —
+  `session.ts`'s `onPlayerSelect()` sets `#device`'s inline `display` to `block` (legacy behavior that
+  TC-7 compares with the old page). Now:
+  - Spacing between the card's rows is a `margin-top` on `.connect-card > * + *`, not a flex gap, for
+    that reason. The same applies to `#user` (inline `display` block/none, also compared by TC-7), so
+    its grid lives on an inner `.connect-grid-account` wrapper instead of on `#user` itself.
+  - `.connect-fields` holds the target grid (`minmax(0,1fr) 88px auto`) and `#user`; a container query
+    on `.connect-card` (`container: connect-card / inline-size`) puts them side by side at ≥ 960px and
+    wraps Protocol/Password at ≤ 440px. The viewport is the wrong signal: `#drag` resizes the panel.
+  - `.connect-card .connect-field` overrides `.field`'s inline row to a label-above column; the
+    Protocol switch's options get `min-height: 32px` so all three labels in the row line up.
+  - Connect/Disconnect moved into `.connect-footer` beside `#connection_status` (Connect last, the
+    primary action at the right edge). Ids and listeners are unchanged.
+  - A `checkUserAccount()` AuthError is a missing input, not a failed connection (nothing was sent), so
+    `noteSunapiInitFailed()` maps it to the `attention` phase with one line naming the field
+    (`MISSING_FIELD`, keyed by the error's message) and marks that input `aria-invalid`; the old red
+    "Missing connection details" + raw "Invalid User Password" hint said the same thing twice.
 - **Double-click.** Its two clicks select and then deselect the row (FR-2.5's toggle), so the
   `dblclick` handler selects it again before connecting.
 - **Recent devices never store credentials**, and a chip goes through the same row-selection function
@@ -1126,6 +1150,33 @@ by inspecting the vendored `@melchi45/rtsp-over-websocket` bundle
 401 Digest-auth challenge/response is **not** mocked — the native-proxy path is Chrome-extension-only
 (PRD.md Non-Goals) and the plain-XHR path (the one Playwright's nodejs-target tests exercise) doesn't
 go through the native host's Digest logic at all; the mock server just returns `200` directly.
+
+## FR-7.9: Playback UI (`src/shared-v2/` only)
+
+From a review of a Playback screenshot (the user asked for one, then for all of it):
+
+| Problem | Change |
+|---|---|
+| Two clocks: a locale-rendered native time input ("오후 12시00분32.736초") next to Selected Time | Inputs hidden (values kept, other code reads them); one monospace `#timestamp_readout`; the playhead carries its own label |
+| Play/Pause on one row, Forward/Backward/Speed on another | `#playback_transport` inside `#live_control`, Playback only |
+| "Forward"/"Backward" read as seek | Frame-step icons with aria-label/title |
+| BestshotFilter in the transport row | Own "Playback filter" row |
+| Right axis label clipped | First/last ticks aligned inward |
+| Selected Time takes a row | Chip in the timeline toolbar; end fields only with Has End Time |
+| Overlapped Id "0" shown with one id | Hidden for a single id |
+| No calendar legend, no way back to Live | Legend; Go Live |
+| FrameDrop shown in Playback | Hidden in Playback |
+
+**Go Live ordering.** Switching Play Type to Live before the stop completes would make FR-6.9's
+STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first
+and finishes on the STOPPED `statechange` (subscribed via `playerEventHub`, FR-6.15), falling back
+after 5 s.
+
+**I Frame Only (v2.15).** `#iframe` used to share FR-6.4's handler, which only applies `#framedrop`,
+and the player's `iframe` attribute turned itself on for any change. With rtsp-over-websocket
+REQ-PLY-148 (boolean parsing), `onchangeiframe()` sets `player.iframe` and, if a session is running,
+restarts it through the same stop → STOPPED → action helper (`runAfterStop()`) Go Live uses, so the new
+RTSP URL takes effect and Playback resumes where it was.
 
 ## FR-6.15: Stream-stall loader (`src/shared-v2/` only)
 
@@ -1709,6 +1760,10 @@ FR-4.12's stream indicator never updated before v2.13. The root fix belongs in t
   from the on-load known-devices catch-up, through `appendLogPanelLine()` (so these lines reach the log
   archive; since FR-12.10 the nodejs target's lines do too). Not covered by
   `tests/window-ui-equivalence/`, which only drives the nodejs target (see TC.md TC-72).
+
+- **Playback UI (FR-7.9, v2.14).** The original keeps Forward/Backward/Speed in their own row with
+  text labels, shows the position in native date/time inputs, and has no Go Live or calendar legend.
+  `#forward`/`#backward`/`#speed` keep their ids and wiring; only their place and labels changed.
 
 - **Stream-stall loader (FR-6.15, v2.13).** The original turns the player package's loader on
   (`.loading = true`) and leaves `#use_waiting_icon` dead (`useWaitIcon()` doesn't exist). The new page

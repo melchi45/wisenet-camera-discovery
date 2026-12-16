@@ -838,10 +838,28 @@ function updateTimestampReadout(dateStr: string, timeStr: string, isUtcDigits: b
 
     (document.getElementById('timestamp_date') as HTMLInputElement).disabled = true;
     (document.getElementById('timestamp_time') as HTMLInputElement).disabled = true;
+    // FR-7.9 (v2.91): the native date/time inputs stay (their values are the
+    // contract other code and tests read) but are hidden; one locale-
+    // independent text readout shows the position instead. Native time
+    // inputs render per browser locale (e.g. "오후 12시00분32.736초"), which
+    // read as a second, different clock next to the timeline's labels.
+    dateInput.hidden = true;
+    timeInput.hidden = true;
+    const readout = document.createElement('span');
+    readout.id = 'timestamp_readout';
+    readout.className = 'timestamp-readout';
+    readout.title = 'Current position';
+    document.getElementById('live_control')!.append(readout);
   }
 
   (document.getElementById('timestamp_date') as HTMLInputElement).value = dateStr;
   (document.getElementById('timestamp_time') as HTMLInputElement).value = timeStr;
+  const readoutEl = document.getElementById('timestamp_readout');
+  if (readoutEl !== null) {
+    // UTC digits (no `local` from the player) are labelled, so they can't be
+    // mistaken for the device-local time the timeline labels show.
+    readoutEl.textContent = dateStr + ' ' + timeStr + (isUtcDigits ? ' UTC' : '');
+  }
 
   const markerDate = new Date(dateStr + 'T' + timeStr + (isUtcDigits ? 'Z' : ''));
   state.eventTimeline?.setCustomTime(moveTimelineMarker ? markerDate : null);
