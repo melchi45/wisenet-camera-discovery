@@ -380,6 +380,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   function renderOverlappedIds(ids: string[], selectedId?: string): void {
     overlappedIdEl.replaceChildren();
     overlappedIdSelect = null;
+    overlappedIdEl.hidden = false;
     if (ids.length === 0) {
       return;
     }
@@ -402,6 +403,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     }
     overlappedIdEl.append(label, select);
     overlappedIdSelect = select;
+    // FR-15 v2.9: a single id leaves nothing to choose -- keep the select
+    // (getOverlappedId() and callers still read it) but hide the control.
+    overlappedIdEl.hidden = ids.length < 2;
   }
   renderOverlappedIds(config.overlappedIds ?? [], config.selectedOverlappedId);
 
@@ -524,6 +528,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   hasEndTimeCheckbox.type = 'checkbox';
   hasEndTimeCheckbox.id = 'selected_has_end_time';
   hasEndTimeLabel.append(hasEndTimeCheckbox, document.createTextNode(' Has End Time'));
+  hasEndTimeLabel.title = 'Stop playback at an end time';
 
   const selectedEndDate = document.createElement('input');
   selectedEndDate.type = 'date';
@@ -533,16 +538,27 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   selectedEndTime.id = 'selected_end_time';
   selectedEndTime.step = '1';
 
+  // FR-11 v2.9: a compact range chip in the toolbar (it used to take a
+  // whole row of its own). The end fields sit in their own group, shown
+  // only while Has End Time is checked.
+  const selectedEndEl = document.createElement('span');
+  selectedEndEl.className = 'event-timeline-selected-end';
+  const rangeArrow = document.createElement('span');
+  rangeArrow.className = 'event-timeline-selected-arrow';
+  rangeArrow.textContent = '→';
+  rangeArrow.setAttribute('aria-hidden', 'true');
+  selectedEndEl.append(rangeArrow, selectedEndDate, selectedEndTime);
   selectedTimeEl.append(
     selectedTimeLabel, selectedStartDate, selectedStartTime,
-    hasEndTimeLabel, selectedEndDate, selectedEndTime,
+    hasEndTimeLabel, selectedEndEl,
   );
-  root.append(selectedTimeEl);
+  toolbarLeft.prepend(selectedTimeEl);
 
   function updateEndFieldsEnabled(): void {
     const hasEnd = hasEndTimeCheckbox.checked;
     selectedEndDate.disabled = !hasEnd;
     selectedEndTime.disabled = !hasEnd;
+    selectedEndEl.hidden = !hasEnd;
   }
   updateEndFieldsEnabled();
 
@@ -1038,6 +1054,13 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       const t = ratioToTime(ratio, windowStart, windowEnd);
       const tick = document.createElement('span');
       tick.className = 'event-timeline-axis-tick';
+      // v2.9: the end labels used to be centred on the track's edges and
+      // got clipped (e.g. "12-16 13:54:51" at the right end).
+      if (i === 0) {
+        tick.classList.add('event-timeline-axis-tick-first');
+      } else if (i === AXIS_TICK_COUNT) {
+        tick.classList.add('event-timeline-axis-tick-last');
+      }
       tick.style.left = `${ratio * widthPx}px`;
       tick.textContent = formatTick(new Date(t));
       axisTrack.append(tick);
@@ -1143,6 +1166,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     });
   }
 
+  // v2.9: the playhead line carries its own time label.
+  let customTimeLabelEl: HTMLElement | null = null;
+
   function renderCustomTime(): void {
     if (customTime === null) {
       if (customTimeEl !== null) {
@@ -1160,6 +1186,10 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       customTimeEl = document.createElement('div');
       customTimeEl.id = 'event_timeline_custom_time';
       customTimeEl.className = 'event-timeline-custom-time';
+      customTimeLabelEl = document.createElement('span');
+      customTimeLabelEl.id = 'event_timeline_custom_time_label';
+      customTimeLabelEl.className = 'event-timeline-custom-time-label';
+      customTimeEl.append(customTimeLabelEl);
       rowsContainer.style.position = 'relative';
       rowsContainer.append(customTimeEl);
       if (config.onCustomTimeSeek) {
@@ -1193,6 +1223,10 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     const left = `${ROW_HEADER_WIDTH_PX + ratio * trackWidthPx}px`;
     customTimeEl.style.left = left;
     customTimeEl.style.display = visible ? '' : 'none';
+    if (customTimeLabelEl !== null) {
+      customTimeLabelEl.textContent = formatTick(customTime);
+      customTimeLabelEl.classList.toggle('event-timeline-custom-time-label-flip', ratio > 0.75);
+    }
     if (customTimeHitEl !== null) {
       customTimeHitEl.style.left = left;
       customTimeHitEl.style.display = visible ? '' : 'none';

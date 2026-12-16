@@ -128,6 +128,7 @@
 | 2.11 | 2026-12-16 | Youngho Kim | SRS.md FR-12.10 v2.88: Discovery Use/Clear/Beautify and RTSP Clear (window.html, `debugPanels.ts`, `state.useDiscovery`/`discoveryBeautify`). New `helpers.ts` `appendDiscoveryLogText()`/`scrollbottomdiscovery()`; `debugPanels.ts`'s `installDiscoveryLogHooks()` reroutes `socket.ts`'s own `#result` writes through it. `logDock.ts` no longer counts `#result` lines from the `discover` event (they now reach `appendLogPanelLine()`). See "FR-12.10: Discovery/RTSP panel controls" below. |
 | 2.12 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12 v2.89: Control panel layout. `window.html`'s Session/Device subgroups are replaced by the connection card (`#device`, id kept) + `#device_summary` + `#control_tabs` with four tab panels; every control keeps its id. New `modules/connectionPanel.ts` and `css/control-panel.css` (copied by `scripts/build.js`); `device.ts` reports chain start/success/failure/Off to it, `playbackCalendar.ts`'s `fetchDeviceLanguage()` hands it `deviceinfo`, `discovery.ts` adds row actions/double-click. See "FR-4.12: Control panel layout" below. |
 | 2.13 | 2026-12-16 | Youngho Kim | SRS.md FR-6.15 v2.90: stream-stall loader. New `modules/streamLoader.ts` + `css/stream-loader.css` (copied by `scripts/build.js`) and `modules/playerEventHub.ts`. Found while doing it: the player package's `addEventListener` keeps only **one** listener per event type, so FR-4.12's stream indicator (`connectionPanel.ts`'s own `statechange` listener) had never fired; `playerEvents.ts` now registers through `fanOut()` and other modules subscribe via `subscribePlayerEvent()`. See "FR-6.15: Stream-stall loader" below. |
+| 2.14 | 2026-12-16 | Youngho Kim | SRS.md FR-7.9 v2.91: Playback UI. `window.html` (transport group, filter row, legend), new `css/playback-ui.css` (copied by `scripts/build.js`), `videoControl.ts` `goLive()`, `playback.ts` readout, `playbackCalendar.ts` visibility; Event Timeline FR-17. See "FR-7.9: Playback UI" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -1127,6 +1128,32 @@ by inspecting the vendored `@melchi45/rtsp-over-websocket` bundle
 (PRD.md Non-Goals) and the plain-XHR path (the one Playwright's nodejs-target tests exercise) doesn't
 go through the native host's Digest logic at all; the mock server just returns `200` directly.
 
+## FR-7.9: Playback UI (`src/shared-v2/` only)
+
+From a review of a Playback screenshot (the user asked for one, then for all of it):
+
+| Problem | Change |
+|---|---|
+| Two clocks: a locale-rendered native time input ("오후 12시00분32.736초") next to Selected Time | Inputs hidden (values kept, other code reads them); one monospace `#timestamp_readout`; the playhead carries its own label |
+| Play/Pause on one row, Forward/Backward/Speed on another | `#playback_transport` inside `#live_control`, Playback only |
+| "Forward"/"Backward" read as seek | Frame-step icons with aria-label/title |
+| BestshotFilter in the transport row | Own "Playback filter" row |
+| Right axis label clipped | First/last ticks aligned inward |
+| Selected Time takes a row | Chip in the timeline toolbar; end fields only with Has End Time |
+| Overlapped Id "0" shown with one id | Hidden for a single id |
+| No calendar legend, no way back to Live | Legend; Go Live |
+| FrameDrop shown in Playback | Hidden in Playback |
+
+**Go Live ordering.** Switching Play Type to Live before the stop completes would make FR-6.9's
+STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first
+and finishes on the STOPPED `statechange` (subscribed via `playerEventHub`, FR-6.15), falling back
+after 5 s.
+
+**I Frame Only (not changed).** `#iframe` shares FR-6.4's handler, which only applies
+`#framedrop`, so the checkbox does nothing today. The player's `iframe` attribute adds `?iframe` to the
+RTSP URL at the next play, but any `attributeChangedCallback` for it (including removal) sets it
+**on**, so it can't be turned off page-side. Left as is pending a player-package fix.
+
 ## FR-6.15: Stream-stall loader (`src/shared-v2/` only)
 
 **Why.** The player package's loader (`element.loading = true`) appends a new `div#loader.loader` on
@@ -1709,6 +1736,10 @@ FR-4.12's stream indicator never updated before v2.13. The root fix belongs in t
   from the on-load known-devices catch-up, through `appendLogPanelLine()` (so these lines reach the log
   archive; since FR-12.10 the nodejs target's lines do too). Not covered by
   `tests/window-ui-equivalence/`, which only drives the nodejs target (see TC.md TC-72).
+
+- **Playback UI (FR-7.9, v2.14).** The original keeps Forward/Backward/Speed in their own row with
+  text labels, shows the position in native date/time inputs, and has no Go Live or calendar legend.
+  `#forward`/`#backward`/`#speed` keep their ids and wiring; only their place and labels changed.
 
 - **Stream-stall loader (FR-6.15, v2.13).** The original turns the player package's loader on
   (`.loading = true`) and leaves `#use_waiting_icon` dead (`useWaitIcon()` doesn't exist). The new page
