@@ -263,6 +263,13 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   target (`IS_EXTENSION=false`) — the extension-only `IS_EXTENSION`-gated code paths (native-host
   bypass checkbox, `chrome.*` APIs) are untested by that suite and are now load-bearing in the real
   shipped extension; see `docs/window-ui/PRD.md`'s Non-Goals.
+- The four log panels (Debug Information/Discovery/RTSP/ONVIF Information) are no longer in
+  `#control-panel`: they sit under the video in `#log_dock`, inside a `#stage` wrapper that now carries
+  the row-mode split (`src/shared-v2/modules/logDock.ts` + `split-layout.css`, SRS FR-2.8). They are
+  still the same four `<details>` with the same ids, grouped by `name="log-dock"` (one open at a time)
+  and laid out so every `<summary>` stays visible as a tab — keep it that way: TC-23 and the log-archive
+  tests click those summaries directly. Read `docs/window-ui/DESIGN.md` "FR-2.8: Log dock" before
+  changing the dock, `#stage`, or how the video is fitted into `#video-panel` in row mode.
 - ONVIF events (`tt:Event` notifications in the player's `meta` stream) also pop a short toast over the
   video (`src/shared-v2/modules/onvifEvents.ts` parsing/edge tracking + `onvifEventToast.ts`, via
   `src/component/toast/`'s `mountToastStack()`), independent of the ONVIF Information panel's "Use"

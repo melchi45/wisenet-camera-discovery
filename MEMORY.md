@@ -4093,3 +4093,23 @@ Requested directly by the user (window-ui SRS FR-12.9). Decisions that aren't ob
 - Testing gotcha: after clicking a toast's ×, the pointer stays over the stack, so the next toast
   appears under it and hover-pause keeps it alive. Move the pointer away before asserting
   auto-dismiss (TC-T2).
+
+## Log dock: the four log panels moved under the video (2026-12-16)
+
+Requested directly by the user (window-ui SRS FR-2.8). Non-obvious points:
+- **Kept the `<details>`, didn't build a tab widget.** TC-23 (equivalence, both pages) and the
+  log-archive tests click `#debug_disclosure summary`/`#onvif_disclosure summary` directly, so every
+  summary must stay visible whichever panel is open. The open panel's *content* is absolutely
+  positioned against `#log_dock` below the tab row; the `<details>` box itself stays a tab.
+  `name="log-dock"` gives one-open-at-a-time for free, including `details.open = true` from script.
+- **A textarea won't shrink from `rows="50"` with `flex-basis: auto`** inside that absolute box (stayed
+  ~800 px in Chromium 153). And textarea-search wraps each textarea in `.ts-textarea-wrap`, so the
+  wrapper must be the flex item (`flex: 1 1 0`) with the textarea at `height: 100%`.
+- **Row mode now fits the video by height too** (`#video-panel` is a size container; `.video` width is
+  `min(100%, (100cqh - 2px) * --video-aspect)`), set from `onResize()`. Width-only sizing let the video
+  crowd out the dock. The player box still matches the video exactly — FR-2.6's no-letterbox rule.
+- **Dock height is automatic until the user drags.** A fixed 320 px default in the narrow extension
+  window left empty space around the width-limited video while the ONVIF log got 62 px (seen in Edge
+  Canary against a real camera).
+- `#stage` now holds the row split's `flex-basis` (was `#video-panel`); the persisted
+  `wisenet-row-split-ratio` key is unchanged, so saved ratios carry over.

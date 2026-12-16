@@ -9,6 +9,7 @@ import { state } from './state';
 import { shouldAutoScrollToBottom, notifyContentChanged } from '../../component/textarea-search/textarea-search';
 import { appendToArchive } from '../../component/log-archive/log-archive';
 import { getLogPanelSettings } from '../../component/settings-dashboard/settings-dashboard';
+import { noteLogPanelAppend } from './logDock';
 
 /** Circular/non-enumerable-property-safe error stringifier -- JSON.stringify(error)
  *  alone yields "{}" for real Error/DOMException instances since V8 defines
@@ -480,6 +481,8 @@ export function appendLogPanelLine(el: HTMLTextAreaElement, data: string): void 
   // whatever had already scrolled past the cap. A no-op unless the user has
   // connected a folder for this panel.
   appendToArchive(el.id, line);
+  // FR-2.8: unread badge on the log dock's tab while this panel is closed.
+  noteLogPanelAppend(el.id);
 
   const paused = !shouldAutoScrollToBottom(el.id);
   const panelSettings = getLogPanelSettings();

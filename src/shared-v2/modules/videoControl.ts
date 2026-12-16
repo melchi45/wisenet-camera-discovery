@@ -585,6 +585,12 @@ export function onResize(resize: any): void {
       // `aspect-ratio` instead, so its box matches the real video instead of
       // a generic 16:9 placeholder once the actual resolution is known.
       element.style.aspectRatio = `${resize.detail.width} / ${resize.detail.height}`;
+      // FR-2.8: row mode fits the video into #video-panel's height too, which
+      // needs the ratio as a number in CSS (split-layout.css's .video rule).
+      const ratio = Number(resize.detail.width) / Number(resize.detail.height);
+      if (Number.isFinite(ratio) && ratio > 0) {
+        (element.closest('.video') as HTMLElement | null)?.style.setProperty('--video-aspect', String(ratio));
+      }
     }
   }
 }

@@ -128,6 +128,7 @@
 | 2.84 | 2026-12-15 | Youngho Kim | Added FR-1.6 (`src/shared-v2/`-only, GitHub Pages build): the static demo lists the devices the installed Wisenet extension discovers, and Start/Stop Discovery drive that connection. Requested directly by the user, scoped to the device list and discovery only (no camera access). FR-1.5's banner now has three states. |
 | 2.85 | 2026-12-15 | Youngho Kim | FR-4.10: on an `https://` page the lock never reached the player. It ran before any player was selected, so `changehttptype()`/`onchangehttptype()` threw silently, and `onPlayerSelect()` then copied the markup default `port="80"` back into `#port`. The result was HTTPS radios + port 80 + `player.https` false, so SUNAPI went to `https://<host>:80`. Reported directly by the user on GitHub Pages. The lock now writes `#port` and every player's `.port`/`.https` directly. |
 | 2.86 | 2026-12-16 | Youngho Kim | Added FR-12.9 (`src/shared-v2/`-only): ONVIF event popups. A `tt:Event` notification that turns on pops a short toast over the video (label, source, time), independent of the ONVIF Information panel's "Use" checkbox, configurable in the ⚙️ Settings dashboard. New component `src/component/toast/` — see `docs/toast-component/`. Requested directly by the user. See DESIGN.md v2.09. |
+| 2.87 | 2026-12-16 | Youngho Kim | Added FR-2.8 (`src/shared-v2/`-only): log dock. The four log panels (FR-12) move from `#control-panel` into `#log_dock` under the video, as a one-open-at-a-time tab row; a new `#stage` wrapper takes over FR-2.6's row-mode split from `#video-panel`. Requested directly by the user (the right column was far too long). See DESIGN.md v2.10. |
 
 ## Conventions
 
@@ -225,6 +226,27 @@
     is hidden in column mode. If the video's own height genuinely exceeds the available viewport
     space, `#container` itself becomes the scrolling region (not `html`/`body`, and not a second,
     nested scrollbar on `#video-panel`) so the video stays reachable rather than being clipped.
+
+- **FR-2.8** (`src/shared-v2/`-only, v2.87): **log dock.** Requested directly by the user: the four log
+  panels made `#control-panel` far too long, while row mode left unused space around the video.
+  - `#stage` wraps `#video-panel`, `#log_dock_drag` and `#log_dock`. It is the left column in row mode
+    (FR-2.6's drag-adjustable `flex-basis` now applies to `#stage`, persisted under the same
+    `wisenet-row-split-ratio` key) and the top block in column mode (video, then dock, then
+    `#control-panel`).
+  - The four FR-12 `<details>` (same ids, same contents, still mounted by `mountDisclosure()`) live in
+    `#log_dock .log-dock-tabs`, with `name="log-dock"`, so at most one is open. Their `<summary>`s
+    form a wrapping tab row and stay visible and clickable whichever panel is open. All closed by
+    default (as before); then the dock is only the tab row and `#log_dock_drag` is hidden.
+  - An open panel's content fills the dock below the tab row; its textarea takes the remaining height.
+  - Dock height: until the user drags `#log_dock_drag`, the height the width-limited video leaves in
+    `#stage` (at least 320 px; 320 px in column mode). After a drag, the dragged height, persisted under
+    `wisenet-log-dock-height`. Always at least 160 px, and in row mode it leaves the video at least
+    160 px (column mode: at most 80% of the viewport).
+  - Row mode fits the video into `#video-panel`'s remaining box: the largest box of the stream's aspect
+    ratio (`--video-aspect`, set by `onResize()`; 16:9 before a stream) that fits both its width and
+    its height. The box still matches the video exactly (no letterbox).
+  - A closed tab shows a badge with the number of lines appended since it was last open (`999+` cap);
+    opening it clears the badge. `#result`'s count comes from the `discover` event.
 
 - **FR-3.1**: `#player_list_div` (empty in the markup) gets a `<label for="player_list">`
   ("Plyaer List: " — typo preserved, user-visible legacy text) and a `<select id="player_list">`

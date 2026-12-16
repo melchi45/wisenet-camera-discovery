@@ -124,6 +124,7 @@
 | 2.07 | 2026-12-15 | Youngho Kim | SRS.md FR-1.6 v2.84: new `modules/extensionBridge.ts` (`startExtensionBridge()`/`stopExtensionBridge()`), started from `window.ts` after `setupDiscovery()` in the Pages build only; `toolbar.ts`'s `#init`/`#disconnect` route to it there and `#auto_discovery_toggle` is disabled. `staticDemo.ts` gained `isStaticDemo()`/`setStaticDemoBannerState()`. Extension side: `manifest.json` `externally_connectable.matches` adds `https://melchi45.github.io/*`; `background.ts` `onConnectExternal` (origin-checked) replays `socket.knownDevices` and pushes each new result by wrapping `socket.displayResult`. |
 | 2.08 | 2026-12-15 | Youngho Kim | SRS.md FR-4.10 v2.85: `setupDevice()`'s protocol lock sets `#port` and each player element's `.port`/`.https` directly instead of calling `changehttptype()`/`onchangehttptype()`. Those go through `state.getSelectedPlayer()`, which is still null before `setupDiscovery()`'s `onPlayerSelect()`. On an https:// page that left port 80 / `https` false, and SUNAPI requests went to `https://<host>:80`. |
 | 2.09 | 2026-12-16 | Youngho Kim | SRS.md FR-12.9 v2.86: new `modules/onvifEvents.ts` (DOM-free parsing + `OnvifEventEdgeTracker`) and `modules/onvifEventToast.ts` (page glue), called from `videoControl.ts`'s `onmeta()`; new component `src/component/toast/` (`mountToastStack()`); a third settings store in `src/component/settings-dashboard/`. See "FR-12.9: ONVIF event notifications" below. |
+| 2.10 | 2026-12-16 | Youngho Kim | SRS.md FR-2.8 v2.87: new `#stage` wrapper and `#log_dock` (window.html), `modules/logDock.ts`, dock rules in `split-layout.css`; `dynamicLayout.ts` applies the row split to `#stage`; `helpers.ts`'s `appendLogPanelLine()` feeds the tab badges; `onResize()` also sets `--video-aspect`. See "FR-2.8: Log dock" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -150,6 +151,8 @@ src/shared-v2/
                                 SRS too, reimplemented fresh, not copied)
     dynamicLayout.ts              (FR-2.6, src/shared-v2/-only — see "FR-2.6: Dynamic split layout"
                                 below)
+    logDock.ts                    (FR-2.8, src/shared-v2/-only — log dock height/badges, see
+                                "FR-2.8: Log dock" below)
     session.ts                   (FR-3)
     device.ts                     (FR-4 — satisfies docs/control-panel-data-binding.md §1/§3 too)
     connectionChange.ts            (FR-4.11, src/shared-v2/-only — stop + discard the stale
@@ -479,6 +482,48 @@ were also both suggested and rejected as mismatched tools (a cookie is meant for
 needs on each request; the Cache API stores HTTP request/response pairs, not arbitrary scalars) —
 plain `localStorage` is both the simplest fit and consistent with
 `docs/settings-dashboard-component/`'s own precedent for this exact kind of client-only preference.
+
+## FR-2.8: Log dock (`src/shared-v2/` only)
+
+```
+#container (row mode)
+├─ #stage            flex-basis = row split % (dynamicLayout.ts; was #video-panel's)
+│  ├─ #video-panel    flex 1 1 0, container-type: size → video fitted into it
+│  ├─ #log_dock_drag  row-resize handle, shown only while a tab is open
+│  └─ #log_dock       height = --log-dock-height while open (logDock.ts)
+│     └─ .log-dock-tabs  4 × <details name="log-dock"> (summaries = tabs)
+│                         open one's .disclosure-content: position:absolute below the tabs
+├─ #drag
+└─ #control-panel     Discovery result + Control only
+```
+
+- **Why keep the four `<details>` instead of a new tab widget.** The ids, `mountDisclosure()`,
+  `mountTextareaSearch()`/`mountLogArchive()`, FR-12.8's open-time scroll catch-up and the tests
+  (`TC-23` clicks `#debug_disclosure summary` on both pages; the log-archive tests click
+  `#onvif_disclosure summary`) all keep working unchanged. A tab bar of separate buttons would have
+  hidden the summaries those depend on.
+- **Why the content is absolutely positioned.** Each `<details>`' own box stays a tab in the row; only
+  its content leaves it, positioned against `#log_dock` from `--log-dock-tabs-height` (measured by a
+  `ResizeObserver`, because the row wraps in narrow columns) to the bottom. Every summary therefore
+  stays visible and clickable whichever tab is open.
+- **Why `name="log-dock"`.** The browser's own exclusive-accordion behavior (one open at a time),
+  including for `details.open = true` set from script (`onvifEventToast.ts`'s click), with no JS.
+- **Textarea sizing.** textarea-search wraps each textarea in `.ts-textarea-wrap` (match gutter), so the
+  wrapper is the flex item (`flex: 1 1 0`) and the textarea fills it at `height: 100%`. A `flex-basis`
+  of `auto` did not work: the textarea's auto height comes from `rows="50"` (~800 px), and it did not
+  shrink below that inside the absolutely positioned box (measured during development).
+- **Fitting the video in row mode.** With the dock below, sizing the video by width alone could make it
+  taller than its share of the column. `#video-panel` is a size container, and `.video`'s width is
+  `min(100%, (100cqh - 2px) × --video-aspect)`; the player inside keeps `width: 100%` +
+  `aspect-ratio`, so its box still matches the video exactly (FR-2.6's original requirement). Column
+  mode keeps FR-2.6's content-sized rules unchanged.
+- **Automatic dock height.** In a narrow row-mode column (e.g. the extension window), the video is
+  width-limited, and a fixed 320 px dock left empty space above and below it while the ONVIF log got
+  62 px (seen live in Edge Canary). Until the user drags, the dock takes `#stage`'s height minus the
+  width-limited video's height; after a drag the dragged value is kept.
+- **Badges** are counted in `noteLogPanelAppend()` (O(1) per appended line, from
+  `appendLogPanelLine()` and the `discover` event) and rendered at most once per animation frame,
+  so a per-frame ONVIF feed costs no extra layout.
 
 ## FR-7.8: SUNAPI-driven Calendar search (`src/shared-v2/` only)
 

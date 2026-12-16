@@ -92,6 +92,185 @@
   flex: 0 0 auto;
 }
 
+/* FR-2.8 (log dock): #stage is the left column in row mode / the top block
+   in column mode. It carries what #video-panel used to carry for #container
+   (the JS-set flex-basis in row mode, dynamicLayout.ts), and stacks
+   #video-panel, #log_dock_drag and #log_dock inside it. */
+#stage {
+  position: static;
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Row mode: #video-panel takes whatever height #log_dock leaves, and the
+   video is fitted INTO that box rather than sized by width alone -- otherwise
+   a wide #stage makes the video taller than the column and the dock gets no
+   room. `container-type: size` lets the .video rule below read the panel's
+   own height (cqh). Column mode keeps the content-sized rules above. */
+#container:not(.split-portrait) #video-panel {
+  flex: 1 1 0;
+  min-height: 120px;
+  overflow: hidden;
+  justify-content: center;
+  container-type: size;
+}
+
+/* Width = the largest box of the video's aspect ratio that fits both the
+   panel's width and height. --video-aspect is set from the real stream's
+   resolution by videoControl.ts's onResize() (default 16:9, matching the
+   placeholder `aspect-ratio` on .rtsp-over-websocket below); -2px is .video's
+   own 1px border (window.css's .sameRow). The player inside keeps its
+   `width: 100%` + aspect-ratio, so the box still matches the video exactly
+   (no letterbox bars). */
+#container:not(.split-portrait) #video-panel > .video {
+  flex: 0 0 auto;
+  width: min(100%, calc((100cqh - 2px) * var(--video-aspect, 1.7778)));
+}
+
+#log_dock_drag {
+  display: none;
+  flex: 0 0 6px;
+  margin: 0 10px;
+  cursor: row-resize;
+  border-top: 1px solid var(--border-color);
+  transition: border-color var(--transition), background var(--transition);
+  touch-action: none;
+}
+
+#log_dock_drag:hover {
+  border-top-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+#stage.log-dock-open #log_dock_drag {
+  display: block;
+}
+
+#log_dock {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  margin: 0 10px 10px 10px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Set by logDock.ts (drag-adjustable, persisted, clamped to #stage). */
+#stage.log-dock-open #log_dock {
+  height: var(--log-dock-height, 320px);
+}
+
+.log-dock-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.log-dock-tab {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+}
+
+.log-dock-tab[open] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.log-dock-tab > summary {
+  padding: 4px 8px;
+  gap: 6px;
+}
+
+.log-dock-tab .disclosure-title {
+  flex: 0 1 auto;
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* The open tab's content leaves the tab's own box and fills the dock below
+   the tab row, so every <summary> stays in the row (tests and users click
+   them directly). --log-dock-tabs-height is measured by logDock.ts. */
+.log-dock-tab > .disclosure-content {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: calc(var(--log-dock-tabs-height, 32px) + 16px);
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding-top: 0;
+}
+
+/* The textarea itself is wrapped by textarea-search's .ts-textarea-wrap
+   (match gutter), so the wrapper is the flex item that fills the dock; the
+   textarea fills the wrapper. Overrides window.css's fixed 90px height.
+   Basis 0, not auto: the textarea's auto height comes from rows="50"
+   (~800px). */
+.log-dock-tab > .disclosure-content > .ts-textarea-wrap {
+  flex: 1 1 0;
+  min-height: 40px;
+}
+
+#log_dock #debug,
+#log_dock #result,
+#log_dock #rtsp,
+#log_dock #onvif_info {
+  height: 100%;
+  min-height: 0;
+  resize: none;
+}
+
+/* Compact tabs: smaller title/buttons, no chevron (the tab's own
+   highlighted state shows which one is open). */
+.log-dock-tab .disclosure-chevron {
+  display: none;
+}
+
+.log-dock-tab > summary .field {
+  font-size: 12px;
+  gap: 4px;
+}
+
+.log-dock-tab > summary button {
+  min-width: 0;
+  height: auto;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.log-dock-tab > .disclosure-content .field-row {
+  flex: 0 0 auto;
+}
+
+.log-dock-badge {
+  flex: 0 0 auto;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.log-dock-badge[hidden] {
+  display: none;
+}
+
 #control-panel {
   position: static;
   flex: 1 1 auto;
