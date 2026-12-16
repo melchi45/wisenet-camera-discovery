@@ -126,6 +126,7 @@
 | 2.82 | 2026-12-15 | Youngho Kim | Added FR-2.7 (`src/shared-v2/`-only, extension target): the DISCOVERY log panel (`#result`) now shows one `JSON.stringify(result)` line per discovery result in the extension too. Requested directly by the user. Before this it stayed empty there — legacy behavior as well — because the service worker runs discovery and its `socket.ts` has no `document`; the page only got results as runtime messages, which fed the table alone. |
 | 2.83 | 2026-12-15 | Youngho Kim | Added FR-1.5 (`src/shared-v2/`-only): static demo banner for the GitHub Pages build (`.github/workflows/pages.yml`). Requested directly by the user. Compiled in only when the build runs with `WISENET_STATIC_DEMO=1`. |
 | 2.84 | 2026-12-15 | Youngho Kim | Added FR-1.6 (`src/shared-v2/`-only, GitHub Pages build): the static demo lists the devices the installed Wisenet extension discovers, and Start/Stop Discovery drive that connection. Requested directly by the user, scoped to the device list and discovery only (no camera access). FR-1.5's banner now has three states. |
+| 2.85 | 2026-12-15 | Youngho Kim | FR-4.10: on an `https://` page the lock never reached the player. It ran before any player was selected, so `changehttptype()`/`onchangehttptype()` threw silently, and `onPlayerSelect()` then copied the markup default `port="80"` back into `#port`. The result was HTTPS radios + port 80 + `player.https` false, so SUNAPI went to `https://<host>:80`. Reported directly by the user on GitHub Pages. The lock now writes `#port` and every player's `.port`/`.https` directly. |
 
 ## Conventions
 
@@ -279,8 +280,9 @@
 - **FR-4.9**: `#is_android` writes player `.android`.
 - **FR-4.10 (`src/shared-v2/`-only, v2.5)**: outside the extension, `#http_type_toggle` is locked to
   match `document.location.protocol` (both radios `.disabled = true`, `.checked` set to the matching
-  option, `changehttptype()`/`onchangehttptype()` invoked once to sync `#port`/player `.https`/`.port`
-  to match) — a page served over `https://` cannot issue `http://` requests at all (mixed-content
+  option, and `#port` plus every `<rtsp-over-websocket>`'s `.port`/`.https` set to 443/true or 80/false
+  directly — v2.85; it used to call `changehttptype()`/`onchangehttptype()`, which need a selected
+  player and none is selected yet at that point) — a page served over `https://` cannot issue `http://` requests at all (mixed-content
   blocking) and there's no reason to deliberately downgrade an `http://` page either, so this isn't
   actually a free choice outside the extension the way FR-4.7 treats it inside one (a
   `chrome-extension://` page has no such scheme to inherit/conflict with). `docs/switch-component/SRS.md`

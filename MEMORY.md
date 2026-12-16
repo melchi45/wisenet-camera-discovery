@@ -4058,3 +4058,18 @@ broadcast either, so it would need the same port anyway, plus a `postMessage` ho
 - Verified end to end in Playwright Chromium with an extension copy and `ctx.route()` serving the
   page AS `https://melchi45.github.io` (so `sender.origin` is genuine): 137 devices, Stop/Start,
   and a second origin allowed in the copy's manifest only being refused by the origin check.
+
+## FR-4.10's protocol lock never reached the player on https:// pages (2026-12-15)
+
+Found on GitHub Pages: HTTPS radios, but SUNAPI went to `https://<host>:80/stw-cgi/attributes.cgi`.
+`setupDevice()` applied the lock with `changehttptype()`/`onchangehttptype()`, which write through
+`state.getSelectedPlayer()`. That is still `null` until `setupDiscovery()`'s `onPlayerSelect()`,
+so both threw inside their own try/catch. `onPlayerSelect()` then copied the element's markup
+default `port="80"` back into `#port`, and `player.https` stayed `false`. On an http:// page the
+defaults already matched, which is why the nodejs server and the Playwright suite (both http://)
+never showed it. The lock now writes `#port` and every player's `.port`/`.https` directly.
+Anything else in a `setup*()` that writes via `getSelectedPlayer()` before `setupDiscovery()` has
+the same trap.
+Each write is skipped when the value already matches: the player fires `changeport` on every
+`.port` assignment, even an unchanged one, and the resulting extra `onchangeport` debug line on
+http:// pages failed equivalence TC-23 in CI on the first push of this fix.
