@@ -36,11 +36,11 @@ test.describe('Split layout: row-mode ratio persistence', () => {
     expect(ratioAfterDrag).toBeGreaterThan(55);
     expect(ratioAfterDrag).toBeLessThan(85);
 
-    // A fresh load should restore #video-panel's flex-basis from what was
+    // A fresh load should restore #stage's flex-basis (FR-2.8; #video-panel's before) from what was
     // just persisted, not the code's own hardcoded default (30).
     await page.reload();
     await page.waitForTimeout(200);
-    const flexBasisAfterReload = await page.locator('#video-panel').evaluate((el: HTMLElement) => el.style.flexBasis);
+    const flexBasisAfterReload = await page.locator('#stage').evaluate((el: HTMLElement) => el.style.flexBasis);
     expect(parseFloat(flexBasisAfterReload)).toBeCloseTo(ratioAfterDrag, 0);
   });
 

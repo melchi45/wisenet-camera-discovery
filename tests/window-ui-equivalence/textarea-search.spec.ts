@@ -558,7 +558,13 @@ test.describe('textarea-search: deferred reveal (FR-19/FR-20)', () => {
     // line-wrap-aware measureOffsetTop(). The CURRENT tick must now use
     // that same accurate measurement.
     const longLine = 'y'.repeat(2000);
-    await setDebugContent(page, [longLine, 'MARK_HERE target line']);
+    // Lines after the target keep the reveal's scrollTop from being clamped
+    // at the end of the content: the reconstruction below assumes an
+    // unclamped, centered reveal. In the FR-2.8 log dock the textarea is much
+    // taller than the old fixed 90px, and a last-line match was clamped by
+    // about half the panel height.
+    const trailing = Array.from({ length: 60 }, (_, i) => `after ${i}`);
+    await setDebugContent(page, [longLine, 'MARK_HERE target line', ...trailing]);
     await page.locator('#debug_search .ts-search-input').fill('MARK_HERE');
     await page.locator('#debug_search .ts-search-button').click();
 

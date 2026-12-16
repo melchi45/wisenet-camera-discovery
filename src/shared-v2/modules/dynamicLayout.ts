@@ -59,7 +59,8 @@ function persistRowSplitRatio(ratio: number): void {
   }
 }
 
-/** Row mode only: applies `state.rowSplitRatio` as #video-panel's flex-basis
+/** Row mode only: applies `state.rowSplitRatio` as #stage's flex-basis
+ *  (#video-panel's until FR-2.8 moved the log dock into the same column)
  *  -- the single thing that actually controls the visible row-mode split.
  *  Column mode instead clears any inline flex-basis so split-layout.css's
  *  `flex: 0 1 auto` (content-sized) rule takes over -- #video-panel there
@@ -68,11 +69,11 @@ function persistRowSplitRatio(ratio: number): void {
  *  below it (basis larger than the video needs) or the video overflows into
  *  a second, inner scrollbar (basis smaller than the video needs). Reported
  *  directly by the user, with a screenshot showing exactly that gap. */
-function applyLayout(videoPanel: HTMLElement): void {
+function applyLayout(stage: HTMLElement): void {
   if (state.splitOrientation === 'row') {
-    videoPanel.style.flexBasis = state.rowSplitRatio + '%';
+    stage.style.flexBasis = state.rowSplitRatio + '%';
   } else {
-    videoPanel.style.removeProperty('flex-basis');
+    stage.style.removeProperty('flex-basis');
   }
 }
 
@@ -81,19 +82,21 @@ function applyLayout(videoPanel: HTMLElement): void {
  *  wide-but-short one both need to pick the orientation that actually suits
  *  their own shape, not the page's outer window). Toggles the
  *  `split-portrait` class split-layout.css keys off of, and re-applies. */
-function updateOrientation(container: HTMLElement, videoPanel: HTMLElement): void {
+function updateOrientation(container: HTMLElement, stage: HTMLElement): void {
   const isPortrait = container.clientHeight > container.clientWidth;
   const nextOrientation = isPortrait ? 'column' : 'row';
   if (nextOrientation !== state.splitOrientation) {
     state.splitOrientation = nextOrientation;
     container.classList.toggle('split-portrait', isPortrait);
   }
-  applyLayout(videoPanel);
+  applyLayout(stage);
 }
 
 export function setupSplitLayout(): void {
   const container = document.getElementById('container') as HTMLElement;
-  const videoPanel = document.getElementById('video-panel') as HTMLElement;
+  // FR-2.8: the split is applied to #stage (#video-panel + #log_dock), the
+  // left column since the log dock moved under the video.
+  const stage = document.getElementById('stage') as HTMLElement;
   const dragHandle = document.getElementById('drag') as HTMLElement;
 
   const persistedRatio = loadPersistedRowSplitRatio();
@@ -101,13 +104,13 @@ export function setupSplitLayout(): void {
     state.rowSplitRatio = persistedRatio;
   }
 
-  updateOrientation(container, videoPanel);
+  updateOrientation(container, stage);
 
   // ResizeObserver over #container itself (not `window`'s resize event) --
   // catches every reason #container's own box can change (a real browser
   // window resize, but also e.g. an extension popup/side panel resizing
   // independently of any window-level event).
-  new ResizeObserver(() => updateOrientation(container, videoPanel)).observe(container);
+  new ResizeObserver(() => updateOrientation(container, stage)).observe(container);
 
   // #drag is hidden in column mode (split-layout.css) -- mousedown can only
   // ever fire here in row mode.
@@ -129,7 +132,7 @@ export function setupSplitLayout(): void {
     const rect = container.getBoundingClientRect();
     const ratio = ((e.clientX - rect.left) / rect.width) * 100;
     state.rowSplitRatio = clampRatio(ratio);
-    applyLayout(videoPanel);
+    applyLayout(stage);
   });
 
   document.addEventListener('mouseup', () => {
