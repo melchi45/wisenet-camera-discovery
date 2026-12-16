@@ -800,7 +800,21 @@ export function setupDevice(): void {
     (document.getElementById('https_radio') as HTMLInputElement).checked = isHttpsPage;
     (document.getElementById('http_radio') as HTMLInputElement).disabled = true;
     (document.getElementById('https_radio') as HTMLInputElement).disabled = true;
-    changehttptype();
-    onchangehttptype();
+
+    // Applied to every player element directly, not via changehttptype()/
+    // onchangehttptype(): this runs before setupDiscovery()'s
+    // onPlayerSelect() has chosen a player, so state.getSelectedPlayer() is
+    // still null here. Those two then threw inside their own try/catch,
+    // leaving every player at its markup default (port="80", https false),
+    // and onPlayerSelect() copied that port 80 back into #port. Harmless on
+    // an http:// page (the defaults already match); on an https:// page
+    // (GitHub Pages) it gave HTTPS radios + port 80 + player.https false, so
+    // SUNAPI went to https://<host>:80. Reported directly by the user.
+    const lockedPort = isHttpsPage ? '443' : '80';
+    (document.getElementById('port') as HTMLInputElement).value = lockedPort;
+    document.querySelectorAll('rtsp-over-websocket').forEach((element: any) => {
+      element.port = lockedPort;
+      element.https = isHttpsPage;
+    });
   }
 }
