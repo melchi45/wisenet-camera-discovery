@@ -15,6 +15,7 @@ import { setupBackup } from './modules/backup';
 import { setupInstantPlayback } from './modules/instantPlayback';
 import { setupScreen } from './modules/screen';
 import { setupDebugPanels } from './modules/debugPanels';
+import { setupOnvifEventToast } from './modules/onvifEventToast';
 import { setupDiscovery } from './modules/discovery';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
@@ -51,6 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
   setupInstantPlayback();
   setupScreen();
   setupDebugPanels();
+  // FR-12.9: after setupDebugPanels(), which mounts #onvif_disclosure (a
+  // popup click opens it).
+  setupOnvifEventToast();
 
   setupDiscovery();
   setupModals();

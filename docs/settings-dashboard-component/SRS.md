@@ -16,6 +16,7 @@
 | 1.0 | 2026-09-16 | Youngho Kim | Initial SRS. |
 | 1.2 | 2026-09-17 | Youngho Kim | Added a SECOND settings group, `LogPanelSettings` (`liveMaxChars`/`pausedMaxChars`) with its own `localStorage` key and its own get/set/onChange trio — how much text each log panel's `<textarea>` itself holds, previously hardcoded constants in `helpers.ts`. Deliberately a separate group rather than more fields on `LogArchiveSettings` (these govern the live panels, not the on-disk archive), which is what MRD.md's "Why one general store, not a log-archive-specific one" already called for. `mountSettingsForm()` renders both groups. Requested directly by the user as part of a fundamental review of log-panel memory use — see `../textarea-search-component/` FR-33. |
 | 1.1 | 2026-09-16 | Youngho Kim | Revised FR-6: `#app_header` sitting outside `#container` alone wasn't sufficient — `body`'s own fixed `height: 100%` didn't budget the header's height out, silently overflowing and getting clipped by `overflow: hidden` (real bug, reported with a screenshot; the bottom of `#control-panel` was permanently hidden). Documents the `body`-becomes-a-column-flex-container fix. |
+| 1.2 | 2026-12-16 | Youngho Kim | Added FR-10: a third settings group for ONVIF event popups (`docs/window-ui/SRS.md` FR-12.9). |
 
 ## Interface
 
@@ -91,6 +92,15 @@ export function mountSettingsDashboardTrigger(config: MountSettingsDashboardTrig
   *harder* than a following one would shift exactly the content the pause exists to hold still.
   Consumed by `helpers.ts`'s `appendLogPanelLine()`, read fresh per append (see
   `../textarea-search-component/SRS.md` FR-33).
+- **FR-10 (ONVIF event popup group)**: a third, independent group (`OnvifToastSettings`) for
+  `../window-ui/SRS.md` FR-12.9 — `enabled` (default `true`, checkbox
+  `#settings_onvif_toast_enabled`, "Pop up ONVIF events"), `durationSec` (default 4, 1–30, number
+  input `#settings_onvif_toast_duration_sec`) and `topicFilter` (default `''` = all, text input
+  `#settings_onvif_toast_topic_filter`, comma-separated). Own `localStorage` key
+  (`wisenet-onvif-toast-settings`); `getOnvifToastSettings()` clamps `durationSec` into 1–30 and
+  falls back per field on a missing/wrong-typed value. Same save-on-`change` rule as FR-4; a
+  duration outside 1–30 is ignored, not saved (FR-5). Read fresh on every popup by
+  `src/shared-v2/modules/onvifEventToast.ts`.
 
 ## Non-functional requirements
 

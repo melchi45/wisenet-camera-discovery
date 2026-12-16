@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-09-16 | Youngho Kim | Initial TC. |
 | 1.1 | 2026-09-16 | Youngho Kim | Added TC-6 (header height budgeted out of the viewport, regression test for a real screenshot-reported bug where `#control-panel`'s bottom got silently clipped) — automated in `tests/window-ui-equivalence/log-archive-and-settings.spec.ts`. |
+| 1.2 | 2026-12-16 | Youngho Kim | Added TC-7 (FR-10, ONVIF event popup settings). |
 
 All of the below are automated — run via
 `npx playwright test tests/window-ui-equivalence/log-archive-and-settings.spec.ts`.
@@ -27,3 +28,4 @@ All of the below are automated — run via
 | TC-4 | Changing a value persists immediately | Modal open | Change either input, blur/change it | `localStorage.getItem('wisenet-log-archive-settings')` reflects the new value with no separate Save action (FR-4). |
 | TC-5 | `#video-panel`'s sizing is unaffected by the new header | Any viewport size/orientation | Compare `#video-panel`'s rendered box before/after this change | Identical — `#app_header` sits outside `#container` entirely (FR-6). |
 | TC-6 | Header height is budgeted out of the viewport | Fresh page load | Measure `#app_header`/`#container`'s rendered heights against `body.clientHeight`, and `#control-panel`'s bottom edge against `body`'s | `header + container <= body.clientHeight`; `#control-panel`'s bottom does not extend past `body`'s (FR-6) — regression test for the real bug where it silently did, clipping the last panel (ONVIF Information) out of view. |
+| TC-7 | ONVIF popup settings persist and validate | Fresh page load, modal open | Uncheck "Pop up ONVIF events", set duration to 2, set the filter to `Motion`; then set duration to 99 | `localStorage['wisenet-onvif-toast-settings']` = `{enabled:false,durationSec:2,topicFilter:'Motion'}`; the out-of-range 99 is not saved (FR-10). `onvif-event-toast.spec.ts` TC-S7. |

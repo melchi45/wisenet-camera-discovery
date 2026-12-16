@@ -263,6 +263,13 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   target (`IS_EXTENSION=false`) — the extension-only `IS_EXTENSION`-gated code paths (native-host
   bypass checkbox, `chrome.*` APIs) are untested by that suite and are now load-bearing in the real
   shipped extension; see `docs/window-ui/PRD.md`'s Non-Goals.
+- ONVIF events (`tt:Event` notifications in the player's `meta` stream) also pop a short toast over the
+  video (`src/shared-v2/modules/onvifEvents.ts` parsing/edge tracking + `onvifEventToast.ts`, via
+  `src/component/toast/`'s `mountToastStack()`), independent of the ONVIF Information panel's "Use"
+  checkbox and configured in the ⚙️ dashboard. Only on/off *edges* pop (never `Initialized`, never a
+  repeated `true`, 5 s cooldown per key) — read `docs/window-ui/SRS.md` FR-12.9 and
+  [`docs/toast-component/`](docs/toast-component/) (MRD/PRD/SRS/DESIGN/TC) before changing the
+  filtering or the toast stack; the stack is `position: fixed` on `<body>`, never inside `#video-panel`.
 - Fisheye cameras (`attributes.cgi` `Image/Support/FisheyeLens`) get a **Dewarp** group in the player's
   right-click menu (9 layouts) — drawn by the player package (`FisheyeDewarpView`), not this repo. The page
   (`src/shared-v2/modules/fisheyeDewarp.ts`, FR-6.14) only sets the player's `fisheye` lens; SUNAPI exposes

@@ -4073,3 +4073,23 @@ the same trap.
 Each write is skipped when the value already matches: the player fires `changeport` on every
 `.port` assignment, even an unchanged one, and the resulting extra `onchangeport` debug line on
 http:// pages failed equivalence TC-23 in CI on the first push of this fix.
+
+## ONVIF event popups: pop on edges, not on messages (2026-12-16)
+
+Requested directly by the user (window-ui SRS FR-12.9). Decisions that aren't obvious from the code:
+- **Parsed page-side, not taken from the player.** The player package's `onvifMetadata.ts` only
+  parses a few topics for its own overlays and exposes none of them; the public `meta` event gives
+  `{ xml, json }` and `xml` is always set. A generic `DOMParser` parser covers every topic.
+- **One `indexOf('NotificationMessage')` before any parsing.** `meta` can fire per video frame
+  (TC-54a sends 400 analytics frames); only rare event payloads pay for `DOMParser`.
+- **`Initialized` never pops.** It replays every property's current state on stream start, which
+  would burst a toast per rule on every Play. It still records the state, so a following
+  `Changed` true is not an edge.
+- **An "off" without `tt:Key` clears every key under that topic + Source.** A real Wisenet motion
+  off omits which window (see the player's `OnvifMotionDetectionEvent.windowIndex`).
+- **Relay's state is `LogicalState="active"/"inactive"`, tnssamsung motion's is `Motion="1"/"0"`**,
+  so the on/off reader accepts true/1/active/on and false/0/inactive/off.
+- **Independent of `#use_onvif`.** That checkbox exists to cut log-panel cost; alerts must survive it.
+- Testing gotcha: after clicking a toast's ×, the pointer stays over the stack, so the next toast
+  appears under it and hover-pause keeps it alive. Move the pointer away before asserting
+  auto-dismiss (TC-T2).

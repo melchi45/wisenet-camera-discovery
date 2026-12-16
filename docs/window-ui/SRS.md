@@ -127,6 +127,7 @@
 | 2.83 | 2026-12-15 | Youngho Kim | Added FR-1.5 (`src/shared-v2/`-only): static demo banner for the GitHub Pages build (`.github/workflows/pages.yml`). Requested directly by the user. Compiled in only when the build runs with `WISENET_STATIC_DEMO=1`. |
 | 2.84 | 2026-12-15 | Youngho Kim | Added FR-1.6 (`src/shared-v2/`-only, GitHub Pages build): the static demo lists the devices the installed Wisenet extension discovers, and Start/Stop Discovery drive that connection. Requested directly by the user, scoped to the device list and discovery only (no camera access). FR-1.5's banner now has three states. |
 | 2.85 | 2026-12-15 | Youngho Kim | FR-4.10: on an `https://` page the lock never reached the player. It ran before any player was selected, so `changehttptype()`/`onchangehttptype()` threw silently, and `onPlayerSelect()` then copied the markup default `port="80"` back into `#port`. The result was HTTPS radios + port 80 + `player.https` false, so SUNAPI went to `https://<host>:80`. Reported directly by the user on GitHub Pages. The lock now writes `#port` and every player's `.port`/`.https` directly. |
+| 2.86 | 2026-12-16 | Youngho Kim | Added FR-12.9 (`src/shared-v2/`-only): ONVIF event popups. A `tt:Event` notification that turns on pops a short toast over the video (label, source, time), independent of the ONVIF Information panel's "Use" checkbox, configurable in the ⚙️ Settings dashboard. New component `src/component/toast/` — see `docs/toast-component/`. Requested directly by the user. See DESIGN.md v2.09. |
 
 ## Conventions
 
@@ -1409,6 +1410,31 @@
   (`toggle`, wired in `debugPanels.ts`) scrolls it to the bottom once. Because the deferred scroll
   means content-driven `scroll` events can land off-bottom, this depends on
   `docs/textarea-search-component/` FR-1 v1.9 (pausing requires recent user input).
+
+- **FR-12.9** (`src/shared-v2/`-only, v2.86): **ONVIF event popups.** Every player `meta` event's
+  `detail.xml` is also handed to `onvifEventToast.ts`'s `handleOnvifMetaForToast()`, before and
+  independently of FR-12.5's panel logging (the panel's `#use_onvif` does not gate it). Requested
+  directly by the user.
+  - Only `tt:Event/wsnt:NotificationMessage` is read; a payload without the text
+    `NotificationMessage` (e.g. per-frame `tt:VideoAnalytics`) is skipped before any parsing. XML that
+    fails to parse is ignored, never thrown. Elements are matched by local name, not prefix; an
+    undeclared namespace prefix is tolerated.
+  - A notification pops a toast only when: it is not `PropertyOperation="Initialized"`; it is not
+    `Deleted`; its on/off item (`State`, `IsMotion`, `Motion`, `LogicalState`, `Level`,
+    `AlarmActive`, ... — `true`/`1`/`active`/`on` = on) is on and was not already on for the same
+    key (player id + topic + `tt:Source` items + `tt:Key` items), or it has no on/off item at all
+    (a pulse event). An off message without `tt:Key` clears every key under that topic + Source.
+    The same key pops at most once per 5 s.
+  - The toast shows a label derived from the topic (Motion, Relay, Digital Input, Tampering,
+    Fire / Smoke, Temperature, ...; otherwise the last topic segment split into words), the
+    `tt:Source`/`tt:Key` items, the topic path, and `UtcTime` in local time. Alarm-type topics use
+    the `alarm` tone, detection topics `warn`, everything else `info`.
+  - Settings (⚙️, `docs/settings-dashboard-component/`): on/off (default on), duration 1–30 s
+    (default 4), and a comma-separated topic filter (default empty = all). Read on every popup.
+  - At most 3 toasts are visible (newest on top, oldest dismissed), positioned over the selected player
+    element's (the video's) top-right corner, not inside `#video-panel`. Hover pauses auto-dismiss; × dismisses; clicking the toast
+    opens `#onvif_disclosure` and scrolls it into view. All camera-supplied text is set as text,
+    never as markup.
 
 ## FR-13: Modals
 
