@@ -4070,3 +4070,6 @@ defaults already matched, which is why the nodejs server and the Playwright suit
 never showed it. The lock now writes `#port` and every player's `.port`/`.https` directly.
 Anything else in a `setup*()` that writes via `getSelectedPlayer()` before `setupDiscovery()` has
 the same trap.
+Each write is skipped when the value already matches: the player fires `changeport` on every
+`.port` assignment, even an unchanged one, and the resulting extra `onchangeport` debug line on
+http:// pages failed equivalence TC-23 in CI on the first push of this fix.

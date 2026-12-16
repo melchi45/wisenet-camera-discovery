@@ -812,9 +812,13 @@ export function setupDevice(): void {
     // SUNAPI went to https://<host>:80. Reported directly by the user.
     const lockedPort = isHttpsPage ? '443' : '80';
     (document.getElementById('port') as HTMLInputElement).value = lockedPort;
+    // Only assign when the value actually differs: the player fires a
+    // `changeport` event on every .port assignment, even an unchanged one,
+    // which logs an extra "onchangeport" debug line on http:// pages that
+    // the legacy page never logged (equivalence TC-23).
     document.querySelectorAll('rtsp-over-websocket').forEach((element: any) => {
-      element.port = lockedPort;
-      element.https = isHttpsPage;
+      if (String(element.port) !== lockedPort) element.port = lockedPort;
+      if (Boolean(element.https) !== isHttpsPage) element.https = isHttpsPage;
     });
   }
 }
