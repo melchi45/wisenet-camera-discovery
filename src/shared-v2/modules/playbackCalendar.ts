@@ -18,6 +18,7 @@ import { state } from './state';
 import { changedebug, fastJsonStringfy, gettimezonestring } from './helpers';
 import { parseRecordedDaysFromCalendarSearch, updateTimeline, clearSelectedTime, updateManualPlaybackPanelVisibility } from './playback';
 import { noteDeviceInfo } from './connectionPanel';
+import { cachedSearch, searchCacheKey } from './searchCache';
 
 // SUNAPI's own documented attributes.cgi `Language` parameter enum (FR-7.8.1)
 // -- not server-fetched, since no endpoint returns "which languages does
@@ -448,9 +449,16 @@ function runMonthSearch(year: number, month: number, revealSearchArea = true): v
 
   const doSearch = () => {
     try {
-      const channel = Number(state.getSelectedPlayer().channel) - 1;
+      const player = state.getSelectedPlayer();
+      const channel = Number(player.channel) - 1;
       const monthStr = year + '-' + String(month).padStart(2, '0');
-      state.getSunapiManager().getCalendarSearch(monthStr, channel)
+      // FR-7.8.8: a month already looked at comes from the cache (the
+      // first day of the next month is when its range ends).
+      cachedSearch(
+        searchCacheKey(player, channel, 'calendarsearch', monthStr),
+        new Date(year, month, 1).getTime(),
+        () => state.getSunapiManager().getCalendarSearch(monthStr, channel),
+      )
         .then((calendar: any) => {
           if (seq !== monthSearchSeq) {
             return; // superseded by a newer month/channel search (FR-7.8.7)
@@ -498,6 +506,7 @@ function onCalendarDayClick(year: number, month: number, day: number): void {
     runOverlappedAndTimelineSearch(
       applyCalendarGmtConversion(dayStr + ' 00:00:00'),
       applyCalendarGmtConversion(dayStr + ' 23:59:59'),
+      true,
     );
   } catch (error) {
     console.error(error);
@@ -532,7 +541,15 @@ function formatDateForCalendarSearch(date: Date): string {
  *  by resetPlaybackSearchStateForChannelChange() on channel change. `null`
  *  means "nothing searched yet this panel-visible session" -- both readers
  *  treat that as a silent no-op. */
-let currentCalendarSearchRange: { strSearchStartTime: string; strSearchEndTime: string } | null = null;
+let currentCalendarSearchRange: { strSearchStartTime: string; strSearchEndTime: string; cacheable: boolean } | null = null;
+
+/** FR-7.8.8: when a range ends, for searchCache.ts's TTL choice -- the
+ *  SUNAPI `YYYY-MM-DD HH:mm:ss` strings parse as local time; unparseable
+ *  means "treat as live" (short TTL). */
+function rangeEndMs(strSearchEndTime: string): number {
+  const ms = Date.parse(strSearchEndTime.replace(' ', 'T'));
+  return Number.isNaN(ms) ? Date.now() : ms;
+}
 
 /** This flow's last-fetched Overlapped Id list -- FR-15's move of the
  *  select into the Event Timeline widget's own toolbar means there's no
@@ -582,13 +599,18 @@ let timelineSearchSeq = 0;
  *  00:00:00-23:59:59, or a preset click's `[now-preset, now]` via
  *  onCalendarRangePresetSelect()) rather than reading it back from now-
  *  removed `#calendar_start_date`/etc. fields. */
-function runOverlappedAndTimelineSearch(strSearchStartTime: string, strSearchEndTime: string): void {
+/** `cacheable` (FR-7.8.8): true for a calendar day's fixed range; the
+ *  presets' "now"-relative ranges never repeat, so they bypass the cache. */
+function runOverlappedAndTimelineSearch(strSearchStartTime: string, strSearchEndTime: string, cacheable = false): void {
   try {
-    currentCalendarSearchRange = { strSearchStartTime, strSearchEndTime };
+    currentCalendarSearchRange = { strSearchStartTime, strSearchEndTime, cacheable };
     const channel = Number(state.getSelectedPlayer().channel) - 1;
     const seq = ++timelineSearchSeq;
 
-    state.getSunapiManager().getOverlappedIdList(strSearchStartTime, strSearchEndTime, channel)
+    const fetchOverlapped = () => state.getSunapiManager().getOverlappedIdList(strSearchStartTime, strSearchEndTime, channel);
+    (cacheable
+      ? cachedSearch(searchCacheKey(state.getSelectedPlayer(), channel, 'overlapped', strSearchStartTime, strSearchEndTime), rangeEndMs(strSearchEndTime), fetchOverlapped)
+      : fetchOverlapped())
       .then((overlapped: any) => {
         if (seq !== timelineSearchSeq) {
           return;
@@ -653,7 +675,7 @@ function runCalendarTimelineSearch(): void {
     if (currentCalendarSearchRange === null) {
       return;
     }
-    const { strSearchStartTime, strSearchEndTime } = currentCalendarSearchRange;
+    const { strSearchStartTime, strSearchEndTime, cacheable } = currentCalendarSearchRange;
     const channel = Number(state.getSelectedPlayer().channel) - 1;
     const ruleType = currentRuleTypeValue;
     const seq = ++timelineSearchSeq;
@@ -662,7 +684,10 @@ function runCalendarTimelineSearch(): void {
       ? liveSelection
       : currentOverlappedIds[currentOverlappedIds.length - 1];
 
-    state.getSunapiManager().getTimeline(strSearchStartTime, strSearchEndTime, channel, overlappedId, ruleType)
+    const fetchTimeline = () => state.getSunapiManager().getTimeline(strSearchStartTime, strSearchEndTime, channel, overlappedId, ruleType);
+    (cacheable
+      ? cachedSearch(searchCacheKey(state.getSelectedPlayer(), channel, 'timeline', strSearchStartTime, strSearchEndTime, overlappedId, ruleType), rangeEndMs(strSearchEndTime), fetchTimeline)
+      : fetchTimeline())
       .then((timeline: any) => {
         if (seq !== timelineSearchSeq) {
           return; // superseded (FR-7.8.7)

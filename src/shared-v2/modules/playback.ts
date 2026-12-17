@@ -10,7 +10,7 @@
 // by the user).
 
 import moment from 'moment';
-import { mountEventTimeline, EventTimelineItem, EventTimelineRow } from '../../component/event-timeline/event-timeline';
+import { mountEventTimeline, EventTimelineController, EventTimelineItem, EventTimelineRow } from '../../component/event-timeline/event-timeline';
 import { state } from './state';
 import { changedebug, fastJsonStringfy, gettimezonestring } from './helpers';
 import { initSunapiManager } from './device';
@@ -474,6 +474,34 @@ export function clearSelectedTime(): void {
 // the existing one-directional import (playbackCalendar.ts -> playback.ts)
 // stays one-directional.
 // ---------------------------------------------------------------------
+/** FR-7.6 v2.96: the timeline updateTimeline() mounted last, and what it was
+ *  mounted with -- an in-place `setData()` is only valid for the same
+ *  controller and the same flow callbacks (they are fixed at mount). */
+let timelineMount: {
+  controller: EventTimelineController;
+  onRangePresetSelect?: (fromDate: Date, toDate: Date, label: string) => void;
+  onRuleTypeChange?: (value: string) => void;
+  rangeKey: string | null;
+} | null = null;
+
+/** Shared tail of a mount or an in-place update. Restores the caller-owned
+ *  Selected Time and, for a new range, puts the playhead on the first item
+ *  (as every fresh mount did). For the same range (a Rule change) the
+ *  playhead is left alone: FR-9's auto-paging would otherwise move the zoom
+ *  window the update just kept. */
+function finishTimelineUpdate(items: EventTimelineItem[], sameRange: boolean): void {
+  if (state.eventTimeline === null) {
+    return;
+  }
+  if (lastSelectedTime !== null) {
+    state.eventTimeline.setSelectedTime(lastSelectedTime.startDate, lastSelectedTime.startTime, lastSelectedTime.endDate, lastSelectedTime.endTime);
+  }
+  if (!sameRange && items.length > 0) {
+    const itemMin = Math.min(...items.map((item) => item.start.getTime()));
+    state.eventTimeline.setCustomTime(new Date(itemMin));
+  }
+}
+
 export function updateTimeline(
   results: any,
   onRangePresetSelect?: (fromDate: Date, toDate: Date, label: string) => void,
@@ -518,11 +546,6 @@ export function updateTimeline(
   // failure, and should still mount an empty timeline covering the full
   // requested range rather than silently doing nothing.
   if (results.length > 0) {
-    if (state.eventTimeline !== null) {
-      state.eventTimeline.destroy();
-      state.eventTimeline = null;
-    }
-
     // No channel filtering here -- a real device's Timeline response for
     // one channel legitimately includes another channel's configured Rules
     // (e.g. a dual-sensor camera whose optical/thermal channels share one
@@ -656,6 +679,33 @@ export function updateTimeline(
 
       lastSelectedTime = { startDate, startTime, endDate, endTime };
       state.eventTimeline?.setSelectedTime(startDate, startTime, endDate, endTime);
+    }
+
+    // FR-7.6 v2.96 (event-timeline FR-18): a timeline this function mounted
+    // earlier, with the same flow callbacks, is updated in place -- its zoom
+    // (for the same range), collapsed state and Selected Time survive, and no
+    // DOM/observers are rebuilt. Anything else -- nothing mounted yet,
+    // playbackCalendar.ts's callback-less "shell", or the other search flow's
+    // timeline -- is replaced by a fresh mount, as before.
+    const rangeKey = dataRange !== undefined ? `${dataRange.start.getTime()}-${dataRange.end.getTime()}` : null;
+    const sameRange = rangeKey !== null && rangeKey === timelineMount?.rangeKey;
+    if (
+      state.eventTimeline !== null
+      && timelineMount !== null
+      && state.eventTimeline === timelineMount.controller
+      && timelineMount.onRangePresetSelect === onRangePresetSelect
+      && timelineMount.onRuleTypeChange === onRuleTypeChange
+    ) {
+      state.eventTimeline.setData({ rows, items, dataRange, overlappedIds, selectedOverlappedId });
+      state.eventTimeline.setRuleTypes(ruleTypes ?? [], selectedRuleType);
+      timelineMount.rangeKey = rangeKey;
+      finishTimelineUpdate(items, sameRange);
+      return;
+    }
+
+    if (state.eventTimeline !== null) {
+      state.eventTimeline.destroy();
+      state.eventTimeline = null;
     }
 
     state.eventTimeline = mountEventTimeline({
@@ -811,17 +861,10 @@ export function updateTimeline(
       },
       onRangePresetSelect,
     });
-
+    timelineMount = { controller: state.eventTimeline, onRangePresetSelect, onRuleTypeChange, rangeKey };
     // Persist the previous Selected Time (if any) across this remount --
     // see lastSelectedTime's own doc comment above.
-    if (lastSelectedTime !== null) {
-      state.eventTimeline.setSelectedTime(lastSelectedTime.startDate, lastSelectedTime.startTime, lastSelectedTime.endDate, lastSelectedTime.endTime);
-    }
-
-    if (items.length > 0) {
-      const itemMin = Math.min(...items.map((item) => item.start.getTime()));
-      state.eventTimeline.setCustomTime(new Date(itemMin));
-    }
+    finishTimelineUpdate(items, false);
   } else {
     (window as any).popup('Result is empty' + fastJsonStringfy(results));
   }

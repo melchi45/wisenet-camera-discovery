@@ -87,6 +87,16 @@ export interface EventTimelineItem {
   raw?: unknown;
 }
 
+/** FR-18 (v2.21): what `setData()` replaces in a mounted timeline -- the
+ *  same fields `MountEventTimelineOptions` takes at mount. */
+export interface EventTimelineData {
+  rows: EventTimelineRow[];
+  items: EventTimelineItem[];
+  dataRange?: { start: Date; end: Date };
+  overlappedIds?: string[];
+  selectedOverlappedId?: string;
+}
+
 export interface MountEventTimelineOptions {
   /** id of an existing, empty container element. */
   containerId: string;
@@ -225,6 +235,12 @@ export interface EventTimelineController {
    *  rendering, a real bug, not the originally-specified hide-at-edge
    *  behavior either). */
   setCustomTime(date: Date | null): void;
+  /** FR-18 (v2.21): replaces rows, items, extent and Overlapped Ids in place
+   *  -- no destroy()/mount. The zoom window is kept when the new extent equals
+   *  the old one (a Rule change re-search) and reset to the full extent
+   *  otherwise; Selected Time, Rule, the collapsed state and the playhead
+   *  stay. Callbacks are the ones given at mount. */
+  setData(data: EventTimelineData): void;
   /** Programmatically sets the Selected Time inputs (e.g. from
    *  `onSelect` after the caller resolves an item's GMT-adjusted start/
    *  end) without raising `onSelectedTimeChange` -- see that option's own
@@ -343,51 +359,62 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const formatTick = config.formatTick ?? defaultFormatTick;
   const formatDuration = config.formatDuration ?? defaultFormatDuration;
 
-  const overviewRow = config.rows.find((r) => r.overview === true) ?? null;
-  const detailRows = config.rows.filter((r) => r.overview !== true);
-
-  const itemsByRow = new Map<string, EventTimelineItem[]>();
-  for (const item of config.items) {
-    const list = itemsByRow.get(item.rowId);
-    if (list) {
-      list.push(item);
-    } else {
-      itemsByRow.set(item.rowId, [item]);
-    }
-  }
-
+  // FR-18 (v2.21): rows/items/extent are replaceable after mount
+  // (`setData()`), so they live in `let`s filled by applyData().
+  let overviewRow: EventTimelineRow | null = null;
+  let detailRows: EventTimelineRow[] = [];
+  let itemsByRow = new Map<string, EventTimelineItem[]>();
   let dataStart = new Date();
   let dataEnd = new Date();
-  if (config.dataRange) {
-    // Deliberately NOT unioned with the item extent (an earlier version of
-    // this did union them, defensively, "in case an item ever falls
-    // outside the requested range") -- a real SUNAPI response should never
-    // return an item outside the range it was queried for, so that union
-    // was meant to be a no-op safety net. It instead actively broke every
-    // test against tools/mock-sunapi-server/, which always returns the
-    // same ~150-item static fixture regardless of the query's actual date
-    // range (documented in MEMORY.md) -- unioning a "now"-anchored
-    // requested range with that fixture's own unrelated fixed dates
-    // produced a combined extent spanning from the fixture's dates all the
-    // way to "now", compressing every real item into a sliver of the
-    // track and making them overlap each other at the pixel level. Found
-    // live via Playwright (TC-6/TC-7/TC-8 regressions right after adding
-    // `dataRange`). Using the requested range as-is, unconditionally, both
-    // matches real-server behavior exactly and sidesteps this entirely.
-    dataStart = config.dataRange.start;
-    dataEnd = config.dataRange.end.getTime() > dataStart.getTime()
-      ? config.dataRange.end
-      : new Date(dataStart.getTime() + MIN_WINDOW_MS);
-  } else if (config.items.length > 0) {
-    let minMs = Infinity;
-    let maxMs = -Infinity;
-    for (const item of config.items) {
-      minMs = Math.min(minMs, item.start.getTime());
-      maxMs = Math.max(maxMs, (item.end ?? item.start).getTime());
+
+  function applyData(data: EventTimelineData): void {
+    overviewRow = data.rows.find((r) => r.overview === true) ?? null;
+    detailRows = data.rows.filter((r) => r.overview !== true);
+
+    itemsByRow = new Map<string, EventTimelineItem[]>();
+    for (const item of data.items) {
+      const list = itemsByRow.get(item.rowId);
+      if (list) {
+        list.push(item);
+      } else {
+        itemsByRow.set(item.rowId, [item]);
+      }
     }
-    dataStart = new Date(minMs);
-    dataEnd = new Date(maxMs === minMs ? minMs + MIN_WINDOW_MS : maxMs);
+
+    dataStart = new Date();
+    dataEnd = new Date();
+    if (data.dataRange) {
+      // Deliberately NOT unioned with the item extent (an earlier version of
+      // this did union them, defensively, "in case an item ever falls
+      // outside the requested range") -- a real SUNAPI response should never
+      // return an item outside the range it was queried for, so that union
+      // was meant to be a no-op safety net. It instead actively broke every
+      // test against tools/mock-sunapi-server/, which always returns the
+      // same ~150-item static fixture regardless of the query's actual date
+      // range (documented in MEMORY.md) -- unioning a "now"-anchored
+      // requested range with that fixture's own unrelated fixed dates
+      // produced a combined extent spanning from the fixture's dates all the
+      // way to "now", compressing every real item into a sliver of the
+      // track and making them overlap each other at the pixel level. Found
+      // live via Playwright (TC-6/TC-7/TC-8 regressions right after adding
+      // `dataRange`). Using the requested range as-is, unconditionally, both
+      // matches real-server behavior exactly and sidesteps this entirely.
+      dataStart = data.dataRange.start;
+      dataEnd = data.dataRange.end.getTime() > dataStart.getTime()
+        ? data.dataRange.end
+        : new Date(dataStart.getTime() + MIN_WINDOW_MS);
+    } else if (data.items.length > 0) {
+      let minMs = Infinity;
+      let maxMs = -Infinity;
+      for (const item of data.items) {
+        minMs = Math.min(minMs, item.start.getTime());
+        maxMs = Math.max(maxMs, (item.end ?? item.start).getTime());
+      }
+      dataStart = new Date(minMs);
+      dataEnd = new Date(maxMs === minMs ? minMs + MIN_WINDOW_MS : maxMs);
+    }
   }
+  applyData(config);
   const fullRangeMs = () => Math.max(dataEnd.getTime() - dataStart.getTime(), MIN_WINDOW_MS);
 
   let windowStart = dataStart.getTime();
@@ -644,6 +671,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   // Gates the *detail rows'* (rowsContainer's) visibility -- clicking the
   // overview row's collapseBtn below collapses the whole per-Rule row list,
   // not the overview ("ALL EVENTS") row's own track. See the listener below.
+  // FR-18: kept across setData(), like the zoom window.
   let allRowsCollapsed = false;
   let overviewHighlightEl: HTMLElement | null = null;
 
@@ -655,88 +683,102 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   rowsWrapper.className = 'event-timeline-rows-wrapper';
   root.append(rowsWrapper);
 
-  if (overviewRow !== null) {
-    const rowEl = document.createElement('div');
-    rowEl.className = 'event-timeline-row event-timeline-overview-row';
-
-    const header = document.createElement('div');
-    header.className = 'event-timeline-row-header';
-    const collapseBtn = document.createElement('button');
-    collapseBtn.type = 'button';
-    collapseBtn.className = 'event-timeline-collapse-btn';
-    collapseBtn.setAttribute('aria-expanded', 'true');
-    collapseBtn.textContent = '▾';
-    const label = document.createElement('span');
-    label.className = 'event-timeline-row-label event-timeline-overview-label';
-    label.textContent = overviewRow.label;
-    // Collapses/expands the detail rows (rowsContainer) below -- NOT this
-    // overview row's own track, which stays visible either way. `rowsContainer`
-    // is declared further down this function, but this listener only ever
-    // runs on a later user click, well after mount finishes assigning it.
-    collapseBtn.addEventListener('click', () => {
-      allRowsCollapsed = !allRowsCollapsed;
-      collapseBtn.setAttribute('aria-expanded', String(!allRowsCollapsed));
-      collapseBtn.textContent = allRowsCollapsed ? '▸' : '▾';
-      rowsContainer.classList.toggle('event-timeline-rows-collapsed', allRowsCollapsed);
-    });
-    header.append(collapseBtn, label);
-    rowEl.append(header);
-
-    const trackEl = document.createElement('div');
-    trackEl.className = 'event-timeline-overview-track';
-    const itemsLayerEl = document.createElement('div');
-    itemsLayerEl.className = 'event-timeline-overview-items';
-    const highlightEl = document.createElement('div');
-    highlightEl.className = 'event-timeline-viewport-highlight';
-    const handleLeft = document.createElement('div');
-    handleLeft.className = 'event-timeline-viewport-handle event-timeline-viewport-handle-left';
-    const handleRight = document.createElement('div');
-    handleRight.className = 'event-timeline-viewport-handle event-timeline-viewport-handle-right';
-    highlightEl.append(handleLeft, handleRight);
-    trackEl.append(itemsLayerEl, highlightEl);
-    rowEl.append(trackEl);
-    rowsWrapper.append(rowEl);
-
-    overviewRefs = { row: overviewRow, rowEl, trackEl, itemsLayerEl };
-    overviewHighlightEl = highlightEl;
-
-    wireOverviewDrag(trackEl);
-    wireWheelZoom(trackEl);
-  }
-
+  // FR-18 (v2.21): rowsContainer -- and everything wired on it (zoom/pan,
+  // double-click, the playhead line and its drag hit area) -- lives for the
+  // whole mount; setData() rebuilds only the row elements (buildRows()).
   const rowsContainer = document.createElement('div');
   rowsContainer.className = 'event-timeline-rows';
   rowsWrapper.append(rowsContainer);
 
   const detailRefs: RowRefs[] = [];
-  for (const row of detailRows) {
-    const rowEl = document.createElement('div');
-    rowEl.className = 'event-timeline-row event-timeline-detail-row';
 
-    const header = document.createElement('div');
-    header.className = 'event-timeline-row-header';
-    // Invisible placeholder matching the overview row's own collapse
-    // button footprint (see below) -- without it, only the overview row's
-    // header carries that leading button, so its own label starts further
-    // right than every detail row's label and the row-title column doesn't
-    // line up. Reported directly by the user. aria-hidden since it carries
-    // no content/behavior, purely a layout spacer.
-    const collapseSpacer = document.createElement('span');
-    collapseSpacer.className = 'event-timeline-collapse-btn-spacer';
-    collapseSpacer.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.className = `event-timeline-row-label ${row.colorClass ?? ''}`;
-    label.textContent = row.label;
-    header.append(collapseSpacer, label);
-    rowEl.append(header);
+  /** Creates the row elements for the current `overviewRow`/`detailRows`.
+   *  Called at mount and by setData() (after clearRows()). Must not touch
+   *  the `let`s declared further down (customTime*, selectedItemEls): at
+   *  mount they are still in their temporal dead zone. */
+  function buildRows(): void {
+    if (overviewRow !== null) {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'event-timeline-row event-timeline-overview-row';
 
-    const trackEl = document.createElement('div');
-    trackEl.className = 'event-timeline-row-track';
-    rowEl.append(trackEl);
-    rowsContainer.append(rowEl);
+      const header = document.createElement('div');
+      header.className = 'event-timeline-row-header';
+      const collapseBtn = document.createElement('button');
+      collapseBtn.type = 'button';
+      collapseBtn.className = 'event-timeline-collapse-btn';
+      collapseBtn.setAttribute('aria-expanded', String(!allRowsCollapsed));
+      collapseBtn.textContent = allRowsCollapsed ? '▸' : '▾';
+      const label = document.createElement('span');
+      label.className = 'event-timeline-row-label event-timeline-overview-label';
+      label.textContent = overviewRow.label;
+      // Collapses/expands the detail rows (rowsContainer) below -- NOT this
+      // overview row's own track, which stays visible either way.
+      collapseBtn.addEventListener('click', () => {
+        allRowsCollapsed = !allRowsCollapsed;
+        collapseBtn.setAttribute('aria-expanded', String(!allRowsCollapsed));
+        collapseBtn.textContent = allRowsCollapsed ? '▸' : '▾';
+        rowsContainer.classList.toggle('event-timeline-rows-collapsed', allRowsCollapsed);
+      });
+      header.append(collapseBtn, label);
+      rowEl.append(header);
 
-    detailRefs.push({ row, rowEl, trackEl, itemsLayerEl: trackEl });
+      const trackEl = document.createElement('div');
+      trackEl.className = 'event-timeline-overview-track';
+      const itemsLayerEl = document.createElement('div');
+      itemsLayerEl.className = 'event-timeline-overview-items';
+      const highlightEl = document.createElement('div');
+      highlightEl.className = 'event-timeline-viewport-highlight';
+      const handleLeft = document.createElement('div');
+      handleLeft.className = 'event-timeline-viewport-handle event-timeline-viewport-handle-left';
+      const handleRight = document.createElement('div');
+      handleRight.className = 'event-timeline-viewport-handle event-timeline-viewport-handle-right';
+      highlightEl.append(handleLeft, handleRight);
+      trackEl.append(itemsLayerEl, highlightEl);
+      rowEl.append(trackEl);
+      rowsWrapper.insertBefore(rowEl, rowsContainer);
+
+      overviewRefs = { row: overviewRow, rowEl, trackEl, itemsLayerEl };
+      overviewHighlightEl = highlightEl;
+
+      wireOverviewDrag(trackEl);
+      wireWheelZoom(trackEl);
+    }
+    rowsContainer.classList.toggle('event-timeline-rows-collapsed', allRowsCollapsed && overviewRow !== null);
+
+    // Rows go before the playhead line/hit area (if they exist yet), keeping
+    // the marker last in paint order. Looked up in the DOM rather than via
+    // customTimeEl, which is still in its TDZ at mount.
+    const markerEl = rowsContainer.querySelector(':scope > .event-timeline-custom-time, :scope > .event-timeline-custom-time-hit');
+    for (const row of detailRows) {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'event-timeline-row event-timeline-detail-row';
+
+      const header = document.createElement('div');
+      header.className = 'event-timeline-row-header';
+      // Invisible placeholder matching the overview row's own collapse
+      // button footprint (see below) -- without it, only the overview row's
+      // header carries that leading button, so its own label starts further
+      // right than every detail row's label and the row-title column doesn't
+      // line up. Reported directly by the user. aria-hidden since it carries
+      // no content/behavior, purely a layout spacer.
+      const collapseSpacer = document.createElement('span');
+      collapseSpacer.className = 'event-timeline-collapse-btn-spacer';
+      collapseSpacer.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = `event-timeline-row-label ${row.colorClass ?? ''}`;
+      label.textContent = row.label;
+      header.append(collapseSpacer, label);
+      rowEl.append(header);
+
+      const trackEl = document.createElement('div');
+      trackEl.className = 'event-timeline-row-track';
+      rowEl.append(trackEl);
+      rowsContainer.insertBefore(rowEl, markerEl);
+
+      detailRefs.push({ row, rowEl, trackEl, itemsLayerEl: trackEl });
+    }
   }
+  buildRows();
 
   wireZoomPan(rowsContainer);
 
@@ -1241,12 +1283,14 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
         rowsContainer.append(customTimeHitEl);
         wireCustomTimeDrag(customTimeHitEl);
       }
-      if (overviewRefs !== null) {
-        customTimeOverviewEl = document.createElement('div');
-        customTimeOverviewEl.className = 'event-timeline-custom-time';
-        overviewRefs.trackEl.style.position = 'relative';
-        overviewRefs.trackEl.append(customTimeOverviewEl);
-      }
+    }
+    // Outside the block above: setData() replaces the overview track (and
+    // drops this marker with it) while customTimeEl itself stays.
+    if (overviewRefs !== null && customTimeOverviewEl === null) {
+      customTimeOverviewEl = document.createElement('div');
+      customTimeOverviewEl.className = 'event-timeline-custom-time';
+      overviewRefs.trackEl.style.position = 'relative';
+      overviewRefs.trackEl.append(customTimeOverviewEl);
     }
     if (overviewRefs !== null && customTimeOverviewEl !== null) {
       const overviewWidthPx = overviewRefs.trackEl.clientWidth;
@@ -1295,12 +1339,41 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     }
   }
 
+  /** FR-18: removes the current row elements (setData() only, never at
+   *  mount). The overview playhead lives in the overview track, so it goes
+   *  too; renderCustomTime() re-creates it. Item selection is cleared: the
+   *  selected elements are gone. */
+  function clearRows(): void {
+    overviewRefs?.rowEl.remove();
+    overviewRefs = null;
+    overviewHighlightEl = null;
+    customTimeOverviewEl = null;
+    for (const refs of detailRefs) {
+      refs.rowEl.remove();
+    }
+    detailRefs.length = 0;
+    selectedItemEls.clear();
+  }
+
   const resizeObserver = new ResizeObserver(() => render());
   resizeObserver.observe(root);
 
   render();
 
   return {
+    setData(data: EventTimelineData): void {
+      const previousStart = dataStart.getTime();
+      const previousEnd = dataEnd.getTime();
+      applyData(data);
+      clearRows();
+      buildRows();
+      renderOverlappedIds(data.overlappedIds ?? [], data.selectedOverlappedId);
+      if (dataStart.getTime() !== previousStart || dataEnd.getTime() !== previousEnd) {
+        windowStart = dataStart.getTime();
+        windowEnd = dataEnd.getTime();
+      }
+      render();
+    },
     setCustomTime(date: Date | null): void {
       customTime = date;
       if (date !== null) {

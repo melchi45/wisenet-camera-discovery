@@ -15,6 +15,7 @@ import { startSipCallStatusSocket } from './sipCallStatusSocket';
 import { applyFisheyeSupport, resetFisheyeDewarp } from './fisheyeDewarp';
 import { applyConnectionTargetChange } from './connectionChange';
 import { noteSunapiInitStarted, noteSunapiInitSucceeded, noteSunapiInitFailed, noteSunapiOff } from './connectionPanel';
+import { clearSearchCache } from './searchCache';
 
 declare var IS_EXTENSION: boolean;
 declare var SunapiError: any;
@@ -336,6 +337,9 @@ export function initSunapiManager(): void {
   }
   state.sunapiInitInFlight = true;
   noteSunapiInitStarted(); // FR-4.12.1 status line
+  // FR-7.8.8: a (re)connection may be to another device or with other
+  // credentials -- cached recording searches no longer apply.
+  clearSearchCache();
   const generation = state.sunapiInitGeneration;
   // Turned Off while this chain was running (and not turned back On, which
   // would have queued a re-run): leave SUNAPI Off.

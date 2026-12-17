@@ -31,6 +31,7 @@
 | 1.14 | 2026-12-15 | Youngho Kim | The suite reaches a populated `#timeline` through the FR-7.8 Calendar (SUNAPI On, Playback, click a day with recordings) instead of the retired default "1 day ending now" search (`docs/window-ui/SRS.md` v2.51). A day search spans 00:00:00-23:59:59, one second short of 1D, so TC-1 now expects no preset button to start active. |
 | 1.15 | 2026-12-16 | Youngho Kim | Added TC-22 for FR-17 (SRS v2.19). Covered by `docs/window-ui/TC.md` TC-81d/e/f (`tests/window-ui-equivalence/playback-ui.spec.ts`). |
 | 1.16 | 2026-12-16 | Youngho Kim | Added TC-23 for FR-17.5 (SRS v2.20). Covered by `docs/window-ui/TC.md` TC-83a. |
+| 1.17 | 2026-12-16 | Youngho Kim | Added TC-24 for FR-18 (SRS v2.21). Covered by `docs/window-ui/TC.md` TC-84a. |
 
 ## Method
 
@@ -67,6 +68,7 @@ checks the resulting *state* — window width, active preset, selected item — 
 | TC-21 | FR-3 (point-marker horizontal centering, v2.16) | Run a Search Timeline against a fixture with a zero-duration result (`StartTime === EndTime`, rendered as `.event-timeline-item-point`); compute the marker's expected pixel position from `timeToRatio(item.start, ...) * trackWidth` and compare against the element's own center (`getBoundingClientRect().left + width / 2`) | The marker's rendered center matches the expected pixel position (within a couple of px) — previously the box's *left edge* (not center) landed there, since `.event-timeline-item-point` centered the 10px box vertically (`margin-top: -5px`) but not horizontally, making every point marker render 5px right of its true time. Bar items (non-point, real `start`/`end`) are unaffected — their `left` was always the true left edge, not a centered box. |
 | TC-22 | FR-17 (compact presentation, v2.19) | Calendar day search on the mock server; then 1D preset and a timestamp 2 h ago; separately, an Overlapped Id list of one and of two | Single id: `#overlapped_id` exists, its group hidden; two ids: visible with 2 options. Selected Time chip inside the toolbar; `#selected_end_date` hidden until Has End Time is checked. First/last axis labels inside the track; `#event_timeline_custom_time_label` visible with `MM-DD HH:mm:ss`. (`docs/window-ui/TC.md` TC-81d–f.) |
 | TC-23 | FR-17.5 (24-hour time text, v2.20) | Calendar day search on the mock server | Type `9:5` into `#selected_start_time` and commit; then focus, type `25:00` and commit | Both time fields are `type="text"` holding `HH:mm:ss`; `9:5` becomes `09:05:00` and updates the player's start time; `25:00` reverts to `09:05:00` and leaves the start time unchanged. `docs/window-ui/TC.md` TC-83a. |
+| TC-24 | FR-18 (update in place, v2.21) | Calendar day search on the mock server; zoom in once, collapse the detail rows | Change the Rule (same range re-search) | One `.event-timeline` element, the same one as before (marked before the change); zoom readout unchanged; collapse button still `aria-expanded="false"`; items rendered. `docs/window-ui/TC.md` TC-84a. |
 
 ## Not covered here
 

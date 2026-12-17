@@ -4216,6 +4216,24 @@ Step 2 of the same Playback review (SRS v2.95, DESIGN v2.18, event-timeline SRS 
   the timeline's Rule select; it sets the player's `bestshotfilter` attribute, so it went next to Show
   AI Bestshot instead.
 
+## Playback step 3: timeline setData() and the search cache (2026-12-16)
+
+SRS FR-7.6 v2.96 / FR-7.8.8, event-timeline FR-18, DESIGN v2.19:
+
+- **The event-timeline component's FR-12 said a `setData()` had "no real benefit".** In use, every Rule
+  change and day/preset search rebuilt the whole widget and dropped the zoom and collapsed rows. The
+  component now has `setData()`; `mountEventTimeline()` itself still always builds a new instance.
+  **Trap when editing the component:** `buildRows()` runs during mount, before the playhead/selection
+  `let`s further down are initialized (TDZ) — it must not reference them; `clearRows()` (only called
+  after mount) may.
+- **`updateTimeline()` may only update in place the instance it mounted with the same callbacks**
+  (`timelineMount`): callbacks are captured at mount, and the manual and Calendar flows pass different
+  `onRangePresetSelect`s; the Calendar shell has none.
+- **The search cache only covers fixed ranges.** Preset ranges are "now"-relative, so their keys never
+  repeat. Cached reply objects are shared: anything reading them must copy, not mutate (the two
+  current consumers do). TC-82c had to move from a repeated day click to the 1D preset because a
+  repeated day click is now a cache hit with no request at all.
+
 ## Connection card: label-above grid form (2026-12-16)
 
 The user reported the connection inputs crowded to the left with too little spacing (window-ui SRS

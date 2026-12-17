@@ -35,6 +35,7 @@
 | 2.18 | 2026-09-10 | Youngho Kim | FR-9 rewritten: reported directly by the user — during playback, once the current-time marker reached the right edge of the visible zoom window it stayed visually pinned there instead of the window following it, because `renderCustomTime()`'s `visible` flag was computed from the *already-clamped* ratio (always `true`), never actually implementing this doc's own previously-specified hide-at-edge behavior. Rather than restoring hide-at-edge, the user asked for auto-follow instead: `setCustomTime(date)` now, when `date` lands outside `windowStart`/`windowEnd`, pages the window (same width, shifted by whole multiples of that width via `setWindow()`, so it still gets `setWindow()`'s own clamping to the full data extent for free) so the marker stays in view — applied symmetrically for forward playback (right edge) and rewind/seek (left edge), and unconditionally even if the user had manually panned/zoomed elsewhere (no "follow" toggle). The `visible`-before-clamp computation bug is fixed regardless, matching the overview row's own already-correct `overviewVisible` pattern, so a marker actually outside the *data* extent (not just the current window) still hides rather than pinning. See `DESIGN.md` v2.15. |
 | 2.19 | 2026-12-16 | Youngho Kim | New FR-17 (compact presentation), part of `docs/window-ui/SRS.md` FR-7.9: the playhead carries a time label; the first/last axis labels stay inside the track; Selected Time is a range chip at the start of the toolbar with the end fields shown only while Has End Time is checked; Overlapped Id is hidden (still rendered) when there is only one id. Requested directly by the user. |
 | 2.20 | 2026-12-16 | Youngho Kim | FR-17.5: Selected Time's start/end times are `HH:mm:ss` text inputs instead of `<input type="time">`, which rendered in the browser's locale ("오후 19시34분38초") unlike every other time on the page. Part of `docs/window-ui/SRS.md` FR-7.9 v2.95; requested directly by the user. |
+| 2.21 | 2026-12-16 | Youngho Kim | New FR-18: `setData()` replaces rows/items/extent/Overlapped Ids in a mounted timeline, so `playback.ts` no longer destroys and re-mounts it on every search; FR-12 amended. Part of `docs/window-ui/SRS.md` FR-7.6 v2.96; requested directly by the user. |
 
 ## Interface
 
@@ -199,6 +200,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   a second `mountEventTimeline()` call for the same container does **not** return/reuse a previous
   instance — it always builds a fresh one. The caller is responsible for calling a previous
   instance's `destroy()` first (see DESIGN.md for why).
+  instance — it always builds a fresh one. The caller is responsible for calling a previous
+  instance's `destroy()` first (see DESIGN.md for why). **v2.21**: still true of `mountEventTimeline()`
+  itself, but a caller with new data for the same container now uses FR-18's `setData()` instead.
 - **FR-13 (Selected Time, v2.0)**: the component renders its own "Selected Time" inputs in the
   toolbar area — Start date+time (`#selected_start_date`/`#selected_start_time`, always enabled) and
   End date+time (`#selected_end_date`/`#selected_end_time`) gated behind a "Has End Time" checkbox
@@ -293,6 +297,17 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
      and fires nothing. `.value`, `setSelectedTime()` and `onSelectedTimeChange` keep the same
      `HH:mm:ss` contract. The date fields stay `type="date"` (their picker is useful and their format
      already matched).
+
+- **FR-18 (update in place, v2.21)**: `setData({ rows, items, dataRange?, overlappedIds?,
+  selectedOverlappedId? })` replaces those in a mounted timeline without `destroy()`/mount:
+  1. The row elements are rebuilt; the toolbar, `rowsContainer` with its zoom/pan/double-click
+     wiring, the playhead line and its drag hit area, and the `ResizeObserver` stay.
+  2. The zoom window is kept when the new extent (FR-2) equals the old one, and reset to the full
+     extent otherwise. The detail rows' collapsed state (FR-10), Selected Time (FR-13), the Rule select
+     (FR-16, see `setRuleTypes()`) and the playhead position (FR-9) are kept.
+  3. Overlapped Id (FR-15) is re-rendered from the new `overlappedIds`/`selectedOverlappedId`.
+  4. Item selection (FR-7's highlight) is cleared — the selected elements no longer exist.
+  5. Callbacks are those given at mount; a caller needing different callbacks mounts anew.
 
 
 ## Non-functional requirements

@@ -133,6 +133,7 @@
 | 2.16 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12.5 v2.93: connection form layout. `window.html`'s `#device` is a label-above grid (`.connect-fields` > `.connect-grid-target` + `#user` > `.connect-grid-account`, then `.connect-option`, `.connect-footer`); `control-panel.css` lays it out with a container query; `connectionPanel.ts` adds the `attention` phase. See "FR-4.12.5: Connection form layout" below. |
 | 2.17 | 2026-12-16 | Youngho Kim | SRS.md FR-7.7 v2.94 / FR-7.8.7: `timestamp` work coalesced to one animation frame (`playback.ts`'s `queueTimestampReadout()`/`flushPendingTimestampReadout()`); generation counters drop replies to superseded Calendar/manual searches. See "FR-7.9: Playback UI" → "Efficiency (v2.17)" below. |
 | 2.18 | 2026-12-16 | Youngho Kim | SRS.md v2.95: Playback cleanup step 2 — speed direction toggle + magnitude (`playback.ts` `getRequestedSpeed()`/`setSpeedControls()`), bestshot filter moved into the Play Type row, Selected Time times as `HH:mm:ss` text (event-timeline SRS FR-17.5). See "FR-7.9: Playback UI" → "Step 2 (v2.18)" below. |
+| 2.19 | 2026-12-16 | Youngho Kim | SRS.md v2.96: Playback step 3 — timeline updated in place (`playback.ts`'s `timelineMount`/`finishTimelineUpdate()`, event-timeline FR-18 `setData()`), search cache (`modules/searchCache.ts`, FR-7.8.8). See "FR-7.9: Playback UI" → "Step 3 (v2.19)" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -1173,6 +1174,19 @@ From a review of a Playback screenshot (the user asked for one, then for all of 
 STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first
 and finishes on the STOPPED `statechange` (subscribed via `playerEventHub`, FR-6.15), falling back
 after 5 s.
+
+**Step 3 (v2.19).** Searches no longer rebuild the timeline, and repeated ones no longer hit the camera:
+
+- *In place.* `updateTimeline()` used to `destroy()` and `mountEventTimeline()` on every search. It
+  now calls `setData()` when the live controller is the one it mounted last with the same flow
+  callbacks (callbacks are fixed at mount, and the manual and Calendar flows pass different
+  `onRangePresetSelect`s). The Calendar flow's shell, mounted with no callbacks, is still replaced on
+  the first real search.
+- *Cache.* `searchCache.ts` sits between `playbackCalendar.ts` and `SunapiManager` for fixed ranges
+  only. TTLs reflect that a range touching the present keeps changing. It isn't keyed by credentials;
+  clearing on every `initSunapiManager()` covers that, and the device address in the key is a second
+  guard. Replies are shared objects: their consumers (`parseRecordedDaysFromCalendarSearch()`,
+  `mergeOverlappingSameTypeResults()`) copy rather than mutate, which this relies on.
 
 **Step 2 (v2.18).** The second batch from the same review:
 

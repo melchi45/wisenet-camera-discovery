@@ -389,3 +389,74 @@ test.describe('FR-7.9 v2.95 Playback cleanup (new page only)', () => {
   });
 });
 
+// TC-84 -- SRS FR-7.6 v2.96 / FR-7.8.8, event-timeline FR-18 (src/shared-v2/
+// only): the timeline is updated in place, and calendar searches are cached.
+test.describe('FR-7.6/FR-7.8.8 timeline update in place, search cache (new page only)', () => {
+  function recordRecordingRequests(page: Page): string[] {
+    const urls: string[] = [];
+    page.on('request', (req) => {
+      if (/recording\.cgi/.test(req.url())) {
+        urls.push(req.url());
+      }
+    });
+    return urls;
+  }
+  const count = (urls: string[], submenu: string) => urls.filter((u) => u.includes('msubmenu=' + submenu)).length;
+
+  test('TC-84a: a Rule change re-search keeps the same widget, its zoom and its collapsed rows', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    await page.evaluate(() => { (document.querySelector('#timeline .event-timeline') as HTMLElement).dataset.tc84 = 'mounted'; });
+    await page.locator('#timeline .event-timeline-zoom-btn', { hasText: '+' }).click();
+    const zoomBefore = await page.locator('#timeline .event-timeline-zoom-readout').textContent();
+    expect(zoomBefore).not.toBe('x1.0');
+    await page.locator('#timeline .event-timeline-collapse-btn').click();
+
+    const urls = recordRecordingRequests(page);
+    const ruleValues = await page.locator('#event_rules_type option').evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value));
+    await page.selectOption('#event_rules_type', ruleValues.find((v) => v !== 'All')!);
+    await expect.poll(() => count(urls, 'timeline')).toBe(1);
+    await expect(page.locator('#event_rules_type')).not.toHaveValue('All');
+
+    expect(await page.locator('#timeline .event-timeline').count()).toBe(1);
+    await expect(page.locator('#timeline .event-timeline')).toHaveAttribute('data-tc84', 'mounted');
+    await expect(page.locator('#timeline .event-timeline-zoom-readout')).toHaveText(zoomBefore!);
+    await expect(page.locator('#timeline .event-timeline-collapse-btn')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#timeline .event-timeline-item').first()).toBeAttached();
+    await page.context().close();
+  });
+
+  test('TC-84b: re-opening a day or month already searched sends no request; a new month does', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const urls = recordRecordingRequests(page);
+
+    // v2.98 (FR-7.8.9): the calendar is collapsed after the first pick.
+    await page.locator('#playback_calendar_toggle').click();
+    await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
+    await page.waitForTimeout(500);
+    expect(count(urls, 'overlapped')).toBe(0);
+    expect(count(urls, 'timeline')).toBe(0);
+    await expect(page.locator('#timeline .event-timeline-item').first()).toBeAttached();
+
+    await page.locator('#playback_calendar_toggle').click();
+    await page.locator('#playback_calendar .calendar-nav-next').click(); // next month: not searched yet
+    await expect.poll(() => count(urls, 'calendarsearch')).toBe(1);
+    await page.locator('#playback_calendar .calendar-nav-prev').click(); // back: cached
+    await page.waitForTimeout(500);
+    expect(count(urls, 'calendarsearch')).toBe(1);
+    await expect(page.locator('#playback_calendar .calendar-day-has-recording').first()).toBeVisible();
+    await page.context().close();
+  });
+
+  test('TC-84c: reconnecting (Connect) clears the cache', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    await page.locator('#camera_connect').click();
+    await page.waitForFunction(() => (document.querySelector('rtsp-over-websocket') as any)?.sunapiClient != null);
+    const urls = recordRecordingRequests(page);
+    // Connect also presses Play, which has no stream here and opens the error
+    // popup over the page -- click the day cell directly instead.
+    await page.locator('#playback_calendar .calendar-day-has-recording').first().evaluate((el: HTMLElement) => el.click());
+    await expect.poll(() => count(urls, 'overlapped')).toBe(1);
+    await page.context().close();
+  });
+});
+

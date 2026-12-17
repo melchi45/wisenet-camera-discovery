@@ -137,6 +137,7 @@
 | 2.93 | 2026-12-16 | Youngho Kim | Added FR-4.12.5 (`src/shared-v2/`-only): the connection card is a label-above grid form (host field takes the free width, User/Password share a row, side by side with the target row on a wide card; Connect/Disconnect beside the status line). A `checkUserAccount()` AuthError is now an amber `attention` status naming the empty field (marked `aria-invalid`) instead of a red "Missing connection details" plus the raw message. Requested directly by the user (connection inputs crowded to the left with too little spacing). See DESIGN.md v2.16. |
 | 2.94 | 2026-12-16 | Youngho Kim | FR-7.7 v2.94: `timestamp` handling coalesced to one animation frame (readout, marker and FR-6.11's step-button fallback written at most once per paint, from the newest value; STOPPED/PAUSED flush a queued frame first). Added FR-7.8.7: a reply to a superseded Calendar search (month, day/preset, Rule, channel) is ignored and a superseded Overlapped Id reply no longer fires its own `getTimeline()`; the manual flow (FR-7.1) does the same. Requested directly by the user after a Playback efficiency review. See DESIGN.md v2.17. |
 | 2.95 | 2026-12-16 | Youngho Kim | FR-7.5 v2.95: speed is a direction toggle (`#speed_direction`) plus a magnitude-only `#speed`; the 0x options are dropped. FR-7.9.4 v2.95: the bestshot filter moves next to Show AI Bestshot (`#bestshotfilter_info`, Playback only) and the "Playback filter" group is removed. Selected Time's times are `HH:mm:ss` text (`docs/event-timeline-component/SRS.md` FR-17.5). Step 2 of the user's Playback screen review, requested directly by the user. See DESIGN.md v2.18. |
+| 2.96 | 2026-12-16 | Youngho Kim | FR-7.6 v2.96: `updateTimeline()` updates the timeline in place (`setData()`, event-timeline FR-18) instead of destroying and re-mounting it, when it mounted the current one with the same flow callbacks. Added FR-7.8.8: calendar searches for a fixed range (month search, day click, and a Rule change on a day) are cached (`searchCache.ts`), cleared on every SUNAPI (re)connection. Step 3 of the user's Playback screen review, requested directly by the user. See DESIGN.md v2.19. |
 
 ## Conventions
 
@@ -772,6 +773,14 @@
   enabled/disabled in several places (`videoControl.ts`, `backup.ts`). The `+0.0x`/`-0.0x` options
   are gone: `Number('-0.0') === 0`, so the player resolved both to the same 0x entry, which plays
   nothing (Pause does that).
+- **FR-7.6 v2.96 — update in place.** When the current `state.eventTimeline` is one `updateTimeline()`
+  itself mounted (tracked in `timelineMount`) with the same `onRangePresetSelect`/`onRuleTypeChange`,
+  the new rows/items/range/Overlapped Ids go through `setData()` (event-timeline FR-18) and the Rule
+  options through `setRuleTypes()`; nothing is destroyed. Otherwise — first search, the Calendar
+  flow's callback-less shell (FR-16), or a switch between the manual and Calendar flows — it destroys
+  and mounts as before. Selected Time is restored from `lastSelectedTime` either way. The playhead is
+  moved to the first item only for a new range: for the same range (a Rule change) FR-9's auto-paging
+  would otherwise move the zoom window FR-18 just kept.
 - **FR-7.6**: `updateTimeline(results)` builds and mounts a custom event-timeline widget
   (`src/component/event-timeline/`'s `mountEventTimeline()`) — **not** `vis.Timeline` as of v1.16;
   see [`docs/event-timeline-component/`](../event-timeline-component/) (MRD/PRD/SRS/DESIGN/TC) for
@@ -1132,6 +1141,16 @@
     `SunapiManager` takes no `AbortSignal` — so a late reply still arrives and is ignored. FR-7.1's
     manual flow (`playback.ts`'s `runManualTimelineSearch()`) uses its own `manualTimelineSearchSeq`
     the same way.
+  - **FR-7.8.8 — Search cache (new, v2.96).** `modules/searchCache.ts`'s `cachedSearch()` keeps
+    successful replies keyed by device address, channel, request kind and every parameter:
+    `calendarsearch` per month (FR-7.8.4), and `overlapped`/`timeline` for a day click's fixed range
+    (FR-7.8.5) and a Rule change on that range (FR-7.8.2). Preset ranges (`[now - preset, now]`) and
+    FR-7.1's manual flow bypass it — their keys would never repeat. A range ending in the past is kept
+    10 min, one reaching the present 30 s (the camera is still recording into it); at most 64 entries,
+    least recently used dropped first. `device.ts`'s `initSunapiManager()` clears it at the start of
+    every (re)connection (host/port/protocol/credential change, Connect, SUNAPI On). A cache hit sends
+    no request, so it also avoids the digest-auth race FR-7.8.4/FR-7.8.5 sequence around. FR-7.8.7's
+    generation checks apply to cached replies the same way.
 - **FR-7.9 (v2.91, `src/shared-v2/` only): Playback UI.**
   1. **Transport.** `#backward`/`#forward`/`#speed` and a new `#go_live` button sit in
      `#playback_transport` inside `#live_control`, right after Resume, shown only in Playback
