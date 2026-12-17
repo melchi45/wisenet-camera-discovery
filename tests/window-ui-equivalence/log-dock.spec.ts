@@ -37,7 +37,8 @@ test.describe('FR-2.8 log dock', () => {
     expect(layout.inDock).toBe(true);
     expect(layout.inControlPanel).toBe(false);
     expect(layout.open).toEqual([false, false, false, false]);
-    expect(layout.stageHasVideoThenDock).toEqual(['video-panel', 'log_dock_drag', 'log_dock']);
+    // FR-2.9: #playback_dock (hidden outside Playback) sits between the video and the handle.
+    expect(layout.stageHasVideoThenDock).toEqual(['video-panel', 'playback_dock', 'log_dock_drag', 'log_dock']);
     expect(layout.dockOpenClass).toBe(false);
     for (const id of TABS) {
       await expect(page.locator(`#${id} > summary`)).toBeVisible();

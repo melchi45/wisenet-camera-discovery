@@ -18,6 +18,7 @@ import { state } from './state';
 import { changedebug, fastJsonStringfy, gettimezonestring } from './helpers';
 import { parseRecordedDaysFromCalendarSearch, updateTimeline, clearSelectedTime, updateManualPlaybackPanelVisibility } from './playback';
 import { noteDeviceInfo } from './connectionPanel';
+import { cachedSearch, searchCacheKey } from './searchCache';
 
 // SUNAPI's own documented attributes.cgi `Language` parameter enum (FR-7.8.1)
 // -- not server-fetched, since no endpoint returns "which languages does
@@ -74,12 +75,14 @@ export function updatePlaybackSunapiUIVisibility(): void {
     const showManual = isPlayback && isSunapiOn && !showCalendar;
     (document.getElementById('playback_control') as HTMLElement).style.display = showManual ? 'block' : 'none';
     (document.getElementById('playback_control_calendar') as HTMLElement).style.display = showCalendar ? 'block' : 'none';
-    // Video-playback controls (Forward/Backward/Speed, Seeking Date/Time,
-    // etc.) apply regardless of which search flow is active -- gated on
-    // isPlayback alone, not showManual/showCalendar, so switching to the
-    // Calendar/SUNAPI flow no longer hides them along with the manual
-    // flow's own search-only fields (Overlapped Id/AI Search).
-    (document.getElementById('playback_video_controls') as HTMLElement).style.display = isPlayback ? 'block' : 'none';
+    if (!showCalendar) {
+      setCalendarPopupOpen(false); // FR-7.8.9: don't come back to a stale open popup
+    }
+    // Video-playback controls apply regardless of which search flow is
+    // active -- gated on isPlayback alone, not showManual/showCalendar.
+    // FR-7.9 v2.95: the bestshot filter is in the Play Type row now, next to
+    // Show AI Bestshot (its own "Playback filter" group is gone).
+    (document.getElementById('bestshotfilter_info') as HTMLElement).hidden = !isPlayback;
     // FR-7.9 (v2.91): the transport group (step back/forward, speed, Go Live)
     // sits next to Play/Pause and is Playback-only. FrameDrop is a live-
     // latency control (drop frames to catch up), so it is hidden in Playback.
@@ -89,13 +92,14 @@ export function updatePlaybackSunapiUIVisibility(): void {
     // pattern below for the manual flow's default "1 day ending now" search.
     updateManualPlaybackPanelVisibility(showManual);
 
-    // #playback-calendar-timeline wraps #playback_control_calendar and
-    // #timeline together purely for layout (side-by-side, see its own HTML
-    // comment) -- #timeline itself is a deliberate SIBLING of both search
+    // #playback-calendar-timeline wrapped #playback_control_calendar and
+    // #timeline together purely for layout (side-by-side) until FR-2.9 moved
+    // #timeline under the video (#playback_dock, below) -- #timeline itself
+    // is a deliberate SIBLING of both search
     // panels (not nested in either), so switching between the manual/
     // calendar sub-panels *within* Playback mode never hides it. Toggled
     // explicitly here on `isPlayback` alone, same pattern as
-    // #playback_video_controls right above, instead of the earlier design
+    // #bestshotfilter_info above, instead of the earlier design
     // where only #timeline itself got a Live-mode special-cased hide (a
     // leftover timeline from a previous Playback search otherwise stayed
     // visible after switching to Live) -- that left the group wrapper's own
@@ -105,6 +109,10 @@ export function updatePlaybackSunapiUIVisibility(): void {
     // above) -- a stale timeline from before SUNAPI was turned Off would
     // otherwise keep showing under two now-hidden, empty search panels.
     (document.getElementById('playback-calendar-timeline') as HTMLElement).style.display = (isPlayback && isSunapiOn) ? 'flex' : 'none';
+    // FR-2.9 (v2.99): #timeline now lives in #stage's #playback_dock, under
+    // the video, so the wrapper above holds only the calendar; the dock gets
+    // the same Playback + SUNAPI On condition.
+    (document.getElementById('playback_dock') as HTMLElement).hidden = !(isPlayback && isSunapiOn);
 
     if (showCalendar) {
       if (!panelInitialized) {
@@ -389,8 +397,12 @@ export function resetPlaybackSearchStateForChannelChange(): void {
     // reset the cached list and the widget's own selection instead of
     // removing DOM elements directly.
     currentOverlappedIds = [];
+    // FR-7.8.7: drop any old-channel Overlapped Id/Timeline response still in
+    // flight (runMonthSearch() below supersedes the month search itself).
+    timelineSearchSeq += 1;
     state.eventTimeline?.setOverlappedIds([]);
     calendarController?.setSelectedDay(null);
+    setCalendarCollapsed(false); // FR-7.8.9: no day picked -> full calendar again
     state.getSelectedPlayer().overlappedId = 0;
     currentCalendarSearchRange = null;
     clearSelectedTime();
@@ -442,13 +454,24 @@ export function resetPlaybackSearchStateForChannelChange(): void {
 function runMonthSearch(year: number, month: number, revealSearchArea = true): void {
   const barrier = firstShowBarrier;
   firstShowBarrier = null;
+  const seq = ++monthSearchSeq;
 
   const doSearch = () => {
     try {
-      const channel = Number(state.getSelectedPlayer().channel) - 1;
+      const player = state.getSelectedPlayer();
+      const channel = Number(player.channel) - 1;
       const monthStr = year + '-' + String(month).padStart(2, '0');
-      state.getSunapiManager().getCalendarSearch(monthStr, channel)
+      // FR-7.8.8: a month already looked at comes from the cache (the
+      // first day of the next month is when its range ends).
+      cachedSearch(
+        searchCacheKey(player, channel, 'calendarsearch', monthStr),
+        new Date(year, month, 1).getTime(),
+        () => state.getSunapiManager().getCalendarSearch(monthStr, channel),
+      )
         .then((calendar: any) => {
+          if (seq !== monthSearchSeq) {
+            return; // superseded by a newer month/channel search (FR-7.8.7)
+          }
           const recordedDays = parseRecordedDaysFromCalendarSearch(calendar);
           calendarController?.setHighlightedDays(recordedDays, year, month);
           if (revealSearchArea) {
@@ -489,9 +512,15 @@ function onCalendarDayClick(year: number, month: number, day: number): void {
 
     calendarController?.setSelectedDay(day);
     const dayStr = year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    // FR-7.8.9: collapse to the date button; a pick made from the popup
+    // closes it and hands focus back to the button.
+    const pickedFromPopup = calendarPopupOpen;
+    setCalendarCollapsed(true, dayStr);
+    setCalendarPopupOpen(false, pickedFromPopup);
     runOverlappedAndTimelineSearch(
       applyCalendarGmtConversion(dayStr + ' 00:00:00'),
       applyCalendarGmtConversion(dayStr + ' 23:59:59'),
+      true,
     );
   } catch (error) {
     console.error(error);
@@ -526,7 +555,15 @@ function formatDateForCalendarSearch(date: Date): string {
  *  by resetPlaybackSearchStateForChannelChange() on channel change. `null`
  *  means "nothing searched yet this panel-visible session" -- both readers
  *  treat that as a silent no-op. */
-let currentCalendarSearchRange: { strSearchStartTime: string; strSearchEndTime: string } | null = null;
+let currentCalendarSearchRange: { strSearchStartTime: string; strSearchEndTime: string; cacheable: boolean } | null = null;
+
+/** FR-7.8.8: when a range ends, for searchCache.ts's TTL choice -- the
+ *  SUNAPI `YYYY-MM-DD HH:mm:ss` strings parse as local time; unparseable
+ *  means "treat as live" (short TTL). */
+function rangeEndMs(strSearchEndTime: string): number {
+  const ms = Date.parse(strSearchEndTime.replace(' ', 'T'));
+  return Number.isNaN(ms) ? Date.now() : ms;
+}
 
 /** This flow's last-fetched Overlapped Id list -- FR-15's move of the
  *  select into the Event Timeline widget's own toolbar means there's no
@@ -539,6 +576,15 @@ let currentCalendarSearchRange: { strSearchStartTime: string; strSearchEndTime: 
  *  then falls back to the widget's own current live selection (a Rule
  *  change re-search, which doesn't re-fetch this list). */
 let currentOverlappedIds: string[] = [];
+
+/** FR-7.8.7: request generations. Each search takes the next number and
+ *  applies its response only if no newer search started meanwhile, so a
+ *  slow reply to an earlier day/preset/Rule/month/channel can't overwrite
+ *  the calendar or timeline the user has moved on from. Requests are not
+ *  aborted (SunapiManager takes no AbortSignal); late replies are ignored.
+ *  `timelineSearchSeq` covers the Overlapped Id -> Timeline chain. */
+let monthSearchSeq = 0;
+let timelineSearchSeq = 0;
 
 /** FR-7.8.5: getOverlappedIdList() then getTimeline() (via
  *  runCalendarTimelineSearch()) -- sequenced, not fired as independent/
@@ -567,21 +613,36 @@ let currentOverlappedIds: string[] = [];
  *  00:00:00-23:59:59, or a preset click's `[now-preset, now]` via
  *  onCalendarRangePresetSelect()) rather than reading it back from now-
  *  removed `#calendar_start_date`/etc. fields. */
-function runOverlappedAndTimelineSearch(strSearchStartTime: string, strSearchEndTime: string): void {
+/** `cacheable` (FR-7.8.8): true for a calendar day's fixed range; the
+ *  presets' "now"-relative ranges never repeat, so they bypass the cache. */
+function runOverlappedAndTimelineSearch(strSearchStartTime: string, strSearchEndTime: string, cacheable = false): void {
   try {
-    currentCalendarSearchRange = { strSearchStartTime, strSearchEndTime };
+    currentCalendarSearchRange = { strSearchStartTime, strSearchEndTime, cacheable };
     const channel = Number(state.getSelectedPlayer().channel) - 1;
+    const seq = ++timelineSearchSeq;
 
-    state.getSunapiManager().getOverlappedIdList(strSearchStartTime, strSearchEndTime, channel)
+    const fetchOverlapped = () => state.getSunapiManager().getOverlappedIdList(strSearchStartTime, strSearchEndTime, channel);
+    (cacheable
+      ? cachedSearch(searchCacheKey(state.getSelectedPlayer(), channel, 'overlapped', strSearchStartTime, strSearchEndTime), rangeEndMs(strSearchEndTime), fetchOverlapped)
+      : fetchOverlapped())
       .then((overlapped: any) => {
+        if (seq !== timelineSearchSeq) {
+          return;
+        }
         currentOverlappedIds = typeof overlapped.OverlappedIDList !== 'undefined' ? overlapped.OverlappedIDList : [];
       })
       .catch((error: any) => {
         changedebug('getOverlappedIdList (playback calendar) error: ' + fastJsonStringfy(error));
-        currentOverlappedIds = [];
+        if (seq === timelineSearchSeq) {
+          currentOverlappedIds = [];
+        }
       })
       .finally(() => {
-        runCalendarTimelineSearch();
+        // FR-7.8.7: a newer search (day/preset/Rule/channel) already took
+        // over -- don't fire this one's now-pointless getTimeline() either.
+        if (seq === timelineSearchSeq) {
+          runCalendarTimelineSearch();
+        }
       });
   } catch (error) {
     console.error(error);
@@ -628,16 +689,23 @@ function runCalendarTimelineSearch(): void {
     if (currentCalendarSearchRange === null) {
       return;
     }
-    const { strSearchStartTime, strSearchEndTime } = currentCalendarSearchRange;
+    const { strSearchStartTime, strSearchEndTime, cacheable } = currentCalendarSearchRange;
     const channel = Number(state.getSelectedPlayer().channel) - 1;
     const ruleType = currentRuleTypeValue;
+    const seq = ++timelineSearchSeq;
     const liveSelection = state.eventTimeline?.getOverlappedId() ?? null;
     const overlappedId = liveSelection !== null && currentOverlappedIds.includes(liveSelection)
       ? liveSelection
       : currentOverlappedIds[currentOverlappedIds.length - 1];
 
-    state.getSunapiManager().getTimeline(strSearchStartTime, strSearchEndTime, channel, overlappedId, ruleType)
+    const fetchTimeline = () => state.getSunapiManager().getTimeline(strSearchStartTime, strSearchEndTime, channel, overlappedId, ruleType);
+    (cacheable
+      ? cachedSearch(searchCacheKey(state.getSelectedPlayer(), channel, 'timeline', strSearchStartTime, strSearchEndTime, overlappedId, ruleType), rangeEndMs(strSearchEndTime), fetchTimeline)
+      : fetchTimeline())
       .then((timeline: any) => {
+        if (seq !== timelineSearchSeq) {
+          return; // superseded (FR-7.8.7)
+        }
         if (typeof timeline !== 'undefined') {
           updateTimeline(
             timeline.TimeLineSearchResults, onCalendarRangePresetSelect,
@@ -668,7 +736,91 @@ function onCalendarRangePresetSelect(fromDate: Date, toDate: Date): void {
   );
 }
 
+// ---------------------------------------------------------------------
+// FR-7.8.9 (v2.98): collapse the calendar to a date button once a day is
+// picked. The calendar, its legend and its month navigation stay the same
+// elements; collapsing only moves them into a popup (CSS on
+// #playback_control_calendar.calendar-collapsed / .calendar-open).
+// ---------------------------------------------------------------------
+let calendarCollapsed = false;
+let calendarPopupOpen = false;
+
+function setCalendarCollapsed(collapsed: boolean, dayStr?: string): void {
+  calendarCollapsed = collapsed;
+  const panel = document.getElementById('playback_control_calendar');
+  const toggle = document.getElementById('playback_calendar_toggle');
+  panel?.classList.toggle('calendar-collapsed', collapsed);
+  if (toggle !== null) {
+    toggle.hidden = !collapsed;
+    if (dayStr !== undefined) {
+      document.getElementById('playback_calendar_toggle_text')!.textContent = dayStr;
+      toggle.setAttribute('aria-label', `Selected date ${dayStr}. Choose another date`);
+    }
+  }
+  if (!collapsed) {
+    setCalendarPopupOpen(false);
+  }
+}
+
+/** Opens/closes the popup (only meaningful while collapsed). `moveFocus`
+ *  (keyboard opens only) puts focus on the selected day, else the first day
+ *  with recordings, else the first button; `restoreFocus` returns it to the
+ *  date button on close. A mouse open leaves focus alone (the pointer is
+ *  already where the user is working). */
+function setCalendarPopupOpen(open: boolean, restoreFocus = false, moveFocus = false): void {
+  const isOpen = open && calendarCollapsed;
+  const wasOpen = calendarPopupOpen;
+  calendarPopupOpen = isOpen;
+  const panel = document.getElementById('playback_control_calendar');
+  const toggle = document.getElementById('playback_calendar_toggle') as HTMLButtonElement | null;
+  panel?.classList.toggle('calendar-open', isOpen);
+  toggle?.setAttribute('aria-expanded', String(isOpen));
+  if (isOpen && !wasOpen && moveFocus) {
+    const popup = document.getElementById('playback_calendar_popup')!;
+    const target = popup.querySelector<HTMLElement>('.calendar-day-selected.calendar-day-has-recording')
+      ?? popup.querySelector<HTMLElement>('.calendar-day-has-recording')
+      ?? popup.querySelector<HTMLElement>('button');
+    // preventScroll: otherwise focusing into the popup scrolls
+    // #control-panel down, and closing it (shorter content) snaps it back.
+    target?.focus({ preventScroll: true });
+  } else if (!isOpen && wasOpen && restoreFocus) {
+    toggle?.focus({ preventScroll: true });
+  }
+}
+
+function setupCalendarCollapse(): void {
+  const panel = document.getElementById('playback_control_calendar')!;
+  const toggle = document.getElementById('playback_calendar_toggle')!;
+  // `detail === 0`: activated from the keyboard (Enter/Space), not a pointer.
+  toggle.addEventListener('click', (event) => setCalendarPopupOpen(!calendarPopupOpen, false, event.detail === 0));
+  // The player (@melchi45/rtsp-over-websocket) listens for `keyup` on the
+  // whole document and toggles its fullscreen on EVERY Escape -- so the
+  // Escape that closes this popup would also take the video fullscreen.
+  // The matching keyup is stopped here, before it reaches the document.
+  let swallowEscapeKeyup = false;
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && calendarPopupOpen) {
+      event.preventDefault();
+      swallowEscapeKeyup = true;
+      setCalendarPopupOpen(false, true);
+    }
+  });
+  panel.addEventListener('keyup', (event) => {
+    if (event.key === 'Escape' && swallowEscapeKeyup) {
+      swallowEscapeKeyup = false;
+      event.stopPropagation();
+    }
+  });
+  // Outside click closes without moving focus (the user clicked elsewhere).
+  document.addEventListener('pointerdown', (event) => {
+    if (calendarPopupOpen && !panel.contains(event.target as Node)) {
+      setCalendarPopupOpen(false);
+    }
+  });
+}
+
 export function setupPlaybackCalendar(): void {
+  setupCalendarCollapse();
   const languageSelect = document.getElementById('event_rules_language') as HTMLSelectElement;
   for (const lang of LANGUAGES) {
     const option = document.createElement('option');

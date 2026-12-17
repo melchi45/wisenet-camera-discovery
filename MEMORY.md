@@ -4182,6 +4182,98 @@ event-timeline SRS FR-17). Non-obvious points:
   covers (the fixture is anchored to server start time), so a playhead test must use a preset (1D)
   window, not the Calendar day's.
 
+## Playback: per-frame timestamp work and superseded search replies (2026-12-16)
+
+From a Playback screen efficiency review the user asked for, then asked to implement (SRS FR-7.7
+v2.94 / FR-7.8.7, `docs/window-ui/DESIGN.md` v2.17):
+
+- **`timestamp` fires per decoded frame, not per paint** — the stats overlay showed 20 to 230+ fps.
+  `ontimestamp()` now only queues the newest value; `requestAnimationFrame` applies it once per paint.
+  **The trap:** STOPPED (`videoControl.ts`) reads `#timestamp_date`/`#timestamp_time` to reset
+  Playback's `startTime`, then removes them. With a frame still queued, it would read a stale position
+  and the rAF would then re-create the readout it just removed, and PAUSED's cleared marker would be
+  redrawn. Both branches call `flushPendingTimestampReadout()` first. Any future code that reads or
+  clears the readout/marker must do the same.
+- **Replies to superseded searches used to win.** Nothing checked whether a reply was still wanted:
+  a slow Overlapped Id reply from an earlier day click overwrote `currentOverlappedIds` and fired a
+  second `getTimeline()`. Generation counters now drop them. Requests are deliberately not aborted:
+  `SunapiManager` has no `AbortSignal`, and cancelling mid-digest-handshake could make the
+  shared-auth-counter race (see the FR-7.8.4/FR-7.8.5 entries) worse rather than better.
+
+## Playback cleanup step 2: time text, speed direction, bestshot filter (2026-12-16)
+
+Step 2 of the same Playback review (SRS v2.95, DESIGN v2.18, event-timeline SRS FR-17.5):
+
+- **Chrome formats `<input type="time">` by browser locale, not the page's `lang`.** A Korean UI showed
+  Selected Time as "오후 19시34분38초" — a 12-hour prefix on 24-hour digits — next to 24-hour labels
+  everywhere else. There's no attribute that fixes that, so the two time fields are plain text with
+  `normalizeTimeText()` (accepts `H:m`/`HH:mm`/`HH:mm:ss`, reverts otherwise). Keep `.value` as
+  `HH:mm:ss`: `playback.ts` concatenates it straight into the player's `startTime`/`endTime`.
+- **`+0.0x`/`-0.0x` were the same option.** `Number('-0.0') === 0` and the player's
+  `resolvePlaySpeedEntry()` switch uses `===`, so both mapped to the 0x entry (no movement). Dropped
+  when `#speed` became magnitude-only; `#speed_direction` carries the sign.
+- **BestshotFilter is a display filter, not a search filter.** The review first proposed putting it by
+  the timeline's Rule select; it sets the player's `bestshotfilter` attribute, so it went next to Show
+  AI Bestshot instead.
+
+## Playback step 3: timeline setData() and the search cache (2026-12-16)
+
+SRS FR-7.6 v2.96 / FR-7.8.8, event-timeline FR-18, DESIGN v2.19:
+
+- **The event-timeline component's FR-12 said a `setData()` had "no real benefit".** In use, every Rule
+  change and day/preset search rebuilt the whole widget and dropped the zoom and collapsed rows. The
+  component now has `setData()`; `mountEventTimeline()` itself still always builds a new instance.
+  **Trap when editing the component:** `buildRows()` runs during mount, before the playhead/selection
+  `let`s further down are initialized (TDZ) — it must not reference them; `clearRows()` (only called
+  after mount) may.
+- **`updateTimeline()` may only update in place the instance it mounted with the same callbacks**
+  (`timelineMount`): callbacks are captured at mount, and the manual and Calendar flows pass different
+  `onRangePresetSelect`s; the Calendar shell has none.
+- **The search cache only covers fixed ranges.** Preset ranges are "now"-relative, so their keys never
+  repeat. Cached reply objects are shared: anything reading them must copy, not mutate (the two
+  current consumers do). TC-82c had to move from a repeated day click to the 1D preset because a
+  repeated day click is now a cache hit with no request at all.
+
+## Escape anywhere toggles the player's fullscreen (2026-12-16)
+
+`@melchi45/rtsp-over-websocket`'s `RTSPOverWebSocket` constructor adds a `keyup` listener to `document`
+that calls `toggleFullScreen()` for keyCode 27 (Escape) and 122 (F11), with no check of the event
+target or `defaultPrevented`. Any Escape used by this page's UI therefore also flips the video
+fullscreen. Found while writing TC-86 (SRS FR-7.8.9, the collapsed calendar's popup): after Escape
+closed the popup, clicks "hit" `.video-container`, which had grown to the whole viewport. Fix used:
+the calendar panel stops the `keyup` of the Escape it handled (a `keydown` flag, then
+`stopPropagation()` on the matching `keyup`). **Any new Escape-to-close UI here needs the same**, and
+existing ones (modals, the settings dashboard) still trigger the toggle; a real fix belongs in the
+player package (ignore Escape whose keydown was default-prevented, or only act when the player has
+focus).
+
+**The player's `.fullscreen` value is inverted** (measured 2026-12-17, identical on the legacy and
+`src/shared-v2/` pages): `true` right after `#fullscreen` is clicked, `false` about 100 ms later while
+`document.fullscreenElement` *is* the player, `true` again after exiting. TC-22 read it the moment
+`fullscreenElement` was set and sometimes caught it before the flip (about 1 run in 5); waiting for
+`true` never finished. TC-22 now waits until the value reads the same twice 100 ms apart, then compares
+the two pages. Don't use `.fullscreen` to decide whether the video is fullscreen; use
+`document.fullscreenElement`. A document-level `fullscreenchange` listener also logged nothing in that
+probe, so don't rely on it either.
+
+## Playback layout step 3: the timeline under the video (2026-12-17)
+
+`#timeline` now lives in `#stage`'s `#playback_dock` (window-ui SRS FR-2.9), not the Video tab. Things
+that weren't obvious:
+
+- **The default row split makes `#stage` narrow.** `state.rowSplitRatio` defaults to 30, so at
+  1280×720 the timeline gets ~370 px instead of the ~840 px it had in the control panel. That exposed
+  two event-timeline bugs that the wide control panel had hidden (FR-20): the axis always drew 5
+  intervals (labels overlapped), and the compact ≤ 768 px layout was a *viewport* media query, which
+  never fires on a wide screen however narrow the widget is. Both now follow the widget's own width.
+  The toolbar still wraps to four lines at that width; widening the column is left to the user's drag.
+- **`logDock.ts` has to know about it.** The log dock's automatic height and clamp are computed from
+  `#stage`'s height minus the video; without subtracting `#playback_dock` the two docks overflowed
+  `#stage` and the video was squeezed. Its `ResizeObserver` also observes the dock: a `hidden` element
+  reports 0×0, so toggling `hidden` fires it.
+- **Margin on `#timeline`, not on the dock**, because `#timeline` stays `display:none` until the first
+  search and a dock margin would leave an empty strip under the video.
+
 ## Connection card: label-above grid form (2026-12-16)
 
 The user reported the connection inputs crowded to the left with too little spacing (window-ui SRS

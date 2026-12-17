@@ -131,6 +131,12 @@
 | 2.14 | 2026-12-16 | Youngho Kim | SRS.md FR-7.9 v2.91: Playback UI. `window.html` (transport group, filter row, legend), new `css/playback-ui.css` (copied by `scripts/build.js`), `videoControl.ts` `goLive()`, `playback.ts` readout, `playbackCalendar.ts` visibility; Event Timeline FR-17. See "FR-7.9: Playback UI" below. |
 | 2.15 | 2026-12-16 | Youngho Kim | SRS.md FR-6.4 v2.92: I Frame Only wired (`videoControl.ts` `onchangeiframe()`, `playerEvents.ts` initial checked state); Go Live's wait-for-STOPPED logic generalized into `runAfterStop()`. Player-side fix: rtsp-over-websocket REQ-PLY-148. |
 | 2.16 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12.5 v2.93: connection form layout. `window.html`'s `#device` is a label-above grid (`.connect-fields` > `.connect-grid-target` + `#user` > `.connect-grid-account`, then `.connect-option`, `.connect-footer`); `control-panel.css` lays it out with a container query; `connectionPanel.ts` adds the `attention` phase. See "FR-4.12.5: Connection form layout" below. |
+| 2.17 | 2026-12-16 | Youngho Kim | SRS.md FR-7.7 v2.94 / FR-7.8.7: `timestamp` work coalesced to one animation frame (`playback.ts`'s `queueTimestampReadout()`/`flushPendingTimestampReadout()`); generation counters drop replies to superseded Calendar/manual searches. See "FR-7.9: Playback UI" → "Efficiency (v2.17)" below. |
+| 2.18 | 2026-12-16 | Youngho Kim | SRS.md v2.95: Playback cleanup step 2 — speed direction toggle + magnitude (`playback.ts` `getRequestedSpeed()`/`setSpeedControls()`), bestshot filter moved into the Play Type row, Selected Time times as `HH:mm:ss` text (event-timeline SRS FR-17.5). See "FR-7.9: Playback UI" → "Step 2 (v2.18)" below. |
+| 2.19 | 2026-12-16 | Youngho Kim | SRS.md v2.96: Playback step 3 — timeline updated in place (`playback.ts`'s `timelineMount`/`finishTimelineUpdate()`, event-timeline FR-18 `setData()`), search cache (`modules/searchCache.ts`, FR-7.8.8). See "FR-7.9: Playback UI" → "Step 3 (v2.19)" below. |
+| 2.20 | 2026-12-16 | Youngho Kim | SRS.md v2.97: layout step 1 — timeline toolbar groups (event-timeline FR-19). See "FR-7.9: Playback UI" → "Layout plan" below. |
+| 2.21 | 2026-12-16 | Youngho Kim | SRS.md v2.98: layout step 2 — collapsed calendar (FR-7.8.9; `playbackCalendar.ts`'s `setCalendarCollapsed()`/`setCalendarPopupOpen()`, `window.html` `#playback_calendar_toggle`/`#playback_calendar_popup`). See "FR-7.9: Playback UI" → "Layout plan". |
+| 2.22 | 2026-12-17 | Youngho Kim | SRS.md v2.99: layout step 3 — `#playback_dock` in `#stage` holds `#timeline` (FR-2.9; `window.html`, `playback-ui.css`, `playbackCalendar.ts`'s visibility toggle, `logDock.ts` subtracts it), plus event-timeline FR-20 for the narrow column. See "FR-2.8: Log dock" → "FR-2.9" and "FR-7.9: Playback UI" → "Layout plan". |
 
 ## `src/shared-v2/` module structure
 
@@ -501,6 +507,7 @@ plain `localStorage` is both the simplest fit and consistent with
 #container (row mode)
 ├─ #stage            flex-basis = row split % (dynamicLayout.ts; was #video-panel's)
 │  ├─ #video-panel    flex 1 1 0, container-type: size → video fitted into it
+│  ├─ #playback_dock  FR-2.9: #timeline, Playback + SUNAPI On only, ≤ 50% of #stage
 │  ├─ #log_dock_drag  row-resize handle, shown only while a tab is open
 │  └─ #log_dock       height = --log-dock-height while open (logDock.ts)
 │     └─ .log-dock-tabs  4 × <details name="log-dock"> (summaries = tabs)
@@ -536,6 +543,26 @@ plain `localStorage` is both the simplest fit and consistent with
 - **Badges** are counted in `noteLogPanelAppend()` (O(1) per appended line, from
   `appendLogPanelLine()` — every `#result` line included since FR-12.10) and rendered at most once
   per animation frame, so a per-frame ONVIF feed costs no extra layout.
+
+**FR-2.9: Playback timeline dock (v2.22).** `#timeline` moved, the timeline component did not change
+for it (FR-20 below is a separate fix the move exposed):
+
+- *Why only the timeline.* The plan's option (a): the transport stays in `#live_control` next to
+  Play/Pause, so every control the tests and FR-6 wire keeps its place; only the widget whose width
+  and proximity to the video matter moved.
+- *Where the height comes from.* `#video-panel` is `flex: 1 1 0` and fits the video into what is left,
+  so putting `#playback_dock` (`flex: 0 1 auto`) above the log dock needed no change to the video
+  rules. The 50% cap keeps a timeline with many Rule rows from squeezing the video to its 120 px
+  minimum; past it the dock scrolls.
+- *Log dock.* `logDock.ts` reads `#playback_dock`'s height (0 while `hidden`) in both `autoHeight()`
+  and `clampHeight()`, and its existing `ResizeObserver` now also observes the dock (a hidden element
+  reports 0×0, so show/hide fire too).
+- *Margin on `#timeline`, not the dock.* `#timeline` is `display:none` until the first search
+  (FR-7.8.6); margins on it vanish with it, where a dock margin would leave an empty strip.
+- *Narrow column.* At 1280×720 the default 30% split gives `#stage` about 370 px. Two component fixes
+  followed (event-timeline FR-20): the axis used a fixed 5 intervals and its labels overlapped, and the
+  ≤ 768 px compact layout was a viewport media query that never fired on a wide screen. The toolbar
+  still wraps to four lines there; widening the column is the user's drag (FR-2.6).
 
 ## FR-4.12: Control panel layout (`src/shared-v2/` only)
 
@@ -1171,6 +1198,66 @@ From a review of a Playback screenshot (the user asked for one, then for all of 
 STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first
 and finishes on the STOPPED `statechange` (subscribed via `playerEventHub`, FR-6.15), falling back
 after 5 s.
+
+**Layout plan (v2.20).** The user approved a three-step rearrangement, each step shipped and checked
+on its own: (1) separate search presets from zoom in the timeline toolbar — option (a), presets keep
+searching `[now − preset, now]` (the v2.0 behavior the user asked for) and only gain a "Last" caption,
+while Reset becomes "Fit" in the "Zoom" group; (2) collapse the calendar to a date button after a day
+is picked; (3) move `#timeline` under the video into a Playback-only area in `#stage` (timeline only,
+not the transport). Step 1 is done (event-timeline FR-19); step 2 is done (SRS FR-7.8.9); step 3 is
+done (SRS FR-2.9, see "FR-2.8: Log dock" → "FR-2.9").
+
+Step 2 notes: collapsing doesn't move any element — the calendar and legend were wrapped once in
+`#playback_calendar_popup`, and two classes switch it between inline and popup, so `mountCalendar()`'s
+container and every id stay put. While writing TC-86, a mouse click right after closing the popup with
+Escape kept landing on `.video-container`: the player had gone fullscreen, because its document-wide
+`keyup` handler toggles fullscreen on any Escape. The panel now stops the keyup of the Escape it handles;
+any other Escape on the page (e.g. closing a modal) still triggers the player's toggle, a player-package
+issue left as is.
+
+**Step 3 (v2.19).** Searches no longer rebuild the timeline, and repeated ones no longer hit the camera:
+
+- *In place.* `updateTimeline()` used to `destroy()` and `mountEventTimeline()` on every search. It
+  now calls `setData()` when the live controller is the one it mounted last with the same flow
+  callbacks (callbacks are fixed at mount, and the manual and Calendar flows pass different
+  `onRangePresetSelect`s). The Calendar flow's shell, mounted with no callbacks, is still replaced on
+  the first real search.
+- *Cache.* `searchCache.ts` sits between `playbackCalendar.ts` and `SunapiManager` for fixed ranges
+  only. TTLs reflect that a range touching the present keeps changing. It isn't keyed by credentials;
+  clearing on every `initSunapiManager()` covers that, and the device address in the key is a second
+  guard. Replies are shared objects: their consumers (`parseRecordedDaysFromCalendarSearch()`,
+  `mergeOverlappingSameTypeResults()`) copy rather than mutate, which this relies on.
+
+**Step 2 (v2.18).** The second batch from the same review:
+
+| Problem | Change |
+|---|---|
+| Selected Time's native time input renders "오후 19시34분38초" (locale 12-hour prefix on 24-hour digits) | `HH:mm:ss` text input, normalized/validated on change (event-timeline SRS FR-17.5) |
+| One 26-option speed list; reverse means scrolling past the forward speeds | `#speed_direction` toggle + magnitude-only `#speed`; same values sent to the player |
+| BestshotFilter in a "Playback filter" group of its own, far from what it filters | Next to Show AI Bestshot in the Play Type row (`#bestshotfilter_info`), Playback only |
+
+The earlier review suggested moving BestshotFilter next to the timeline's Rule select; reading
+`setbestshotfilter()` showed it sets the player's `bestshotfilter` attribute (what bestshots are
+drawn), not a search parameter, so it went next to Show AI Bestshot instead. `#speed_direction`
+follows `#speed`'s `disabled` with a `MutationObserver` rather than a second line at each of the
+places that toggle `#speed` (FR-6.9's state branches, `backup.ts`), so a future toggle site can't
+forget it.
+
+**Efficiency (v2.17).** From the user's review of the Playback screen, two fixes:
+
+- *Frame-rate work.* `ontimestamp()` used to rebuild four `Date`s, look up six elements and write
+  the readout, the marker and the step buttons on every decoded frame. It now only computes the
+  digits and stores them as the pending value; `requestAnimationFrame` runs
+  `flushPendingTimestampReadout()` at most once per paint with the newest one. STOPPED/PAUSED flush
+  first (STOPPED reads the readout's last position into `startTime`; neither may be undone by a frame
+  queued before it), and the drag-seek readout write discards the pending value. `videoControl.ts`
+  imports the flush from `playback.ts`, which already imports `onPlayerFrameRendered` from it — a
+  circular import that is safe because neither side calls the other at module load.
+- *Superseded replies.* Every Calendar search kind has a generation counter (`playbackCalendar.ts`'s
+  `monthSearchSeq`/`timelineSearchSeq`, `playback.ts`'s `manualTimelineSearchSeq`). A reply whose
+  generation is no longer current is dropped, and a superseded Overlapped Id reply does not chain
+  into `getTimeline()`. Nothing is aborted (no `AbortSignal` in `SunapiManager`), which also keeps
+  the request sequencing FR-7.8.5 relies on for the digest-auth race unchanged.
 
 **I Frame Only (v2.15).** `#iframe` used to share FR-6.4's handler, which only applies `#framedrop`,
 and the player's `iframe` attribute turned itself on for any change. With rtsp-over-websocket

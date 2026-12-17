@@ -31,6 +31,10 @@
 | 2.14 | 2026-09-03 | Youngho Kim | Part of the mobile-layout pass across `src/shared-v2/` (`docs/window-ui/DESIGN.md`'s "Mobile layout" section, v1.53) — CSS-only, `event-timeline.ts` unchanged. Added a `@media (max-width: 768px)` block narrowing `.event-timeline-row`/`.event-timeline-axis-row`'s `grid-template-columns` label column from `150px` to `84px`: `window.css`'s own new mobile breakpoint stacks `.event-timeline-slot` to full viewport width below 768px (previously side-by-side with the Calendar panel, `min-width: 380px`), and at phone width the unchanged 150px label column would otherwise eat close to half of that, leaving too little room for the track itself. Also shrinks `.event-timeline-rule-type select` (`max-width: 140px` → `96px`) and `.event-timeline-overlapped-id select` (`width: 56px` → `44px`) in the same block, for the same reason. Rule# label text still needs to stay legibly distinguishable, so the column is narrowed rather than removed. |
 | 2.15 | 2026-09-10 | Youngho Kim | Reported directly by the user: during playback the current-time marker stayed visually pinned at the visible zoom window's right edge once the actual current time ran past it, since `renderCustomTime()`'s `visible` flag was derived from the already-`clamp()`-ed ratio (always `true`). Rather than restoring this doc's originally-specified hide-at-edge behavior, the user asked for the window itself to auto-follow: `setCustomTime()` now pages the window (same width, `setWindow()`-clamped) toward `date` whenever it falls outside `windowStart`/`windowEnd`, symmetrically for both directions and regardless of any manual pan/zoom in progress. See new "Auto-follow paging" section above and SRS.md FR-9 v2.18. |
 | 2.16 | 2026-12-16 | Youngho Kim | SRS v2.19 FR-17: playhead label (a child of the marker line, so it follows it with no extra positioning code), first/last axis tick alignment classes, Selected Time moved into the toolbar as a chip with an end-field group toggled by `hidden`, Overlapped Id hidden for a single id. CSS in `event-timeline.css`. |
+| 2.17 | 2026-12-16 | Youngho Kim | SRS v2.20 FR-17.5: `createTimeTextInput()` builds the two Selected Time time fields as text; the `change` handler normalizes with `normalizeTimeText()` or reverts to `dataset.lastValid` (captured on focus) without emitting. Chosen over `lang`/`step` tweaks because Chrome formats `type="time"` by browser locale, not the page's `lang`. |
+| 2.18 | 2026-12-16 | Youngho Kim | SRS v2.21 FR-18: `setData()`. Row DOM building moved into `buildRows()` (mount + `setData()`), data/extent into `applyData()`; `clearRows()` drops row elements and the overview playhead. See "Not idempotent ..." → "v2.18: `setData()` after all" below. |
+| 2.19 | 2026-12-16 | Youngho Kim | SRS v2.22 FR-19: `ZOOM_PRESETS` entries gain a `name` for the titles; the Reset button is built as before but appended to the zoom group as "Fit". Kept its classes (`event-timeline-preset-btn event-timeline-reset-btn`) for the button look; the active-preset highlight loop only iterates `presetButtons`, which never included it. |
+| 2.20 | 2026-12-17 | Youngho Kim | SRS v2.23 FR-20: `renderAxis()` derives its interval count from the track width (`AXIS_MIN_INTERVAL_PX` = 110); `.event-timeline` gets `container-type: inline-size` and the ≤ 768 px rule becomes `@container`. Seen when window-ui FR-2.9 moved the widget into `#stage` (~370 px at 1280×720): five labels overlapped and the viewport query never fired. `container-type: inline-size` is safe on the root: it is block-level and its width never came from its content. |
 
 ## Why a full custom widget, not a `vis.Timeline` reskin
 
@@ -146,6 +150,21 @@ own `setData()`-style method for no real benefit, since the caller already treat
 fresh timeline. Instead, `mountEventTimeline()` always builds a new instance, and exposes `destroy()`
 (disconnects the `ResizeObserver`, clears the container) for the caller to invoke on the *previous*
 instance before mounting a new one — `updateTimeline()` does exactly this via `state.eventTimeline`.
+
+**v2.18: `setData()` after all.** The "no real benefit" above turned out wrong in use: every Rule
+change and every day/preset search tore down and rebuilt the toolbar, every row, every listener and
+the `ResizeObserver`, and threw away the user's zoom and collapsed rows (a Rule change re-searches the
+same range, so losing the zoom there was the visible cost). `mountEventTimeline()` still always builds
+a new instance; `setData()` is the in-place path. What it keeps is what was cheap to keep:
+`rowsContainer` carries all zoom/pan/double-click wiring and the playhead elements, so only the rows
+inside it are rebuilt (`buildRows()` inserts detail rows before the playhead line, keeping it last in
+paint order). Two details:
+
+- `buildRows()` runs at mount before the `let`s for the playhead and the selection set are declared
+  (still in their temporal dead zone), so it finds the playhead by DOM query, and the cleanup that does
+  need those `let`s lives in a separate `clearRows()` that only `setData()` calls.
+- The overview row's playhead is a child of the overview *track*, which `setData()` replaces, so
+  `renderCustomTime()` now re-creates it whenever it is missing, not only together with the main line.
 
 ## Rule# rows and coloring are unchanged from the prior `vis.Timeline`-based design
 

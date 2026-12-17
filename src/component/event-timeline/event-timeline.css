@@ -54,6 +54,8 @@
 }
 
 .event-timeline {
+  /* FR-20 (v2.23): the narrow layout below follows the widget's own width. */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -156,6 +158,21 @@
   color: var(--accent-contrast);
 }
 
+/* FR-19 (v2.22): "Last" / "Zoom" group captions. */
+.event-timeline-group-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  margin-right: 2px;
+}
+
+/* FR-19: the search presets are set off from Rule/Overlapped Id by a rule,
+   the same way the Zoom group is set off by the toolbar's own gap. */
+.event-timeline-presets {
+  padding-left: 10px;
+  border-left: 1px solid var(--border-color);
+}
+
 .event-timeline-reset-btn {
   margin-left: 4px;
 }
@@ -219,7 +236,7 @@
 }
 
 .event-timeline-selected-time input[type="date"],
-.event-timeline-selected-time input[type="time"] {
+.event-timeline-selected-time .event-timeline-time-input {
   border: none;
   background: transparent;
   color: inherit;
@@ -231,8 +248,23 @@
   min-width: 124px;
 }
 
-.event-timeline-selected-time input[type="time"] {
-  min-width: 118px;
+/* FR-11 v2.13: plain-text HH:mm:ss (no picker icon), monospace digits like
+   the position readout. */
+.event-timeline-selected-time .event-timeline-time-input {
+  width: 8ch;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px dashed transparent;
+}
+
+.event-timeline-selected-time .event-timeline-time-input:hover:not(:disabled) {
+  border-bottom-color: var(--border-color);
+}
+
+.event-timeline-selected-time .event-timeline-time-input:focus {
+  border-bottom: 1px solid var(--accent);
+  outline: none;
 }
 
 .event-timeline-selected-time-label {
@@ -241,7 +273,7 @@
 }
 
 .event-timeline-selected-time input[type="date"],
-.event-timeline-selected-time input[type="time"] {
+.event-timeline-selected-time .event-timeline-time-input {
   font-size: 11px;
 }
 
@@ -637,8 +669,13 @@
    (window.css stacks it to 100% width below that breakpoint), leaving too
    little room for the actual track to be usable. Narrowed instead of
    removed -- Rule# labels still need to stay legibly distinguishable, just
-   not at their full desktop width. */
-@media (max-width: 768px) {
+   not at their full desktop width.
+   FR-20 (v2.23): a container query now, not a viewport media query -- the
+   host can place the widget in a narrow column on a wide screen (window-ui
+   FR-2.9's #playback_dock under the video), where the viewport rule never
+   fired. On a phone the widget is about as wide as the viewport, so this
+   still fires there as before. */
+@container (max-width: 768px) {
   .event-timeline-row,
   .event-timeline-axis-row {
     grid-template-columns: 84px 1fr;

@@ -33,6 +33,49 @@
   min-width: 64px;
 }
 
+/* FR-7.5 v2.95: direction toggle + magnitude, joined into one control. */
+.speed-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.speed-direction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  padding: 3px 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.speed-group #speed {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  margin-left: -1px;
+}
+
+.speed-direction svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.speed-direction .speed-direction-reverse,
+.speed-direction[aria-pressed="true"] .speed-direction-forward {
+  display: none;
+}
+
+.speed-direction[aria-pressed="true"] .speed-direction-reverse {
+  display: inline;
+}
+
+/* Reverse is a mode worth noticing: accent colour while it is on. */
+.speed-direction[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .go-live-button {
   color: var(--danger);
   font-weight: 600;
@@ -95,7 +138,90 @@
 
 /* `.field` is display: inline-flex in window.css, which beats [hidden]. */
 #framedrop_info[hidden],
+#bestshotfilter_info[hidden],
 #timestamp_date[hidden],
 #timestamp_time[hidden] {
   display: none !important;
+}
+
+/* FR-7.8.9 (v2.98): after a day is picked, #playback_control_calendar shrinks
+   to a date button and the calendar + legend open as a popup below it,
+   freeing the Video tab's height (#timeline shared this row until FR-2.9
+   moved it into #playback_dock). The base row rules (window.css) are shared with
+   src/shared/, hence the overrides here. */
+.playback-calendar-timeline-row #playback_control_calendar.calendar-collapsed {
+  flex: 0 0 auto;
+  min-width: 0;
+  position: relative;
+}
+
+.calendar-date-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-date-toggle[hidden] {
+  display: none;
+}
+
+.calendar-date-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.calendar-date-toggle-caret {
+  color: var(--text-muted);
+  transition: transform var(--transition, 0.15s);
+}
+
+.calendar-date-toggle[aria-expanded="true"] .calendar-date-toggle-caret {
+  transform: rotate(180deg);
+}
+
+#playback_control_calendar.calendar-collapsed .calendar-popup {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  width: 280px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+#playback_control_calendar.calendar-collapsed.calendar-open .calendar-popup {
+  display: block;
+}
+
+/* FR-2.9 (v2.99): Playback timeline dock, in #stage between #video-panel and
+   the log dock. Row mode: #video-panel is `flex: 1 1 0` and fits the video
+   into what is left (split-layout.css), so the dock's height comes out of the
+   video's; capped at half of #stage, scrolling beyond that, so a timeline with
+   many Rule rows can't squeeze the video to nothing. Column mode: #stage is
+   content-sized, so no cap. The margin sits on #timeline, not the dock, so a
+   hidden #timeline (display:none before the first search) leaves no gap. */
+#playback_dock {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 50%;
+  overflow-y: auto;
+}
+
+#container.split-portrait #playback_dock {
+  max-height: none;
+}
+
+#playback_dock[hidden] {
+  display: none;
+}
+
+#playback_dock > .event-timeline-slot {
+  display: block;
+  margin: 0 10px 10px;
 }

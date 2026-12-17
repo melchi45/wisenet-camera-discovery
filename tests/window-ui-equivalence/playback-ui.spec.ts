@@ -78,14 +78,18 @@ test.describe('FR-7.9 Playback UI (new page only)', () => {
     for (const id of ['backward', 'forward', 'speed', 'go_live']) {
       expect(await page.locator(`#live_control #playback_transport #${id}`).count()).toBe(1);
     }
-    expect(await page.locator('#playback_video_controls #forward, #playback_video_controls #speed').count()).toBe(0);
-    await expect(page.locator('#playback_video_controls #use_bestshotfilter')).toBeVisible();
+    // v2.95: the bestshot filter sits in the Play Type row next to Show AI
+    // Bestshot; the separate "Playback filter" group is gone.
+    expect(await page.locator('#playback_video_controls').count()).toBe(0);
+    await expect(page.locator('#bestshotfilter_info #use_bestshotfilter')).toBeVisible();
+    expect(await page.locator('#bestshot').evaluate((el) => el.closest('.field-row')!.contains(document.getElementById('bestshotfilter_info')))).toBe(true);
     await expect(page.locator('#backward')).toHaveAttribute('aria-label', 'Step back one frame');
     await expect(page.locator('#forward')).toHaveAttribute('aria-label', 'Step forward one frame');
 
     await page.locator('#live_radio').evaluate((el: HTMLInputElement) => el.click());
     await expect(page.locator('#playback_transport')).toBeHidden();
     await expect(page.locator('#framedrop_info')).toBeVisible();
+    await expect(page.locator('#bestshotfilter_info')).toBeHidden();
     await page.context().close();
   });
 
@@ -220,8 +224,374 @@ test.describe('FR-7.9 Playback UI (new page only)', () => {
 
   test('TC-81g: the calendar has a legend', async ({ browser }) => {
     const page = await openPlaybackWithTimeline(browser);
+    // v2.98 (FR-7.8.9): after the day pick the legend is in the popup.
+    await page.locator('#playback_calendar_toggle').click();
     await expect(page.locator('#playback_calendar_legend')).toBeVisible();
     await expect(page.locator('#playback_calendar_legend .calendar-legend-item')).toHaveText(['Recording', 'Selected', 'No recording']);
+    await page.context().close();
+  });
+});
+
+// TC-82 -- SRS FR-7.7 v2.94 / FR-7.8.7 (src/shared-v2/ only): per-frame
+// `timestamp` work is coalesced to one animation frame, and a reply to a
+// superseded Calendar search is ignored.
+test.describe('FR-7.7/FR-7.8.7 Playback efficiency (new page only)', () => {
+  /** Resolves after two animation frames -- any queued flush has run. */
+  async function afterPaint(page: Page): Promise<void> {
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  }
+
+  test('TC-82a: a burst of timestamp events writes the readout once, with the newest value', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    await dispatchTimestamp(page, Date.UTC(2026, 11, 16, 12, 0, 0, 0));
+    await expect(page.locator('#timestamp_readout')).toHaveText('2026-12-16 12:00:00.000');
+
+    const writes = await page.evaluate(async () => {
+      const readout = document.getElementById('timestamp_readout')!;
+      let count = 0;
+      const observer = new MutationObserver((records) => { count += records.length; });
+      observer.observe(readout, { childList: true, characterData: true, subtree: true });
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const base = Date.UTC(2026, 11, 16, 12, 0, 1, 0);
+      for (let i = 0; i < 50; i += 1) {
+        el.dispatchEvent(new CustomEvent('timestamp', { detail: { mode: 'live', local: base + i * 40, timestamp: base + i * 40 } }));
+      }
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      observer.disconnect();
+      return count;
+    });
+    expect(writes).toBe(1);
+    await expect(page.locator('#timestamp_readout')).toHaveText('2026-12-16 12:00:02.960');
+    await expect(page.locator('#timestamp_time')).toHaveValue('12:00:02.960');
+    await page.context().close();
+  });
+
+  test('TC-82b: STOPPED right after a queued timestamp applies it first and nothing re-creates the readout', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    const lastTime = await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      // Captures what STOPPED reads before it removes the inputs.
+      const realRemove = Element.prototype.remove;
+      let seen: string | null = null;
+      Element.prototype.remove = function (this: Element) {
+        if (this.id === 'timestamp_time') {
+          seen = (this as HTMLInputElement).value;
+        }
+        return realRemove.call(this);
+      };
+      const ms = Date.UTC(2026, 11, 16, 9, 30, 15, 250);
+      el.dispatchEvent(new CustomEvent('timestamp', { detail: { mode: 'live', local: ms, timestamp: ms } }));
+      const readyState = (window as any).RTSPOverWebSocketPlayState.STOPPED;
+      el.dispatchEvent(new CustomEvent('statechange', { detail: { readyState, elementId: el.id } }));
+      Element.prototype.remove = realRemove;
+      return seen;
+    });
+    expect(lastTime).toBe('09:30:15.250');
+    await afterPaint(page);
+    expect(await page.locator('#timestamp_readout').count()).toBe(0);
+    expect(await page.locator('#timestamp_date').count()).toBe(0);
+    await page.context().close();
+  });
+
+  test('TC-82c: a search superseded before its Overlapped Id reply arrives sends no Timeline request of its own', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    // Hold the next Overlapped Id request, so the second click starts while
+    // the first is still in flight and the first reply lands last.
+    let held = false;
+    await page.route(/msubmenu=overlapped/, async (route: any) => {
+      if (!held) {
+        held = true;
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      await route.continue();
+    });
+    const timelineRequests: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes('msubmenu=timeline')) {
+        timelineRequests.push(req.url());
+      }
+    });
+
+    // The 1D preset (a "now"-relative range, never cached -- FR-7.8.8), so
+    // both clicks really go to the network; a repeated day click would be
+    // served from the cache since v2.96.
+    const preset = page.locator('#timeline .event-timeline-preset-btn', { hasText: /^1D$/ });
+    await preset.click();
+    await page.waitForTimeout(100);
+    await preset.click();
+    // Past the held reply's 1.5 s, plus slack for its (suppressed) follow-up.
+    await page.waitForTimeout(2500);
+
+    expect(held).toBe(true);
+    expect(timelineRequests.length).toBe(1);
+    await expect(page.locator('#timeline .event-timeline-item').first()).toBeVisible();
+    await page.context().close();
+  });
+});
+
+// TC-83 -- SRS FR-7.9 v2.95 (src/shared-v2/ only): Playback screen cleanup,
+// step 2 -- Selected Time in HH:mm:ss, speed as direction + magnitude.
+// (The bestshot filter move is asserted in TC-81a.)
+test.describe('FR-7.9 v2.95 Playback cleanup (new page only)', () => {
+  test('TC-83a: Selected Time times are 24-hour HH:mm:ss text; a typed time is normalized, an invalid one reverts', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const start = page.locator('#selected_start_time');
+    expect(await start.getAttribute('type')).toBe('text');
+    expect(await page.locator('#selected_end_time').getAttribute('type')).toBe('text');
+    expect(await start.inputValue()).toMatch(/^\d{2}:\d{2}:\d{2}$/);
+
+    await start.fill('9:5');
+    await start.dispatchEvent('change');
+    await expect(start).toHaveValue('09:05:00');
+    const startTimeAfterValid = await page.evaluate(() => String((document.querySelector('rtsp-over-websocket') as any).startTime));
+
+    await start.focus();
+    await start.fill('25:00');
+    await start.dispatchEvent('change');
+    await expect(start).toHaveValue('09:05:00');
+    // The invalid entry emitted nothing: the player's start time is unchanged.
+    expect(await page.evaluate(() => String((document.querySelector('rtsp-over-websocket') as any).startTime))).toBe(startTimeAfterValid);
+    await page.context().close();
+  });
+
+  test('TC-83b: speed is a direction toggle plus a magnitude; player corrections and disabled state follow', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+    const speed = page.locator('#speed');
+    const direction = page.locator('#speed_direction');
+    const values = await speed.locator('option').evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value));
+    expect(values).toEqual(['0.25', '0.5', '0.75', '1', '2', '4', '8', '16', '32', '64', '128', '256']);
+    await expect(direction).toBeDisabled();
+
+    // Enabled the way PLAYING does it: only #speed is touched.
+    await speed.evaluate((el: HTMLSelectElement) => { el.disabled = false; });
+    await expect(direction).toBeEnabled();
+
+    const playSpeed = () => page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).playSpeed);
+    await speed.selectOption('2');
+    expect(await playSpeed()).toBe(2);
+    await direction.click();
+    await expect(direction).toHaveAttribute('aria-pressed', 'true');
+    expect(await playSpeed()).toBe(-2);
+
+    const fireChangespeed = (value: number) => page.evaluate((value) => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      el.dispatchEvent(new CustomEvent('changespeed', { detail: { speed: value } }));
+    }, value);
+    await fireChangespeed(-4);
+    await expect(speed).toHaveValue('4');
+    await expect(direction).toHaveAttribute('aria-pressed', 'true');
+    await fireChangespeed(1);
+    await expect(speed).toHaveValue('1');
+    await expect(direction).toHaveAttribute('aria-pressed', 'false');
+
+    await speed.evaluate((el: HTMLSelectElement) => { el.disabled = true; });
+    await expect(direction).toBeDisabled();
+    await page.context().close();
+  });
+});
+
+// TC-84 -- SRS FR-7.6 v2.96 / FR-7.8.8, event-timeline FR-18 (src/shared-v2/
+// only): the timeline is updated in place, and calendar searches are cached.
+test.describe('FR-7.6/FR-7.8.8 timeline update in place, search cache (new page only)', () => {
+  function recordRecordingRequests(page: Page): string[] {
+    const urls: string[] = [];
+    page.on('request', (req) => {
+      if (/recording\.cgi/.test(req.url())) {
+        urls.push(req.url());
+      }
+    });
+    return urls;
+  }
+  const count = (urls: string[], submenu: string) => urls.filter((u) => u.includes('msubmenu=' + submenu)).length;
+
+  test('TC-84a: a Rule change re-search keeps the same widget, its zoom and its collapsed rows', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    await page.evaluate(() => { (document.querySelector('#timeline .event-timeline') as HTMLElement).dataset.tc84 = 'mounted'; });
+    await page.locator('#timeline .event-timeline-zoom-btn', { hasText: '+' }).click();
+    const zoomBefore = await page.locator('#timeline .event-timeline-zoom-readout').textContent();
+    expect(zoomBefore).not.toBe('x1.0');
+    await page.locator('#timeline .event-timeline-collapse-btn').click();
+
+    const urls = recordRecordingRequests(page);
+    const ruleValues = await page.locator('#event_rules_type option').evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value));
+    await page.selectOption('#event_rules_type', ruleValues.find((v) => v !== 'All')!);
+    await expect.poll(() => count(urls, 'timeline')).toBe(1);
+    await expect(page.locator('#event_rules_type')).not.toHaveValue('All');
+
+    expect(await page.locator('#timeline .event-timeline').count()).toBe(1);
+    await expect(page.locator('#timeline .event-timeline')).toHaveAttribute('data-tc84', 'mounted');
+    await expect(page.locator('#timeline .event-timeline-zoom-readout')).toHaveText(zoomBefore!);
+    await expect(page.locator('#timeline .event-timeline-collapse-btn')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#timeline .event-timeline-item').first()).toBeAttached();
+    await page.context().close();
+  });
+
+  test('TC-84b: re-opening a day or month already searched sends no request; a new month does', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const urls = recordRecordingRequests(page);
+
+    // v2.98 (FR-7.8.9): the calendar is collapsed after the first pick.
+    await page.locator('#playback_calendar_toggle').click();
+    await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
+    await page.waitForTimeout(500);
+    expect(count(urls, 'overlapped')).toBe(0);
+    expect(count(urls, 'timeline')).toBe(0);
+    await expect(page.locator('#timeline .event-timeline-item').first()).toBeAttached();
+
+    await page.locator('#playback_calendar_toggle').click();
+    await page.locator('#playback_calendar .calendar-nav-next').click(); // next month: not searched yet
+    await expect.poll(() => count(urls, 'calendarsearch')).toBe(1);
+    await page.locator('#playback_calendar .calendar-nav-prev').click(); // back: cached
+    await page.waitForTimeout(500);
+    expect(count(urls, 'calendarsearch')).toBe(1);
+    await expect(page.locator('#playback_calendar .calendar-day-has-recording').first()).toBeVisible();
+    await page.context().close();
+  });
+
+  test('TC-84c: reconnecting (Connect) clears the cache', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    await page.locator('#camera_connect').click();
+    await page.waitForFunction(() => (document.querySelector('rtsp-over-websocket') as any)?.sunapiClient != null);
+    const urls = recordRecordingRequests(page);
+    // Connect also presses Play, which has no stream here and opens the error
+    // popup over the page -- click the day cell directly instead.
+    await page.locator('#playback_calendar .calendar-day-has-recording').first().evaluate((el: HTMLElement) => el.click());
+    await expect.poll(() => count(urls, 'overlapped')).toBe(1);
+    await page.context().close();
+  });
+});
+
+// TC-85 -- event-timeline FR-19 (v2.22), SRS FR-7.9 v2.97: search presets and
+// zoom are two labelled groups; Reset is "Fit", in the Zoom group.
+test.describe('event-timeline FR-19 toolbar groups (new page only)', () => {
+  test('TC-85: "Last" presets search, the "Zoom" group only zooms; Fit returns to the whole range', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const presets = page.locator('#timeline .event-timeline-presets');
+    const zoom = page.locator('#timeline .event-timeline-zoom-controls');
+    await expect(presets).toHaveAttribute('role', 'group');
+    await expect(presets).toHaveAttribute('aria-label', 'Search the last');
+    await expect(presets.locator('.event-timeline-group-label')).toHaveText('Last');
+    await expect(presets.locator('.event-timeline-preset-btn')).toHaveText(['1H', '6H', '1D', '1W', '1M', '1Y']);
+    await expect(presets.locator('.event-timeline-preset-btn', { hasText: /^1D$/ })).toHaveAttribute('title', 'Search the last 1 day, ending now');
+
+    await expect(zoom).toHaveAttribute('aria-label', 'Zoom');
+    await expect(zoom.locator('.event-timeline-group-label')).toHaveText('Zoom');
+    const fit = zoom.locator('.event-timeline-reset-btn');
+    await expect(fit).toHaveText('Fit');
+    expect(await page.locator('#timeline .event-timeline-reset-btn').count()).toBe(1);
+
+    // Zoom controls send no request; Fit undoes the zoom.
+    const requests: string[] = [];
+    page.on('request', (req) => { if (req.url().includes('recording.cgi')) requests.push(req.url()); });
+    await zoom.locator('.event-timeline-zoom-btn', { hasText: '+' }).click();
+    await expect(zoom.locator('.event-timeline-zoom-readout')).not.toHaveText('x1.0');
+    await fit.click();
+    await expect(zoom.locator('.event-timeline-zoom-readout')).toHaveText('x1.0');
+    expect(requests).toEqual([]);
+    await page.context().close();
+  });
+});
+
+// TC-86 -- SRS FR-7.8.9 (v2.98): the calendar collapses to a date button once
+// a day is picked, and opens as a popup.
+test.describe('FR-7.8.9 calendar collapse (new page only)', () => {
+  test('TC-86: pick collapses to a date button, the popup opens/closes, a channel change expands it', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const toggle = page.locator('#playback_calendar_toggle');
+    const grid = page.locator('#playback_calendar .calendar-grid');
+
+    // openPlaybackWithTimeline() picked a day: collapsed.
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveText(/\d{4}-\d{2}-\d{2}/);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(grid).toBeHidden();
+    const panelWidth = await page.locator('#playback_control_calendar').evaluate((el) => el.getBoundingClientRect().width);
+    expect(panelWidth).toBeLessThan(240);
+
+    // Keyboard open: focus lands on the selected day; Escape closes and
+    // refocuses the button. (A mouse open leaves focus where it is.)
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(grid).toBeVisible();
+    await expect(page.locator('#playback_calendar .calendar-day-selected')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(grid).toBeHidden();
+    await expect(toggle).toBeFocused();
+    // That Escape must not reach the player's document-wide keyup handler,
+    // which toggles its fullscreen on any Escape.
+    const videoWidth = await page.locator('.video-container').evaluate((el) => el.getBoundingClientRect().width);
+    expect(videoWidth).toBeLessThan(page.viewportSize()!.width);
+
+    // Outside click closes.
+    await toggle.click();
+    await expect(grid).toBeVisible();
+    await expect(toggle).toBeFocused(); // mouse open: focus not moved into the popup
+    await page.locator('#connection_status_text').click();
+    await expect(grid).toBeHidden();
+
+    // Picking a day in the popup closes it and refocuses the button.
+    await toggle.click();
+    await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
+    await expect(grid).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    // A channel change clears the picked day: full calendar again, no button.
+    await page.locator('#channel').evaluate((el: HTMLSelectElement) => {
+      const option = document.createElement('option');
+      option.value = '2';
+      option.textContent = 'Channel 2';
+      el.append(option);
+      el.value = '2';
+      el.dispatchEvent(new Event('change'));
+    });
+    await expect(toggle).toBeHidden();
+    await expect(grid).toBeVisible();
+    await page.context().close();
+  });
+});
+
+// TC-87 -- SRS FR-2.9 (v2.99): #timeline sits under the video in
+// #playback_dock (#stage), Playback + SUNAPI On only; the log dock's height
+// leaves room for it; the axis drops intervals rather than overlap labels in
+// the narrow column (event-timeline FR-20).
+test.describe('FR-2.9 Playback timeline dock (new page only)', () => {
+  test('TC-87: timeline under the video, hidden in Live, log dock sized around it, axis labels do not overlap', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const dock = page.locator('#playback_dock');
+    await expect(dock).toBeVisible();
+    await expect(page.locator('#playback_dock > #timeline .event-timeline')).toBeVisible();
+    const order = await page.evaluate(() => Array.from(document.getElementById('stage')!.children).map((el) => el.id));
+    expect(order.indexOf('playback_dock')).toBe(order.indexOf('video-panel') + 1);
+    expect(order.indexOf('playback_dock')).toBeLessThan(order.indexOf('log_dock'));
+    // Not inside the control panel any more, so visible on any control tab.
+    await page.locator('#control_tab_tools_button').click();
+    await expect(dock).toBeVisible();
+    await page.locator('#control_tab_video_button').click();
+
+    // Axis: no two tick labels overlap.
+    const overlaps = await page.locator('#timeline .event-timeline-axis-track').evaluate((track) => {
+      const boxes = Array.from(track.querySelectorAll('.event-timeline-axis-tick')).map((el) => el.getBoundingClientRect());
+      return boxes.slice(1).filter((box, i) => box.left < boxes[i].right).length;
+    });
+    expect(overlaps).toBe(0);
+
+    // Log dock open: video, timeline dock and log dock all fit #stage.
+    await page.locator('#debug_disclosure > summary').click();
+    await expect(page.locator('#stage')).toHaveClass(/log-dock-open/);
+    await page.waitForTimeout(200);
+    const heights = await page.evaluate(() => {
+      const h = (id: string): number => document.getElementById(id)!.getBoundingClientRect().height;
+      return { stage: h('stage'), video: h('video-panel'), dock: h('playback_dock'), log: h('log_dock') };
+    });
+    expect(heights.dock).toBeGreaterThan(0);
+    expect(heights.video).toBeGreaterThanOrEqual(120);
+    expect(heights.video + heights.dock + heights.log).toBeLessThanOrEqual(heights.stage);
+
+    // Live hides the dock.
+    await page.locator('#live_radio').evaluate((el: HTMLInputElement) => el.click());
+    await expect(dock).toBeHidden();
     await page.context().close();
   });
 });

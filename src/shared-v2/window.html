@@ -71,6 +71,16 @@
               width="640px" height="320px" username="admin" statistics></rtsp-over-websocket>
           </div>
         </div>
+        <!-- FR-2.9 (v2.99): Playback timeline dock. #timeline (FR-7.6, shared by
+             #playback_control and #playback_control_calendar, mounted by playback.ts's
+             updateTimeline()) moved here from the Video tab so it sits right under the
+             video it scrubs. Shown only in Playback with SUNAPI On
+             (playbackCalendar.ts's updatePlaybackSunapiUIVisibility()); logDock.ts
+             subtracts its height from the log dock's. Still a sibling of both search
+             panels, so neither one's display:none can hide it. -->
+        <div id="playback_dock" class="playback-dock" hidden>
+          <div class="event-timeline-slot" id="timeline"></div>
+        </div>
         <div id="log_dock_drag" role="separator" aria-orientation="horizontal" aria-label="Resize the log panels" title="Drag to resize the log panels"></div>
         <div id="log_dock" class="log-dock">
           <!-- FR-2.8 log dock: the four log panels moved here from #control-panel, same ids.
@@ -349,34 +359,26 @@
                       <span id="playback_transport" class="playback-transport" hidden>
                         <button id="backward" class="step-button" title="Step back one frame" aria-label="Step back one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10" rx="0.5"/><path d="M14 3v10L5.5 8z"/></svg></button>
                         <button id="forward" class="step-button" title="Step forward one frame" aria-label="Step forward one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3v10l8.5-5z"/><rect x="12" y="3" width="2" height="10" rx="0.5"/></svg></button>
-                        <select id="speed" title="Playback speed" aria-label="Playback speed">
-                          <option value="0.25">0.25x</option>
-                          <option value="0.5">0.5x</option>
-                          <option value="0.75">0.75x</option>
-                          <option value="+0.0">+0.0x</option>
-                          <option value="1" selected>1x</option>
-                          <option value="2">2x</option>
-                          <option value="4">4x</option>
-                          <option value="8">8x</option>
-                          <option value="16">16x</option>
-                          <option value="32">32x</option>
-                          <option value="64">64x</option>
-                          <option value="128">128x</option>
-                          <option value="256">256x</option>
-                          <option value="-0.25">-0.25x</option>
-                          <option value="-0.5">-0.5x</option>
-                          <option value="-0.75">-0.75x</option>
-                          <option value="-0.0">-0.0x</option>
-                          <option value="-1">-1x</option>
-                          <option value="-2">-2x</option>
-                          <option value="-4">-4x</option>
-                          <option value="-8">-8x</option>
-                          <option value="-16">-16x</option>
-                          <option value="-32">-32x</option>
-                          <option value="-64">-64x</option>
-                          <option value="-128">-128x</option>
-                          <option value="-256">-256x</option>
-                        </select>
+                        <!-- FR-7.5 v2.95: direction and magnitude are separate controls
+                             (one 26-option list before). #speed holds the magnitude only;
+                             playback.ts's getRequestedSpeed() adds the sign. -->
+                        <span id="speed_group" class="speed-group" role="group" aria-label="Playback speed">
+                          <button id="speed_direction" class="speed-direction" type="button" aria-pressed="false" title="Reverse playback" aria-label="Reverse playback"><svg class="speed-direction-forward" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10l9-5z"/></svg><svg class="speed-direction-reverse" viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3v10L3 8z"/></svg></button>
+                          <select id="speed" title="Playback speed" aria-label="Playback speed magnitude">
+                            <option value="0.25">0.25x</option>
+                            <option value="0.5">0.5x</option>
+                            <option value="0.75">0.75x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="2">2x</option>
+                            <option value="4">4x</option>
+                            <option value="8">8x</option>
+                            <option value="16">16x</option>
+                            <option value="32">32x</option>
+                            <option value="64">64x</option>
+                            <option value="128">128x</option>
+                            <option value="256">256x</option>
+                          </select>
+                        </span>
                         <button id="go_live" class="go-live-button" title="Switch to Live and play">● Go Live</button>
                       </span>
                       <button id="capture_button">Download Img.</button>
@@ -407,6 +409,21 @@
                       <div class="field">
                         <input id="bestshot" type="checkbox" checked="false">
                         <label for="bestshot">Show AI Bestshot</label>
+                      </div>
+                      <!-- FR-6.13/FR-7.9 v2.95: the bestshot filter sits next to the
+                           Show AI Bestshot it narrows (it is a player display filter, not a
+                           timeline search filter). Playback only, as before -- it used to be
+                           a "Playback filter" group of its own below the timeline. -->
+                      <div class="field" id="bestshotfilter_info" hidden>
+                        <input type="checkbox" id="use_bestshotfilter">
+                        <label for="bestshotfileter">BestshotFilter:</label>
+                        <select id="bestshotfileter">
+                          <option value="Person">Person</option>
+                          <option value="Face">Face</option>
+                          <option value="FaceRecognition">FaceRecognition</option>
+                          <option value="Vehicle">Vehicle</option>
+                          <option value="LicensePlate">LicensePlate</option>
+                        </select>
                       </div>
                     </div>
                   </div>
@@ -440,26 +457,36 @@
                      instead of #playback_control above when SUNAPI is On and
                      Playback mode is selected -- see
                      updatePlaybackSunapiUIVisibility() (playbackCalendar.ts).
-                     Wrapped together with #timeline (below) in
-                     #playback-calendar-timeline purely for layout -- see that
-                     wrapper's own comment for why #timeline itself still
-                     isn't nested inside this panel. The wrapper's own
+                     Wrapped in #playback-calendar-timeline, which held
+                     #timeline beside it until FR-2.9 (v2.99) moved #timeline
+                     into #stage's #playback_dock. The wrapper's own
                      show/hide (Playback -> shown, Live -> hidden) is driven
                      explicitly in updatePlaybackSunapiUIVisibility(), same
-                     pattern as #playback_video_controls right below. -->
+                     pattern as #bestshotfilter_info. -->
                 <div id="playback-calendar-timeline" class="playback-calendar-timeline-row">
                   <div id="playback_control_calendar" class="panel-subgroup" style="display:none;">
                     <p class="subgroup-title">Playback (SUNAPI)</p>
                     <!-- Language moved to the Device panel's #time_info row
                          (next to Is Android?) -- see its own comment there. -->
-                    <div class="field-row">
-                      <div id="playback_calendar"></div>
-                    </div>
-                    <!-- FR-7.9 (v2.91): what the calendar's colours mean. -->
-                    <div id="playback_calendar_legend" class="calendar-legend" aria-label="Calendar legend">
-                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-recording"></span>Recording</span>
-                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-selected"></span>Selected</span>
-                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-empty"></span>No recording</span>
+                    <!-- FR-7.8.9 (v2.98): once a day is picked the calendar collapses to this
+                         date button and opens as a popup (#playback_calendar_popup) on demand,
+                         freeing the Video tab's height. Hidden until a day is picked
+                         (playbackCalendar.ts's setCalendarCollapsed()). -->
+                    <button type="button" id="playback_calendar_toggle" class="calendar-date-toggle" aria-expanded="false" aria-controls="playback_calendar_popup" aria-label="Choose a date" title="Choose a date" hidden>
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+                      <span id="playback_calendar_toggle_text"></span>
+                      <span class="calendar-date-toggle-caret" aria-hidden="true">▾</span>
+                    </button>
+                    <div id="playback_calendar_popup" class="calendar-popup">
+                      <div class="field-row">
+                        <div id="playback_calendar"></div>
+                      </div>
+                      <!-- FR-7.9 (v2.91): what the calendar's colours mean. -->
+                      <div id="playback_calendar_legend" class="calendar-legend" aria-label="Calendar legend">
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-recording"></span>Recording</span>
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-selected"></span>Selected</span>
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-empty"></span>No recording</span>
+                      </div>
                     </div>
                     <!-- Rule used to be a static field here (a "calendar_search_area"
                          field-row, shown/hidden together with Overlapped Id).
@@ -479,45 +506,9 @@
                          the actual `#event_rules_type` select on demand, inside
                          #timeline. -->
                   </div>
-                  <!-- Shared by #playback_control (above, OUTSIDE this row) and
-                       #playback_control_calendar (this row's other child) --
-                       updateTimeline(), docs/window-ui/SRS.md FR-7.6 -- still a
-                       SIBLING of #playback_control_calendar, not nested inside
-                       it, so it stays visible/populatable regardless of which
-                       of the two search panels is currently shown (a
-                       display:none ancestor would hide it too, per FR-7.8's
-                       DESIGN.md). This row exists only to place #timeline
-                       beside #playback_control_calendar when the Calendar flow
-                       is active (requested directly by the user); when the
-                       manual flow (#playback_control) is active instead,
-                       #playback_control_calendar is display:none and #timeline
-                       is simply this row's only child, unaffected. -->
-                  <div class="field event-timeline-slot" id="timeline"></div>
-                </div>
-                <!-- Playback-only filter (BestshotFilter). Forward/Backward/Speed moved
-                     to #playback_transport next to Play/Pause (FR-7.9, v2.91). Gated
-                     on Playback mode itself (isPlayback), not on which search flow
-                     is active -- see updatePlaybackSunapiUIVisibility(). -->
-                <div id="playback_video_controls" class="panel-subgroup" style="display:none;">
-                  <p class="subgroup-title">Playback filter</p>
-                  <div class="field-row">
-                    <!-- Seeking Date/Time used to be a separate, static field
-                         pair here. Unified into #timestamp_date/#timestamp_time
-                         (dynamically created in #live_control, same as 'live'
-                         mode already did) per the user's explicit request --
-                         see playback.ts's updateTimestampReadout(). -->
-                    <div class="field">
-                      <input type="checkbox" id="use_bestshotfilter">
-                      <label for="bestshotfileter">BestshotFilter:</label>
-                      <select id="bestshotfileter">
-                        <option value="Person">Person</option>
-                        <option value="Face">Face</option>
-                        <option value="FaceRecognition">FaceRecognition</option>
-                        <option value="Vehicle">Vehicle</option>
-                        <option value="LicensePlate">LicensePlate</option>
-                      </select>
-                    </div>
-                  </div>
+                  <!-- #timeline used to be this row's second child, beside the calendar.
+                       FR-2.9 (v2.99) moved it under the video, into #playback_dock in
+                       #stage; this row now holds only the calendar panel. -->
                 </div>
                 <!-- FR-6.14: fisheye lens info -- shown only when attributes.cgi reports
                      Image/Support/FisheyeLens (see modules/fisheyeDewarp.ts). The dewarp

@@ -6,6 +6,9 @@ import { state } from './state';
 import { appendLogPanelLine, beautifyXml, changedebug, changeonvif, fastJsonStringfy, scrollbottom } from './helpers';
 import { updatePlaybackSunapiUIVisibility } from './playbackCalendar';
 import { subscribePlayerEvent } from './playerEventHub';
+// Circular with playback.ts (which imports onPlayerFrameRendered): safe, both
+// sides only call the other's functions at run time, never at module load.
+import { flushPendingTimestampReadout } from './playback';
 
 declare var AuthError: any;
 declare var RTSPOverWebSocketBaseError: any;
@@ -44,13 +47,19 @@ let playerAvailable = true;
  *  needs to be the single choke point rather than each case setting
  *  `.disabled = false` directly. */
 function updateStepButtonsEnabled(playType: unknown): void {
-  const enabled = playerAvailable && playType === RTSPOverWebSocketPlayType.PLAYBACK;
-  (document.getElementById('forward') as HTMLButtonElement).disabled = !enabled;
-  (document.getElementById('backward') as HTMLButtonElement).disabled = !enabled;
+  const disabled = !(playerAvailable && playType === RTSPOverWebSocketPlayType.PLAYBACK);
+  // Runs once per painted frame during playback (onPlayerFrameRendered());
+  // only write when the state actually changes.
+  for (const id of ['forward', 'backward']) {
+    const button = document.getElementById(id) as HTMLButtonElement;
+    if (button.disabled !== disabled) {
+      button.disabled = disabled;
+    }
+  }
 }
 
-/** FR-6.10/FR-6.11 v2.34: called from `ontimestamp()`'s `'playback'` case
- *  (playback.ts) on every rendered frame -- a frame actually being rendered
+/** FR-6.10/FR-6.11 v2.34: called for `ontimestamp()`'s `'playback'` case
+ *  (playback.ts) at most once per painted frame (FR-7.7 v2.94 coalescing) -- a frame actually being rendered
  *  is direct proof a live player instance exists, independent of whether
  *  the `'playerstatechange'` event that *should* say so has arrived/been
  *  processed yet. Added because a real player-teardown/recreate cycle
@@ -473,6 +482,9 @@ export function onstatechange(evt: any): void {
       break;
     }
     case RTSPOverWebSocketPlayState.STOPPED: {
+      // FR-7.7 v2.94: apply a still-queued frame first, so the position read
+      // below is the last one and nothing re-creates the readout afterwards.
+      flushPendingTimestampReadout();
       // Read before removing below -- #timestamp_date/#timestamp_time hold
       // the last actually-played position (updateTimestampReadout(),
       // playback.ts), which is what a subsequent plain Play should resume
@@ -552,6 +564,8 @@ export function onstatechange(evt: any): void {
       break;
     }
     case RTSPOverWebSocketPlayState.PAUSED: {
+      // FR-7.7 v2.94: a queued frame must not redraw the marker cleared below.
+      flushPendingTimestampReadout();
       // FR-14: same reasoning as the STOPPED branch above -- paused also
       // isn't PLAYING, so ontimestamp() has already stopped updating the
       // marker by the time this fires.

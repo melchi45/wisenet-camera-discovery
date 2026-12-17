@@ -94,6 +94,10 @@ export function setupLogDock(): void {
   }
 
   const isPortrait = (): boolean => document.getElementById('container')?.classList.contains('split-portrait') === true;
+  // FR-2.9: the Playback timeline dock sits between the video and the log
+  // dock in the same column; its height comes out of what the log dock gets.
+  const playbackDock = document.getElementById('playback_dock') as HTMLElement | null;
+  const playbackDockHeight = (): number => (playbackDock === null || playbackDock.hidden ? 0 : playbackDock.getBoundingClientRect().height);
 
   // null = auto: until the user drags, the dock takes whatever height the
   // video leaves unused. In a narrow row-mode column the video is
@@ -111,8 +115,8 @@ export function setupLogDock(): void {
     const panelStyle = getComputedStyle(panel);
     const contentWidth = panel.clientWidth - parseFloat(panelStyle.paddingLeft) - parseFloat(panelStyle.paddingRight);
     const videoPanelHeight = contentWidth / aspect + 2 + parseFloat(panelStyle.paddingTop) + parseFloat(panelStyle.paddingBottom);
-    // #stage minus the width-limited video, the handle and the dock's margin.
-    return Math.max(DEFAULT_HEIGHT_PX, stage!.clientHeight - videoPanelHeight - handle!.offsetHeight - 10);
+    // #stage minus the width-limited video, the timeline dock, the handle and the dock's margin.
+    return Math.max(DEFAULT_HEIGHT_PX, stage!.clientHeight - videoPanelHeight - playbackDockHeight() - handle!.offsetHeight - 10);
   }
 
   /** Clamps to what #stage can give: in row mode the video keeps
@@ -121,7 +125,7 @@ export function setupLogDock(): void {
   function clampHeight(value: number): number {
     const available = isPortrait()
       ? window.innerHeight * 0.8
-      : stage!.clientHeight - MIN_VIDEO_HEIGHT_PX - handle!.offsetHeight - 10;
+      : stage!.clientHeight - MIN_VIDEO_HEIGHT_PX - playbackDockHeight() - handle!.offsetHeight - 10;
     return Math.round(Math.max(MIN_HEIGHT_PX, Math.min(value, Math.max(MIN_HEIGHT_PX, available))));
   }
 
@@ -169,11 +173,18 @@ export function setupLogDock(): void {
   }).observe(tabs);
   // Re-clamp (and re-derive the auto height) when #stage changes size, e.g.
   // a window resize or a #drag split change.
-  new ResizeObserver(() => {
+  const reapply = new ResizeObserver(() => {
     if (stage.classList.contains('log-dock-open')) {
       applyHeight();
     }
-  }).observe(stage);
+  });
+  reapply.observe(stage);
+  // ...and when the timeline dock appears, disappears or grows (a search
+  // adds Rule rows, a row collapses). Hidden reports a 0x0 size, so showing
+  // and hiding it both fire.
+  if (playbackDock !== null) {
+    reapply.observe(playbackDock);
+  }
 
   handle.addEventListener('pointerdown', (event) => {
     event.preventDefault();
