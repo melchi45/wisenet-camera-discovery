@@ -4272,7 +4272,9 @@ that weren't obvious:
   two event-timeline bugs that the wide control panel had hidden (FR-20): the axis always drew 5
   intervals (labels overlapped), and the compact ≤ 768 px layout was a *viewport* media query, which
   never fires on a wide screen however narrow the widget is. Both now follow the widget's own width.
-  The toolbar still wraps to four lines at that width; widening the column is left to the user's drag.
+  The toolbar still wraps to four lines at that width. Since FR-2.10 Playback widens the column to at
+  least 50% (a Playback drag is kept under its own key, `wisenet-row-split-ratio-playback`), so Live's
+  narrow default stays untouched.
 - **`logDock.ts` has to know about it.** The log dock's automatic height and clamp are computed from
   `#stage`'s height minus the video; without subtracting `#playback_dock` the two docks overflowed
   `#stage` and the video was squeezed. Its `ResizeObserver` also observes the dock: a `hidden` element
