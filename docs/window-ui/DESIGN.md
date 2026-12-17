@@ -135,6 +135,7 @@
 | 2.18 | 2026-12-16 | Youngho Kim | SRS.md v2.95: Playback cleanup step 2 — speed direction toggle + magnitude (`playback.ts` `getRequestedSpeed()`/`setSpeedControls()`), bestshot filter moved into the Play Type row, Selected Time times as `HH:mm:ss` text (event-timeline SRS FR-17.5). See "FR-7.9: Playback UI" → "Step 2 (v2.18)" below. |
 | 2.19 | 2026-12-16 | Youngho Kim | SRS.md v2.96: Playback step 3 — timeline updated in place (`playback.ts`'s `timelineMount`/`finishTimelineUpdate()`, event-timeline FR-18 `setData()`), search cache (`modules/searchCache.ts`, FR-7.8.8). See "FR-7.9: Playback UI" → "Step 3 (v2.19)" below. |
 | 2.20 | 2026-12-16 | Youngho Kim | SRS.md v2.97: layout step 1 — timeline toolbar groups (event-timeline FR-19). See "FR-7.9: Playback UI" → "Layout plan" below. |
+| 2.21 | 2026-12-16 | Youngho Kim | SRS.md v2.98: layout step 2 — collapsed calendar (FR-7.8.9; `playbackCalendar.ts`'s `setCalendarCollapsed()`/`setCalendarPopupOpen()`, `window.html` `#playback_calendar_toggle`/`#playback_calendar_popup`). See "FR-7.9: Playback UI" → "Layout plan". |
 
 ## `src/shared-v2/` module structure
 
@@ -1183,6 +1184,14 @@ while Reset becomes "Fit" in the "Zoom" group; (2) collapse the calendar to a da
 is picked; (3) move `#timeline` under the video into a Playback-only area in `#stage` (timeline only,
 not the transport). Step 1 is done (event-timeline FR-19); step 2 is done (SRS FR-7.8.9); step 3 is
 done (SRS FR-2.9, see "FR-2.8: Log dock" → "FR-2.9").
+
+Step 2 notes: collapsing doesn't move any element — the calendar and legend were wrapped once in
+`#playback_calendar_popup`, and two classes switch it between inline and popup, so `mountCalendar()`'s
+container and every id stay put. While writing TC-86, a mouse click right after closing the popup with
+Escape kept landing on `.video-container`: the player had gone fullscreen, because its document-wide
+`keyup` handler toggles fullscreen on any Escape. The panel now stops the keyup of the Escape it handles;
+any other Escape on the page (e.g. closing a modal) still triggers the player's toggle, a player-package
+issue left as is.
 
 **Step 3 (v2.19).** Searches no longer rebuild the timeline, and repeated ones no longer hit the camera:
 

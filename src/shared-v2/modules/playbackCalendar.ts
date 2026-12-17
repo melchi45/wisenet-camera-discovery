@@ -75,6 +75,9 @@ export function updatePlaybackSunapiUIVisibility(): void {
     const showManual = isPlayback && isSunapiOn && !showCalendar;
     (document.getElementById('playback_control') as HTMLElement).style.display = showManual ? 'block' : 'none';
     (document.getElementById('playback_control_calendar') as HTMLElement).style.display = showCalendar ? 'block' : 'none';
+    if (!showCalendar) {
+      setCalendarPopupOpen(false); // FR-7.8.9: don't come back to a stale open popup
+    }
     // Video-playback controls apply regardless of which search flow is
     // active -- gated on isPlayback alone, not showManual/showCalendar.
     // FR-7.9 v2.95: the bestshot filter is in the Play Type row now, next to
@@ -394,6 +397,7 @@ export function resetPlaybackSearchStateForChannelChange(): void {
     timelineSearchSeq += 1;
     state.eventTimeline?.setOverlappedIds([]);
     calendarController?.setSelectedDay(null);
+    setCalendarCollapsed(false); // FR-7.8.9: no day picked -> full calendar again
     state.getSelectedPlayer().overlappedId = 0;
     currentCalendarSearchRange = null;
     clearSelectedTime();
@@ -503,6 +507,11 @@ function onCalendarDayClick(year: number, month: number, day: number): void {
 
     calendarController?.setSelectedDay(day);
     const dayStr = year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    // FR-7.8.9: collapse to the date button; a pick made from the popup
+    // closes it and hands focus back to the button.
+    const pickedFromPopup = calendarPopupOpen;
+    setCalendarCollapsed(true, dayStr);
+    setCalendarPopupOpen(false, pickedFromPopup);
     runOverlappedAndTimelineSearch(
       applyCalendarGmtConversion(dayStr + ' 00:00:00'),
       applyCalendarGmtConversion(dayStr + ' 23:59:59'),
@@ -722,7 +731,91 @@ function onCalendarRangePresetSelect(fromDate: Date, toDate: Date): void {
   );
 }
 
+// ---------------------------------------------------------------------
+// FR-7.8.9 (v2.98): collapse the calendar to a date button once a day is
+// picked. The calendar, its legend and its month navigation stay the same
+// elements; collapsing only moves them into a popup (CSS on
+// #playback_control_calendar.calendar-collapsed / .calendar-open).
+// ---------------------------------------------------------------------
+let calendarCollapsed = false;
+let calendarPopupOpen = false;
+
+function setCalendarCollapsed(collapsed: boolean, dayStr?: string): void {
+  calendarCollapsed = collapsed;
+  const panel = document.getElementById('playback_control_calendar');
+  const toggle = document.getElementById('playback_calendar_toggle');
+  panel?.classList.toggle('calendar-collapsed', collapsed);
+  if (toggle !== null) {
+    toggle.hidden = !collapsed;
+    if (dayStr !== undefined) {
+      document.getElementById('playback_calendar_toggle_text')!.textContent = dayStr;
+      toggle.setAttribute('aria-label', `Selected date ${dayStr}. Choose another date`);
+    }
+  }
+  if (!collapsed) {
+    setCalendarPopupOpen(false);
+  }
+}
+
+/** Opens/closes the popup (only meaningful while collapsed). `moveFocus`
+ *  (keyboard opens only) puts focus on the selected day, else the first day
+ *  with recordings, else the first button; `restoreFocus` returns it to the
+ *  date button on close. A mouse open leaves focus alone (the pointer is
+ *  already where the user is working). */
+function setCalendarPopupOpen(open: boolean, restoreFocus = false, moveFocus = false): void {
+  const isOpen = open && calendarCollapsed;
+  const wasOpen = calendarPopupOpen;
+  calendarPopupOpen = isOpen;
+  const panel = document.getElementById('playback_control_calendar');
+  const toggle = document.getElementById('playback_calendar_toggle') as HTMLButtonElement | null;
+  panel?.classList.toggle('calendar-open', isOpen);
+  toggle?.setAttribute('aria-expanded', String(isOpen));
+  if (isOpen && !wasOpen && moveFocus) {
+    const popup = document.getElementById('playback_calendar_popup')!;
+    const target = popup.querySelector<HTMLElement>('.calendar-day-selected.calendar-day-has-recording')
+      ?? popup.querySelector<HTMLElement>('.calendar-day-has-recording')
+      ?? popup.querySelector<HTMLElement>('button');
+    // preventScroll: otherwise focusing into the popup scrolls
+    // #control-panel down, and closing it (shorter content) snaps it back.
+    target?.focus({ preventScroll: true });
+  } else if (!isOpen && wasOpen && restoreFocus) {
+    toggle?.focus({ preventScroll: true });
+  }
+}
+
+function setupCalendarCollapse(): void {
+  const panel = document.getElementById('playback_control_calendar')!;
+  const toggle = document.getElementById('playback_calendar_toggle')!;
+  // `detail === 0`: activated from the keyboard (Enter/Space), not a pointer.
+  toggle.addEventListener('click', (event) => setCalendarPopupOpen(!calendarPopupOpen, false, event.detail === 0));
+  // The player (@melchi45/rtsp-over-websocket) listens for `keyup` on the
+  // whole document and toggles its fullscreen on EVERY Escape -- so the
+  // Escape that closes this popup would also take the video fullscreen.
+  // The matching keyup is stopped here, before it reaches the document.
+  let swallowEscapeKeyup = false;
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && calendarPopupOpen) {
+      event.preventDefault();
+      swallowEscapeKeyup = true;
+      setCalendarPopupOpen(false, true);
+    }
+  });
+  panel.addEventListener('keyup', (event) => {
+    if (event.key === 'Escape' && swallowEscapeKeyup) {
+      swallowEscapeKeyup = false;
+      event.stopPropagation();
+    }
+  });
+  // Outside click closes without moving focus (the user clicked elsewhere).
+  document.addEventListener('pointerdown', (event) => {
+    if (calendarPopupOpen && !panel.contains(event.target as Node)) {
+      setCalendarPopupOpen(false);
+    }
+  });
+}
+
 export function setupPlaybackCalendar(): void {
+  setupCalendarCollapse();
   const languageSelect = document.getElementById('event_rules_language') as HTMLSelectElement;
   for (const lang of LANGUAGES) {
     const option = document.createElement('option');

@@ -143,3 +143,58 @@
 #timestamp_time[hidden] {
   display: none !important;
 }
+
+/* FR-7.8.9 (v2.98): after a day is picked, #playback_control_calendar shrinks
+   to a date button and the calendar + legend open as a popup below it,
+   freeing the Video tab's height (#timeline shared this row until FR-2.9
+   moved it into #playback_dock). The base row rules (window.css) are shared with
+   src/shared/, hence the overrides here. */
+.playback-calendar-timeline-row #playback_control_calendar.calendar-collapsed {
+  flex: 0 0 auto;
+  min-width: 0;
+  position: relative;
+}
+
+.calendar-date-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-date-toggle[hidden] {
+  display: none;
+}
+
+.calendar-date-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.calendar-date-toggle-caret {
+  color: var(--text-muted);
+  transition: transform var(--transition, 0.15s);
+}
+
+.calendar-date-toggle[aria-expanded="true"] .calendar-date-toggle-caret {
+  transform: rotate(180deg);
+}
+
+#playback_control_calendar.calendar-collapsed .calendar-popup {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  width: 280px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+#playback_control_calendar.calendar-collapsed.calendar-open .calendar-popup {
+  display: block;
+}

@@ -139,6 +139,7 @@
 | 2.95 | 2026-12-16 | Youngho Kim | FR-7.5 v2.95: speed is a direction toggle (`#speed_direction`) plus a magnitude-only `#speed`; the 0x options are dropped. FR-7.9.4 v2.95: the bestshot filter moves next to Show AI Bestshot (`#bestshotfilter_info`, Playback only) and the "Playback filter" group is removed. Selected Time's times are `HH:mm:ss` text (`docs/event-timeline-component/SRS.md` FR-17.5). Step 2 of the user's Playback screen review, requested directly by the user. See DESIGN.md v2.18. |
 | 2.96 | 2026-12-16 | Youngho Kim | FR-7.6 v2.96: `updateTimeline()` updates the timeline in place (`setData()`, event-timeline FR-18) instead of destroying and re-mounting it, when it mounted the current one with the same flow callbacks. Added FR-7.8.8: calendar searches for a fixed range (month search, day click, and a Rule change on a day) are cached (`searchCache.ts`), cleared on every SUNAPI (re)connection. Step 3 of the user's Playback screen review, requested directly by the user. See DESIGN.md v2.19. |
 | 2.97 | 2026-12-16 | Youngho Kim | FR-7.9.7 v2.97: the Event Timeline toolbar separates search presets ("Last") from zoom ("Zoom": −, readout, +, Fit — formerly Reset), event-timeline FR-19. Step 1 of the layout plan (A-4, option a: presets keep searching `[now − preset, now]`), approved directly by the user. See DESIGN.md v2.20. |
+| 2.98 | 2026-12-16 | Youngho Kim | Added FR-7.8.9: after a day is picked the calendar collapses to a date button (`#playback_calendar_toggle`) and opens as a popup (`#playback_calendar_popup`, calendar + legend), so `#timeline` takes the row. Step 2 of the layout plan (A-5), requested directly by the user. See DESIGN.md v2.21. |
 
 ## Conventions
 
@@ -1152,6 +1153,20 @@
     every (re)connection (host/port/protocol/credential change, Connect, SUNAPI On). A cache hit sends
     no request, so it also avoids the digest-auth race FR-7.8.4/FR-7.8.5 sequence around. FR-7.8.7's
     generation checks apply to cached replies the same way.
+  - **FR-7.8.9 — Collapsed calendar (new, v2.98).** Until a day is picked the calendar shows inline,
+    as before. A day click (FR-7.8.5) adds `.calendar-collapsed` to `#playback_control_calendar`: the
+    panel shrinks to `#playback_calendar_toggle` (calendar icon + `YYYY-MM-DD` + ▾, `aria-expanded`,
+    `aria-controls="playback_calendar_popup"`), and `#playback_calendar_popup` — the same
+    `#playback_calendar` and `#playback_calendar_legend`, ids unchanged — becomes a popup below it,
+    shown with `.calendar-open`. The button toggles it; a day pick, Escape (focus back to the button)
+    or a pointerdown outside the panel closes it; month navigation inside keeps it open. Opening from
+    the keyboard (`click` with `detail === 0`) focuses the selected day (else the first day with
+    recordings); a mouse open leaves focus alone; both use `preventScroll`. FR-7.8.6's channel reset
+    clears the picked day and expands the calendar again; leaving the Calendar flow closes the popup.
+    The Escape that closes the popup has its `keyup` stopped at the panel: the player toggles its
+    fullscreen on every document-level Escape `keyup` (see MEMORY.md). CSS is in `playback-ui.css`
+    (`window.css`'s row rules are shared with `src/shared/`). Since FR-2.9 (v2.99) `#timeline` is no
+    longer in this row, so collapsing now only saves the Video tab's height.
 - **FR-7.9 (v2.91, `src/shared-v2/` only): Playback UI.**
   1. **Transport.** `#backward`/`#forward`/`#speed` and a new `#go_live` button sit in
      `#playback_transport` inside `#live_control`, right after Resume, shown only in Playback

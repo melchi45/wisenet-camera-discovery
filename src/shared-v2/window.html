@@ -459,14 +459,25 @@
                     <p class="subgroup-title">Playback (SUNAPI)</p>
                     <!-- Language moved to the Device panel's #time_info row
                          (next to Is Android?) -- see its own comment there. -->
-                    <div class="field-row">
-                      <div id="playback_calendar"></div>
-                    </div>
-                    <!-- FR-7.9 (v2.91): what the calendar's colours mean. -->
-                    <div id="playback_calendar_legend" class="calendar-legend" aria-label="Calendar legend">
-                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-recording"></span>Recording</span>
-                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-selected"></span>Selected</span>
-                      <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-empty"></span>No recording</span>
+                    <!-- FR-7.8.9 (v2.98): once a day is picked the calendar collapses to this
+                         date button and opens as a popup (#playback_calendar_popup) on demand,
+                         freeing the Video tab's height. Hidden until a day is picked
+                         (playbackCalendar.ts's setCalendarCollapsed()). -->
+                    <button type="button" id="playback_calendar_toggle" class="calendar-date-toggle" aria-expanded="false" aria-controls="playback_calendar_popup" aria-label="Choose a date" title="Choose a date" hidden>
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+                      <span id="playback_calendar_toggle_text"></span>
+                      <span class="calendar-date-toggle-caret" aria-hidden="true">▾</span>
+                    </button>
+                    <div id="playback_calendar_popup" class="calendar-popup">
+                      <div class="field-row">
+                        <div id="playback_calendar"></div>
+                      </div>
+                      <!-- FR-7.9 (v2.91): what the calendar's colours mean. -->
+                      <div id="playback_calendar_legend" class="calendar-legend" aria-label="Calendar legend">
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-recording"></span>Recording</span>
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-selected"></span>Selected</span>
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-empty"></span>No recording</span>
+                      </div>
                     </div>
                     <!-- Rule used to be a static field here (a "calendar_search_area"
                          field-row, shown/hidden together with Overlapped Id).

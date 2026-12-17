@@ -4234,6 +4234,19 @@ SRS FR-7.6 v2.96 / FR-7.8.8, event-timeline FR-18, DESIGN v2.19:
   current consumers do). TC-82c had to move from a repeated day click to the 1D preset because a
   repeated day click is now a cache hit with no request at all.
 
+## Escape anywhere toggles the player's fullscreen (2026-12-16)
+
+`@melchi45/rtsp-over-websocket`'s `RTSPOverWebSocket` constructor adds a `keyup` listener to `document`
+that calls `toggleFullScreen()` for keyCode 27 (Escape) and 122 (F11), with no check of the event
+target or `defaultPrevented`. Any Escape used by this page's UI therefore also flips the video
+fullscreen. Found while writing TC-86 (SRS FR-7.8.9, the collapsed calendar's popup): after Escape
+closed the popup, clicks "hit" `.video-container`, which had grown to the whole viewport. Fix used:
+the calendar panel stops the `keyup` of the Escape it handled (a `keydown` flag, then
+`stopPropagation()` on the matching `keyup`). **Any new Escape-to-close UI here needs the same**, and
+existing ones (modals, the settings dashboard) still trigger the toggle; a real fix belongs in the
+player package (ignore Escape whose keydown was default-prevented, or only act when the player has
+focus).
+
 ## Connection card: label-above grid form (2026-12-16)
 
 The user reported the connection inputs crowded to the left with too little spacing (window-ui SRS

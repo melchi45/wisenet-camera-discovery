@@ -224,6 +224,8 @@ test.describe('FR-7.9 Playback UI (new page only)', () => {
 
   test('TC-81g: the calendar has a legend', async ({ browser }) => {
     const page = await openPlaybackWithTimeline(browser);
+    // v2.98 (FR-7.8.9): after the day pick the legend is in the popup.
+    await page.locator('#playback_calendar_toggle').click();
     await expect(page.locator('#playback_calendar_legend')).toBeVisible();
     await expect(page.locator('#playback_calendar_legend .calendar-legend-item')).toHaveText(['Recording', 'Selected', 'No recording']);
     await page.context().close();
@@ -487,6 +489,65 @@ test.describe('event-timeline FR-19 toolbar groups (new page only)', () => {
     await fit.click();
     await expect(zoom.locator('.event-timeline-zoom-readout')).toHaveText('x1.0');
     expect(requests).toEqual([]);
+    await page.context().close();
+  });
+});
+
+// TC-86 -- SRS FR-7.8.9 (v2.98): the calendar collapses to a date button once
+// a day is picked, and opens as a popup.
+test.describe('FR-7.8.9 calendar collapse (new page only)', () => {
+  test('TC-86: pick collapses to a date button, the popup opens/closes, a channel change expands it', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const toggle = page.locator('#playback_calendar_toggle');
+    const grid = page.locator('#playback_calendar .calendar-grid');
+
+    // openPlaybackWithTimeline() picked a day: collapsed.
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveText(/\d{4}-\d{2}-\d{2}/);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(grid).toBeHidden();
+    const panelWidth = await page.locator('#playback_control_calendar').evaluate((el) => el.getBoundingClientRect().width);
+    expect(panelWidth).toBeLessThan(240);
+
+    // Keyboard open: focus lands on the selected day; Escape closes and
+    // refocuses the button. (A mouse open leaves focus where it is.)
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(grid).toBeVisible();
+    await expect(page.locator('#playback_calendar .calendar-day-selected')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(grid).toBeHidden();
+    await expect(toggle).toBeFocused();
+    // That Escape must not reach the player's document-wide keyup handler,
+    // which toggles its fullscreen on any Escape.
+    const videoWidth = await page.locator('.video-container').evaluate((el) => el.getBoundingClientRect().width);
+    expect(videoWidth).toBeLessThan(page.viewportSize()!.width);
+
+    // Outside click closes.
+    await toggle.click();
+    await expect(grid).toBeVisible();
+    await expect(toggle).toBeFocused(); // mouse open: focus not moved into the popup
+    await page.locator('#connection_status_text').click();
+    await expect(grid).toBeHidden();
+
+    // Picking a day in the popup closes it and refocuses the button.
+    await toggle.click();
+    await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
+    await expect(grid).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    // A channel change clears the picked day: full calendar again, no button.
+    await page.locator('#channel').evaluate((el: HTMLSelectElement) => {
+      const option = document.createElement('option');
+      option.value = '2';
+      option.textContent = 'Channel 2';
+      el.append(option);
+      el.value = '2';
+      el.dispatchEvent(new Event('change'));
+    });
+    await expect(toggle).toBeHidden();
+    await expect(grid).toBeVisible();
     await page.context().close();
   });
 });
