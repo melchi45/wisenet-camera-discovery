@@ -19,6 +19,7 @@ import { changedebug, fastJsonStringfy, gettimezonestring } from './helpers';
 import { parseRecordedDaysFromCalendarSearch, updateTimeline, clearSelectedTime, updateManualPlaybackPanelVisibility } from './playback';
 import { noteDeviceInfo } from './connectionPanel';
 import { cachedSearch, searchCacheKey } from './searchCache';
+import { setPlaybackLayout } from './dynamicLayout';
 
 // SUNAPI's own documented attributes.cgi `Language` parameter enum (FR-7.8.1)
 // -- not server-fetched, since no endpoint returns "which languages does
@@ -113,6 +114,8 @@ export function updatePlaybackSunapiUIVisibility(): void {
     // the video, so the wrapper above holds only the calendar; the dock gets
     // the same Playback + SUNAPI On condition.
     (document.getElementById('playback_dock') as HTMLElement).hidden = !(isPlayback && isSunapiOn);
+    // FR-2.10: and the left column widens for it (row mode only).
+    setPlaybackLayout(isPlayback && isSunapiOn);
 
     if (showCalendar) {
       if (!panelInitialized) {

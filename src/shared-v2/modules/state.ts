@@ -129,6 +129,12 @@ class State {
    *  #video-panel is content-sized there (split-layout.css), not
    *  percentage-driven, so #control-panel always sits flush against it. */
   rowSplitRatio = 30;
+  /** FR-2.10: true while #playback_dock shows (Playback + SUNAPI On); row
+   *  mode then uses the Playback ratio below instead of rowSplitRatio. */
+  playbackLayoutActive = false;
+  /** FR-2.10: the row ratio the user dragged to during Playback, or null
+   *  until they do (then max(rowSplitRatio, PLAYBACK_MIN_RATIO) is used). */
+  playbackRowSplitRatio: number | null = null;
 
   // FR-2.1/FR-2.2
   dataSet: string[][] = [];

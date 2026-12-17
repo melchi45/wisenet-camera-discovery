@@ -137,6 +137,7 @@
 | 2.20 | 2026-12-16 | Youngho Kim | SRS.md v2.97: layout step 1 — timeline toolbar groups (event-timeline FR-19). See "FR-7.9: Playback UI" → "Layout plan" below. |
 | 2.21 | 2026-12-16 | Youngho Kim | SRS.md v2.98: layout step 2 — collapsed calendar (FR-7.8.9; `playbackCalendar.ts`'s `setCalendarCollapsed()`/`setCalendarPopupOpen()`, `window.html` `#playback_calendar_toggle`/`#playback_calendar_popup`). See "FR-7.9: Playback UI" → "Layout plan". |
 | 2.22 | 2026-12-17 | Youngho Kim | SRS.md v2.99: layout step 3 — `#playback_dock` in `#stage` holds `#timeline` (FR-2.9; `window.html`, `playback-ui.css`, `playbackCalendar.ts`'s visibility toggle, `logDock.ts` subtracts it), plus event-timeline FR-20 for the narrow column. See "FR-2.8: Log dock" → "FR-2.9" and "FR-7.9: Playback UI" → "Layout plan". |
+| 2.23 | 2026-12-17 | Youngho Kim | SRS.md v3.00 FR-2.10: `dynamicLayout.ts` gains `setPlaybackLayout()`/`activeRowSplitRatio()` and a second persisted ratio; `playbackCalendar.ts` calls it next to `#playback_dock`'s toggle; `state.ts` gets `playbackLayoutActive`/`playbackRowSplitRatio`. See "FR-2.8: Log dock" → "FR-2.10". |
 
 ## `src/shared-v2/` module structure
 
@@ -562,7 +563,22 @@ for it (FR-20 below is a separate fix the move exposed):
 - *Narrow column.* At 1280×720 the default 30% split gives `#stage` about 370 px. Two component fixes
   followed (event-timeline FR-20): the axis used a fixed 5 intervals and its labels overlapped, and the
   ≤ 768 px compact layout was a viewport media query that never fired on a wide screen. The toolbar
-  still wraps to four lines there; widening the column is the user's drag (FR-2.6).
+  still wraps to four lines there. FR-2.10 (below) now widens the column for Playback.
+
+**FR-2.10: Playback widens the left column (v2.23).** `dynamicLayout.ts` keeps two row ratios:
+
+- *Why two ratios, not one widened value.* Overwriting the Live ratio would leave Live wide after
+  Playback, and a user who narrowed the column on purpose would lose that. A Playback drag means "this is
+  how I want Playback", so it gets its own key; until then Playback uses `max(Live, 50%)`.
+- *Where the switch comes from.* `updatePlaybackSunapiUIVisibility()` already computes the exact
+  condition that shows `#playback_dock`, so it calls `setPlaybackLayout()` with it rather than
+  `dynamicLayout.ts` re-deriving Playback/SUNAPI state. `setPlaybackLayout()` only records the flag when
+  `#stage` doesn't exist yet, and `applyLayout()` reads it.
+- *Log dock.* No change needed: `logDock.ts`'s `ResizeObserver` on `#stage` re-derives the dock height
+  when the column changes width.
+- *50%.* At 1280×720 that is ~630 px for `#stage` (the timeline toolbar takes three lines instead of
+  four, the axis shows all five intervals) and leaves `#control-panel` ~640 px, enough for FR-4.12.5's
+  connection form.
 
 ## FR-4.12: Control panel layout (`src/shared-v2/` only)
 
