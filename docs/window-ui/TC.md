@@ -77,7 +77,7 @@
 | 2.44 | 2026-12-16 | Youngho Kim | Added TC-85 (SRS v2.97): timeline toolbar "Last"/"Zoom" groups — `playback-ui.spec.ts` TC-85. |
 | 2.45 | 2026-12-16 | Youngho Kim | Added TC-86 (SRS v2.98): collapsed calendar — `playback-ui.spec.ts` TC-86. TC-81g and TC-84b open the calendar popup (`#playback_calendar_toggle`) before using the legend/day/month controls, since the calendar is collapsed after the helper's day pick. |
 | 2.46 | 2026-12-17 | Youngho Kim | Added TC-87 (SRS v2.99): Playback timeline dock — `playback-ui.spec.ts` TC-87. TC-86's title no longer says the timeline widens (it is no longer in the calendar's row). |
-| 2.47 | 2026-12-17 | Youngho Kim | TC-22 reads the player's `.fullscreen` only once it has settled: the value flips about 100 ms after `fullscreenElement` is set (and is inverted, `false` while fullscreen, on both pages), so an immediate read failed about 1 run in 5. Comparison between the pages unchanged. See MEMORY.md. |
+| 2.47 | 2026-12-17 | Youngho Kim | TC-22 reads the player's `.fullscreen` only once it has settled: the value flips about 100 ms after `fullscreenElement` is set (it reads `false` while fullscreen on both pages, because FR-11.1's `changefullscreen` listener toggles it again), so an immediate read failed about 1 run in 5. Comparison between the pages unchanged. See MEMORY.md. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
