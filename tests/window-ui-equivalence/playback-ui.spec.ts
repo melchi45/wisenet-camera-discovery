@@ -78,14 +78,18 @@ test.describe('FR-7.9 Playback UI (new page only)', () => {
     for (const id of ['backward', 'forward', 'speed', 'go_live']) {
       expect(await page.locator(`#live_control #playback_transport #${id}`).count()).toBe(1);
     }
-    expect(await page.locator('#playback_video_controls #forward, #playback_video_controls #speed').count()).toBe(0);
-    await expect(page.locator('#playback_video_controls #use_bestshotfilter')).toBeVisible();
+    // v2.95: the bestshot filter sits in the Play Type row next to Show AI
+    // Bestshot; the separate "Playback filter" group is gone.
+    expect(await page.locator('#playback_video_controls').count()).toBe(0);
+    await expect(page.locator('#bestshotfilter_info #use_bestshotfilter')).toBeVisible();
+    expect(await page.locator('#bestshot').evaluate((el) => el.closest('.field-row')!.contains(document.getElementById('bestshotfilter_info')))).toBe(true);
     await expect(page.locator('#backward')).toHaveAttribute('aria-label', 'Step back one frame');
     await expect(page.locator('#forward')).toHaveAttribute('aria-label', 'Step forward one frame');
 
     await page.locator('#live_radio').evaluate((el: HTMLInputElement) => el.click());
     await expect(page.locator('#playback_transport')).toBeHidden();
     await expect(page.locator('#framedrop_info')).toBeVisible();
+    await expect(page.locator('#bestshotfilter_info')).toBeHidden();
     await page.context().close();
   });
 
@@ -319,6 +323,68 @@ test.describe('FR-7.7/FR-7.8.7 Playback efficiency (new page only)', () => {
     expect(held).toBe(true);
     expect(timelineRequests.length).toBe(1);
     await expect(page.locator('#timeline .event-timeline-item').first()).toBeVisible();
+    await page.context().close();
+  });
+});
+
+// TC-83 -- SRS FR-7.9 v2.95 (src/shared-v2/ only): Playback screen cleanup,
+// step 2 -- Selected Time in HH:mm:ss, speed as direction + magnitude.
+// (The bestshot filter move is asserted in TC-81a.)
+test.describe('FR-7.9 v2.95 Playback cleanup (new page only)', () => {
+  test('TC-83a: Selected Time times are 24-hour HH:mm:ss text; a typed time is normalized, an invalid one reverts', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const start = page.locator('#selected_start_time');
+    expect(await start.getAttribute('type')).toBe('text');
+    expect(await page.locator('#selected_end_time').getAttribute('type')).toBe('text');
+    expect(await start.inputValue()).toMatch(/^\d{2}:\d{2}:\d{2}$/);
+
+    await start.fill('9:5');
+    await start.dispatchEvent('change');
+    await expect(start).toHaveValue('09:05:00');
+    const startTimeAfterValid = await page.evaluate(() => String((document.querySelector('rtsp-over-websocket') as any).startTime));
+
+    await start.focus();
+    await start.fill('25:00');
+    await start.dispatchEvent('change');
+    await expect(start).toHaveValue('09:05:00');
+    // The invalid entry emitted nothing: the player's start time is unchanged.
+    expect(await page.evaluate(() => String((document.querySelector('rtsp-over-websocket') as any).startTime))).toBe(startTimeAfterValid);
+    await page.context().close();
+  });
+
+  test('TC-83b: speed is a direction toggle plus a magnitude; player corrections and disabled state follow', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+    const speed = page.locator('#speed');
+    const direction = page.locator('#speed_direction');
+    const values = await speed.locator('option').evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value));
+    expect(values).toEqual(['0.25', '0.5', '0.75', '1', '2', '4', '8', '16', '32', '64', '128', '256']);
+    await expect(direction).toBeDisabled();
+
+    // Enabled the way PLAYING does it: only #speed is touched.
+    await speed.evaluate((el: HTMLSelectElement) => { el.disabled = false; });
+    await expect(direction).toBeEnabled();
+
+    const playSpeed = () => page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).playSpeed);
+    await speed.selectOption('2');
+    expect(await playSpeed()).toBe(2);
+    await direction.click();
+    await expect(direction).toHaveAttribute('aria-pressed', 'true');
+    expect(await playSpeed()).toBe(-2);
+
+    const fireChangespeed = (value: number) => page.evaluate((value) => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      el.dispatchEvent(new CustomEvent('changespeed', { detail: { speed: value } }));
+    }, value);
+    await fireChangespeed(-4);
+    await expect(speed).toHaveValue('4');
+    await expect(direction).toHaveAttribute('aria-pressed', 'true');
+    await fireChangespeed(1);
+    await expect(speed).toHaveValue('1');
+    await expect(direction).toHaveAttribute('aria-pressed', 'false');
+
+    await speed.evaluate((el: HTMLSelectElement) => { el.disabled = true; });
+    await expect(direction).toBeDisabled();
     await page.context().close();
   });
 });

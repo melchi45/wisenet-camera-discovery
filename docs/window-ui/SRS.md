@@ -136,6 +136,7 @@
 | 2.92 | 2026-12-16 | Youngho Kim | FR-6.4 (`src/shared-v2/`-only): I Frame Only works — `#iframe` gets its own handler that sets the player's `iframe` and restarts a running session; needs rtsp-over-websocket REQ-PLY-148 (requested directly by the user: "I Frame Only 플레이어 패키지 수정해줘"). See DESIGN.md v2.15. |
 | 2.93 | 2026-12-16 | Youngho Kim | Added FR-4.12.5 (`src/shared-v2/`-only): the connection card is a label-above grid form (host field takes the free width, User/Password share a row, side by side with the target row on a wide card; Connect/Disconnect beside the status line). A `checkUserAccount()` AuthError is now an amber `attention` status naming the empty field (marked `aria-invalid`) instead of a red "Missing connection details" plus the raw message. Requested directly by the user (connection inputs crowded to the left with too little spacing). See DESIGN.md v2.16. |
 | 2.94 | 2026-12-16 | Youngho Kim | FR-7.7 v2.94: `timestamp` handling coalesced to one animation frame (readout, marker and FR-6.11's step-button fallback written at most once per paint, from the newest value; STOPPED/PAUSED flush a queued frame first). Added FR-7.8.7: a reply to a superseded Calendar search (month, day/preset, Rule, channel) is ignored and a superseded Overlapped Id reply no longer fires its own `getTimeline()`; the manual flow (FR-7.1) does the same. Requested directly by the user after a Playback efficiency review. See DESIGN.md v2.17. |
+| 2.95 | 2026-12-16 | Youngho Kim | FR-7.5 v2.95: speed is a direction toggle (`#speed_direction`) plus a magnitude-only `#speed`; the 0x options are dropped. FR-7.9.4 v2.95: the bestshot filter moves next to Show AI Bestshot (`#bestshotfilter_info`, Playback only) and the "Playback filter" group is removed. Selected Time's times are `HH:mm:ss` text (`docs/event-timeline-component/SRS.md` FR-17.5). Step 2 of the user's Playback screen review, requested directly by the user. See DESIGN.md v2.18. |
 
 ## Conventions
 
@@ -761,6 +762,16 @@
   self-correction path was traced end-to-end and found to be working correctly, isolating the bug
   to this HTML default instead. `src/shared/window.html`'s equivalent `#speed` markup has the
   identical missing-`selected` issue, left as-is since that tree is untouched by this reimplementation.
+- **FR-7.5 v2.95 — direction + magnitude.** The single 26-option `#speed` list ("0.25x".."256x", then
+  "-0.25x".."-256x") is split: `#speed` holds the magnitude only (0.25x–256x, `1x` selected) and
+  `#speed_direction` (`aria-pressed="true"` = reverse, accent-coloured) the sign, so reverse is one
+  click and either half can change without re-picking the other. `getRequestedSpeed()` sends the same
+  strings as before (`"2"`, `"-2"`). `setSpeedControls()` shows a signed value in both controls; it is
+  used by `onchangespeed()` (v2.23's device correction) and by the drag-seek reset to `1`.
+  `#speed_direction` mirrors `#speed`'s `disabled` through a `MutationObserver`, since `#speed` is
+  enabled/disabled in several places (`videoControl.ts`, `backup.ts`). The `+0.0x`/`-0.0x` options
+  are gone: `Number('-0.0') === 0`, so the player resolved both to the same 0x entry, which plays
+  nothing (Pause does that).
 - **FR-7.6**: `updateTimeline(results)` builds and mounts a custom event-timeline widget
   (`src/component/event-timeline/`'s `mountEventTimeline()`) — **not** `vis.Timeline` as of v1.16;
   see [`docs/event-timeline-component/`](../event-timeline-component/) (MRD/PRD/SRS/DESIGN/TC) for
@@ -1133,8 +1144,11 @@
      hidden; `#timestamp_readout` shows `YYYY-MM-DD HH:mm:ss.mmm` (plus ` UTC` when the player gave
      only UTC digits). Native time inputs render per browser locale (e.g. "오후 12시00분32.736초").
      Removed on STOPPED together with the inputs.
-  4. **Playback filter.** `#playback_video_controls` holds only BestshotFilter (FR-6.13), titled
-     "Playback filter".
+  4. **Bestshot filter.** ~~`#playback_video_controls` holds only BestshotFilter (FR-6.13), titled
+     "Playback filter".~~ **v2.95**: the field (`#bestshotfilter_info`, ids unchanged) sits in the Play
+     Type row right after Show AI Bestshot, which it narrows — it is a player display filter
+     (`bestshotfilter` attribute), not a timeline search filter. Still Playback-only (`hidden` in
+     Live); `#playback_video_controls` is removed.
   5. **Calendar legend.** `#playback_calendar_legend` under the calendar: Recording / Selected / No
      recording, using the calendar's own colours.
   6. **FrameDrop** (`#framedrop_info`) is hidden in Playback (it is a live-latency control). I Frame

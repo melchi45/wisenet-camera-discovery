@@ -74,12 +74,11 @@ export function updatePlaybackSunapiUIVisibility(): void {
     const showManual = isPlayback && isSunapiOn && !showCalendar;
     (document.getElementById('playback_control') as HTMLElement).style.display = showManual ? 'block' : 'none';
     (document.getElementById('playback_control_calendar') as HTMLElement).style.display = showCalendar ? 'block' : 'none';
-    // Video-playback controls (Forward/Backward/Speed, Seeking Date/Time,
-    // etc.) apply regardless of which search flow is active -- gated on
-    // isPlayback alone, not showManual/showCalendar, so switching to the
-    // Calendar/SUNAPI flow no longer hides them along with the manual
-    // flow's own search-only fields (Overlapped Id/AI Search).
-    (document.getElementById('playback_video_controls') as HTMLElement).style.display = isPlayback ? 'block' : 'none';
+    // Video-playback controls apply regardless of which search flow is
+    // active -- gated on isPlayback alone, not showManual/showCalendar.
+    // FR-7.9 v2.95: the bestshot filter is in the Play Type row now, next to
+    // Show AI Bestshot (its own "Playback filter" group is gone).
+    (document.getElementById('bestshotfilter_info') as HTMLElement).hidden = !isPlayback;
     // FR-7.9 (v2.91): the transport group (step back/forward, speed, Go Live)
     // sits next to Play/Pause and is Playback-only. FrameDrop is a live-
     // latency control (drop frames to catch up), so it is hidden in Playback.
@@ -95,7 +94,7 @@ export function updatePlaybackSunapiUIVisibility(): void {
     // panels (not nested in either), so switching between the manual/
     // calendar sub-panels *within* Playback mode never hides it. Toggled
     // explicitly here on `isPlayback` alone, same pattern as
-    // #playback_video_controls right above, instead of the earlier design
+    // #bestshotfilter_info above, instead of the earlier design
     // where only #timeline itself got a Live-mode special-cased hide (a
     // leftover timeline from a previous Playback search otherwise stayed
     // visible after switching to Live) -- that left the group wrapper's own

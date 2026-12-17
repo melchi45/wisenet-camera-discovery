@@ -132,6 +132,7 @@
 | 2.15 | 2026-12-16 | Youngho Kim | SRS.md FR-6.4 v2.92: I Frame Only wired (`videoControl.ts` `onchangeiframe()`, `playerEvents.ts` initial checked state); Go Live's wait-for-STOPPED logic generalized into `runAfterStop()`. Player-side fix: rtsp-over-websocket REQ-PLY-148. |
 | 2.16 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12.5 v2.93: connection form layout. `window.html`'s `#device` is a label-above grid (`.connect-fields` > `.connect-grid-target` + `#user` > `.connect-grid-account`, then `.connect-option`, `.connect-footer`); `control-panel.css` lays it out with a container query; `connectionPanel.ts` adds the `attention` phase. See "FR-4.12.5: Connection form layout" below. |
 | 2.17 | 2026-12-16 | Youngho Kim | SRS.md FR-7.7 v2.94 / FR-7.8.7: `timestamp` work coalesced to one animation frame (`playback.ts`'s `queueTimestampReadout()`/`flushPendingTimestampReadout()`); generation counters drop replies to superseded Calendar/manual searches. See "FR-7.9: Playback UI" → "Efficiency (v2.17)" below. |
+| 2.18 | 2026-12-16 | Youngho Kim | SRS.md v2.95: Playback cleanup step 2 — speed direction toggle + magnitude (`playback.ts` `getRequestedSpeed()`/`setSpeedControls()`), bestshot filter moved into the Play Type row, Selected Time times as `HH:mm:ss` text (event-timeline SRS FR-17.5). See "FR-7.9: Playback UI" → "Step 2 (v2.18)" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -1172,6 +1173,21 @@ From a review of a Playback screenshot (the user asked for one, then for all of 
 STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first
 and finishes on the STOPPED `statechange` (subscribed via `playerEventHub`, FR-6.15), falling back
 after 5 s.
+
+**Step 2 (v2.18).** The second batch from the same review:
+
+| Problem | Change |
+|---|---|
+| Selected Time's native time input renders "오후 19시34분38초" (locale 12-hour prefix on 24-hour digits) | `HH:mm:ss` text input, normalized/validated on change (event-timeline SRS FR-17.5) |
+| One 26-option speed list; reverse means scrolling past the forward speeds | `#speed_direction` toggle + magnitude-only `#speed`; same values sent to the player |
+| BestshotFilter in a "Playback filter" group of its own, far from what it filters | Next to Show AI Bestshot in the Play Type row (`#bestshotfilter_info`), Playback only |
+
+The earlier review suggested moving BestshotFilter next to the timeline's Rule select; reading
+`setbestshotfilter()` showed it sets the player's `bestshotfilter` attribute (what bestshots are
+drawn), not a search parameter, so it went next to Show AI Bestshot instead. `#speed_direction`
+follows `#speed`'s `disabled` with a `MutationObserver` rather than a second line at each of the
+places that toggle `#speed` (FR-6.9's state branches, `backup.ts`), so a future toggle site can't
+forget it.
 
 **Efficiency (v2.17).** From the user's review of the Playback screen, two fixes:
 

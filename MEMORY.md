@@ -4200,6 +4200,22 @@ v2.94 / FR-7.8.7, `docs/window-ui/DESIGN.md` v2.17):
   `SunapiManager` has no `AbortSignal`, and cancelling mid-digest-handshake could make the
   shared-auth-counter race (see the FR-7.8.4/FR-7.8.5 entries) worse rather than better.
 
+## Playback cleanup step 2: time text, speed direction, bestshot filter (2026-12-16)
+
+Step 2 of the same Playback review (SRS v2.95, DESIGN v2.18, event-timeline SRS FR-17.5):
+
+- **Chrome formats `<input type="time">` by browser locale, not the page's `lang`.** A Korean UI showed
+  Selected Time as "오후 19시34분38초" — a 12-hour prefix on 24-hour digits — next to 24-hour labels
+  everywhere else. There's no attribute that fixes that, so the two time fields are plain text with
+  `normalizeTimeText()` (accepts `H:m`/`HH:mm`/`HH:mm:ss`, reverts otherwise). Keep `.value` as
+  `HH:mm:ss`: `playback.ts` concatenates it straight into the player's `startTime`/`endTime`.
+- **`+0.0x`/`-0.0x` were the same option.** `Number('-0.0') === 0` and the player's
+  `resolvePlaySpeedEntry()` switch uses `===`, so both mapped to the 0x entry (no movement). Dropped
+  when `#speed` became magnitude-only; `#speed_direction` carries the sign.
+- **BestshotFilter is a display filter, not a search filter.** The review first proposed putting it by
+  the timeline's Rule select; it sets the player's `bestshotfilter` attribute, so it went next to Show
+  AI Bestshot instead.
+
 ## Connection card: label-above grid form (2026-12-16)
 
 The user reported the connection inputs crowded to the left with too little spacing (window-ui SRS

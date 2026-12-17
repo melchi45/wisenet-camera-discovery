@@ -299,6 +299,41 @@ function defaultFormatDuration(ms: number): string {
 
 /** Mounts a fresh event-timeline widget into `config.containerId`. Not
  *  idempotent (see file header) -- always builds a new instance. */
+/** FR-17.5 (v2.20): `H:m`, `HH:mm` or `HH:mm:ss` (24-hour, each part one or two
+ *  digits) -> `HH:mm:ss`; `null` if it isn't a valid time. */
+export function normalizeTimeText(text: string): string | null {
+  const match = /^\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*$/.exec(text);
+  if (match === null) {
+    return null;
+  }
+  const [h, m, s] = [Number(match[1]), Number(match[2]), Number(match[3] ?? '0')];
+  if (h > 23 || m > 59 || s > 59) {
+    return null;
+  }
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+}
+
+/** FR-17.5 (v2.20): Selected Time's time fields are plain text in `HH:mm:ss`,
+ *  not `<input type="time">`. The native control renders in the browser's
+ *  locale (a Korean UI shows "오후 19시34분38초" -- a 12-hour prefix on 24-hour
+ *  digits), which didn't match the 24-hour labels on the axis, the playhead
+ *  and the position readout. `.value` keeps the same `HH:mm:ss` contract. */
+function createTimeTextInput(id: string, label: string): HTMLInputElement {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.id = id;
+  input.className = 'event-timeline-time-input';
+  input.inputMode = 'numeric';
+  input.maxLength = 8;
+  input.placeholder = 'HH:mm:ss';
+  input.spellcheck = false;
+  input.autocomplete = 'off';
+  input.setAttribute('aria-label', label + ' (HH:mm:ss, 24-hour)');
+  input.title = 'HH:mm:ss (24-hour)';
+  return input;
+}
+
 export function mountEventTimeline(config: MountEventTimelineOptions): EventTimelineController {
   const container = document.getElementById(config.containerId);
   if (container === null) {
@@ -517,10 +552,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const selectedStartDate = document.createElement('input');
   selectedStartDate.type = 'date';
   selectedStartDate.id = 'selected_start_date';
-  const selectedStartTime = document.createElement('input');
-  selectedStartTime.type = 'time';
-  selectedStartTime.id = 'selected_start_time';
-  selectedStartTime.step = '1';
+  const selectedStartTime = createTimeTextInput('selected_start_time', 'Selected start time');
 
   const hasEndTimeLabel = document.createElement('label');
   hasEndTimeLabel.className = 'event-timeline-has-end-time-label';
@@ -533,10 +565,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const selectedEndDate = document.createElement('input');
   selectedEndDate.type = 'date';
   selectedEndDate.id = 'selected_end_date';
-  const selectedEndTime = document.createElement('input');
-  selectedEndTime.type = 'time';
-  selectedEndTime.id = 'selected_end_time';
-  selectedEndTime.step = '1';
+  const selectedEndTime = createTimeTextInput('selected_end_time', 'Selected end time');
 
   // FR-11 v2.9: a compact range chip in the toolbar (it used to take a
   // whole row of its own). The end fields sit in their own group, shown
@@ -583,9 +612,22 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     );
   }
   selectedStartDate.addEventListener('change', emitSelectedTimeChange);
-  selectedStartTime.addEventListener('change', emitSelectedTimeChange);
   selectedEndDate.addEventListener('change', emitSelectedTimeChange);
-  selectedEndTime.addEventListener('change', emitSelectedTimeChange);
+  // FR-17.5 (v2.20): a typed time is normalized to HH:mm:ss; anything that
+  // isn't a valid time reverts to the last accepted value and emits nothing.
+  for (const input of [selectedStartTime, selectedEndTime]) {
+    input.addEventListener('focus', () => { input.dataset.lastValid = input.value; });
+    input.addEventListener('change', () => {
+      const normalized = normalizeTimeText(input.value);
+      if (normalized === null) {
+        input.value = input.dataset.lastValid ?? '';
+        return;
+      }
+      input.value = normalized;
+      input.dataset.lastValid = normalized;
+      emitSelectedTimeChange();
+    });
+  }
   hasEndTimeCheckbox.addEventListener('change', () => {
     updateEndFieldsEnabled();
     emitSelectedTimeChange();

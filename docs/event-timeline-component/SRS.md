@@ -34,6 +34,7 @@
 | 2.17 | 2026-09-02 | Youngho Kim | FR-14: hovering (or actively dragging) `#event_timeline_custom_time_hit` now shows a small red pill above the marker with a left-right arrow icon, requested directly by the user as a clearer hover cue that the current-time marker can be dragged left/right — `cursor: ew-resize` on its own wasn't an obvious enough affordance for a thin 2px line. Pure CSS (`::before` pseudo-element on the existing hit-target, opacity toggled by `:hover`/`:active`), no DOM/JS change. An inline-SVG icon is used instead of a Unicode arrow glyph (e.g. U+2194) — the glyph rendered as an illegible dash at the pill's small size in the page's default UI font. |
 | 2.18 | 2026-09-10 | Youngho Kim | FR-9 rewritten: reported directly by the user — during playback, once the current-time marker reached the right edge of the visible zoom window it stayed visually pinned there instead of the window following it, because `renderCustomTime()`'s `visible` flag was computed from the *already-clamped* ratio (always `true`), never actually implementing this doc's own previously-specified hide-at-edge behavior. Rather than restoring hide-at-edge, the user asked for auto-follow instead: `setCustomTime(date)` now, when `date` lands outside `windowStart`/`windowEnd`, pages the window (same width, shifted by whole multiples of that width via `setWindow()`, so it still gets `setWindow()`'s own clamping to the full data extent for free) so the marker stays in view — applied symmetrically for forward playback (right edge) and rewind/seek (left edge), and unconditionally even if the user had manually panned/zoomed elsewhere (no "follow" toggle). The `visible`-before-clamp computation bug is fixed regardless, matching the overview row's own already-correct `overviewVisible` pattern, so a marker actually outside the *data* extent (not just the current window) still hides rather than pinning. See `DESIGN.md` v2.15. |
 | 2.19 | 2026-12-16 | Youngho Kim | New FR-17 (compact presentation), part of `docs/window-ui/SRS.md` FR-7.9: the playhead carries a time label; the first/last axis labels stay inside the track; Selected Time is a range chip at the start of the toolbar with the end fields shown only while Has End Time is checked; Overlapped Id is hidden (still rendered) when there is only one id. Requested directly by the user. |
+| 2.20 | 2026-12-16 | Youngho Kim | FR-17.5: Selected Time's start/end times are `HH:mm:ss` text inputs instead of `<input type="time">`, which rendered in the browser's locale ("오후 19시34분38초") unlike every other time on the page. Part of `docs/window-ui/SRS.md` FR-7.9 v2.95; requested directly by the user. |
 
 ## Interface
 
@@ -283,6 +284,16 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   4. **Single Overlapped Id.** With exactly one id the FR-15 select is still rendered (so
      `getOverlappedId()` and `#overlapped_id` keep working) but `.event-timeline-overlapped-id` is
      `hidden`; two or more show it.
+  5. **24-hour time text (v2.20).** `#selected_start_time`/`#selected_end_time` are
+     `<input type="text">` (`.event-timeline-time-input`, placeholder/`aria-label` naming `HH:mm:ss,
+     24-hour`), not `type="time"`: the native control renders in the browser's locale (a Korean UI
+     shows "오후 19시34분38초"), which disagreed with the axis, playhead and position readout. A typed
+     `H:m`, `HH:mm` or `HH:mm:ss` is normalized to `HH:mm:ss` on `change` (`normalizeTimeText()`,
+     exported) before `onSelectedTimeChange` fires; anything else reverts to the value it had on focus
+     and fires nothing. `.value`, `setSelectedTime()` and `onSelectedTimeChange` keep the same
+     `HH:mm:ss` contract. The date fields stay `type="date"` (their picker is useful and their format
+     already matched).
+
 
 ## Non-functional requirements
 

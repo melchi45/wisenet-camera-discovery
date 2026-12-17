@@ -33,6 +33,49 @@
   min-width: 64px;
 }
 
+/* FR-7.5 v2.95: direction toggle + magnitude, joined into one control. */
+.speed-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.speed-direction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  padding: 3px 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.speed-group #speed {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  margin-left: -1px;
+}
+
+.speed-direction svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.speed-direction .speed-direction-reverse,
+.speed-direction[aria-pressed="true"] .speed-direction-forward {
+  display: none;
+}
+
+.speed-direction[aria-pressed="true"] .speed-direction-reverse {
+  display: inline;
+}
+
+/* Reverse is a mode worth noticing: accent colour while it is on. */
+.speed-direction[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .go-live-button {
   color: var(--danger);
   font-weight: 600;
@@ -95,6 +138,7 @@
 
 /* `.field` is display: inline-flex in window.css, which beats [hidden]. */
 #framedrop_info[hidden],
+#bestshotfilter_info[hidden],
 #timestamp_date[hidden],
 #timestamp_time[hidden] {
   display: none !important;

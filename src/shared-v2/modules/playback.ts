@@ -218,12 +218,55 @@ export function parseRecordedDaysFromCalendarSearch(calendar: any, dateKey?: str
 // ---------------------------------------------------------------------
 // FR-7.5
 // ---------------------------------------------------------------------
+/** FR-7.5 v2.95: `#speed` holds only the magnitude and `#speed_direction`
+ *  (`aria-pressed="true"` = reverse) the sign -- they used to be one 26-option
+ *  list ("-0.25x".."-256x" after the forward ones). The value sent to the
+ *  player keeps the old option strings: `"2"` forward, `"-2"` reverse. The
+ *  old `+0.0x`/`-0.0x` options are gone: `Number('-0.0') === 0`, so the
+ *  player resolved both to the same 0x entry, which plays nothing. */
+export function getRequestedSpeed(): string {
+  const magnitude = (document.getElementById('speed') as HTMLSelectElement).value;
+  return isReverseSpeedSelected() ? '-' + magnitude : magnitude;
+}
+
+function isReverseSpeedSelected(): boolean {
+  return document.getElementById('speed_direction')?.getAttribute('aria-pressed') === 'true';
+}
+
+function setSpeedDirection(reverse: boolean): void {
+  const button = document.getElementById('speed_direction');
+  if (button === null) {
+    return;
+  }
+  button.setAttribute('aria-pressed', String(reverse));
+  const label = reverse ? 'Forward playback' : 'Reverse playback';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+
+/** Shows a signed speed (a player-reported correction, or a reset to `1`)
+ *  in the two controls. A magnitude with no matching option leaves `#speed`
+ *  blank, the same native no-op the single list had. */
+export function setSpeedControls(speed: number | string): void {
+  const value = Number(speed);
+  if (Number.isNaN(value)) {
+    return;
+  }
+  setSpeedDirection(value < 0);
+  (document.getElementById('speed') as HTMLSelectElement).value = String(Math.abs(value));
+}
+
 export function changespeed(): void {
   try {
-    state.getSelectedPlayer().playSpeed = (document.getElementById('speed') as HTMLSelectElement).value;
+    state.getSelectedPlayer().playSpeed = getRequestedSpeed();
   } catch (error) {
     console.error(error);
   }
+}
+
+function onclickspeeddirection(): void {
+  setSpeedDirection(!isReverseSpeedSelected());
+  changespeed();
 }
 
 /** FR-7.5: the reverse direction of changespeed() above -- the player's own
@@ -237,9 +280,8 @@ export function changespeed(): void {
  *  transcript. */
 export function onchangespeed(event: any): void {
   try {
-    const speedSelect = document.getElementById('speed') as HTMLSelectElement | null;
-    if (speedSelect !== null) {
-      speedSelect.value = String(event.detail.speed);
+    if (document.getElementById('speed') !== null) {
+      setSpeedControls(event.detail.speed);
     }
   } catch (error) {
     console.error(error);
@@ -721,7 +763,7 @@ export function updateTimeline(
           // stale reverse speed before the seek) while cutting the
           // request in half for ordinary forward-speed dragging.
           if (player.playSpeed !== 1) {
-            (document.getElementById('speed') as HTMLSelectElement).value = '1';
+            setSpeedControls(1);
             player.playSpeed = '1';
           }
           player.seekingTime = seekingTime;
@@ -1029,8 +1071,17 @@ export function setupPlayback(): void {
   // same as the original; unaffected by the search redesign.
   (document.getElementById('search_aitimeline') as HTMLButtonElement).disabled = true;
 
-  document.getElementById('speed')!.addEventListener('change', changespeed);
-  (document.getElementById('speed') as HTMLSelectElement).disabled = true;
+  const speedSelect = document.getElementById('speed') as HTMLSelectElement;
+  const speedDirection = document.getElementById('speed_direction') as HTMLButtonElement;
+  speedSelect.addEventListener('change', changespeed);
+  speedDirection.addEventListener('click', onclickspeeddirection);
+  // FR-7.5 v2.95: #speed_direction follows #speed's disabled state, which
+  // several places set (videoControl.ts's PLAYING/STOPPED/PAUSED, backup.ts)
+  // -- one observer instead of a second line at each of them.
+  new MutationObserver(() => { speedDirection.disabled = speedSelect.disabled; })
+    .observe(speedSelect, { attributes: true, attributeFilter: ['disabled'] });
+  speedSelect.disabled = true;
+  speedDirection.disabled = true;
 
   (document.getElementById('forward') as HTMLButtonElement).disabled = true;
   (document.getElementById('backward') as HTMLButtonElement).disabled = true;
