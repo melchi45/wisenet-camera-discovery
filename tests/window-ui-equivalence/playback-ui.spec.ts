@@ -460,3 +460,34 @@ test.describe('FR-7.6/FR-7.8.8 timeline update in place, search cache (new page 
   });
 });
 
+// TC-85 -- event-timeline FR-19 (v2.22), SRS FR-7.9 v2.97: search presets and
+// zoom are two labelled groups; Reset is "Fit", in the Zoom group.
+test.describe('event-timeline FR-19 toolbar groups (new page only)', () => {
+  test('TC-85: "Last" presets search, the "Zoom" group only zooms; Fit returns to the whole range', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const presets = page.locator('#timeline .event-timeline-presets');
+    const zoom = page.locator('#timeline .event-timeline-zoom-controls');
+    await expect(presets).toHaveAttribute('role', 'group');
+    await expect(presets).toHaveAttribute('aria-label', 'Search the last');
+    await expect(presets.locator('.event-timeline-group-label')).toHaveText('Last');
+    await expect(presets.locator('.event-timeline-preset-btn')).toHaveText(['1H', '6H', '1D', '1W', '1M', '1Y']);
+    await expect(presets.locator('.event-timeline-preset-btn', { hasText: /^1D$/ })).toHaveAttribute('title', 'Search the last 1 day, ending now');
+
+    await expect(zoom).toHaveAttribute('aria-label', 'Zoom');
+    await expect(zoom.locator('.event-timeline-group-label')).toHaveText('Zoom');
+    const fit = zoom.locator('.event-timeline-reset-btn');
+    await expect(fit).toHaveText('Fit');
+    expect(await page.locator('#timeline .event-timeline-reset-btn').count()).toBe(1);
+
+    // Zoom controls send no request; Fit undoes the zoom.
+    const requests: string[] = [];
+    page.on('request', (req) => { if (req.url().includes('recording.cgi')) requests.push(req.url()); });
+    await zoom.locator('.event-timeline-zoom-btn', { hasText: '+' }).click();
+    await expect(zoom.locator('.event-timeline-zoom-readout')).not.toHaveText('x1.0');
+    await fit.click();
+    await expect(zoom.locator('.event-timeline-zoom-readout')).toHaveText('x1.0');
+    expect(requests).toEqual([]);
+    await page.context().close();
+  });
+});
+

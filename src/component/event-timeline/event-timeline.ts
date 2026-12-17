@@ -282,13 +282,13 @@ const MIN_LABELED_ITEM_WIDTH_PX = 46;
 const ROW_HEADER_WIDTH_PX = 150;
 const AXIS_TICK_COUNT = 5;
 
-const ZOOM_PRESETS: { label: string; ms: number }[] = [
-  { label: '1H', ms: 3600_000 },
-  { label: '6H', ms: 6 * 3600_000 },
-  { label: '1D', ms: 24 * 3600_000 },
-  { label: '1W', ms: 7 * 24 * 3600_000 },
-  { label: '1M', ms: 30 * 24 * 3600_000 },
-  { label: '1Y', ms: 365 * 24 * 3600_000 },
+const ZOOM_PRESETS: { label: string; ms: number; name: string }[] = [
+  { label: '1H', ms: 3600_000, name: '1 hour' },
+  { label: '6H', ms: 6 * 3600_000, name: '6 hours' },
+  { label: '1D', ms: 24 * 3600_000, name: '1 day' },
+  { label: '1W', ms: 7 * 24 * 3600_000, name: '1 week' },
+  { label: '1M', ms: 30 * 24 * 3600_000, name: '1 month' },
+  { label: '1Y', ms: 365 * 24 * 3600_000, name: '1 year' },
 ];
 
 function clamp(value: number, min: number, max: number): number {
@@ -510,14 +510,28 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const toolbarLeft = document.createElement('div');
   toolbarLeft.className = 'event-timeline-toolbar-left';
 
+  // FR-19 (v2.22): two labelled groups -- "Last" (the presets: a new
+  // search ending now when onRangePresetSelect is given, otherwise a local
+  // zoom to the data's last N) on the left, and "Zoom" (− readout + Fit,
+  // view only) on the right. Reset used to sit at the end of the presets,
+  // reading like a search control; it only ever reset the zoom.
+  const searchesRange = config.onRangePresetSelect !== undefined;
   const presetsEl = document.createElement('div');
   presetsEl.className = 'event-timeline-presets';
+  presetsEl.setAttribute('role', 'group');
+  presetsEl.setAttribute('aria-label', searchesRange ? 'Search the last' : 'Show the last');
+  const presetsLabel = document.createElement('span');
+  presetsLabel.className = 'event-timeline-group-label';
+  presetsLabel.textContent = 'Last';
+  presetsLabel.setAttribute('aria-hidden', 'true');
+  presetsEl.append(presetsLabel);
   const presetButtons: HTMLButtonElement[] = [];
   for (const preset of ZOOM_PRESETS) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'event-timeline-preset-btn';
     btn.textContent = preset.label;
+    btn.title = searchesRange ? `Search the last ${preset.name}, ending now` : `Show the last ${preset.name} of the data`;
     btn.addEventListener('click', () => {
       if (config.onRangePresetSelect) {
         const toDate = new Date();
@@ -532,15 +546,22 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     presetsEl.append(btn);
     presetButtons.push(btn);
   }
+  // FR-19: formerly "Reset", at the end of the presets. Same action.
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.className = 'event-timeline-preset-btn event-timeline-reset-btn';
-  resetBtn.textContent = 'Reset';
+  resetBtn.textContent = 'Fit';
+  resetBtn.title = 'Zoom out to the whole searched range';
   resetBtn.addEventListener('click', () => setWindow(dataStart.getTime(), dataEnd.getTime()));
-  presetsEl.append(resetBtn);
 
   const zoomControlsEl = document.createElement('div');
   zoomControlsEl.className = 'event-timeline-zoom-controls';
+  zoomControlsEl.setAttribute('role', 'group');
+  zoomControlsEl.setAttribute('aria-label', 'Zoom');
+  const zoomLabel = document.createElement('span');
+  zoomLabel.className = 'event-timeline-group-label';
+  zoomLabel.textContent = 'Zoom';
+  zoomLabel.setAttribute('aria-hidden', 'true');
   const zoomOutBtn = document.createElement('button');
   zoomOutBtn.type = 'button';
   zoomOutBtn.className = 'event-timeline-zoom-btn';
@@ -555,7 +576,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   zoomInBtn.setAttribute('aria-label', 'Zoom in');
   zoomOutBtn.addEventListener('click', () => zoomAroundRatio(0.5, BUTTON_ZOOM_FACTOR));
   zoomInBtn.addEventListener('click', () => zoomAroundRatio(0.5, 1 / BUTTON_ZOOM_FACTOR));
-  zoomControlsEl.append(zoomOutBtn, zoomReadout, zoomInBtn);
+  zoomControlsEl.append(zoomLabel, zoomOutBtn, zoomReadout, zoomInBtn, resetBtn);
 
   toolbarLeft.append(ruleTypeEl, overlappedIdEl, presetsEl);
   toolbar.append(toolbarLeft, zoomControlsEl);

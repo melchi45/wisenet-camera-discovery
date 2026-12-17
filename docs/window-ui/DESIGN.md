@@ -134,6 +134,7 @@
 | 2.17 | 2026-12-16 | Youngho Kim | SRS.md FR-7.7 v2.94 / FR-7.8.7: `timestamp` work coalesced to one animation frame (`playback.ts`'s `queueTimestampReadout()`/`flushPendingTimestampReadout()`); generation counters drop replies to superseded Calendar/manual searches. See "FR-7.9: Playback UI" → "Efficiency (v2.17)" below. |
 | 2.18 | 2026-12-16 | Youngho Kim | SRS.md v2.95: Playback cleanup step 2 — speed direction toggle + magnitude (`playback.ts` `getRequestedSpeed()`/`setSpeedControls()`), bestshot filter moved into the Play Type row, Selected Time times as `HH:mm:ss` text (event-timeline SRS FR-17.5). See "FR-7.9: Playback UI" → "Step 2 (v2.18)" below. |
 | 2.19 | 2026-12-16 | Youngho Kim | SRS.md v2.96: Playback step 3 — timeline updated in place (`playback.ts`'s `timelineMount`/`finishTimelineUpdate()`, event-timeline FR-18 `setData()`), search cache (`modules/searchCache.ts`, FR-7.8.8). See "FR-7.9: Playback UI" → "Step 3 (v2.19)" below. |
+| 2.20 | 2026-12-16 | Youngho Kim | SRS.md v2.97: layout step 1 — timeline toolbar groups (event-timeline FR-19). See "FR-7.9: Playback UI" → "Layout plan" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -1174,6 +1175,14 @@ From a review of a Playback screenshot (the user asked for one, then for all of 
 STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first
 and finishes on the STOPPED `statechange` (subscribed via `playerEventHub`, FR-6.15), falling back
 after 5 s.
+
+**Layout plan (v2.20).** The user approved a three-step rearrangement, each step shipped and checked
+on its own: (1) separate search presets from zoom in the timeline toolbar — option (a), presets keep
+searching `[now − preset, now]` (the v2.0 behavior the user asked for) and only gain a "Last" caption,
+while Reset becomes "Fit" in the "Zoom" group; (2) collapse the calendar to a date button after a day
+is picked; (3) move `#timeline` under the video into a Playback-only area in `#stage` (timeline only,
+not the transport). Step 1 is done (event-timeline FR-19); step 2 is done (SRS FR-7.8.9); step 3 is
+done (SRS FR-2.9, see "FR-2.8: Log dock" → "FR-2.9").
 
 **Step 3 (v2.19).** Searches no longer rebuild the timeline, and repeated ones no longer hit the camera:
 

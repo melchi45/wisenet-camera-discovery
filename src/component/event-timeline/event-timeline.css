@@ -156,6 +156,21 @@
   color: var(--accent-contrast);
 }
 
+/* FR-19 (v2.22): "Last" / "Zoom" group captions. */
+.event-timeline-group-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  margin-right: 2px;
+}
+
+/* FR-19: the search presets are set off from Rule/Overlapped Id by a rule,
+   the same way the Zoom group is set off by the toolbar's own gap. */
+.event-timeline-presets {
+  padding-left: 10px;
+  border-left: 1px solid var(--border-color);
+}
+
 .event-timeline-reset-btn {
   margin-left: 4px;
 }

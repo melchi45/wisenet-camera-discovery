@@ -36,6 +36,7 @@
 | 2.19 | 2026-12-16 | Youngho Kim | New FR-17 (compact presentation), part of `docs/window-ui/SRS.md` FR-7.9: the playhead carries a time label; the first/last axis labels stay inside the track; Selected Time is a range chip at the start of the toolbar with the end fields shown only while Has End Time is checked; Overlapped Id is hidden (still rendered) when there is only one id. Requested directly by the user. |
 | 2.20 | 2026-12-16 | Youngho Kim | FR-17.5: Selected Time's start/end times are `HH:mm:ss` text inputs instead of `<input type="time">`, which rendered in the browser's locale ("오후 19시34분38초") unlike every other time on the page. Part of `docs/window-ui/SRS.md` FR-7.9 v2.95; requested directly by the user. |
 | 2.21 | 2026-12-16 | Youngho Kim | New FR-18: `setData()` replaces rows/items/extent/Overlapped Ids in a mounted timeline, so `playback.ts` no longer destroys and re-mounts it on every search; FR-12 amended. Part of `docs/window-ui/SRS.md` FR-7.6 v2.96; requested directly by the user. |
+| 2.22 | 2026-12-16 | Youngho Kim | New FR-19: the toolbar's presets and zoom controls are two labelled groups ("Last" / "Zoom"), and Reset becomes "Fit" inside the Zoom group. Behavior unchanged. Part of `docs/window-ui/SRS.md` FR-7.9 v2.97 (layout step 1); requested directly by the user. |
 
 ## Interface
 
@@ -308,6 +309,18 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   3. Overlapped Id (FR-15) is re-rendered from the new `overlappedIds`/`selectedOverlappedId`.
   4. Item selection (FR-7's highlight) is cleared — the selected elements no longer exist.
   5. Callbacks are those given at mount; a caller needing different callbacks mounts anew.
+
+- **FR-19 (search vs. zoom groups, v2.22)**: the toolbar separates controls that change *what is
+  searched* from controls that only change *what is shown*:
+  1. **"Last" group** (`.event-timeline-presets`, `role="group"`): a "Last" caption, then 1H/6H/1D/1W/
+     1M/1Y. With `onRangePresetSelect` they start a search for `[now − preset, now]` (FR-5, unchanged):
+     `aria-label` "Search the last", titles "Search the last 1 day, ending now". Without it they zoom
+     to the data's last N: "Show the last", "Show the last 1 day of the data". A left rule sets the
+     group off from Rule/Overlapped Id.
+  2. **"Zoom" group** (`.event-timeline-zoom-controls`, `role="group"`, `aria-label` "Zoom"): a "Zoom"
+     caption, −, the `xN` readout, +, and **Fit** (`.event-timeline-reset-btn`, formerly "Reset" at the
+     end of the presets) — zooms back to the whole extent, as Reset did. None of these sends anything.
+  3. Captions are `aria-hidden`; the groups' `aria-label`s carry the meaning for assistive tech.
 
 
 ## Non-functional requirements

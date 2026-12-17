@@ -138,6 +138,7 @@
 | 2.94 | 2026-12-16 | Youngho Kim | FR-7.7 v2.94: `timestamp` handling coalesced to one animation frame (readout, marker and FR-6.11's step-button fallback written at most once per paint, from the newest value; STOPPED/PAUSED flush a queued frame first). Added FR-7.8.7: a reply to a superseded Calendar search (month, day/preset, Rule, channel) is ignored and a superseded Overlapped Id reply no longer fires its own `getTimeline()`; the manual flow (FR-7.1) does the same. Requested directly by the user after a Playback efficiency review. See DESIGN.md v2.17. |
 | 2.95 | 2026-12-16 | Youngho Kim | FR-7.5 v2.95: speed is a direction toggle (`#speed_direction`) plus a magnitude-only `#speed`; the 0x options are dropped. FR-7.9.4 v2.95: the bestshot filter moves next to Show AI Bestshot (`#bestshotfilter_info`, Playback only) and the "Playback filter" group is removed. Selected Time's times are `HH:mm:ss` text (`docs/event-timeline-component/SRS.md` FR-17.5). Step 2 of the user's Playback screen review, requested directly by the user. See DESIGN.md v2.18. |
 | 2.96 | 2026-12-16 | Youngho Kim | FR-7.6 v2.96: `updateTimeline()` updates the timeline in place (`setData()`, event-timeline FR-18) instead of destroying and re-mounting it, when it mounted the current one with the same flow callbacks. Added FR-7.8.8: calendar searches for a fixed range (month search, day click, and a Rule change on a day) are cached (`searchCache.ts`), cleared on every SUNAPI (re)connection. Step 3 of the user's Playback screen review, requested directly by the user. See DESIGN.md v2.19. |
+| 2.97 | 2026-12-16 | Youngho Kim | FR-7.9.7 v2.97: the Event Timeline toolbar separates search presets ("Last") from zoom ("Zoom": −, readout, +, Fit — formerly Reset), event-timeline FR-19. Step 1 of the layout plan (A-4, option a: presets keep searching `[now − preset, now]`), approved directly by the user. See DESIGN.md v2.20. |
 
 ## Conventions
 
@@ -1172,7 +1173,8 @@
      recording, using the calendar's own colours.
   6. **FrameDrop** (`#framedrop_info`) is hidden in Playback (it is a live-latency control). I Frame
      Only stays and works since v2.92 (FR-6.4).
-  7. Event Timeline presentation: `docs/event-timeline-component/SRS.md` FR-17.
+  7. Event Timeline presentation: `docs/event-timeline-component/SRS.md` FR-17; **v2.97**: search
+     presets and zoom are two labelled groups, Reset is "Fit" in the Zoom group (FR-19).
 
 ## FR-8: Audio
 

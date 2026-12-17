@@ -33,6 +33,7 @@
 | 2.16 | 2026-12-16 | Youngho Kim | SRS v2.19 FR-17: playhead label (a child of the marker line, so it follows it with no extra positioning code), first/last axis tick alignment classes, Selected Time moved into the toolbar as a chip with an end-field group toggled by `hidden`, Overlapped Id hidden for a single id. CSS in `event-timeline.css`. |
 | 2.17 | 2026-12-16 | Youngho Kim | SRS v2.20 FR-17.5: `createTimeTextInput()` builds the two Selected Time time fields as text; the `change` handler normalizes with `normalizeTimeText()` or reverts to `dataset.lastValid` (captured on focus) without emitting. Chosen over `lang`/`step` tweaks because Chrome formats `type="time"` by browser locale, not the page's `lang`. |
 | 2.18 | 2026-12-16 | Youngho Kim | SRS v2.21 FR-18: `setData()`. Row DOM building moved into `buildRows()` (mount + `setData()`), data/extent into `applyData()`; `clearRows()` drops row elements and the overview playhead. See "Not idempotent ..." → "v2.18: `setData()` after all" below. |
+| 2.19 | 2026-12-16 | Youngho Kim | SRS v2.22 FR-19: `ZOOM_PRESETS` entries gain a `name` for the titles; the Reset button is built as before but appended to the zoom group as "Fit". Kept its classes (`event-timeline-preset-btn event-timeline-reset-btn`) for the button look; the active-preset highlight loop only iterates `presetButtons`, which never included it. |
 
 ## Why a full custom widget, not a `vis.Timeline` reskin
 
