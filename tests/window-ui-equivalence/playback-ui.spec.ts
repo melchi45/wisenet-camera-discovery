@@ -552,3 +552,46 @@ test.describe('FR-7.8.9 calendar collapse (new page only)', () => {
   });
 });
 
+// TC-87 -- SRS FR-2.9 (v2.99): #timeline sits under the video in
+// #playback_dock (#stage), Playback + SUNAPI On only; the log dock's height
+// leaves room for it; the axis drops intervals rather than overlap labels in
+// the narrow column (event-timeline FR-20).
+test.describe('FR-2.9 Playback timeline dock (new page only)', () => {
+  test('TC-87: timeline under the video, hidden in Live, log dock sized around it, axis labels do not overlap', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const dock = page.locator('#playback_dock');
+    await expect(dock).toBeVisible();
+    await expect(page.locator('#playback_dock > #timeline .event-timeline')).toBeVisible();
+    const order = await page.evaluate(() => Array.from(document.getElementById('stage')!.children).map((el) => el.id));
+    expect(order.indexOf('playback_dock')).toBe(order.indexOf('video-panel') + 1);
+    expect(order.indexOf('playback_dock')).toBeLessThan(order.indexOf('log_dock'));
+    // Not inside the control panel any more, so visible on any control tab.
+    await page.locator('#control_tab_tools_button').click();
+    await expect(dock).toBeVisible();
+    await page.locator('#control_tab_video_button').click();
+
+    // Axis: no two tick labels overlap.
+    const overlaps = await page.locator('#timeline .event-timeline-axis-track').evaluate((track) => {
+      const boxes = Array.from(track.querySelectorAll('.event-timeline-axis-tick')).map((el) => el.getBoundingClientRect());
+      return boxes.slice(1).filter((box, i) => box.left < boxes[i].right).length;
+    });
+    expect(overlaps).toBe(0);
+
+    // Log dock open: video, timeline dock and log dock all fit #stage.
+    await page.locator('#debug_disclosure > summary').click();
+    await expect(page.locator('#stage')).toHaveClass(/log-dock-open/);
+    await page.waitForTimeout(200);
+    const heights = await page.evaluate(() => {
+      const h = (id: string): number => document.getElementById(id)!.getBoundingClientRect().height;
+      return { stage: h('stage'), video: h('video-panel'), dock: h('playback_dock'), log: h('log_dock') };
+    });
+    expect(heights.dock).toBeGreaterThan(0);
+    expect(heights.video).toBeGreaterThanOrEqual(120);
+    expect(heights.video + heights.dock + heights.log).toBeLessThanOrEqual(heights.stage);
+
+    // Live hides the dock.
+    await page.locator('#live_radio').evaluate((el: HTMLInputElement) => el.click());
+    await expect(dock).toBeHidden();
+    await page.context().close();
+  });
+});

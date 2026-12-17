@@ -54,6 +54,8 @@
 }
 
 .event-timeline {
+  /* FR-20 (v2.23): the narrow layout below follows the widget's own width. */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -667,8 +669,13 @@
    (window.css stacks it to 100% width below that breakpoint), leaving too
    little room for the actual track to be usable. Narrowed instead of
    removed -- Rule# labels still need to stay legibly distinguishable, just
-   not at their full desktop width. */
-@media (max-width: 768px) {
+   not at their full desktop width.
+   FR-20 (v2.23): a container query now, not a viewport media query -- the
+   host can place the widget in a narrow column on a wide screen (window-ui
+   FR-2.9's #playback_dock under the video), where the viewport rule never
+   fired. On a phone the widget is about as wide as the viewport, so this
+   still fires there as before. */
+@container (max-width: 768px) {
   .event-timeline-row,
   .event-timeline-axis-row {
     grid-template-columns: 84px 1fr;

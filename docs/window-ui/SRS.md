@@ -140,6 +140,7 @@
 | 2.96 | 2026-12-16 | Youngho Kim | FR-7.6 v2.96: `updateTimeline()` updates the timeline in place (`setData()`, event-timeline FR-18) instead of destroying and re-mounting it, when it mounted the current one with the same flow callbacks. Added FR-7.8.8: calendar searches for a fixed range (month search, day click, and a Rule change on a day) are cached (`searchCache.ts`), cleared on every SUNAPI (re)connection. Step 3 of the user's Playback screen review, requested directly by the user. See DESIGN.md v2.19. |
 | 2.97 | 2026-12-16 | Youngho Kim | FR-7.9.7 v2.97: the Event Timeline toolbar separates search presets ("Last") from zoom ("Zoom": −, readout, +, Fit — formerly Reset), event-timeline FR-19. Step 1 of the layout plan (A-4, option a: presets keep searching `[now − preset, now]`), approved directly by the user. See DESIGN.md v2.20. |
 | 2.98 | 2026-12-16 | Youngho Kim | Added FR-7.8.9: after a day is picked the calendar collapses to a date button (`#playback_calendar_toggle`) and opens as a popup (`#playback_calendar_popup`, calendar + legend), so `#timeline` takes the row. Step 2 of the layout plan (A-5), requested directly by the user. See DESIGN.md v2.21. |
+| 2.99 | 2026-12-17 | Youngho Kim | Added FR-2.9: Playback timeline dock — `#timeline` moves from the Video tab into a Playback-only `#playback_dock` in `#stage`, between the video and the log dock; the log dock's height leaves room for it. FR-7.8.9 updated (the collapsed calendar no longer gives `#timeline` the row). Step 3 of the layout plan (A-7, timeline only), requested directly by the user. See DESIGN.md v2.22. |
 
 ## Conventions
 
@@ -259,6 +260,22 @@
   - A closed tab shows a badge with the number of lines appended since it was last open (`999+` cap);
     opening it clears the badge. Every panel's count comes from `appendLogPanelLine()` (since FR-12.10
     also `#result`'s).
+- **FR-2.9** (`src/shared-v2/`-only, v2.99): **Playback timeline dock.** Step 3 of FR-7.9's layout plan,
+  requested directly by the user: the timeline belongs next to the video it scrubs, not in the Video tab.
+  1. `#playback_dock` sits in `#stage` between `#video-panel` and `#log_dock_drag` and holds `#timeline`
+     (FR-7.6; id, mounting and every caller unchanged). It is still a sibling of `#playback_control` and
+     `#playback_control_calendar`, so neither panel's `display:none` hides it.
+  2. Shown only in Playback with SUNAPI On — the same condition as `#playback-calendar-timeline`, set in
+     `updatePlaybackSunapiUIVisibility()`. Inside it, `#timeline`'s own show/hide (hidden until the first
+     search, FR-7.8.6) is unchanged; a hidden `#timeline` leaves no gap.
+  3. Row mode: its height comes out of the video's (`#video-panel` still fits the video into what is
+     left, FR-2.8); at most half of `#stage`, scrolling beyond. Column mode: content-sized, no cap.
+  4. FR-2.8's dock height subtracts it: the automatic height is `#stage` minus the width-limited video
+     minus `#playback_dock`, and the clamp leaves the video 160 px after both docks. Re-applied when it
+     appears, disappears or changes height.
+  5. Being outside `#control-panel`, it shows whichever control tab is open.
+  6. The narrow column is why event-timeline FR-20 exists (axis intervals by width, narrow layout by the
+     widget's own width).
 
 - **FR-3.1**: `#player_list_div` (empty in the markup) gets a `<label for="player_list">`
   ("Player List: " — `src/shared/` keeps its "Plyaer" typo; fixed here in v2.89) and a `<select id="player_list">`

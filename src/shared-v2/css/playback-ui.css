@@ -198,3 +198,30 @@
 #playback_control_calendar.calendar-collapsed.calendar-open .calendar-popup {
   display: block;
 }
+
+/* FR-2.9 (v2.99): Playback timeline dock, in #stage between #video-panel and
+   the log dock. Row mode: #video-panel is `flex: 1 1 0` and fits the video
+   into what is left (split-layout.css), so the dock's height comes out of the
+   video's; capped at half of #stage, scrolling beyond that, so a timeline with
+   many Rule rows can't squeeze the video to nothing. Column mode: #stage is
+   content-sized, so no cap. The margin sits on #timeline, not the dock, so a
+   hidden #timeline (display:none before the first search) leaves no gap. */
+#playback_dock {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 50%;
+  overflow-y: auto;
+}
+
+#container.split-portrait #playback_dock {
+  max-height: none;
+}
+
+#playback_dock[hidden] {
+  display: none;
+}
+
+#playback_dock > .event-timeline-slot {
+  display: block;
+  margin: 0 10px 10px;
+}

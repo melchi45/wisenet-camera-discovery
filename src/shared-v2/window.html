@@ -71,6 +71,16 @@
               width="640px" height="320px" username="admin" statistics></rtsp-over-websocket>
           </div>
         </div>
+        <!-- FR-2.9 (v2.99): Playback timeline dock. #timeline (FR-7.6, shared by
+             #playback_control and #playback_control_calendar, mounted by playback.ts's
+             updateTimeline()) moved here from the Video tab so it sits right under the
+             video it scrubs. Shown only in Playback with SUNAPI On
+             (playbackCalendar.ts's updatePlaybackSunapiUIVisibility()); logDock.ts
+             subtracts its height from the log dock's. Still a sibling of both search
+             panels, so neither one's display:none can hide it. -->
+        <div id="playback_dock" class="playback-dock" hidden>
+          <div class="event-timeline-slot" id="timeline"></div>
+        </div>
         <div id="log_dock_drag" role="separator" aria-orientation="horizontal" aria-label="Resize the log panels" title="Drag to resize the log panels"></div>
         <div id="log_dock" class="log-dock">
           <!-- FR-2.8 log dock: the four log panels moved here from #control-panel, same ids.
@@ -447,10 +457,9 @@
                      instead of #playback_control above when SUNAPI is On and
                      Playback mode is selected -- see
                      updatePlaybackSunapiUIVisibility() (playbackCalendar.ts).
-                     Wrapped together with #timeline (below) in
-                     #playback-calendar-timeline purely for layout -- see that
-                     wrapper's own comment for why #timeline itself still
-                     isn't nested inside this panel. The wrapper's own
+                     Wrapped in #playback-calendar-timeline, which held
+                     #timeline beside it until FR-2.9 (v2.99) moved #timeline
+                     into #stage's #playback_dock. The wrapper's own
                      show/hide (Playback -> shown, Live -> hidden) is driven
                      explicitly in updatePlaybackSunapiUIVisibility(), same
                      pattern as #bestshotfilter_info. -->
@@ -497,20 +506,9 @@
                          the actual `#event_rules_type` select on demand, inside
                          #timeline. -->
                   </div>
-                  <!-- Shared by #playback_control (above, OUTSIDE this row) and
-                       #playback_control_calendar (this row's other child) --
-                       updateTimeline(), docs/window-ui/SRS.md FR-7.6 -- still a
-                       SIBLING of #playback_control_calendar, not nested inside
-                       it, so it stays visible/populatable regardless of which
-                       of the two search panels is currently shown (a
-                       display:none ancestor would hide it too, per FR-7.8's
-                       DESIGN.md). This row exists only to place #timeline
-                       beside #playback_control_calendar when the Calendar flow
-                       is active (requested directly by the user); when the
-                       manual flow (#playback_control) is active instead,
-                       #playback_control_calendar is display:none and #timeline
-                       is simply this row's only child, unaffected. -->
-                  <div class="field event-timeline-slot" id="timeline"></div>
+                  <!-- #timeline used to be this row's second child, beside the calendar.
+                       FR-2.9 (v2.99) moved it under the video, into #playback_dock in
+                       #stage; this row now holds only the calendar panel. -->
                 </div>
                 <!-- FR-6.14: fisheye lens info -- shown only when attributes.cgi reports
                      Image/Support/FisheyeLens (see modules/fisheyeDewarp.ts). The dewarp

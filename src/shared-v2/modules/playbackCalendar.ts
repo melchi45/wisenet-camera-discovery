@@ -92,9 +92,10 @@ export function updatePlaybackSunapiUIVisibility(): void {
     // pattern below for the manual flow's default "1 day ending now" search.
     updateManualPlaybackPanelVisibility(showManual);
 
-    // #playback-calendar-timeline wraps #playback_control_calendar and
-    // #timeline together purely for layout (side-by-side, see its own HTML
-    // comment) -- #timeline itself is a deliberate SIBLING of both search
+    // #playback-calendar-timeline wrapped #playback_control_calendar and
+    // #timeline together purely for layout (side-by-side) until FR-2.9 moved
+    // #timeline under the video (#playback_dock, below) -- #timeline itself
+    // is a deliberate SIBLING of both search
     // panels (not nested in either), so switching between the manual/
     // calendar sub-panels *within* Playback mode never hides it. Toggled
     // explicitly here on `isPlayback` alone, same pattern as
@@ -108,6 +109,10 @@ export function updatePlaybackSunapiUIVisibility(): void {
     // above) -- a stale timeline from before SUNAPI was turned Off would
     // otherwise keep showing under two now-hidden, empty search panels.
     (document.getElementById('playback-calendar-timeline') as HTMLElement).style.display = (isPlayback && isSunapiOn) ? 'flex' : 'none';
+    // FR-2.9 (v2.99): #timeline now lives in #stage's #playback_dock, under
+    // the video, so the wrapper above holds only the calendar; the dock gets
+    // the same Playback + SUNAPI On condition.
+    (document.getElementById('playback_dock') as HTMLElement).hidden = !(isPlayback && isSunapiOn);
 
     if (showCalendar) {
       if (!panelInitialized) {

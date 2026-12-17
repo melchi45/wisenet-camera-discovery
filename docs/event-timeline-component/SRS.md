@@ -37,6 +37,7 @@
 | 2.20 | 2026-12-16 | Youngho Kim | FR-17.5: Selected Time's start/end times are `HH:mm:ss` text inputs instead of `<input type="time">`, which rendered in the browser's locale ("오후 19시34분38초") unlike every other time on the page. Part of `docs/window-ui/SRS.md` FR-7.9 v2.95; requested directly by the user. |
 | 2.21 | 2026-12-16 | Youngho Kim | New FR-18: `setData()` replaces rows/items/extent/Overlapped Ids in a mounted timeline, so `playback.ts` no longer destroys and re-mounts it on every search; FR-12 amended. Part of `docs/window-ui/SRS.md` FR-7.6 v2.96; requested directly by the user. |
 | 2.22 | 2026-12-16 | Youngho Kim | New FR-19: the toolbar's presets and zoom controls are two labelled groups ("Last" / "Zoom"), and Reset becomes "Fit" inside the Zoom group. Behavior unchanged. Part of `docs/window-ui/SRS.md` FR-7.9 v2.97 (layout step 1); requested directly by the user. |
+| 2.23 | 2026-12-17 | Youngho Kim | New FR-20: the axis picks its interval count from the track width, and the compact layout follows the widget's own width (container query) instead of the viewport. Needed once `docs/window-ui/SRS.md` FR-2.9 (v2.99) placed the widget in a narrow column on a wide screen. |
 
 ## Interface
 
@@ -322,6 +323,13 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
      end of the presets) — zooms back to the whole extent, as Reset did. None of these sends anything.
   3. Captions are `aria-hidden`; the groups' `aria-label`s carry the meaning for assistive tech.
 
+- **FR-20 (narrow hosts, v2.23)**: the widget works in a narrow column on a wide screen:
+  1. The axis shows `min(5, floor(trackWidth / 110 px))` intervals (at least 1), so tick labels never
+     overlap; first/last ticks stay aligned inward (v2.9). Recomputed on every render, including the
+     `ResizeObserver`'s.
+  2. The compact layout (84 px label column, narrower Rule/Overlapped Id selects) applies when the
+     widget itself is at most 768 px wide (`.event-timeline` is an inline-size container), not when the
+     viewport is. On a phone the widget is about as wide as the viewport, so it still applies there.
 
 ## Non-functional requirements
 

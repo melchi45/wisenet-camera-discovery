@@ -4247,6 +4247,24 @@ existing ones (modals, the settings dashboard) still trigger the toggle; a real 
 player package (ignore Escape whose keydown was default-prevented, or only act when the player has
 focus).
 
+## Playback layout step 3: the timeline under the video (2026-12-17)
+
+`#timeline` now lives in `#stage`'s `#playback_dock` (window-ui SRS FR-2.9), not the Video tab. Things
+that weren't obvious:
+
+- **The default row split makes `#stage` narrow.** `state.rowSplitRatio` defaults to 30, so at
+  1280×720 the timeline gets ~370 px instead of the ~840 px it had in the control panel. That exposed
+  two event-timeline bugs that the wide control panel had hidden (FR-20): the axis always drew 5
+  intervals (labels overlapped), and the compact ≤ 768 px layout was a *viewport* media query, which
+  never fires on a wide screen however narrow the widget is. Both now follow the widget's own width.
+  The toolbar still wraps to four lines at that width; widening the column is left to the user's drag.
+- **`logDock.ts` has to know about it.** The log dock's automatic height and clamp are computed from
+  `#stage`'s height minus the video; without subtracting `#playback_dock` the two docks overflowed
+  `#stage` and the video was squeezed. Its `ResizeObserver` also observes the dock: a `hidden` element
+  reports 0×0, so toggling `hidden` fires it.
+- **Margin on `#timeline`, not on the dock**, because `#timeline` stays `display:none` until the first
+  search and a dock margin would leave an empty strip under the video.
+
 ## Connection card: label-above grid form (2026-12-16)
 
 The user reported the connection inputs crowded to the left with too little spacing (window-ui SRS

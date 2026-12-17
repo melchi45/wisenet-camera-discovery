@@ -281,6 +281,10 @@ const DRAG_THRESHOLD_PX = 4;
 const MIN_LABELED_ITEM_WIDTH_PX = 46;
 const ROW_HEADER_WIDTH_PX = 150;
 const AXIS_TICK_COUNT = 5;
+/** FR-20 (v2.23): minimum track width per axis interval. A label such as
+ *  "12-01 03:00:00" is ~90px; below 5 x this the axis drops intervals
+ *  instead of overlapping labels (e.g. in a narrow #stage column). */
+const AXIS_MIN_INTERVAL_PX = 110;
 
 const ZOOM_PRESETS: { label: string; ms: number; name: string }[] = [
   { label: '1H', ms: 3600_000, name: '1 hour' },
@@ -1154,8 +1158,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   function renderAxis(): void {
     axisTrack.replaceChildren();
     const widthPx = axisTrack.clientWidth;
-    for (let i = 0; i <= AXIS_TICK_COUNT; i += 1) {
-      const ratio = i / AXIS_TICK_COUNT;
+    const intervals = Math.max(1, Math.min(AXIS_TICK_COUNT, Math.floor(widthPx / AXIS_MIN_INTERVAL_PX)));
+    for (let i = 0; i <= intervals; i += 1) {
+      const ratio = i / intervals;
       const t = ratioToTime(ratio, windowStart, windowEnd);
       const tick = document.createElement('span');
       tick.className = 'event-timeline-axis-tick';
@@ -1163,7 +1168,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       // got clipped (e.g. "12-16 13:54:51" at the right end).
       if (i === 0) {
         tick.classList.add('event-timeline-axis-tick-first');
-      } else if (i === AXIS_TICK_COUNT) {
+      } else if (i === intervals) {
         tick.classList.add('event-timeline-axis-tick-last');
       }
       tick.style.left = `${ratio * widthPx}px`;
