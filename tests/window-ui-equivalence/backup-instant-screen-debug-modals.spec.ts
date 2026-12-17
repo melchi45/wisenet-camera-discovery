@@ -42,16 +42,18 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
     // 'fullscreenchange' then sets .fullscreen back to false), which made
     // this flaky on CI. Each page is read while it holds fullscreen, then
     // leaves it before the other page's click.
-    // The player's own .fullscreen flips once, shortly after the click (its
-    // own 'fullscreenchange' handling), and is then stable -- measured
-    // 2026-12-17, identical on both pages: true right after the click,
-    // false while document.fullscreenElement is the player, true again
-    // after exiting (an inverted flag in the player package; see
-    // MEMORY.md). Reading it the moment fullscreenElement is set
-    // sometimes caught it before the flip (about 1 run in 5 locally), and
-    // waiting for `true` never finished. So: wait for fullscreenElement,
-    // then until the value reads the same twice 100 ms apart; the same on
-    // exit, so the next page starts settled.
+    // The player's .fullscreen flips once more, shortly after the click,
+    // and is then stable -- measured 2026-12-17, identical on both pages:
+    // true right after the click, false while document.fullscreenElement
+    // is the player, true again after exiting. That extra flip is the
+    // page's own: the player dispatches 'changefullscreen' on every
+    // fullscreen change, and FR-11.1's onchangefullscreen() listens to it
+    // and toggles .fullscreen again (the double-toggle risk FR-11.1
+    // preserves; see MEMORY.md). Reading it the moment fullscreenElement
+    // is set sometimes caught it before that flip (about 1 run in 5
+    // locally), and waiting for `true` never finished. So: wait for
+    // fullscreenElement, then until the value reads the same twice 100 ms
+    // apart; the same on exit, so the next page starts settled.
     const waitForSettledPlayerFullscreen = (page: typeof pages.oldPage) => page.evaluate(async () => {
       const player = document.querySelector('rtsp-over-websocket') as any;
       let previous = player.fullscreen;
