@@ -4247,6 +4247,15 @@ existing ones (modals, the settings dashboard) still trigger the toggle; a real 
 player package (ignore Escape whose keydown was default-prevented, or only act when the player has
 focus).
 
+**The player's `.fullscreen` value is inverted** (measured 2026-12-17, identical on the legacy and
+`src/shared-v2/` pages): `true` right after `#fullscreen` is clicked, `false` about 100 ms later while
+`document.fullscreenElement` *is* the player, `true` again after exiting. TC-22 read it the moment
+`fullscreenElement` was set and sometimes caught it before the flip (about 1 run in 5); waiting for
+`true` never finished. TC-22 now waits until the value reads the same twice 100 ms apart, then compares
+the two pages. Don't use `.fullscreen` to decide whether the video is fullscreen; use
+`document.fullscreenElement`. A document-level `fullscreenchange` listener also logged nothing in that
+probe, so don't rely on it either.
+
 ## Playback layout step 3: the timeline under the video (2026-12-17)
 
 `#timeline` now lives in `#stage`'s `#playback_dock` (window-ui SRS FR-2.9), not the Video tab. Things

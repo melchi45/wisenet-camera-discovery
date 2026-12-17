@@ -42,15 +42,38 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
     // 'fullscreenchange' then sets .fullscreen back to false), which made
     // this flaky on CI. Each page is read while it holds fullscreen, then
     // leaves it before the other page's click.
+    // The player's own .fullscreen flips once, shortly after the click (its
+    // own 'fullscreenchange' handling), and is then stable -- measured
+    // 2026-12-17, identical on both pages: true right after the click,
+    // false while document.fullscreenElement is the player, true again
+    // after exiting (an inverted flag in the player package; see
+    // MEMORY.md). Reading it the moment fullscreenElement is set
+    // sometimes caught it before the flip (about 1 run in 5 locally), and
+    // waiting for `true` never finished. So: wait for fullscreenElement,
+    // then until the value reads the same twice 100 ms apart; the same on
+    // exit, so the next page starts settled.
+    const waitForSettledPlayerFullscreen = (page: typeof pages.oldPage) => page.evaluate(async () => {
+      const player = document.querySelector('rtsp-over-websocket') as any;
+      let previous = player.fullscreen;
+      for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (player.fullscreen === previous) {
+          return;
+        }
+        previous = player.fullscreen;
+      }
+    });
     const readFullscreenAfterClick = async (page: typeof pages.oldPage) => {
       await page.locator('#fullscreen').evaluate((el: HTMLInputElement) => el.click());
       await page.waitForFunction(() => !!document.fullscreenElement);
+      await waitForSettledPlayerFullscreen(page);
       const state = await page.evaluate(() => ({
         fullscreenElementId: document.fullscreenElement?.id ?? null,
         playerFullscreen: (document.querySelector('rtsp-over-websocket') as any).fullscreen,
       }));
       await page.evaluate(() => document.exitFullscreen().catch(() => undefined));
       await page.waitForFunction(() => !document.fullscreenElement);
+      await waitForSettledPlayerFullscreen(page);
       return state;
     };
     const oldFs = await readFullscreenAfterClick(pages.oldPage);

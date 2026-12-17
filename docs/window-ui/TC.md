@@ -77,6 +77,7 @@
 | 2.44 | 2026-12-16 | Youngho Kim | Added TC-85 (SRS v2.97): timeline toolbar "Last"/"Zoom" groups — `playback-ui.spec.ts` TC-85. |
 | 2.45 | 2026-12-16 | Youngho Kim | Added TC-86 (SRS v2.98): collapsed calendar — `playback-ui.spec.ts` TC-86. TC-81g and TC-84b open the calendar popup (`#playback_calendar_toggle`) before using the legend/day/month controls, since the calendar is collapsed after the helper's day pick. |
 | 2.46 | 2026-12-17 | Youngho Kim | Added TC-87 (SRS v2.99): Playback timeline dock — `playback-ui.spec.ts` TC-87. TC-86's title no longer says the timeline widens (it is no longer in the calendar's row). |
+| 2.47 | 2026-12-17 | Youngho Kim | TC-22 reads the player's `.fullscreen` only once it has settled: the value flips about 100 ms after `fullscreenElement` is set (and is inverted, `false` while fullscreen, on both pages), so an immediate read failed about 1 run in 5. Comparison between the pages unchanged. See MEMORY.md. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -159,7 +160,7 @@ which of the two backing fakes a case needs:
 | TC-19 | FR-8.1–FR-8.4 | Neither (state-machine only) | Dispatch synthetic `changemute`/`changevolume` events | Disabled-state and value sync matches. |
 | TC-20 | FR-9.1 | Neither | Toggle `#backup_checkbox` with/without a filename, with/without Playback mode | Validation alert and player property writes match. |
 | TC-21 | FR-10.1 | Neither | Toggle `#instantplayback_checkbox` | Player `.playType` write matches. |
-| TC-22 | FR-11.1 | Neither | Click `#fullscreen`, one page at a time (exit fullscreen in between) | Both pages enter fullscreen on the `<rtsp-over-websocket>` element and report the same player `.fullscreen` value. Sequential because two pages in one browser compete for fullscreen. |
+| TC-22 | FR-11.1 | Neither | Click `#fullscreen`, one page at a time (exit fullscreen in between) | Both pages enter fullscreen on the `<rtsp-over-websocket>` element and report the same player `.fullscreen` value, read once it has settled (same value twice 100 ms apart; v2.47). Sequential because two pages in one browser compete for fullscreen. |
 | TC-23 | FR-12.2/FR-12.3 (+ `docs/disclosure-component/TC.md`, re-run for equivalence) | Neither | Toggle Use Debug, trigger a log line, Clear | `#debug` content and the panels' collapse/expand behavior matches. |
 | TC-24 | FR-13.1 | Neither | Trigger a popup, click its close button | Both modals hide identically on both pages. |
 | TC-25 | § Known dead controls | Neither | Click every control in SRS's dead-controls table on both pages | No error surfaces to the user on either page (console `ReferenceError` on the *original* for the `onclick="..."` ones is expected and accepted — see DESIGN.md; the new page has no listener at all, so nothing fires, which is the equivalence bar per PRD.md's Non-Goals). |
