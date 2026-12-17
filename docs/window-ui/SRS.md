@@ -135,6 +135,7 @@
 | 2.91 | 2026-12-16 | Youngho Kim | Added FR-7.9 (`src/shared-v2/`-only): Playback UI cleanup from a review the user asked for, then "implement all": transport group next to Play/Pause (frame-step icons, speed, Go Live), one locale-independent position readout, Playback filter row, calendar legend, FrameDrop hidden in Playback; plus the Event Timeline changes in `docs/event-timeline-component/SRS.md` v2.19 (playhead label, axis end labels, Selected Time chip, single Overlapped Id hidden). See DESIGN.md v2.14. |
 | 2.92 | 2026-12-16 | Youngho Kim | FR-6.4 (`src/shared-v2/`-only): I Frame Only works — `#iframe` gets its own handler that sets the player's `iframe` and restarts a running session; needs rtsp-over-websocket REQ-PLY-148 (requested directly by the user: "I Frame Only 플레이어 패키지 수정해줘"). See DESIGN.md v2.15. |
 | 2.93 | 2026-12-16 | Youngho Kim | Added FR-4.12.5 (`src/shared-v2/`-only): the connection card is a label-above grid form (host field takes the free width, User/Password share a row, side by side with the target row on a wide card; Connect/Disconnect beside the status line). A `checkUserAccount()` AuthError is now an amber `attention` status naming the empty field (marked `aria-invalid`) instead of a red "Missing connection details" plus the raw message. Requested directly by the user (connection inputs crowded to the left with too little spacing). See DESIGN.md v2.16. |
+| 2.94 | 2026-12-16 | Youngho Kim | FR-7.7 v2.94: `timestamp` handling coalesced to one animation frame (readout, marker and FR-6.11's step-button fallback written at most once per paint, from the newest value; STOPPED/PAUSED flush a queued frame first). Added FR-7.8.7: a reply to a superseded Calendar search (month, day/preset, Rule, channel) is ignored and a superseded Overlapped Id reply no longer fires its own `getTimeline()`; the manual flow (FR-7.1) does the same. Requested directly by the user after a Playback efficiency review. See DESIGN.md v2.17. |
 
 ## Conventions
 
@@ -880,6 +881,18 @@
   also calls `onPlayerFrameRendered()` (`videoControl.ts`) on every rendered frame — see FR-6.11
   v2.34 below; a step-button-availability fallback, not part of the timestamp-readout behavior
   documented above.
+  **v2.94**: the player fires `timestamp` per decoded frame (tens to hundreds a second), more often
+  than the screen paints. `ontimestamp()` now does the date math once (one `toISOString()`) and
+  queues the result; one `requestAnimationFrame` callback (`flushPendingTimestampReadout()`) applies
+  the newest queued value — readout, timeline marker, and the v2.34 `onPlayerFrameRendered()` call —
+  so each runs at most once per painted frame. `updateTimestampReadout()` keeps its element refs
+  (re-looked-up only once STOPPED has removed them) and skips writes whose value is unchanged;
+  `updateStepButtonsEnabled()` writes `disabled` only on a change. `onstatechange()`'s STOPPED and
+  PAUSED branches call `flushPendingTimestampReadout()` first: STOPPED reads the last position from
+  `#timestamp_date`/`#timestamp_time` to reset `startTime`, and a frame still queued after either
+  branch would otherwise redraw the cleared marker or re-create the removed readout. The drag-seek
+  readout write (`onCustomTimeSeek`) discards a queued frame instead. Background tabs don't run
+  `requestAnimationFrame`, so the readout catches up when the tab is shown (STOPPED/PAUSED still flush).
 - **FR-7.7.1 — retired (v2.29).** `#iso_date_time_checkbox`/`onchangeisodatetime()` (`videoControl.ts`)
   and the underlying `player.useIsoTimeFormat`/`_useIso` property it wrote have both been removed.
   This requirement originally existed (v2.19) to work around a real camera seek bug in
@@ -1098,6 +1111,16 @@
     this same Overlapped Id + Timeline sequence for `[now-preset, now]` instead of the clicked day's
     own range, via that same `runOverlappedAndTimelineSearch()`.
 
+  - **FR-7.8.7 — Superseded replies (new, v2.94).** Each search takes a generation number when it
+    starts and applies its reply only if no newer search of the same kind started meanwhile:
+    `monthSearchSeq` for FR-7.8.4's month search, `timelineSearchSeq` for the Overlapped Id →
+    Timeline chain (FR-7.8.5 day/preset clicks and FR-7.8.2's Rule-change re-search). A superseded
+    Overlapped Id reply also skips its own `getTimeline()`, so rapid clicks send one Timeline request,
+    not one per click. FR-7.8.6's channel reset bumps `timelineSearchSeq` so an old channel's reply
+    in flight can't repopulate the new channel's timeline. Requests are not aborted —
+    `SunapiManager` takes no `AbortSignal` — so a late reply still arrives and is ignored. FR-7.1's
+    manual flow (`playback.ts`'s `runManualTimelineSearch()`) uses its own `manualTimelineSearchSeq`
+    the same way.
 - **FR-7.9 (v2.91, `src/shared-v2/` only): Playback UI.**
   1. **Transport.** `#backward`/`#forward`/`#speed` and a new `#go_live` button sit in
      `#playback_transport` inside `#live_control`, right after Resume, shown only in Playback

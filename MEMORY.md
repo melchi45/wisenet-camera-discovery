@@ -4182,6 +4182,24 @@ event-timeline SRS FR-17). Non-obvious points:
   covers (the fixture is anchored to server start time), so a playhead test must use a preset (1D)
   window, not the Calendar day's.
 
+## Playback: per-frame timestamp work and superseded search replies (2026-12-16)
+
+From a Playback screen efficiency review the user asked for, then asked to implement (SRS FR-7.7
+v2.94 / FR-7.8.7, `docs/window-ui/DESIGN.md` v2.17):
+
+- **`timestamp` fires per decoded frame, not per paint** — the stats overlay showed 20 to 230+ fps.
+  `ontimestamp()` now only queues the newest value; `requestAnimationFrame` applies it once per paint.
+  **The trap:** STOPPED (`videoControl.ts`) reads `#timestamp_date`/`#timestamp_time` to reset
+  Playback's `startTime`, then removes them. With a frame still queued, it would read a stale position
+  and the rAF would then re-create the readout it just removed, and PAUSED's cleared marker would be
+  redrawn. Both branches call `flushPendingTimestampReadout()` first. Any future code that reads or
+  clears the readout/marker must do the same.
+- **Replies to superseded searches used to win.** Nothing checked whether a reply was still wanted:
+  a slow Overlapped Id reply from an earlier day click overwrote `currentOverlappedIds` and fired a
+  second `getTimeline()`. Generation counters now drop them. Requests are deliberately not aborted:
+  `SunapiManager` has no `AbortSignal`, and cancelling mid-digest-handshake could make the
+  shared-auth-counter race (see the FR-7.8.4/FR-7.8.5 entries) worse rather than better.
+
 ## Connection card: label-above grid form (2026-12-16)
 
 The user reported the connection inputs crowded to the left with too little spacing (window-ui SRS

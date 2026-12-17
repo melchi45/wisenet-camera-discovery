@@ -65,7 +65,13 @@ function formatManualSearchTime(date: Date): string {
  *  both for the initial default "1 day ending now" search
  *  (`updateManualPlaybackPanelVisibility()`) and for every subsequent
  *  Event Timeline preset-button click (`onManualRangePresetSelect`). */
+/** FR-7.1 v2.94: request generation for the manual flow -- same rule as
+ *  playbackCalendar.ts's FR-7.8.7: a reply to a superseded preset click is
+ *  ignored (and its dependent getTimeline() is not sent). */
+let manualTimelineSearchSeq = 0;
+
 function runManualTimelineSearch(fromDate: Date, toDate: Date): void {
+  const seq = ++manualTimelineSearchSeq;
   try {
     if (!state.getSelectedPlayer().sunapiClient) {
       initSunapiManager();
@@ -105,6 +111,9 @@ function runManualTimelineSearch(fromDate: Date, toDate: Date): void {
 
     overlappedIDList
       .then((overlapped_id_list: any) => {
+        if (seq !== manualTimelineSearchSeq) {
+          return;
+        }
         if (typeof overlapped_id_list.OverlappedIDList !== 'undefined' && overlapped_id_list.OverlappedIDList.length > 0) {
           overlappedIds = overlapped_id_list.OverlappedIDList;
           overlappedId = overlappedIds[overlappedIds.length - 1];
@@ -112,6 +121,9 @@ function runManualTimelineSearch(fromDate: Date, toDate: Date): void {
         }
       })
       .catch((error: any) => {
+        if (seq !== manualTimelineSearchSeq) {
+          return;
+        }
         if (error instanceof SunapiError) {
           (window as any).popup('<div><h4>getOverlappedIdList error: ' + error.errorCode + '<br>message: ' + error.message + '<br>URI: ' + error.uri + '</h4></div>');
         } else if (error instanceof RTSPOverWebSocketBaseError) {
@@ -119,12 +131,18 @@ function runManualTimelineSearch(fromDate: Date, toDate: Date): void {
         }
       })
       .finally(() => {
+        if (seq !== manualTimelineSearchSeq) {
+          return;
+        }
         const requestPromise = overlappedId !== undefined
           ? state.getSunapiManager().getTimeline(fromStr, toStr, channel, overlappedId)
           : state.getSunapiManager().getTimeline(fromStr, toStr, channel);
 
         requestPromise
           .then((timeline: any) => {
+            if (seq !== manualTimelineSearchSeq) {
+              return;
+            }
             if (typeof timeline !== 'undefined') {
               updateTimeline(timeline.TimeLineSearchResults, onManualRangePresetSelect, { start: fromDate, end: toDate }, overlappedIds, overlappedId);
               (document.getElementById('timeline') as HTMLElement).style.display = 'block';
@@ -707,6 +725,7 @@ export function updateTimeline(
             player.playSpeed = '1';
           }
           player.seekingTime = seekingTime;
+          discardPendingTimestampReadout();
           updateTimestampReadout(displayTime.split('T')[0], displayTime.split('T')[1].replace(/Z/gi, ''), false);
         } catch (error) {
           console.error('custom time seek error:', error);
@@ -810,8 +829,19 @@ export function updateTimeline(
  *  (`timestamp.detail.timestamp`) digits interchangeably depending on which
  *  the player happened to report -- each caller now declares which shape
  *  it's passing directly. */
+/** FR-7.7 v2.94: cached readout elements. STOPPED (videoControl.ts) removes
+ *  all three, so a cached ref is reused only while still `isConnected`. */
+let timestampDateEl: HTMLInputElement | null = null;
+let timestampTimeEl: HTMLInputElement | null = null;
+let timestampReadoutEl: HTMLElement | null = null;
+
 function updateTimestampReadout(dateStr: string, timeStr: string, isUtcDigits: boolean, moveTimelineMarker = true): void {
-  if (document.getElementById('timestamp_date') === null) {
+  if (timestampDateEl === null || !timestampDateEl.isConnected) {
+    timestampDateEl = document.getElementById('timestamp_date') as HTMLInputElement | null;
+    timestampTimeEl = document.getElementById('timestamp_time') as HTMLInputElement | null;
+    timestampReadoutEl = document.getElementById('timestamp_readout');
+  }
+  if (timestampDateEl === null) {
     const dateInput = document.createElement('input');
     dateInput.id = 'timestamp_date';
     dateInput.type = 'date';
@@ -850,79 +880,135 @@ function updateTimestampReadout(dateStr: string, timeStr: string, isUtcDigits: b
     readout.className = 'timestamp-readout';
     readout.title = 'Current position';
     document.getElementById('live_control')!.append(readout);
+    timestampDateEl = dateInput;
+    timestampTimeEl = timeInput;
+    timestampReadoutEl = readout;
   }
 
-  (document.getElementById('timestamp_date') as HTMLInputElement).value = dateStr;
-  (document.getElementById('timestamp_time') as HTMLInputElement).value = timeStr;
-  const readoutEl = document.getElementById('timestamp_readout');
-  if (readoutEl !== null) {
+  // Unchanged values are not rewritten (no style/layout work for a repeat).
+  if (timestampDateEl.value !== dateStr) {
+    timestampDateEl.value = dateStr;
+  }
+  if (timestampTimeEl !== null && timestampTimeEl.value !== timeStr) {
+    timestampTimeEl.value = timeStr;
+  }
+  if (timestampReadoutEl !== null) {
     // UTC digits (no `local` from the player) are labelled, so they can't be
     // mistaken for the device-local time the timeline labels show.
-    readoutEl.textContent = dateStr + ' ' + timeStr + (isUtcDigits ? ' UTC' : '');
+    const text = dateStr + ' ' + timeStr + (isUtcDigits ? ' UTC' : '');
+    if (timestampReadoutEl.textContent !== text) {
+      timestampReadoutEl.textContent = text;
+    }
   }
 
   const markerDate = new Date(dateStr + 'T' + timeStr + (isUtcDigits ? 'Z' : ''));
   state.eventTimeline?.setCustomTime(moveTimelineMarker ? markerDate : null);
 }
 
-/** FR-7.7. */
+/** FR-7.7 v2.94: the player fires `timestamp` once per decoded frame (tens to
+ *  hundreds per second), but the screen only paints once per animation frame.
+ *  ontimestamp() now just records the latest value; the DOM readout, the
+ *  timeline marker and FR-6.11's step-button fallback are applied at most
+ *  once per frame, from the newest value. */
+interface PendingTimestamp {
+  dateStr: string;
+  timeStr: string;
+  isUtcDigits: boolean;
+  moveTimelineMarker: boolean;
+  /** Set for a `playback` frame: FR-6.11 v2.34's onPlayerFrameRendered(). */
+  playbackPlayType?: unknown;
+}
+
+let pendingTimestamp: PendingTimestamp | null = null;
+let pendingTimestampFrame: number | null = null;
+
+function queueTimestampReadout(pending: PendingTimestamp): void {
+  pendingTimestamp = pending;
+  if (pendingTimestampFrame === null) {
+    pendingTimestampFrame = requestAnimationFrame(() => flushPendingTimestampReadout());
+  }
+}
+
+/** Applies a queued `timestamp` now. Also called by onstatechange()'s
+ *  STOPPED/PAUSED branches (videoControl.ts) before they read or clear the
+ *  readout, so STOPPED's `startTime` reset uses the last frame's position
+ *  and a queued frame can't redraw the marker or re-create the readout
+ *  after them. */
+export function flushPendingTimestampReadout(): void {
+  if (pendingTimestampFrame !== null) {
+    cancelAnimationFrame(pendingTimestampFrame);
+    pendingTimestampFrame = null;
+  }
+  const pending = pendingTimestamp;
+  pendingTimestamp = null;
+  if (pending === null) {
+    return;
+  }
+  try {
+    if ('playbackPlayType' in pending) {
+      onPlayerFrameRendered(pending.playbackPlayType);
+    }
+    updateTimestampReadout(pending.dateStr, pending.timeStr, pending.isUtcDigits, pending.moveTimelineMarker);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/** Drops a queued `timestamp` -- for a caller that writes the readout itself
+ *  (an item click), which an older queued frame must not overwrite. */
+function discardPendingTimestampReadout(): void {
+  if (pendingTimestampFrame !== null) {
+    cancelAnimationFrame(pendingTimestampFrame);
+    pendingTimestampFrame = null;
+  }
+  pendingTimestamp = null;
+}
+
+/** `toISOString()` once, split into the readout's date and time digits. */
+function splitIsoDigits(value: unknown): [string, string] {
+  const iso = new Date(value as any).toISOString();
+  const tIndex = iso.indexOf('T');
+  return [iso.slice(0, tIndex), iso.slice(tIndex + 1).replace(/Z$/i, '')];
+}
+
+/** FR-7.7. v2.94: the date math runs once per event (one `toISOString()`),
+ *  and everything that touches the DOM is coalesced to one animation frame
+ *  -- see queueTimestampReadout() above. */
 export function ontimestamp(timestamp: any): void {
   const elementPlayer = state.getSelectedPlayer();
   try {
-    switch (timestamp.detail.mode) {
-      case 'live': {
-        if (timestamp.detail.local !== undefined && timestamp.detail.local !== null) {
-          updateTimestampReadout(
-            new Date(timestamp.detail.local).toISOString().split('T')[0],
-            new Date(timestamp.detail.local).toISOString().split('T')[1].replace(/Z/gi, ''),
-            false,
-          );
-        } else {
-          updateTimestampReadout(
-            new Date(timestamp.detail.timestamp).toISOString().split('T')[0],
-            new Date(timestamp.detail.timestamp).toISOString().split('T')[1].replace(/Z/gi, ''),
-            true,
-          );
-        }
-        break;
-      }
-      case 'playback': {
-        // FR-14: the marker only reflects an actually-playing position --
-        // when paused/stopped, ontimestamp() stops firing new frames
-        // entirely, which would otherwise leave a stale line frozen at the
-        // last position forever; onstatechange() (videoControl.ts) is what
-        // actually clears it on PAUSED/STOPPED, this guard just keeps a
-        // late-arriving in-flight timestamp from re-drawing it in between.
-        // Previously computed the marker's own Date separately here (a
-        // parallel GMT-aware `currentTimeBar`, branching on `#use_gmt`/
-        // device type) instead of reusing this exact call's own
-        // dateStr/timeStr -- see updateTimestampReadout()'s own comment for
-        // why that could drift from what this readout displays.
-        const isPlaying = elementPlayer.readyState === RTSPOverWebSocketPlayState.PLAYING;
-        // FR-6.11 v2.34: a frame actually being rendered is proof a live
-        // player instance exists -- self-corrects #forward/#backward back
-        // to enabled if a 'playerstatechange'/'statechange' ordering hiccup
-        // left them stuck disabled after playback actually resumed. See
-        // videoControl.ts's onPlayerFrameRendered() and MEMORY.md.
-        onPlayerFrameRendered(elementPlayer.playType);
-        if (timestamp.detail.local !== undefined && timestamp.detail.local !== null) {
-          updateTimestampReadout(
-            new Date(timestamp.detail.local).toISOString().split('T')[0],
-            new Date(timestamp.detail.local).toISOString().split('T')[1].replace(/Z/gi, ''),
-            false,
-            isPlaying,
-          );
-        } else {
-          updateTimestampReadout(
-            new Date(timestamp.detail.timestamp).toISOString().split('T')[0],
-            new Date(timestamp.detail.timestamp).toISOString().split('T')[1].replace(/Z/gi, ''),
-            true,
-            isPlaying,
-          );
-        }
-        break;
-      }
+    const detail = timestamp.detail;
+    if (detail.mode !== 'live' && detail.mode !== 'playback') {
+      return;
     }
+    // `local` (device-local digits) when the player reports it, otherwise the
+    // true-UTC `timestamp` -- see updateTimestampReadout()'s isUtcDigits.
+    const hasLocal = detail.local !== undefined && detail.local !== null;
+    const [dateStr, timeStr] = splitIsoDigits(hasLocal ? detail.local : detail.timestamp);
+    if (detail.mode === 'live') {
+      queueTimestampReadout({ dateStr, timeStr, isUtcDigits: !hasLocal, moveTimelineMarker: true });
+      return;
+    }
+    // FR-14: the marker only reflects an actually-playing position --
+    // when paused/stopped, ontimestamp() stops firing new frames
+    // entirely, which would otherwise leave a stale line frozen at the
+    // last position forever; onstatechange() (videoControl.ts) is what
+    // actually clears it on PAUSED/STOPPED, this guard just keeps a
+    // late-arriving in-flight timestamp from re-drawing it in between.
+    // The marker's Date comes from this exact readout's dateStr/timeStr
+    // (v2.18) -- see updateTimestampReadout()'s own comment.
+    // FR-6.11 v2.34: a rendered frame is proof a live player instance
+    // exists -- onPlayerFrameRendered() (videoControl.ts, called from the
+    // flush) self-corrects #forward/#backward back to enabled if a
+    // 'playerstatechange'/'statechange' ordering hiccup left them stuck
+    // disabled after playback actually resumed. See MEMORY.md.
+    queueTimestampReadout({
+      dateStr,
+      timeStr,
+      isUtcDigits: !hasLocal,
+      moveTimelineMarker: elementPlayer.readyState === RTSPOverWebSocketPlayState.PLAYING,
+      playbackPlayType: elementPlayer.playType,
+    });
   } catch (error) {
     console.error(error);
   }

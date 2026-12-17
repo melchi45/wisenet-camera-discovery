@@ -131,6 +131,7 @@
 | 2.14 | 2026-12-16 | Youngho Kim | SRS.md FR-7.9 v2.91: Playback UI. `window.html` (transport group, filter row, legend), new `css/playback-ui.css` (copied by `scripts/build.js`), `videoControl.ts` `goLive()`, `playback.ts` readout, `playbackCalendar.ts` visibility; Event Timeline FR-17. See "FR-7.9: Playback UI" below. |
 | 2.15 | 2026-12-16 | Youngho Kim | SRS.md FR-6.4 v2.92: I Frame Only wired (`videoControl.ts` `onchangeiframe()`, `playerEvents.ts` initial checked state); Go Live's wait-for-STOPPED logic generalized into `runAfterStop()`. Player-side fix: rtsp-over-websocket REQ-PLY-148. |
 | 2.16 | 2026-12-16 | Youngho Kim | SRS.md FR-4.12.5 v2.93: connection form layout. `window.html`'s `#device` is a label-above grid (`.connect-fields` > `.connect-grid-target` + `#user` > `.connect-grid-account`, then `.connect-option`, `.connect-footer`); `control-panel.css` lays it out with a container query; `connectionPanel.ts` adds the `attention` phase. See "FR-4.12.5: Connection form layout" below. |
+| 2.17 | 2026-12-16 | Youngho Kim | SRS.md FR-7.7 v2.94 / FR-7.8.7: `timestamp` work coalesced to one animation frame (`playback.ts`'s `queueTimestampReadout()`/`flushPendingTimestampReadout()`); generation counters drop replies to superseded Calendar/manual searches. See "FR-7.9: Playback UI" → "Efficiency (v2.17)" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -1171,6 +1172,22 @@ From a review of a Playback screenshot (the user asked for one, then for all of 
 STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first
 and finishes on the STOPPED `statechange` (subscribed via `playerEventHub`, FR-6.15), falling back
 after 5 s.
+
+**Efficiency (v2.17).** From the user's review of the Playback screen, two fixes:
+
+- *Frame-rate work.* `ontimestamp()` used to rebuild four `Date`s, look up six elements and write
+  the readout, the marker and the step buttons on every decoded frame. It now only computes the
+  digits and stores them as the pending value; `requestAnimationFrame` runs
+  `flushPendingTimestampReadout()` at most once per paint with the newest one. STOPPED/PAUSED flush
+  first (STOPPED reads the readout's last position into `startTime`; neither may be undone by a frame
+  queued before it), and the drag-seek readout write discards the pending value. `videoControl.ts`
+  imports the flush from `playback.ts`, which already imports `onPlayerFrameRendered` from it — a
+  circular import that is safe because neither side calls the other at module load.
+- *Superseded replies.* Every Calendar search kind has a generation counter (`playbackCalendar.ts`'s
+  `monthSearchSeq`/`timelineSearchSeq`, `playback.ts`'s `manualTimelineSearchSeq`). A reply whose
+  generation is no longer current is dropped, and a superseded Overlapped Id reply does not chain
+  into `getTimeline()`. Nothing is aborted (no `AbortSignal` in `SunapiManager`), which also keeps
+  the request sequencing FR-7.8.5 relies on for the digest-auth race unchanged.
 
 **I Frame Only (v2.15).** `#iframe` used to share FR-6.4's handler, which only applies `#framedrop`,
 and the player's `iframe` attribute turned itself on for any change. With rtsp-over-websocket

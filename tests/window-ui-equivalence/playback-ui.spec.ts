@@ -225,3 +225,101 @@ test.describe('FR-7.9 Playback UI (new page only)', () => {
     await page.context().close();
   });
 });
+
+// TC-82 -- SRS FR-7.7 v2.94 / FR-7.8.7 (src/shared-v2/ only): per-frame
+// `timestamp` work is coalesced to one animation frame, and a reply to a
+// superseded Calendar search is ignored.
+test.describe('FR-7.7/FR-7.8.7 Playback efficiency (new page only)', () => {
+  /** Resolves after two animation frames -- any queued flush has run. */
+  async function afterPaint(page: Page): Promise<void> {
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  }
+
+  test('TC-82a: a burst of timestamp events writes the readout once, with the newest value', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    await dispatchTimestamp(page, Date.UTC(2026, 11, 16, 12, 0, 0, 0));
+    await expect(page.locator('#timestamp_readout')).toHaveText('2026-12-16 12:00:00.000');
+
+    const writes = await page.evaluate(async () => {
+      const readout = document.getElementById('timestamp_readout')!;
+      let count = 0;
+      const observer = new MutationObserver((records) => { count += records.length; });
+      observer.observe(readout, { childList: true, characterData: true, subtree: true });
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const base = Date.UTC(2026, 11, 16, 12, 0, 1, 0);
+      for (let i = 0; i < 50; i += 1) {
+        el.dispatchEvent(new CustomEvent('timestamp', { detail: { mode: 'live', local: base + i * 40, timestamp: base + i * 40 } }));
+      }
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      observer.disconnect();
+      return count;
+    });
+    expect(writes).toBe(1);
+    await expect(page.locator('#timestamp_readout')).toHaveText('2026-12-16 12:00:02.960');
+    await expect(page.locator('#timestamp_time')).toHaveValue('12:00:02.960');
+    await page.context().close();
+  });
+
+  test('TC-82b: STOPPED right after a queued timestamp applies it first and nothing re-creates the readout', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    const lastTime = await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      // Captures what STOPPED reads before it removes the inputs.
+      const realRemove = Element.prototype.remove;
+      let seen: string | null = null;
+      Element.prototype.remove = function (this: Element) {
+        if (this.id === 'timestamp_time') {
+          seen = (this as HTMLInputElement).value;
+        }
+        return realRemove.call(this);
+      };
+      const ms = Date.UTC(2026, 11, 16, 9, 30, 15, 250);
+      el.dispatchEvent(new CustomEvent('timestamp', { detail: { mode: 'live', local: ms, timestamp: ms } }));
+      const readyState = (window as any).RTSPOverWebSocketPlayState.STOPPED;
+      el.dispatchEvent(new CustomEvent('statechange', { detail: { readyState, elementId: el.id } }));
+      Element.prototype.remove = realRemove;
+      return seen;
+    });
+    expect(lastTime).toBe('09:30:15.250');
+    await afterPaint(page);
+    expect(await page.locator('#timestamp_readout').count()).toBe(0);
+    expect(await page.locator('#timestamp_date').count()).toBe(0);
+    await page.context().close();
+  });
+
+  test('TC-82c: a search superseded before its Overlapped Id reply arrives sends no Timeline request of its own', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    // Hold the next Overlapped Id request, so the second click starts while
+    // the first is still in flight and the first reply lands last.
+    let held = false;
+    await page.route(/msubmenu=overlapped/, async (route: any) => {
+      if (!held) {
+        held = true;
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      await route.continue();
+    });
+    const timelineRequests: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes('msubmenu=timeline')) {
+        timelineRequests.push(req.url());
+      }
+    });
+
+    // The 1D preset (a "now"-relative range, never cached -- FR-7.8.8), so
+    // both clicks really go to the network; a repeated day click would be
+    // served from the cache since v2.96.
+    const preset = page.locator('#timeline .event-timeline-preset-btn', { hasText: /^1D$/ });
+    await preset.click();
+    await page.waitForTimeout(100);
+    await preset.click();
+    // Past the held reply's 1.5 s, plus slack for its (suppressed) follow-up.
+    await page.waitForTimeout(2500);
+
+    expect(held).toBe(true);
+    expect(timelineRequests.length).toBe(1);
+    await expect(page.locator('#timeline .event-timeline-item').first()).toBeVisible();
+    await page.context().close();
+  });
+});
+
