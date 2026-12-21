@@ -1,0 +1,50 @@
+name: Claude Code Review
+
+# Automatic PR review by Claude (anthropics/claude-code-action, code-review plugin).
+# Runs when a PR is opened, updated, reopened, or marked ready for review, and posts
+# its findings on the PR itself — an inline comment per issue, or one summary comment
+# when it finds none. Claude skips drafts, closed PRs, trivial/automated PRs, and PRs
+# it has already commented on. Repository rules in CLAUDE.md are part of the review.
+#
+# Setup (one-time, repo admin):
+#   1. Install the Claude GitHub App on this repo: https://github.com/apps/claude
+#   2. Add ONE of these repository secrets (Settings → Secrets and variables → Actions):
+#        - CLAUDE_CODE_OAUTH_TOKEN  (Claude subscription; generate with `claude setup-token`)
+#        - ANTHROPIC_API_KEY        (Claude Console API key)
+#      Only the one you set is used; the other stays empty.
+#
+# Like ci.yml, PRs opened from a fork get no secrets, so the review only runs on PRs
+# from branches of this repository.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
+          plugins: "code-review@claude-plugins-official"
+          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
+          # Needed so the action starts the MCP server that posts inline comments.
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
