@@ -6,6 +6,33 @@
 import { Browser, Page, expect } from '@playwright/test';
 import { MOCK_SUNAPI_PORT, NEW_URL, OLD_URL } from '../../playwright.config';
 
+/** Puts both page servers' in-memory /settings back to the fixture default
+ *  (auto discovery OFF). The equivalence-test-server keeps this flag for the
+ *  whole run, so a test that turns it on and is cut short (or closes its
+ *  contexts before the page's fire-and-forget POST lands) would otherwise
+ *  leave #init disabled for every later test on that page. */
+export async function resetServerSettings(): Promise<void> {
+  for (const base of [OLD_URL, NEW_URL]) {
+    const res = await fetch(`${base}/settings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ autoDiscoveryEnabled: false }),
+    });
+    if (!res.ok) throw new Error(`resetServerSettings: ${base} answered ${res.status}`);
+  }
+}
+
+/** Clicks the auto-discovery toggle on one page and waits until that page's
+ *  POST /settings has been answered, so a reload or context close right
+ *  after it can't drop the save. */
+export async function toggleAutoDiscovery(page: Page): Promise<void> {
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith('/settings') && r.request().method() === 'POST',
+  );
+  await page.locator('#auto_discovery_toggle').evaluate((el: HTMLInputElement) => el.click());
+  await saved;
+}
+
 export interface BothPages {
   oldPage: Page;
   newPage: Page;
@@ -16,6 +43,7 @@ export interface BothPages {
  *  chosen because each page keeps independent socket.ts/discovery state,
  *  never shares cookies/storage). */
 export async function openBothPages(browser: Browser): Promise<BothPages> {
+  await resetServerSettings();
   const oldContext = await browser.newContext({ ignoreHTTPSErrors: true });
   const newContext = await browser.newContext({ ignoreHTTPSErrors: true });
   const oldPage = await oldContext.newPage();

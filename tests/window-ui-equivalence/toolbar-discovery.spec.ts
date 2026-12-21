@@ -1,12 +1,15 @@
 // TC-1..TC-6 -- SRS FR-1 (Toolbar) and FR-2 (Discovery result panel).
 import { test, expect } from '@playwright/test';
 import { MOCK_SUNAPI_PORT } from '../../playwright.config';
-import { openBothPages, startDiscoveryBoth, expectSameState, BothPages } from './support';
+import { openBothPages, startDiscoveryBoth, expectSameState, toggleAutoDiscovery, resetServerSettings, BothPages } from './support';
 
 test.describe('FR-1 Toolbar', () => {
   let pages: BothPages;
   test.beforeEach(async ({ browser }) => { pages = await openBothPages(browser); });
-  test.afterEach(async () => { await pages.close(); });
+  test.afterEach(async () => {
+    await pages.close();
+    await resetServerSettings();
+  });
 
   test('TC-1: #init/#disconnect disabled state flips identically', async () => {
     await expectSameState(pages, '#init', ['disabled']);
@@ -26,8 +29,8 @@ test.describe('FR-1 Toolbar', () => {
   test('TC-2: #auto_discovery_toggle persists via /settings and round-trips on reload', async () => {
     await expectSameState(pages, '#auto_discovery_toggle', ['checked']);
 
-    await pages.oldPage.locator('#auto_discovery_toggle').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#auto_discovery_toggle').evaluate((el: HTMLInputElement) => el.click());
+    await toggleAutoDiscovery(pages.oldPage);
+    await toggleAutoDiscovery(pages.newPage);
     await expectSameState(pages, '#auto_discovery_toggle', ['checked']);
     await expectSameState(pages, '#init', ['disabled']);
 
@@ -38,9 +41,13 @@ test.describe('FR-1 Toolbar', () => {
     await expectSameState(pages, '#auto_discovery_toggle', ['checked']);
     await expectSameState(pages, '#init', ['disabled']);
 
-    // Reset back to off so later tests in this file get a clean #init.
-    await pages.oldPage.locator('#auto_discovery_toggle').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#auto_discovery_toggle').evaluate((el: HTMLInputElement) => el.click());
+    // Reset back to off so later tests get a clean #init. Waiting for each
+    // POST matters: afterEach closes both contexts right away, which used to
+    // cancel the new page's save now and then and leave auto discovery ON on
+    // its server -- every later startDiscoveryBoth() then timed out on a
+    // disabled #init (TC-4..6 and FR-7 TC-15..18 on CI).
+    await toggleAutoDiscovery(pages.oldPage);
+    await toggleAutoDiscovery(pages.newPage);
   });
 
   test('TC-3: dark-mode switch flips data-theme + icon + label identically', async () => {
