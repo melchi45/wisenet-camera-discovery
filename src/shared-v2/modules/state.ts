@@ -82,6 +82,12 @@ class State {
   // fetch -- see docs/event-timeline-component/.
   dynamicRuleEntries: any[] = [];
 
+  // event-timeline FR-23 (window-ui FR-7.9.9 v3.06) -- last-fetched
+  // getDynamicRulesOptions() entries (`[{Channel, EventSources: [{Type,
+  // Type_<Language>, ...}]}]`), a fallback for a configured rule's event
+  // type name when its own `EventSources[].EventName_<Language>` is missing.
+  dynamicRuleOptions: any[] = [];
+
   // FR-7.3
   timelineRangeSwitch: SwitchController | null = null;
 

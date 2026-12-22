@@ -658,7 +658,7 @@ async function routeTimeline(page: Page, build: (day: string, call: number) => {
  *  current window, computed from two items' own pixel positions. */
 async function clickNormalRowAt(page: Page, refA: string, refB: string, hhmmss: string): Promise<void> {
   const point = await page.evaluate(({ refA, refB, hhmmss }) => {
-    const byTitle = (t: string) => [...document.querySelectorAll<HTMLElement>('#timeline .event-timeline-item.evt-normal[data-item-id$="__group"]')].find((e) => e.title.includes(t))!;
+    const byTitle = (t: string) => [...document.querySelectorAll<HTMLElement>('#timeline .event-timeline-item.evt-normal[data-item-id$="__group"]')].find((e) => (e.getAttribute('aria-label') ?? '').includes(t))!;
     const a = byTitle(refA).getBoundingClientRect();
     const b = byTitle(refB).getBoundingClientRect();
     const toSec = (t: string) => { const [h, m, s] = t.split(':').map(Number); return h * 3600 + m * 60 + s; };
@@ -702,7 +702,7 @@ test.describe('FR-6.3/FR-6.9/FR-7.6 v3.02 selecting a Playback time (new page on
     const rule = page.locator('#event_rules_type');
     const values = await rule.evaluate((el: HTMLSelectElement) => [...el.options].map((o) => o.value));
     await rule.selectOption(values[values.length - 1]);
-    await page.waitForFunction(() => [...document.querySelectorAll('#timeline .event-timeline-item')].some((e) => (e as HTMLElement).title.includes('14:30:00')));
+    await page.waitForFunction(() => [...document.querySelectorAll('#timeline .event-timeline-item')].some((e) => (e.getAttribute('aria-label') ?? '').includes('14:30:00')));
     // Same element: updated in place, not remounted.
     await expect(page.locator('#timeline .event-timeline[data-tc92b="1"]')).toHaveCount(1);
     await clickNormalRowAt(page, '14:30:00', '20:00:00', '14:30:30');
@@ -790,6 +790,88 @@ test.describe('event-timeline FR-22 one-row toolbar (new page only)', () => {
     await expect.poll(async () => captionWidth(page)).toBeGreaterThan(10);
     const wideCenters = await groupCenters(page);
     expect(Math.max(...wideCenters) - Math.min(...wideCenters)).toBeLessThanOrEqual(4);
+    await page.context().close();
+  });
+});
+
+// TC-94 -- event-timeline FR-23 (v2.26), SRS FR-7.9.9 v3.06: each detail row
+// shows its event type and item count under the RuleName, and hovering an
+// item shows a card (RuleName, time range, type · Rule# · channel) in place
+// of the native tooltip. The type comes from dynamicrules' own
+// EventName_<Language>, else dynamicrulesoptions' Type_<Language>.
+test.describe('event-timeline FR-23 lane sub-labels and hover card (new page only)', () => {
+  const ruleItems = (day: string) => [
+    { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 12:00:00` },
+    { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+    { Result: 3, Type: 'Rule1', StartTime: `${day} 11:00:00`, EndTime: `${day} 11:20:00` },
+    { Result: 4, Type: 'Rule2', StartTime: `${day} 10:40:00`, EndTime: `${day} 10:50:00` },
+  ];
+  // Rule 1 (Rule2 in the Timeline) loses its EventName_Korean, so its type
+  // must come from dynamicrulesoptions' Type_English instead.
+  const dropRule2EventName = async (page: Page) => {
+    await page.route(/msubmenu=dynamicrules(&|$)/, async (route: any) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      for (const source of body.Rules[1].EventSources) delete source.EventName_Korean;
+      await route.fulfill({ response, json: body });
+    });
+  };
+  const sublabel = (page: Page, label: string) => page.locator('#timeline .event-timeline-detail-row', { has: page.locator('.event-timeline-row-label', { hasText: label }) })
+    .locator('.event-timeline-row-sublabel');
+
+  test('TC-94: rows show type · count under the RuleName; hovering an item shows the card, pressing hides it', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, async (p) => { await dropRule2EventName(p); await routeTimeline(p, ruleItems); });
+    await expect(sublabel(page, 'Normal')).toHaveText('Recording · 1');
+    await expect(sublabel(page, '움직임 감지 (CH1)')).toHaveText('움직임 감지 · 2');
+    await expect(sublabel(page, '화재 조기 감지 (CH1)')).toHaveText('Early fire detection · 1');
+    await expect(page.locator('#timeline .event-timeline-detail-row').first()).toHaveClass(/event-timeline-row-has-sublabel/);
+
+    const item = page.locator('#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="2__group"]');
+    expect(await item.getAttribute('title')).toBeNull();
+    await expect(item).toHaveAttribute('aria-label', /움직임 감지 \(CH1\)/);
+    const box = (await item.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const card = page.locator('#timeline .event-timeline-tooltip');
+    await expect(card).toBeVisible();
+    await expect(card.locator('.event-timeline-tooltip-title')).toHaveText('움직임 감지 (CH1)');
+    await expect(card.locator('.event-timeline-tooltip-time')).toContainText('10:00:00 – ');
+    await expect(card.locator('.event-timeline-tooltip-detail')).toHaveText('움직임 감지 · Rule1 · CH1');
+
+    await page.mouse.down();
+    await expect(card).toBeHidden();
+    await page.mouse.up();
+    await page.mouse.move(5, 5);
+    await expect(card).toBeHidden();
+    await page.context().close();
+  });
+
+  // TC-95 -- FR-23 v2.26: the playhead used a fixed 150 px label column, but
+  // CSS narrows it on hosts at most 768 px wide (the usual width under the
+  // video), so it was drawn to the right of the time it marks. A fresh mount
+  // puts the playhead on the first item's start.
+  test('TC-95: on a narrow host the playhead sits on the first item\'s start (label column measured, not assumed)', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, ruleItems));
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    const header = page.locator('#timeline .event-timeline-axis-spacer');
+    await expect.poll(async () => Math.round((await header.boundingBox())!.width)).toBe(120);
+    const line = page.locator('#timeline .event-timeline-rows > .event-timeline-custom-time');
+    const firstItem = page.locator('#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="1__group"]');
+    await expect.poll(async () => {
+      const lineBox = await line.boundingBox();
+      const itemBox = await firstItem.boundingBox();
+      return lineBox !== null && itemBox !== null ? Math.abs(lineBox.x + lineBox.width / 2 - itemBox.x) : Infinity;
+    }).toBeLessThanOrEqual(2);
+
+    // Dragging the playhead still works (a press that moves is a drag, not a
+    // click-through).
+    const hit = page.locator('#timeline .event-timeline-custom-time-hit');
+    const hitBox = (await hit.boundingBox())!;
+    const before = (await line.boundingBox())!.x;
+    await page.mouse.move(hitBox.x + hitBox.width / 2, hitBox.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(hitBox.x + hitBox.width / 2 + 120, hitBox.y + 10, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(async () => Math.round((await line.boundingBox())!.x - before)).toBeGreaterThan(100);
     await page.context().close();
   });
 });

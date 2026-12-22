@@ -70,6 +70,11 @@ export interface EventTimelineRow {
   /** Exactly one row should set this -- rendered above the detail rows as
    *  the collapsible "ALL EVENTS" mini-overview/zoom-scrubber strip. */
   overview?: boolean;
+  /** FR-23 (v2.26): a second, muted line under a detail row's label -- e.g.
+   *  the event type and item count ("Motion detection · 4"). Rows that set it
+   *  are taller (`.event-timeline-row-has-sublabel`). Ignored for the
+   *  overview row. */
+  sublabel?: string;
 }
 
 export interface EventTimelineItem {
@@ -82,6 +87,9 @@ export interface EventTimelineItem {
   /** Color class -- one of timeline.css's existing --evt-<class>-* keys
    *  ("normal", "motiondetection", "unknown", ...). */
   className: string;
+  /** FR-23 (v2.26): an extra line for the hover card under the label and
+   *  the time range, e.g. "Motion detection · Rule1 · CH1". */
+  detail?: string;
   /** Passthrough for the caller's own click handling -- never read by this
    *  component itself. */
   raw?: unknown;
@@ -281,6 +289,9 @@ const DRAG_THRESHOLD_PX = 4;
 const MIN_LABELED_ITEM_WIDTH_PX = 46;
 /** FR-21: how far (px) from an item a click still selects it. */
 const ITEM_PICK_TOLERANCE_PX = 4;
+// The label column's width when it cannot be measured (FR-23 v2.26: the
+// real width comes from rowHeaderWidthPx(), since CSS narrows the column to
+// 120 px on hosts at most 768 px wide).
 const ROW_HEADER_WIDTH_PX = 150;
 const AXIS_TICK_COUNT = 5;
 /** FR-20 (v2.23): minimum track width per axis interval. A label such as
@@ -806,7 +817,21 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       const label = document.createElement('span');
       label.className = `event-timeline-row-label ${row.colorClass ?? ''}`;
       label.textContent = row.label;
-      header.append(collapseSpacer, label);
+      if (row.sublabel !== undefined && row.sublabel !== '') {
+        // FR-23: label over sublabel. The label element itself is unchanged
+        // (same class and text), only wrapped.
+        rowEl.classList.add('event-timeline-row-has-sublabel');
+        const labels = document.createElement('span');
+        labels.className = 'event-timeline-row-labels';
+        const sublabel = document.createElement('span');
+        sublabel.className = 'event-timeline-row-sublabel';
+        sublabel.textContent = row.sublabel;
+        labels.append(label, sublabel);
+        header.append(collapseSpacer, labels);
+        header.title = `${row.label} · ${row.sublabel}`;
+      } else {
+        header.append(collapseSpacer, label);
+      }
       rowEl.append(header);
 
       const trackEl = document.createElement('div');
@@ -821,6 +846,70 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
 
   wireZoomPan(rowsContainer);
 
+  // ---- Hover card (FR-23, v2.26) -------------------------------------------
+  // One card for the whole widget, delegated from rowsWrapper so it survives
+  // setData() and every re-render. Shown only while no button is pressed, so
+  // it never sits over a pan, a resize or a playhead drag.
+  const tooltipEl = document.createElement('div');
+  tooltipEl.className = 'event-timeline-tooltip';
+  tooltipEl.setAttribute('role', 'tooltip');
+  tooltipEl.hidden = true;
+  root.append(tooltipEl);
+  let tooltipItemId: string | null = null;
+
+  function hideTooltip(): void {
+    tooltipEl.hidden = true;
+    tooltipItemId = null;
+  }
+
+  function showTooltip(itemEl: HTMLElement, item: EventTimelineItem, clientX: number): void {
+    if (tooltipItemId !== item.id) {
+      tooltipItemId = item.id;
+      const evtClass = item.className.split(/\s+/).find((c) => c.startsWith('evt-')) ?? '';
+      const title = document.createElement('span');
+      title.className = `event-timeline-tooltip-title ${evtClass}`;
+      title.textContent = item.label;
+      const time = document.createElement('span');
+      time.className = 'event-timeline-tooltip-time';
+      const durationMs = (item.end ?? item.start).getTime() - item.start.getTime();
+      time.textContent = item.end && durationMs > 0
+        ? `${formatTick(item.start)} – ${formatTick(item.end)} · ${formatDuration(durationMs)}`
+        : formatTick(item.start);
+      const lines: HTMLElement[] = [title, time];
+      if (item.detail !== undefined && item.detail !== '') {
+        const detail = document.createElement('span');
+        detail.className = 'event-timeline-tooltip-detail';
+        detail.textContent = item.detail;
+        lines.push(detail);
+      }
+      tooltipEl.replaceChildren(...lines);
+    }
+    tooltipEl.hidden = false;
+    const rootRect = root.getBoundingClientRect();
+    const itemRect = itemEl.getBoundingClientRect();
+    const cardWidth = tooltipEl.offsetWidth;
+    const left = clamp(clientX - rootRect.left + 12, 4, Math.max(4, rootRect.width - cardWidth - 4));
+    tooltipEl.style.left = `${left}px`;
+    tooltipEl.style.top = `${itemRect.bottom - rootRect.top + 6}px`;
+  }
+
+  rowsWrapper.addEventListener('pointermove', (event) => {
+    if (event.buttons !== 0) {
+      hideTooltip();
+      return;
+    }
+    const itemEl = (event.target as HTMLElement | null)?.closest<HTMLElement>('.event-timeline-item') ?? null;
+    const item = itemEl?.dataset.itemId !== undefined ? itemsById.get(itemEl.dataset.itemId) : undefined;
+    if (itemEl === null || item === undefined) {
+      hideTooltip();
+      return;
+    }
+    showTooltip(itemEl, item, event.clientX);
+  });
+  rowsWrapper.addEventListener('pointerleave', hideTooltip);
+  rowsWrapper.addEventListener('pointerdown', hideTooltip);
+  rowsWrapper.addEventListener('wheel', hideTooltip, { passive: true });
+
   const axisRow = document.createElement('div');
   axisRow.className = 'event-timeline-axis-row';
   const axisSpacer = document.createElement('div');
@@ -833,6 +922,17 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   container.append(root);
 
   // ---- Scale / zoom-window math ------------------------------------------
+  /** FR-23 (v2.26): the label column's real width, read from the axis
+   *  row's spacer (same grid column as every row header). The math below
+   *  used the 150 px constant, but CSS narrows the column on hosts at most
+   *  768 px wide -- the usual width under the video -- so the playhead, its
+   *  drag and the double-click time were all offset by the difference. */
+  function rowHeaderWidthPx(): number {
+    const spacer = root.querySelector<HTMLElement>('.event-timeline-axis-spacer');
+    const width = spacer?.getBoundingClientRect().width ?? 0;
+    return width > 0 ? width : ROW_HEADER_WIDTH_PX;
+  }
+
   function timeToRatio(t: number, start: number, end: number): number {
     return (t - start) / (end - start);
   }
@@ -994,8 +1094,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       // double-click on empty track space, where there's no item to fall
       // back on.
       const rect = trackEl.getBoundingClientRect();
-      const trackWidthPx = Math.max(rect.width - ROW_HEADER_WIDTH_PX, 0);
-      const ratio = trackWidthPx > 0 ? clamp((clientX - rect.left - ROW_HEADER_WIDTH_PX) / trackWidthPx, 0, 1) : 0;
+      const headerPx = rowHeaderWidthPx();
+      const trackWidthPx = Math.max(rect.width - headerPx, 0);
+      const ratio = trackWidthPx > 0 ? clamp((clientX - rect.left - headerPx) / trackWidthPx, 0, 1) : 0;
       config.onDoubleClick(new Date(ratioToTime(ratio, windowStart, windowEnd)), matchedItem);
     }
   }
@@ -1175,14 +1276,16 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     if (isPoint) {
       el.className = `event-timeline-item event-timeline-item-point ${item.className}`;
       el.style.left = `${left}px`;
-      el.title = `${item.label} @ ${formatTick(item.start)}`;
+      // FR-23: the hover card replaces the native tooltip; the same text
+      // stays as the accessible name.
+      el.setAttribute('aria-label', `${item.label} @ ${formatTick(item.start)}`);
     } else {
       const right = timeToRatio((item.end as Date).getTime(), start, end) * widthPx;
       const barWidth = Math.max(right - left, 2);
       el.className = `event-timeline-item ${item.className}`;
       el.style.left = `${left}px`;
       el.style.width = `${barWidth}px`;
-      el.title = `${item.label} ${formatDuration(durationMs)} (${formatTick(item.start)} - ${formatTick(item.end as Date)})`;
+      el.setAttribute('aria-label', `${item.label} ${formatDuration(durationMs)} (${formatTick(item.start)} - ${formatTick(item.end as Date)})`);
       if (barWidth >= MIN_LABELED_ITEM_WIDTH_PX) {
         const labelEl = document.createElement('span');
         labelEl.className = 'event-timeline-item-label';
@@ -1315,14 +1418,15 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       // math anchored to el's actual positioning parent rather than relying
       // on the two happening to line up.
       const containerRect = rowsContainer.getBoundingClientRect();
-      const trackLeft = containerRect.left + ROW_HEADER_WIDTH_PX;
-      const trackWidth = Math.max(containerRect.width - ROW_HEADER_WIDTH_PX, 0);
+      const headerPx = rowHeaderWidthPx();
+      const trackLeft = containerRect.left + headerPx;
+      const trackWidth = Math.max(containerRect.width - headerPx, 0);
 
       const ratioFromEvent = (moveEvent: PointerEvent): number => clamp((moveEvent.clientX - trackLeft) / trackWidth, 0, 1);
 
       const onMove = (moveEvent: PointerEvent): void => {
         const ratio = ratioFromEvent(moveEvent);
-        const left = `${ROW_HEADER_WIDTH_PX + ratio * trackWidth}px`;
+        const left = `${headerPx + ratio * trackWidth}px`;
         el.style.left = left;
         if (customTimeEl !== null) {
           customTimeEl.style.left = left;
@@ -1333,6 +1437,21 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
         el.removeEventListener('pointermove', onMove);
         el.removeEventListener('pointerup', onUp);
         isDraggingCustomTime = false;
+        // FR-23 (v2.26): a press that never moved is a click on whatever
+        // the 9 px hit area covers. A fresh mount puts the playhead on the
+        // first item's start, so once the playhead was drawn in the right
+        // place (rowHeaderWidthPx()) the hit area sat on that item and a
+        // click on it started a zero-length drag instead of selecting it.
+        if (Math.abs(upEvent.clientX - downEvent.clientX) < DRAG_THRESHOLD_PX) {
+          renderCustomTime();
+          el.style.pointerEvents = 'none';
+          const below = document.elementFromPoint(upEvent.clientX, upEvent.clientY) as HTMLElement | null;
+          el.style.pointerEvents = '';
+          if (below !== null && rowsContainer.contains(below)) {
+            handleItemOrTrackActivation(below, rowsContainer, upEvent.clientX, false, upEvent.clientY);
+          }
+          return;
+        }
         const ratio = ratioFromEvent(upEvent);
         const newTime = new Date(ratioToTime(ratio, windowStart, windowEnd));
         customTime = newTime;
@@ -1395,11 +1514,12 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     if (isDraggingCustomTime) {
       return;
     }
-    const trackWidthPx = Math.max(rowsContainer.clientWidth - ROW_HEADER_WIDTH_PX, 0);
+    const headerPx = rowHeaderWidthPx();
+    const trackWidthPx = Math.max(rowsContainer.clientWidth - headerPx, 0);
     const rawRatio = timeToRatio(customTime.getTime(), windowStart, windowEnd);
     const visible = rawRatio >= 0 && rawRatio <= 1;
     const ratio = clamp(rawRatio, 0, 1);
-    const left = `${ROW_HEADER_WIDTH_PX + ratio * trackWidthPx}px`;
+    const left = `${headerPx + ratio * trackWidthPx}px`;
     customTimeEl.style.left = left;
     customTimeEl.style.display = visible ? '' : 'none';
     if (customTimeLabelEl !== null) {
@@ -1458,6 +1578,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       const previousStart = dataStart.getTime();
       const previousEnd = dataEnd.getTime();
       applyData(data);
+      hideTooltip();
       clearRows();
       buildRows();
       renderOverlappedIds(data.overlappedIds ?? [], data.selectedOverlappedId);

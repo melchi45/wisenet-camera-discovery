@@ -342,15 +342,24 @@
   color: var(--text-muted);
 }
 
-.event-timeline-row-label.evt-normal { color: var(--evt-normal-border); }
-.event-timeline-row-label.evt-motiondetection { color: var(--evt-motiondetection-border); }
-.event-timeline-row-label.evt-audiodetection { color: var(--evt-audiodetection-border); }
-.event-timeline-row-label.evt-facedetection { color: var(--evt-facedetection-border); }
-.event-timeline-row-label.evt-audioanalysis { color: var(--evt-audioanalysis-border); }
-.event-timeline-row-label.evt-videoanalysis { color: var(--evt-videoanalysis-border); }
-.event-timeline-row-label.evt-defocusdetection { color: var(--evt-defocusdetection-border); }
-.event-timeline-row-label.evt-unknown { color: var(--evt-unknown-border); }
-.event-timeline-row-label.evt-ai { color: var(--evt-ai-border); }
+.event-timeline-row-label.evt-normal,
+.event-timeline-tooltip-title.evt-normal { color: var(--evt-normal-border); }
+.event-timeline-row-label.evt-motiondetection,
+.event-timeline-tooltip-title.evt-motiondetection { color: var(--evt-motiondetection-border); }
+.event-timeline-row-label.evt-audiodetection,
+.event-timeline-tooltip-title.evt-audiodetection { color: var(--evt-audiodetection-border); }
+.event-timeline-row-label.evt-facedetection,
+.event-timeline-tooltip-title.evt-facedetection { color: var(--evt-facedetection-border); }
+.event-timeline-row-label.evt-audioanalysis,
+.event-timeline-tooltip-title.evt-audioanalysis { color: var(--evt-audioanalysis-border); }
+.event-timeline-row-label.evt-videoanalysis,
+.event-timeline-tooltip-title.evt-videoanalysis { color: var(--evt-videoanalysis-border); }
+.event-timeline-row-label.evt-defocusdetection,
+.event-timeline-tooltip-title.evt-defocusdetection { color: var(--evt-defocusdetection-border); }
+.event-timeline-row-label.evt-unknown,
+.event-timeline-tooltip-title.evt-unknown { color: var(--evt-unknown-border); }
+.event-timeline-row-label.evt-ai,
+.event-timeline-tooltip-title.evt-ai { color: var(--evt-ai-border); }
 
 /* Overview row */
 .event-timeline-overview-row {
@@ -769,6 +778,75 @@
   background: var(--accent);
 }
 
+/* FR-23 (v2.26): detail rows with a sublabel (event type · count) are two
+   lines tall; the hover card replaces the items' native tooltip. */
+.event-timeline {
+  position: relative;
+}
+
+.event-timeline-row.event-timeline-row-has-sublabel {
+  height: 32px;
+}
+
+.event-timeline-row-has-sublabel .event-timeline-row-track {
+  height: 32px;
+}
+
+.event-timeline-row-has-sublabel .event-timeline-item {
+  top: 7px;
+  bottom: 7px;
+}
+
+.event-timeline-row-labels {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.event-timeline-row-sublabel {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-timeline-tooltip {
+  position: absolute;
+  z-index: 20;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  font-size: 11px;
+  color: var(--font-color);
+  pointer-events: none;
+}
+
+.event-timeline-tooltip[hidden] {
+  display: none;
+}
+
+.event-timeline-tooltip-title {
+  font-weight: 600;
+}
+
+.event-timeline-tooltip-time {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-timeline-tooltip-detail {
+  color: var(--text-muted);
+}
+
 /* Narrow hosts: the group captions and field labels move off-screen (still
    read by screen readers and still in the DOM's text) so the controls fit
    on one row; each control also carries its own aria-label. */
@@ -796,7 +874,8 @@
 @container (max-width: 768px) {
   .event-timeline-row,
   .event-timeline-axis-row {
-    grid-template-columns: 84px 1fr;
+    /* FR-23 (v2.26): 84 -> 120 px, room for a RuleName and its sublabel. */
+    grid-template-columns: 120px 1fr;
   }
 
   .event-timeline-rule-type select {
