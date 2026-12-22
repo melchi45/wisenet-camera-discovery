@@ -40,6 +40,7 @@
 | 2.23 | 2026-12-17 | Youngho Kim | New FR-20: the axis picks its interval count from the track width, and the compact layout follows the widget's own width (container query) instead of the viewport. Needed once `docs/window-ui/SRS.md` FR-2.9 (v2.99) placed the widget in a narrow column on a wide screen. |
 | 2.24 | 2026-12-22 | Youngho Kim | New FR-21: item lookup is rebuilt by `setData()` (it was filled once at mount, so after an in-place update a click resolved against the first search's items), and a click picks the item by the time under the pointer instead of the bar drawn on top. Reported via `docs/window-ui/SRS.md` v3.02. |
 | 2.25 | 2026-12-22 | Youngho Kim | New FR-22: the toolbar fits one row at the widget's usual width and the overview strip reads as a day minimap. Step 1 of the timeline redesign (proposal "D", `docs/window-ui/SRS.md` FR-7.9.8 v3.05), approved directly by the user. |
+| 2.26 | 2026-12-22 | Youngho Kim | New FR-23: detail rows carry a sublabel (event type · item count) and items a hover card that replaces the native tooltip (`aria-label` keeps the text); the label column's width is measured instead of assumed (the playhead was drawn too far right on narrow hosts) and is 120 px there; a press on the playhead's hit area that does not move clicks what is under it. Step 2 of the timeline redesign (`docs/window-ui/SRS.md` FR-7.9.9 v3.06). |
 
 ## Interface
 
@@ -358,6 +359,24 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
      and a grab bar drawn at each edge. Dragging, edge-resizing and clicking through to items are
      unchanged (FR-3, FR-7).
   4. No id, class or visible word changes, and no behavior changes.
+
+- **FR-23 (row sublabels, hover card, label column, v2.26)**: step 2 of the timeline redesign.
+  1. `EventTimelineRow.sublabel` (optional) renders as a second, muted line under a detail row's
+     label; such rows are 32 px tall. The label element keeps its class and text, only wrapped.
+     The row header's `title` holds both lines, for a label cut off by the column.
+  2. `EventTimelineItem.detail` (optional) is the third line of a hover card shown while the pointer
+     is over an item with no button pressed: the item's label (in its event color), its time range
+     and duration (or a single time for a point item), then `detail`. A button press, the wheel,
+     leaving the rows or `setData()` hides it. Items no longer set `title` (it showed a second,
+     native tooltip); the same text is their `aria-label`.
+  3. The label column's width is read from the axis row's spacer, not assumed to be 150 px. On
+     hosts at most 768 px wide -- the usual width under the video -- CSS narrows the column, so the
+     playhead, its drag and the double-click time were all offset by the difference. The narrow
+     column is 120 px (was 84 px), room for a RuleName over its sublabel.
+  4. A press on the playhead's drag hit area that moves less than 4 px is a click on what lies
+     under it (FR-7/FR-21), not a zero-length seek. A fresh mount puts the playhead on the first
+     item's start, so once the playhead was drawn in the right place its hit area covered that
+     item.
 
 ## Non-functional requirements
 

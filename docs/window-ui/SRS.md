@@ -147,6 +147,7 @@
 | 3.03 | 2026-12-22 | Youngho Kim | FR-11.1 (DEVIATION): the player's `changefullscreen` no longer re-toggles `.fullscreen`; it only mirrors the state into `#fullscreen`. Needed for rtsp-over-websocket REQ-PLY-149 (issue #6, PR melchi45/rtsp-over-websocket#8), whose setter really enters/leaves, so the echo would leave fullscreen right after entering it. Works on 1.1.19 too. See DESIGN.md v2.26. |
 | 3.04 | 2026-12-22 | Youngho Kim | rtsp-over-websocket 1.1.20 (REQ-PLY-149/150, issues #6/#7): FR-6.9's `play()` `startTime` re-assignment (v3.02 workaround for #7) and FR-7.8.9's Escape `keyup` swallow (workaround for #6) are removed. See DESIGN.md v2.27. |
 | 3.05 | 2026-12-22 | Youngho Kim | FR-7.9.8: the Event Timeline toolbar fits one row at its usual width and the overview strip reads as a day minimap (event-timeline FR-22). Step 1 of the timeline redesign (proposal "D": one-row toolbar + day minimap + event list, plus lane sub-labels from `dynamicrules`/`dynamicrulesoptions`), approved directly by the user with the recommended options: app colors kept, list scoped to the zoom window and collapsed on narrow hosts, presets kept at 1H–1Y, one PR per step. See DESIGN.md v2.28. |
+| 3.06 | 2026-12-22 | Youngho Kim | FR-7.9.9: Event Timeline rows show their event type and item count under the RuleName, and items a hover card (event-timeline FR-23). The type is each configured rule's `EventSources[].EventName_<Language>` from `dynamicrules`, else `dynamicrulesoptions`' `Type_<Language>` for the same channel and `Type` (now also fetched, `state.dynamicRuleOptions`), else the raw `Type`. Also fixes the playhead drawn too far right on narrow hosts. Step 2 of 3. See DESIGN.md v2.29. |
 
 ## Conventions
 
@@ -1244,6 +1245,16 @@
      width in `#playback_dock` and the overview strip reads as a day minimap:
      `docs/event-timeline-component/SRS.md` FR-22. Step 1 of 3 of the approved redesign; steps 2
      (lane sub-labels and an item tooltip) and 3 (event list, previous/next event) follow.
+  9. **Row sublabels and hover card (v3.06).** `playback.ts`'s `updateTimeline()` gives each
+     detail row a sublabel -- `<event type> · <count>` for a Rule row, `Recording · <count>` for
+     Normal -- and each item a `detail` line, `<event type> · Rule<N> · CH<n>`
+     (`describeRule()`). The event type is the configured rule's (`state.dynamicRuleEntries`, same
+     `Rule<N>` = `Rule` + 1 offset as the label) `EventSources[].EventName_<Language>`, else
+     `getDynamicRulesOptions()`' `Type_<Language>` for that source's channel and `Type`, else the
+     raw `Type`; several sources join with " + ". `refreshEventRules()` now also fetches
+     `getDynamicRulesOptions(language)` into `state.dynamicRuleOptions`; a failure only loses that
+     fallback. A Rule with no cached entry shows its count alone and no detail line.
+     `docs/event-timeline-component/SRS.md` FR-23.
 
 ## FR-8: Audio
 

@@ -143,6 +143,7 @@
 | 2.26 | 2026-12-22 | Youngho Kim | SRS.md v3.03 FR-11.1: `screen.ts` gains `onPlayerFullscreenChange()` (mirrors into `#fullscreen`), which `playerEvents.ts` binds to `changefullscreen` instead of `onchangefullscreen`. New "Deviations from legacy behavior" bullet; TC-22 becomes new-page-only. |
 | 2.27 | 2026-12-22 | Youngho Kim | SRS.md v3.04: dependency `@melchi45/rtsp-over-websocket` ^1.1.20; `videoControl.ts`'s `play()` no longer re-assigns `startTime` (`lastSessionSelectionVersion` removed; the STOPPED rule keeps `playingSession`); `playbackCalendar.ts` no longer swallows the popup's Escape `keyup`. |
 | 2.28 | 2026-12-22 | Youngho Kim | SRS.md v3.05 FR-7.9.8: event-timeline FR-22 (CSS and `aria-label`s in `src/component/event-timeline/`; nothing in `src/shared-v2/` changes). |
+| 2.29 | 2026-12-22 | Youngho Kim | SRS.md v3.06 FR-7.9.9: `describeRule()` and the sublabel/detail fields in `playback.ts`; `state.dynamicRuleOptions`; `refreshEventRules()` fetches `getDynamicRulesOptions()` alongside `getDynamicRules()`. The `EventName_<Language>`-first order follows the real-device `dynamicrules` shape this page's mock copies (it carries the localized name per source), so `dynamicrulesoptions` is only a fallback. Not checked against a live camera in this step. |
 
 ## `src/shared-v2/` module structure
 
@@ -1215,6 +1216,7 @@ From a review of a Playback screenshot (the user asked for one, then for all of 
 | No calendar legend, no way back to Live | Legend; Go Live |
 | FrameDrop shown in Playback | Hidden in Playback |
 | Timeline toolbar wraps to three rows in `#playback_dock` (v3.05) | One row at its usual width, joined preset strip, captions off-screen when narrow; overview strip styled as a minimap (event-timeline FR-22) |
+| Timeline rows show only the RuleName; native tooltips (v3.06) | Sublabel `<type> · <count>`, hover card `<RuleName>` / time range / `<type> · Rule<N> · CH<n>` (event-timeline FR-23) |
 
 **Go Live ordering.** Switching Play Type to Live before the stop completes would make FR-6.9's
 STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first

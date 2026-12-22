@@ -206,6 +206,17 @@ function refreshEventRules(): void {
     .catch((error: any) => {
       changedebug('getDynamicRules (playback calendar) error: ' + fastJsonStringfy(error));
     });
+  // event-timeline FR-23: what each channel's event sources are called, a
+  // fallback for the timeline rows' event type when a configured rule's
+  // `EventName_<Language>` is missing (see playback.ts's describeRule()).
+  // Independent of the Rule select: a failure only loses that fallback.
+  state.getSunapiManager().getDynamicRulesOptions(language)
+    .then((options: any) => {
+      state.dynamicRuleOptions = Array.isArray(options) ? options : [];
+    })
+    .catch((error: any) => {
+      changedebug('getDynamicRulesOptions (playback calendar) error: ' + fastJsonStringfy(error));
+    });
 }
 
 /** FR-16 (docs/event-timeline-component/SRS.md): the Rule select's options

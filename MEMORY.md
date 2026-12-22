@@ -4387,3 +4387,19 @@ the event list and previous/next event.
   three rows at the real ~780 px column because its content was wider, not because of the markup.
 - Captions are hidden off-screen below 900 px with the clip pattern, not `display: none`, so screen
   readers keep them; TC-85 still reads their text.
+
+## Timeline redesign step 2: sublabels, hover card, and a playhead drawn in the wrong place (2026-12-22)
+
+- **Event type source.** A configured rule's `dynamicrules` entry already carries the localized type
+  per source (`EventSources[].EventName_<Language>`, in the real-device shape the mock copies), so
+  `dynamicrulesoptions` (`Type_<Language>`) is only the fallback, then the raw `Type`. Not checked
+  against a live camera in this step (no credentials in that session).
+- **The playhead was offset on narrow hosts since FR-20 (v2.23).** `event-timeline.ts` assumed a
+  150 px label column (`ROW_HEADER_WIDTH_PX`) for the playhead, its drag and the double-click time,
+  but CSS narrows the column at ≤ 768 px -- which, once FR-20 made that a container query, is the
+  usual width under the video. Now measured from the axis spacer (`rowHeaderWidthPx()`).
+- **Fixing it broke TC-92a**, which is the useful part: the playhead now sat exactly on the first
+  item's start (where a fresh mount puts it), and its 9 px drag hit area swallowed clicks on that
+  item. An unmoved press on the hit area is now forwarded as a click to what lies under it. Any
+  future pointer-events element over the rows needs the same check.
+- Items lost their `title` (it doubled the hover card); tests read `aria-label` instead.

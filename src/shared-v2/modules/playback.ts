@@ -360,6 +360,50 @@ function resolveEventLabel(type: string): string {
   return typeof entry?.RuleName === 'string' && entry.RuleName !== '' ? entry.RuleName : type;
 }
 
+/** event-timeline FR-23 (window-ui FR-7.9.9, v3.06): what a Timeline
+ *  result's raw "Rule<N>" Type is, for the row's sublabel and the hover
+ *  card -- `kind` (the event type name), `rule` ("Rule<N>") and `channels`
+ *  ("CH1", "CH1, CH2"). The configured rule comes from
+ *  state.dynamicRuleEntries (same `Rule<N>` = `Rule` + 1 offset as
+ *  resolveEventLabel()). Each of its `EventSources` is named by its own
+ *  `EventName_<Language>` (present in the real-device response this page's
+ *  fixture copies), else by getDynamicRulesOptions()' `Type_<Language>` for
+ *  the same channel and `Type`, else by the raw `Type`. `null` for Normal
+ *  and for a rule with no cached entry. */
+function describeRule(type: string): { kind: string; rule: string; channels: string } | null {
+  const ruleNumber = parseInt((type ?? '').toLowerCase().match(/^rule(\d+)$/)?.[1] ?? '', 10);
+  if (Number.isNaN(ruleNumber)) {
+    return null;
+  }
+  const entry = state.dynamicRuleEntries.find((candidate: any) => Number(candidate?.Rule) === ruleNumber - 1);
+  const sources: any[] = Array.isArray(entry?.EventSources) ? entry.EventSources : [];
+  if (sources.length === 0) {
+    return null;
+  }
+  const localizedValue = (obj: any, prefix: string): string | null => {
+    const key = Object.keys(obj ?? {}).find((k) => k.startsWith(prefix) && typeof obj[k] === 'string' && obj[k] !== '');
+    return key !== undefined ? obj[key] : null;
+  };
+  const names: string[] = [];
+  const channels: string[] = [];
+  for (const source of sources) {
+    let name = localizedValue(source, 'EventName_');
+    if (name === null) {
+      const channelOptions = state.dynamicRuleOptions.find((option: any) => Number(option?.Channel) === Number(source?.Channel));
+      const sourceOption = (channelOptions?.EventSources ?? []).find((option: any) => option?.Type === source?.Type);
+      name = localizedValue(sourceOption, 'Type_') ?? (typeof source?.Type === 'string' ? source.Type : null);
+    }
+    if (name !== null && !names.includes(name)) {
+      names.push(name);
+    }
+    const channel = Number(source?.Channel);
+    if (Number.isInteger(channel) && channel >= 0 && !channels.includes('CH' + (channel + 1))) {
+      channels.push('CH' + (channel + 1));
+    }
+  }
+  return { kind: names.join(' + '), rule: 'Rule' + ruleNumber, channels: channels.join(', ') };
+}
+
 /** Collapses runs of overlapping/touching same-`Type` Timeline rows into a
  *  single [earliest StartTime, latest EndTime] row. A real device's Timeline
  *  response has been observed returning several "Normal" rows for what is
@@ -599,12 +643,42 @@ export function updateTimeline(
     // Requested directly by the user.
     const hasNormal = mergedResults.some((timeline_element: any) => ((timeline_element.Type ?? '').toLowerCase()) === 'normal');
 
+    // event-timeline FR-23 (v3.06): each detail row's sublabel is its event
+    // type and item count ("움직임 감지 · 4"); a Rule with no cached entry
+    // shows the count alone.
+    const countByType = new Map<string, number>();
+    mergedResults.forEach((timeline_element: any) => {
+      const key = (timeline_element.Type ?? '').toLowerCase();
+      countByType.set(key, (countByType.get(key) ?? 0) + 1);
+    });
+    const ruleDescriptions = new Map<string, ReturnType<typeof describeRule>>();
+    ruleGroupIds.forEach((type) => ruleDescriptions.set(type, describeRule(type)));
+    const sublabelFor = (kind: string | undefined, count: number): string =>
+      (kind !== undefined && kind !== '' ? kind + ' · ' : '') + count;
+
     const colorAssignments = new Map<string, string>();
     const rows: EventTimelineRow[] = [
       { id: 'All', label: 'ALL EVENTS', overview: true },
-      ...(hasNormal ? [{ id: 'Normal', label: 'Normal', colorClass: 'evt-normal' }] : []),
-      ...ruleGroupIds.map((type) => ({ id: type, label: resolveEventLabel(type), colorClass: assignEventColorClass(colorAssignments, type) })),
+      ...(hasNormal ? [{ id: 'Normal', label: 'Normal', colorClass: 'evt-normal', sublabel: sublabelFor('Recording', countByType.get('normal') ?? 0) }] : []),
+      ...ruleGroupIds.map((type) => ({
+        id: type,
+        label: resolveEventLabel(type),
+        colorClass: assignEventColorClass(colorAssignments, type),
+        sublabel: sublabelFor(ruleDescriptions.get(type)?.kind, countByType.get(type.toLowerCase()) ?? 0),
+      })),
     ];
+
+    // FR-23: the hover card's third line -- "움직임 감지 · Rule1 · CH1".
+    const itemDetail = (type: string): string | undefined => {
+      if ((type ?? '').toLowerCase() === 'normal') {
+        return 'Recording';
+      }
+      const description = ruleDescriptions.get(type) ?? describeRule(type);
+      if (description === null || description === undefined) {
+        return undefined;
+      }
+      return [description.kind, description.rule, description.channels].filter((part) => part !== '').join(' · ');
+    };
 
     const items: EventTimelineItem[] = [];
     mergedResults.forEach((timeline_element: any) => {
@@ -619,6 +693,7 @@ export function updateTimeline(
           end,
           label: resolveEventLabel(timeline_element.Type),
           className: colorClass,
+          detail: itemDetail(timeline_element.Type),
           raw: timeline_element,
         };
         items.push(item);
