@@ -105,16 +105,10 @@ export function play(): void {
   try {
     const player = state.getSelectedPlayer();
     if (player.device === 'camera') {
-      // FR-6.9 (v3.02): a Selected Time picked since the last session must win
-      // over the player's resume position. The package's timestamp handler
-      // keeps refilling that position (`_localTimestamp`) from frames that
-      // arrive after stop() cleared it, and generateRTSPURL() prefers it to
-      // startTime -- seen on a real camera: picked 03:36, played from 01:48.
-      // Re-assigning startTime clears it (that setter's own fix).
-      if (player.playType === RTSPOverWebSocketPlayType.PLAYBACK && player.startTime
-        && getSelectionVersion() !== lastSessionSelectionVersion) {
-        player.startTime = player.startTime;
-      }
+      // FR-6.9 v3.04: no startTime re-assignment before play() any more. The
+      // v3.02 workaround covered rtsp-over-websocket issue #7 (late frames
+      // after stop() refilled the resume position); fixed in 1.1.20
+      // (REQ-PLY-150).
       player.play();
     }
     // NVR path is fully commented out in the original -- no-op here too.
@@ -151,8 +145,6 @@ let pendingAfterStop: (() => void) | null = null;
  *  position into startTime, and it also overwrote a Selected Time picked
  *  while the stop was in flight. */
 let playingSession: { playType: unknown; selectionVersion: number } | null = null;
-/** The selection version the last session started with (-1: none yet). */
-let lastSessionSelectionVersion = -1;
 let afterStopFallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
 function isPlayerActive(): boolean {
@@ -491,7 +483,6 @@ export function onstatechange(evt: any): void {
           playType: (document.getElementById(evt.detail.elementId) as any)?.playType,
           selectionVersion: getSelectionVersion(),
         };
-        lastSessionSelectionVersion = playingSession.selectionVersion;
       }
       (document.getElementById('play_button') as HTMLButtonElement).disabled = true;
       (document.getElementById('stop_button') as HTMLButtonElement).disabled = false;

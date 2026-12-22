@@ -141,6 +141,7 @@
 | 2.24 | 2026-12-17 | Youngho Kim | SRS.md v3.01 FR-13.2: `css/control-panel.css` gains `#myCapture` rules (fit-content box, viewport-limited image, close button on its own row). No script or markup change. New "Deviations from legacy behavior" bullet. |
 | 2.25 | 2026-12-22 | Youngho Kim | SRS.md v3.02: `videoControl.ts` (`onchangeplaytype()` stops a running Live stream via `runAfterStop()`; `playingSession`/`lastSessionSelectionVersion` for the STOPPED rewind and `play()`), `playback.ts` (`selectionVersion`/`getSelectionVersion()`; `onSelect` no longer returns early while PLAYING), event-timeline FR-21. New "Deviations from legacy behavior" bullet. |
 | 2.26 | 2026-12-22 | Youngho Kim | SRS.md v3.03 FR-11.1: `screen.ts` gains `onPlayerFullscreenChange()` (mirrors into `#fullscreen`), which `playerEvents.ts` binds to `changefullscreen` instead of `onchangefullscreen`. New "Deviations from legacy behavior" bullet; TC-22 becomes new-page-only. |
+| 2.27 | 2026-12-22 | Youngho Kim | SRS.md v3.04: dependency `@melchi45/rtsp-over-websocket` ^1.1.20; `videoControl.ts`'s `play()` no longer re-assigns `startTime` (`lastSessionSelectionVersion` removed; the STOPPED rule keeps `playingSession`); `playbackCalendar.ts` no longer swallows the popup's Escape `keyup`. |
 
 ## `src/shared-v2/` module structure
 
@@ -1230,7 +1231,7 @@ Step 2 notes: collapsing doesn't move any element — the calendar and legend we
 `#playback_calendar_popup`, and two classes switch it between inline and popup, so `mountCalendar()`'s
 container and every id stay put. While writing TC-86, a mouse click right after closing the popup with
 Escape kept landing on `.video-container`: the player had gone fullscreen, because its document-wide
-`keyup` handler toggles fullscreen on any Escape. The panel now stops the keyup of the Escape it handles;
+`keyup` handler toggles fullscreen on any Escape. The panel now stops the keyup of the Escape it handles (removed in v2.27: rtsp-over-websocket 1.1.20 no longer handles Escape);
 any other Escape on the page (e.g. closing a modal) still triggers the player's toggle, a player-package
 issue left as is.
 
@@ -1334,9 +1335,9 @@ FR-4.12's stream indicator never updated before v2.13. The root fix belongs in t
   same). Four changes: (1) the switch to Playback stops a running Live stream first (FR-6.3);
   (2) a single click applies while playing, without seeking (FR-7.6); (3) the STOPPED rewind uses the
   session's own play type and yields to a newer pick, tracked by `playback.ts`'s `selectionVersion`
-  (FR-6.9); (4) `play()` re-assigns `startTime` when a newer pick exists, because the player's
-  timestamp handler refills its resume position from frames that arrive after `stop()`, and that
-  position beats `startTime` in `generateRTSPURL()` -- a package-side race, not fixed there yet. The
+  (FR-6.9); (4) `play()` re-assigned `startTime` when a newer pick existed, because the player's
+  timestamp handler refilled its resume position from frames arriving after `stop()` -- removed in
+  v2.27, fixed in rtsp-over-websocket 1.1.20 (REQ-PLY-150). The
   timeline component's own part is event-timeline FR-21. TC-90/TC-91/TC-92.
 - **The Capture modal fits its image (FR-13.2, v2.24).** Reported by the user: a real capture is full
   sensor size (e.g. 2592×1944), and `#capture` only had `width="640" height="480"` attributes inside
