@@ -404,3 +404,34 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* FR-13.2: the Capture modal (#myCapture) fits its image to the viewport.
+   The shared .modal-content-popup box is capped at 480 px, while #capture
+   keeps the legacy width="640" height="480" attributes and the player's real
+   capture is full sensor size, so the image overflowed the box (past its
+   close button). Here the box shrinks to the image and the image is scaled
+   down, keeping its aspect ratio, to at most 92vw x (88vh - the close row).
+   The limits are in viewport units, not %, so the box's fit-content width
+   follows the scaled image instead of its intrinsic width. */
+#myCapture .modal-content-popup {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 92vw;
+  margin: 4vh auto;
+}
+
+#myCapture .close-popup {
+  display: block;
+  float: none;
+  text-align: right;
+  margin-bottom: 4px;
+}
+
+#myCapture #capture {
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  max-width: calc(92vw - 12px);
+  max-height: calc(88vh - 40px);
+}

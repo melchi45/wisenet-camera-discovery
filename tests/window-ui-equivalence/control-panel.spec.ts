@@ -246,3 +246,50 @@ test.describe('FR-4.12 Control panel layout', () => {
     await expect(page.locator('#password')).not.toHaveAttribute('aria-invalid', 'true');
   });
 });
+
+// docs/window-ui/TC.md TC-89 -- FR-13.2 (DEVIATION, new page only): the
+// Capture modal fits a full-size capture inside its box and the viewport.
+// The legacy page keeps the image at its intrinsic size, wider than the
+// 480 px box, so it spills past the close button.
+test.describe('FR-13.2 Capture modal fits the image (new page only)', () => {
+  for (const [w, h] of [[2592, 1944], [640, 360]]) {
+    test(`TC-89: a ${w}x${h} capture stays inside the box and the viewport`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await open(page);
+      await page.evaluate(async ([cw, ch]) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        canvas.getContext('2d')!.fillRect(0, 0, cw, ch);
+        const blob: Blob = await new Promise((r) => canvas.toBlob((b) => r(b!), 'image/png'));
+        const img = document.getElementById('capture') as HTMLImageElement;
+        const loaded = new Promise((r) => img.addEventListener('load', r, { once: true }));
+        img.src = URL.createObjectURL(blob);
+        (window as any).capture();
+        await loaded;
+      }, [w, h]);
+
+      const r = await page.evaluate(() => {
+        const box = document.querySelector('#myCapture .modal-content-popup')!.getBoundingClientRect();
+        const img = document.getElementById('capture')!.getBoundingClientRect();
+        const close = document.querySelector('#myCapture .close-popup')!.getBoundingClientRect();
+        return { box, img, close, vw: innerWidth, vh: innerHeight };
+      });
+      // Inside the box (1 px rounding slack) ...
+      expect(r.img.left).toBeGreaterThanOrEqual(r.box.left - 1);
+      expect(r.img.right).toBeLessThanOrEqual(r.box.right + 1);
+      expect(r.img.bottom).toBeLessThanOrEqual(r.box.bottom + 1);
+      // ... below the close button, which stays inside the box ...
+      expect(r.img.top).toBeGreaterThanOrEqual(r.close.bottom - 1);
+      expect(r.close.right).toBeLessThanOrEqual(r.box.right + 1);
+      // ... the whole box within the viewport ...
+      expect(r.box.left).toBeGreaterThanOrEqual(0);
+      expect(r.box.right).toBeLessThanOrEqual(r.vw);
+      expect(r.box.bottom).toBeLessThanOrEqual(r.vh);
+      // ... the box hugs the image (no wide empty margin) ...
+      expect(r.box.width - r.img.width).toBeLessThan(30);
+      // ... and the aspect ratio is kept (content box: minus 2*(5 px padding + 1 px border)).
+      expect((r.img.width - 12) / (r.img.height - 12)).toBeCloseTo(w / h, 1);
+    });
+  }
+});

@@ -4247,14 +4247,20 @@ existing ones (modals, the settings dashboard) still trigger the toggle; a real 
 player package (ignore Escape whose keydown was default-prevented, or only act when the player has
 focus).
 
-**The player's `.fullscreen` value is inverted** (measured 2026-12-17, identical on the legacy and
-`src/shared-v2/` pages): `true` right after `#fullscreen` is clicked, `false` about 100 ms later while
-`document.fullscreenElement` *is* the player, `true` again after exiting. TC-22 read it the moment
-`fullscreenElement` was set and sometimes caught it before the flip (about 1 run in 5); waiting for
-`true` never finished. TC-22 now waits until the value reads the same twice 100 ms apart, then compares
-the two pages. Don't use `.fullscreen` to decide whether the video is fullscreen; use
-`document.fullscreenElement`. A document-level `fullscreenchange` listener also logged nothing in that
-probe, so don't rely on it either.
+**On both pages `.fullscreen` reads `false` while the player is fullscreen** (measured 2026-12-17):
+`true` right after `#fullscreen` is clicked, `false` about 100 ms later while `document.fullscreenElement`
+*is* the player, `true` again after exiting. The cause is the page, not the player package (an earlier
+version of this entry blamed the package; reading its source corrected that): on every fullscreen change
+the player's `exitHandler()` dispatches `changefullscreen`, and FR-11.1's `onchangefullscreen()` (in
+`screen.ts`, same in the legacy page) listens to it and flips `.fullscreen` again -- the "double-toggle
+risk" FR-11.1 preserves on purpose. On exit the flip sets it back to `true`, whose setter calls
+`toggleFullScreen()` again (no user activation by then; in the probe the page stayed out of fullscreen). TC-22 read the
+value the moment `fullscreenElement` was set and sometimes caught it before that flip (about 1 run in 5);
+it now waits until the value reads the same twice 100 ms apart, then compares the two pages. Separately,
+the package's own `.fullscreen` getter doesn't track the real state either (fullscreen entered via the
+keyup handler or the context menu leaves it `false`). Either way, use `document.fullscreenElement` to
+tell whether the video is fullscreen. Both package problems are filed upstream as
+melchi45/rtsp-over-websocket#6.
 
 ## Playback layout step 3: the timeline under the video (2026-12-17)
 
@@ -4266,7 +4272,9 @@ that weren't obvious:
   two event-timeline bugs that the wide control panel had hidden (FR-20): the axis always drew 5
   intervals (labels overlapped), and the compact ≤ 768 px layout was a *viewport* media query, which
   never fires on a wide screen however narrow the widget is. Both now follow the widget's own width.
-  The toolbar still wraps to four lines at that width; widening the column is left to the user's drag.
+  The toolbar still wraps to four lines at that width. Since FR-2.10 Playback widens the column to at
+  least 50% (a Playback drag is kept under its own key, `wisenet-row-split-ratio-playback`), so Live's
+  narrow default stays untouched.
 - **`logDock.ts` has to know about it.** The log dock's automatic height and clamp are computed from
   `#stage`'s height minus the video; without subtracting `#playback_dock` the two docks overflowed
   `#stage` and the video was squeezed. Its `ResizeObserver` also observes the dock: a `hidden` element
@@ -4292,3 +4300,17 @@ FR-4.12.5). Non-obvious points:
   the folder and then fails on that directory, leaving the extension with no `manifest.json` until a full
   build succeeds. `node scripts/build.js node && node scripts/build.js shared-v2` is enough for the
   Playwright suite in the meantime.
+
+## Capture modal: fit the image, in viewport units (2026-12-17)
+
+Reported by the user with a screenshot: Capture during playback showed the image spilling out of the
+modal, past its close button. `#capture` keeps the legacy `width="640" height="480"` attributes, the
+shared `.modal-content-popup` is capped at 480 px, and nothing constrained the image to it (the legacy
+page has the same markup and the same bug). Fixed in `css/control-panel.css`, scoped to `#myCapture`
+(SRS FR-13.2, TC-89), not in `modal.css`, which `src/shared/` and `#myModal` share.
+- **Why viewport units and not `max-width: 100%`**: the box is `width: fit-content`, so it sizes from
+  the image's max-content width. A percentage limit is resolved only after that, so a tall image
+  limited by `max-height` left the box at full width with empty bands beside it. `calc(92vw - 12px)` /
+  `calc(88vh - 40px)` limit the image before the box measures it, so the box hugs it.
+- **The close button needs its own row**: it is `float: right`; next to a block image it would sit on
+  top of it. `display: block; text-align: right` puts it above the image instead.

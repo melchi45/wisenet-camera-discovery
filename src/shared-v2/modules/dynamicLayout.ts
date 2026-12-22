@@ -16,6 +16,12 @@
 // The row-mode ratio a drag leaves behind persists to localStorage
 // (requested directly by the user) and is restored on the next load --
 // see loadPersistedRowSplitRatio()/persistRowSplitRatio() below.
+//
+// FR-2.10 (requested directly by the user): Playback widens the left column.
+// The timeline sits under the video since FR-2.9, and the default 30% split
+// left it ~370 px at 1280x720. While #playback_dock shows, row mode uses at
+// least PLAYBACK_MIN_RATIO; a drag during Playback is remembered separately
+// (its own key), so Live keeps the user's Live ratio untouched.
 
 import { state } from './state';
 
@@ -36,10 +42,14 @@ function clampRatio(value: number): number {
  *  mode has no ratio to persist at all -- #video-panel is content-sized
  *  there (applyLayout()'s own comment). */
 const ROW_SPLIT_RATIO_STORAGE_KEY = 'wisenet-row-split-ratio';
+/** FR-2.10: the Playback-only ratio, written only by a drag during Playback. */
+const PLAYBACK_ROW_SPLIT_RATIO_STORAGE_KEY = 'wisenet-row-split-ratio-playback';
+/** FR-2.10: the narrowest left column Playback starts with, in %. */
+const PLAYBACK_MIN_RATIO = 50;
 
-function loadPersistedRowSplitRatio(): number | null {
+function loadPersistedRowSplitRatio(key: string = ROW_SPLIT_RATIO_STORAGE_KEY): number | null {
   try {
-    const raw = localStorage.getItem(ROW_SPLIT_RATIO_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw === null) {
       return null;
     }
@@ -50,9 +60,9 @@ function loadPersistedRowSplitRatio(): number | null {
   }
 }
 
-function persistRowSplitRatio(ratio: number): void {
+function persistRowSplitRatio(ratio: number, key: string = ROW_SPLIT_RATIO_STORAGE_KEY): void {
   try {
-    localStorage.setItem(ROW_SPLIT_RATIO_STORAGE_KEY, String(ratio));
+    localStorage.setItem(key, String(ratio));
   } catch {
     // Best-effort -- a blocked/full localStorage just means this session's
     // drag doesn't survive the next reload, nothing else depends on it.
@@ -69,9 +79,18 @@ function persistRowSplitRatio(ratio: number): void {
  *  below it (basis larger than the video needs) or the video overflows into
  *  a second, inner scrollbar (basis smaller than the video needs). Reported
  *  directly by the user, with a screenshot showing exactly that gap. */
+/** FR-2.10: the row ratio in effect -- the Playback one while Playback's
+ *  timeline dock shows, else the Live one. */
+function activeRowSplitRatio(): number {
+  if (!state.playbackLayoutActive) {
+    return state.rowSplitRatio;
+  }
+  return state.playbackRowSplitRatio ?? Math.max(state.rowSplitRatio, PLAYBACK_MIN_RATIO);
+}
+
 function applyLayout(stage: HTMLElement): void {
   if (state.splitOrientation === 'row') {
-    stage.style.flexBasis = state.rowSplitRatio + '%';
+    stage.style.flexBasis = activeRowSplitRatio() + '%';
   } else {
     stage.style.removeProperty('flex-basis');
   }
@@ -92,6 +111,20 @@ function updateOrientation(container: HTMLElement, stage: HTMLElement): void {
   applyLayout(stage);
 }
 
+/** FR-2.10: called by playbackCalendar.ts's updatePlaybackSunapiUIVisibility()
+ *  with the same condition that shows #playback_dock. Safe before
+ *  setupSplitLayout() (it only records the flag then). */
+export function setPlaybackLayout(active: boolean): void {
+  if (state.playbackLayoutActive === active) {
+    return;
+  }
+  state.playbackLayoutActive = active;
+  const stage = document.getElementById('stage');
+  if (stage !== null) {
+    applyLayout(stage);
+  }
+}
+
 export function setupSplitLayout(): void {
   const container = document.getElementById('container') as HTMLElement;
   // FR-2.8: the split is applied to #stage (#video-panel + #log_dock), the
@@ -103,6 +136,7 @@ export function setupSplitLayout(): void {
   if (persistedRatio !== null) {
     state.rowSplitRatio = persistedRatio;
   }
+  state.playbackRowSplitRatio = loadPersistedRowSplitRatio(PLAYBACK_ROW_SPLIT_RATIO_STORAGE_KEY);
 
   updateOrientation(container, stage);
 
@@ -130,8 +164,13 @@ export function setupSplitLayout(): void {
     // applyLayout()'s own column branch would just clear it again anyway.
     if (!state.isResizing || state.splitOrientation !== 'row') return;
     const rect = container.getBoundingClientRect();
-    const ratio = ((e.clientX - rect.left) / rect.width) * 100;
-    state.rowSplitRatio = clampRatio(ratio);
+    const ratio = clampRatio(((e.clientX - rect.left) / rect.width) * 100);
+    // FR-2.10: a drag changes the ratio in effect -- Playback's or Live's.
+    if (state.playbackLayoutActive) {
+      state.playbackRowSplitRatio = ratio;
+    } else {
+      state.rowSplitRatio = ratio;
+    }
     applyLayout(stage);
   });
 
@@ -141,7 +180,11 @@ export function setupSplitLayout(): void {
     // real time; writing to localStorage dozens of times a second while
     // dragging would be pure waste.
     if (state.isResizing) {
-      persistRowSplitRatio(state.rowSplitRatio);
+      if (state.playbackLayoutActive && state.playbackRowSplitRatio !== null) {
+        persistRowSplitRatio(state.playbackRowSplitRatio, PLAYBACK_ROW_SPLIT_RATIO_STORAGE_KEY);
+      } else {
+        persistRowSplitRatio(state.rowSplitRatio);
+      }
     }
     state.isResizing = false;
   });

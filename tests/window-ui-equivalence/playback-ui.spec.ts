@@ -595,3 +595,45 @@ test.describe('FR-2.9 Playback timeline dock (new page only)', () => {
     await page.context().close();
   });
 });
+
+// TC-88 -- SRS FR-2.10: Playback widens the left column (row mode), Live
+// restores the Live ratio, and a drag during Playback is remembered on its own.
+test.describe('FR-2.10 Playback widens the left column (new page only)', () => {
+  test('TC-88: >= 50% in Playback, Live ratio restored, Playback drag kept separately', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+    const ratio = () => page.evaluate(() => {
+      const stage = document.getElementById('stage')!.getBoundingClientRect().width;
+      const container = document.getElementById('container')!.getBoundingClientRect().width;
+      return Math.round((stage / container) * 100);
+    });
+    const setPlayType = (id: string) => page.locator(id).evaluate((el: HTMLInputElement) => el.click());
+
+    await expect.poll(ratio).toBe(50);
+    await setPlayType('#live_radio');
+    await expect.poll(ratio).toBe(30); // the default Live ratio, untouched
+    await setPlayType('#playback_radio');
+    await expect.poll(ratio).toBe(50);
+
+    // Drag #drag to 60% during Playback.
+    const container = (await page.locator('#container').boundingBox())!;
+    const drag = (await page.locator('#drag').boundingBox())!;
+    await page.mouse.move(drag.x + drag.width / 2, drag.y + drag.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(container.x + container.width * 0.6, drag.y + drag.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(ratio).toBe(60);
+    const stored = await page.evaluate(() => ({
+      playback: localStorage.getItem('wisenet-row-split-ratio-playback'),
+      live: localStorage.getItem('wisenet-row-split-ratio'),
+    }));
+    expect(Math.round(Number(stored.playback))).toBe(60);
+    expect(stored.live).toBeNull();
+
+    // Live keeps its own ratio; Playback comes back at the dragged one.
+    await setPlayType('#live_radio');
+    await expect.poll(ratio).toBe(30);
+    await setPlayType('#playback_radio');
+    await expect.poll(ratio).toBe(60);
+    await page.context().close();
+  });
+});

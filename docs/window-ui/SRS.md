@@ -141,6 +141,8 @@
 | 2.97 | 2026-12-16 | Youngho Kim | FR-7.9.7 v2.97: the Event Timeline toolbar separates search presets ("Last") from zoom ("Zoom": −, readout, +, Fit — formerly Reset), event-timeline FR-19. Step 1 of the layout plan (A-4, option a: presets keep searching `[now − preset, now]`), approved directly by the user. See DESIGN.md v2.20. |
 | 2.98 | 2026-12-16 | Youngho Kim | Added FR-7.8.9: after a day is picked the calendar collapses to a date button (`#playback_calendar_toggle`) and opens as a popup (`#playback_calendar_popup`, calendar + legend), so `#timeline` takes the row. Step 2 of the layout plan (A-5), requested directly by the user. See DESIGN.md v2.21. |
 | 2.99 | 2026-12-17 | Youngho Kim | Added FR-2.9: Playback timeline dock — `#timeline` moves from the Video tab into a Playback-only `#playback_dock` in `#stage`, between the video and the log dock; the log dock's height leaves room for it. FR-7.8.9 updated (the collapsed calendar no longer gives `#timeline` the row). Step 3 of the layout plan (A-7, timeline only), requested directly by the user. See DESIGN.md v2.22. |
+| 3.00 | 2026-12-17 | Youngho Kim | Added FR-2.10: in row mode, Playback (while `#playback_dock` shows) widens the left column to at least 50%; Live restores the Live ratio; a drag during Playback is remembered under its own key. Requested directly by the user after FR-2.9 left the timeline ~370 px wide at the default 30% split. See DESIGN.md v2.23. |
+| 3.01 | 2026-12-17 | Youngho Kim | Added FR-13.2 (DEVIATION): the Capture modal fits the image. Reported directly by the user with a screenshot: a real capture (full sensor size) spilled out of the 480 px `.modal-content-popup` box, past its close button. See DESIGN.md v2.24. |
 
 ## Conventions
 
@@ -276,6 +278,17 @@
   5. Being outside `#control-panel`, it shows whichever control tab is open.
   6. The narrow column is why event-timeline FR-20 exists (axis intervals by width, narrow layout by the
      widget's own width).
+- **FR-2.10** (`src/shared-v2/`-only, v3.00): **Playback widens the left column.** Requested directly by the
+  user: at the default 30% split, FR-2.9's timeline got ~370 px at 1280×720.
+  1. Row mode only. While `#playback_dock` is shown (FR-2.9's condition: Playback with SUNAPI On),
+     `#stage`'s `flex-basis` is the **Playback ratio**; otherwise FR-2.6's **Live ratio** as before.
+  2. The Playback ratio is the one the user last dragged to during Playback (localStorage
+     `wisenet-row-split-ratio-playback`), or, before any such drag, `max(Live ratio, 50%)` — Playback never
+     narrows the column.
+  3. A `#drag` drag changes and persists the ratio in effect: during Playback the Playback ratio, otherwise
+     the Live ratio (`wisenet-row-split-ratio`, unchanged by Playback). Leaving Playback restores the Live
+     ratio.
+  4. Column mode is unaffected (FR-2.6 has no ratio there).
 
 - **FR-3.1**: `#player_list_div` (empty in the markup) gets a `<label for="player_list">`
   ("Player List: " — `src/shared/` keeps its "Plyaer" typo; fixed here in v2.89) and a `<select id="player_list">`
@@ -1684,6 +1697,10 @@
   `#myModal` and `#myCapture` (one shared handler, not modal-specific). `window.popup(message)`
   shows `#myModal` with the given message; `window.capture()` shows `#myCapture` (content populated
   by FR-6.2's `capture` event). No click-outside or Escape-key handling.
+- **FR-13.2** (v3.01, DEVIATION, `src/shared-v2/` only): `#myCapture`'s box shrinks to its image, and
+  the image is scaled down to fit, keeping its aspect ratio: at most 92vw wide and 88vh minus the
+  close-button row tall. The close button sits on its own row above the image, inside the box. The
+  legacy page shows the image at its intrinsic size, wider than the 480 px box.
 
 ## FR-14: Player custom-element event wiring
 
