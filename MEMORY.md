@@ -4403,3 +4403,18 @@ the event list and previous/next event.
   item. An unmoved press on the hit area is now forwarded as a click to what lies under it. Any
   future pointer-events element over the rows needs the same check.
 - Items lost their `title` (it doubled the hover card); tests read `aria-label` instead.
+
+## Timeline redesign step 3: event list and previous/next event (2026-12-22)
+
+- **Opt-in, page marks what is listed.** The component only lists when mounted with `eventList: true`
+  and leaves out rows marked `listed: false`; `playback.ts` marks Normal, since recording segments are
+  not events and would crowd the list. Event-timeline FR-24, window-ui FR-7.9.10.
+- **Where the buttons go.** Prev/next and the "Events" toggle sit under the row labels (axis row
+  spacer), not in the toolbar: TC-93 pins the toolbar to one row at the usual width.
+- **List height without a layout loop.** `contain: size` (with a 120 px floor) lets the list take the
+  rows' height and scroll, instead of a long list growing the widget.
+- **Overview-row picks have the bare id.** Items are duplicated into the detail rows as
+  `<id>__group`; the list matches both, or a bar picked in ALL EVENTS would not mark its entry.
+- **Scroll the entry, not the page.** The selected entry is kept visible by setting the list's
+  `scrollTop`; `scrollIntoView()` would also scroll the page.
+- Not checked against a live camera (no credentials in that session).

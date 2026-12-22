@@ -875,3 +875,96 @@ test.describe('event-timeline FR-23 lane sub-labels and hover card (new page onl
     await page.context().close();
   });
 });
+
+// TC-96..TC-98 -- event-timeline FR-24 (v2.27), SRS FR-7.9.10 v3.07: an event
+// list beside the rows (the event rows' items in the zoom window, Normal left
+// out) and previous/next event buttons under the row labels. The list is
+// collapsed on a host at most 900 px wide (the usual width under the video)
+// and opened with the "Events" toggle; on a wider host it shows by default.
+test.describe('event-timeline FR-24 event list and previous/next event (new page only)', () => {
+  const eventItems = (day: string) => [
+    { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 20:00:00` },
+    { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+    { Result: 3, Type: 'Rule2', StartTime: `${day} 12:00:00`, EndTime: `${day} 12:10:00` },
+    { Result: 4, Type: 'Rule1', StartTime: `${day} 15:00:00`, EndTime: `${day} 15:20:00` },
+  ];
+  const list = (page: Page) => page.locator('#timeline .event-timeline-list');
+  const entries = (page: Page) => page.locator('#timeline .event-timeline-list-item');
+  const toggle = (page: Page) => page.locator('#timeline .event-timeline-list-toggle');
+  const prev = (page: Page) => page.locator('#timeline .event-timeline-prev-event');
+  const next = (page: Page) => page.locator('#timeline .event-timeline-next-event');
+
+  test('TC-96: on a narrow host the list starts collapsed; the toggle opens it; picking an entry selects that event', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, eventItems));
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await expect(list(page)).toBeHidden();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await toggle(page).click();
+    await expect(list(page)).toBeVisible();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+
+    // Normal is not listed; entries are in time order and named by RuleName.
+    await expect(page.locator('#timeline .event-timeline-list-count')).toHaveText('3');
+    await expect(entries(page).locator('.event-timeline-list-name')).toHaveText(['움직임 감지 (CH1)', '화재 조기 감지 (CH1)', '움직임 감지 (CH1)']);
+    await expect(entries(page).nth(0).locator('.event-timeline-list-duration')).toHaveText('30m 0s');
+
+    await entries(page).nth(1).click();
+    await expect.poll(() => selected(page)).toBe('12:00:00');
+    await expect(page.locator('#timeline .event-timeline-item[data-item-id="3__group"]')).toHaveClass(/event-timeline-item-selected/);
+    await expect(entries(page).nth(1)).toHaveAttribute('aria-current', 'true');
+
+    // A click on a bar marks its list entry too.
+    await page.locator('#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="4__group"]').click();
+    await expect(entries(page).nth(2)).toHaveClass(/event-timeline-list-item-selected/);
+    await expect(entries(page).nth(1)).not.toHaveClass(/event-timeline-list-item-selected/);
+
+    await toggle(page).click();
+    await expect(list(page)).toBeHidden();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+    await page.context().close();
+  });
+
+  test('TC-97: previous/next step through the events in time order, pan the window to them, and disable at the ends', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, eventItems));
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    // The fresh mount puts the playhead on 09:00 (the Normal item): no event before it.
+    await expect(prev(page)).toBeDisabled();
+    await expect(next(page)).toBeEnabled();
+    await next(page).click();
+    await expect.poll(() => selected(page)).toBe('10:00:00');
+    await next(page).click();
+    await expect.poll(() => selected(page)).toBe('12:00:00');
+    await prev(page).click();
+    await expect.poll(() => selected(page)).toBe('10:00:00');
+
+    // Zoomed in, the 15:00 event is outside the window until next pans to it.
+    const zoomIn = page.locator('#timeline .event-timeline-zoom-btn[aria-label="Zoom in"]');
+    for (let i = 0; i < 4; i += 1) await zoomIn.click();
+    const bar = page.locator('#timeline .event-timeline-item[data-item-id="4__group"]');
+    const track = page.locator('#timeline .event-timeline-detail-row .event-timeline-row-track').first();
+    const inTrack = async () => {
+      const barBox = await bar.boundingBox();
+      const trackBox = (await track.boundingBox())!;
+      return barBox !== null && barBox.x >= trackBox.x && barBox.x < trackBox.x + trackBox.width;
+    };
+    expect(await inTrack()).toBe(false);
+    await next(page).click();
+    await next(page).click();
+    await expect.poll(() => selected(page)).toBe('15:00:00');
+    await expect(next(page)).toBeDisabled();
+    await expect(bar).toHaveClass(/event-timeline-item-selected/);
+    await expect.poll(inTrack).toBe(true);
+    await page.context().close();
+  });
+
+  test('TC-98: on a wide host the list shows by default', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, async (p) => {
+      await p.setViewportSize({ width: 2400, height: 1000 });
+      await routeTimeline(p, eventItems);
+    });
+    await expect(list(page)).toBeVisible();
+    await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(entries(page)).toHaveCount(3);
+    await page.context().close();
+  });
+});

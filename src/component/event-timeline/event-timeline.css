@@ -847,6 +847,178 @@
   color: var(--text-muted);
 }
 
+/* FR-24 (v2.27): the event list beside the rows, and previous/next event
+   under the row labels. The list takes the rows' height (contain: size, so
+   its own entries never make the widget taller) and scrolls inside. */
+.event-timeline-body {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.event-timeline-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-timeline-list {
+  display: none;
+}
+
+.event-timeline-has-list .event-timeline-list {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 230px;
+  min-height: 120px;
+  margin-right: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  contain: size;
+  overflow: hidden;
+}
+
+.event-timeline-has-list.event-timeline-list-closed .event-timeline-list {
+  display: none;
+}
+
+.event-timeline-list-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.event-timeline-list-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-timeline-list-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.event-timeline-list-item {
+  display: grid;
+  grid-template-columns: 8px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--font-color);
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event-timeline-list-item:hover {
+  background: var(--button-hover-background);
+}
+
+.event-timeline-list-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.event-timeline-list-item-selected {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.event-timeline-list-item-selected .event-timeline-list-time {
+  color: var(--accent);
+}
+
+.event-timeline-list-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--evt-unknown-border);
+}
+
+.event-timeline-list-dot.evt-normal { background: var(--evt-normal-border); }
+.event-timeline-list-dot.evt-motiondetection { background: var(--evt-motiondetection-border); }
+.event-timeline-list-dot.evt-audiodetection { background: var(--evt-audiodetection-border); }
+.event-timeline-list-dot.evt-facedetection { background: var(--evt-facedetection-border); }
+.event-timeline-list-dot.evt-audioanalysis { background: var(--evt-audioanalysis-border); }
+.event-timeline-list-dot.evt-videoanalysis { background: var(--evt-videoanalysis-border); }
+.event-timeline-list-dot.evt-defocusdetection { background: var(--evt-defocusdetection-border); }
+.event-timeline-list-dot.evt-unknown { background: var(--evt-unknown-border); }
+.event-timeline-list-dot.evt-ai { background: var(--evt-ai-border); }
+
+.event-timeline-list-time,
+.event-timeline-list-duration {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.event-timeline-list-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-timeline-list-more,
+.event-timeline-list-empty {
+  display: block;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.event-timeline-axis-spacer {
+  overflow: hidden;
+}
+
+.event-timeline-nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px 2px 2px;
+}
+
+.event-timeline-nav-btn {
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--button-border-color);
+  border-radius: var(--radius-sm);
+  background: var(--button-background-color);
+  color: var(--button-color);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.event-timeline-nav-btn:hover:not(:disabled) {
+  background: var(--button-hover-background);
+}
+
+.event-timeline-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.event-timeline-prev-event,
+.event-timeline-next-event {
+  width: 20px;
+  padding: 0;
+  font-size: 13px;
+}
+
 /* Narrow hosts: the group captions and field labels move off-screen (still
    read by screen readers and still in the DOM's text) so the controls fit
    on one row; each control also carries its own aria-label. */
@@ -868,6 +1040,15 @@
 
   .event-timeline-rule-type select {
     max-width: 110px;
+  }
+
+  /* FR-24: the list starts hidden here; the "Events" toggle opens it. */
+  .event-timeline-has-list:not(.event-timeline-list-open) .event-timeline-list {
+    display: none;
+  }
+
+  .event-timeline-has-list .event-timeline-list {
+    width: 200px;
   }
 }
 

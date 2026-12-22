@@ -85,6 +85,7 @@
 | 2.52 | 2026-12-22 | Youngho Kim | TC-22 rewritten for FR-11.1 v3.03 (SRS v3.03): new page only; `.fullscreen` and `#fullscreen` follow the real state and fullscreen is not toggled back. |
 | 2.53 | 2026-12-22 | Youngho Kim | Added TC-93 (SRS v3.05, event-timeline FR-22) -- `playback-ui.spec.ts`. |
 | 2.54 | 2026-12-22 | Youngho Kim | Added TC-94/TC-95 (SRS v3.06, event-timeline FR-23); TC-90/TC-92 read items' `aria-label` instead of `title`. |
+| 2.55 | 2026-12-22 | Youngho Kim | Added TC-96..TC-98 (SRS v3.07, event-timeline FR-24). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -160,6 +161,9 @@ which of the two backing fakes a case needs:
 | TC-93 | FR-7.9.8 (v3.05), event-timeline FR-22 | New page; mock SUNAPI, Playback + SUNAPI On, Calendar day click; viewport 1600×1000, then 1280×720, then 2400×1000 | Read the four toolbar groups' vertical centers and the "Last" caption's width at each size | 1600: one row, caption off-screen with text "Last", `#event_rules_type` and `#selected_start_date` have `aria-label`s; 1280: at most two rows; 2400: one row, caption shown. |
 | TC-94 | FR-7.9.9 (v3.06), event-timeline FR-23 | New page; routed Timeline (Normal ×1, Rule1 ×2, Rule2 ×1); `dynamicrules` routed to drop Rule2's `EventName_Korean` | Read the sublabels; hover a Rule1 item; press | "Recording · 1", "움직임 감지 · 2", "Early fire detection · 1"; no `title`, an `aria-label`; card with RuleName, time range and "움직임 감지 · Rule1 · CH1"; hidden on press. |
 | TC-95 | event-timeline FR-23 (v2.26) | As TC-94, 1600×1000 | Label column width; playhead x vs. the first item's left; drag the playhead | 120 px; within 2 px; the drag moves it > 100 px. |
+| TC-96 | FR-7.9.10 (v3.07), event-timeline FR-24 | New page; routed Timeline (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00, Rule1 15:00), 1600×1000 | Read the list/toggle; open; pick the second entry; click the 15:00 bar; close | Hidden, `aria-expanded="false"`; opened: 3 entries by RuleName in time order, no Normal; pick → Selected Time 12:00:00, bar selected, entry `aria-current`; bar click marks the third entry; hidden again. |
+| TC-97 | FR-7.9.10 (v3.07), event-timeline FR-24 | As TC-96 | Next, next, previous; zoom in ×4; next ×2 | Previous disabled first; 10:00, 12:00, 10:00; the 15:00 bar is panned into the track, selected; next disabled. |
+| TC-98 | FR-7.9.10 (v3.07), event-timeline FR-24 | As TC-96, 2400×1000 | Read the list/toggle | Shown by default, 3 entries, `aria-expanded="true"`. |
 | TC-7 | FR-3.1 (+ `docs/control-panel-data-binding.md` §2) | Neither | Change `#player_list` | Every field §2's table lists matches, including the documented always-true-guard behavior. |
 | TC-8 | FR-3.2/FR-3.3 | Neither | Change username/password/statistics | Player property writes match. |
 | TC-9 | FR-4.1/FR-4.2/FR-4.4 | Neither | Change device type/hostname/port/profile | Player property writes match. |

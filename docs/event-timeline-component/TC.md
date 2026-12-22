@@ -37,6 +37,7 @@
 | 1.20 | 2026-12-22 | Youngho Kim | Added TC-27 for FR-21 (SRS v2.24). |
 | 1.21 | 2026-12-22 | Youngho Kim | Added TC-28 for FR-22 (SRS v2.25). |
 | 1.22 | 2026-12-22 | Youngho Kim | Added TC-29/TC-30 for FR-23 (SRS v2.26); TC-27 now also covers the playhead hit area's click-through. |
+| 1.23 | 2026-12-22 | Youngho Kim | Added TC-31..TC-33 for FR-24 (SRS v2.27). |
 
 ## Method
 
@@ -80,6 +81,9 @@ checks the resulting *state* — window width, active preset, selected item — 
 | TC-28 | FR-22 (one-row toolbar, v2.25) | Widget in window-ui's `#playback_dock` after a Calendar day search, at 1600×1000, 1280×720 and 2400×1000 | Read the vertical centers of the four toolbar groups and the "Last" caption's width at each size | 1600: one row (centers within 4 px), the caption is off-screen but its text is "Last", the Rule select and the start date input have `aria-label`s; 1280: at most two rows; 2400: one row, caption shown. `docs/window-ui/TC.md` TC-93. |
 | TC-29 | FR-23 (sublabel, hover card, v2.26) | Calendar day search with routed items (Normal ×1, Rule1 ×2, Rule2 ×1); `dynamicrules` routed to drop Rule2's `EventName_Korean` | Read the rows' sublabels; hover a Rule1 item; press the button | Sublabels "Recording · 1", "움직임 감지 · 2", "Early fire detection · 1" (from `dynamicrulesoptions`); the item has no `title` but an `aria-label`; the card shows the RuleName, the time range and "움직임 감지 · Rule1 · CH1"; pressing hides it. `docs/window-ui/TC.md` TC-94. |
 | TC-30 | FR-23 (label column, v2.26) | As TC-29, viewport 1600×1000 (widget ≤ 768 px) | Read the axis spacer width and the playhead's x against the first item's left edge; drag the playhead 120 px | Column 120 px; playhead within 2 px of the first item's start; the drag moves it by more than 100 px. `docs/window-ui/TC.md` TC-95. |
+| TC-31 | FR-24 (event list, v2.27) | Calendar day search with routed items (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00, Rule1 15:00), viewport 1600×1000 | Read the list and the toggle; open it; activate the second entry; click the 15:00 bar; close it | Hidden, `aria-expanded="false"`; opened: count 3, names in time order by RuleName, Normal not listed, first duration "30m 0s"; the entry selects 12:00 (Selected Time, bar selected, entry `aria-current`); the bar click moves the mark to the third entry; closed again. `docs/window-ui/TC.md` TC-96. |
+| TC-32 | FR-24 (previous/next, v2.27) | As TC-31 | Step next/next/previous; zoom in four times; step next twice | Previous disabled at the start; 10:00, 12:00, 10:00; the 15:00 bar is outside the track before and inside after, selected, and next is disabled. `docs/window-ui/TC.md` TC-97. |
+| TC-33 | FR-24 (wide host, v2.27) | As TC-31, viewport 2400×1000 | Read the list and the toggle | Visible by default with 3 entries; `aria-expanded="true"`. `docs/window-ui/TC.md` TC-98. |
 
 ## Not covered here
 
