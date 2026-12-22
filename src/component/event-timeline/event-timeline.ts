@@ -279,6 +279,8 @@ const WHEEL_ZOOM_FACTOR = 1.2;
 const BUTTON_ZOOM_FACTOR = 1.5;
 const DRAG_THRESHOLD_PX = 4;
 const MIN_LABELED_ITEM_WIDTH_PX = 46;
+/** FR-21: how far (px) from an item a click still selects it. */
+const ITEM_PICK_TOLERANCE_PX = 4;
 const ROW_HEADER_WIDTH_PX = 150;
 const AXIS_TICK_COUNT = 5;
 /** FR-20 (v2.23): minimum track width per axis interval. A label such as
@@ -368,6 +370,11 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   let overviewRow: EventTimelineRow | null = null;
   let detailRows: EventTimelineRow[] = [];
   let itemsByRow = new Map<string, EventTimelineItem[]>();
+  // FR-21 (v2.24): rebuilt with itemsByRow on every applyData(). It used to
+  // be filled once from `config.items` at mount, so after an in-place
+  // setData() (FR-18) a click resolved an item id against the *first*
+  // search's items: the wrong item's time, or nothing at all.
+  let itemsById = new Map<string, EventTimelineItem>();
   let dataStart = new Date();
   let dataEnd = new Date();
 
@@ -376,7 +383,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     detailRows = data.rows.filter((r) => r.overview !== true);
 
     itemsByRow = new Map<string, EventTimelineItem[]>();
+    itemsById = new Map<string, EventTimelineItem>();
     for (const item of data.items) {
+      itemsById.set(item.id, item);
       const list = itemsByRow.get(item.rowId);
       if (list) {
         list.push(item);
@@ -947,6 +956,13 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       }
     }
     let matchedItem: EventTimelineItem | undefined;
+    // FR-21 (v2.24): bars are at least 2 px wide, so short neighbours overlap
+    // and the element on top (the later one) used to win even when the
+    // pointer was over the earlier one's time. Resolve by time instead.
+    const picked = pickItemAtPointer(target, clientX, clientY);
+    if (picked !== null) {
+      itemEl = picked.el;
+    }
     if (itemEl !== null && itemEl.dataset.itemId !== undefined) {
       const item = itemsById.get(itemEl.dataset.itemId);
       if (item !== undefined) {
@@ -977,6 +993,57 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       const ratio = trackWidthPx > 0 ? clamp((clientX - rect.left - ROW_HEADER_WIDTH_PX) / trackWidthPx, 0, 1) : 0;
       config.onDoubleClick(new Date(ratioToTime(ratio, windowStart, windowEnd)), matchedItem);
     }
+  }
+
+  /** FR-21 (v2.24): the item of the detail row under the pointer whose
+   *  [start, end] holds the pointer's time; if none does, the nearest one
+   *  within ITEM_PICK_TOLERANCE_PX. Among several that hold it, the shortest
+   *  (the most specific). `null` when the pointer is not over a detail row's
+   *  track or nothing is close enough -- the caller then keeps its own
+   *  element-based result. */
+  function pickItemAtPointer(target: HTMLElement, clientX: number, clientY?: number): { item: EventTimelineItem; el: HTMLElement } | null {
+    let trackEl = target.closest<HTMLElement>('.event-timeline-row-track');
+    if (trackEl === null && clientY !== undefined) {
+      for (const el of document.elementsFromPoint(clientX, clientY)) {
+        trackEl = (el as HTMLElement).closest<HTMLElement>('.event-timeline-row-track');
+        if (trackEl !== null) {
+          break;
+        }
+      }
+    }
+    const refs = trackEl === null ? undefined : detailRefs.find((r) => r.trackEl === trackEl);
+    if (refs === undefined) {
+      return null;
+    }
+    const rect = refs.trackEl.getBoundingClientRect();
+    if (rect.width <= 0) {
+      return null;
+    }
+    const msPerPx = (windowEnd - windowStart) / rect.width;
+    const t = ratioToTime((clientX - rect.left) / rect.width, windowStart, windowEnd);
+    const tolerance = ITEM_PICK_TOLERANCE_PX * msPerPx;
+    let best: EventTimelineItem | null = null;
+    let bestKey = Infinity;
+    for (const item of itemsByRow.get(refs.row.id) ?? []) {
+      const s = item.start.getTime();
+      const e = (item.end ?? item.start).getTime();
+      const distance = t < s ? s - t : t > e ? t - e : 0;
+      if (distance > tolerance) {
+        continue;
+      }
+      // Containing items first (distance 0), shortest among them; then nearest.
+      const key = distance === 0 ? -1 / Math.max(e - s, 1) : distance;
+      if (key < bestKey) {
+        bestKey = key;
+        best = item;
+      }
+    }
+    if (best === null) {
+      return null;
+    }
+    const id = best.id;
+    const el = Array.from(refs.itemsLayerEl.querySelectorAll<HTMLElement>('.event-timeline-item')).find((x) => x.dataset.itemId === id);
+    return el === undefined ? null : { item: best, el };
   }
 
   const selectedItemEls = new Set<HTMLElement>();
@@ -1093,11 +1160,6 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   }
 
   // ---- Item DOM + render --------------------------------------------------
-  const itemsById = new Map<string, EventTimelineItem>();
-  for (const item of config.items) {
-    itemsById.set(item.id, item);
-  }
-
   function buildItemEl(item: EventTimelineItem, start: number, end: number, widthPx: number): HTMLElement {
     const el = document.createElement('div');
     el.dataset.itemId = item.id;
