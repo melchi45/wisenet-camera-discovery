@@ -59,6 +59,48 @@ Notes:
 * After updating the extension (`npm run build`), reload it at `edge://extensions` /
   `chrome://extensions` before opening the page.
 
+## Milestones
+
+Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Open and
+undecided items are in [ROADMAP.md](ROADMAP.md).
+
+### Unreleased (on `main`, after v1.2.7)
+
+- **Web demo** (PR #11–#13): the window UI is published to GitHub Pages and lists the devices the
+  extension discovers.
+- **HTTPS pages** (PR #14): port/HTTPS are locked on the player itself for `https://` pages.
+- **Video and log layout** (PR #15–#19): ONVIF events pop up as toasts over the video, the log
+  panels moved into a tab dock under the video, the Control panel became a connection card + device
+  summary + tabs, and the stream loader shows only while playing without video.
+- **Connection form** (PR #21): label-above grid form, a dependency bump to
+  `@melchi45/rtsp-over-websocket` 1.1.19, and I Frame Only now toggles the player.
+- **Playback efficiency and layout** (PR #22): per-frame work coalesced, superseded search replies
+  dropped, the timeline updated in place with a search cache, separate search presets and zoom, the
+  calendar collapsed to a date button, and the timeline moved under the video.
+- **Test and CI** (PR #23, #24): fixed equivalence-test leaks between tests; Claude PR review
+  workflows.
+- **Pending PR:** the left column widens in Playback (FR-2.10) and the Capture modal fits its image
+  (FR-13.2).
+
+### Released
+
+| Version | Date | Highlights |
+|---|---|---|
+| v1.2.7 | 2026-12-15 | Log panel search, file archive and settings dashboard; SIP calls; ONVIF event overlays; fisheye dewarp; CI with unit tests; discovery results in the extension's Discovery log |
+| v1.2.6 | 2026-09-09 | Release version taken from the tag itself |
+| v1.2.4 | 2026-09-09 | Log panels capped (fixes a ~9 GB leak); Audio Transcode Type; release workflows merged into `release.yml` |
+| v1.2.2 | 2026-09-07 | `npm run build` chains the `src/shared-v2/` build; favicon |
+| v1.2.1 | 2026-09-04 | Dynamic split layout (orientation-aware video and control panes) |
+| v1.2.0 | 2026-09-03 | `src/shared-v2/` UI ships: dynamic split layout, mobile layout, Playback timing and timezone fixes |
+| v1.0.2 | 2026-08-26 | Native host install registers Edge alongside Chrome |
+| v1.0.1 | 2026-08-25 | Native-host proxy for untrusted TLS certificates |
+| v1.0.0 | 2026-08-12 | First release |
+
+### Next
+
+The next release (version not decided yet) ships the Unreleased items above. See
+[ROADMAP.md](ROADMAP.md) for what else is open.
+
 # Main GUI
 If you execute the discovery application, you can see the popup window like this.
 ![Chrome extension discovery UI](docs/images/chrome-extension.png)
