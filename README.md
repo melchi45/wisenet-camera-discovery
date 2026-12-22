@@ -64,21 +64,18 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Open and
 undecided items are in [ROADMAP.md](ROADMAP.md).
 
-### v1.3.1 (next release, on `main` after v1.3.0)
+### v1.3.2 (next release, on `main` after v1.3.1)
 
-- **Playback time selection** (PR #28): timeline clicks apply against a running stream; switching to
-  Playback stops Live; Stop keeps a newer pick; the timeline picks the item under the pointer and
-  stays correct after an in-place update.
-- **Fullscreen** (PR #29): the page no longer re-toggles fullscreen on the player's
-  `changefullscreen`; the Fullscreen checkbox follows the real state.
-- **Player package 1.1.20** (this release): `@melchi45/rtsp-over-websocket` with the Esc/F11 and
-  fullscreen-state fix and the stop/play resume fix (its issues #6 and #7); this page's workarounds for
-  both are removed.
+- **Playback timeline redesign** (PR #32–#34): the toolbar fits one row and the overview strip reads as
+  a day minimap; each rule row shows its event type and count under the RuleName, and items a hover
+  card; the playhead is drawn at the right time on narrow hosts; an event list beside the rows and
+  previous/next event buttons (collapsed behind "Events" at the usual width under the video).
 
 ### Released
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.3.1 | 2026-12-22 | Playback time selection against a running stream, Stop keeps a newer pick, item picked under the pointer (PR #28); fullscreen follows the player (#29); `@melchi45/rtsp-over-websocket` 1.1.20 with its fullscreen and stop/play resume fixes, page workarounds removed (#30) |
 | v1.3.0 | 2026-12-22 | GitHub Pages web demo with the extension's device list (PR #11–#13); port/HTTPS lock for `https://` pages (#14); ONVIF event toasts, log tab dock under the video, Control panel connection card and tabs, stall-only stream loader (#15–#19); label-above connection form, I Frame Only toggle, `@melchi45/rtsp-over-websocket` 1.1.19 (#21); Playback efficiency and layout: per-frame work coalesced, stale replies dropped, in-place timeline with a search cache, presets separate from zoom, collapsible calendar, timeline under the video (#22); test-leak fix and Claude PR review workflows (#23, #24); Playback widens the left column, Capture modal fits its image, roadmap (#25) |
 | v1.2.7 | 2026-12-15 | Log panel search, file archive and settings dashboard; SIP calls; ONVIF event overlays; fisheye dewarp; CI with unit tests; discovery results in the extension's Discovery log |
 | v1.2.6 | 2026-09-09 | Release version taken from the tag itself |
@@ -92,7 +89,7 @@ undecided items are in [ROADMAP.md](ROADMAP.md).
 
 ### Next
 
-`package.json` is `1.3.1`; v1.3.1 is released by pushing the `v1.3.1` tag once that bump is merged. Open
+`package.json` is `1.3.2`; v1.3.2 is released by pushing the `v1.3.2` tag once that bump is merged. Open
 items are in [ROADMAP.md](ROADMAP.md). A release is cut by bumping
 `package.json` in a PR and pushing a `v<version>` tag on the merge commit: `release.yml` runs on the
 tag push, not on the merge.
