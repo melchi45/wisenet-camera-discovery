@@ -140,6 +140,7 @@
 | 2.23 | 2026-12-17 | Youngho Kim | SRS.md v3.00 FR-2.10: `dynamicLayout.ts` gains `setPlaybackLayout()`/`activeRowSplitRatio()` and a second persisted ratio; `playbackCalendar.ts` calls it next to `#playback_dock`'s toggle; `state.ts` gets `playbackLayoutActive`/`playbackRowSplitRatio`. See "FR-2.8: Log dock" → "FR-2.10". |
 | 2.24 | 2026-12-17 | Youngho Kim | SRS.md v3.01 FR-13.2: `css/control-panel.css` gains `#myCapture` rules (fit-content box, viewport-limited image, close button on its own row). No script or markup change. New "Deviations from legacy behavior" bullet. |
 | 2.25 | 2026-12-22 | Youngho Kim | SRS.md v3.02: `videoControl.ts` (`onchangeplaytype()` stops a running Live stream via `runAfterStop()`; `playingSession`/`lastSessionSelectionVersion` for the STOPPED rewind and `play()`), `playback.ts` (`selectionVersion`/`getSelectionVersion()`; `onSelect` no longer returns early while PLAYING), event-timeline FR-21. New "Deviations from legacy behavior" bullet. |
+| 2.26 | 2026-12-22 | Youngho Kim | SRS.md v3.03 FR-11.1: `screen.ts` gains `onPlayerFullscreenChange()` (mirrors into `#fullscreen`), which `playerEvents.ts` binds to `changefullscreen` instead of `onchangefullscreen`. New "Deviations from legacy behavior" bullet; TC-22 becomes new-page-only. |
 
 ## `src/shared-v2/` module structure
 
@@ -1319,6 +1320,14 @@ FR-4.12's stream indicator never updated before v2.13. The root fix belongs in t
 
 ## Deviations from legacy behavior (intentional, listed so equivalence tests don't chase them)
 
+- **`changefullscreen` no longer re-toggles fullscreen (FR-11.1 v3.03).** The legacy page binds its
+  toggle to both the `#fullscreen` click and the player's `changefullscreen`, so every enter/leave
+  flipped `.fullscreen` once more. With rtsp-over-websocket 1.1.19 that only left `.fullscreen` reading
+  `false` while fullscreen (its setter stored a flag); with REQ-PLY-149 (issue #6) the setter really
+  enters/leaves, and the echo exits fullscreen right after entering. The new page only mirrors the
+  state into `#fullscreen`. The legacy page keeps the echo, so TC-22 no longer compares the pages: it
+  checks the new page alone, and passes on 1.1.19 and on REQ-PLY-149. Checked on a real camera in Edge
+  Canary with both package builds.
 - **Picking a Playback time works against a running stream (v3.02).** Reported by the user and
   reproduced on a real camera: Connect starts Live, switching to Playback left that stream running,
   and every timeline click was dropped because `onSelect` returned while `PLAYING` (legacy did the

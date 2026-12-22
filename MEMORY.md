@@ -4345,3 +4345,19 @@ anchored to "now", outside the Calendar day the tests click, so tests now route 
   and `generateRTSPURL()` prefers it to `startTime`: picked 03:36, played from 01:48. Page-side
   workaround in `play()` (re-assign `startTime` when a newer pick exists); the package itself is
   unchanged.
+
+## `changefullscreen` echo removed ahead of rtsp-over-websocket REQ-PLY-149 (2026-12-22)
+
+The package fix for issue #6 (PR melchi45/rtsp-over-websocket#8) makes `.fullscreen` the real state
+and its setter really enter/leave. This page answered `changefullscreen` with the same toggle as the
+`#fullscreen` click (FR-11.1, from the legacy page); with the fixed package that echo exits fullscreen
+right after entering it. The echo is gone (SRS v3.03); `changefullscreen` now only mirrors the state into
+`#fullscreen`. Works on 1.1.19 too, so it can land before the package release. Checked in Edge Canary on
+the real camera with both builds: fullscreen stays, the checkbox follows it, Escape on the calendar popup
+does not enter fullscreen, and (new package) Stop then `element.play()` starts at the pick, where 1.1.19
+resumed the stopped session (00:06:41 instead of 03:38:12).
+- `node_modules/@melchi45/rtsp-over-websocket` on this machine is a **symlink to `../rtsp-over-websocket`**,
+  so a full `npm run build` ships whatever that checkout last built, not the lockfile's 1.1.19. CI installs
+  from the registry. Check the link before assuming which package build a local `dist/` contains.
+- Once the package release is out: bump the dependency, then drop `videoControl.ts`'s `play()`
+  `startTime` re-assignment (FR-6.9 v3.02 workaround for issue #7).
