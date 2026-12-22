@@ -38,6 +38,7 @@
 | 2.21 | 2026-12-16 | Youngho Kim | New FR-18: `setData()` replaces rows/items/extent/Overlapped Ids in a mounted timeline, so `playback.ts` no longer destroys and re-mounts it on every search; FR-12 amended. Part of `docs/window-ui/SRS.md` FR-7.6 v2.96; requested directly by the user. |
 | 2.22 | 2026-12-16 | Youngho Kim | New FR-19: the toolbar's presets and zoom controls are two labelled groups ("Last" / "Zoom"), and Reset becomes "Fit" inside the Zoom group. Behavior unchanged. Part of `docs/window-ui/SRS.md` FR-7.9 v2.97 (layout step 1); requested directly by the user. |
 | 2.23 | 2026-12-17 | Youngho Kim | New FR-20: the axis picks its interval count from the track width, and the compact layout follows the widget's own width (container query) instead of the viewport. Needed once `docs/window-ui/SRS.md` FR-2.9 (v2.99) placed the widget in a narrow column on a wide screen. |
+| 2.24 | 2026-12-22 | Youngho Kim | New FR-21: item lookup is rebuilt by `setData()` (it was filled once at mount, so after an in-place update a click resolved against the first search's items), and a click picks the item by the time under the pointer instead of the bar drawn on top. Reported via `docs/window-ui/SRS.md` v3.02. |
 
 ## Interface
 
@@ -330,6 +331,16 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   2. The compact layout (84 px label column, narrower Rule/Overlapped Id selects) applies when the
      widget itself is at most 768 px wide (`.event-timeline` is an inline-size container), not when the
      viewport is. On a phone the widget is about as wide as the viewport, so it still applies there.
+
+- **FR-21 (item picking, v2.24)**:
+  1. `setData()` (FR-18) rebuilds the id → item lookup a click resolves through, with the rows.
+     Before, it held the mount's items only: after an in-place update a click selected an item from
+     the first search (wrong time) or nothing.
+  2. A click (or double-click) on a detail row's track selects the row item whose `[start, end]`
+     holds the time under the pointer -- the shortest if several do -- or else the nearest item
+     within 4 px. Bars are at least 2 px wide, so short neighbours overlap, and the bar drawn on top
+     used to win even when the pointer was over the other item's time. With nothing within 4 px the
+     element-based result (FR-7) stands. The overview row is unchanged.
 
 ## Non-functional requirements
 

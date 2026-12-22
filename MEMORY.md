@@ -4324,3 +4324,24 @@ and `git diff --raw` showed only `100755` → `100644`. The repository stores th
 `100755`, Windows has no executable bit, and this clone's `.git/config` had `core.filemode = true`
 (likely from a WSL clone, where it is the default). `git config core.filemode false` cleared them.
 Check `git diff --raw` before treating a binary or script "change" on Windows as real.
+
+## Timeline clicks did nothing in Playback: four causes (2026-12-22)
+
+Reported by the user ("Normal item click never changes Selected Time") and reproduced on a real
+camera (192.168.44.40) by driving a separate Edge Canary profile with the unpacked extension through
+Playwright (`launchPersistentContext`, channel `msedge-canary`, `--load-extension`; the camera's
+self-signed TLS still needs the native-host bypass checkbox, `--ignore-certificate-errors` alone was
+not enough for the extension's requests). The mock server could not show it: its Timeline items are
+anchored to "now", outside the Calendar day the tests click, so tests now route their own items.
+- **Live kept running under Playback.** Connect starts Live; the Live/Playback switch only changed
+  `playType`. `onSelect` returned early while `PLAYING`, so every click was dropped. The switch now
+  stops Live first (`runAfterStop`), and a single click applies while playing (SRS v3.02).
+- **`itemsById` was never refreshed by `setData()`** (event-timeline FR-18, PR #22): after an
+  in-place update a click resolved ids against the first search's items. Easy to miss because ids
+  are just `Result` numbers, which repeat across searches.
+- **Overlapping 2 px bars:** the last-drawn bar won the click. Now picked by time (FR-21).
+- **The player resumes from frames that arrive after `stop()`.** `onRTSPOverWebSocketTimestamp()`
+  sets `_localTimestamp` with no state check, so a late frame refills it after `stop()` cleared it,
+  and `generateRTSPURL()` prefers it to `startTime`: picked 03:36, played from 01:48. Page-side
+  workaround in `play()` (re-assign `startTime` when a newer pick exists); the package itself is
+  unchanged.

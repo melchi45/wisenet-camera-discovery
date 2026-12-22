@@ -449,6 +449,16 @@ function assignEventColorClass(colorAssignments: Map<string, string>, type: stri
  *  selected yet this session" (leave the freshly-mounted default as-is). */
 let lastSelectedTime: { startDate: string; startTime: string; endDate: string | null; endTime: string | null } | null = null;
 
+/** FR-7.6 (v3.02): bumped on every user pick of a Selected Time (an item
+ *  click/double-click, or typing into the fields). videoControl.ts snapshots
+ *  it when a session starts and, on STOPPED, only rewinds the player's
+ *  startTime to the last played position if no pick happened since -- a pick
+ *  made while the stop was still in flight (or during playback) wins. */
+let selectionVersion = 0;
+export function getSelectionVersion(): number {
+  return selectionVersion;
+}
+
 /** FR-7.8.6/device.ts's changechannel(): the previous channel's Selected
  *  Time (and the player's startTime/endTime it drove) is meaningless for
  *  the new channel. Resets the persisted state above and, if a timeline is
@@ -678,6 +688,7 @@ export function updateTimeline(
       }
 
       lastSelectedTime = { startDate, startTime, endDate, endTime };
+      selectionVersion++;
       state.eventTimeline?.setSelectedTime(startDate, startTime, endDate, endTime);
     }
 
@@ -720,9 +731,12 @@ export function updateTimeline(
       onRuleTypeChange,
       formatTick,
       onSelect: (item) => {
-        if (state.getSelectedPlayer().readyState === RTSPOverWebSocketPlayState.PLAYING) {
-          return;
-        }
+        // FR-7.6 (v3.02): no longer ignored while PLAYING. A single click
+        // always updates Selected Time and the player's startTime/endTime
+        // (the setters only store them); it does not seek -- double-click
+        // (below) still does. Requested by the user after a real-device run:
+        // Connect starts Live, and every click in Playback was silently
+        // dropped while that stream was still running.
         try {
           applyItemToSelectedTime(item);
         } catch (error) {
@@ -838,6 +852,7 @@ export function updateTimeline(
           player.startTime = startDate + 'T' + startTime;
           player.endTime = endDate !== null && endTime !== null ? endDate + 'T' + endTime : null;
           lastSelectedTime = { startDate, startTime, endDate, endTime };
+          selectionVersion++;
           // Real bug fix, reported directly by the user: startTime/endTime's
           // own setters (rtsp-over-websocket's RTSPOverWebSocket.ts) only
           // update internal fields -- generateRTSPURL() is exclusively

@@ -35,6 +35,7 @@
 | 2.18 | 2026-12-16 | Youngho Kim | SRS v2.21 FR-18: `setData()`. Row DOM building moved into `buildRows()` (mount + `setData()`), data/extent into `applyData()`; `clearRows()` drops row elements and the overview playhead. See "Not idempotent ..." → "v2.18: `setData()` after all" below. |
 | 2.19 | 2026-12-16 | Youngho Kim | SRS v2.22 FR-19: `ZOOM_PRESETS` entries gain a `name` for the titles; the Reset button is built as before but appended to the zoom group as "Fit". Kept its classes (`event-timeline-preset-btn event-timeline-reset-btn`) for the button look; the active-preset highlight loop only iterates `presetButtons`, which never included it. |
 | 2.20 | 2026-12-17 | Youngho Kim | SRS v2.23 FR-20: `renderAxis()` derives its interval count from the track width (`AXIS_MIN_INTERVAL_PX` = 110); `.event-timeline` gets `container-type: inline-size` and the ≤ 768 px rule becomes `@container`. Seen when window-ui FR-2.9 moved the widget into `#stage` (~370 px at 1280×720): five labels overlapped and the viewport query never fired. `container-type: inline-size` is safe on the root: it is block-level and its width never came from its content. |
+| 2.21 | 2026-12-22 | Youngho Kim | SRS v2.24 FR-21: `itemsById` moves next to `itemsByRow` and is rebuilt by `applyData()`; `handleItemOrTrackActivation()` asks the new `pickItemAtPointer()` first (time at the pointer on the detail row's track, `ITEM_PICK_TOLERANCE_PX` = 4). |
 
 ## Why a full custom widget, not a `vis.Timeline` reskin
 
@@ -112,6 +113,12 @@ whether that threshold was ever crossed — if not, it's treated as a click and 
 needing to `preventDefault()` a real `click` (which would also suppress `dblclick` detection) while
 still getting deterministic click-vs-drag behavior regardless of how far the pointer briefly wobbled
 during a fast click.
+
+**Which item (v2.21, FR-21).** The element under the pointer is not a reliable answer: bars have a
+2 px minimum width, so at a day-wide zoom several short items share a pixel and the last-drawn one
+wins. `pickItemAtPointer()` converts the pointer's x on the detail row's track into a time and takes
+the row item that holds it (shortest first), else the nearest within 4 px; only when nothing is that
+close does the element found by `closest()`/`elementsFromPoint()` decide.
 
 The overview row's own pan/resize dragging is implemented separately (`wireOverviewDrag()`), but
 **as of v2.2/v2.6** it reuses the exact same drag-vs-click disambiguation described above, wired

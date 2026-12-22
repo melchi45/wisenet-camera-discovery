@@ -34,6 +34,7 @@
 | 1.17 | 2026-12-16 | Youngho Kim | Added TC-24 for FR-18 (SRS v2.21). Covered by `docs/window-ui/TC.md` TC-84a. |
 | 1.18 | 2026-12-16 | Youngho Kim | Added TC-25 for FR-19 (SRS v2.22). Covered by `docs/window-ui/TC.md` TC-85. |
 | 1.19 | 2026-12-17 | Youngho Kim | Added TC-26 for FR-20 (SRS v2.23). Covered by `docs/window-ui/TC.md` TC-87. |
+| 1.20 | 2026-12-22 | Youngho Kim | Added TC-27 for FR-21 (SRS v2.24). |
 
 ## Method
 
@@ -73,6 +74,7 @@ checks the resulting *state* — window width, active preset, selected item — 
 | TC-24 | FR-18 (update in place, v2.21) | Calendar day search on the mock server; zoom in once, collapse the detail rows | Change the Rule (same range re-search) | One `.event-timeline` element, the same one as before (marked before the change); zoom readout unchanged; collapse button still `aria-expanded="false"`; items rendered. `docs/window-ui/TC.md` TC-84a. |
 | TC-25 | FR-19 (groups, v2.22) | Calendar day search on the mock server (presets search) | Read the two groups; zoom in, then Fit | "Last" group (`role=group`, `aria-label` "Search the last") holds 1H…1Y with search titles; "Zoom" group holds −, readout, +, Fit; exactly one Fit; + changes the readout, Fit restores `x1.0`; no `recording.cgi` request. `docs/window-ui/TC.md` TC-85. |
 | TC-26 | FR-20 (narrow hosts, v2.23) | Widget in window-ui's `#playback_dock` at 1280×720 (narrower than the control panel it used to sit in) after a Calendar day search | Read the axis tick boxes | No tick label overlaps the next (fewer than 6 ticks at that width). `docs/window-ui/TC.md` TC-87. |
+| TC-27 | FR-21 (item picking, v2.24) | Widget in window-ui's `#playback_dock` after a Calendar day search with two 20 s Normal items 30 s apart (overlapping bars) | (a) click at the first item's time; (b) after an in-place `setData()` with moved items, click a new item's time | (a) the first item is selected, not the bar on top; (b) the new item is selected. `docs/window-ui/TC.md` TC-92. |
 
 ## Not covered here
 
