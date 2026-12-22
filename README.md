@@ -64,9 +64,16 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Open and
 undecided items are in [ROADMAP.md](ROADMAP.md).
 
-### Unreleased
+### v1.3.1 (next release, on `main` after v1.3.0)
 
-Nothing yet: `main` is at v1.3.0.
+- **Playback time selection** (PR #28): timeline clicks apply against a running stream; switching to
+  Playback stops Live; Stop keeps a newer pick; the timeline picks the item under the pointer and
+  stays correct after an in-place update.
+- **Fullscreen** (PR #29): the page no longer re-toggles fullscreen on the player's
+  `changefullscreen`; the Fullscreen checkbox follows the real state.
+- **Player package 1.1.20** (this release): `@melchi45/rtsp-over-websocket` with the Esc/F11 and
+  fullscreen-state fix and the stop/play resume fix (its issues #6 and #7); this page's workarounds for
+  both are removed.
 
 ### Released
 
@@ -85,7 +92,8 @@ Nothing yet: `main` is at v1.3.0.
 
 ### Next
 
-No version is planned yet. Open items are in [ROADMAP.md](ROADMAP.md). A release is cut by bumping
+`package.json` is `1.3.1`; v1.3.1 is released by pushing the `v1.3.1` tag once that bump is merged. Open
+items are in [ROADMAP.md](ROADMAP.md). A release is cut by bumping
 `package.json` in a PR and pushing a `v<version>` tag on the merge commit: `release.yml` runs on the
 tag push, not on the merge.
 

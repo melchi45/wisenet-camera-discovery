@@ -796,22 +796,13 @@ function setupCalendarCollapse(): void {
   const toggle = document.getElementById('playback_calendar_toggle')!;
   // `detail === 0`: activated from the keyboard (Enter/Space), not a pointer.
   toggle.addEventListener('click', (event) => setCalendarPopupOpen(!calendarPopupOpen, false, event.detail === 0));
-  // The player (@melchi45/rtsp-over-websocket) listens for `keyup` on the
-  // whole document and toggles its fullscreen on EVERY Escape -- so the
-  // Escape that closes this popup would also take the video fullscreen.
-  // The matching keyup is stopped here, before it reaches the document.
-  let swallowEscapeKeyup = false;
+  // Escape closes the popup. Since rtsp-over-websocket 1.1.20 (REQ-PLY-149,
+  // issue #6) the player no longer toggles fullscreen on a document-wide
+  // Escape, so the matching keyup no longer has to be swallowed here.
   panel.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && calendarPopupOpen) {
       event.preventDefault();
-      swallowEscapeKeyup = true;
       setCalendarPopupOpen(false, true);
-    }
-  });
-  panel.addEventListener('keyup', (event) => {
-    if (event.key === 'Escape' && swallowEscapeKeyup) {
-      swallowEscapeKeyup = false;
-      event.stopPropagation();
     }
   });
   // Outside click closes without moving focus (the user clicked elsewhere).

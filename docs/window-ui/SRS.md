@@ -145,6 +145,7 @@
 | 3.01 | 2026-12-17 | Youngho Kim | Added FR-13.2 (DEVIATION): the Capture modal fits the image. Reported directly by the user with a screenshot: a real capture (full sensor size) spilled out of the 480 px `.modal-content-popup` box, past its close button. See DESIGN.md v2.24. |
 | 3.02 | 2026-12-22 | Youngho Kim | Playback time selection fixes, reported by the user (clicking a Normal item never changed Selected Time) and reproduced on a real camera (192.168.44.40, TNM-C2712TDR): FR-6.3 stops a running Live stream before switching to Playback; FR-6.9's STOPPED rewind follows the session's own play type and never overwrites a newer pick, and `play()` re-applies a newer pick over the player's resume position; FR-7.6's single click now applies while PLAYING (no seek). Event-timeline v2.24 FR-21 fixes item lookup after an in-place update and picks the item by time. See DESIGN.md v2.25. |
 | 3.03 | 2026-12-22 | Youngho Kim | FR-11.1 (DEVIATION): the player's `changefullscreen` no longer re-toggles `.fullscreen`; it only mirrors the state into `#fullscreen`. Needed for rtsp-over-websocket REQ-PLY-149 (issue #6, PR melchi45/rtsp-over-websocket#8), whose setter really enters/leaves, so the echo would leave fullscreen right after entering it. Works on 1.1.19 too. See DESIGN.md v2.26. |
+| 3.04 | 2026-12-22 | Youngho Kim | rtsp-over-websocket 1.1.20 (REQ-PLY-149/150, issues #6/#7): FR-6.9's `play()` `startTime` re-assignment (v3.02 workaround for #7) and FR-7.8.9's Escape `keyup` swallow (workaround for #6) are removed. See DESIGN.md v2.27. |
 
 ## Conventions
 
@@ -572,10 +573,9 @@
   one -- stopping a Live stream after the switch to Playback used to write the Live position into
   `startTime`. It also skips the rewind, keeping `startTime`/`endTime`, when the user picked a
   Selected Time since the session started (a pick made during playback, or while the stop was in
-  flight). `play()` re-assigns `startTime` before a Playback `play()` when a pick happened since the
-  last session started: the player's own resume position (`_localTimestamp`) is refilled by frames
-  that arrive after `stop()` cleared it, and `generateRTSPURL()` prefers it to `startTime` (seen on
-  the camera: picked 03:36, played from 01:48); the `startTime` setter clears it.
+  flight). (v3.02 also re-assigned `startTime` in `play()` to work around rtsp-over-websocket issue #7,
+  late frames refilling the player's resume position after `stop()`; **v3.04** removes it, fixed in
+  1.1.20 by REQ-PLY-150.)
 - **FR-6.10**: The player's `error`/`close`/`meta`/`resize`/`waiting`/`statistics` events: `error`
   appends to `#debug` directly (own `_useDebug` gate, independent of `changedebug()`); `resize`
   additionally applies the reported width/height to the named element; the rest are debug-log-only
@@ -1211,8 +1211,9 @@
     the keyboard (`click` with `detail === 0`) focuses the selected day (else the first day with
     recordings); a mouse open leaves focus alone; both use `preventScroll`. FR-7.8.6's channel reset
     clears the picked day and expands the calendar again; leaving the Calendar flow closes the popup.
-    The Escape that closes the popup has its `keyup` stopped at the panel: the player toggles its
-    fullscreen on every document-level Escape `keyup` (see MEMORY.md). CSS is in `playback-ui.css`
+    Escape closes the popup on `keydown`. (Until v3.04 its `keyup` was also stopped at the panel,
+    because the player toggled fullscreen on every document-level Escape `keyup`; rtsp-over-websocket
+    1.1.20 no longer handles Escape, REQ-PLY-149.) CSS is in `playback-ui.css`
     (`window.css`'s row rules are shared with `src/shared/`). Since FR-2.9 (v2.99) `#timeline` is no
     longer in this row, so collapsing now only saves the Video tab's height.
 - **FR-7.9 (v2.91, `src/shared-v2/` only): Playback UI.**

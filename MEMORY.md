@@ -4242,7 +4242,8 @@ target or `defaultPrevented`. Any Escape used by this page's UI therefore also f
 fullscreen. Found while writing TC-86 (SRS FR-7.8.9, the collapsed calendar's popup): after Escape
 closed the popup, clicks "hit" `.video-container`, which had grown to the whole viewport. Fix used:
 the calendar panel stops the `keyup` of the Escape it handled (a `keydown` flag, then
-`stopPropagation()` on the matching `keyup`). **Any new Escape-to-close UI here needs the same**, and
+`stopPropagation()` on the matching `keyup`) -- **removed on 2026-12-22 with rtsp-over-websocket 1.1.20,
+which no longer handles Escape (REQ-PLY-149); new Escape-to-close UI needs nothing special now.** Before that, any new Escape-to-close UI here needed the same, and
 existing ones (modals, the settings dashboard) still trigger the toggle; a real fix belongs in the
 player package (ignore Escape whose keydown was default-prevented, or only act when the player has
 focus).
@@ -4361,3 +4362,14 @@ resumed the stopped session (00:06:41 instead of 03:38:12).
   from the registry. Check the link before assuming which package build a local `dist/` contains.
 - Once the package release is out: bump the dependency, then drop `videoControl.ts`'s `play()`
   `startTime` re-assignment (FR-6.9 v3.02 workaround for issue #7).
+
+## 1.3.1: rtsp-over-websocket 1.1.20 and the workarounds it retires (2026-12-22)
+
+1.1.20 ships REQ-PLY-149 (issue #6) and REQ-PLY-150 (issue #7). Removed here with the bump: `play()`'s
+`startTime` re-assignment (FR-6.9 v3.02) and the calendar popup's Escape `keyup` swallow (FR-7.8.9).
+Kept: the STOPPED rule that yields to a newer pick (`playingSession`), which is this page's own logic.
+- 1.1.20 was published by running the package's `publish-player.yml` by hand: merging a package PR
+  only runs the **beta** workflow; the real publish needs a `v*` tag or a manual dispatch.
+- The dependency was bumped with `npm install <pkg>@^1.1.20 --package-lock-only`, which updates
+  `package.json`/`package-lock.json` without replacing this machine's `node_modules` symlink to the
+  package checkout.
