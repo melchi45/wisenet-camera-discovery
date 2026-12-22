@@ -6,14 +6,13 @@ in [README.md](README.md#milestones); per-feature specs live under [`docs/`](doc
 Each item says what is undecided. When one is picked up, move it to the README milestone it
 ships in and delete it here.
 
-## Next release (after v1.2.7)
+## Next release: v1.3.0
 
-`main` is ahead of the last tag, `v1.2.7` (2026-12-15), by PR #11–#24 plus the Capture modal fix
-(see [README.md](README.md#milestones)). `package.json` is still `1.2.7`.
+`main` is ahead of the last tag, `v1.2.7` (2026-12-15), by PR #11–#25 (see
+[README.md](README.md#milestones)). The version is decided: `1.3.0` (minor, given the UI changes),
+bumped in `package.json`/`package-lock.json` with `npm version 1.3.0 --no-git-tag-version`.
 
-- **Undecided:** the version number (patch `1.2.8` or minor `1.3.0`, given the UI changes) and
-  when to cut it.
-- **How:** bump with `npm version <X> --no-git-tag-version` in a PR, then push a `v<X>` tag.
+- **Remaining:** push the `v1.3.0` tag after the version bump is merged.
   `.github/workflows/release.yml` runs only on a `v*` tag push or a manual dispatch. Merging the
   version bump alone does not start a release.
 

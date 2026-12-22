@@ -64,7 +64,7 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Open and
 undecided items are in [ROADMAP.md](ROADMAP.md).
 
-### Unreleased (on `main`, after v1.2.7)
+### v1.3.0 (next release, on `main` after v1.2.7)
 
 - **Web demo** (PR #11–#13): the window UI is published to GitHub Pages and lists the devices the
   extension discovers.
@@ -79,8 +79,8 @@ undecided items are in [ROADMAP.md](ROADMAP.md).
   calendar collapsed to a date button, and the timeline moved under the video.
 - **Test and CI** (PR #23, #24): fixed equivalence-test leaks between tests; Claude PR review
   workflows.
-- **Pending PR:** the left column widens in Playback (FR-2.10) and the Capture modal fits its image
-  (FR-13.2).
+- **Playback column and Capture modal** (PR #25): the left column widens in Playback (FR-2.10), the
+  Capture modal fits its image (FR-13.2), and this roadmap/milestone summary.
 
 ### Released
 
@@ -98,8 +98,8 @@ undecided items are in [ROADMAP.md](ROADMAP.md).
 
 ### Next
 
-The next release (version not decided yet) ships the Unreleased items above. See
-[ROADMAP.md](ROADMAP.md) for what else is open.
+`package.json` is `1.3.0`. v1.3.0 is released by pushing the `v1.3.0` tag once the version bump is
+merged. See [ROADMAP.md](ROADMAP.md) for what else is open.
 
 # Main GUI
 If you execute the discovery application, you can see the popup window like this.
