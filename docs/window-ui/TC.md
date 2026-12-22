@@ -83,6 +83,7 @@
 | 2.50 | 2026-12-22 | Youngho Kim | TC-77d (`log-dock.spec.ts`): waits for the dock to be open with a stable height (`waitForOpenDock()`) before measuring, and polls for the dragged height and the stored value. `logDock.ts` opens the dock from the `<details>` `toggle` event and settles its height through `ResizeObserver`, so on a slow runner the dock could still be closed right after the click. Test-only; the case's steps and expected result are unchanged. |
 | 2.51 | 2026-12-22 | Youngho Kim | Added TC-90/TC-91/TC-92 (SRS v3.02, event-timeline FR-21) -- `playback-ui.spec.ts`. |
 | 2.52 | 2026-12-22 | Youngho Kim | TC-22 rewritten for FR-11.1 v3.03 (SRS v3.03): new page only; `.fullscreen` and `#fullscreen` follow the real state and fullscreen is not toggled back. |
+| 2.53 | 2026-12-22 | Youngho Kim | Added TC-93 (SRS v3.05, event-timeline FR-22) -- `playback-ui.spec.ts`. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -155,6 +156,7 @@ which of the two backing fakes a case needs:
 | TC-90 | FR-7.6/FR-6.9 (v3.02) | New page; mock SUNAPI with routed Timeline items (10:00:00, 10:00:30, 10:30:00, 20:00:00 of the clicked day) | Click 10:30:30 on the Normal row; dispatch PLAYING and a 10:30:20 timestamp; stub `seekingTime`; click 20:00:30; dispatch STOPPED | Selected Time 10:30:00, then 20:00:00 while PLAYING with no seek; after STOPPED the player's `startTime` is still the 20:00:00 pick. `playback-ui.spec.ts` TC-90. |
 | TC-91 | FR-6.3 (v3.02) | New page; player stubbed as PLAYING Live, `stop()` dispatches STOPPED 50 ms later | Switch to Playback | `stop()` called once while `playType` was not yet PLAYBACK; `playType` becomes PLAYBACK after STOPPED. `playback-ui.spec.ts` TC-91. |
 | TC-92 | event-timeline FR-21 (v2.24) | As TC-90; for (b) a Rule change returns the items moved to 14:00:00, 14:00:30, 14:30:00 | (a) click 10:00:10 (item 1's time; item 2's bar is on top); (b) change the Rule, click 14:30:30 | (a) Selected Time 10:00:00; (b) same `.event-timeline` element (in place) and Selected Time 14:30:00. On the old component (a) gave 10:00:30 and (b) 10:30:00. `playback-ui.spec.ts` TC-92a/TC-92b. |
+| TC-93 | FR-7.9.8 (v3.05), event-timeline FR-22 | New page; mock SUNAPI, Playback + SUNAPI On, Calendar day click; viewport 1600×1000, then 1280×720, then 2400×1000 | Read the four toolbar groups' vertical centers and the "Last" caption's width at each size | 1600: one row, caption off-screen with text "Last", `#event_rules_type` and `#selected_start_date` have `aria-label`s; 1280: at most two rows; 2400: one row, caption shown. |
 | TC-7 | FR-3.1 (+ `docs/control-panel-data-binding.md` §2) | Neither | Change `#player_list` | Every field §2's table lists matches, including the documented always-true-guard behavior. |
 | TC-8 | FR-3.2/FR-3.3 | Neither | Change username/password/statistics | Player property writes match. |
 | TC-9 | FR-4.1/FR-4.2/FR-4.4 | Neither | Change device type/hostname/port/profile | Player property writes match. |

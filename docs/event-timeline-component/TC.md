@@ -35,6 +35,7 @@
 | 1.18 | 2026-12-16 | Youngho Kim | Added TC-25 for FR-19 (SRS v2.22). Covered by `docs/window-ui/TC.md` TC-85. |
 | 1.19 | 2026-12-17 | Youngho Kim | Added TC-26 for FR-20 (SRS v2.23). Covered by `docs/window-ui/TC.md` TC-87. |
 | 1.20 | 2026-12-22 | Youngho Kim | Added TC-27 for FR-21 (SRS v2.24). |
+| 1.21 | 2026-12-22 | Youngho Kim | Added TC-28 for FR-22 (SRS v2.25). |
 
 ## Method
 
@@ -75,6 +76,7 @@ checks the resulting *state* — window width, active preset, selected item — 
 | TC-25 | FR-19 (groups, v2.22) | Calendar day search on the mock server (presets search) | Read the two groups; zoom in, then Fit | "Last" group (`role=group`, `aria-label` "Search the last") holds 1H…1Y with search titles; "Zoom" group holds −, readout, +, Fit; exactly one Fit; + changes the readout, Fit restores `x1.0`; no `recording.cgi` request. `docs/window-ui/TC.md` TC-85. |
 | TC-26 | FR-20 (narrow hosts, v2.23) | Widget in window-ui's `#playback_dock` at 1280×720 (narrower than the control panel it used to sit in) after a Calendar day search | Read the axis tick boxes | No tick label overlaps the next (fewer than 6 ticks at that width). `docs/window-ui/TC.md` TC-87. |
 | TC-27 | FR-21 (item picking, v2.24) | Widget in window-ui's `#playback_dock` after a Calendar day search with two 20 s Normal items 30 s apart (overlapping bars) | (a) click at the first item's time; (b) after an in-place `setData()` with moved items, click a new item's time | (a) the first item is selected, not the bar on top; (b) the new item is selected. `docs/window-ui/TC.md` TC-92. |
+| TC-28 | FR-22 (one-row toolbar, v2.25) | Widget in window-ui's `#playback_dock` after a Calendar day search, at 1600×1000, 1280×720 and 2400×1000 | Read the vertical centers of the four toolbar groups and the "Last" caption's width at each size | 1600: one row (centers within 4 px), the caption is off-screen but its text is "Last", the Rule select and the start date input have `aria-label`s; 1280: at most two rows; 2400: one row, caption shown. `docs/window-ui/TC.md` TC-93. |
 
 ## Not covered here
 

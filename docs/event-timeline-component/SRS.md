@@ -39,6 +39,7 @@
 | 2.22 | 2026-12-16 | Youngho Kim | New FR-19: the toolbar's presets and zoom controls are two labelled groups ("Last" / "Zoom"), and Reset becomes "Fit" inside the Zoom group. Behavior unchanged. Part of `docs/window-ui/SRS.md` FR-7.9 v2.97 (layout step 1); requested directly by the user. |
 | 2.23 | 2026-12-17 | Youngho Kim | New FR-20: the axis picks its interval count from the track width, and the compact layout follows the widget's own width (container query) instead of the viewport. Needed once `docs/window-ui/SRS.md` FR-2.9 (v2.99) placed the widget in a narrow column on a wide screen. |
 | 2.24 | 2026-12-22 | Youngho Kim | New FR-21: item lookup is rebuilt by `setData()` (it was filled once at mount, so after an in-place update a click resolved against the first search's items), and a click picks the item by the time under the pointer instead of the bar drawn on top. Reported via `docs/window-ui/SRS.md` v3.02. |
+| 2.25 | 2026-12-22 | Youngho Kim | New FR-22: the toolbar fits one row at the widget's usual width and the overview strip reads as a day minimap. Step 1 of the timeline redesign (proposal "D", `docs/window-ui/SRS.md` FR-7.9.8 v3.05), approved directly by the user. |
 
 ## Interface
 
@@ -341,6 +342,22 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
      within 4 px. Bars are at least 2 px wide, so short neighbours overlap, and the bar drawn on top
      used to win even when the pointer was over the other item's time. With nothing within 4 px the
      element-based result (FR-7) stands. The overview row is unchanged.
+
+- **FR-22 (one-row toolbar and minimap, v2.25)**: step 1 of the timeline redesign the user approved
+  (proposal "D": one-row toolbar, day minimap, event list; the list comes in a later step).
+  1. At the widget's usual width (about 780 px: the left column under the video at a 1600 px
+     viewport) the toolbar's four groups -- Selected Time, Rule (with Overlapped Id), the "Last"
+     presets and the Zoom group -- sit on one row. Narrower, they wrap to at most two rows. Before
+     this they wrapped to three rows at that width.
+  2. The presets render as one joined strip. When the widget is at most 900 px wide, the
+     "Selected Time:", "Rule:" and "Overlapped Id:" labels and the "Last"/"Zoom" captions move
+     off-screen: they stay in the DOM and are still read by screen readers. The Rule and Overlapped
+     Id selects and both date inputs carry an `aria-label` at every width. Wider, everything shows
+     as before.
+  3. The overview row is 30 px tall. The zoom window is a 2 px accent frame with a translucent fill
+     and a grab bar drawn at each edge. Dragging, edge-resizing and clicking through to items are
+     unchanged (FR-3, FR-7).
+  4. No id, class or visible word changes, and no behavior changes.
 
 ## Non-functional requirements
 

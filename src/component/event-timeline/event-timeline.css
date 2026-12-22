@@ -675,6 +675,124 @@
    FR-2.9's #playback_dock under the video), where the viewport rule never
    fired. On a phone the widget is about as wide as the viewport, so this
    still fires there as before. */
+/* FR-22 (v2.25): one toolbar row at the widget's real width (~780 px, the
+   left column under the video), and an overview strip that reads as a
+   day minimap. Before this the toolbar wrapped to three rows there: the
+   Selected Time chip, Rule and the six presets were wider than the column,
+   so the presets and the Zoom group each fell to a row of their own.
+   Nothing here changes an id, a class or a visible word -- tests select on
+   all three. */
+.event-timeline-toolbar {
+  row-gap: 6px;
+}
+
+.event-timeline-toolbar-left {
+  gap: 8px;
+}
+
+/* The presets become one joined strip instead of six spaced buttons. */
+.event-timeline-presets {
+  gap: 0;
+  padding-left: 8px;
+}
+
+.event-timeline-presets .event-timeline-group-label {
+  margin-right: 6px;
+}
+
+.event-timeline-presets .event-timeline-preset-btn {
+  border-radius: 0;
+  margin-left: -1px;
+  padding: 3px 7px;
+}
+
+.event-timeline-presets .event-timeline-group-label + .event-timeline-preset-btn {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  margin-left: 0;
+}
+
+.event-timeline-presets .event-timeline-preset-btn:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* Keep the hovered/active segment's border on top of its neighbours. */
+.event-timeline-presets .event-timeline-preset-btn:hover,
+.event-timeline-presets .event-timeline-preset-btn:focus-visible,
+.event-timeline-presets .event-timeline-preset-btn-active {
+  position: relative;
+  z-index: 1;
+}
+
+.event-timeline-zoom-controls {
+  gap: 4px;
+}
+
+.event-timeline-zoom-readout {
+  min-width: 2.8em;
+}
+
+.event-timeline-selected-time input[type="date"] {
+  min-width: 116px;
+}
+
+/* Minimap: a taller, rounded strip; the zoom window is a bold accent frame
+   with visible grab bars at both edges (the handles stay pointer-events:
+   none -- resizing is still detected by edge proximity in
+   wireOverviewDrag()). */
+.event-timeline-row.event-timeline-overview-row {
+  height: 30px;
+}
+
+.event-timeline-overview-track {
+  height: 30px;
+}
+
+.event-timeline-overview-items {
+  inset: 5px 0;
+}
+
+.event-timeline-viewport-highlight {
+  border-width: 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-sizing: border-box;
+}
+
+.event-timeline-viewport-handle::after {
+  content: '';
+  position: absolute;
+  top: 30%;
+  bottom: 30%;
+  left: 2px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+/* Narrow hosts: the group captions and field labels move off-screen (still
+   read by screen readers and still in the DOM's text) so the controls fit
+   on one row; each control also carries its own aria-label. */
+@container (max-width: 900px) {
+  .event-timeline-selected-time-label,
+  .event-timeline-group-label,
+  .event-timeline-rule-type-label,
+  .event-timeline-overlapped-id-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .event-timeline-rule-type select {
+    max-width: 110px;
+  }
+}
+
 @container (max-width: 768px) {
   .event-timeline-row,
   .event-timeline-axis-row {

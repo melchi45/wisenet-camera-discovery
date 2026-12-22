@@ -464,6 +464,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     label.textContent = 'Overlapped Id:';
     const select = document.createElement('select');
     select.id = 'overlapped_id';
+    // FR-22: the visible caption is moved off-screen on narrow hosts.
+    select.setAttribute('aria-label', 'Overlapped Id');
     // Highest-index-first, matching the pre-move select boxes' own option
     // order -- their native default (first <option>) landed on ids[ids.length
     // - 1], not ids[0].
@@ -505,6 +507,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     label.textContent = 'Rule:';
     const select = document.createElement('select');
     select.id = 'event_rules_type';
+    select.setAttribute('aria-label', 'Rule');
     for (const opt of options) {
       const optionEl = document.createElement('option');
       optionEl.value = opt.value;
@@ -613,6 +616,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const selectedStartDate = document.createElement('input');
   selectedStartDate.type = 'date';
   selectedStartDate.id = 'selected_start_date';
+  selectedStartDate.setAttribute('aria-label', 'Selected start date');
   const selectedStartTime = createTimeTextInput('selected_start_time', 'Selected start time');
 
   const hasEndTimeLabel = document.createElement('label');
@@ -626,6 +630,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const selectedEndDate = document.createElement('input');
   selectedEndDate.type = 'date';
   selectedEndDate.id = 'selected_end_date';
+  selectedEndDate.setAttribute('aria-label', 'Selected end date');
   const selectedEndTime = createTimeTextInput('selected_end_time', 'Selected end time');
 
   // FR-11 v2.9: a compact range chip in the toolbar (it used to take a
