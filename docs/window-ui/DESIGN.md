@@ -139,6 +139,7 @@
 | 2.22 | 2026-12-17 | Youngho Kim | SRS.md v2.99: layout step 3 — `#playback_dock` in `#stage` holds `#timeline` (FR-2.9; `window.html`, `playback-ui.css`, `playbackCalendar.ts`'s visibility toggle, `logDock.ts` subtracts it), plus event-timeline FR-20 for the narrow column. See "FR-2.8: Log dock" → "FR-2.9" and "FR-7.9: Playback UI" → "Layout plan". |
 | 2.23 | 2026-12-17 | Youngho Kim | SRS.md v3.00 FR-2.10: `dynamicLayout.ts` gains `setPlaybackLayout()`/`activeRowSplitRatio()` and a second persisted ratio; `playbackCalendar.ts` calls it next to `#playback_dock`'s toggle; `state.ts` gets `playbackLayoutActive`/`playbackRowSplitRatio`. See "FR-2.8: Log dock" → "FR-2.10". |
 | 2.24 | 2026-12-17 | Youngho Kim | SRS.md v3.01 FR-13.2: `css/control-panel.css` gains `#myCapture` rules (fit-content box, viewport-limited image, close button on its own row). No script or markup change. New "Deviations from legacy behavior" bullet. |
+| 2.25 | 2026-12-22 | Youngho Kim | SRS.md v3.02: `videoControl.ts` (`onchangeplaytype()` stops a running Live stream via `runAfterStop()`; `playingSession`/`lastSessionSelectionVersion` for the STOPPED rewind and `play()`), `playback.ts` (`selectionVersion`/`getSelectionVersion()`; `onSelect` no longer returns early while PLAYING), event-timeline FR-21. New "Deviations from legacy behavior" bullet. |
 
 ## `src/shared-v2/` module structure
 
@@ -1318,6 +1319,16 @@ FR-4.12's stream indicator never updated before v2.13. The root fix belongs in t
 
 ## Deviations from legacy behavior (intentional, listed so equivalence tests don't chase them)
 
+- **Picking a Playback time works against a running stream (v3.02).** Reported by the user and
+  reproduced on a real camera: Connect starts Live, switching to Playback left that stream running,
+  and every timeline click was dropped because `onSelect` returned while `PLAYING` (legacy did the
+  same). Four changes: (1) the switch to Playback stops a running Live stream first (FR-6.3);
+  (2) a single click applies while playing, without seeking (FR-7.6); (3) the STOPPED rewind uses the
+  session's own play type and yields to a newer pick, tracked by `playback.ts`'s `selectionVersion`
+  (FR-6.9); (4) `play()` re-assigns `startTime` when a newer pick exists, because the player's
+  timestamp handler refills its resume position from frames that arrive after `stop()`, and that
+  position beats `startTime` in `generateRTSPURL()` -- a package-side race, not fixed there yet. The
+  timeline component's own part is event-timeline FR-21. TC-90/TC-91/TC-92.
 - **The Capture modal fits its image (FR-13.2, v2.24).** Reported by the user: a real capture is full
   sensor size (e.g. 2592×1944), and `#capture` only had `width="640" height="480"` attributes inside
   the shared 480 px `.modal-content-popup`, so the image spilled past the box and its close button. The

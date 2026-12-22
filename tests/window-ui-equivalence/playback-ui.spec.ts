@@ -17,10 +17,13 @@ async function openNewPage(browser: any): Promise<Page> {
 
 /** Same bootstrap as playback-calendar.spec.ts: Playback + SUNAPI On against
  *  the mock server, then a Calendar day click so #timeline is populated. */
-async function openPlaybackWithTimeline(browser: any, overlappedIds?: string[]): Promise<Page> {
+async function openPlaybackWithTimeline(browser: any, overlappedIds?: string[], beforeGoto?: (page: Page) => Promise<void>): Promise<Page> {
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   const page = await context.newPage();
   await page.route('https://img.icons8.com/**', (route: any) => route.abort());
+  if (beforeGoto !== undefined) {
+    await beforeGoto(page);
+  }
   if (overlappedIds !== undefined) {
     await page.route(/msubmenu=overlapped/, (route: any) => route.fulfill({
       status: 200,
@@ -634,6 +637,122 @@ test.describe('FR-2.10 Playback widens the left column (new page only)', () => {
     await expect.poll(ratio).toBe(30);
     await setPlayType('#playback_radio');
     await expect.poll(ratio).toBe(60);
+    await page.context().close();
+  });
+});
+
+/** Serves recording.cgi Timeline results built by `build(day, call)` for the
+ *  requested day (`YYYY-MM-DD`, local) -- the mock's own results are anchored
+ *  to "now", outside the Calendar day these tests click. Times are local
+ *  `YYYY-MM-DD HH:mm:ss`, like the mock's. */
+async function routeTimeline(page: Page, build: (day: string, call: number) => { Result: number; Type: string; StartTime: string; EndTime: string }[]): Promise<void> {
+  let call = 0;
+  await page.route(/msubmenu=timeline/, async (route: any) => {
+    const from = new URL(route.request().url()).searchParams.get('FromDate') ?? '';
+    const day = from.slice(0, 10);
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ TimeLineSearchResults: [{ Channel: 0, Results: build(day, call++) }] }) });
+  });
+}
+
+/** Clicks the Normal row's track at the time `hhmmss` (local) of the
+ *  current window, computed from two items' own pixel positions. */
+async function clickNormalRowAt(page: Page, refA: string, refB: string, hhmmss: string): Promise<void> {
+  const point = await page.evaluate(({ refA, refB, hhmmss }) => {
+    const byTitle = (t: string) => [...document.querySelectorAll<HTMLElement>('#timeline .event-timeline-item.evt-normal[data-item-id$="__group"]')].find((e) => e.title.includes(t))!;
+    const a = byTitle(refA).getBoundingClientRect();
+    const b = byTitle(refB).getBoundingClientRect();
+    const toSec = (t: string) => { const [h, m, s] = t.split(':').map(Number); return h * 3600 + m * 60 + s; };
+    // refA/refB are item start times: x = a.left at refA, b.left at refB.
+    const pxPerSec = (b.left - a.left) / (toSec(refB) - toSec(refA));
+    return { x: a.left + (toSec(hhmmss) - toSec(refA)) * pxPerSec, y: a.top + a.height / 2 };
+  }, { refA, refB, hhmmss });
+  await page.mouse.click(point.x, point.y);
+}
+
+const selected = (page: Page) => page.evaluate(() => (document.getElementById('selected_start_time') as HTMLInputElement).value);
+
+// docs/window-ui/TC.md TC-90..TC-92 -- SRS v3.02: Playback item selection
+// against a running stream, the STOPPED resume rule, and the switch to
+// Playback (src/shared-v2/ only), plus event-timeline FR-21.
+test.describe('FR-6.3/FR-6.9/FR-7.6 v3.02 selecting a Playback time (new page only)', () => {
+  // Two short items 30 s apart: at a day-wide zoom both fit in about one
+  // pixel, so their 2 px bars overlap and the later one is drawn on top.
+  const twoShort = (day: string, call: number) => {
+    const base = call === 0 ? '10' : '14';
+    return [
+      { Result: 1, Type: 'Normal', StartTime: `${day} ${base}:00:00`, EndTime: `${day} ${base}:00:20` },
+      { Result: 2, Type: 'Normal', StartTime: `${day} ${base}:00:30`, EndTime: `${day} ${base}:00:50` },
+      { Result: 3, Type: 'Normal', StartTime: `${day} ${base}:30:00`, EndTime: `${day} ${base}:31:00` },
+      { Result: 4, Type: 'Normal', StartTime: `${day} 20:00:00`, EndTime: `${day} 20:01:00` },
+    ];
+  };
+
+  test('TC-92a: a click selects the item whose time is under the pointer, not the bar drawn on top (event-timeline FR-21)', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, twoShort));
+    // 10:00:10 is inside item 1 (10:00:00-10:00:20); item 2's bar covers that pixel too.
+    await clickNormalRowAt(page, '10:30:00', '20:00:00', '10:00:10');
+    await expect.poll(() => selected(page)).toBe('10:00:00');
+    await page.context().close();
+  });
+
+  test('TC-92b: after an in-place update (Rule change), a click resolves against the new items (event-timeline FR-21)', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, twoShort));
+    await page.evaluate(() => document.querySelector('#timeline .event-timeline')!.setAttribute('data-tc92b', '1'));
+    // A Rule change re-runs the search and updates the timeline in place (FR-7.6 v2.96).
+    const rule = page.locator('#event_rules_type');
+    const values = await rule.evaluate((el: HTMLSelectElement) => [...el.options].map((o) => o.value));
+    await rule.selectOption(values[values.length - 1]);
+    await page.waitForFunction(() => [...document.querySelectorAll('#timeline .event-timeline-item')].some((e) => (e as HTMLElement).title.includes('14:30:00')));
+    // Same element: updated in place, not remounted.
+    await expect(page.locator('#timeline .event-timeline[data-tc92b="1"]')).toHaveCount(1);
+    await clickNormalRowAt(page, '14:30:00', '20:00:00', '14:30:30');
+    await expect.poll(() => selected(page)).toBe('14:30:00');
+    await page.context().close();
+  });
+
+  test('TC-90: while PLAYING a click updates Selected Time without seeking, and Stop keeps that pick (FR-7.6/FR-6.9 v3.02)', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, twoShort));
+    await clickNormalRowAt(page, '10:30:00', '20:00:00', '10:30:30');
+    await expect.poll(() => selected(page)).toBe('10:30:00');
+    await page.evaluate(() => { (window as any).__seeks = 0; const el = document.querySelector('rtsp-over-websocket') as any; const proto = Object.getPrototypeOf(el); const d = Object.getOwnPropertyDescriptor(proto, 'seekingTime'); Object.defineProperty(el, 'seekingTime', { configurable: true, get: () => d?.get?.call(el), set: () => { (window as any).__seeks++; } }); });
+    await dispatchState(page, 'PLAYING');
+    // A played position, as the STOPPED branch would otherwise resume from it.
+    const played = await page.evaluate(() => {
+      const t = new Date(); t.setHours(10, 30, 20, 0);
+      return t.getTime();
+    });
+    await dispatchTimestamp(page, played);
+    await page.waitForTimeout(100);
+    await clickNormalRowAt(page, '10:30:00', '20:00:00', '20:00:30');
+    await expect.poll(() => selected(page)).toBe('20:00:00');
+    expect(await page.evaluate(() => (window as any).__seeks)).toBe(0);
+    const picked = await page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).startTime);
+    await dispatchState(page, 'STOPPED');
+    expect(await page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).startTime)).toBe(picked);
+    await page.context().close();
+  });
+
+  test('TC-91: switching to Playback stops a running Live stream first; playType changes after STOPPED (FR-6.3 v3.02)', async ({ browser }) => {
+    const page = await openNewPage(browser);
+    await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const S = (window as any).RTSPOverWebSocketPlayState;
+      let rs = S.PLAYING;
+      (window as any).__stops = 0;
+      Object.defineProperty(el, 'readyState', { configurable: true, get: () => rs });
+      el.stop = () => {
+        (window as any).__stops++;
+        (window as any).__playTypeAtStop = el.playType;
+        setTimeout(() => { rs = S.STOPPED; el.dispatchEvent(new CustomEvent('statechange', { detail: { readyState: S.STOPPED, elementId: el.id } })); }, 50);
+      };
+    });
+    const PLAYBACK = await page.evaluate(() => (window as any).RTSPOverWebSocketPlayType.PLAYBACK);
+    // Live: the page's initial (unset) play type, as after Connect.
+    expect(await page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).playType)).not.toBe(PLAYBACK);
+    await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+    expect(await page.evaluate(() => (window as any).__stops)).toBe(1);
+    expect(await page.evaluate(() => (window as any).__playTypeAtStop)).not.toBe(PLAYBACK);
+    await expect.poll(() => page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).playType)).toBe(PLAYBACK);
     await page.context().close();
   });
 });

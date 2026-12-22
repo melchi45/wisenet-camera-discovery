@@ -143,6 +143,7 @@
 | 2.99 | 2026-12-17 | Youngho Kim | Added FR-2.9: Playback timeline dock — `#timeline` moves from the Video tab into a Playback-only `#playback_dock` in `#stage`, between the video and the log dock; the log dock's height leaves room for it. FR-7.8.9 updated (the collapsed calendar no longer gives `#timeline` the row). Step 3 of the layout plan (A-7, timeline only), requested directly by the user. See DESIGN.md v2.22. |
 | 3.00 | 2026-12-17 | Youngho Kim | Added FR-2.10: in row mode, Playback (while `#playback_dock` shows) widens the left column to at least 50%; Live restores the Live ratio; a drag during Playback is remembered under its own key. Requested directly by the user after FR-2.9 left the timeline ~370 px wide at the default 30% split. See DESIGN.md v2.23. |
 | 3.01 | 2026-12-17 | Youngho Kim | Added FR-13.2 (DEVIATION): the Capture modal fits the image. Reported directly by the user with a screenshot: a real capture (full sensor size) spilled out of the 480 px `.modal-content-popup` box, past its close button. See DESIGN.md v2.24. |
+| 3.02 | 2026-12-22 | Youngho Kim | Playback time selection fixes, reported by the user (clicking a Normal item never changed Selected Time) and reproduced on a real camera (192.168.44.40, TNM-C2712TDR): FR-6.3 stops a running Live stream before switching to Playback; FR-6.9's STOPPED rewind follows the session's own play type and never overwrites a newer pick, and `play()` re-applies a newer pick over the player's resume position; FR-7.6's single click now applies while PLAYING (no seek). Event-timeline v2.24 FR-21 fixes item lookup after an in-place update and picks the item by time. See DESIGN.md v2.25. |
 
 ## Conventions
 
@@ -520,6 +521,11 @@
   via `URL.createObjectURL` and opens the capture modal (FR-13).
 - **FR-6.3**: The Live/Playback switch (`play_type_toggle`) shows/hides `#playback_control`, sets
   player `.playType`, and resets player `.overlappedId = 0` when switching to Playback.
+  **`src/shared-v2/` (v3.02):** switching to Playback while a Live stream is still running (Connect
+  starts one) stops it first, the reverse of Go Live; `.playType`/`.overlappedId` change only after
+  its STOPPED (or the 5 s fallback), and not at all if the switch was undone meanwhile. Before this
+  the Live stream kept playing under the Playback UI, the player stayed `PLAYING`, and timeline picks
+  and Play did not apply.
 - **FR-6.4**: `#framedrop` and `#iframe` share one handler, writing player `.framedrop` — a second,
   `#iframe`-specific function exists in source but is never wired to anything (dead, see § Known
   dead controls). **`src/shared-v2/` (v2.92):** `#iframe` has its own handler, `onchangeiframe()`,
@@ -560,6 +566,15 @@
   first `timestamp` event). `endTime` is still always cleared — resuming plays forward indefinitely
   from the stop point rather than staying bound to whatever range was originally searched for.
   Requested directly by the user.
+- **FR-6.9 v3.02 (`src/shared-v2/`)**: the STOPPED branch's `startTime` rewind (v1.28) now uses the
+  play type the session *started* with (captured at its first `PLAYING`), not the element's current
+  one -- stopping a Live stream after the switch to Playback used to write the Live position into
+  `startTime`. It also skips the rewind, keeping `startTime`/`endTime`, when the user picked a
+  Selected Time since the session started (a pick made during playback, or while the stop was in
+  flight). `play()` re-assigns `startTime` before a Playback `play()` when a pick happened since the
+  last session started: the player's own resume position (`_localTimestamp`) is refilled by frames
+  that arrive after `stop()` cleared it, and `generateRTSPURL()` prefers it to `startTime` (seen on
+  the camera: picked 03:36, played from 01:48); the `startTime` setter clears it.
 - **FR-6.10**: The player's `error`/`close`/`meta`/`resize`/`waiting`/`statistics` events: `error`
   appends to `#debug` directly (own `_useDebug` gate, independent of `changedebug()`); `resize`
   additionally applies the reported width/height to the named element; the rest are debug-log-only
@@ -862,7 +877,9 @@
   `endTime`'s own setters never reach the device on their own (only `seekingTime` triggers
   `generateRTSPURL()`), so without this, editing Selected Time during active playback silently had
   no effect; re-seeking to the current position (not `startTime`) picks up the new range without
-  jumping playback back to the start. As of v1.18 (preserved through the v2.0 move)
+  jumping playback back to the start. **As of v3.02** a single click is no longer ignored while
+  `PLAYING`: it updates Selected Time and the player's `startTime`/`endTime` (setters only), without
+  seeking -- double-click still seeks; FR-6.9 v3.02 keeps that pick through Stop. As of v1.18 (preserved through the v2.0 move)
   this sets and enables **both** Start and End Time for every item, `"Normal"`-classed items
   included — a DEVIATION from `src/shared/`'s legacy behavior, which nulled `endTime` and disabled
   End Time specifically for `"Normal"`-classed items, with no documented rationale, even though

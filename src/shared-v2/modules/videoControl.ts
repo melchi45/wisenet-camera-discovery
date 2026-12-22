@@ -8,7 +8,7 @@ import { updatePlaybackSunapiUIVisibility } from './playbackCalendar';
 import { subscribePlayerEvent } from './playerEventHub';
 // Circular with playback.ts (which imports onPlayerFrameRendered): safe, both
 // sides only call the other's functions at run time, never at module load.
-import { flushPendingTimestampReadout } from './playback';
+import { flushPendingTimestampReadout, getSelectionVersion } from './playback';
 
 declare var AuthError: any;
 declare var RTSPOverWebSocketBaseError: any;
@@ -103,8 +103,19 @@ export function onPlayerStateChange(evt: any): void {
 
 export function play(): void {
   try {
-    if (state.getSelectedPlayer().device === 'camera') {
-      state.getSelectedPlayer().play();
+    const player = state.getSelectedPlayer();
+    if (player.device === 'camera') {
+      // FR-6.9 (v3.02): a Selected Time picked since the last session must win
+      // over the player's resume position. The package's timestamp handler
+      // keeps refilling that position (`_localTimestamp`) from frames that
+      // arrive after stop() cleared it, and generateRTSPURL() prefers it to
+      // startTime -- seen on a real camera: picked 03:36, played from 01:48.
+      // Re-assigning startTime clears it (that setter's own fix).
+      if (player.playType === RTSPOverWebSocketPlayType.PLAYBACK && player.startTime
+        && getSelectionVersion() !== lastSessionSelectionVersion) {
+        player.startTime = player.startTime;
+      }
+      player.play();
     }
     // NVR path is fully commented out in the original -- no-op here too.
     // TODO (Milestone: NVR playback) -- selecting a device of type 'nvr' and
@@ -131,6 +142,17 @@ export function play(): void {
  *  request replaces a pending one. Used by Go Live (FR-7.9) and I Frame Only
  *  (FR-6.4), whose RTSP URL parameter only applies to a new play(). */
 let pendingAfterStop: (() => void) | null = null;
+
+/** FR-6.9 (v3.02): the session that is playing, captured at its first
+ *  PLAYING and cleared at STOPPED: the play type it actually ran with and
+ *  the Selected Time version (playback.ts getSelectionVersion()) at that
+ *  point. The STOPPED branch used to read the element's *current* playType,
+ *  so stopping a Live stream after the switch to Playback wrote the Live
+ *  position into startTime, and it also overwrote a Selected Time picked
+ *  while the stop was in flight. */
+let playingSession: { playType: unknown; selectionVersion: number } | null = null;
+/** The selection version the last session started with (-1: none yet). */
+let lastSessionSelectionVersion = -1;
 let afterStopFallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
 function isPlayerActive(): boolean {
@@ -318,8 +340,25 @@ export function onchangeplaytype(): void {
     const playtype = checkedPlayType ? checkedPlayType.value : undefined;
 
     if (playtype && playtype === 'playback') {
-      state.getSelectedPlayer().playType = RTSPOverWebSocketPlayType.PLAYBACK;
-      state.getSelectedPlayer().overlappedId = 0;
+      const applyPlayback = (): void => {
+        // The switch may have been undone while the stop was in flight.
+        const stillPlayback = (document.querySelector('input[type="radio"][name="play_type"]:checked') as HTMLInputElement | null)?.value === 'playback';
+        if (!stillPlayback) {
+          return;
+        }
+        state.getSelectedPlayer().playType = RTSPOverWebSocketPlayType.PLAYBACK;
+        state.getSelectedPlayer().overlappedId = 0;
+      };
+      // FR-6.3 (v3.02): a Live stream still running (Connect starts one) is
+      // stopped first, the reverse of Go Live: otherwise it kept playing
+      // under the Playback UI, the player stayed PLAYING, and Selected Time
+      // picks and Play did not apply. playType changes only after STOPPED,
+      // so the STOPPED handling still sees the Live session.
+      if (isPlayerActive() && state.getSelectedPlayer().playType !== RTSPOverWebSocketPlayType.PLAYBACK) {
+        runAfterStop(applyPlayback);
+      } else {
+        applyPlayback();
+      }
     } else {
       state.getSelectedPlayer().playType = RTSPOverWebSocketPlayType.LIVE;
     }
@@ -447,6 +486,13 @@ export function onstatechange(evt: any): void {
 
   switch (evt.detail.readyState) {
     case RTSPOverWebSocketPlayState.PLAYING: {
+      if (playingSession === null) {
+        playingSession = {
+          playType: (document.getElementById(evt.detail.elementId) as any)?.playType,
+          selectionVersion: getSelectionVersion(),
+        };
+        lastSessionSelectionVersion = playingSession.selectionVersion;
+      }
       (document.getElementById('play_button') as HTMLButtonElement).disabled = true;
       (document.getElementById('stop_button') as HTMLButtonElement).disabled = false;
       (document.getElementById('pause_button') as HTMLButtonElement).disabled = false;
@@ -520,7 +566,13 @@ export function onstatechange(evt: any): void {
       // throw unconditionally in `@melchi45/rtsp-over-websocket`, since
       // fixed there to accept `null` like `endTime` already did, but this
       // is cheap, correct insurance against the next one).
-      if ((document.getElementById(evt.detail.elementId) as any)?.playType === RTSPOverWebSocketPlayType.PLAYBACK) {
+      // FR-6.9 (v3.02): only for a session that really was Playback, and only
+      // if the user has not picked a new Selected Time since it started.
+      const session = playingSession;
+      playingSession = null;
+      const sessionPlayType = session !== null ? session.playType : (document.getElementById(evt.detail.elementId) as any)?.playType;
+      const pickedSinceStart = session !== null && getSelectionVersion() !== session.selectionVersion;
+      if (sessionPlayType === RTSPOverWebSocketPlayType.PLAYBACK && !pickedSinceStart) {
         try {
           // Naive (no trailing 'Z') -- #timestamp_date/#timestamp_time hold
           // local-wall-clock digits (updateTimestampReadout() populates them
