@@ -64,28 +64,15 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Open and
 undecided items are in [ROADMAP.md](ROADMAP.md).
 
-### v1.3.0 (next release, on `main` after v1.2.7)
+### Unreleased
 
-- **Web demo** (PR #11–#13): the window UI is published to GitHub Pages and lists the devices the
-  extension discovers.
-- **HTTPS pages** (PR #14): port/HTTPS are locked on the player itself for `https://` pages.
-- **Video and log layout** (PR #15–#19): ONVIF events pop up as toasts over the video, the log
-  panels moved into a tab dock under the video, the Control panel became a connection card + device
-  summary + tabs, and the stream loader shows only while playing without video.
-- **Connection form** (PR #21): label-above grid form, a dependency bump to
-  `@melchi45/rtsp-over-websocket` 1.1.19, and I Frame Only now toggles the player.
-- **Playback efficiency and layout** (PR #22): per-frame work coalesced, superseded search replies
-  dropped, the timeline updated in place with a search cache, separate search presets and zoom, the
-  calendar collapsed to a date button, and the timeline moved under the video.
-- **Test and CI** (PR #23, #24): fixed equivalence-test leaks between tests; Claude PR review
-  workflows.
-- **Playback column and Capture modal** (PR #25): the left column widens in Playback (FR-2.10), the
-  Capture modal fits its image (FR-13.2), and this roadmap/milestone summary.
+Nothing yet: `main` is at v1.3.0.
 
 ### Released
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.3.0 | 2026-12-22 | GitHub Pages web demo with the extension's device list (PR #11–#13); port/HTTPS lock for `https://` pages (#14); ONVIF event toasts, log tab dock under the video, Control panel connection card and tabs, stall-only stream loader (#15–#19); label-above connection form, I Frame Only toggle, `@melchi45/rtsp-over-websocket` 1.1.19 (#21); Playback efficiency and layout: per-frame work coalesced, stale replies dropped, in-place timeline with a search cache, presets separate from zoom, collapsible calendar, timeline under the video (#22); test-leak fix and Claude PR review workflows (#23, #24); Playback widens the left column, Capture modal fits its image, roadmap (#25) |
 | v1.2.7 | 2026-12-15 | Log panel search, file archive and settings dashboard; SIP calls; ONVIF event overlays; fisheye dewarp; CI with unit tests; discovery results in the extension's Discovery log |
 | v1.2.6 | 2026-09-09 | Release version taken from the tag itself |
 | v1.2.4 | 2026-09-09 | Log panels capped (fixes a ~9 GB leak); Audio Transcode Type; release workflows merged into `release.yml` |
@@ -98,8 +85,9 @@ undecided items are in [ROADMAP.md](ROADMAP.md).
 
 ### Next
 
-`package.json` is `1.3.0`. v1.3.0 is released by pushing the `v1.3.0` tag once the version bump is
-merged. See [ROADMAP.md](ROADMAP.md) for what else is open.
+No version is planned yet. Open items are in [ROADMAP.md](ROADMAP.md). A release is cut by bumping
+`package.json` in a PR and pushing a `v<version>` tag on the merge commit: `release.yml` runs on the
+tag push, not on the merge.
 
 # Main GUI
 If you execute the discovery application, you can see the popup window like this.

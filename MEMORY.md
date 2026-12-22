@@ -4314,3 +4314,13 @@ page has the same markup and the same bug). Fixed in `css/control-panel.css`, sc
   `calc(88vh - 40px)` limit the image before the box measures it, so the box hugs it.
 - **The close button needs its own row**: it is `float: right`; next to a block image it would sit on
   top of it. `display: block; text-align: right` puts it above the image instead.
+
+## Phantom "modified" files on Windows: `core.filemode` (2026-12-22)
+
+`git status` on the Windows checkout listed `src/chrome-extension/icons/icon-*.png`,
+`native-host/install-host.sh` and `native-host/wisenet-udp-host.ts` as modified for days, and they
+were carried as "uncommitted user changes". There was no change: the content hashes matched `HEAD`
+and `git diff --raw` showed only `100755` → `100644`. The repository stores those five files as
+`100755`, Windows has no executable bit, and this clone's `.git/config` had `core.filemode = true`
+(likely from a WSL clone, where it is the default). `git config core.filemode false` cleared them.
+Check `git diff --raw` before treating a binary or script "change" on Windows as real.
