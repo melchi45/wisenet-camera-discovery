@@ -82,6 +82,7 @@
 | 2.49 | 2026-12-17 | Youngho Kim | Added TC-89 (SRS v3.01): the Capture modal fits the image — `control-panel.spec.ts` TC-89. |
 | 2.50 | 2026-12-22 | Youngho Kim | TC-77d (`log-dock.spec.ts`): waits for the dock to be open with a stable height (`waitForOpenDock()`) before measuring, and polls for the dragged height and the stored value. `logDock.ts` opens the dock from the `<details>` `toggle` event and settles its height through `ResizeObserver`, so on a slow runner the dock could still be closed right after the click. Test-only; the case's steps and expected result are unchanged. |
 | 2.51 | 2026-12-22 | Youngho Kim | Added TC-90/TC-91/TC-92 (SRS v3.02, event-timeline FR-21) -- `playback-ui.spec.ts`. |
+| 2.52 | 2026-12-22 | Youngho Kim | TC-22 rewritten for FR-11.1 v3.03 (SRS v3.03): new page only; `.fullscreen` and `#fullscreen` follow the real state and fullscreen is not toggled back. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -169,7 +170,7 @@ which of the two backing fakes a case needs:
 | TC-19 | FR-8.1–FR-8.4 | Neither (state-machine only) | Dispatch synthetic `changemute`/`changevolume` events | Disabled-state and value sync matches. |
 | TC-20 | FR-9.1 | Neither | Toggle `#backup_checkbox` with/without a filename, with/without Playback mode | Validation alert and player property writes match. |
 | TC-21 | FR-10.1 | Neither | Toggle `#instantplayback_checkbox` | Player `.playType` write matches. |
-| TC-22 | FR-11.1 | Neither | Click `#fullscreen`, one page at a time (exit fullscreen in between) | Both pages enter fullscreen on the `<rtsp-over-websocket>` element and report the same player `.fullscreen` value, read once it has settled (same value twice 100 ms apart; v2.47). Sequential because two pages in one browser compete for fullscreen. |
+| TC-22 | FR-11.1 (v3.03, DEVIATION) | New page only | Click `#fullscreen`; wait 300 ms; `document.exitFullscreen()` | The player is the fullscreen element, `.fullscreen` is `true` and `#fullscreen` checked, and still fullscreen 300 ms later; after exiting, `.fullscreen` is `false` and `#fullscreen` unchecked. The legacy page is not compared: it re-toggles on `changefullscreen` (see DESIGN.md). Passes on rtsp-over-websocket 1.1.19 and REQ-PLY-149. Earlier (v2.47) both pages were compared after waiting for the value to settle. |
 | TC-23 | FR-12.2/FR-12.3 (+ `docs/disclosure-component/TC.md`, re-run for equivalence) | Neither | Toggle Use Debug, trigger a log line, Clear | `#debug` content and the panels' collapse/expand behavior matches. |
 | TC-24 | FR-13.1 | Neither | Trigger a popup, click its close button | Both modals hide identically on both pages. |
 | TC-25 | § Known dead controls | Neither | Click every control in SRS's dead-controls table on both pages | No error surfaces to the user on either page (console `ReferenceError` on the *original* for the `onclick="..."` ones is expected and accepted — see DESIGN.md; the new page has no listener at all, so nothing fires, which is the equivalence bar per PRD.md's Non-Goals). |

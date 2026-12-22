@@ -30,58 +30,27 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
     expect(newType).toBe(oldType);
   });
 
-  test('TC-22: #fullscreen click flips player .fullscreen identically', async () => {
-    // The player's .fullscreen setter kicks off the real (async)
-    // Fullscreen API -- the property only settles once the browser's own
-    // 'fullscreenchange' event fires, on both pages identically. Reading
-    // it synchronously right after the click is inherently racy (a
-    // timing artifact, not a functional divergence) -- wait for
-    // document.fullscreenElement to settle on each page first.
-    // One page at a time: both run in the same browser, and a second page
-    // entering fullscreen can drop the first one out of it (its
-    // 'fullscreenchange' then sets .fullscreen back to false), which made
-    // this flaky on CI. Each page is read while it holds fullscreen, then
-    // leaves it before the other page's click.
-    // The player's .fullscreen flips once more, shortly after the click,
-    // and is then stable -- measured 2026-12-17, identical on both pages:
-    // true right after the click, false while document.fullscreenElement
-    // is the player, true again after exiting. That extra flip is the
-    // page's own: the player dispatches 'changefullscreen' on every
-    // fullscreen change, and FR-11.1's onchangefullscreen() listens to it
-    // and toggles .fullscreen again (the double-toggle risk FR-11.1
-    // preserves; see MEMORY.md). Reading it the moment fullscreenElement
-    // is set sometimes caught it before that flip (about 1 run in 5
-    // locally), and waiting for `true` never finished. So: wait for
-    // fullscreenElement, then until the value reads the same twice 100 ms
-    // apart; the same on exit, so the next page starts settled.
-    const waitForSettledPlayerFullscreen = (page: typeof pages.oldPage) => page.evaluate(async () => {
-      const player = document.querySelector('rtsp-over-websocket') as any;
-      let previous = player.fullscreen;
-      for (;;) {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        if (player.fullscreen === previous) {
-          return;
-        }
-        previous = player.fullscreen;
-      }
-    });
-    const readFullscreenAfterClick = async (page: typeof pages.oldPage) => {
-      await page.locator('#fullscreen').evaluate((el: HTMLInputElement) => el.click());
-      await page.waitForFunction(() => !!document.fullscreenElement);
-      await waitForSettledPlayerFullscreen(page);
-      const state = await page.evaluate(() => ({
-        fullscreenElementId: document.fullscreenElement?.id ?? null,
-        playerFullscreen: (document.querySelector('rtsp-over-websocket') as any).fullscreen,
-      }));
-      await page.evaluate(() => document.exitFullscreen().catch(() => undefined));
-      await page.waitForFunction(() => !document.fullscreenElement);
-      await waitForSettledPlayerFullscreen(page);
-      return state;
-    };
-    const oldFs = await readFullscreenAfterClick(pages.oldPage);
-    const newFs = await readFullscreenAfterClick(pages.newPage);
-    expect(oldFs.fullscreenElementId).toBe('rtsp-over-websocket1');
-    expect(newFs).toEqual(oldFs);
+  test('TC-22: #fullscreen click enters fullscreen; .fullscreen and the checkbox follow the real state (new page, FR-11.1 v3.03)', async () => {
+    // DEVIATION (docs/window-ui/DESIGN.md, FR-11.1 v3.03): the new page no
+    // longer answers the player's 'changefullscreen' by toggling .fullscreen
+    // again. The legacy page still does, which with rtsp-over-websocket
+    // REQ-PLY-149 (a setter that really enters/leaves) leaves fullscreen
+    // right after entering it, so the two pages are no longer compared here.
+    // The same assertions hold on rtsp-over-websocket 1.1.19 (flag-backed
+    // getter) and on REQ-PLY-149 (getter = document.fullscreenElement).
+    const page = pages.newPage;
+    await page.locator('#fullscreen').evaluate((el: HTMLInputElement) => el.click());
+    await page.waitForFunction(() => document.fullscreenElement?.id === 'rtsp-over-websocket1');
+    await expect.poll(() => page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).fullscreen)).toBe(true);
+    await expect(page.locator('#fullscreen')).toBeChecked();
+    // Still fullscreen a moment later: nothing toggles it back.
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.fullscreenElement?.id ?? null)).toBe('rtsp-over-websocket1');
+
+    await page.evaluate(() => document.exitFullscreen().catch(() => undefined));
+    await page.waitForFunction(() => !document.fullscreenElement);
+    await expect.poll(() => page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).fullscreen)).toBe(false);
+    await expect(page.locator('#fullscreen')).not.toBeChecked();
   });
 });
 

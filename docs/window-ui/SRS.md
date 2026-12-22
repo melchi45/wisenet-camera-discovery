@@ -144,6 +144,7 @@
 | 3.00 | 2026-12-17 | Youngho Kim | Added FR-2.10: in row mode, Playback (while `#playback_dock` shows) widens the left column to at least 50%; Live restores the Live ratio; a drag during Playback is remembered under its own key. Requested directly by the user after FR-2.9 left the timeline ~370 px wide at the default 30% split. See DESIGN.md v2.23. |
 | 3.01 | 2026-12-17 | Youngho Kim | Added FR-13.2 (DEVIATION): the Capture modal fits the image. Reported directly by the user with a screenshot: a real capture (full sensor size) spilled out of the 480 px `.modal-content-popup` box, past its close button. See DESIGN.md v2.24. |
 | 3.02 | 2026-12-22 | Youngho Kim | Playback time selection fixes, reported by the user (clicking a Normal item never changed Selected Time) and reproduced on a real camera (192.168.44.40, TNM-C2712TDR): FR-6.3 stops a running Live stream before switching to Playback; FR-6.9's STOPPED rewind follows the session's own play type and never overwrites a newer pick, and `play()` re-applies a newer pick over the player's resume position; FR-7.6's single click now applies while PLAYING (no seek). Event-timeline v2.24 FR-21 fixes item lookup after an in-place update and picks the item by time. See DESIGN.md v2.25. |
+| 3.03 | 2026-12-22 | Youngho Kim | FR-11.1 (DEVIATION): the player's `changefullscreen` no longer re-toggles `.fullscreen`; it only mirrors the state into `#fullscreen`. Needed for rtsp-over-websocket REQ-PLY-149 (issue #6, PR melchi45/rtsp-over-websocket#8), whose setter really enters/leaves, so the echo would leave fullscreen right after entering it. Works on 1.1.19 too. See DESIGN.md v2.26. |
 
 ## Conventions
 
@@ -1587,7 +1588,13 @@
 - **FR-11.1**: `#fullscreen`'s `click` (not `change`) unconditionally flips player `.fullscreen`
   (does not read the checkbox's own `.checked`). The player's own `changefullscreen` event calls the
   identical toggle function again — see § Known dead controls / behavioral note for the resulting
-  double-toggle risk this preserves as-is.
+  double-toggle risk this preserves as-is. **`src/shared-v2/` (v3.03, DEVIATION):** `changefullscreen`
+  no longer calls the toggle; `onPlayerFullscreenChange()` only sets `#fullscreen.checked` from the
+  event (selected player only), so the checkbox shows the real state whichever way fullscreen was
+  entered or left. The click still flips `.fullscreen`. Required by rtsp-over-websocket REQ-PLY-149,
+  where `.fullscreen` is the real state and its setter enters/leaves: the echo would exit fullscreen
+  right after entering it. With 1.1.19 (flag-backed `.fullscreen`) it only fixes `.fullscreen` reading
+  `false` while fullscreen.
 
 ## FR-12: Debug/Discovery/RTSP/ONVIF disclosure panels
 

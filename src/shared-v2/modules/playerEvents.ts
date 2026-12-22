@@ -9,7 +9,7 @@ import { state } from './state';
 import { onError, onmeta, onClose, onResize, onstatechange, oncapture, onstatistics, onWaiting, onPlayerStateChange } from './videoControl';
 import { ontimestamp, onchangespeed } from './playback';
 import { onchangemute, onchangevolume } from './audio';
-import { onchangefullscreen } from './screen';
+import { onPlayerFullscreenChange } from './screen';
 import { onchangetimezone, onchangeprotocol } from './device';
 import { setupEarlyFireDetection } from './earlyFireDetection';
 import { setupMotionDetection } from './motionDetection';
@@ -138,7 +138,8 @@ export function setupPlayerEvents(): void {
     element.addEventListener('changemute', onchangemute);
     element.addEventListener('changevolume', onchangevolume);
     element.addEventListener('changeport', onchangeport);
-    element.addEventListener('changefullscreen', onchangefullscreen);
+    // FR-11.1 v3.03: mirror only -- no longer re-toggles .fullscreen.
+    element.addEventListener('changefullscreen', onPlayerFullscreenChange);
     element.addEventListener('changebestshotfilter', onchangeevent);
     element.addEventListener('changebestshot', onchangeevent);
     element.addEventListener('changetimezone', onchangetimezone);
