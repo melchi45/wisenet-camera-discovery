@@ -142,6 +142,7 @@
 | 2.98 | 2026-12-16 | Youngho Kim | Added FR-7.8.9: after a day is picked the calendar collapses to a date button (`#playback_calendar_toggle`) and opens as a popup (`#playback_calendar_popup`, calendar + legend), so `#timeline` takes the row. Step 2 of the layout plan (A-5), requested directly by the user. See DESIGN.md v2.21. |
 | 2.99 | 2026-12-17 | Youngho Kim | Added FR-2.9: Playback timeline dock — `#timeline` moves from the Video tab into a Playback-only `#playback_dock` in `#stage`, between the video and the log dock; the log dock's height leaves room for it. FR-7.8.9 updated (the collapsed calendar no longer gives `#timeline` the row). Step 3 of the layout plan (A-7, timeline only), requested directly by the user. See DESIGN.md v2.22. |
 | 3.00 | 2026-12-17 | Youngho Kim | Added FR-2.10: in row mode, Playback (while `#playback_dock` shows) widens the left column to at least 50%; Live restores the Live ratio; a drag during Playback is remembered under its own key. Requested directly by the user after FR-2.9 left the timeline ~370 px wide at the default 30% split. See DESIGN.md v2.23. |
+| 3.01 | 2026-12-17 | Youngho Kim | Added FR-13.2 (DEVIATION): the Capture modal fits the image. Reported directly by the user with a screenshot: a real capture (full sensor size) spilled out of the 480 px `.modal-content-popup` box, past its close button. See DESIGN.md v2.24. |
 
 ## Conventions
 
@@ -1696,6 +1697,10 @@
   `#myModal` and `#myCapture` (one shared handler, not modal-specific). `window.popup(message)`
   shows `#myModal` with the given message; `window.capture()` shows `#myCapture` (content populated
   by FR-6.2's `capture` event). No click-outside or Escape-key handling.
+- **FR-13.2** (v3.01, DEVIATION, `src/shared-v2/` only): `#myCapture`'s box shrinks to its image, and
+  the image is scaled down to fit, keeping its aspect ratio: at most 92vw wide and 88vh minus the
+  close-button row tall. The close button sits on its own row above the image, inside the box. The
+  legacy page shows the image at its intrinsic size, wider than the 480 px box.
 
 ## FR-14: Player custom-element event wiring
 

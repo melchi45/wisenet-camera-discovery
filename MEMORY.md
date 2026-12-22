@@ -4300,3 +4300,17 @@ FR-4.12.5). Non-obvious points:
   the folder and then fails on that directory, leaving the extension with no `manifest.json` until a full
   build succeeds. `node scripts/build.js node && node scripts/build.js shared-v2` is enough for the
   Playwright suite in the meantime.
+
+## Capture modal: fit the image, in viewport units (2026-12-17)
+
+Reported by the user with a screenshot: Capture during playback showed the image spilling out of the
+modal, past its close button. `#capture` keeps the legacy `width="640" height="480"` attributes, the
+shared `.modal-content-popup` is capped at 480 px, and nothing constrained the image to it (the legacy
+page has the same markup and the same bug). Fixed in `css/control-panel.css`, scoped to `#myCapture`
+(SRS FR-13.2, TC-89), not in `modal.css`, which `src/shared/` and `#myModal` share.
+- **Why viewport units and not `max-width: 100%`**: the box is `width: fit-content`, so it sizes from
+  the image's max-content width. A percentage limit is resolved only after that, so a tall image
+  limited by `max-height` left the box at full width with empty bands beside it. `calc(92vw - 12px)` /
+  `calc(88vh - 40px)` limit the image before the box measures it, so the box hugs it.
+- **The close button needs its own row**: it is `float: right`; next to a block image it would sit on
+  top of it. `display: block; text-align: right` puts it above the image instead.

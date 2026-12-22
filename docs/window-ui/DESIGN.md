@@ -138,6 +138,7 @@
 | 2.21 | 2026-12-16 | Youngho Kim | SRS.md v2.98: layout step 2 — collapsed calendar (FR-7.8.9; `playbackCalendar.ts`'s `setCalendarCollapsed()`/`setCalendarPopupOpen()`, `window.html` `#playback_calendar_toggle`/`#playback_calendar_popup`). See "FR-7.9: Playback UI" → "Layout plan". |
 | 2.22 | 2026-12-17 | Youngho Kim | SRS.md v2.99: layout step 3 — `#playback_dock` in `#stage` holds `#timeline` (FR-2.9; `window.html`, `playback-ui.css`, `playbackCalendar.ts`'s visibility toggle, `logDock.ts` subtracts it), plus event-timeline FR-20 for the narrow column. See "FR-2.8: Log dock" → "FR-2.9" and "FR-7.9: Playback UI" → "Layout plan". |
 | 2.23 | 2026-12-17 | Youngho Kim | SRS.md v3.00 FR-2.10: `dynamicLayout.ts` gains `setPlaybackLayout()`/`activeRowSplitRatio()` and a second persisted ratio; `playbackCalendar.ts` calls it next to `#playback_dock`'s toggle; `state.ts` gets `playbackLayoutActive`/`playbackRowSplitRatio`. See "FR-2.8: Log dock" → "FR-2.10". |
+| 2.24 | 2026-12-17 | Youngho Kim | SRS.md v3.01 FR-13.2: `css/control-panel.css` gains `#myCapture` rules (fit-content box, viewport-limited image, close button on its own row). No script or markup change. New "Deviations from legacy behavior" bullet. |
 
 ## `src/shared-v2/` module structure
 
@@ -1317,6 +1318,14 @@ FR-4.12's stream indicator never updated before v2.13. The root fix belongs in t
 
 ## Deviations from legacy behavior (intentional, listed so equivalence tests don't chase them)
 
+- **The Capture modal fits its image (FR-13.2, v2.24).** Reported by the user: a real capture is full
+  sensor size (e.g. 2592×1944), and `#capture` only had `width="640" height="480"` attributes inside
+  the shared 480 px `.modal-content-popup`, so the image spilled past the box and its close button. The
+  fix is CSS only, in `css/control-panel.css`, scoped to `#myCapture` so `modal.css` (shared with
+  `src/shared/`) and `#myModal` are unchanged. The image limits are viewport units, not `%`: with
+  `max-width: 100%` the `fit-content` box would size itself from the image's intrinsic width and leave
+  empty bands beside a height-limited image. TC-24 still compares `#myCapture`'s inline `style` only,
+  which this does not touch. TC-89.
 - **Log panels never force a layout per appended line (FR-12.8, v2.00).** Found live: a TID-A801
   (192.168.44.33) emits one large ONVIF metadata frame per video frame; `changeonvif()` →
   `appendLogPanelLine()` read `scrollTop` unconditionally and `scrollbottomonvif()` read `scrollHeight`
