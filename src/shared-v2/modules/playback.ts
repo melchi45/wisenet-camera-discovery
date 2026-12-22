@@ -659,7 +659,7 @@ export function updateTimeline(
     const colorAssignments = new Map<string, string>();
     const rows: EventTimelineRow[] = [
       { id: 'All', label: 'ALL EVENTS', overview: true },
-      ...(hasNormal ? [{ id: 'Normal', label: 'Normal', colorClass: 'evt-normal', sublabel: sublabelFor('Recording', countByType.get('normal') ?? 0) }] : []),
+      ...(hasNormal ? [{ id: 'Normal', label: 'Normal', colorClass: 'evt-normal', sublabel: sublabelFor('Recording', countByType.get('normal') ?? 0), listed: false }] : []),
       ...ruleGroupIds.map((type) => ({
         id: type,
         label: resolveEventLabel(type),
@@ -796,6 +796,9 @@ export function updateTimeline(
 
     state.eventTimeline = mountEventTimeline({
       containerId: 'timeline',
+      // event-timeline FR-24 (window-ui FR-7.9.10, v3.07): the event list
+      // beside the rows and previous/next event.
+      eventList: true,
       rows,
       items,
       dataRange,

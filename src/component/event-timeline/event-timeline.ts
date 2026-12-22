@@ -75,6 +75,9 @@ export interface EventTimelineRow {
    *  are taller (`.event-timeline-row-has-sublabel`). Ignored for the
    *  overview row. */
   sublabel?: string;
+  /** FR-24 (v2.27): `false` keeps a detail row's items out of the event
+   *  list and previous/next event (e.g. continuous Normal recording). */
+  listed?: boolean;
 }
 
 export interface EventTimelineItem {
@@ -225,6 +228,10 @@ export interface MountEventTimelineOptions {
    *  is provided -- omitting it leaves the marker exactly as before
    *  (a fixed, non-interactive line, `pointer-events: none`). */
   onCustomTimeSeek?: (date: Date) => void;
+  /** FR-24 (v2.27): shows the event list beside the rows (the items of
+   *  listed detail rows inside the zoom window) and previous/next event
+   *  buttons under the row labels. Off by default. */
+  eventList?: boolean;
 }
 
 export interface EventTimelineController {
@@ -388,10 +395,17 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   let itemsById = new Map<string, EventTimelineItem>();
   let dataStart = new Date();
   let dataEnd = new Date();
+  // FR-24 (v2.27): the items of listed detail rows, sorted by start -- the
+  // event list and previous/next event work on these.
+  let listedItems: EventTimelineItem[] = [];
 
   function applyData(data: EventTimelineData): void {
     overviewRow = data.rows.find((r) => r.overview === true) ?? null;
     detailRows = data.rows.filter((r) => r.overview !== true);
+    const listedRowIds = new Set(detailRows.filter((r) => r.listed !== false).map((r) => r.id));
+    listedItems = data.items
+      .filter((item) => listedRowIds.has(item.rowId))
+      .sort((a, b) => a.start.getTime() - b.start.getTime());
 
     itemsByRow = new Map<string, EventTimelineItem[]>();
     itemsById = new Map<string, EventTimelineItem>();
@@ -731,7 +745,35 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   // starting only below it.
   const rowsWrapper = document.createElement('div');
   rowsWrapper.className = 'event-timeline-rows-wrapper';
-  root.append(rowsWrapper);
+  // FR-24 (v2.27): the rows and the axis sit in `.event-timeline-main`,
+  // beside the optional event list, inside `.event-timeline-body`.
+  const bodyEl = document.createElement('div');
+  bodyEl.className = 'event-timeline-body';
+  const mainEl = document.createElement('div');
+  mainEl.className = 'event-timeline-main';
+  const listEl = document.createElement('div');
+  listEl.className = 'event-timeline-list';
+  listEl.id = `${config.containerId}_event_list`;
+  const listHeaderEl = document.createElement('div');
+  listHeaderEl.className = 'event-timeline-list-header';
+  const listTitleEl = document.createElement('span');
+  listTitleEl.className = 'event-timeline-list-title';
+  listTitleEl.textContent = 'Events';
+  const listCountEl = document.createElement('span');
+  listCountEl.className = 'event-timeline-list-count';
+  listHeaderEl.append(listTitleEl, listCountEl);
+  const listScrollEl = document.createElement('div');
+  listScrollEl.className = 'event-timeline-list-scroll';
+  listScrollEl.setAttribute('role', 'list');
+  listScrollEl.setAttribute('aria-label', 'Events in view');
+  listEl.append(listHeaderEl, listScrollEl);
+  if (config.eventList === true) {
+    root.classList.add('event-timeline-has-list');
+    bodyEl.append(listEl);
+  }
+  bodyEl.append(mainEl);
+  mainEl.append(rowsWrapper);
+  root.append(bodyEl);
 
   // FR-18 (v2.21): rowsContainer -- and everything wired on it (zoom/pan,
   // double-click, the playhead line and its drag hit area) -- lives for the
@@ -917,7 +959,48 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const axisTrack = document.createElement('div');
   axisTrack.className = 'event-timeline-axis-track';
   axisRow.append(axisSpacer, axisTrack);
-  root.append(axisRow);
+  mainEl.append(axisRow);
+
+  // FR-24 (v2.27): previous event / list toggle / next event, in the empty
+  // cell under the row labels (the toolbar is already full at the usual
+  // width, FR-22).
+  const prevEventBtn = document.createElement('button');
+  prevEventBtn.type = 'button';
+  prevEventBtn.className = 'event-timeline-nav-btn event-timeline-prev-event';
+  prevEventBtn.textContent = '‹';
+  prevEventBtn.setAttribute('aria-label', 'Previous event');
+  prevEventBtn.title = 'Previous event';
+  const listToggleBtn = document.createElement('button');
+  listToggleBtn.type = 'button';
+  listToggleBtn.className = 'event-timeline-nav-btn event-timeline-list-toggle';
+  listToggleBtn.textContent = 'Events';
+  listToggleBtn.setAttribute('aria-controls', listEl.id);
+  listToggleBtn.title = 'Show or hide the event list';
+  const nextEventBtn = document.createElement('button');
+  nextEventBtn.type = 'button';
+  nextEventBtn.className = 'event-timeline-nav-btn event-timeline-next-event';
+  nextEventBtn.textContent = '›';
+  nextEventBtn.setAttribute('aria-label', 'Next event');
+  nextEventBtn.title = 'Next event';
+  if (config.eventList === true) {
+    const navEl = document.createElement('div');
+    navEl.className = 'event-timeline-nav';
+    navEl.setAttribute('role', 'group');
+    navEl.setAttribute('aria-label', 'Events');
+    navEl.append(prevEventBtn, listToggleBtn, nextEventBtn);
+    axisSpacer.append(navEl);
+  }
+  prevEventBtn.addEventListener('click', () => stepEvent(-1));
+  nextEventBtn.addEventListener('click', () => stepEvent(1));
+  // Shown by default on wide hosts, hidden on narrow ones (CSS); the toggle
+  // overrides whichever applies now.
+  listToggleBtn.addEventListener('click', () => {
+    const visible = isListVisible();
+    root.classList.toggle('event-timeline-list-open', !visible);
+    root.classList.toggle('event-timeline-list-closed', visible);
+    updateListToggle();
+    renderEventList(true);
+  });
 
   container.append(root);
 
@@ -1153,6 +1236,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   }
 
   const selectedItemEls = new Set<HTMLElement>();
+  // FR-24: the selected item's id, for the event list and previous/next
+  // (an item outside the zoom window has no element).
+  let selectedItemId: string | null = null;
   function markSelected(itemEl: HTMLElement): void {
     for (const el of selectedItemEls) {
       el.classList.remove('event-timeline-item-selected');
@@ -1160,6 +1246,139 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     selectedItemEls.clear();
     itemEl.classList.add('event-timeline-item-selected');
     selectedItemEls.add(itemEl);
+    selectedItemId = itemEl.dataset.itemId ?? null;
+    renderEventList();
+  }
+
+  // ---- Event list and previous/next event (FR-24, v2.27) -----------------
+  function isListVisible(): boolean {
+    return config.eventList === true && listEl.getClientRects().length > 0;
+  }
+
+  function updateListToggle(): void {
+    listToggleBtn.setAttribute('aria-expanded', String(isListVisible()));
+  }
+
+  /** Selects `item` the way a click on its bar does: `onSelect`, then the
+   *  selection mark. An item outside the zoom window first pans the window
+   *  (same width) so the item starts a quarter of the way in. */
+  function selectListedItem(item: EventTimelineItem): void {
+    const width = windowEnd - windowStart;
+    const itemEnd = (item.end ?? item.start).getTime();
+    if (item.start.getTime() < windowStart || itemEnd > windowEnd) {
+      const start = item.start.getTime() - width / 4;
+      setWindow(start, start + width);
+    }
+    config.onSelect?.(item);
+    const el = rowsContainer.querySelector<HTMLElement>(`.event-timeline-item[data-item-id="${CSS.escape(item.id)}"]`);
+    if (el !== null) {
+      markSelected(el);
+    } else {
+      selectedItemId = item.id;
+      renderEventList();
+    }
+  }
+
+  /** The listed item before (-1) or after (1) the reference time: the
+   *  selected item's start, else the playhead, else the window's start. */
+  function neighbourItem(direction: -1 | 1): EventTimelineItem | null {
+    const selected = selectedItemId !== null ? itemsById.get(selectedItemId) : undefined;
+    const ref = selected !== undefined ? selected.start.getTime() : (customTime?.getTime() ?? windowStart);
+    if (direction === 1) {
+      return listedItems.find((item) => item.start.getTime() > ref) ?? null;
+    }
+    for (let i = listedItems.length - 1; i >= 0; i -= 1) {
+      if (listedItems[i].start.getTime() < ref) {
+        return listedItems[i];
+      }
+    }
+    return null;
+  }
+
+  function stepEvent(direction: -1 | 1): void {
+    const item = neighbourItem(direction);
+    if (item !== null) {
+      selectListedItem(item);
+    }
+  }
+
+  const LIST_MAX_ENTRIES = 300;
+  let listKey = '';
+
+  /** Rebuilds the list when the items in the zoom window or the selection
+   *  changed (it runs on every render, including each pan frame). */
+  function renderEventList(force = false): void {
+    if (config.eventList !== true) {
+      return;
+    }
+    prevEventBtn.disabled = neighbourItem(-1) === null;
+    nextEventBtn.disabled = neighbourItem(1) === null;
+    updateListToggle();
+    const inView = listedItems.filter((item) => item.start.getTime() <= windowEnd && (item.end ?? item.start).getTime() >= windowStart);
+    const key = `${inView.map((item) => item.id).join('|')}#${selectedItemId ?? ''}`;
+    if (!force && key === listKey) {
+      return;
+    }
+    listKey = key;
+    listCountEl.textContent = String(inView.length);
+    const rowLabel = new Map(detailRows.map((row) => [row.id, row.label]));
+    const entries: HTMLElement[] = [];
+    let selectedEntry: HTMLElement | null = null;
+    for (const item of inView.slice(0, LIST_MAX_ENTRIES)) {
+      const entry = document.createElement('button');
+      entry.type = 'button';
+      entry.className = 'event-timeline-list-item';
+      entry.dataset.itemId = item.id;
+      entry.setAttribute('role', 'listitem');
+      const evtClass = item.className.split(/\s+/).find((c) => c.startsWith('evt-')) ?? '';
+      const dot = document.createElement('span');
+      dot.className = `event-timeline-list-dot ${evtClass}`;
+      dot.setAttribute('aria-hidden', 'true');
+      const time = document.createElement('span');
+      time.className = 'event-timeline-list-time';
+      time.textContent = formatTick(item.start);
+      const name = document.createElement('span');
+      name.className = 'event-timeline-list-name';
+      name.textContent = rowLabel.get(item.rowId) ?? item.label;
+      const duration = document.createElement('span');
+      duration.className = 'event-timeline-list-duration';
+      const durationMs = (item.end ?? item.start).getTime() - item.start.getTime();
+      duration.textContent = durationMs > 0 ? formatDuration(durationMs) : '';
+      entry.append(dot, time, name, duration);
+      // A bar picked in the overview row carries the bare id; its listed
+      // copy in the detail row is `<id>__group` (see applyData).
+      if (selectedItemId !== null && (item.id === selectedItemId || item.id === `${selectedItemId}__group`)) {
+        entry.classList.add('event-timeline-list-item-selected');
+        entry.setAttribute('aria-current', 'true');
+        selectedEntry = entry;
+      }
+      entry.addEventListener('click', () => selectListedItem(item));
+      entries.push(entry);
+    }
+    if (inView.length > LIST_MAX_ENTRIES) {
+      const more = document.createElement('span');
+      more.className = 'event-timeline-list-more';
+      more.textContent = `${inView.length - LIST_MAX_ENTRIES} more -- zoom in to list them`;
+      entries.push(more);
+    }
+    if (inView.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'event-timeline-list-empty';
+      empty.textContent = 'No events in view';
+      entries.push(empty);
+    }
+    listScrollEl.replaceChildren(...entries);
+    // Keep the selected entry in view inside the list only (scrollIntoView
+    // would also scroll the page).
+    if (selectedEntry !== null) {
+      const top = selectedEntry.offsetTop;
+      const bottom = top + selectedEntry.offsetHeight;
+      if (top < listScrollEl.scrollTop) {
+        listScrollEl.scrollTop = top;
+      } else if (bottom > listScrollEl.scrollTop + listScrollEl.clientHeight) {
+        listScrollEl.scrollTop = bottom - listScrollEl.clientHeight;
+      }
+    }
   }
 
   // How close (in px) a pointerdown must land to the highlight's own left/
@@ -1542,6 +1761,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     }
     renderAxis();
     renderCustomTime();
+    renderEventList();
     const factor = fullRangeMs() / (windowEnd - windowStart);
     zoomReadout.textContent = `x${factor.toFixed(1)}`;
 
@@ -1566,6 +1786,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     }
     detailRefs.length = 0;
     selectedItemEls.clear();
+    selectedItemId = null;
   }
 
   const resizeObserver = new ResizeObserver(() => render());

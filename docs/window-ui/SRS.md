@@ -148,6 +148,7 @@
 | 3.04 | 2026-12-22 | Youngho Kim | rtsp-over-websocket 1.1.20 (REQ-PLY-149/150, issues #6/#7): FR-6.9's `play()` `startTime` re-assignment (v3.02 workaround for #7) and FR-7.8.9's Escape `keyup` swallow (workaround for #6) are removed. See DESIGN.md v2.27. |
 | 3.05 | 2026-12-22 | Youngho Kim | FR-7.9.8: the Event Timeline toolbar fits one row at its usual width and the overview strip reads as a day minimap (event-timeline FR-22). Step 1 of the timeline redesign (proposal "D": one-row toolbar + day minimap + event list, plus lane sub-labels from `dynamicrules`/`dynamicrulesoptions`), approved directly by the user with the recommended options: app colors kept, list scoped to the zoom window and collapsed on narrow hosts, presets kept at 1H–1Y, one PR per step. See DESIGN.md v2.28. |
 | 3.06 | 2026-12-22 | Youngho Kim | FR-7.9.9: Event Timeline rows show their event type and item count under the RuleName, and items a hover card (event-timeline FR-23). The type is each configured rule's `EventSources[].EventName_<Language>` from `dynamicrules`, else `dynamicrulesoptions`' `Type_<Language>` for the same channel and `Type` (now also fetched, `state.dynamicRuleOptions`), else the raw `Type`. Also fixes the playhead drawn too far right on narrow hosts. Step 2 of 3. See DESIGN.md v2.29. |
+| 3.07 | 2026-12-22 | Youngho Kim | FR-7.9.10: the Event Timeline gets an event list (the Rule rows' items in the zoom window, by RuleName; Normal left out) and previous/next event buttons (event-timeline FR-24). The list is collapsed behind an "Events" toggle at the timeline's usual width under the video and shown by default on a wider host. Step 3 of 3. See DESIGN.md v2.30. |
 
 ## Conventions
 
@@ -1255,6 +1256,14 @@
      `getDynamicRulesOptions(language)` into `state.dynamicRuleOptions`; a failure only loses that
      fallback. A Rule with no cached entry shows its count alone and no detail line.
      `docs/event-timeline-component/SRS.md` FR-23.
+  10. **Event list and previous/next event (v3.07).** `updateTimeline()` mounts the timeline with
+     `eventList: true` and marks the Normal row `listed: false`, so the list beside the rows names
+     each Rule item in the zoom window by its RuleName (the row label), with its start time and
+     duration, and ‹ › step from one event to the next. Picking an entry or stepping selects the
+     item exactly as a click on its bar does (Selected Time, and a seek while PAUSED/STOPPED,
+     FR-7.6), panning the window to it first when it lies outside. At the timeline's usual width in
+     `#playback_dock` (at most 900 px) the list is collapsed and the "Events" toggle under the row
+     labels opens it; wider, it shows by default. `docs/event-timeline-component/SRS.md` FR-24.
 
 ## FR-8: Audio
 

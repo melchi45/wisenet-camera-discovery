@@ -41,6 +41,7 @@
 | 2.24 | 2026-12-22 | Youngho Kim | New FR-21: item lookup is rebuilt by `setData()` (it was filled once at mount, so after an in-place update a click resolved against the first search's items), and a click picks the item by the time under the pointer instead of the bar drawn on top. Reported via `docs/window-ui/SRS.md` v3.02. |
 | 2.25 | 2026-12-22 | Youngho Kim | New FR-22: the toolbar fits one row at the widget's usual width and the overview strip reads as a day minimap. Step 1 of the timeline redesign (proposal "D", `docs/window-ui/SRS.md` FR-7.9.8 v3.05), approved directly by the user. |
 | 2.26 | 2026-12-22 | Youngho Kim | New FR-23: detail rows carry a sublabel (event type · item count) and items a hover card that replaces the native tooltip (`aria-label` keeps the text); the label column's width is measured instead of assumed (the playhead was drawn too far right on narrow hosts) and is 120 px there; a press on the playhead's hit area that does not move clicks what is under it. Step 2 of the timeline redesign (`docs/window-ui/SRS.md` FR-7.9.9 v3.06). |
+| 2.27 | 2026-12-22 | Youngho Kim | New FR-24: an opt-in event list beside the rows (`eventList`; the items of rows not marked `listed: false` that fall in the zoom window) and previous/next event buttons under the row labels. Collapsed behind an "Events" toggle on hosts at most 900 px wide. Step 3 of the timeline redesign (`docs/window-ui/SRS.md` FR-7.9.10 v3.07). |
 
 ## Interface
 
@@ -377,6 +378,27 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
      under it (FR-7/FR-21), not a zero-length seek. A fresh mount puts the playhead on the first
      item's start, so once the playhead was drawn in the right place its hit area covered that
      item.
+
+- **FR-24 (event list, previous/next event, v2.27)**: step 3 of the timeline redesign.
+  1. `MountEventTimelineOptions.eventList` (default off) adds a list to the left of the rows
+     (`.event-timeline-list`, id `<containerId>_event_list`): a header with "Events" and a count,
+     then one entry per item of a detail row that is not marked `EventTimelineRow.listed: false`,
+     limited to items that overlap the zoom window, in start order. An entry shows a dot in the
+     item's event color, its start time, its row's label and its duration. At most 300 entries are
+     drawn; the rest are counted in a closing note. With nothing in the window it reads "No events
+     in view". The list is as tall as the rows and scrolls on its own.
+  2. Activating an entry selects its item as a click on its bar does (`onSelect`, then the
+     selection mark, FR-7). An item outside the zoom window first pans the window, keeping its
+     width, so the item starts a quarter of the way in. The entry of the selected item is marked
+     (`aria-current`), whether it was picked in the list, on its bar, or on its copy in the
+     overview row, and is kept in view inside the list.
+  3. Previous/next event buttons (‹ ›) sit under the row labels with an "Events" toggle between
+     them. They select the listed item that starts just before/after the selected item's start,
+     else the playhead, else the window's start, as an entry would; each is disabled when there is
+     no such item.
+  4. On hosts at most 900 px wide the list is collapsed and the toggle opens it; wider, it shows by
+     default and the toggle hides it. The toggle's `aria-expanded` follows what is on screen.
+  5. Without `eventList`, nothing of this is built or shown; the toolbar is unchanged either way.
 
 ## Non-functional requirements
 
