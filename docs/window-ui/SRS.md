@@ -146,6 +146,7 @@
 | 3.02 | 2026-12-22 | Youngho Kim | Playback time selection fixes, reported by the user (clicking a Normal item never changed Selected Time) and reproduced on a real camera (192.168.44.40, TNM-C2712TDR): FR-6.3 stops a running Live stream before switching to Playback; FR-6.9's STOPPED rewind follows the session's own play type and never overwrites a newer pick, and `play()` re-applies a newer pick over the player's resume position; FR-7.6's single click now applies while PLAYING (no seek). Event-timeline v2.24 FR-21 fixes item lookup after an in-place update and picks the item by time. See DESIGN.md v2.25. |
 | 3.03 | 2026-12-22 | Youngho Kim | FR-11.1 (DEVIATION): the player's `changefullscreen` no longer re-toggles `.fullscreen`; it only mirrors the state into `#fullscreen`. Needed for rtsp-over-websocket REQ-PLY-149 (issue #6, PR melchi45/rtsp-over-websocket#8), whose setter really enters/leaves, so the echo would leave fullscreen right after entering it. Works on 1.1.19 too. See DESIGN.md v2.26. |
 | 3.04 | 2026-12-22 | Youngho Kim | rtsp-over-websocket 1.1.20 (REQ-PLY-149/150, issues #6/#7): FR-6.9's `play()` `startTime` re-assignment (v3.02 workaround for #7) and FR-7.8.9's Escape `keyup` swallow (workaround for #6) are removed. See DESIGN.md v2.27. |
+| 3.05 | 2026-12-22 | Youngho Kim | FR-7.9.8: the Event Timeline toolbar fits one row at its usual width and the overview strip reads as a day minimap (event-timeline FR-22). Step 1 of the timeline redesign (proposal "D": one-row toolbar + day minimap + event list, plus lane sub-labels from `dynamicrules`/`dynamicrulesoptions`), approved directly by the user with the recommended options: app colors kept, list scoped to the zoom window and collapsed on narrow hosts, presets kept at 1H–1Y, one PR per step. See DESIGN.md v2.28. |
 
 ## Conventions
 
@@ -1239,6 +1240,10 @@
      Only stays and works since v2.92 (FR-6.4).
   7. Event Timeline presentation: `docs/event-timeline-component/SRS.md` FR-17; **v2.97**: search
      presets and zoom are two labelled groups, Reset is "Fit" in the Zoom group (FR-19).
+  8. **One-row timeline toolbar (v3.05).** The Event Timeline's toolbar fits one row at its usual
+     width in `#playback_dock` and the overview strip reads as a day minimap:
+     `docs/event-timeline-component/SRS.md` FR-22. Step 1 of 3 of the approved redesign; steps 2
+     (lane sub-labels and an item tooltip) and 3 (event list, previous/next event) follow.
 
 ## FR-8: Audio
 

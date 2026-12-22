@@ -4373,3 +4373,17 @@ Kept: the STOPPED rule that yields to a newer pick (`playingSession`), which is 
 - The dependency was bumped with `npm install <pkg>@^1.1.20 --package-lock-only`, which updates
   `package.json`/`package-lock.json` without replacing this machine's `node_modules` symlink to the
   package checkout.
+
+## Timeline redesign "D", step 1: one-row toolbar (2026-12-22)
+
+The user picked proposal "D" (A's one-row toolbar + day minimap, C's event list) from a design canvas
+and approved a three-step plan with the recommended options: keep the app's event colors (not the
+Hanwha Vision DS data colors the mockups used), list only the zoom window's events, collapse the list
+on narrow hosts, keep the 1H–1Y presets, one PR per step. Step 2 adds lane sub-labels (event type from
+`dynamicrulesoptions`, matched to `dynamicrules`' `EventSources`) and a tooltip -- check that mapping
+against a real device's two responses first, an earlier design built on it was reverted. Step 3 adds
+the event list and previous/next event.
+- Step 1 (event-timeline FR-22) is CSS only. The toolbar DOM was already one flex row: it wrapped to
+  three rows at the real ~780 px column because its content was wider, not because of the markup.
+- Captions are hidden off-screen below 900 px with the clip pattern, not `display: none`, so screen
+  readers keep them; TC-85 still reads their text.

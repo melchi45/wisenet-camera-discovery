@@ -756,3 +756,40 @@ test.describe('FR-6.3/FR-6.9/FR-7.6 v3.02 selecting a Playback time (new page on
     await page.context().close();
   });
 });
+
+// TC-93 -- event-timeline FR-22 (v2.25), SRS FR-7.9 v3.05: the toolbar fits
+// one row at the widget's usual width (the left column under the video),
+// wraps to at most two rows when narrower, and shows its captions again on a
+// wide host. Captions hidden on narrow hosts stay in the DOM text and each
+// control keeps an accessible name.
+test.describe('event-timeline FR-22 one-row toolbar (new page only)', () => {
+  const groupCenters = (page: Page) => page.evaluate(() =>
+    ['.event-timeline-selected-time', '.event-timeline-rule-type', '.event-timeline-presets', '.event-timeline-zoom-controls'].map((selector) => {
+      const rect = document.querySelector('#timeline ' + selector)!.getBoundingClientRect();
+      return Math.round(rect.top + rect.height / 2);
+    }));
+  const captionWidth = (page: Page) => page.locator('#timeline .event-timeline-presets .event-timeline-group-label')
+    .evaluate((el) => el.getBoundingClientRect().width);
+
+  test('TC-93: one toolbar row at the usual width, at most two when narrower, captions back on a wide host', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser);
+
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await expect.poll(async () => page.locator('#timeline .event-timeline').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(900);
+    const centers = await groupCenters(page);
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(4);
+    expect(await captionWidth(page)).toBeLessThanOrEqual(1);
+    await expect(page.locator('#timeline .event-timeline-presets .event-timeline-group-label')).toHaveText('Last');
+    await expect(page.locator('#event_rules_type')).toHaveAttribute('aria-label', 'Rule');
+    await expect(page.locator('#selected_start_date')).toHaveAttribute('aria-label', 'Selected start date');
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect.poll(async () => new Set(await groupCenters(page)).size).toBeLessThanOrEqual(2);
+
+    await page.setViewportSize({ width: 2400, height: 1000 });
+    await expect.poll(async () => captionWidth(page)).toBeGreaterThan(10);
+    const wideCenters = await groupCenters(page);
+    expect(Math.max(...wideCenters) - Math.min(...wideCenters)).toBeLessThanOrEqual(4);
+    await page.context().close();
+  });
+});
