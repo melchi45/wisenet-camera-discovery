@@ -86,6 +86,7 @@
 | 2.53 | 2026-12-22 | Youngho Kim | Added TC-93 (SRS v3.05, event-timeline FR-22) -- `playback-ui.spec.ts`. |
 | 2.54 | 2026-12-22 | Youngho Kim | Added TC-94/TC-95 (SRS v3.06, event-timeline FR-23); TC-90/TC-92 read items' `aria-label` instead of `title`. |
 | 2.55 | 2026-12-22 | Youngho Kim | Added TC-96..TC-98 (SRS v3.07, event-timeline FR-24). |
+| 2.56 | 2026-12-22 | Youngho Kim | Added TC-99 (event-timeline FR-23.5 v2.28). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -164,6 +165,7 @@ which of the two backing fakes a case needs:
 | TC-96 | FR-7.9.10 (v3.07), event-timeline FR-24 | New page; routed Timeline (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00, Rule1 15:00), 1600×1000 | Read the list/toggle; open; pick the second entry; click the 15:00 bar; close | Hidden, `aria-expanded="false"`; opened: 3 entries by RuleName in time order, no Normal; pick → Selected Time 12:00:00, bar selected, entry `aria-current`; bar click marks the third entry; hidden again. |
 | TC-97 | FR-7.9.10 (v3.07), event-timeline FR-24 | As TC-96 | Next, next, previous; zoom in ×4; next ×2 | Previous disabled first; 10:00, 12:00, 10:00; the 15:00 bar is panned into the track, selected; next disabled. |
 | TC-98 | FR-7.9.10 (v3.07), event-timeline FR-24 | As TC-96, 2400×1000 | Read the list/toggle | Shown by default, 3 entries, `aria-expanded="true"`. |
+| TC-99 | event-timeline FR-23.5 (v2.28) | As TC-94 | Hover a last-row item, then a first-row item | Card above the item and inside the widget (`-above`), then under it and inside. |
 | TC-7 | FR-3.1 (+ `docs/control-panel-data-binding.md` §2) | Neither | Change `#player_list` | Every field §2's table lists matches, including the documented always-true-guard behavior. |
 | TC-8 | FR-3.2/FR-3.3 | Neither | Change username/password/statistics | Player property writes match. |
 | TC-9 | FR-4.1/FR-4.2/FR-4.4 | Neither | Change device type/hostname/port/profile | Player property writes match. |

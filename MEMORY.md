@@ -4418,3 +4418,11 @@ the event list and previous/next event.
 - **Scroll the entry, not the page.** The selected entry is kept visible by setting the list's
   `scrollTop`; `scrollIntoView()` would also scroll the page.
 - Not checked against a live camera (no credentials in that session).
+
+## Timeline hover card cut off under the last row (2026-12-22)
+
+Checking a real camera (TNM-C2712TDR, one Rule12 row) showed the FR-23 card running past the widget's
+bottom, where `#playback_dock` (`overflow: auto`) clips it. The card now flips above the item when it
+would cross the widget's bottom (event-timeline FR-23.5, TC-99). The same check showed the Rule<N> =
+`Rule` + 1 mapping and `EventName_<Language>` (only present when `Language=` is sent) hold on that
+device: Timeline `Rule12` is `dynamicrules` `Rule: 11`, "움직임 감지", CH1.

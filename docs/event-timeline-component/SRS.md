@@ -42,6 +42,7 @@
 | 2.25 | 2026-12-22 | Youngho Kim | New FR-22: the toolbar fits one row at the widget's usual width and the overview strip reads as a day minimap. Step 1 of the timeline redesign (proposal "D", `docs/window-ui/SRS.md` FR-7.9.8 v3.05), approved directly by the user. |
 | 2.26 | 2026-12-22 | Youngho Kim | New FR-23: detail rows carry a sublabel (event type · item count) and items a hover card that replaces the native tooltip (`aria-label` keeps the text); the label column's width is measured instead of assumed (the playhead was drawn too far right on narrow hosts) and is 120 px there; a press on the playhead's hit area that does not move clicks what is under it. Step 2 of the timeline redesign (`docs/window-ui/SRS.md` FR-7.9.9 v3.06). |
 | 2.27 | 2026-12-22 | Youngho Kim | New FR-24: an opt-in event list beside the rows (`eventList`; the items of rows not marked `listed: false` that fall in the zoom window) and previous/next event buttons under the row labels. Collapsed behind an "Events" toggle on hosts at most 900 px wide. Step 3 of the timeline redesign (`docs/window-ui/SRS.md` FR-7.9.10 v3.07). |
+| 2.28 | 2026-12-22 | Youngho Kim | FR-23.5: the hover card goes above the item when it would run past the widget's bottom (the last row's items, cut off by the host). Found checking a real camera's single Rule12 row. |
 
 ## Interface
 
@@ -378,6 +379,10 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
      under it (FR-7/FR-21), not a zero-length seek. A fresh mount puts the playhead on the first
      item's start, so once the playhead was drawn in the right place its hit area covered that
      item.
+  5. **(v2.28)** The card sits under the item unless it would run past the widget's bottom edge
+     (the last row's items: the host, e.g. window-ui's `#playback_dock`, clips it); then it sits
+     above the item when there is more room there. It carries `event-timeline-tooltip-above` while
+     placed above.
 
 - **FR-24 (event list, previous/next event, v2.27)**: step 3 of the timeline redesign.
   1. `MountEventTimelineOptions.eventList` (default off) adds a list to the left of the rows

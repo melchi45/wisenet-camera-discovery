@@ -932,7 +932,19 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     const cardWidth = tooltipEl.offsetWidth;
     const left = clamp(clientX - rootRect.left + 12, 4, Math.max(4, rootRect.width - cardWidth - 4));
     tooltipEl.style.left = `${left}px`;
-    tooltipEl.style.top = `${itemRect.bottom - rootRect.top + 6}px`;
+    // FR-23.5 (v2.28): under the item, unless that runs past the widget's
+    // bottom (the last row's items, where the host -- e.g. window-ui's
+    // #playback_dock -- clips it); then above it when there is more room
+    // there.
+    const cardHeight = tooltipEl.offsetHeight;
+    const below = itemRect.bottom - rootRect.top + 6;
+    const above = itemRect.top - rootRect.top - 6 - cardHeight;
+    const fitsBelow = below + cardHeight <= rootRect.height - 4;
+    const roomAbove = itemRect.top - rootRect.top;
+    const roomBelow = rootRect.bottom - itemRect.bottom;
+    const placeAbove = !fitsBelow && roomAbove > roomBelow;
+    tooltipEl.classList.toggle('event-timeline-tooltip-above', placeAbove);
+    tooltipEl.style.top = `${placeAbove ? Math.max(4, above) : below}px`;
   }
 
   rowsWrapper.addEventListener('pointermove', (event) => {
