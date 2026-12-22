@@ -20,6 +20,18 @@ const box = (page: Page, selector: string) => page.locator(selector).evaluate((e
   return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
 });
 
+/** Waits until the dock is open, its handle is visible, and its height has
+ *  stopped changing between two animation frames. */
+async function waitForOpenDock(page: Page): Promise<void> {
+  await expect(page.locator('#stage')).toHaveClass(/log-dock-open/);
+  await expect(page.locator('#log_dock_drag')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => new Promise<boolean>((resolve) => {
+    const h = () => document.getElementById('log_dock')!.getBoundingClientRect().height;
+    const first = h();
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(h() === first)));
+  }))).toBe(true);
+}
+
 test.describe('FR-2.8 log dock', () => {
   test('TC-77a: the four log panels sit under the video as one tab row, all closed by default', async ({ page }) => {
     await open(page);
@@ -104,20 +116,27 @@ test.describe('FR-2.8 log dock', () => {
   test('TC-77d: dragging the handle resizes the dock, and the height survives a reload', async ({ page }) => {
     await open(page);
     await page.locator('#debug_disclosure > summary').click();
+    // logDock.ts opens the dock from the <details> 'toggle' event (an async
+    // task) and settles its height via ResizeObserver, so on a slow runner
+    // the dock can still be closed -- handle hidden, box all zeros -- right
+    // after the click. Measure only once it is open and its height is stable.
+    await waitForOpenDock(page);
     const before = (await box(page, '#log_dock')).height;
     const handle = await box(page, '#log_dock_drag');
     await page.mouse.move(handle.left + handle.width / 2, handle.top + handle.height / 2);
     await page.mouse.down();
     await page.mouse.move(handle.left + handle.width / 2, handle.top - 80, { steps: 5 });
     await page.mouse.up();
+    await expect.poll(async () => (await box(page, '#log_dock')).height).toBeGreaterThan(before + 60);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('wisenet-log-dock-height'))).not.toBeNull();
     const after = (await box(page, '#log_dock')).height;
-    expect(after).toBeGreaterThan(before + 60);
     const stored = Number(await page.evaluate(() => localStorage.getItem('wisenet-log-dock-height')));
     expect(stored).toBeCloseTo(after, -1);
 
     await page.reload();
     await page.waitForTimeout(200);
     await page.locator('#debug_disclosure > summary').click();
+    await waitForOpenDock(page);
     expect((await box(page, '#log_dock')).height).toBeCloseTo(after, -1);
   });
 

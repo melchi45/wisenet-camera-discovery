@@ -80,6 +80,7 @@
 | 2.47 | 2026-12-17 | Youngho Kim | TC-22 reads the player's `.fullscreen` only once it has settled: the value flips about 100 ms after `fullscreenElement` is set (it reads `false` while fullscreen on both pages, because FR-11.1's `changefullscreen` listener toggles it again), so an immediate read failed about 1 run in 5. Comparison between the pages unchanged. See MEMORY.md. |
 | 2.48 | 2026-12-17 | Youngho Kim | Added TC-88 (SRS v3.00): Playback widens the left column — `playback-ui.spec.ts` TC-88. |
 | 2.49 | 2026-12-17 | Youngho Kim | Added TC-89 (SRS v3.01): the Capture modal fits the image — `control-panel.spec.ts` TC-89. |
+| 2.50 | 2026-12-22 | Youngho Kim | TC-77d (`log-dock.spec.ts`): waits for the dock to be open with a stable height (`waitForOpenDock()`) before measuring, and polls for the dragged height and the stored value. `logDock.ts` opens the dock from the `<details>` `toggle` event and settles its height through `ResizeObserver`, so on a slow runner the dock could still be closed right after the click. Test-only; the case's steps and expected result are unchanged. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method

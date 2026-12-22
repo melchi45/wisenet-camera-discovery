@@ -6,42 +6,36 @@ in [README.md](README.md#milestones); per-feature specs live under [`docs/`](doc
 Each item says what is undecided. When one is picked up, move it to the README milestone it
 ships in and delete it here.
 
-## Next release: v1.3.0
-
-`main` is ahead of the last tag, `v1.2.7` (2026-12-15), by PR #11–#25 (see
-[README.md](README.md#milestones)). The version is decided: `1.3.0` (minor, given the UI changes),
-bumped in `package.json`/`package-lock.json` with `npm version 1.3.0 --no-git-tag-version`.
-
-- **Remaining:** push the `v1.3.0` tag after the version bump is merged.
-  `.github/workflows/release.yml` runs only on a `v*` tag push or a manual dispatch. Merging the
-  version bump alone does not start a release.
-
 ## Player package: Esc/F11 and the fullscreen flag
 
-Upstream issue: [melchi45/rtsp-over-websocket#6](https://github.com/melchi45/rtsp-over-websocket/issues/6).
+| | |
+|---|---|
+| Upstream issue | [melchi45/rtsp-over-websocket#6](https://github.com/melchi45/rtsp-over-websocket/issues/6), opened 2026-12-17 |
+| Status (2026-12-22) | Open, no comments, no upstream commit or release since it was filed. This repo uses 1.1.19. |
+| Blocks | Nothing. Both effects below are worked around or tolerable today. |
 
-`@melchi45/rtsp-over-websocket` handles `keyup` for Escape and F11 on the whole document and
-toggles fullscreen from it, so Escape pressed anywhere on the page (for example, to close a
-popup) toggles the player's fullscreen. Its `.fullscreen` getter can also disagree with
-`document.fullscreenElement`.
+What the package does:
 
-- **Waiting on:** a fix in the package.
-- **Then:** bump the dependency (and the version, see above). Re-check TC-22
-  (`tests/window-ui-equivalence/backup-instant-screen-debug-modals.spec.ts`), which now waits for
-  the player's `.fullscreen` value to settle, and simplify it if the fix makes the value stable.
-- **Undecided:** whether to keep this page's FR-11.1 `changefullscreen` double-toggle (kept from
-  the legacy page). It is the reason `.fullscreen` reads `false` while fullscreen, not the
-  package. See `docs/window-ui/SRS.md` FR-11.1 and `MEMORY.md`.
+- **Escape and F11 anywhere on the page** toggle the player's fullscreen. The package handles
+  `keyup` on the whole document, so Escape pressed to close a popup or leave a text field also
+  toggles fullscreen.
+- **The `.fullscreen` value lags.** It flips about 100 ms after `document.fullscreenElement` is
+  set. In this page it then reads `false` while fullscreen, because of the page's own FR-11.1
+  `changefullscreen` double-toggle (kept from the legacy page), not the package.
 
-## Changes in the working tree, not yet reviewed
+What happens here when the package is fixed:
 
-These exist locally but have not gone through a PR.
+1. Bump `@melchi45/rtsp-over-websocket` and the version in one PR (`npm version <X>
+   --no-git-tag-version`).
+2. Re-check TC-22 (`tests/window-ui-equivalence/backup-instant-screen-debug-modals.spec.ts`). It
+   now waits for the player's `.fullscreen` value to settle; simplify it if the value becomes
+   stable.
 
-- **Extension icons:** `src/chrome-extension/icons/icon-16.png`, `icon-128.png` and
-  `icon-512.png` changed (each keeps its byte size). Undecided: whether to ship them.
-- **Native host file modes:** in the working tree, `src/chrome-extension/native-host/install-host.sh`
-  and `wisenet-udp-host.ts` lost their executable bit (`100755` → `100644`); the content is unchanged.
-  This usually comes from editing on Windows. Undecided: the repository keeps `100755`, so the likely
-  outcome is to discard this change (`git checkout -- <file>`), not commit it.
-- **Log dock test:** `tests/window-ui-equivalence/log-dock.spec.ts` adds a `waitForOpenDock()`
-  helper and changes TC-77d. Undecided: review and land it in its own PR.
+Undecided, independent of the upstream fix:
+
+- **Keep or drop FR-11.1's double-toggle.** Dropping it would make `.fullscreen` read correctly on
+  this page, but it is a deviation from the legacy page and needs a `docs/window-ui/` entry. See
+  `docs/window-ui/SRS.md` FR-11.1 and `MEMORY.md`.
+- **Work around the Escape problem in this page** (for example, ignore the player's toggle while a
+  popup is open) instead of waiting. Not started: it would patch around package behavior that the
+  issue asks to change.
