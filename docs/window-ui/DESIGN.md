@@ -146,6 +146,7 @@
 | 2.29 | 2026-12-22 | Youngho Kim | SRS.md v3.06 FR-7.9.9: `describeRule()` and the sublabel/detail fields in `playback.ts`; `state.dynamicRuleOptions`; `refreshEventRules()` fetches `getDynamicRulesOptions()` alongside `getDynamicRules()`. The `EventName_<Language>`-first order follows the real-device `dynamicrules` shape this page's mock copies (it carries the localized name per source), so `dynamicrulesoptions` is only a fallback. Not checked against a live camera in this step. |
 | 2.30 | 2026-12-22 | Youngho Kim | SRS.md v3.07 FR-7.9.10: `updateTimeline()` passes `eventList: true` and the Normal row `listed: false`; everything else is in the component (event-timeline DESIGN v2.24). Recording segments are left out because they are not events and, being long, would crowd out the Rule items. Not checked against a live camera in this step. |
 | 2.31 | 2026-12-23 | Youngho Kim | SRS.md v3.08 FR-7.9.11: `updateTimeline()` labels the overview row "Overview" with the sublabel "Drag the window to zoom" and passes `formatClock`, which shares a new `formatInDeviceZone()` with `formatTick` so both read `use_gmt`/`timezone` the same way. Layout itself is in the component (event-timeline DESIGN v2.26). |
+| 2.32 | 2026-12-23 | Youngho Kim | SRS.md v3.09 FR-7.9.12: no page code change -- the toolbar is the component's (event-timeline DESIGN v2.27). Tests that use Has End Time (TC-81e, video-playback-audio TC-17) now open the popover first. |
 
 ## `src/shared-v2/` module structure
 
@@ -1221,6 +1222,7 @@ From a review of a Playback screenshot (the user asked for one, then for all of 
 | Timeline rows show only the RuleName; native tooltips (v3.06) | Sublabel `<type> · <count>`, hover card `<RuleName>` / time range / `<type> · Rule<N> · CH<n>` (event-timeline FR-23) |
 | No list of events; finding the next one means panning (v3.07) | Event list beside the rows (collapsed behind "Events" when narrow) and ‹ › previous/next event (event-timeline FR-24) |
 | Layout differed from the approved design (v3.08) | Overview row above list and lanes with ticks, clock-only list times and window range, 36 px lanes with dots and gridlines (event-timeline FR-25) |
+| Toolbar held the end-time fields and wrapped; ‹ › under the row labels (v3.09) | One row as designed; end time in a popover from the "Selected time" chip; ‹ ☰ › in the toolbar (event-timeline FR-26) |
 
 **Go Live ordering.** Switching Play Type to Live before the stop completes would make FR-6.9's
 STOPPED handler see `playType` LIVE and skip resetting `startTime`/`endTime`, so `goLive()` stops first

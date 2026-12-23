@@ -631,8 +631,14 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   zoomInBtn.addEventListener('click', () => zoomAroundRatio(0.5, 1 / BUTTON_ZOOM_FACTOR));
   zoomControlsEl.append(zoomLabel, zoomOutBtn, zoomReadout, zoomInBtn, resetBtn);
 
-  toolbarLeft.append(ruleTypeEl, overlappedIdEl, presetsEl);
-  toolbar.append(toolbarLeft, zoomControlsEl);
+  // FR-26 (v2.30): one row as in the approved design -- Selected Time,
+  // Rule and Overlapped Id on the left; previous/next event and the list
+  // toggle, the presets and the zoom group on the right.
+  const toolbarRight = document.createElement('div');
+  toolbarRight.className = 'event-timeline-toolbar-right';
+  toolbarLeft.append(ruleTypeEl, overlappedIdEl);
+  toolbarRight.append(presetsEl, zoomControlsEl);
+  toolbar.append(toolbarLeft, toolbarRight);
   root.append(toolbar);
 
   // ---- Selected Time (docs/event-timeline-component/SRS.md FR-11) -------
@@ -648,7 +654,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
 
   const selectedTimeLabel = document.createElement('span');
   selectedTimeLabel.className = 'event-timeline-selected-time-label';
-  selectedTimeLabel.textContent = 'Selected Time:';
+  selectedTimeLabel.textContent = 'Selected time';
 
   const selectedStartDate = document.createElement('input');
   selectedStartDate.type = 'date';
@@ -680,17 +686,65 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   rangeArrow.textContent = '→';
   rangeArrow.setAttribute('aria-hidden', 'true');
   selectedEndEl.append(rangeArrow, selectedEndDate, selectedEndTime);
-  selectedTimeEl.append(
-    selectedTimeLabel, selectedStartDate, selectedStartTime,
-    hasEndTimeLabel, selectedEndEl,
-  );
+
+  // FR-26 (v2.30): as in the design, the toolbar shows the start date and a
+  // "Selected time" chip with the start time; the end time moved into a
+  // popover opened from the chip's end button, which shows "→ <end time>"
+  // while one is set.
+  const selectedChipEl = document.createElement('span');
+  selectedChipEl.className = 'event-timeline-selected-chip';
+  const endToggleBtn = document.createElement('button');
+  endToggleBtn.type = 'button';
+  endToggleBtn.className = 'event-timeline-end-toggle';
+  endToggleBtn.setAttribute('aria-haspopup', 'dialog');
+  endToggleBtn.setAttribute('aria-expanded', 'false');
+  const endPopoverEl = document.createElement('div');
+  endPopoverEl.className = 'event-timeline-end-popover';
+  endPopoverEl.id = `${config.containerId}_end_popover`;
+  endPopoverEl.setAttribute('role', 'dialog');
+  endPopoverEl.setAttribute('aria-label', 'End time');
+  endPopoverEl.hidden = true;
+  endToggleBtn.setAttribute('aria-controls', endPopoverEl.id);
+  endPopoverEl.append(hasEndTimeLabel, selectedEndEl);
+  selectedChipEl.append(selectedTimeLabel, selectedStartTime, endToggleBtn);
+  selectedTimeEl.append(selectedStartDate, selectedChipEl, endPopoverEl);
   toolbarLeft.prepend(selectedTimeEl);
+
+  function updateEndToggle(): void {
+    const hasEnd = hasEndTimeCheckbox.checked && selectedEndTime.value !== '';
+    endToggleBtn.textContent = hasEnd ? `→ ${selectedEndTime.value}` : '+ End';
+    endToggleBtn.classList.toggle('event-timeline-end-toggle-set', hasEnd);
+    endToggleBtn.title = hasEnd
+      ? `Ends ${selectedEndDate.value} ${selectedEndTime.value} -- change or remove the end time`
+      : 'Add an end time';
+    endToggleBtn.setAttribute('aria-label', hasEnd ? `End time ${selectedEndDate.value} ${selectedEndTime.value}` : 'Add an end time');
+  }
+
+  function setEndPopoverOpen(open: boolean): void {
+    endPopoverEl.hidden = !open;
+    endToggleBtn.setAttribute('aria-expanded', String(open));
+  }
+  endToggleBtn.addEventListener('click', () => setEndPopoverOpen(endPopoverEl.hidden));
+  // Closes on Escape and on a press outside the Selected Time group.
+  const onDocumentPointerDown = (event: PointerEvent): void => {
+    if (!endPopoverEl.hidden && !selectedTimeEl.contains(event.target as Node)) {
+      setEndPopoverOpen(false);
+    }
+  };
+  document.addEventListener('pointerdown', onDocumentPointerDown, true);
+  selectedTimeEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !endPopoverEl.hidden) {
+      setEndPopoverOpen(false);
+      endToggleBtn.focus();
+    }
+  });
 
   function updateEndFieldsEnabled(): void {
     const hasEnd = hasEndTimeCheckbox.checked;
     selectedEndDate.disabled = !hasEnd;
     selectedEndTime.disabled = !hasEnd;
     selectedEndEl.hidden = !hasEnd;
+    updateEndToggle();
   }
   updateEndFieldsEnabled();
 
@@ -715,7 +769,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     );
   }
   selectedStartDate.addEventListener('change', emitSelectedTimeChange);
-  selectedEndDate.addEventListener('change', emitSelectedTimeChange);
+  selectedEndDate.addEventListener('change', () => { updateEndToggle(); emitSelectedTimeChange(); });
   // FR-17.5 (v2.20): a typed time is normalized to HH:mm:ss; anything that
   // isn't a valid time reverts to the last accepted value and emits nothing.
   for (const input of [selectedStartTime, selectedEndTime]) {
@@ -728,6 +782,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       }
       input.value = normalized;
       input.dataset.lastValid = normalized;
+      updateEndToggle();
       emitSelectedTimeChange();
     });
   }
@@ -1017,9 +1072,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   axisRow.append(axisSpacer, axisTrack);
   mainEl.append(axisRow);
 
-  // FR-24 (v2.27): previous event / list toggle / next event, in the empty
-  // cell under the row labels (the toolbar is already full at the usual
-  // width, FR-22).
+  // FR-24 (v2.27): previous event / list toggle / next event -- in the
+  // toolbar since FR-26 (v2.30); they sat under the row labels before.
   const prevEventBtn = document.createElement('button');
   prevEventBtn.type = 'button';
   prevEventBtn.className = 'event-timeline-nav-btn event-timeline-prev-event';
@@ -1029,7 +1083,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const listToggleBtn = document.createElement('button');
   listToggleBtn.type = 'button';
   listToggleBtn.className = 'event-timeline-nav-btn event-timeline-list-toggle';
-  listToggleBtn.textContent = 'Events';
+  // FR-26 (v2.30): an icon, to keep the toolbar on one row.
+  listToggleBtn.textContent = '☰';
+  listToggleBtn.setAttribute('aria-label', 'Event list');
   listToggleBtn.setAttribute('aria-controls', listEl.id);
   listToggleBtn.title = 'Show or hide the event list';
   const nextEventBtn = document.createElement('button');
@@ -1044,7 +1100,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     navEl.setAttribute('role', 'group');
     navEl.setAttribute('aria-label', 'Events');
     navEl.append(prevEventBtn, listToggleBtn, nextEventBtn);
-    axisSpacer.append(navEl);
+    // FR-26 (v2.30): in the toolbar, before the presets, as in the design.
+    toolbarRight.prepend(navEl);
   }
   prevEventBtn.addEventListener('click', () => stepEvent(-1));
   nextEventBtn.addEventListener('click', () => stepEvent(1));
@@ -1965,6 +2022,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     },
     destroy(): void {
       resizeObserver.disconnect();
+      document.removeEventListener('pointerdown', onDocumentPointerDown, true);
       container.replaceChildren();
     },
   };

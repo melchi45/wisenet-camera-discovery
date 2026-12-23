@@ -218,6 +218,8 @@ test.describe('FR-7 Playback (mock SUNAPI)', () => {
     // uncheck() below would be a no-op that never fires 'change'.
     await pages.newPage.locator('#timeline .event-timeline-item:not(.evt-normal)').first().click();
     expect(await pages.newPage.locator('#selected_has_end_time').isChecked()).toBe(true);
+    // event-timeline FR-26 (v2.30): the end fields live in a popover.
+    await pages.newPage.locator('#timeline .event-timeline-end-toggle').click();
     await pages.newPage.locator('#selected_has_end_time').uncheck();
     const endTimeAfterUncheck = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).endTime);
     expect(endTimeAfterUncheck).toBeNull();

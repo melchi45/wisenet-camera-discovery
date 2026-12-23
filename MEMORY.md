@@ -4440,3 +4440,14 @@ shows depends on the 900 px container query AND the toggle, so the overview's la
 and the body's minimum height are set from JS (`renderOverviewSide()`); a CSS-only
 `.event-timeline-has-list` rule applied the minimum height while the list was collapsed and broke
 the hover-card flip (TC-99).
+
+## Timeline redesign step 4B: the design toolbar and the end-time popover (2026-12-23)
+
+Part B (event-timeline FR-26) puts the toolbar on one row as in proposal D. The end time (Has End
+Time + end date/time) moved into a popover from the "Selected time" chip, as recommended to and
+approved by the user: D has no end-time fields, but playback still needs them. The chip's end button
+shows "→ HH:mm:ss" while an end is set, since an item click always sets one (FR-7.6) and the user
+would otherwise not see it. Prev/next and the list toggle moved from under the row labels into the
+toolbar. Fitting one row at ~780 px needed the zoom readout off-screen below 900 px (clipped, not
+`display: none`, so TC-85 still reads its text) and tighter presets; between ~900 and ~960 px the
+toolbar may wrap to two rows.
