@@ -1,0 +1,96 @@
+# DESIGN — Local WebSocket Discovery Server (native host)
+
+| | |
+|---|---|
+| Title | Local WebSocket Discovery Server — Design |
+| Abstract | Where the server lives, how the extension drives it without touching `socket.ts`, why its setting is in `chrome.storage` rather than the dashboard's `localStorage`, and the security model. |
+| Status | Implemented |
+| Author | Youngho Kim |
+| Milestone | v1.3.2 |
+| Related docs | [MRD](MRD.md) · [PRD](PRD.md) · [SRS](SRS.md) · [TC](TC.md) |
+
+## History
+
+| Version | Date | Author | Description |
+|---|---|---|---|
+| 1.0 | 2026-12-23 | Youngho Kim | Initial design. |
+
+## Data flow
+
+```
+UDP reply ──► native host (wisenet-udp-host.ts) ──stdio──► background.ts ──► externally_connectable (unchanged)
+                     │
+                     └──► ws://127.0.0.1:<port>/discover ──► local clients (new, opt-in)
+```
+
+The server is in the native host, not behind `background.ts`, because (1) an MV3 service worker
+cannot listen, and (2) the host already has every parsed device first; relaying through the
+service worker would add a hop and tie delivery to service-worker suspension.
+
+## Files
+
+| File | Role |
+|---|---|
+| `src/chrome-extension/native-host/wisenet-udp-host.ts` | "Local WebSocket discovery server" section: `startDiscoveryServer()`, `stopDiscoveryServer()`, `checkDiscoveryClient()`, device cache, fan-out from the UDP `message` handler. Kept in the same file so `scripts/build.js`'s single-file host copy needs no change. |
+| `src/chrome-extension/background.ts` | Reads the setting, sends start/stop, records status. Wraps `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop`. |
+| `src/shared-v2/modules/localDiscoveryServerSettings.ts` | Settings section, mounted from `debugPanels.ts` after `mountSettingsForm()`. |
+| `src/component/settings-dashboard/settings-dashboard.css` | `.sd-settings-section` and friends. |
+| `tests/unit/native-host-discovery-server.test.js` | Spawns the real host; TC-LDS-1..8, TC-LDS-15. |
+
+## Driving the host without changing `socket.ts`
+
+`socket.ts` is shared with `window.html` (both `src/shared/` and `src/shared-v2/` builds) and
+registers `socket.onHostMessage`/`socket.onHostDisconnect` on the native port inside `start()`,
+reading the properties at that moment. `background.ts` replaces those properties right after
+`importScripts()` — before any `start()` can run, since every caller is asynchronous (storage
+callbacks, events) — so it sees the host's `discoveryServer*` replies first and passes everything
+else through. `start`/`stop` are wrapped the same way to (re)apply the setting on a *new* host
+connection only: `start()` on a connected host just re-broadcasts, and restarting the server there
+would drop its clients. `stop()` needs its own hook because a port's own `disconnect()` fires no
+`onDisconnect` on that side.
+
+Only `background.ts`'s host ever receives `discoveryServerStart`; a manual-discovery host spawned
+by `window.html` never does, so it never sends the new message types to an unwrapped `socket.ts`.
+
+## Why `chrome.storage`, not the dashboard's `localStorage`
+
+Every other dashboard setting is read by the page that owns it, so `localStorage` was enough (see
+`docs/settings-dashboard-component/`). This one is acted on by the service worker, which has no
+`localStorage`. The setting is in `chrome.storage.local` (persists); the status in
+`chrome.storage.session` (describes the running host, must not survive a browser restart). Both are
+readable from `window.html` with the default access level.
+
+The token is generated in two places on purpose: the UI generates one on first save/regenerate so
+it can show it at once; `background.ts` generates one if it ever finds `enabled` with an empty
+token (e.g. the key was written by something else), so the server never starts token-less.
+
+## Security model
+
+The threat is a web page the user visits reading the LAN device list (IP/MAC/model) or using the
+extension to fire LAN broadcasts. A local process is not in scope as an attacker — it already has
+the user's privileges and can broadcast UDP itself — but it is still asked for a token so the
+server is not an anonymous LAN-recon endpoint.
+
+| Measure | Against |
+|---|---|
+| Bind `127.0.0.1` only | Other machines; Windows firewall prompt |
+| `Host` must be loopback | DNS rebinding (attacker hostname resolving to 127.0.0.1) |
+| `Origin` allowlist when present | Arbitrary pages (browsers always send `Origin` on WebSocket, pages cannot forge it) |
+| Token when `Origin` absent; empty token fails closed | Anonymous non-browser clients |
+| Rate limit on `start-discovery` (2 s, global) | Broadcast flooding |
+| 16 clients, 4 KiB messages, ping/pong reaping | Resource exhaustion |
+| Discovery only | Escalating to the SUNAPI/stream proxies |
+
+The token travels in the query string. That is acceptable on loopback (nothing logs it in
+between); it would not be for a remote server.
+
+## Port conflicts
+
+Chrome and Edge (or two profiles) each spawn their own host. The second gets `EADDRINUSE`, reports
+it, and serves nothing; the first serves the same LAN. No hand-off is attempted when the first
+exits — re-toggling the setting (or restarting the browser) retries.
+
+## Open item
+
+- TODO: verify Chrome's Local Network Access behavior for a public `https://` page opening
+  `ws://127.0.0.1` before adding a fallback to the GitHub Pages demo (PRD non-goal for now).

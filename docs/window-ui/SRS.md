@@ -149,6 +149,7 @@
 | 3.05 | 2026-12-22 | Youngho Kim | FR-7.9.8: the Event Timeline toolbar fits one row at its usual width and the overview strip reads as a day minimap (event-timeline FR-22). Step 1 of the timeline redesign (proposal "D": one-row toolbar + day minimap + event list, plus lane sub-labels from `dynamicrules`/`dynamicrulesoptions`), approved directly by the user with the recommended options: app colors kept, list scoped to the zoom window and collapsed on narrow hosts, presets kept at 1H–1Y, one PR per step. See DESIGN.md v2.28. |
 | 3.06 | 2026-12-22 | Youngho Kim | FR-7.9.9: Event Timeline rows show their event type and item count under the RuleName, and items a hover card (event-timeline FR-23). The type is each configured rule's `EventSources[].EventName_<Language>` from `dynamicrules`, else `dynamicrulesoptions`' `Type_<Language>` for the same channel and `Type` (now also fetched, `state.dynamicRuleOptions`), else the raw `Type`. Also fixes the playhead drawn too far right on narrow hosts. Step 2 of 3. See DESIGN.md v2.29. |
 | 3.07 | 2026-12-22 | Youngho Kim | FR-7.9.10: the Event Timeline gets an event list (the Rule rows' items in the zoom window, by RuleName; Normal left out) and previous/next event buttons (event-timeline FR-24). The list is collapsed behind an "Events" toggle at the timeline's usual width under the video and shown by default on a wider host. Step 3 of 3. See DESIGN.md v2.30. |
+| 3.08 | 2026-12-23 | Youngho Kim | Added FR-12.11 (`src/shared-v2/`-only, extension only): a "Local WebSocket discovery server" section in the ⚙️ Settings dashboard, controlling the native host's new opt-in `ws://127.0.0.1:<port>/discover` server that runs alongside `externally_connectable`. Requested directly by the user. Full spec in `docs/local-ws-discovery-server/`. See DESIGN.md v2.31. |
 
 ## Conventions
 
@@ -1740,6 +1741,14 @@
   - `#clear_discovery`/`#clear_rtsp` empty `#result`/`#rtsp`; later appends continue normally.
   - `socket.ts` itself is unchanged (still shared with `src/shared/`): `debugPanels.ts` replaces the
     page's `socket.logStatus` and wraps `socket.displayResult` (see DESIGN.md).
+
+- **FR-12.11** (`src/shared-v2/`-only, extension only, v3.08): **Local WebSocket discovery server
+  settings.** `modules/localDiscoveryServerSettings.ts` appends `#settings_local_discovery_server` to
+  `#settings_form` (after `mountSettingsForm()`) only when `IS_EXTENSION`; the nodejs page never shows
+  it. It edits `chrome.storage.local['localDiscoveryServer']` and shows
+  `chrome.storage.session['localDiscoveryServerStatus']`, both owned by `background.ts`, which drives
+  the server inside the native host. Controls, defaults and status values are specified in
+  `docs/local-ws-discovery-server/SRS.md` FR-3/FR-4 -- this FR only fixes where the section lives.
 
 ## FR-13: Modals
 

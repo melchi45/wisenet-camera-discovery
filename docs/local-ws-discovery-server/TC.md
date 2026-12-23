@@ -1,0 +1,50 @@
+# TC — Local WebSocket Discovery Server (native host)
+
+| | |
+|---|---|
+| Title | Local WebSocket Discovery Server — Test Cases (TC) |
+| Abstract | Automated cases against the real compiled native host (`tests/unit/native-host-discovery-server.test.js`), one Playwright case, and manual cases for the extension wiring. |
+| Status | Implemented |
+| Author | Youngho Kim |
+| Milestone | v1.3.2 |
+| Related docs | [MRD](MRD.md) · [PRD](PRD.md) · [SRS](SRS.md) · [DESIGN](DESIGN.md) |
+
+## History
+
+| Version | Date | Author | Description |
+|---|---|---|---|
+| 1.0 | 2026-12-23 | Youngho Kim | Initial TC. TC-LDS-1..8 and TC-LDS-15 automated (`npm run test:unit`), TC-LDS-9 automated (Playwright, window-ui TC-100), TC-LDS-10..14 manual. |
+
+## Automated — `tests/unit/native-host-discovery-server.test.js`
+
+Spawns `build/node/chrome-extension/native-host/wisenet-udp-host.js` over native-messaging framing.
+Discovery uses `broadcastAddress: 127.0.0.1` and a test UDP socket answering with a real
+`DEF_RES_SCAN_EXT` packet built by `src/sunapi/request.ts`.
+
+| TC | SRS | Steps | Expected |
+|---|---|---|---|
+| TC-LDS-1 | FR-1.1, FR-2.3 | Start (port 0); connect with the allowed `Origin`; upgrade with `Origin: https://evil.example`, with and without a valid token | Connects; 403; 403 |
+| TC-LDS-2 | FR-2.4 | No `Origin`: no token, wrong token, right token | 401, 401, 101 |
+| TC-LDS-3 | FR-2.4 | Start with `token: ''`; no `Origin`, `?token=` | 401 |
+| TC-LDS-4 | FR-2.1, FR-2.2 | `Host: attacker.example:<port>` with a valid token; path `/other` | 403; 404 |
+| TC-LDS-5 | FR-1.5..FR-1.8 | Client A connected; `start`; client B connects later; B sends `start-discovery` twice; B sends `not json` | stdio and A get the same device; B gets it replayed; exactly one `sent` and one extra UDP request; `invalid JSON` error |
+| TC-LDS-6 | FR-1.7 | `start-discovery` before `start` | `discovery is not running` |
+| TC-LDS-7 | FR-1.2 | Start on a port held by another listener | `discoveryServerError`, `code: EADDRINUSE` |
+| TC-LDS-8 | FR-1.3 | Connected client; `discoveryServerStop` | `discoveryServerStopped`; client closed with 1001; port no longer accepts |
+| TC-LDS-15 | FR-1.1, FR-3.2 | Connected client; `discoveryServerStart` again on the same port with a new token | `discoveryServerStarted` on the same port (no `EADDRINUSE`); client closed with 1001; old token 401, new token 101 |
+
+## Automated — Playwright
+
+| TC | SRS | Steps | Expected |
+|---|---|---|---|
+| TC-LDS-9 | FR-4.1 | nodejs page (`IS_EXTENSION` false), open ⚙️ | Dashboard renders; `#settings_local_discovery_server` absent. `log-archive-and-settings.spec.ts` TC-100. |
+
+## Manual — extension (Windows, native host installed, automatic discovery on)
+
+| TC | SRS | Steps | Expected |
+|---|---|---|---|
+| TC-LDS-10 | FR-3.2..FR-3.4, FR-4.2 | ⚙️ → enable | Token appears; status "Running on ws://127.0.0.1:47711/discover" |
+| TC-LDS-11 | FR-1.5, FR-2.4 | `npx wscat -c "ws://127.0.0.1:47711/discover?token=<token>"` | Known devices arrive as `{"type":"device",...}`; `{"type":"start-discovery"}` answers `sent` |
+| TC-LDS-12 | FR-1.2, FR-3.4 | Same setting in Chrome and Edge, both running | The second shows "Port already in use" |
+| TC-LDS-13 | FR-3.2 | Regenerate the token while wscat is connected | wscat disconnected; old token refused, new token accepted |
+| TC-LDS-14 | FR-3.4, FR-3.6 | Turn automatic discovery off; check the Pages demo still lists devices via the extension | Status "Waiting for the native host"; port closed; `externally_connectable` path unaffected when discovery is on again |

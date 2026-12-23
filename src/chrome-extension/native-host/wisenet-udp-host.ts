@@ -36,6 +36,13 @@
 //     sends one binary frame (base64) on an already-open connection.
 //   { command: "wsClose", connectionId }
 //     closes the connection.
+//   { command: "discoveryServerStart", port, allowedOrigins, token }
+//     starts (or restarts with the new config) the opt-in local WebSocket
+//     discovery server on ws://127.0.0.1:<port>/discover -- see the
+//     "Local WebSocket discovery server" section below and
+//     docs/local-ws-discovery-server/ at the repo root.
+//   { command: "discoveryServerStop" }
+//     stops it and disconnects every client.
 //
 // Messages to the extension:
 //   { type: "started", receivePort }
@@ -47,6 +54,10 @@
 //   { type: "wsMessage", connectionId, data }       one binary frame (base64)
 //   { type: "wsError", connectionId, message }      the connection failed
 //   { type: "wsClose", connectionId, code, reason } the connection closed
+//   { type: "discoveryServerStarted", port }         listening (actual port)
+//   { type: "discoveryServerStopped" }               stopped on request
+//   { type: "discoveryServerError", code, message }  failed to listen
+//                                                    (e.g. code "EADDRINUSE")
 //
 // Replies that aren't a scan response (RSA key exchange, password-apply,
 // etc. — see protocol.js's NON_SCAN_RESPONSE_MODES) are parsed and
@@ -509,13 +520,245 @@ function startDiscovery(message) {
     if (!response) {
       return; // not a scan reply (NON_SCAN_RESPONSE_MODES) — nothing to relay
     }
-    sendMessage({ type: 'device', device: response.toLegacyDeviceObject() });
+    const device = response.toLegacyDeviceObject();
+    sendMessage({ type: 'device', device });
+    rememberDiscoveredDevice(device);
+    sendToAllDiscoveryClients({ type: 'device', device });
   });
 
   sock.bind(config.receivePort, () => {
     sock.setBroadcast(true);
     sendMessage({ type: 'started', receivePort: config.receivePort });
     broadcast();
+  });
+}
+
+// --- Local WebSocket discovery server ("discoveryServerStart"/"discoveryServerStop") ---
+//
+// An opt-in second way to hand discovery results to other programs, running
+// ALONGSIDE (never instead of) the extension's externally_connectable
+// channels in background.ts. It exists for consumers externally_connectable
+// cannot reach: non-Chromium browsers, desktop apps, CLI tools. Full spec:
+// docs/local-ws-discovery-server/ (MRD/PRD/SRS/DESIGN/TC).
+//
+// The extension's service worker cannot listen on a socket at all (MV3), so
+// the server lives here, in the process that already owns the UDP socket:
+// every parsed reply goes to the extension over stdio AND to every WS client,
+// with no round trip through the service worker.
+//
+// Wire protocol is the same as src/nodejs/examples/server.ts's WS /discover
+// (`{type:'device', device}` with the same legacy device object), so one
+// client implementation works against either server.
+//
+// SECURITY -- unlike externally_connectable, Chrome does not decide who may
+// connect here; any web page the user visits can try. A LAN device list
+// (IP/MAC/model) must not leak to them, so:
+//  - bound to 127.0.0.1 only (not reachable from the LAN, no firewall prompt);
+//  - Host header must name a loopback host (DNS-rebinding guard);
+//  - a request WITH an Origin header (every browser sends one, and a page
+//    cannot forge it) must match `allowedOrigins` exactly;
+//  - a request WITHOUT one (desktop app/CLI) must carry `?token=<token>`;
+//    an empty configured token rejects all of those (fail closed);
+//  - clients can only read the device list and ask for a re-broadcast
+//    (rate limited) -- httpRequest/wsOpen are never reachable from here.
+const DISCOVERY_SERVER_HOST = '127.0.0.1';
+const DISCOVERY_SERVER_PATH = '/discover';
+const DISCOVERY_SERVER_DEFAULT_PORT = 47711;
+const DISCOVERY_SERVER_MAX_CLIENTS = 16;
+const DISCOVERY_SERVER_MAX_PAYLOAD = 4096;
+const DISCOVERY_SERVER_MIN_BROADCAST_INTERVAL_MS = 2000;
+const DISCOVERY_SERVER_PING_INTERVAL_MS = 30000;
+const DISCOVERY_SERVER_MAX_KNOWN_DEVICES = 4096;
+const LOOPBACK_HOSTNAMES = ['127.0.0.1', 'localhost', '[::1]'];
+
+// chIP -> latest device object, replayed to every client on connect (the same
+// catch-up background.ts's 'wisenet-request-known-devices' gives window.html).
+const knownDiscoveredDevices = new Map();
+let discoveryServer = null; // { httpServer, wss, clients, pingTimer, allowedOrigins, token }
+let lastClientBroadcastAt = 0;
+
+function rememberDiscoveredDevice(device) {
+  if (!device || typeof device.chIP !== 'string') {
+    return;
+  }
+  knownDiscoveredDevices.delete(device.chIP); // re-insert: Map keeps insertion order, newest last
+  knownDiscoveredDevices.set(device.chIP, device);
+  if (knownDiscoveredDevices.size > DISCOVERY_SERVER_MAX_KNOWN_DEVICES) {
+    knownDiscoveredDevices.delete(knownDiscoveredDevices.keys().next().value);
+  }
+}
+
+function normalizeOrigin(origin) {
+  return String(origin).trim().toLowerCase().replace(/\/+$/, '');
+}
+
+function tokensMatch(expected, actual) {
+  if (typeof expected !== 'string' || expected === '' || typeof actual !== 'string') {
+    return false;
+  }
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(actual, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/** Returns null when the upgrade may proceed, otherwise [status, reason]. */
+function checkDiscoveryClient(state, req) {
+  let url;
+  try {
+    url = new URL(req.url || '/', 'http://' + DISCOVERY_SERVER_HOST);
+  } catch (err) {
+    return [400, 'Bad Request'];
+  }
+  if (url.pathname !== DISCOVERY_SERVER_PATH) {
+    return [404, 'Not Found'];
+  }
+  const hostHeader = String(req.headers.host || '').toLowerCase();
+  const hostname = hostHeader.replace(/:\d+$/, '');
+  if (LOOPBACK_HOSTNAMES.indexOf(hostname) === -1) {
+    return [403, 'Forbidden'];
+  }
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && origin !== '') {
+    if (state.allowedOrigins.indexOf(normalizeOrigin(origin)) === -1) {
+      return [403, 'Forbidden'];
+    }
+  } else if (!tokensMatch(state.token, url.searchParams.get('token'))) {
+    return [401, 'Unauthorized'];
+  }
+  if (state.clients.size >= DISCOVERY_SERVER_MAX_CLIENTS) {
+    return [503, 'Service Unavailable'];
+  }
+  return null;
+}
+
+function sendToDiscoveryClient(ws, message) {
+  if (ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(message));
+  }
+}
+
+function sendToAllDiscoveryClients(message) {
+  if (discoveryServer === null) {
+    return;
+  }
+  discoveryServer.clients.forEach((ws) => sendToDiscoveryClient(ws, message));
+}
+
+function handleDiscoveryClientMessage(ws, data, isBinary) {
+  if (isBinary) {
+    return;
+  }
+  let request;
+  try {
+    request = JSON.parse(data.toString('utf8'));
+  } catch (err) {
+    sendToDiscoveryClient(ws, { type: 'error', message: 'invalid JSON' });
+    return;
+  }
+  if (!request || request.type !== 'start-discovery') {
+    sendToDiscoveryClient(ws, { type: 'error', message: 'unknown request' });
+    return;
+  }
+  if (sock === null || config === null) {
+    sendToDiscoveryClient(ws, { type: 'error', message: 'discovery is not running' });
+    return;
+  }
+  // Rate limited: any page or local program can send this, and each one is a
+  // LAN-wide UDP broadcast. A request inside the window is dropped silently --
+  // the previous broadcast's replies reach this client anyway.
+  const now = Date.now();
+  if (now - lastClientBroadcastAt < DISCOVERY_SERVER_MIN_BROADCAST_INTERVAL_MS) {
+    return;
+  }
+  lastClientBroadcastAt = now;
+  broadcast();
+  sendToDiscoveryClient(ws, { type: 'sent' });
+}
+
+function onDiscoveryClient(state, ws) {
+  state.clients.add(ws);
+  ws.isAlive = true;
+  ws.on('pong', () => { ws.isAlive = true; });
+  ws.on('message', (data, isBinary) => handleDiscoveryClientMessage(ws, data, isBinary));
+  ws.on('close', () => state.clients.delete(ws));
+  ws.on('error', () => { /* 'close' follows */ });
+  knownDiscoveredDevices.forEach((device) => sendToDiscoveryClient(ws, { type: 'device', device }));
+}
+
+function stopDiscoveryServer(notify) {
+  const state = discoveryServer;
+  if (state === null) {
+    return;
+  }
+  discoveryServer = null;
+  clearInterval(state.pingTimer);
+  state.clients.forEach((ws) => {
+    try { ws.close(1001, 'server stopping'); } catch (err) { /* already gone */ }
+  });
+  state.clients.clear();
+  try { state.wss.close(); } catch (err) { /* already closed */ }
+  try { state.httpServer.close(); } catch (err) { /* not listening */ }
+  if (notify) {
+    sendMessage({ type: 'discoveryServerStopped' });
+  }
+}
+
+function startDiscoveryServer(message) {
+  stopDiscoveryServer(false);
+
+  const port = Number.isInteger(message.port) && message.port >= 0 && message.port <= 65535
+    ? message.port
+    : DISCOVERY_SERVER_DEFAULT_PORT;
+  const state = {
+    httpServer: http.createServer((req, res) => {
+      res.writeHead(426, { 'Content-Type': 'text/plain' });
+      res.end('WebSocket only: ws://' + DISCOVERY_SERVER_HOST + ':<port>' + DISCOVERY_SERVER_PATH + '\n');
+    }),
+    wss: new WebSocket.Server({ noServer: true, maxPayload: DISCOVERY_SERVER_MAX_PAYLOAD }),
+    clients: new Set<any>(), // ws.WebSocket -- `ws` is require()d untyped here
+    pingTimer: null,
+    allowedOrigins: (Array.isArray(message.allowedOrigins) ? message.allowedOrigins : [])
+      .filter((origin) => typeof origin === 'string' && origin.trim() !== '')
+      .map(normalizeOrigin),
+    token: typeof message.token === 'string' ? message.token : '',
+  };
+  discoveryServer = state;
+
+  state.httpServer.on('upgrade', (req, socket, head) => {
+    const rejection = checkDiscoveryClient(state, req);
+    if (rejection !== null) {
+      socket.end('HTTP/1.1 ' + rejection[0] + ' ' + rejection[1] + '\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+      return;
+    }
+    state.wss.handleUpgrade(req, socket, head, (ws) => onDiscoveryClient(state, ws));
+  });
+
+  state.httpServer.on('error', (err) => {
+    if (discoveryServer === state) {
+      stopDiscoveryServer(false);
+    }
+    // Most commonly EADDRINUSE: another browser/profile's host instance (or
+    // some other program) already has the port. Not fatal -- that instance
+    // sees the same LAN -- just reported so the settings UI can say so.
+    sendMessage({ type: 'discoveryServerError', code: err && err.code ? err.code : '', message: String(err && err.message ? err.message : err) });
+  });
+
+  state.httpServer.listen(port, DISCOVERY_SERVER_HOST, () => {
+    if (discoveryServer !== state) {
+      return; // stopped/restarted while listen() was pending
+    }
+    state.pingTimer = setInterval(() => {
+      state.clients.forEach((ws) => {
+        if (!ws.isAlive) {
+          ws.terminate();
+          return;
+        }
+        ws.isAlive = false;
+        try { ws.ping(); } catch (err) { /* closing */ }
+      });
+    }, DISCOVERY_SERVER_PING_INTERVAL_MS);
+    state.pingTimer.unref();
+    sendMessage({ type: 'discoveryServerStarted', port: state.httpServer.address().port });
   });
 }
 
@@ -541,6 +784,12 @@ function handleMessage(message) {
       break;
     case 'wsClose':
       handleWsClose(message);
+      break;
+    case 'discoveryServerStart':
+      startDiscoveryServer(message);
+      break;
+    case 'discoveryServerStop':
+      stopDiscoveryServer(true);
       break;
     default:
       sendError('unknown command: ' + message.command);
@@ -570,6 +819,7 @@ process.stdin.on('data', (chunk) => {
 // Chrome closes stdin when the extension disconnects the port.
 process.stdin.on('end', () => {
   stopDiscovery();
+  stopDiscoveryServer(false);
   wsConnections.forEach((ws) => {
     try { ws.terminate(); } catch (err) { /* already gone */ }
   });

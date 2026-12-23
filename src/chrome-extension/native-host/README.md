@@ -161,6 +161,8 @@ Extension → host:
 | `{ "command": "wsOpen", "connectionId", "url" }` | opens a `ws://`/`wss://` connection to the RTSP-over-WebSocket streaming server on the extension's behalf, also bypassing browser TLS validation — the video-streaming counterpart to `httpRequest`. Same IP-literal restriction. Used by `src/shared/scripts/nativeWebSocketTransport.ts`. |
 | `{ "command": "wsSend", "connectionId", "data" }` | sends one binary frame (base64) on an already-open connection |
 | `{ "command": "wsClose", "connectionId" }` | closes the connection |
+| `{ "command": "discoveryServerStart", "port": 47711, "allowedOrigins": [...], "token": "..." }` | starts (or restarts) the opt-in local WebSocket discovery server on `ws://127.0.0.1:<port>/discover`. Browser clients need an allowed `Origin`; clients without one need `?token=`. Full spec: [`../../../docs/local-ws-discovery-server/SRS.md`](../../../docs/local-ws-discovery-server/SRS.md). |
+| `{ "command": "discoveryServerStop" }` | stops it and closes every client |
 
 Host → extension:
 
@@ -175,6 +177,9 @@ Host → extension:
 | `{ "type": "wsMessage", "connectionId", "data" }` | one binary frame (base64) from the streaming connection |
 | `{ "type": "wsError", "connectionId", "message" }` | the streaming connection failed |
 | `{ "type": "wsClose", "connectionId", "code", "reason" }` | the streaming connection closed |
+| `{ "type": "discoveryServerStarted", "port" }` | the discovery server is listening (actual port) |
+| `{ "type": "discoveryServerStopped" }` | stopped on request |
+| `{ "type": "discoveryServerError", "code", "message" }` | could not listen, e.g. `code: "EADDRINUSE"` when another browser's host already has the port |
 
 ## Test without a device
 

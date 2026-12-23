@@ -4426,3 +4426,30 @@ bottom, where `#playback_dock` (`overflow: auto`) clips it. The card now flips a
 would cross the widget's bottom (event-timeline FR-23.5, TC-99). The same check showed the Rule<N> =
 `Rule` + 1 mapping and `EventName_<Language>` (only present when `Language=` is sent) hold on that
 device: Timeline `Rule12` is `dynamicrules` `Rule: 11`, "움직임 감지", CH1.
+
+## Local WebSocket discovery server in the native host (2026-12-23)
+
+Asked whether discovery results should go over a WebSocket server instead of `externally_connectable`.
+Decision (with the user): **in parallel, not instead** -- `externally_connectable` is enforced by Chrome,
+a localhost socket is reachable by every page the user visits. Spec: `docs/local-ws-discovery-server/`.
+
+- **Server lives in the native host**, not the service worker: MV3 can't listen, and the host already
+  has every parsed device first. Kept in `wisenet-udp-host.ts` itself so `scripts/build.js`'s
+  single-file host copy needed no change.
+- **`socket.ts` untouched.** It registers `socket.onHostMessage`/`onHostDisconnect` on the port inside
+  `start()` by property lookup, so `background.ts` replaces them right after `importScripts()`.
+  `start` is wrapped to apply the setting only on a NEW host connection (`start()` on a connected
+  host re-broadcasts; restarting the server there would drop clients). `stop` needs its own hook:
+  a port's own `disconnect()` fires no `onDisconnect` on that side.
+- **Setting in `chrome.storage.local`, not the dashboard's `localStorage`** -- the service worker acts
+  on it and has no `localStorage`. Status in `chrome.storage.session` (describes the running host).
+- **Origin present -> allowlist; absent -> token.** Browsers can't forge `Origin` on WebSocket; local
+  processes aren't the threat (they can broadcast UDP themselves) but still need a token so the port
+  isn't an anonymous LAN-recon endpoint. Empty token fails closed. `Host` must be loopback (DNS
+  rebinding).
+- **Chrome + Edge both running** -> second host gets `EADDRINUSE`, reported in the ⚙️ status line; no
+  hand-off when the first exits.
+- Unit tests drive discovery against `127.0.0.1` with a fake camera answering a real
+  `DEF_RES_SCAN_EXT` packet (`tests/unit/native-host-discovery-server.test.js`).
+- Open: Chrome Local Network Access behavior for a public `https://` page -> `ws://127.0.0.1` is
+  unverified, which is why the GitHub Pages demo does not fall back to this server yet.

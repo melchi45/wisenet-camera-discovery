@@ -87,6 +87,7 @@
 | 2.54 | 2026-12-22 | Youngho Kim | Added TC-94/TC-95 (SRS v3.06, event-timeline FR-23); TC-90/TC-92 read items' `aria-label` instead of `title`. |
 | 2.55 | 2026-12-22 | Youngho Kim | Added TC-96..TC-98 (SRS v3.07, event-timeline FR-24). |
 | 2.56 | 2026-12-22 | Youngho Kim | Added TC-99 (event-timeline FR-23.5 v2.28). |
+| 2.57 | 2026-12-23 | Youngho Kim | Added TC-100 (FR-12.11, SRS v3.08): the Local WebSocket discovery server settings section is absent on the nodejs page. Extension-side cases are in `docs/local-ws-discovery-server/TC.md`. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -166,6 +167,7 @@ which of the two backing fakes a case needs:
 | TC-97 | FR-7.9.10 (v3.07), event-timeline FR-24 | As TC-96 | Next, next, previous; zoom in ×4; next ×2 | Previous disabled first; 10:00, 12:00, 10:00; the 15:00 bar is panned into the track, selected; next disabled. |
 | TC-98 | FR-7.9.10 (v3.07), event-timeline FR-24 | As TC-96, 2400×1000 | Read the list/toggle | Shown by default, 3 entries, `aria-expanded="true"`. |
 | TC-99 | event-timeline FR-23.5 (v2.28) | As TC-94 | Hover a last-row item, then a first-row item | Card above the item and inside the widget (`-above`), then under it and inside. |
+| TC-100 | FR-12.11 (v3.08) | New page (nodejs target, `IS_EXTENSION` false) | Load; click `#settings_button` | The dashboard's own inputs render; `#settings_local_discovery_server` is absent. `log-archive-and-settings.spec.ts` TC-100. Extension-side behavior: `docs/local-ws-discovery-server/TC.md` TC-LDS-10..14 (manual). |
 | TC-7 | FR-3.1 (+ `docs/control-panel-data-binding.md` §2) | Neither | Change `#player_list` | Every field §2's table lists matches, including the documented always-true-guard behavior. |
 | TC-8 | FR-3.2/FR-3.3 | Neither | Change username/password/statistics | Player property writes match. |
 | TC-9 | FR-4.1/FR-4.2/FR-4.4 | Neither | Change device type/hostname/port/profile | Player property writes match. |
