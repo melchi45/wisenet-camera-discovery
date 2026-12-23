@@ -66,23 +66,24 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Open and
 undecided items are in [ROADMAP.md](ROADMAP.md).
 
-### v1.3.3 (next release, on `main` after v1.3.2)
+### v1.3.4 (next release, on `main` after v1.3.3)
 
-- **Playback time zone and double-click** (PR #40): every Playback time (search range, timeline,
-  event list, Selected Time) is the device's wall clock whatever zone the browser is in -- a camera's
-  day now runs 00:00–23:59 instead of shifted by its offset; a timeline double-click always plays from
-  what was double-clicked (stopped, paused, or in a session opened with an end time); the event list no
-  longer scrolls sideways.
-- **Timeline matches the approved design** (PR #41): checked on a real camera -- "Day overview" strip
-  with an orange window, round `HH:mm` ticks (00:00 ... 24:00), lanes coloured by event kind, an
-  orange playhead that marks a selected event while stopped, the event list beside the lanes at the
-  usual width, icon zoom buttons.
-- **Dependency security bumps** (PR #42): vite, ws, moment, the express chain and source-map-js.
+- **Web demo falls back to the local WebSocket server** (PR #44): when the extension can't be
+  reached, the GitHub Pages demo gets its device list from the native host's local WebSocket discovery
+  server (`ws://127.0.0.1:<port>/discover`, opt-in in ⚙️ Settings), so it also works in browsers
+  without the extension. `?transport=` and `?wsport=` pick the source.
+- **Open the window when the browser starts** (PR #45, extension only): a "Browser startup" section in
+  ⚙️ Settings opens the installer window at browser start, optionally minimized. Off by default.
+- **CI fix** (PR #46): the event-timeline Playwright test no longer fails on UTC runners; the mock
+  camera now writes its timeline in its own time zone.
+- **README screenshots** (PR #47): recaptured in Edge Canary on a real camera, plus web demo, Star
+  Topology, log search and settings screenshots.
 
 ### Released
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.3.3 | 2026-12-23 | Playback times in the device's wall clock whatever the browser's zone, timeline double-click plays what was double-clicked (PR #40); timeline matched to the approved design on a real camera (#41); dependency security bumps: vite, ws, moment, the express chain, source-map-js (#42) |
 | v1.3.2 | 2026-12-23 | Playback timeline redesign: one-row toolbar, day-minimap overview, rule rows with event type and count, hover cards, event list with previous/next event (PR #32–#34); opt-in local WebSocket discovery server in the native host (#39) |
 | v1.3.1 | 2026-12-22 | Playback time selection against a running stream, Stop keeps a newer pick, item picked under the pointer (PR #28); fullscreen follows the player (#29); `@melchi45/rtsp-over-websocket` 1.1.20 with its fullscreen and stop/play resume fixes, page workarounds removed (#30) |
 | v1.3.0 | 2026-12-22 | GitHub Pages web demo with the extension's device list (PR #11–#13); port/HTTPS lock for `https://` pages (#14); ONVIF event toasts, log tab dock under the video, Control panel connection card and tabs, stall-only stream loader (#15–#19); label-above connection form, I Frame Only toggle, `@melchi45/rtsp-over-websocket` 1.1.19 (#21); Playback efficiency and layout: per-frame work coalesced, stale replies dropped, in-place timeline with a search cache, presets separate from zoom, collapsible calendar, timeline under the video (#22); test-leak fix and Claude PR review workflows (#23, #24); Playback widens the left column, Capture modal fits its image, roadmap (#25) |
@@ -98,7 +99,7 @@ undecided items are in [ROADMAP.md](ROADMAP.md).
 
 ### Next
 
-`package.json` is `1.3.3`; v1.3.3 is released by pushing the `v1.3.3` tag once that bump is merged. Open
+`package.json` is `1.3.4`; v1.3.4 is released by pushing the `v1.3.4` tag once that bump is merged. Open
 items are in [ROADMAP.md](ROADMAP.md). A release is cut by bumping
 `package.json` in a PR and pushing a `v<version>` tag on the merge commit: `release.yml` runs on the
 tag push, not on the merge.
