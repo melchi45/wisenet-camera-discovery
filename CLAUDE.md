@@ -288,6 +288,14 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   repeated `true`, 5 s cooldown per key) — read `docs/window-ui/SRS.md` FR-12.9 and
   [`docs/toast-component/`](docs/toast-component/) (MRD/PRD/SRS/DESIGN/TC) before changing the
   filtering or the toast stack; the stack is `position: fixed` on `<body>`, never inside `#video-panel`.
+- The native host can also serve discovery results on an opt-in `ws://127.0.0.1:<port>/discover`
+  (default 47711, off by default, ⚙️ "Local WebSocket discovery server", extension only), **in parallel
+  with** `background.ts`'s `externally_connectable` channels, which are unchanged. `background.ts` drives it
+  from `chrome.storage.local['localDiscoveryServer']` by wrapping `socket.onHostMessage`/
+  `onHostDisconnect`/`start`/`stop` (`socket.ts` untouched). Read
+  [`docs/local-ws-discovery-server/`](docs/local-ws-discovery-server/) (MRD/PRD/SRS/DESIGN/TC) before
+  changing its access checks (Origin allowlist / token / loopback `Host`) or the host's
+  `discoveryServer*` messages.
 - **`<rtsp-over-websocket>` keeps only ONE listener per event type** (the package overrides
   `addEventListener`; extra listeners are silently dropped, and `currentTarget` is never set). In
   `src/shared-v2/`, never call `element.addEventListener` for a player event outside `playerEvents.ts`:

@@ -23,6 +23,7 @@
 | 1.7 | 2026-09-15 | Youngho Kim | New `src/shared-v2/modules/earlyFireDetection.ts` drives `@melchi45/rtsp-over-websocket`'s Early Fire Detection context-menu group (`docs/player/10-onvif-metadata-overlay.md`'s REQ-PLY-121/124 in that package) — `device.ts` sets the player's `earlyFireDetection` capability flag from `attributes.cgi`'s per-channel `EarlyFireDetection` (same `Eventsource/Support/<N>` shape as `BoxTemperatureDetection`/`TemperatureDifference` above); `earlyFireDetection.ts` (wired from `playerEvents.ts`, same pattern as `sipCall.ts`) reacts to the player's own `earlyfiredetectionshow` event by fetching the rule catalog via `state.getSunapiManager()`'s new `getEarlyFireDetectionConfig()`/`getEarlyFireDetectionOptions()`, starting/stopping its 1s `action=check` poll (`startEarlyFireDetectionPolling()`), and forwarding results back into the player via `earlyFireDetectionRules`/`earlyFireDetectionReadings` properties — this element has no `eventsources.cgi` access of its own by design, same reasoning as the existing Temperature Difference rule-catalog fetch just above it in `device.ts`. `src/shared/window.ts` has no equivalent — `src/shared-v2/`-only, same as 1.6. |
 | 1.8 | 2026-09-16 | Youngho Kim | `css/window.css`'s `html, body { height: 100% }` rule gained a real, user-reported bug once `src/shared-v2/`'s new `#app_header` (`docs/settings-dashboard-component/`) started rendering as a normal-flow sibling before `#container`: `body`'s fixed 100% height didn't account for the header's own height, so `#container` silently overflowed by that amount and got clipped (not scrolled) by the very next rule, `overflow: hidden` — permanently hiding the bottom of `#control-panel` (worst case: the last, "ONVIF Information" panel), reported with a screenshot. Fixed by making `body` a column flex container (`display: flex; flex-direction: column`) so `#app_header` (content-sized, `flex: 0 0 auto` in `settings-dashboard.css`) is budgeted out of the fixed height first, and `#container` (`flex: 1 1 auto; min-height: 0`, `split-layout.css`, overriding `window.css`'s own `position: absolute; height: 100%` for `src/shared-v2/`) shrinks to genuinely whatever space is left — see `docs/window-ui/DESIGN.md`'s "Why `#app_header` sits outside `#container`" and `MEMORY.md`. `src/shared/window.html` has no header at all and its own `#container` is still the original `position: absolute` rule, so `body`'s new flex layout is a no-op there — this is a `css/window.css` (`src/shared/`) file, but the bug/fix are both `src/shared-v2/`-only in effect. |
 | 1.9 | 2026-12-15 | Youngho Kim | `background.ts` accepts `onConnectExternal` ports from `https://melchi45.github.io` (the GitHub Pages static demo, `src/shared-v2/` SRS FR-1.6): replays `socket.knownDevices`, then pushes each new result; `manifest.json` `externally_connectable.matches` lists that origin. See "Web pages: the GitHub Pages device-list bridge". |
+| 1.10 | 2026-12-23 | Youngho Kim | The native host can also serve discovery results on an opt-in `ws://127.0.0.1:<port>/discover`, alongside `externally_connectable` (which is unchanged). `background.ts` drives it from `chrome.storage.local['localDiscoveryServer']` by wrapping `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop`; `socket.ts` is unchanged. See "Local programs: the native host's WebSocket discovery server" and `docs/local-ws-discovery-server/`. |
 
 ## Why this exists
 
@@ -182,6 +183,25 @@ exposes for exactly this kind of transport substitution.
   wrapping `socket.displayResult` in the service worker; `socket.ts` itself is unchanged.
 - The page may send `{type: 'wisenet-start-discovery'}` (start, or re-broadcast if running). That
   is the whole surface: no native host, storage, or window access is exposed to the web page.
+
+## Local programs: the native host's WebSocket discovery server
+
+For consumers `externally_connectable` cannot reach (non-Chromium browsers, desktop apps, scripts),
+the native host can also serve discovery results on `ws://127.0.0.1:<port>/discover` (default port
+47711), in parallel with the channels above. Off by default; full spec in
+[`local-ws-discovery-server/`](local-ws-discovery-server/) (MRD/PRD/SRS/DESIGN/TC).
+
+- The server is in `native-host/wisenet-udp-host.ts` (`discoveryServerStart`/`discoveryServerStop`),
+  because a service worker cannot listen. Every parsed reply goes to stdio and to every client.
+- Same messages as `examples/server.ts`'s `WS /discover` (`{type:'device', device}`), so one client
+  works with either server.
+- Access: loopback bind and `Host`; an `Origin` header must be in the allowlist; no `Origin` needs
+  `?token=`. Clients can only read devices and ask for a rate-limited re-broadcast.
+- `background.ts` sends start/stop from `chrome.storage.local['localDiscoveryServer']` and keeps the
+  host's status in `chrome.storage.session['localDiscoveryServerStatus']`. It does so by wrapping
+  `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop` right after `importScripts()`, the same
+  "wrap, don't edit `socket.ts`" approach as the `displayResult` wrap above.
+- The settings UI is `src/shared-v2/` only (window-ui SRS FR-12.11); `src/shared/` has none.
 
 ## `examples/server.ts`: mirroring `background.ts`'s role
 

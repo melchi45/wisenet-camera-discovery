@@ -89,6 +89,7 @@
 | 2.56 | 2026-12-22 | Youngho Kim | Added TC-99 (event-timeline FR-23.5 v2.28). |
 | 2.57 | 2026-12-23 | Youngho Kim | Added TC-100 (SRS v3.08, event-timeline FR-25); TC-99 now runs at 1600×1000. |
 | 2.58 | 2026-12-23 | Youngho Kim | Added TC-101 (SRS v3.09, event-timeline FR-26); TC-81e opens the end popover first; TC-93's wide-host caption check uses "Selected time". |
+| 2.59 | 2026-12-23 | Youngho Kim | Added TC-102 (FR-12.11, SRS v3.10): the Local WebSocket discovery server settings section is absent on the nodejs page. Extension-side cases are in `docs/local-ws-discovery-server/TC.md`. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -170,6 +171,7 @@ which of the two backing fakes a case needs:
 | TC-99 | event-timeline FR-23.5 (v2.28) | As TC-94 | Hover a last-row item, then a first-row item | Card above the item and inside the widget (`-above`), then under it and inside. |
 | TC-100 | FR-7.9.11 (v3.08), event-timeline FR-25 | New page; routed Timeline (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00), 2400×1000 then 1600×1000 | Read the overview, the list and a lane | Overview row outside the body, "Overview" / "Drag the window to zoom", `HH:mm:ss` ticks, label column = list width; entries `HH:mm:ss` with a `MM-DD HH:mm:ss` title; range `HH:mm:ss – HH:mm:ss`; lane dot `evt-*`, 36 px track; gridlines = axis ticks; at 1600 the list is hidden and the label column = lane labels. |
 | TC-101 | FR-7.9.12 (v3.09), event-timeline FR-26 | New page; routed Timeline (Normal 09:00–20:00, Rule1 10:00–10:30), 1600×1000 | Read the toolbar; click the Rule1 bar; open/close the end popover; uncheck Has End Time | nav, presets, zoom in `toolbar-right`, none in the axis spacer, all on one row; end button "+ End" → `→ <end>` after the click; popover opens checked, closes on Escape and an outside press; unchecked → "+ End". |
+| TC-102 | FR-12.11 (v3.10) | New page (nodejs target, `IS_EXTENSION` false) | Load; click `#settings_button` | The dashboard's own inputs render; `#settings_local_discovery_server` is absent. `log-archive-and-settings.spec.ts` TC-102. Extension-side behavior: `docs/local-ws-discovery-server/TC.md` TC-LDS-10..14 (manual). |
 | TC-7 | FR-3.1 (+ `docs/control-panel-data-binding.md` §2) | Neither | Change `#player_list` | Every field §2's table lists matches, including the documented always-true-guard behavior. |
 | TC-8 | FR-3.2/FR-3.3 | Neither | Change username/password/statistics | Player property writes match. |
 | TC-9 | FR-4.1/FR-4.2/FR-4.4 | Neither | Change device type/hostname/port/profile | Player property writes match. |

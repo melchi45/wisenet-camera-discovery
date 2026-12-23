@@ -1,0 +1,80 @@
+# SRS — Local WebSocket Discovery Server (native host)
+
+| | |
+|---|---|
+| Title | Local WebSocket Discovery Server — Software Requirements Specification (SRS) |
+| Abstract | Functional and security requirements for the native host's opt-in local WebSocket discovery server, its control from `background.ts`, and its settings UI. |
+| Status | Implemented |
+| Author | Youngho Kim |
+| Milestone | v1.3.2 |
+| Related docs | [MRD](MRD.md) · [PRD](PRD.md) · [DESIGN](DESIGN.md) · [TC](TC.md) |
+
+## History
+
+| Version | Date | Author | Description |
+|---|---|---|---|
+| 1.0 | 2026-12-23 | Youngho Kim | Initial SRS. |
+
+## FR-1: Native host server
+
+- **FR-1.1**: `{command:'discoveryServerStart', port, allowedOrigins, token}` starts a WebSocket
+  server on `127.0.0.1:<port>`, path `/discover`. An invalid/missing `port` falls back to 47711;
+  `port: 0` picks a free port (tests). A start while running restarts with the new config.
+- **FR-1.2**: On listening the host sends `{type:'discoveryServerStarted', port}` with the actual
+  port. A listen failure sends `{type:'discoveryServerError', code, message}` (e.g. `EADDRINUSE`)
+  and leaves no server running.
+- **FR-1.3**: `{command:'discoveryServerStop'}` closes every client with code 1001, stops
+  listening and sends `{type:'discoveryServerStopped'}`.
+- **FR-1.4**: When stdin closes (the extension disconnected), the server stops with the host.
+- **FR-1.5**: Every parsed scan reply goes to the extension over stdio as before AND to every
+  client as `{type:'device', device}` — the same legacy device object, the same message shape as
+  `src/nodejs/examples/server.ts`'s `WS /discover`.
+- **FR-1.6**: The host keeps the latest device per `chIP` (at most 4096) and replays them to each
+  client on connect.
+- **FR-1.7**: A client text message `{"type":"start-discovery"}` re-broadcasts the discovery
+  request and answers `{type:'sent'}`. At most one per 2 s across all clients; extra requests in
+  that window are dropped silently. If UDP discovery is not started, answers
+  `{type:'error', message:'discovery is not running'}`.
+- **FR-1.8**: Invalid JSON answers `{type:'error', message:'invalid JSON'}`; any other request
+  `{type:'error', message:'unknown request'}`; binary frames are ignored.
+
+## FR-2: Access control (upgrade request)
+
+Checked in this order; the first failure answers the HTTP status and closes the socket.
+
+- **FR-2.1**: Path other than `/discover` → 404.
+- **FR-2.2**: `Host` header hostname not `127.0.0.1`, `localhost` or `[::1]` → 403 (DNS rebinding).
+- **FR-2.3**: `Origin` header present and not exactly one of `allowedOrigins` (case-insensitive,
+  trailing `/` ignored) → 403. A valid token does not override this.
+- **FR-2.4**: `Origin` header absent and `token` query parameter not equal to the configured token
+  (constant-time compare) → 401. An empty configured token rejects every such client.
+- **FR-2.5**: 16 clients already connected → 503.
+- **FR-2.6**: Client messages are limited to 4096 bytes.
+- **FR-2.7**: Nothing other than FR-1.5..FR-1.8 is reachable over this server.
+
+## FR-3: Extension control (`background.ts`)
+
+- **FR-3.1**: The setting is `chrome.storage.local['localDiscoveryServer']` =
+  `{enabled, port, allowedOrigins, token}`; defaults `{false, 47711, ['http://my.localhost',
+  'https://melchi45.github.io'], ''}`. Ports outside 1024..65535 fall back to 47711.
+- **FR-3.2**: On a new native host connection, and on every change of that key, `background.ts`
+  sends `discoveryServerStart` (enabled) or `discoveryServerStop` (disabled). `socket.start()` on
+  an already-connected host does not restart the server.
+- **FR-3.3**: Enabled with an empty token → a random 48-hex-digit token is generated and saved
+  first; the resulting change starts the server.
+- **FR-3.4**: Status is kept in `chrome.storage.session['localDiscoveryServerStatus']` =
+  `{state, port?, code?, message?, updatedAt}`, `state` one of `off`, `waiting-for-host`,
+  `starting`, `running`, `error`. Host disconnect or `socket.stop()` re-evaluates it.
+- **FR-3.5**: The host's `discoveryServer*` messages are consumed by `background.ts` and never
+  reach `socket.ts`'s own message handling. `socket.ts` is unchanged.
+- **FR-3.6**: `onMessageExternal`/`onConnectExternal` and `manifest.json` are unchanged.
+
+## FR-4: Settings UI
+
+- **FR-4.1**: `src/shared-v2/` appends a "Local WebSocket discovery server" section
+  (`#settings_local_discovery_server`) to `#settings_form`, only when `IS_EXTENSION`.
+- **FR-4.2**: Controls: `#settings_lds_enabled`, `#settings_lds_port`,
+  `#settings_lds_allowed_origins` (one per line), `#settings_lds_token` (read-only) with
+  `#settings_lds_token_copy` and `#settings_lds_token_regenerate`, status `#settings_lds_status`.
+- **FR-4.3**: An out-of-range port is ignored (not saved), like the rest of the dashboard.
+- **FR-4.4**: The section re-renders on changes to either storage key, from any window.

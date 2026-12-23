@@ -147,6 +147,7 @@
 | 2.30 | 2026-12-22 | Youngho Kim | SRS.md v3.07 FR-7.9.10: `updateTimeline()` passes `eventList: true` and the Normal row `listed: false`; everything else is in the component (event-timeline DESIGN v2.24). Recording segments are left out because they are not events and, being long, would crowd out the Rule items. Not checked against a live camera in this step. |
 | 2.31 | 2026-12-23 | Youngho Kim | SRS.md v3.08 FR-7.9.11: `updateTimeline()` labels the overview row "Overview" with the sublabel "Drag the window to zoom" and passes `formatClock`, which shares a new `formatInDeviceZone()` with `formatTick` so both read `use_gmt`/`timezone` the same way. Layout itself is in the component (event-timeline DESIGN v2.26). |
 | 2.32 | 2026-12-23 | Youngho Kim | SRS.md v3.09 FR-7.9.12: no page code change -- the toolbar is the component's (event-timeline DESIGN v2.27). Tests that use Has End Time (TC-81e, video-playback-audio TC-17) now open the popover first. |
+| 2.33 | 2026-12-23 | Youngho Kim | SRS.md v3.10 FR-12.11: new `modules/localDiscoveryServerSettings.ts`, mounted from `debugPanels.ts`; `.sd-settings-section` styles in `settings-dashboard.css`. Uses `chrome.storage` instead of the dashboard's `localStorage` because the service worker acts on it. New "FR-12.11" section and deviation entry below. See `docs/local-ws-discovery-server/DESIGN.md`. |
 
 ## `src/shared-v2/` module structure
 
@@ -1139,6 +1140,20 @@ instead of resetting. See `docs/event-timeline-component/DESIGN.md`'s own file-c
   its title and Clear, so a click on the summary's centre can land on Clear, which (like every header
   control) does not toggle. `log-dock.spec.ts` therefore opens RTSP by its title.
 
+
+## FR-12.11: Local WebSocket discovery server settings (`src/shared-v2/` only, extension only)
+
+- **Separate module, not part of `mountSettingsForm()`.** `src/component/settings-dashboard/` is
+  runtime-neutral (`localStorage`, no `IS_EXTENSION` branching -- see its own DESIGN). This section
+  is extension-only and talks to `chrome.storage`, so it lives in
+  `modules/localDiscoveryServerSettings.ts` and is appended to the same `#settings_form` container.
+- **Why `chrome.storage`.** The setting is acted on by `background.ts` (service worker, no
+  `localStorage`). Setting in `chrome.storage.local`, status in `chrome.storage.session`; the section
+  re-renders from `chrome.storage.onChanged`, so two open windows stay in step.
+- **Token.** Generated with `crypto.getRandomValues()` on first save and on Regenerate, so it can be
+  shown at once; `background.ts` also mints one if it finds `enabled` with no token.
+- Everything about the server itself (security model, host protocol, port conflicts) is in
+  `docs/local-ws-discovery-server/DESIGN.md`.
 ## Build wiring
 
 `scripts/build.js` gains a `buildSharedV2()` step, modeled on the existing shared-asset build but
@@ -1918,6 +1933,10 @@ FR-4.12's stream indicator never updated before v2.13. The root fix belongs in t
   connection status. `src/shared-v2/` regroups it into a connection card, a device summary and four
   tabs, adds row actions/recent devices to the discovery list, and fixes the "Plyaer List" and
   "Show AI Bestshotp" label typos. Element ids and behavior are unchanged.
+
+- **Local WebSocket discovery server settings (FR-12.11, v2.33).** Extension only. The original has
+  no Settings dashboard at all; this section configures a native-host feature the original never
+  had (see "FR-12.11" above).
 
 - **Discovery/RTSP panel controls (FR-12.10, v2.11).** The original's Discovery and RTSP panels
   have no Use/Clear/Beautify controls, and its `#result` is written directly by `socket.ts`.

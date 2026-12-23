@@ -13,6 +13,7 @@ import { mountTextareaSearch } from '../../component/textarea-search/textarea-se
 import { mountLogArchive } from '../../component/log-archive/log-archive';
 import { mountSettingsDashboardTrigger, mountSettingsForm } from '../../component/settings-dashboard/settings-dashboard';
 import { mountSwitch } from '../../component/switch/switch';
+import { mountLocalDiscoveryServerSettings } from './localDiscoveryServerSettings';
 import { state } from './state';
 import {
   appendDiscoveryLogLine,
@@ -226,4 +227,6 @@ export function setupDebugPanels(): void {
 
   mountSettingsDashboardTrigger({ buttonId: 'settings_button', modalId: 'settings_modal' });
   mountSettingsForm('settings_form');
+  // FR-12.11: extension-only section; a no-op on the nodejs page.
+  mountLocalDiscoveryServerSettings('settings_form');
 }
