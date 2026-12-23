@@ -4584,3 +4584,18 @@ window-ui FR-12.12 ("Open this window when the browser starts", ⚙️ Settings,
   check the running worker's code (e.g. `typeof someNewFunction`) before trusting a result.
 - `chrome.windows.create()` refuses `state: 'minimized'` with `width`/`height`; create, then
   `chrome.windows.update(id, {state: 'minimized'})` -- verified to give a minimized popup.
+
+## CI-only failure of event-timeline TC-6/TC-7: the mock wrote times in the server's zone (2026-12-23)
+
+`event-timeline.spec.ts` TC-6/TC-7 failed on every CI run checked (from the 1.3.3 release on) and passed on the
+developer's KST machine. Cause: since FR-7.10 the page reads a camera's zone-less `StartTime`/`EndTime` in the
+*device's* zone (`#timezone`, from the mock's `TimeZoneIndex: 0` = GMT+09:00), but
+`tools/mock-sunapi-server/server.js` wrote them in the *server process's* local zone. On a KST machine the
+two matched by luck; on CI (UTC) every item was read 9 h early, so the first items landed before the 1D
+window and sat under the "Day overview" row header, which intercepted the click until the 30 s timeout.
+
+- Fix: the mock formats timeline times in its own device zone (`MOCK_DEVICE_UTC_OFFSET_MINUTES`, keep it in
+  step with `TIMEZONES[DATE_INFO.TimeZoneIndex]`), as a real camera does. No page code changed.
+- Reproduce CI's zone locally with `$env:TZ = 'UTC'; npx playwright test` (PowerShell): it reproduced the CI
+  failure here (the mock server follows `TZ`). Run the suite under both UTC and the machine's own zone after touching
+  anything time-related in the mock or in `playbackTimeZone.ts`.

@@ -178,6 +178,11 @@ const TIMEZONES = {
 
 const DATE_INFO = { TimeZoneIndex: 0 };
 
+// The mock device's own UTC offset, in minutes: TIMEZONES[DATE_INFO.TimeZoneIndex]
+// is "(GMT+09:00) Seoul". Keep the two in step -- the timeline fixture below
+// writes its times in this zone, because that is the zone the page reads them in.
+const MOCK_DEVICE_UTC_OFFSET_MINUTES = 9 * 60;
+
 // A handful of Normal/Event items spanning one fixed day (2026-01-15), plus
 // a matching CalenderSearchResults bitmask and OverlappedIDList entry --
 // enough to exercise FR-7.1/FR-7.2/FR-7.6 (search, calendar month view,
@@ -233,9 +238,19 @@ const OVERLAPPED_ID_LIST = { OverlappedIDList: ['1'] };
 // same pattern playback.ts's own formatManualSearchTime() already uses).
 // Found live via Playwright (TC-6/TC-7/TC-8 failures right after the
 // dataRange fix landed).
-function formatLocalSunapiTime(date) {
+//
+// Superseded since window-ui FR-7.10 (SRS v3.11): the page now reads a
+// camera's zone-less times in the DEVICE's zone (`#timezone`, set from this
+// mock's TimeZoneIndex 0 = GMT+09:00), not the browser's. "This machine's
+// local time" therefore only matched by luck on a KST machine; on CI (UTC)
+// every item was read 9 h early, so the first ones fell before the 1D
+// window's start and sat under the "Day overview" row header (TC-6/TC-7
+// timed out clicking one). Format in the device's own zone instead, as a
+// real camera does -- independent of the zone this server runs in.
+function formatDeviceSunapiTime(date) {
   const pad2 = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  const wall = new Date(date.getTime() + MOCK_DEVICE_UTC_OFFSET_MINUTES * 60_000);
+  return `${wall.getUTCFullYear()}-${pad2(wall.getUTCMonth() + 1)}-${pad2(wall.getUTCDate())} ${pad2(wall.getUTCHours())}:${pad2(wall.getUTCMinutes())}:${pad2(wall.getUTCSeconds())}`;
 }
 
 function buildMockTimelineResults() {
@@ -248,8 +263,8 @@ function buildMockTimelineResults() {
     results.push({
       Result: i,
       Type: i % 12 === 0 ? 'MotionDetection' : 'Normal',
-      StartTime: formatLocalSunapiTime(start),
-      EndTime: formatLocalSunapiTime(end),
+      StartTime: formatDeviceSunapiTime(start),
+      EndTime: formatDeviceSunapiTime(end),
     });
     cursor = end.getTime() + (i % 5) * 1000; // small gap between segments
   }
