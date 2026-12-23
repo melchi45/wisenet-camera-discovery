@@ -253,11 +253,11 @@ test.describe('Log archive (fake File System Access backend)', () => {
   });
 });
 
-// docs/local-ws-discovery-server/TC.md TC-LDS-9 / window-ui TC-100: the
+// docs/local-ws-discovery-server/TC.md TC-LDS-9 / window-ui TC-102: the
 // extension-only "Local WebSocket discovery server" section (FR-12.11) is
 // never mounted on the nodejs page (IS_EXTENSION false) -- there is no native
 // host there, and the example server already is a WS /discover server.
-test('TC-100: Local WebSocket discovery server settings are absent outside the extension', async ({ page }) => {
+test('TC-102: Local WebSocket discovery server settings are absent outside the extension', async ({ page }) => {
   await page.goto(NEW_URL, { timeout: 60000 });
   await page.locator('#settings_button').click();
   await expect(page.locator('#settings_form #settings_rotate_threshold_mb')).toBeVisible();

@@ -658,7 +658,9 @@ export function updateTimeline(
 
     const colorAssignments = new Map<string, string>();
     const rows: EventTimelineRow[] = [
-      { id: 'All', label: 'ALL EVENTS', overview: true },
+      // event-timeline FR-25 (window-ui FR-7.9.11, v3.08): the overview row
+      // above the list and the lanes, as in the approved design.
+      { id: 'All', label: 'Overview', sublabel: 'Drag the window to zoom', overview: true },
       ...(hasNormal ? [{ id: 'Normal', label: 'Normal', colorClass: 'evt-normal', sublabel: sublabelFor('Recording', countByType.get('normal') ?? 0), listed: false }] : []),
       ...ruleGroupIds.map((type) => ({
         id: type,
@@ -710,12 +712,20 @@ export function updateTimeline(
       }
     });
 
-    function formatTick(date: Date): string {
+    function formatInDeviceZone(date: Date, format: string): string {
       if (!(document.getElementById('use_gmt') as HTMLInputElement).checked) {
         const timezone = gettimezonestring((document.getElementById('timezone') as HTMLInputElement).value);
-        return moment(date).utcOffset(timezone).format('MM-DD HH:mm:ss');
+        return moment(date).utcOffset(timezone).format(format);
       }
-      return moment(date).utcOffset(state.localGmtOffset).format('MM-DD HH:mm:ss');
+      return moment(date).utcOffset(state.localGmtOffset).format(format);
+    }
+    function formatTick(date: Date): string {
+      return formatInDeviceZone(date, 'MM-DD HH:mm:ss');
+    }
+    // event-timeline FR-25: the event list and the overview ticks show the
+    // time of day only, in the same zone as the axis.
+    function formatClock(date: Date): string {
+      return formatInDeviceZone(date, 'HH:mm:ss');
     }
 
     // Shared by onSelect and onDoubleClick below. onSelect bails out
@@ -808,6 +818,7 @@ export function updateTimeline(
       selectedRuleType,
       onRuleTypeChange,
       formatTick,
+      formatClock,
       onSelect: (item) => {
         // FR-7.6 (v3.02): no longer ignored while PLAYING. A single click
         // always updates Selected Time and the player's startTime/endTime

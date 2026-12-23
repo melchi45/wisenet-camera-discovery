@@ -136,6 +136,10 @@ export interface MountEventTimelineOptions {
   /** GMT/timezone-aware axis tick + item tooltip formatter. Defaults to
    *  the browser's local-timezone `toLocaleTimeString()`. */
   formatTick?: (date: Date) => string;
+  /** FR-25 (v2.29): time of day only (`HH:mm:ss`), for the event list's
+   *  entries and its window range and for the overview's tick labels when
+   *  the extent is at most a day. Defaults to the browser's local time. */
+  formatClock?: (date: Date) => string;
   /** Defaults to a plain "1h 2m 3s"-style formatter. */
   formatDuration?: (ms: number) => string;
   /** Fires on a plain (non-dragging) click on an item, in either the
@@ -323,6 +327,13 @@ function defaultFormatTick(date: Date): string {
   return date.toLocaleTimeString();
 }
 
+function defaultFormatClock(date: Date): string {
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+}
+
+const DAY_MS = 24 * 3600_000;
+
 function defaultFormatDuration(ms: number): string {
   const totalSeconds = Math.max(0, Math.round(ms / 1000));
   const hours = Math.floor(totalSeconds / 3600);
@@ -381,6 +392,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   }
 
   const formatTick = config.formatTick ?? defaultFormatTick;
+  const formatClock = config.formatClock ?? defaultFormatClock;
   const formatDuration = config.formatDuration ?? defaultFormatDuration;
 
   // FR-18 (v2.21): rows/items/extent are replaceable after mount
@@ -619,8 +631,14 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   zoomInBtn.addEventListener('click', () => zoomAroundRatio(0.5, 1 / BUTTON_ZOOM_FACTOR));
   zoomControlsEl.append(zoomLabel, zoomOutBtn, zoomReadout, zoomInBtn, resetBtn);
 
-  toolbarLeft.append(ruleTypeEl, overlappedIdEl, presetsEl);
-  toolbar.append(toolbarLeft, zoomControlsEl);
+  // FR-26 (v2.30): one row as in the approved design -- Selected Time,
+  // Rule and Overlapped Id on the left; previous/next event and the list
+  // toggle, the presets and the zoom group on the right.
+  const toolbarRight = document.createElement('div');
+  toolbarRight.className = 'event-timeline-toolbar-right';
+  toolbarLeft.append(ruleTypeEl, overlappedIdEl);
+  toolbarRight.append(presetsEl, zoomControlsEl);
+  toolbar.append(toolbarLeft, toolbarRight);
   root.append(toolbar);
 
   // ---- Selected Time (docs/event-timeline-component/SRS.md FR-11) -------
@@ -636,7 +654,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
 
   const selectedTimeLabel = document.createElement('span');
   selectedTimeLabel.className = 'event-timeline-selected-time-label';
-  selectedTimeLabel.textContent = 'Selected Time:';
+  selectedTimeLabel.textContent = 'Selected time';
 
   const selectedStartDate = document.createElement('input');
   selectedStartDate.type = 'date';
@@ -668,17 +686,65 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   rangeArrow.textContent = '→';
   rangeArrow.setAttribute('aria-hidden', 'true');
   selectedEndEl.append(rangeArrow, selectedEndDate, selectedEndTime);
-  selectedTimeEl.append(
-    selectedTimeLabel, selectedStartDate, selectedStartTime,
-    hasEndTimeLabel, selectedEndEl,
-  );
+
+  // FR-26 (v2.30): as in the design, the toolbar shows the start date and a
+  // "Selected time" chip with the start time; the end time moved into a
+  // popover opened from the chip's end button, which shows "→ <end time>"
+  // while one is set.
+  const selectedChipEl = document.createElement('span');
+  selectedChipEl.className = 'event-timeline-selected-chip';
+  const endToggleBtn = document.createElement('button');
+  endToggleBtn.type = 'button';
+  endToggleBtn.className = 'event-timeline-end-toggle';
+  endToggleBtn.setAttribute('aria-haspopup', 'dialog');
+  endToggleBtn.setAttribute('aria-expanded', 'false');
+  const endPopoverEl = document.createElement('div');
+  endPopoverEl.className = 'event-timeline-end-popover';
+  endPopoverEl.id = `${config.containerId}_end_popover`;
+  endPopoverEl.setAttribute('role', 'dialog');
+  endPopoverEl.setAttribute('aria-label', 'End time');
+  endPopoverEl.hidden = true;
+  endToggleBtn.setAttribute('aria-controls', endPopoverEl.id);
+  endPopoverEl.append(hasEndTimeLabel, selectedEndEl);
+  selectedChipEl.append(selectedTimeLabel, selectedStartTime, endToggleBtn);
+  selectedTimeEl.append(selectedStartDate, selectedChipEl, endPopoverEl);
   toolbarLeft.prepend(selectedTimeEl);
+
+  function updateEndToggle(): void {
+    const hasEnd = hasEndTimeCheckbox.checked && selectedEndTime.value !== '';
+    endToggleBtn.textContent = hasEnd ? `→ ${selectedEndTime.value}` : '+ End';
+    endToggleBtn.classList.toggle('event-timeline-end-toggle-set', hasEnd);
+    endToggleBtn.title = hasEnd
+      ? `Ends ${selectedEndDate.value} ${selectedEndTime.value} -- change or remove the end time`
+      : 'Add an end time';
+    endToggleBtn.setAttribute('aria-label', hasEnd ? `End time ${selectedEndDate.value} ${selectedEndTime.value}` : 'Add an end time');
+  }
+
+  function setEndPopoverOpen(open: boolean): void {
+    endPopoverEl.hidden = !open;
+    endToggleBtn.setAttribute('aria-expanded', String(open));
+  }
+  endToggleBtn.addEventListener('click', () => setEndPopoverOpen(endPopoverEl.hidden));
+  // Closes on Escape and on a press outside the Selected Time group.
+  const onDocumentPointerDown = (event: PointerEvent): void => {
+    if (!endPopoverEl.hidden && !selectedTimeEl.contains(event.target as Node)) {
+      setEndPopoverOpen(false);
+    }
+  };
+  document.addEventListener('pointerdown', onDocumentPointerDown, true);
+  selectedTimeEl.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !endPopoverEl.hidden) {
+      setEndPopoverOpen(false);
+      endToggleBtn.focus();
+    }
+  });
 
   function updateEndFieldsEnabled(): void {
     const hasEnd = hasEndTimeCheckbox.checked;
     selectedEndDate.disabled = !hasEnd;
     selectedEndTime.disabled = !hasEnd;
     selectedEndEl.hidden = !hasEnd;
+    updateEndToggle();
   }
   updateEndFieldsEnabled();
 
@@ -703,7 +769,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     );
   }
   selectedStartDate.addEventListener('change', emitSelectedTimeChange);
-  selectedEndDate.addEventListener('change', emitSelectedTimeChange);
+  selectedEndDate.addEventListener('change', () => { updateEndToggle(); emitSelectedTimeChange(); });
   // FR-17.5 (v2.20): a typed time is normalized to HH:mm:ss; anything that
   // isn't a valid time reverts to the last accepted value and emits nothing.
   for (const input of [selectedStartTime, selectedEndTime]) {
@@ -716,6 +782,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       }
       input.value = normalized;
       input.dataset.lastValid = normalized;
+      updateEndToggle();
       emitSelectedTimeChange();
     });
   }
@@ -738,6 +805,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   // FR-18: kept across setData(), like the zoom window.
   let allRowsCollapsed = false;
   let overviewHighlightEl: HTMLElement | null = null;
+  let overviewAxisEl: HTMLElement | null = null;
 
   // Wraps the overview row AND the detail rows together (not just the
   // latter) so the current-time marker -- appended into this wrapper, not
@@ -761,7 +829,10 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   listTitleEl.textContent = 'Events';
   const listCountEl = document.createElement('span');
   listCountEl.className = 'event-timeline-list-count';
-  listHeaderEl.append(listTitleEl, listCountEl);
+  // FR-25 (v2.29): the zoom window's range, at the header's right end.
+  const listRangeEl = document.createElement('span');
+  listRangeEl.className = 'event-timeline-list-range';
+  listHeaderEl.append(listTitleEl, listCountEl, listRangeEl);
   const listScrollEl = document.createElement('div');
   listScrollEl.className = 'event-timeline-list-scroll';
   listScrollEl.setAttribute('role', 'list');
@@ -773,7 +844,11 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   }
   bodyEl.append(mainEl);
   mainEl.append(rowsWrapper);
-  root.append(bodyEl);
+  // FR-25 (v2.29): the overview ("day minimap") row spans the whole widget,
+  // above the list and the rows, instead of sitting over the rows only.
+  const overviewHostEl = document.createElement('div');
+  overviewHostEl.className = 'event-timeline-overview';
+  root.append(overviewHostEl, bodyEl);
 
   // FR-18 (v2.21): rowsContainer -- and everything wired on it (zoom/pan,
   // double-click, the playhead line and its drag hit area) -- lives for the
@@ -781,6 +856,11 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const rowsContainer = document.createElement('div');
   rowsContainer.className = 'event-timeline-rows';
   rowsWrapper.append(rowsContainer);
+  // FR-25 (v2.29): vertical gridlines at the axis ticks, behind the bars.
+  const gridEl = document.createElement('div');
+  gridEl.className = 'event-timeline-grid';
+  gridEl.setAttribute('aria-hidden', 'true');
+  rowsContainer.append(gridEl);
 
   const detailRefs: RowRefs[] = [];
 
@@ -800,6 +880,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       collapseBtn.className = 'event-timeline-collapse-btn';
       collapseBtn.setAttribute('aria-expanded', String(!allRowsCollapsed));
       collapseBtn.textContent = allRowsCollapsed ? '▸' : '▾';
+      collapseBtn.setAttribute('aria-label', 'Show or hide the event rows');
       const label = document.createElement('span');
       label.className = 'event-timeline-row-label event-timeline-overview-label';
       label.textContent = overviewRow.label;
@@ -811,9 +892,23 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
         collapseBtn.textContent = allRowsCollapsed ? '▸' : '▾';
         rowsContainer.classList.toggle('event-timeline-rows-collapsed', allRowsCollapsed);
       });
-      header.append(collapseBtn, label);
+      if (overviewRow.sublabel !== undefined && overviewRow.sublabel !== '') {
+        // FR-25 (v2.29): "Overview" over "Drag the window to zoom".
+        const labels = document.createElement('span');
+        labels.className = 'event-timeline-row-labels';
+        const sublabel = document.createElement('span');
+        sublabel.className = 'event-timeline-row-sublabel';
+        sublabel.textContent = overviewRow.sublabel;
+        labels.append(label, sublabel);
+        header.append(collapseBtn, labels);
+      } else {
+        header.append(collapseBtn, label);
+      }
       rowEl.append(header);
 
+      // FR-25: the track with its own tick labels underneath.
+      const trackColEl = document.createElement('div');
+      trackColEl.className = 'event-timeline-overview-track-col';
       const trackEl = document.createElement('div');
       trackEl.className = 'event-timeline-overview-track';
       const itemsLayerEl = document.createElement('div');
@@ -826,16 +921,22 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       handleRight.className = 'event-timeline-viewport-handle event-timeline-viewport-handle-right';
       highlightEl.append(handleLeft, handleRight);
       trackEl.append(itemsLayerEl, highlightEl);
-      rowEl.append(trackEl);
-      rowsWrapper.insertBefore(rowEl, rowsContainer);
+      const axisEl = document.createElement('div');
+      axisEl.className = 'event-timeline-overview-axis';
+      axisEl.setAttribute('aria-hidden', 'true');
+      trackColEl.append(trackEl, axisEl);
+      rowEl.append(trackColEl);
+      overviewHostEl.append(rowEl);
 
       overviewRefs = { row: overviewRow, rowEl, trackEl, itemsLayerEl };
       overviewHighlightEl = highlightEl;
+      overviewAxisEl = axisEl;
 
       wireOverviewDrag(trackEl);
       wireWheelZoom(trackEl);
     }
     rowsContainer.classList.toggle('event-timeline-rows-collapsed', allRowsCollapsed && overviewRow !== null);
+    overviewHostEl.hidden = overviewRow === null;
 
     // Rows go before the playhead line/hit area (if they exist yet), keeping
     // the marker last in paint order. Looked up in the DOM rather than via
@@ -847,14 +948,11 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
 
       const header = document.createElement('div');
       header.className = 'event-timeline-row-header';
-      // Invisible placeholder matching the overview row's own collapse
-      // button footprint (see below) -- without it, only the overview row's
-      // header carries that leading button, so its own label starts further
-      // right than every detail row's label and the row-title column doesn't
-      // line up. Reported directly by the user. aria-hidden since it carries
-      // no content/behavior, purely a layout spacer.
+      // FR-25 (v2.29): a colour dot leads each lane label. It took the place
+      // of the invisible collapse-button spacer that aligned the labels with
+      // the overview row's, which no longer shares this column.
       const collapseSpacer = document.createElement('span');
-      collapseSpacer.className = 'event-timeline-collapse-btn-spacer';
+      collapseSpacer.className = `event-timeline-row-dot ${row.colorClass ?? ''}`;
       collapseSpacer.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
       label.className = `event-timeline-row-label ${row.colorClass ?? ''}`;
@@ -889,7 +987,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   wireZoomPan(rowsContainer);
 
   // ---- Hover card (FR-23, v2.26) -------------------------------------------
-  // One card for the whole widget, delegated from rowsWrapper so it survives
+  // One card for the whole widget, delegated from the root so it survives
   // setData() and every re-render. Shown only while no button is pressed, so
   // it never sits over a pan, a resize or a playhead drag.
   const tooltipEl = document.createElement('div');
@@ -947,7 +1045,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     tooltipEl.style.top = `${placeAbove ? Math.max(4, above) : below}px`;
   }
 
-  rowsWrapper.addEventListener('pointermove', (event) => {
+  // FR-25 (v2.29): on the root, since the overview row left rowsWrapper.
+  root.addEventListener('pointermove', (event) => {
     if (event.buttons !== 0) {
       hideTooltip();
       return;
@@ -960,9 +1059,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     }
     showTooltip(itemEl, item, event.clientX);
   });
-  rowsWrapper.addEventListener('pointerleave', hideTooltip);
-  rowsWrapper.addEventListener('pointerdown', hideTooltip);
-  rowsWrapper.addEventListener('wheel', hideTooltip, { passive: true });
+  root.addEventListener('pointerleave', hideTooltip);
+  root.addEventListener('pointerdown', hideTooltip);
+  root.addEventListener('wheel', hideTooltip, { passive: true });
 
   const axisRow = document.createElement('div');
   axisRow.className = 'event-timeline-axis-row';
@@ -973,9 +1072,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   axisRow.append(axisSpacer, axisTrack);
   mainEl.append(axisRow);
 
-  // FR-24 (v2.27): previous event / list toggle / next event, in the empty
-  // cell under the row labels (the toolbar is already full at the usual
-  // width, FR-22).
+  // FR-24 (v2.27): previous event / list toggle / next event -- in the
+  // toolbar since FR-26 (v2.30); they sat under the row labels before.
   const prevEventBtn = document.createElement('button');
   prevEventBtn.type = 'button';
   prevEventBtn.className = 'event-timeline-nav-btn event-timeline-prev-event';
@@ -985,7 +1083,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const listToggleBtn = document.createElement('button');
   listToggleBtn.type = 'button';
   listToggleBtn.className = 'event-timeline-nav-btn event-timeline-list-toggle';
-  listToggleBtn.textContent = 'Events';
+  // FR-26 (v2.30): an icon, to keep the toolbar on one row.
+  listToggleBtn.textContent = '☰';
+  listToggleBtn.setAttribute('aria-label', 'Event list');
   listToggleBtn.setAttribute('aria-controls', listEl.id);
   listToggleBtn.title = 'Show or hide the event list';
   const nextEventBtn = document.createElement('button');
@@ -1000,7 +1100,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     navEl.setAttribute('role', 'group');
     navEl.setAttribute('aria-label', 'Events');
     navEl.append(prevEventBtn, listToggleBtn, nextEventBtn);
-    axisSpacer.append(navEl);
+    // FR-26 (v2.30): in the toolbar, before the presets, as in the design.
+    toolbarRight.prepend(navEl);
   }
   prevEventBtn.addEventListener('click', () => stepEvent(-1));
   nextEventBtn.addEventListener('click', () => stepEvent(1));
@@ -1011,6 +1112,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     root.classList.toggle('event-timeline-list-open', !visible);
     root.classList.toggle('event-timeline-list-closed', visible);
     updateListToggle();
+    // The overview's label column follows the list (FR-25).
+    render();
     renderEventList(true);
   });
 
@@ -1328,6 +1431,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     updateListToggle();
     const inView = listedItems.filter((item) => item.start.getTime() <= windowEnd && (item.end ?? item.start).getTime() >= windowStart);
     const key = `${inView.map((item) => item.id).join('|')}#${selectedItemId ?? ''}`;
+    // Updated on every pan frame, unlike the entries below.
+    listRangeEl.textContent = `${formatClock(new Date(windowStart))} – ${formatClock(new Date(windowEnd))}`;
     if (!force && key === listKey) {
       return;
     }
@@ -1348,7 +1453,10 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       dot.setAttribute('aria-hidden', 'true');
       const time = document.createElement('span');
       time.className = 'event-timeline-list-time';
-      time.textContent = formatTick(item.start);
+      // FR-25 (v2.29): time of day only; the full date and time is the
+      // entry's tooltip.
+      time.textContent = formatClock(item.start);
+      entry.title = formatTick(item.start);
       const name = document.createElement('span');
       name.className = 'event-timeline-list-name';
       name.textContent = rowLabel.get(item.rowId) ?? item.label;
@@ -1560,6 +1668,17 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     axisTrack.replaceChildren();
     const widthPx = axisTrack.clientWidth;
     const intervals = Math.max(1, Math.min(AXIS_TICK_COUNT, Math.floor(widthPx / AXIS_MIN_INTERVAL_PX)));
+    // FR-25 (v2.29): one gridline per tick across the lanes.
+    const headerPx = rowHeaderWidthPx();
+    gridEl.style.left = `${headerPx}px`;
+    const lines: HTMLElement[] = [];
+    for (let i = 0; i <= intervals; i += 1) {
+      const line = document.createElement('span');
+      line.className = 'event-timeline-grid-line';
+      line.style.left = `${(i / intervals) * 100}%`;
+      lines.push(line);
+    }
+    gridEl.replaceChildren(...lines);
     for (let i = 0; i <= intervals; i += 1) {
       const ratio = i / intervals;
       const t = ratioToTime(ratio, windowStart, windowEnd);
@@ -1576,6 +1695,42 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       tick.textContent = formatTick(new Date(t));
       axisTrack.append(tick);
     }
+  }
+
+  /** FR-25 (v2.29): tick labels under the overview track, over the whole
+   *  extent -- time of day only when the extent is at most a day. */
+  function renderOverviewAxis(): void {
+    if (overviewAxisEl === null || overviewRefs === null) {
+      return;
+    }
+    const widthPx = overviewRefs.trackEl.clientWidth;
+    const intervals = Math.max(1, Math.min(4, Math.floor(widthPx / AXIS_MIN_INTERVAL_PX)));
+    const format = fullRangeMs() <= DAY_MS ? formatClock : formatTick;
+    const ticks: HTMLElement[] = [];
+    for (let i = 0; i <= intervals; i += 1) {
+      const ratio = i / intervals;
+      const tick = document.createElement('span');
+      tick.className = 'event-timeline-overview-tick';
+      if (i === 0) {
+        tick.classList.add('event-timeline-overview-tick-first');
+      } else if (i === intervals) {
+        tick.classList.add('event-timeline-overview-tick-last');
+      }
+      tick.style.left = `${ratio * 100}%`;
+      tick.textContent = format(new Date(ratioToTime(ratio, dataStart.getTime(), dataEnd.getTime())));
+      ticks.push(tick);
+    }
+    overviewAxisEl.replaceChildren(...ticks);
+  }
+
+  /** FR-25 (v2.29): the overview's label column is as wide as the event list
+   *  when the list shows (as in the design), else as the lane labels. */
+  function renderOverviewSide(): void {
+    const listVisible = isListVisible();
+    // The body's minimum height applies only while the list shows (CSS).
+    root.classList.toggle('event-timeline-list-shown', listVisible);
+    const side = listVisible ? listEl.getBoundingClientRect().width : rowHeaderWidthPx();
+    root.style.setProperty('--event-timeline-overview-side', `${Math.round(side)}px`);
   }
 
   let customTimeEl: HTMLElement | null = null;
@@ -1755,7 +1910,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     customTimeEl.style.display = visible ? '' : 'none';
     if (customTimeLabelEl !== null) {
       customTimeLabelEl.textContent = formatTick(customTime);
-      customTimeLabelEl.classList.toggle('event-timeline-custom-time-label-flip', ratio > 0.75);
+      // FR-25: centred on the line; only near the right end does it end there.
+      customTimeLabelEl.classList.toggle('event-timeline-custom-time-label-flip', ratio > 0.92);
     }
     if (customTimeHitEl !== null) {
       customTimeHitEl.style.left = left;
@@ -1764,9 +1920,11 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   }
 
   function render(): void {
+    renderOverviewSide();
     if (overviewRefs !== null) {
       renderRowItems(overviewRefs, dataStart.getTime(), dataEnd.getTime());
       renderOverviewHighlight();
+      renderOverviewAxis();
     }
     for (const refs of detailRefs) {
       renderRowItems(refs, windowStart, windowEnd);
@@ -1792,6 +1950,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     overviewRefs?.rowEl.remove();
     overviewRefs = null;
     overviewHighlightEl = null;
+    overviewAxisEl = null;
     customTimeOverviewEl = null;
     for (const refs of detailRefs) {
       refs.rowEl.remove();
@@ -1863,6 +2022,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     },
     destroy(): void {
       resizeObserver.disconnect();
+      document.removeEventListener('pointerdown', onDocumentPointerDown, true);
       container.replaceChildren();
     },
   };

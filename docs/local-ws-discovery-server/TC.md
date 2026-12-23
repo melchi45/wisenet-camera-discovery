@@ -13,7 +13,7 @@
 
 | Version | Date | Author | Description |
 |---|---|---|---|
-| 1.0 | 2026-12-23 | Youngho Kim | Initial TC. TC-LDS-1..8 and TC-LDS-15 automated (`npm run test:unit`), TC-LDS-9 automated (Playwright, window-ui TC-100), TC-LDS-10..14 manual. |
+| 1.0 | 2026-12-23 | Youngho Kim | Initial TC. TC-LDS-1..8 and TC-LDS-15 automated (`npm run test:unit`), TC-LDS-9 automated (Playwright, window-ui TC-102), TC-LDS-10..14 manual. |
 
 ## Automated — `tests/unit/native-host-discovery-server.test.js`
 
@@ -37,7 +37,7 @@ Discovery uses `broadcastAddress: 127.0.0.1` and a test UDP socket answering wit
 
 | TC | SRS | Steps | Expected |
 |---|---|---|---|
-| TC-LDS-9 | FR-4.1 | nodejs page (`IS_EXTENSION` false), open ⚙️ | Dashboard renders; `#settings_local_discovery_server` absent. `log-archive-and-settings.spec.ts` TC-100. |
+| TC-LDS-9 | FR-4.1 | nodejs page (`IS_EXTENSION` false), open ⚙️ | Dashboard renders; `#settings_local_discovery_server` absent. `log-archive-and-settings.spec.ts` TC-102. |
 
 ## Manual — extension (Windows, native host installed, automatic discovery on)
 
