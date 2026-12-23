@@ -38,6 +38,7 @@
 | 1.21 | 2026-12-22 | Youngho Kim | Added TC-28 for FR-22 (SRS v2.25). |
 | 1.22 | 2026-12-22 | Youngho Kim | Added TC-29/TC-30 for FR-23 (SRS v2.26); TC-27 now also covers the playhead hit area's click-through. |
 | 1.23 | 2026-12-22 | Youngho Kim | Added TC-31..TC-33 for FR-24 (SRS v2.27). |
+| 1.24 | 2026-12-22 | Youngho Kim | Added TC-34 for FR-23.5 (SRS v2.28). |
 
 ## Method
 
@@ -84,6 +85,7 @@ checks the resulting *state* — window width, active preset, selected item — 
 | TC-31 | FR-24 (event list, v2.27) | Calendar day search with routed items (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00, Rule1 15:00), viewport 1600×1000 | Read the list and the toggle; open it; activate the second entry; click the 15:00 bar; close it | Hidden, `aria-expanded="false"`; opened: count 3, names in time order by RuleName, Normal not listed, first duration "30m 0s"; the entry selects 12:00 (Selected Time, bar selected, entry `aria-current`); the bar click moves the mark to the third entry; closed again. `docs/window-ui/TC.md` TC-96. |
 | TC-32 | FR-24 (previous/next, v2.27) | As TC-31 | Step next/next/previous; zoom in four times; step next twice | Previous disabled at the start; 10:00, 12:00, 10:00; the 15:00 bar is outside the track before and inside after, selected, and next is disabled. `docs/window-ui/TC.md` TC-97. |
 | TC-33 | FR-24 (wide host, v2.27) | As TC-31, viewport 2400×1000 | Read the list and the toggle | Visible by default with 3 entries; `aria-expanded="true"`. `docs/window-ui/TC.md` TC-98. |
+| TC-34 | FR-23.5 (card placement, v2.28) | As TC-29 | Hover an item of the last row, then one of the first row | Last row: the card ends above the item, inside the widget, with `event-timeline-tooltip-above`; first row: under the item, inside the widget, without it. `docs/window-ui/TC.md` TC-99. |
 
 ## Not covered here
 

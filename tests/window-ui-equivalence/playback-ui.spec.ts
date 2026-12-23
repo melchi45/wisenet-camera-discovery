@@ -874,6 +874,32 @@ test.describe('event-timeline FR-23 lane sub-labels and hover card (new page onl
     await expect.poll(async () => Math.round((await line.boundingBox())!.x - before)).toBeGreaterThan(100);
     await page.context().close();
   });
+
+  // TC-99 -- FR-23.5 (v2.28): the card sits under the item, but under the
+  // last row it ran past the widget's bottom and was cut off (seen with a
+  // real camera's single Rule12 row); there it is placed above the item.
+  test('TC-99: the hover card stays inside the widget -- above an item of the last row, below one of the first', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, ruleItems));
+    const widget = page.locator('#timeline .event-timeline');
+    const card = page.locator('#timeline .event-timeline-tooltip');
+    const hover = async (id: string) => {
+      const item = page.locator(`#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="${id}"]`);
+      const box = (await item.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(card).toBeVisible();
+      return { item: box, card: (await card.boundingBox())!, widget: (await widget.boundingBox())! };
+    };
+    const last = await hover('4__group');
+    expect(last.card.y + last.card.height).toBeLessThanOrEqual(last.item.y);
+    expect(last.card.y).toBeGreaterThanOrEqual(last.widget.y);
+    await expect(card).toHaveClass(/event-timeline-tooltip-above/);
+    await page.mouse.move(5, 5);
+    const first = await hover('1__group');
+    expect(first.card.y).toBeGreaterThanOrEqual(first.item.y + first.item.height);
+    expect(first.card.y + first.card.height).toBeLessThanOrEqual(first.widget.y + first.widget.height);
+    await expect(card).not.toHaveClass(/event-timeline-tooltip-above/);
+    await page.context().close();
+  });
 });
 
 // TC-96..TC-98 -- event-timeline FR-24 (v2.27), SRS FR-7.9.10 v3.07: an event
