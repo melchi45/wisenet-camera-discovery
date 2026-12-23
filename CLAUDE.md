@@ -82,6 +82,13 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   "Name = 'node.exe'"` is the lower-friction alternative when you don't want to lose other browser
   state. `npm run build:extension` alone (skips the `dist/` clean+assemble step) still works for
   verifying the TypeScript/Vite side compiles while the lock is in place.
+  **A build that fails this way leaves `dist/chrome-extension/` half-deleted** (seen: only
+  `background.js` and an empty `native-host/` left) and the browser keeps running the extension
+  from it: no `manifest.json`/`window.html`, and the native host's `.bat` has no
+  `wisenet-udp-host.js` to run, so the host exits at once. Symptoms: no host process, and the ⚙️
+  Local WebSocket discovery server stuck on "Waiting for the native host". Check the build log
+  (not just its exit code) and `ls dist/chrome-extension/native-host/` after building with the
+  browser open, then reload the extension in `edge://extensions`/`chrome://extensions`.
 - **Switching between WSL bash and native Windows `npm install` breaks the other side's native
   binaries**: this repo's `node_modules` sits on the same `/mnt/<drive>` (WSL) / `<drive>:\` (native
   Windows) folder either environment can run `npm install` from, and Vite's `rollup`/`esbuild`

@@ -150,7 +150,8 @@
 | 2.33 | 2026-12-23 | Youngho Kim | SRS.md v3.10 FR-12.11: new `modules/localDiscoveryServerSettings.ts`, mounted from `debugPanels.ts`; `.sd-settings-section` styles in `settings-dashboard.css`. Uses `chrome.storage` instead of the dashboard's `localStorage` because the service worker acts on it. New "FR-12.11" section and deviation entry below. See `docs/local-ws-discovery-server/DESIGN.md`. |
 | 2.34 | 2026-12-23 | Youngho Kim | SRS.md v3.11 FR-7.10/FR-7.6: new `modules/playbackTimeZone.ts` owns every Playback time conversion (`formatPlaybackTime`, `parsePlaybackTime`, `wallClockToSearchTime`, `instantToSearchTime`, `wallClockToPlayerTime`); `playbackCalendar.ts`'s `applyCalendarGmtConversion`/`formatDateForCalendarSearch` and `playback.ts`'s `formatManualSearchTime` are gone. `onDoubleClick` plays from what was double-clicked via `videoControl.ts`'s new `canSeekInSession()` (PLAYING, open-ended session) / `restartPlayback()` (`runAfterStop(playIfReady)`); `playingSession` records `hasEnd`. New deviation row. See "FR-7.10: Playback time zone" below. |
 | 2.35 | 2026-12-23 | Youngho Kim | SRS.md v3.12 FR-7.9.13: `playback.ts` labels the overview "Day overview", passes `formatAxisLabel`/`utcOffsetMinutes` (new `playbackTimeZone.ts` `playbackDisplayOffsetMinutes()`), colours a Rule's lane by `kindColorClass()` before the Rule-number palette, and `movePlayheadIfIdle()` (called from `applyItemToSelectedTime()`/`applyInstantToSelectedTime()`) moves the playhead to a selection unless PLAYING/PAUSED. The look itself is the component's (event-timeline DESIGN v2.29). |
-| 2.36 | 2026-12-23 | Youngho Kim | SRS.md v3.13 FR-12.12: new `modules/startupWindowSettings.ts`, mounted from `debugPanels.ts` before FR-12.11's section; `background.ts` gains `OPEN_WINDOW_ON_STARTUP_KEY` + a `chrome.runtime.onStartup` listener, and `createAppWindow()`/`openAppWindow()` take an optional `minimized`. New "FR-12.12" section and deviation entry below. |
+| 2.36 | 2026-12-23 | Youngho Kim | SRS.md v3.13 FR-1.7: new `modules/localWsBridge.ts` (`startLocalWsBridge()`/`stopLocalWsBridge()`, `toDiscoveryResult()`, `localWsPortFromQuery()`); `extensionBridge.ts` picks the source (`bridgeTransportFromQuery()`, fallback in `extensionUnavailable()`); `staticDemo.ts` banner state `connected-ws`. Deviation entry below. |
+| 2.37 | 2026-12-23 | Youngho Kim | SRS.md v3.14 FR-12.12: new `modules/startupWindowSettings.ts`, mounted from `debugPanels.ts` before FR-12.11's section; `background.ts` gains `OPEN_WINDOW_ON_STARTUP_KEY` + a `chrome.runtime.onStartup` listener, and `createAppWindow()`/`openAppWindow()` take an optional `minimized`. New "FR-12.12" section and deviation entry below. |
 
 ## `src/shared-v2/` module structure
 
@@ -1181,7 +1182,7 @@ instead of resetting. See `docs/event-timeline-component/DESIGN.md`'s own file-c
   out of the way, and was checked by hand in Edge Canary.)
 - **No duplicate.** `openAppWindow()` already focuses the stored window id when it is still open;
   with `minimized` it leaves that window alone instead of raising it.
-- Not covered by Playwright beyond its absence on the nodejs page (TC-107): the suite drives only the
+- Not covered by Playwright beyond its absence on the nodejs page (TC-108): the suite drives only the
   nodejs target (see PRD Non-Goals). Checked in Edge Canary on fresh profiles: on -> a 1024×768 popup
   window at startup; on + minimized -> the same window, `minimized`; off -> none; reloading the
   extension with the option on -> no window.
@@ -2002,7 +2003,7 @@ from overriding the pick.
   tabs, adds row actions/recent devices to the discovery list, and fixes the "Plyaer List" and
   "Show AI Bestshotp" label typos. Element ids and behavior are unchanged.
 
-- **Open the window when the browser starts (FR-12.12, v2.36).** Extension only. The original has no
+- **Open the window when the browser starts (FR-12.12, v2.37).** Extension only. The original has no
   such option; its window opens only from the toolbar icon or its menu.
 
 - **Local WebSocket discovery server settings (FR-12.11, v2.33).** Extension only. The original has
@@ -2024,3 +2025,10 @@ from overriding the pick.
   Start/Stop Discovery drive that connection instead of `socket.ts`'s `/discover` WebSocket, and
   `#auto_discovery_toggle` is disabled. Nothing equivalent in `src/shared/`. Not in
   `tests/window-ui-equivalence/` (no extension, flag never set — see TC.md TC-74).
+
+- **Local WebSocket fallback on the static demo (FR-1.7, v2.36).** When the extension can't be
+  reached, the Pages build reads the native host's `ws://127.0.0.1:<port>/discover` instead
+  (`modules/localWsBridge.ts`), converting each raw device to the same summary the extension sends.
+  The fallback lives in `extensionBridge.ts` so `toolbar.ts`/`window.ts` keep calling the same two
+  functions. Nothing equivalent in `src/shared/`. Checked by `tools/static-demo-ws-check/check.js`
+  (TC.md TC-107), not by the Playwright suite.

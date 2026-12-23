@@ -14,6 +14,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-23 | Youngho Kim | Initial PRD. Defaults agreed with the user: port 47711, token required for clients without an Origin header, allowed origins = `manifest.json`'s `externally_connectable.matches`, no client fallback in the GitHub Pages demo in this release. |
+| 1.1 | 2026-12-23 | Youngho Kim | The GitHub Pages demo now uses this server as a fallback (window-ui FR-1.7), requested directly by the user; removed from Non-goals. |
 
 ## Goals
 
@@ -24,12 +25,12 @@
    extension's own window.
 3. A LAN device list never reaches a web page the user did not allow, nor another machine.
 4. The existing `externally_connectable` channels behave exactly as before.
+5. (v1.1) The GitHub Pages demo lists devices from this server when the extension can't be reached
+   (window-ui SRS FR-1.7): `?transport=ws|extension` forces a source, `?wsport=` picks the port.
 
 ## Non-goals
 
 - Replacing `externally_connectable` (see MRD).
-- Making `src/shared-v2/`'s GitHub Pages demo use this server as a fallback (possible later, once
-  Local Network Access behavior is verified).
 - Exposing anything but discovery: no SUNAPI HTTP proxy, no stream relay, no device settings.
 - Running without the browser (no OS service).
 - The nodejs example server: it already is a `WS /discover` server and is unchanged.

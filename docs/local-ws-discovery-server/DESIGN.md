@@ -14,6 +14,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-23 | Youngho Kim | Initial design. |
+| 1.1 | 2026-12-23 | Youngho Kim | Pages client (window-ui FR-1.7); Windows port-block reservation note under "Port conflicts"; Open item narrowed to the real https page. |
 
 ## Data flow
 
@@ -90,7 +91,14 @@ Chrome and Edge (or two profiles) each spawn their own host. The second gets `EA
 it, and serves nothing; the first serves the same LAN. No hand-off is attempted when the first
 exits — re-toggling the setting (or restarting the browser) retries.
 
+`EADDRINUSE` can also come from Windows itself: on the development machine a 4096-port block
+(44620–48715, which contains 47711) became unbindable for every process, with nothing listed by
+`netstat` or `netsh interface ipv4 show excludedportrange`. The status line then says "Port already
+in use"; pick a port outside the block in ⚙️ (and `?wsport=` on the Pages demo).
+
 ## Open item
 
-- TODO: verify Chrome's Local Network Access behavior for a public `https://` page opening
-  `ws://127.0.0.1` before adding a fallback to the GitHub Pages demo (PRD non-goal for now).
+- The Pages fallback (window-ui FR-1.7) is verified end to end from `http://localhost`
+  (`tools/static-demo-ws-check/check.js`). TODO: verify Chrome's Local Network Access behavior for
+  the real `https://melchi45.github.io` page opening `ws://127.0.0.1` (a permission prompt, or a
+  block, would show as `unavailable`).

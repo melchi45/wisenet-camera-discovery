@@ -14,6 +14,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-23 | Youngho Kim | Initial SRS. |
+| 1.1 | 2026-12-23 | Youngho Kim | Added FR-5 (GitHub Pages client, window-ui FR-1.7). |
 
 ## FR-1: Native host server
 
@@ -78,3 +79,10 @@ Checked in this order; the first failure answers the HTTP status and closes the 
   `#settings_lds_token_copy` and `#settings_lds_token_regenerate`, status `#settings_lds_status`.
 - **FR-4.3**: An out-of-range port is ignored (not saved), like the rest of the dashboard.
 - **FR-4.4**: The section re-renders on changes to either storage key, from any window.
+
+## FR-5: GitHub Pages client (v1.1)
+
+- **FR-5.1**: The static demo is a client of this server as specified in window-ui SRS FR-1.7: it
+  connects without a token (its `Origin` must be allowed, and is by default), reads `device`
+  messages, and sends `start-discovery` for Start Discovery.
+- **FR-5.2**: The server needs no change for it. A different port is reached with `?wsport=`.
