@@ -4530,3 +4530,39 @@ calendar day the tests click; it only looked in-range because the pre-#40 UTC pa
 extent by 9 h. TC-6/TC-7 used to click the first overview item (now a 2 px tick) and now runs a 1D
 search first. With the playhead parked on a selected event, its 9 px hit area covers that bar; a plain
 click passes through to the item underneath (FR-23), so selection still works.
+
+## "Waiting for the native host" on a live Canary: half-deleted dist + a Windows port block (2026-12-23)
+
+After PR #39 shipped, the user's Edge Canary showed the ⚙️ Local WebSocket discovery server stuck on
+"Waiting for the native host" with 47711 closed. Two separate environment problems, no code bug -- a
+temp-profile Canary with the same `dist` (Playwright, `--load-extension`) reached `running` in every
+order tried (enable after start, after 90 s idle, via the UI, enabled before an extension reload):
+
+- **Half-deleted `dist/chrome-extension/`.** Another `npm run build` ran while Canary had the
+  extension loaded; its clean step failed partway (the known `native-host/` lock, see CLAUDE.md), and
+  only `background.js` plus an empty `native-host/` were left. The `.bat` then had no
+  `wisenet-udp-host.js` to run, so the host died at once and background reported it gone. A first
+  guess that Canary was running a *cached* old service worker (from `Service Worker/ScriptCache`) was
+  wrong: those cache files never changed across a reload, so extension service workers don't run from
+  there.
+- **Windows reserved 44620-48715** (a 4096-port block, 47711 inside it): every process got
+  `EADDRINUSE` there, even outside Claude Code's sandbox, with nothing in `netstat` or
+  `netsh interface ipv4 show excludedportrange`. 47711 had bound fine an hour earlier. The owner was
+  not identified (no admin). Use a port outside the block; `tools/static-demo-ws-check/check.js` uses
+  39788 for this reason.
+- Useful facts from the hunt: remote debugging (`--remote-debugging-port`) is ignored for Edge
+  Canary's default profile; a copied profile in another folder does not load the unpacked extension
+  (`ERR_BLOCKED_BY_CLIENT`); a launched temp-profile Canary with `--load-extension` plus
+  `--disable-features=DisableLoadExtensionCommandLineSwitch` does, with the same id (manifest `key`),
+  so the registered native host is used.
+
+## GitHub Pages demo: local WebSocket fallback (2026-12-23)
+
+window-ui FR-1.7, requested directly by the user after finding the Pages page never used the new
+server (it was a Non-goal of PR #39). `extensionBridge.ts` keeps its two exported functions and now
+picks the source (`?transport=auto|extension|ws`, auto = extension first, WS on failure);
+`localWsBridge.ts` converts the server's raw device to the same 7-field summary `socket.ts`'s
+`displayResult()` builds, so the table/`#result` code is untouched. No automated suite runs the
+static-demo build, so `tools/static-demo-ws-check/check.js` drives it end to end (served on
+`http://localhost`). The real `https://` Pages origin and Chrome's Local Network Access behavior for it
+are still unverified (TC-LDS-17).

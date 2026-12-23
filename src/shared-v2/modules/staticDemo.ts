@@ -22,17 +22,21 @@ export function isStaticDemo(): boolean {
   return __WISENET_STATIC_DEMO__ && !IS_EXTENSION;
 }
 
-export type StaticDemoBannerState = 'unavailable' | 'connected' | 'disconnected';
+export type StaticDemoBannerState = 'unavailable' | 'connected' | 'connected-ws' | 'disconnected';
 
 const BANNER_TEXT: Record<StaticDemoBannerState, string> = {
   unavailable:
     'Static demo (GitHub Pages): device discovery and camera access are not available here. ' +
-    'Install the Wisenet Chrome/Edge extension to list devices here, or use "npm run start" on your LAN.',
+    'Install the Wisenet Chrome/Edge extension (and, for other browsers, turn on its Local WebSocket ' +
+    'discovery server) to list devices here, or use "npm run start" on your LAN.',
   connected:
     'Static demo (GitHub Pages): device list and discovery come from the Wisenet extension. ' +
     'Camera access is not available here.',
+  'connected-ws':
+    'Static demo (GitHub Pages): device list and discovery come from the local WebSocket discovery ' +
+    'server (ws://127.0.0.1). Camera access is not available here.',
   disconnected:
-    'Static demo (GitHub Pages): disconnected from the Wisenet extension. ' +
+    'Static demo (GitHub Pages): disconnected. ' +
     'Click Start Discovery to reconnect. Camera access is not available here.',
 };
 

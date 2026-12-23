@@ -14,6 +14,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-23 | Youngho Kim | Initial TC. TC-LDS-1..8 and TC-LDS-15 automated (`npm run test:unit`), TC-LDS-9 automated (Playwright, window-ui TC-102), TC-LDS-10..14 manual. |
+| 1.1 | 2026-12-23 | Youngho Kim | Added TC-LDS-16 (Pages client, `tools/static-demo-ws-check/check.js`) and TC-LDS-17 (manual, real Pages site). |
 
 ## Automated — `tests/unit/native-host-discovery-server.test.js`
 
@@ -39,6 +40,12 @@ Discovery uses `broadcastAddress: 127.0.0.1` and a test UDP socket answering wit
 |---|---|---|---|
 | TC-LDS-9 | FR-4.1 | nodejs page (`IS_EXTENSION` false), open ⚙️ | Dashboard renders; `#settings_local_discovery_server` absent. `log-archive-and-settings.spec.ts` TC-102. |
 
+## Automated — static demo client (v1.1)
+
+| TC | SRS | Steps | Expected |
+|---|---|---|---|
+| TC-LDS-16 | FR-5, window-ui FR-1.7 | `WISENET_STATIC_DEMO=1 npm run build`, then `node tools/static-demo-ws-check/check.js` | All five checks pass (window-ui TC-107) |
+
 ## Manual — extension (Windows, native host installed, automatic discovery on)
 
 | TC | SRS | Steps | Expected |
@@ -48,3 +55,4 @@ Discovery uses `broadcastAddress: 127.0.0.1` and a test UDP socket answering wit
 | TC-LDS-12 | FR-1.2, FR-3.4 | Same setting in Chrome and Edge, both running | The second shows "Port already in use" |
 | TC-LDS-13 | FR-3.2 | Regenerate the token while wscat is connected | wscat disconnected; old token refused, new token accepted |
 | TC-LDS-14 | FR-3.4, FR-3.6 | Turn automatic discovery off; check the Pages demo still lists devices via the extension | Status "Waiting for the native host"; port closed; `externally_connectable` path unaffected when discovery is on again |
+| TC-LDS-17 | FR-5 | Server enabled in ⚙️; open https://melchi45.github.io/wisenet-camera-discovery/window.html?transport=ws in Chrome/Edge (add `&wsport=<port>` if not 47711) | Banner `connected-ws`, devices listed. Record whether a Local Network Access prompt appears |
