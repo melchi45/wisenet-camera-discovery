@@ -44,6 +44,7 @@
 | 2.27 | 2026-12-22 | Youngho Kim | New FR-24: an opt-in event list beside the rows (`eventList`; the items of rows not marked `listed: false` that fall in the zoom window) and previous/next event buttons under the row labels. Collapsed behind an "Events" toggle on hosts at most 900 px wide. Step 3 of the timeline redesign (`docs/window-ui/SRS.md` FR-7.9.10 v3.07). |
 | 2.28 | 2026-12-22 | Youngho Kim | FR-23.5: the hover card goes above the item when it would run past the widget's bottom (the last row's items, cut off by the host). Found checking a real camera's single Rule12 row. |
 | 2.29 | 2026-12-23 | Youngho Kim | New FR-25: the layout of the approved design (proposal D, timeline redesign step 4 part A). The overview becomes its own row above the list and the rows, with tick labels and a label column as wide as the list; the list is 300 px with time-of-day entries and the window's range in its header; lanes are 36 px with 18 px bars, a colour dot and gridlines; the playhead label sits above the lanes. New `formatClock` option. Requested by the user after comparing the shipped widget with the design. |
+| 2.30 | 2026-12-23 | Youngho Kim | New FR-26: the toolbar of the approved design (timeline redesign step 4 part B). One row: start date and a "Selected time" chip, Rule, Overlapped Id; previous/next event with the list toggle (moved from under the row labels, FR-24.3), the presets and the zoom group. The end time moved into a popover opened from the chip (FR-11's fields and ids unchanged). Captions off-screen at every width; the zoom readout also off-screen at most 900 px. |
 
 ## Interface
 
@@ -430,6 +431,27 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   6. The playhead's time label is centred above the lanes (the rows area has room above for it)
      instead of beside the line inside the first lane; near the right end it ends at the line.
   7. Hover cards (FR-23) are delegated from the widget's root, so overview items keep theirs.
+
+- **FR-26 (design toolbar, v2.30)**: step 4 of the timeline redesign, part B -- the toolbar of the
+  approved design. Ids and the Selected Time contract (FR-11, `onSelectedTimeChange`,
+  `setSelectedTime()`) are unchanged.
+  1. The toolbar is two groups on one row: `.event-timeline-toolbar-left` (Selected Time, Rule,
+     Overlapped Id) and `.event-timeline-toolbar-right`, pushed to the right end (previous/next
+     event with the list toggle when `eventList` is set, the presets, the zoom group). This
+     supersedes FR-24.3's placement under the row labels; the axis row's label cell is empty again.
+  2. Selected Time is the start date field followed by a chip (`.event-timeline-selected-chip`):
+     the caption "Selected time", the start time and an end button (`.event-timeline-end-toggle`).
+     The button reads "+ End" with no end time and "→ HH:mm:ss" (the end time) with one, and opens
+     a popover (`.event-timeline-end-popover`, `role="dialog"`) holding Has End Time and the end
+     date/time (FR-11's `#selected_has_end_time`/`#selected_end_date`/`#selected_end_time`). The
+     popover closes on the button, on Escape, and on a press outside Selected Time;
+     `aria-expanded` follows it. `setSelectedTime()` and edits update the button's text.
+  3. The list toggle is an icon button (☰, accessible name "Event list").
+  4. The group captions ("Last", "Zoom") and the Rule/Overlapped Id captions are off-screen at every
+     width (still in the DOM text; every control keeps its own accessible name). At most 900 px
+     wide the "Selected time" caption and the zoom readout are off-screen too and the preset
+     segments tighten, so the toolbar keeps one row at the usual width under the video (~780 px).
+     Between about 900 and 960 px it may wrap to two rows.
 
 ## Non-functional requirements
 

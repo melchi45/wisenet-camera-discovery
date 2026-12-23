@@ -194,6 +194,8 @@ test.describe('FR-7.9 Playback UI (new page only)', () => {
     expect(await page.locator('#timeline .event-timeline-toolbar .event-timeline-selected-time').count()).toBe(1);
     await expect(page.locator('#selected_has_end_time')).not.toBeChecked();
     await expect(page.locator('#selected_end_date')).toBeHidden();
+    // event-timeline FR-26 (v2.30): the end fields live in a popover.
+    await page.locator('#timeline .event-timeline-end-toggle').click();
     await page.locator('#selected_has_end_time').check();
     await expect(page.locator('#selected_end_date')).toBeVisible();
     await expect(page.locator('#selected_end_date')).toBeEnabled();
@@ -768,7 +770,9 @@ test.describe('event-timeline FR-22 one-row toolbar (new page only)', () => {
       const rect = document.querySelector('#timeline ' + selector)!.getBoundingClientRect();
       return Math.round(rect.top + rect.height / 2);
     }));
-  const captionWidth = (page: Page) => page.locator('#timeline .event-timeline-presets .event-timeline-group-label')
+  // FR-26 (v2.30): the group captions are off-screen at every width; the
+  // "Selected time" caption is the one that shows on a wide host.
+  const captionWidth = (page: Page) => page.locator('#timeline .event-timeline-selected-time-label')
     .evaluate((el) => el.getBoundingClientRect().width);
 
   test('TC-93: one toolbar row at the usual width, at most two when narrower, captions back on a wide host', async ({ browser }) => {
@@ -1050,6 +1054,57 @@ test.describe('event-timeline FR-25 design layout (new page only)', () => {
     await expect(page.locator('#timeline .event-timeline-list')).toBeHidden();
     await expect.poll(() => width(page, '#timeline .event-timeline-overview-row .event-timeline-row-header'))
       .toBe(await width(page, '#timeline .event-timeline-axis-spacer'));
+    await page.context().close();
+  });
+});
+
+// TC-101 -- event-timeline FR-26 (v2.30), SRS FR-7.9.12 v3.09: the toolbar of
+// the approved design. Start date and the "Selected time" chip, then Rule, on
+// the left; previous/next event with the list toggle, the presets and the
+// zoom group on the right, on one row at the usual width. The end time is in
+// a popover opened from the chip, which shows "→ <end>" while one is set.
+test.describe('event-timeline FR-26 design toolbar (new page only)', () => {
+  const eventItems = (day: string) => [
+    { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 20:00:00` },
+    { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+  ];
+
+  test('TC-101: nav sits in the toolbar before the presets; the end time is a popover from the chip', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, eventItems));
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    const right = page.locator('#timeline .event-timeline-toolbar > .event-timeline-toolbar-right');
+    await expect(right.locator(':scope > *')).toHaveClass([/event-timeline-nav/, /event-timeline-presets/, /event-timeline-zoom-controls/]);
+    await expect(page.locator('#timeline .event-timeline-axis-spacer .event-timeline-nav')).toHaveCount(0);
+    await expect(page.locator('#timeline .event-timeline-list-toggle')).toHaveAttribute('aria-label', 'Event list');
+    const tops = await page.evaluate(() => ['.event-timeline-selected-time', '.event-timeline-rule-type', '.event-timeline-nav', '.event-timeline-presets', '.event-timeline-zoom-controls']
+      .map((selector) => { const r = document.querySelector('#timeline ' + selector)!.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }));
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(4);
+
+    const endToggle = page.locator('#timeline .event-timeline-end-toggle');
+    const popover = page.locator('#timeline .event-timeline-end-popover');
+    await expect(page.locator('#timeline .event-timeline-selected-chip #selected_start_time')).toHaveCount(1);
+    await expect(endToggle).toHaveText('+ End');
+    await expect(popover).toBeHidden();
+    await expect(page.locator('#selected_has_end_time')).toBeHidden();
+
+    // An item click sets an end time; the chip shows it.
+    await page.locator('#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="2__group"]').click();
+    await expect(endToggle).toHaveText(/^→ \d\d:\d\d:\d\d$/);
+    await expect(endToggle).toHaveText(`→ ${await page.locator('#selected_end_time').inputValue()}`);
+
+    await endToggle.click();
+    await expect(popover).toBeVisible();
+    await expect(endToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#selected_has_end_time')).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(popover).toBeHidden();
+    await expect(endToggle).toHaveAttribute('aria-expanded', 'false');
+
+    await endToggle.click();
+    await page.locator('#selected_has_end_time').uncheck();
+    await expect(endToggle).toHaveText('+ End');
+    await page.mouse.click(5, 5);
+    await expect(popover).toBeHidden();
     await page.context().close();
   });
 });
