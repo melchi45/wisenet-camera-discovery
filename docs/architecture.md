@@ -24,6 +24,7 @@
 | 1.8 | 2026-09-16 | Youngho Kim | `css/window.css`'s `html, body { height: 100% }` rule gained a real, user-reported bug once `src/shared-v2/`'s new `#app_header` (`docs/settings-dashboard-component/`) started rendering as a normal-flow sibling before `#container`: `body`'s fixed 100% height didn't account for the header's own height, so `#container` silently overflowed by that amount and got clipped (not scrolled) by the very next rule, `overflow: hidden` — permanently hiding the bottom of `#control-panel` (worst case: the last, "ONVIF Information" panel), reported with a screenshot. Fixed by making `body` a column flex container (`display: flex; flex-direction: column`) so `#app_header` (content-sized, `flex: 0 0 auto` in `settings-dashboard.css`) is budgeted out of the fixed height first, and `#container` (`flex: 1 1 auto; min-height: 0`, `split-layout.css`, overriding `window.css`'s own `position: absolute; height: 100%` for `src/shared-v2/`) shrinks to genuinely whatever space is left — see `docs/window-ui/DESIGN.md`'s "Why `#app_header` sits outside `#container`" and `MEMORY.md`. `src/shared/window.html` has no header at all and its own `#container` is still the original `position: absolute` rule, so `body`'s new flex layout is a no-op there — this is a `css/window.css` (`src/shared/`) file, but the bug/fix are both `src/shared-v2/`-only in effect. |
 | 1.9 | 2026-12-15 | Youngho Kim | `background.ts` accepts `onConnectExternal` ports from `https://melchi45.github.io` (the GitHub Pages static demo, `src/shared-v2/` SRS FR-1.6): replays `socket.knownDevices`, then pushes each new result; `manifest.json` `externally_connectable.matches` lists that origin. See "Web pages: the GitHub Pages device-list bridge". |
 | 1.10 | 2026-12-23 | Youngho Kim | The native host can also serve discovery results on an opt-in `ws://127.0.0.1:<port>/discover`, alongside `externally_connectable` (which is unchanged). `background.ts` drives it from `chrome.storage.local['localDiscoveryServer']` by wrapping `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop`; `socket.ts` is unchanged. See "Local programs: the native host's WebSocket discovery server" and `docs/local-ws-discovery-server/`. |
+| 1.11 | 2026-12-23 | Youngho Kim | `background.ts` can open the installer window when the browser starts (`chrome.runtime.onStartup`, opt-in `chrome.storage.local['openWindowOnStartup']`, window-ui SRS FR-12.12); see "Opening the window at browser startup". |
 
 ## Why this exists
 
@@ -202,6 +203,18 @@ the native host can also serve discovery results on `ws://127.0.0.1:<port>/disco
   `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop` right after `importScripts()`, the same
   "wrap, don't edit `socket.ts`" approach as the `displayResult` wrap above.
 - The settings UI is `src/shared-v2/` only (window-ui SRS FR-12.11); `src/shared/` has none.
+
+## Opening the window at browser startup
+
+`background.ts` opens `window.html` only on request (toolbar icon, its context menu, an external
+`{window:true}` message) -- and, opt-in, once when the browser starts: on its first run in a browser
+session (a `chrome.storage.session` flag; `onStartup` alone misses unpacked extensions loaded with
+`--load-extension`), it reads `chrome.storage.local['openWindowOnStartup'] = {enabled, minimized}` and
+calls the same `openAppWindow()` the icon uses (minimizing the new window when asked). A reload of the
+extension (`onInstalled` reason `update`) does not open it. Off by default; set from the
+⚙️ Settings dashboard's extension-only "Browser startup" section (`src/shared-v2/modules/
+startupWindowSettings.ts`, window-ui SRS FR-12.12). Automatic discovery at startup does not depend on
+it. `src/shared/` has no such setting.
 
 ## `examples/server.ts`: mirroring `background.ts`'s role
 

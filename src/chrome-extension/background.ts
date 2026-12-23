@@ -236,7 +236,10 @@ function setStoredWindowId(id) {
   chrome.storage.session.set({ appWindowId: id });
 }
 
-function createAppWindow() {
+// `minimized` (FR-12.12, the startup option): chrome.windows.create() refuses
+// state:'minimized' together with width/height, so the window is created at
+// its usual size and minimized right after.
+function createAppWindow(minimized?: boolean) {
   chrome.windows.create({
     url: chrome.runtime.getURL('window.html'),
     type: 'popup',
@@ -245,27 +248,101 @@ function createAppWindow() {
   }, function (createdWindow) {
     if (createdWindow) {
       setStoredWindowId(createdWindow.id);
+      if (minimized === true) {
+        chrome.windows.update(createdWindow.id, { state: 'minimized' }, function () {
+          if (chrome.runtime.lastError) {
+            console.warn('[wisenet] Could not minimize the window:', chrome.runtime.lastError.message);
+          }
+        });
+      }
     } else if (chrome.runtime.lastError) {
       console.error('[wisenet] Failed to create window:', chrome.runtime.lastError.message);
     }
   });
 }
 
-function openAppWindow() {
+function openAppWindow(minimized?: boolean) {
   getStoredWindowId(function (id) {
+    if (id !== null && minimized === true) {
+      // Already open (e.g. restored with the session): leave it as it is.
+      return;
+    }
     if (id !== null) {
       chrome.windows.update(id, { focused: true, state: 'normal' }, function () {
         if (chrome.runtime.lastError) {
           // Window was closed since we created it.
           setStoredWindowId(null);
-          createAppWindow();
+          createAppWindow(minimized);
         }
       });
       return;
     }
-    createAppWindow();
+    createAppWindow(minimized);
   });
 }
+
+// --- Open the window when the browser starts (FR-12.12, opt-in) ---
+//
+// Edited in the ⚙️ Settings dashboard (src/shared-v2/modules/
+// startupWindowSettings.ts). Stored in chrome.storage.local, not the page's
+// localStorage, because this service worker has no localStorage. Default off.
+//
+// "When the browser starts" = the first time this service worker runs in a
+// browser session. chrome.runtime.onStartup alone is not enough: checked in
+// Edge Canary, an unpacked extension loaded with --load-extension gets
+// onInstalled with reason "install" on every browser start, and never
+// onStartup. So the decision is keyed to a chrome.storage.session flag
+// (cleared when the browser closes, kept across service-worker restarts): the
+// first run of a session opens the window, later wake-ups do not. onStartup
+// stays registered so the worker is started at browser startup at all.
+// onInstalled with reason "update" (a reload of the unpacked extension, or a
+// new version) marks the session as handled, so reloading does not open a
+// window; "install" does not need to -- a genuine first install has no stored
+// setting, so the option is off.
+const OPEN_WINDOW_ON_STARTUP_KEY = 'openWindowOnStartup';
+const STARTUP_WINDOW_HANDLED_KEY = 'startupWindowHandled';
+// Lets onInstalled, dispatched right after this script runs, win the race
+// against the top-level check.
+const STARTUP_WINDOW_CHECK_DELAY_MS = 1000;
+
+function normalizeOpenWindowOnStartup(raw) {
+  const value = raw && typeof raw === 'object' ? raw : {};
+  return { enabled: value.enabled === true, minimized: value.minimized === true };
+}
+
+let startupWindowDecided = false;
+
+function markStartupWindowHandled() {
+  startupWindowDecided = true;
+  chrome.storage.session.set({ [STARTUP_WINDOW_HANDLED_KEY]: true });
+}
+
+function openWindowIfFirstRunOfSession() {
+  if (startupWindowDecided) {
+    return;
+  }
+  chrome.storage.session.get({ [STARTUP_WINDOW_HANDLED_KEY]: false }, function (session) {
+    if (startupWindowDecided || session[STARTUP_WINDOW_HANDLED_KEY] === true) {
+      startupWindowDecided = true;
+      return;
+    }
+    markStartupWindowHandled();
+    chrome.storage.local.get({ [OPEN_WINDOW_ON_STARTUP_KEY]: null }, function (data) {
+      const setting = normalizeOpenWindowOnStartup(data[OPEN_WINDOW_ON_STARTUP_KEY]);
+      if (setting.enabled) {
+        openAppWindow(setting.minimized);
+      }
+    });
+  });
+}
+
+chrome.runtime.onStartup.addListener(openWindowIfFirstRunOfSession);
+chrome.runtime.onInstalled.addListener(function (details) {
+  if (details.reason === 'update') {
+    markStartupWindowHandled();
+  }
+});
+setTimeout(openWindowIfFirstRunOfSession, STARTUP_WINDOW_CHECK_DELAY_MS);
 
 chrome.windows.onRemoved.addListener(function (windowId) {
   getStoredWindowId(function (id) {

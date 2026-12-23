@@ -150,6 +150,7 @@
 | 2.33 | 2026-12-23 | Youngho Kim | SRS.md v3.10 FR-12.11: new `modules/localDiscoveryServerSettings.ts`, mounted from `debugPanels.ts`; `.sd-settings-section` styles in `settings-dashboard.css`. Uses `chrome.storage` instead of the dashboard's `localStorage` because the service worker acts on it. New "FR-12.11" section and deviation entry below. See `docs/local-ws-discovery-server/DESIGN.md`. |
 | 2.34 | 2026-12-23 | Youngho Kim | SRS.md v3.11 FR-7.10/FR-7.6: new `modules/playbackTimeZone.ts` owns every Playback time conversion (`formatPlaybackTime`, `parsePlaybackTime`, `wallClockToSearchTime`, `instantToSearchTime`, `wallClockToPlayerTime`); `playbackCalendar.ts`'s `applyCalendarGmtConversion`/`formatDateForCalendarSearch` and `playback.ts`'s `formatManualSearchTime` are gone. `onDoubleClick` plays from what was double-clicked via `videoControl.ts`'s new `canSeekInSession()` (PLAYING, open-ended session) / `restartPlayback()` (`runAfterStop(playIfReady)`); `playingSession` records `hasEnd`. New deviation row. See "FR-7.10: Playback time zone" below. |
 | 2.35 | 2026-12-23 | Youngho Kim | SRS.md v3.12 FR-7.9.13: `playback.ts` labels the overview "Day overview", passes `formatAxisLabel`/`utcOffsetMinutes` (new `playbackTimeZone.ts` `playbackDisplayOffsetMinutes()`), colours a Rule's lane by `kindColorClass()` before the Rule-number palette, and `movePlayheadIfIdle()` (called from `applyItemToSelectedTime()`/`applyInstantToSelectedTime()`) moves the playhead to a selection unless PLAYING/PAUSED. The look itself is the component's (event-timeline DESIGN v2.29). |
+| 2.36 | 2026-12-23 | Youngho Kim | SRS.md v3.13 FR-12.12: new `modules/startupWindowSettings.ts`, mounted from `debugPanels.ts` before FR-12.11's section; `background.ts` gains `OPEN_WINDOW_ON_STARTUP_KEY` + a `chrome.runtime.onStartup` listener, and `createAppWindow()`/`openAppWindow()` take an optional `minimized`. New "FR-12.12" section and deviation entry below. |
 
 ## `src/shared-v2/` module structure
 
@@ -1156,6 +1157,34 @@ instead of resetting. See `docs/event-timeline-component/DESIGN.md`'s own file-c
   shown at once; `background.ts` also mints one if it finds `enabled` with no token.
 - Everything about the server itself (security model, host protocol, port conflicts) is in
   `docs/local-ws-discovery-server/DESIGN.md`.
+
+## FR-12.12: Open the window when the browser starts (`src/shared-v2/` only, extension only)
+
+- **Same pattern as FR-12.11.** A separate extension-only module (`modules/startupWindowSettings.ts`)
+  appended to `#settings_form`, storing to `chrome.storage.local` because `background.ts` (no
+  `localStorage`) is what acts on it. `normalizeStartupWindowSettings()` and background's
+  `normalizeOpenWindowOnStartup()` apply the same rule: only a literal `true` turns an option on.
+- **Why not `chrome.runtime.onStartup` alone.** Checked in Edge Canary: an unpacked extension loaded
+  with `--load-extension` gets `onInstalled` (reason `install`) on every browser start and never
+  `onStartup` (its service worker had also been cached from an older build in a reused profile, which
+  first hid this -- use a fresh profile to test service-worker changes). So the decision is "first run
+  of the worker in this browser session", kept in `chrome.storage.session['startupWindowHandled']`
+  (survives worker restarts, cleared when the browser closes), checked once at top level after a
+  1 s delay and from `onStartup` (kept registered so a persisted install's worker is started at
+  browser startup at all). `onInstalled` reason `update` (reload, new version) marks the session as
+  handled first, so a reload never opens a window; `install` does not need to, because a genuine
+  first install has no stored setting.
+- **Minimized.** `chrome.windows.create()` rejects `state: 'minimized'` together with
+  `width`/`height`, so the window is created at its usual size and `chrome.windows.update(id,
+  {state: 'minimized'})` follows. (`background.ts`'s header notes `state: 'minimized'` was unreliable
+  for popup windows when it was tried as a way to hide discovery; here it only has to start the window
+  out of the way, and was checked by hand in Edge Canary.)
+- **No duplicate.** `openAppWindow()` already focuses the stored window id when it is still open;
+  with `minimized` it leaves that window alone instead of raising it.
+- Not covered by Playwright beyond its absence on the nodejs page (TC-107): the suite drives only the
+  nodejs target (see PRD Non-Goals). Checked in Edge Canary on fresh profiles: on -> a 1024×768 popup
+  window at startup; on + minimized -> the same window, `minimized`; off -> none; reloading the
+  extension with the option on -> no window.
 ## Build wiring
 
 `scripts/build.js` gains a `buildSharedV2()` step, modeled on the existing shared-asset build but
@@ -1972,6 +2001,9 @@ from overriding the pick.
   connection status. `src/shared-v2/` regroups it into a connection card, a device summary and four
   tabs, adds row actions/recent devices to the discovery list, and fixes the "Plyaer List" and
   "Show AI Bestshotp" label typos. Element ids and behavior are unchanged.
+
+- **Open the window when the browser starts (FR-12.12, v2.36).** Extension only. The original has no
+  such option; its window opens only from the toolbar icon or its menu.
 
 - **Local WebSocket discovery server settings (FR-12.11, v2.33).** Extension only. The original has
   no Settings dashboard at all; this section configures a native-host feature the original never

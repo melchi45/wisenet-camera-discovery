@@ -154,6 +154,7 @@
 | 3.10 | 2026-12-23 | Youngho Kim | Added FR-12.11 (`src/shared-v2/`-only, extension only): a "Local WebSocket discovery server" section in the ⚙️ Settings dashboard, controlling the native host's new opt-in `ws://127.0.0.1:<port>/discover` server that runs alongside `externally_connectable`. Requested directly by the user. Full spec in `docs/local-ws-discovery-server/`. See DESIGN.md v2.33. |
 | 3.11 | 2026-12-23 | Youngho Kim | New FR-7.10: Playback times are the device's wall clock whatever zone the browser is in (search ranges, the timeline extent and axis, items, the list, Selected Time). Found on a real camera (KST) from a browser checked against the approved design: the timeline ran 09:00–08:59 and list times and Selected Time disagreed. FR-7.6: a double-click now always plays from what was double-clicked -- stopped or paused it starts playback, in a session started with an end time it stops and plays again, only an open-ended session is seeked; before, it acted only while PLAYING and only by seeking, which a session with an end time ignores. |
 | 3.12 | 2026-12-23 | Youngho Kim | FR-7.9.13: the Event Timeline matched to the approved design on a real camera (event-timeline FR-27), after the user found it still differed: "Day overview", round `HH:mm` ticks (00:00 ... 24:00 for a day) in the playback zone, lane colours by event kind, the orange playhead moved to a selected event while nothing plays, the list beside the lanes at the usual width. |
+| 3.13 | 2026-12-23 | Youngho Kim | Added FR-12.12 (`src/shared-v2/`-only, extension only): a "Browser startup" section in the ⚙️ Settings dashboard -- "Open this window when the browser starts" (default off) and "Start minimized"; `background.ts` opens the toolbar-icon window from `chrome.runtime.onStartup`. Requested directly by the user ("Edge 시작시 자동으로 시작"). See DESIGN.md v2.36. |
 
 ## Conventions
 
@@ -1798,6 +1799,22 @@
   `chrome.storage.session['localDiscoveryServerStatus']`, both owned by `background.ts`, which drives
   the server inside the native host. Controls, defaults and status values are specified in
   `docs/local-ws-discovery-server/SRS.md` FR-3/FR-4 -- this FR only fixes where the section lives.
+- **FR-12.12** (`src/shared-v2/`-only, extension only, v3.13): **Open the window when the browser
+  starts.** `modules/startupWindowSettings.ts` appends `#settings_startup_window` ("Browser startup")
+  to `#settings_form`, before FR-12.11's section, only when `IS_EXTENSION`; the nodejs page never
+  shows it.
+  1. Two checkboxes: "Open this window when the browser starts" (`#settings_startup_window_enabled`,
+     default off) and "Start minimized" (`#settings_startup_window_minimized`, default off, disabled
+     while the first is off). They are stored together as
+     `chrome.storage.local['openWindowOnStartup'] = {enabled, minimized}`; anything else stored reads
+     as both off. The section follows `chrome.storage.onChanged`, so open windows stay in step.
+  2. "When the browser starts" is the first run of `background.ts` in a browser session (a
+     `chrome.storage.session` flag, cleared when the browser closes): later service-worker wake-ups
+     and a reload/update of the extension (`onInstalled` reason `update`) open nothing. With `enabled`
+     it opens the same 1024×768 popup window as the toolbar icon (`openAppWindow()`), minimized right
+     after creation when `minimized` is set. If that window is already open, it is focused, or left as
+     it is when `minimized` is set; no second window opens.
+  3. Automatic discovery at startup is unchanged and independent of this setting.
 
 ## FR-13: Modals
 

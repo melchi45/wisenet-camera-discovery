@@ -14,6 +14,7 @@ import { mountLogArchive } from '../../component/log-archive/log-archive';
 import { mountSettingsDashboardTrigger, mountSettingsForm } from '../../component/settings-dashboard/settings-dashboard';
 import { mountSwitch } from '../../component/switch/switch';
 import { mountLocalDiscoveryServerSettings } from './localDiscoveryServerSettings';
+import { mountStartupWindowSettings } from './startupWindowSettings';
 import { state } from './state';
 import {
   appendDiscoveryLogLine,
@@ -227,6 +228,7 @@ export function setupDebugPanels(): void {
 
   mountSettingsDashboardTrigger({ buttonId: 'settings_button', modalId: 'settings_modal' });
   mountSettingsForm('settings_form');
-  // FR-12.11: extension-only section; a no-op on the nodejs page.
+  // FR-12.12 / FR-12.11: extension-only sections; no-ops on the nodejs page.
+  mountStartupWindowSettings('settings_form');
   mountLocalDiscoveryServerSettings('settings_form');
 }
