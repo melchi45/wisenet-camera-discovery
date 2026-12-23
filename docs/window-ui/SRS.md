@@ -154,6 +154,7 @@
 | 3.10 | 2026-12-23 | Youngho Kim | Added FR-12.11 (`src/shared-v2/`-only, extension only): a "Local WebSocket discovery server" section in the ⚙️ Settings dashboard, controlling the native host's new opt-in `ws://127.0.0.1:<port>/discover` server that runs alongside `externally_connectable`. Requested directly by the user. Full spec in `docs/local-ws-discovery-server/`. See DESIGN.md v2.33. |
 | 3.11 | 2026-12-23 | Youngho Kim | New FR-7.10: Playback times are the device's wall clock whatever zone the browser is in (search ranges, the timeline extent and axis, items, the list, Selected Time). Found on a real camera (KST) from a browser checked against the approved design: the timeline ran 09:00–08:59 and list times and Selected Time disagreed. FR-7.6: a double-click now always plays from what was double-clicked -- stopped or paused it starts playback, in a session started with an end time it stops and plays again, only an open-ended session is seeked; before, it acted only while PLAYING and only by seeking, which a session with an end time ignores. |
 | 3.12 | 2026-12-23 | Youngho Kim | FR-7.9.13: the Event Timeline matched to the approved design on a real camera (event-timeline FR-27), after the user found it still differed: "Day overview", round `HH:mm` ticks (00:00 ... 24:00 for a day) in the playback zone, lane colours by event kind, the orange playhead moved to a selected event while nothing plays, the list beside the lanes at the usual width. |
+| 3.13 | 2026-12-23 | Youngho Kim | Added FR-1.7 (`src/shared-v2/`-only, GitHub Pages build): the static demo falls back to the native host's local WebSocket discovery server (`ws://127.0.0.1:<port>/discover`, `docs/local-ws-discovery-server/`) when the extension can't be reached, so the device list also works in browsers without the extension. `?transport=` and `?wsport=` select the source. FR-1.5 gains a fourth banner state, `connected-ws`; FR-1.6's "unavailable" now falls back first. Requested directly by the user. See DESIGN.md v2.36. |
 
 ## Conventions
 
@@ -191,7 +192,8 @@
   reach http:// cameras. Every other build compiles the banner out (`__WISENET_STATIC_DEMO__` is a
   Vite `define` constant), so the Playwright suite and the shipped extension never see it.
   Since v2.84 the banner has three states (`data-state`): `unavailable` (no extension reachable),
-  `connected` (FR-1.6), `disconnected` (the user clicked Stop Discovery).
+  `connected` (FR-1.6), `disconnected` (the user clicked Stop Discovery). Since v3.13 a fourth,
+  `connected-ws` (FR-1.7), and `unavailable` means neither source answered.
 - **FR-1.6** (`src/shared-v2/`-only, GitHub Pages build, v2.84): on load, the static demo opens
   `chrome.runtime.connect('ihcdpceodailngfjicepeliafblopphg')` (`modules/extensionBridge.ts`) without
   starting a new round. When the extension answers `wisenet-known-devices`, every device in it, and
@@ -201,9 +203,28 @@
   `#disconnect` closes the port (the table keeps its rows). `#auto_discovery_toggle` is disabled (no
   `/settings` server; the extension's own setting is not this page's to change). If
   `chrome.runtime.connect` doesn't exist (no extension lists this origin) or the port closes, the
-  banner shows `unavailable`. The extension side (`background.ts` `onConnectExternal`) accepts only
+  page falls back to FR-1.7 (since v3.13; before that, and still with `?transport=extension`, the
+  banner shows `unavailable`). The extension side (`background.ts` `onConnectExternal`) accepts only
   ports whose `sender.origin` is `https://melchi45.github.io` and exposes nothing beyond the device
   list and the start/re-broadcast request — see `docs/architecture.md`.
+- **FR-1.7** (`src/shared-v2/`-only, GitHub Pages build, v3.13): **local WebSocket fallback.**
+  `modules/localWsBridge.ts` opens `ws://127.0.0.1:<port>/discover` -- the native host's opt-in
+  server (`docs/local-ws-discovery-server/`), reachable from any browser.
+  - Source selection (`modules/extensionBridge.ts`): `?transport=ws` uses only this;
+    `?transport=extension` only FR-1.6; anything else (auto) tries FR-1.6 first and falls back here
+    when `chrome.runtime.connect` is missing, throws, or its port closes.
+  - `<port>` is `?wsport=` when it is a valid TCP port, else 47711 (the server's default).
+  - No token is sent: the page's `Origin` (`https://melchi45.github.io`) is in the server's default
+    allowlist. A refused upgrade is indistinguishable from "no server" in a browser, so both show
+    `unavailable`.
+  - Each `{type:'device', device}` is converted to the same 7-field summary `socket.ts`'s
+    `displayResult()` builds (what FR-1.6 receives) and goes to the table and `#result` exactly as in
+    FR-1.6. On open the banner shows `connected-ws`, `#init` is disabled and `#disconnect` enabled.
+  - `#init` sends `{"type":"start-discovery"}` (connecting first if needed); `#disconnect` closes the
+    socket and shows `disconnected`. A socket that closes on its own (server stopped, host exited)
+    shows `unavailable`.
+  - Not in the Playwright suite (the flag is never set there); `tools/static-demo-ws-check/check.js`
+    checks it end to end against a static-demo build (TC-107).
 
 ## FR-2: Discovery result panel
 

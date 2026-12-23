@@ -1,23 +1,33 @@
-// FR-1.6 (src/shared-v2/-only): device list from the installed extension,
-// for the GitHub Pages static demo (FR-1.5) only.
+// FR-1.6/FR-1.7 (src/shared-v2/-only): device list for the GitHub Pages
+// static demo (FR-1.5) only.
 //
 // The Pages site has no examples/server.ts, so socket.ts's `/discover`
-// WebSocket has nothing to talk to. If the Wisenet extension is installed,
-// its manifest lists https://melchi45.github.io/* under
-// externally_connectable.matches, which is what makes `chrome.runtime.connect`
-// exist on this page at all. background.ts's onConnectExternal checks the
-// port's origin again, sends the devices it already knows
-// (`wisenet-known-devices`), then every new result (`wisenet-discover-result`,
-// the same shape window.html gets inside the extension), and starts or
-// re-broadcasts discovery on `wisenet-start-discovery`.
+// WebSocket has nothing to talk to. Two other sources exist:
 //
-// Device list and discovery only (agreed scope): nothing here reaches the
-// native host, so camera access from this https:// page is still limited by
-// mixed content / CORS / certificate trust exactly as before.
+// - FR-1.6, the installed extension: its manifest lists
+//   https://melchi45.github.io/* under externally_connectable.matches, which is
+//   what makes `chrome.runtime.connect` exist on this page at all.
+//   background.ts's onConnectExternal checks the port's origin again, sends the
+//   devices it already knows (`wisenet-known-devices`), then every new result
+//   (`wisenet-discover-result`, the same shape window.html gets inside the
+//   extension), and starts or re-broadcasts discovery on
+//   `wisenet-start-discovery`.
+// - FR-1.7, the native host's local WebSocket discovery server
+//   (localWsBridge.ts): works in any browser, as long as the extension's
+//   "Local WebSocket discovery server" setting is on.
+//
+// Which one: `?transport=extension` or `?transport=ws` forces one; otherwise
+// (auto) the extension is tried first and the local WebSocket is the fallback
+// whenever the extension can't be reached or its port closes.
+//
+// Device list and discovery only (agreed scope): camera access from this
+// https:// page is still limited by mixed content / CORS / certificate trust
+// exactly as before.
 
 import { addDiscoveredDeviceRow } from './discovery';
 import { appendDiscoveryLogLine } from './helpers';
 import { isStaticDemo, setStaticDemoBannerState } from './staticDemo';
+import { isLocalWsBridgeOpen, localWsPortFromQuery, startLocalWsBridge, stopLocalWsBridge } from './localWsBridge';
 
 declare var chrome: any;
 
@@ -26,6 +36,14 @@ declare var chrome: any;
  *  same for every unpacked install. A store build signed with a different key
  *  would have a different id and would not be found. */
 const WISENET_EXTENSION_ID = 'ihcdpceodailngfjicepeliafblopphg';
+
+export type BridgeTransport = 'auto' | 'extension' | 'ws';
+
+/** `?transport=extension|ws`; anything else (or none) is `auto`. */
+export function bridgeTransportFromQuery(search: string): BridgeTransport {
+  const value = new URLSearchParams(search).get('transport');
+  return value === 'extension' || value === 'ws' ? value : 'auto';
+}
 
 let port: any = null;
 
@@ -43,8 +61,35 @@ function receiveDevice(device: any): void {
   addDiscoveredDeviceRow(device);
 }
 
-/** Connects to the extension if not already connected, optionally asking it
- *  to run (or re-broadcast) discovery. Safe to call repeatedly. */
+function startWsTransport(requestDiscovery: boolean): void {
+  startLocalWsBridge(localWsPortFromQuery(window.location.search), requestDiscovery, {
+    onOpen: () => {
+      setStaticDemoBannerState('connected-ws');
+      setDiscoveryButtons(true);
+    },
+    onDevice: receiveDevice,
+    onClose: () => {
+      // Never opened (no server / refused) or dropped (host exited, setting
+      // turned off): either way nothing is feeding the table any more.
+      setStaticDemoBannerState('unavailable');
+      setDiscoveryButtons(false);
+    },
+  });
+}
+
+/** Extension unreachable: fall back to the local WebSocket unless forced. */
+function extensionUnavailable(transport: BridgeTransport, requestDiscovery: boolean): void {
+  if (transport === 'auto') {
+    startWsTransport(requestDiscovery);
+    return;
+  }
+  setStaticDemoBannerState('unavailable');
+  setDiscoveryButtons(false);
+}
+
+/** Connects (extension, local WebSocket, or extension then WebSocket) if not
+ *  already connected, optionally asking for a new discovery round. Safe to
+ *  call repeatedly. */
 export function startExtensionBridge(requestDiscovery: boolean): void {
   if (port !== null) {
     if (requestDiscovery) {
@@ -52,17 +97,22 @@ export function startExtensionBridge(requestDiscovery: boolean): void {
     }
     return;
   }
+  const transport = bridgeTransportFromQuery(window.location.search);
+  if (transport === 'ws' || isLocalWsBridgeOpen()) {
+    startWsTransport(requestDiscovery);
+    return;
+  }
   const runtime = typeof chrome !== 'undefined' ? chrome.runtime : undefined;
   if (!runtime || typeof runtime.connect !== 'function') {
     // Extension not installed (or this browser has no extension messaging).
-    setStaticDemoBannerState('unavailable');
+    extensionUnavailable(transport, requestDiscovery);
     return;
   }
   let opened: any;
   try {
     opened = runtime.connect(WISENET_EXTENSION_ID);
   } catch (error) {
-    setStaticDemoBannerState('unavailable');
+    extensionUnavailable(transport, requestDiscovery);
     return;
   }
   port = opened;
@@ -85,23 +135,25 @@ export function startExtensionBridge(requestDiscovery: boolean): void {
     if (port === opened) {
       port = null;
     }
-    setStaticDemoBannerState('unavailable');
-    setDiscoveryButtons(false);
+    extensionUnavailable(transport, requestDiscovery);
   });
   if (requestDiscovery) {
     opened.postMessage({ type: 'wisenet-start-discovery' });
   }
 }
 
-/** Disconnects (Stop Discovery). The table keeps what it already has. A
- *  port's own disconnect() does not fire its onDisconnect, so the UI is
- *  updated here. */
+/** Disconnects whichever source is active (Stop Discovery). The table keeps
+ *  what it already has. Neither a port's own disconnect() nor a detached
+ *  WebSocket close fires the close handlers, so the UI is updated here. */
 export function stopExtensionBridge(): void {
-  if (port === null) {
-    return;
+  let stopped = stopLocalWsBridge();
+  if (port !== null) {
+    port.disconnect();
+    port = null;
+    stopped = true;
   }
-  port.disconnect();
-  port = null;
-  setStaticDemoBannerState('disconnected');
-  setDiscoveryButtons(false);
+  if (stopped) {
+    setStaticDemoBannerState('disconnected');
+    setDiscoveryButtons(false);
+  }
 }
