@@ -151,7 +151,8 @@
 | 3.07 | 2026-12-22 | Youngho Kim | FR-7.9.10: the Event Timeline gets an event list (the Rule rows' items in the zoom window, by RuleName; Normal left out) and previous/next event buttons (event-timeline FR-24). The list is collapsed behind an "Events" toggle at the timeline's usual width under the video and shown by default on a wider host. Step 3 of 3. See DESIGN.md v2.30. |
 | 3.08 | 2026-12-23 | Youngho Kim | FR-7.9.11: the Event Timeline takes the layout of the approved design (event-timeline FR-25): an "Overview" row above the list and the lanes, a 300 px list with time-of-day entries and the window's range, 36 px lanes with colour dots and gridlines. `formatClock` uses the same zone as the axis. Requested by the user, who found the design not applied. |
 | 3.09 | 2026-12-23 | Youngho Kim | FR-7.9.12: the Event Timeline toolbar follows the approved design (event-timeline FR-26): one row with the start date and a "Selected time" chip, Rule, Overlapped Id, then ‹ ☰ ›, the presets and the zoom buttons; the end time moved into a popover opened from the chip. |
-| 3.10 | 2026-12-23 | Youngho Kim | New FR-7.10: Playback times are the device's wall clock whatever zone the browser is in (search ranges, the timeline extent and axis, items, the list, Selected Time). Found on a real camera (KST) from a browser checked against the approved design: the timeline ran 09:00–08:59 and list times and Selected Time disagreed. FR-7.6: a double-click now always plays from what was double-clicked -- stopped or paused it starts playback, in a session started with an end time it stops and plays again, only an open-ended session is seeked; before, it acted only while PLAYING and only by seeking, which a session with an end time ignores. |
+| 3.10 | 2026-12-23 | Youngho Kim | Added FR-12.11 (`src/shared-v2/`-only, extension only): a "Local WebSocket discovery server" section in the ⚙️ Settings dashboard, controlling the native host's new opt-in `ws://127.0.0.1:<port>/discover` server that runs alongside `externally_connectable`. Requested directly by the user. Full spec in `docs/local-ws-discovery-server/`. See DESIGN.md v2.33. |
+| 3.11 | 2026-12-23 | Youngho Kim | New FR-7.10: Playback times are the device's wall clock whatever zone the browser is in (search ranges, the timeline extent and axis, items, the list, Selected Time). Found on a real camera (KST) from a browser checked against the approved design: the timeline ran 09:00–08:59 and list times and Selected Time disagreed. FR-7.6: a double-click now always plays from what was double-clicked -- stopped or paused it starts playback, in a session started with an end time it stops and plays again, only an open-ended session is seeked; before, it acted only while PLAYING and only by seeking, which a session with an end time ignores. |
 
 ## Conventions
 
@@ -886,7 +887,7 @@
   no effect; re-seeking to the current position (not `startTime`) picks up the new range without
   jumping playback back to the start. **As of v3.02** a single click is no longer ignored while
   `PLAYING`: it updates Selected Time and the player's `startTime`/`endTime` (setters only), without
-  seeking -- double-click still seeks; FR-6.9 v3.02 keeps that pick through Stop. **As of v3.10** a
+  seeking -- double-click still seeks; FR-6.9 v3.02 keeps that pick through Stop. **As of v3.11** a
   double-click always plays from what was double-clicked (the item's start, else the time under the
   pointer, which then becomes Selected Time with no end): stopped or paused, it presses Play; while
   `PLAYING` a session started with an end time is stopped and played again (a seek cannot leave the
@@ -1285,7 +1286,7 @@
      shows the end time while one is set (an item click sets one, FR-7.6). Nothing about what plays
      changes. `docs/event-timeline-component/SRS.md` FR-26.
 
-- **FR-7.10 (v3.10, `src/shared-v2/` only): Playback times are device wall-clock time.**
+- **FR-7.10 (v3.11, `src/shared-v2/` only): Playback times are device wall-clock time.**
   1. When `#use_gmt` is checked (a camera's `date` info sets it, with `#timezone` = its offset),
      every Playback time shown or entered is the device's wall clock: the timeline extent and axis
      ticks, item positions, list entries and the window range, the playhead readout and Selected
@@ -1778,6 +1779,14 @@
   - `#clear_discovery`/`#clear_rtsp` empty `#result`/`#rtsp`; later appends continue normally.
   - `socket.ts` itself is unchanged (still shared with `src/shared/`): `debugPanels.ts` replaces the
     page's `socket.logStatus` and wraps `socket.displayResult` (see DESIGN.md).
+
+- **FR-12.11** (`src/shared-v2/`-only, extension only, v3.10): **Local WebSocket discovery server
+  settings.** `modules/localDiscoveryServerSettings.ts` appends `#settings_local_discovery_server` to
+  `#settings_form` (after `mountSettingsForm()`) only when `IS_EXTENSION`; the nodejs page never shows
+  it. It edits `chrome.storage.local['localDiscoveryServer']` and shows
+  `chrome.storage.session['localDiscoveryServerStatus']`, both owned by `background.ts`, which drives
+  the server inside the native host. Controls, defaults and status values are specified in
+  `docs/local-ws-discovery-server/SRS.md` FR-3/FR-4 -- this FR only fixes where the section lives.
 
 ## FR-13: Modals
 

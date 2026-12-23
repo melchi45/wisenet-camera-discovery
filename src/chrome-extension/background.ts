@@ -30,6 +30,156 @@
 // on whether this service worker is doing automatic discovery.
 importScripts('scripts/socket.js');
 
+// --- Local WebSocket discovery server (opt-in, alongside externally_connectable) ---
+//
+// The server itself lives in the native host (wisenet-udp-host.ts,
+// "discoveryServerStart"/"discoveryServerStop") because an MV3 service worker
+// cannot listen on a socket. This block only tells the host to start/stop it
+// from the user's setting and records what the host reports back, for the
+// settings UI (src/shared-v2/modules/localDiscoveryServerSettings.ts) to show.
+// The externally_connectable channels further down are unchanged by this.
+// Spec: docs/local-ws-discovery-server/ (MRD/PRD/SRS/DESIGN/TC).
+//
+// Setting lives in chrome.storage.local (NOT the settings dashboard's
+// localStorage): this service worker has no localStorage, and it is the one
+// that has to act on the setting. Status goes to chrome.storage.session -- it
+// describes the running host process, so it must not survive a browser restart.
+//
+// The server only exists while this service worker holds the native host
+// port, i.e. while automatic discovery is running (socket.start() below).
+const LOCAL_DISCOVERY_SERVER_SETTING_KEY = 'localDiscoveryServer';
+const LOCAL_DISCOVERY_SERVER_STATUS_KEY = 'localDiscoveryServerStatus';
+const LOCAL_DISCOVERY_SERVER_DEFAULTS = {
+  enabled: false,
+  port: 47711,
+  // Same as manifest.json's externally_connectable.matches origins -- keep in step.
+  allowedOrigins: ['http://my.localhost', 'https://melchi45.github.io'],
+  token: '',
+};
+
+interface LocalDiscoveryServerSettings {
+  enabled: boolean;
+  port: number;
+  allowedOrigins: string[];
+  token: string;
+}
+
+function normalizeLocalDiscoveryServerSettings(raw: any): LocalDiscoveryServerSettings {
+  const value = raw && typeof raw === 'object' ? raw : {};
+  return {
+    enabled: value.enabled === true,
+    port: Number.isInteger(value.port) && value.port >= 1024 && value.port <= 65535
+      ? value.port
+      : LOCAL_DISCOVERY_SERVER_DEFAULTS.port,
+    allowedOrigins: Array.isArray(value.allowedOrigins)
+      ? value.allowedOrigins.filter(function (origin: unknown) { return typeof origin === 'string' && origin.trim() !== ''; })
+      : LOCAL_DISCOVERY_SERVER_DEFAULTS.allowedOrigins.slice(),
+    token: typeof value.token === 'string' ? value.token : '',
+  };
+}
+
+function generateLocalDiscoveryServerToken(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+
+function setLocalDiscoveryServerStatus(status: Record<string, unknown>): void {
+  chrome.storage.session.set({ [LOCAL_DISCOVERY_SERVER_STATUS_KEY]: Object.assign({ updatedAt: Date.now() }, status) });
+}
+
+function postToNativeHost(message: Record<string, unknown>): boolean {
+  if (socket.hostPort === null) {
+    return false;
+  }
+  try {
+    socket.hostPort.postMessage(message);
+    return true;
+  } catch (error) {
+    return false; // port closed between the check and the call; onHostDisconnect follows
+  }
+}
+
+function applyLocalDiscoveryServerSetting(): void {
+  chrome.storage.local.get({ [LOCAL_DISCOVERY_SERVER_SETTING_KEY]: null }, function (data) {
+    const settings = normalizeLocalDiscoveryServerSettings(data[LOCAL_DISCOVERY_SERVER_SETTING_KEY]);
+    if (settings.enabled && settings.token === '') {
+      // First enable: mint the token here, the one place that always runs.
+      // Saving it fires storage.onChanged, which calls this function again.
+      settings.token = generateLocalDiscoveryServerToken();
+      chrome.storage.local.set({ [LOCAL_DISCOVERY_SERVER_SETTING_KEY]: settings });
+      return;
+    }
+    if (!settings.enabled) {
+      postToNativeHost({ command: 'discoveryServerStop' });
+      setLocalDiscoveryServerStatus({ state: 'off' });
+      return;
+    }
+    const sent = postToNativeHost({
+      command: 'discoveryServerStart',
+      port: settings.port,
+      allowedOrigins: settings.allowedOrigins,
+      token: settings.token,
+    });
+    setLocalDiscoveryServerStatus(sent ? { state: 'starting', port: settings.port } : { state: 'waiting-for-host' });
+  });
+}
+
+function onLocalDiscoveryServerHostMessage(message: any): void {
+  if (message.type === 'discoveryServerStarted') {
+    setLocalDiscoveryServerStatus({ state: 'running', port: message.port });
+  } else if (message.type === 'discoveryServerStopped') {
+    setLocalDiscoveryServerStatus({ state: 'off' });
+  } else if (message.type === 'discoveryServerError') {
+    setLocalDiscoveryServerStatus({ state: 'error', code: message.code || '', message: message.message || '' });
+  }
+}
+
+// socket.ts (shared with window.html, left untouched) registers
+// socket.onHostMessage/onHostDisconnect on the native port inside start(),
+// reading the properties at that moment -- so wrapping them here, before any
+// start() can run (every caller below is async), is enough to see the host's
+// discoveryServer* replies without socket.ts logging them as unknown.
+const originalSocketOnHostMessage = socket.onHostMessage;
+socket.onHostMessage = function (message: any) {
+  if (message && typeof message.type === 'string' && message.type.indexOf('discoveryServer') === 0) {
+    onLocalDiscoveryServerHostMessage(message);
+    return;
+  }
+  originalSocketOnHostMessage.call(socket, message);
+};
+
+const originalSocketOnHostDisconnect = socket.onHostDisconnect;
+socket.onHostDisconnect = function () {
+  originalSocketOnHostDisconnect.call(socket);
+  applyLocalDiscoveryServerSetting(); // host gone -> 'waiting-for-host' (or 'off')
+};
+
+const originalSocketStart = socket.start;
+socket.start = function () {
+  const wasConnected = socket.hostPort !== null;
+  originalSocketStart.apply(socket, arguments as any);
+  // Only on a NEW host connection: start() on a connected host just
+  // re-broadcasts, and restarting the server there would drop its clients.
+  if (!wasConnected && socket.hostPort !== null) {
+    applyLocalDiscoveryServerSetting();
+  }
+};
+
+const originalSocketStop = socket.stop;
+socket.stop = function () {
+  originalSocketStop.apply(socket, arguments as any);
+  // Our own port.disconnect() fires no onDisconnect here; the host exits on
+  // stdin end and takes the server with it.
+  applyLocalDiscoveryServerSetting();
+};
+
+chrome.storage.onChanged.addListener(function (changes, areaName) {
+  if (areaName === 'local' && LOCAL_DISCOVERY_SERVER_SETTING_KEY in changes) {
+    applyLocalDiscoveryServerSetting();
+  }
+});
+
 const AUTO_DISCOVERY_SETTING_KEY = 'autoDiscoveryEnabled';
 const AUTO_DISCOVERY_DEFAULT = true;
 

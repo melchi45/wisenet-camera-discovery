@@ -16,6 +16,16 @@
 | 1.0 | 2026-09-16 | Youngho Kim | Initial DESIGN. |
 | 1.1 | 2026-09-16 | Youngho Kim | Documented the body height-budgeting fix below — `#app_header` sitting in normal flow above `#container` was overflowing `html`/`body`'s fixed 100%-viewport height by the header's own rendered height, silently clipped (not scrolled) by `window.css`'s `overflow: hidden`, permanently hiding the bottom of `#control-panel` (worst-case: the last, "ONVIF Information" collapsible panel). User-reported with a screenshot. |
 | 1.2 | 2026-12-16 | Youngho Kim | SRS FR-10: third store `getOnvifToastSettings()`/`setOnvifToastSettings()`/`onOnvifToastSettingsChanged()` and three more form rows, consumed by `src/shared-v2/modules/onvifEventToast.ts`. |
+| 1.3 | 2026-12-23 | Youngho Kim | Noted the one section in `#settings_form` that is not this component's: `src/shared-v2/modules/localDiscoveryServerSettings.ts` (window-ui FR-12.11) appends an extension-only section backed by `chrome.storage`, not this store. See "Sections owned by other modules". |
+
+## Sections owned by other modules
+
+`#settings_form` can hold sections this component does not render. The first is the extension-only
+"Local WebSocket discovery server" section (`src/shared-v2/modules/localDiscoveryServerSettings.ts`,
+window-ui SRS FR-12.11), appended after `mountSettingsForm()`. It stores in `chrome.storage`, not in
+this component's `localStorage`, because the extension's service worker has to act on it and has no
+`localStorage`. Keeping it out of this component keeps the component runtime-neutral (no
+`IS_EXTENSION` branching). See `docs/local-ws-discovery-server/DESIGN.md`.
 
 ## Why `#app_header` sits outside `#container`
 

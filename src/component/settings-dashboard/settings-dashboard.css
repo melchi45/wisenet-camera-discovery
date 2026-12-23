@@ -53,6 +53,43 @@
   flex-grow: 0;
 }
 
+/* src/shared-v2/modules/localDiscoveryServerSettings.ts (FR-12.11) -- an
+   extension-only section appended to #settings_form. */
+.sd-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.sd-settings-section h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.sd-settings-section textarea {
+  width: 260px;
+  resize: vertical;
+}
+
+.sd-settings-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sd-settings-row .sd-settings-inline input {
+  width: 200px;
+  font-family: monospace;
+}
+
+.sd-settings-status {
+  margin: 0;
+}
+
 .sd-settings-hint {
   margin: 4px 0 0;
   color: var(--text-muted);

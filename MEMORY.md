@@ -4452,6 +4452,33 @@ toolbar. Fitting one row at ~780 px needed the zoom readout off-screen below 900
 `display: none`, so TC-85 still reads its text) and tighter presets; between ~900 and ~960 px the
 toolbar may wrap to two rows.
 
+## Local WebSocket discovery server in the native host (2026-12-23)
+
+Asked whether discovery results should go over a WebSocket server instead of `externally_connectable`.
+Decision (with the user): **in parallel, not instead** -- `externally_connectable` is enforced by Chrome,
+a localhost socket is reachable by every page the user visits. Spec: `docs/local-ws-discovery-server/`.
+
+- **Server lives in the native host**, not the service worker: MV3 can't listen, and the host already
+  has every parsed device first. Kept in `wisenet-udp-host.ts` itself so `scripts/build.js`'s
+  single-file host copy needed no change.
+- **`socket.ts` untouched.** It registers `socket.onHostMessage`/`onHostDisconnect` on the port inside
+  `start()` by property lookup, so `background.ts` replaces them right after `importScripts()`.
+  `start` is wrapped to apply the setting only on a NEW host connection (`start()` on a connected
+  host re-broadcasts; restarting the server there would drop clients). `stop` needs its own hook:
+  a port's own `disconnect()` fires no `onDisconnect` on that side.
+- **Setting in `chrome.storage.local`, not the dashboard's `localStorage`** -- the service worker acts
+  on it and has no `localStorage`. Status in `chrome.storage.session` (describes the running host).
+- **Origin present -> allowlist; absent -> token.** Browsers can't forge `Origin` on WebSocket; local
+  processes aren't the threat (they can broadcast UDP themselves) but still need a token so the port
+  isn't an anonymous LAN-recon endpoint. Empty token fails closed. `Host` must be loopback (DNS
+  rebinding).
+- **Chrome + Edge both running** -> second host gets `EADDRINUSE`, reported in the ⚙️ status line; no
+  hand-off when the first exits.
+- Unit tests drive discovery against `127.0.0.1` with a fake camera answering a real
+  `DEF_RES_SCAN_EXT` packet (`tests/unit/native-host-discovery-server.test.js`).
+- Open: Chrome Local Network Access behavior for a public `https://` page -> `ws://127.0.0.1` is
+  unverified, which is why the GitHub Pages demo does not fall back to this server yet.
+
 ## Playback times: device wall clock, and three bugs that hid each other (2026-12-23)
 
 Found on a real camera (TNM-C2712TDR, KST, `POSIXTimeZone=STWT-9`) while checking the timeline
@@ -4468,7 +4495,7 @@ Selected Time they set. Three bugs, each masking the others:
 - `formatTick`'s `#use_gmt` test was inverted, and items were parsed in the browser's zone.
 
 All conversions now live in `src/shared-v2/modules/playbackTimeZone.ts` (FR-7.10). Zone-less device
-strings are always read in the device offset; tests that care run the browser in UTC (TC-102), since
+strings are always read in the device offset; tests that care run the browser in UTC (TC-103), since
 the dev machine is itself in KST and would hide the bug.
 
 Same session, FR-7.6: a timeline double-click only ever seeked, and only while PLAYING. A session
@@ -4478,4 +4505,4 @@ otherwise stop + play (`restartPlayback()`).
 
 Event list horizontal scrollbar: `.event-timeline-list-item` is a `<button>` with `width: 100%`; the
 padding (content-box) and the page's 1px button margin overflowed the list. `box-sizing:
-border-box` alone left 2px -- the margin was found only by measuring in TC-104.
+border-box` alone left 2px -- the margin was found only by measuring in TC-105.

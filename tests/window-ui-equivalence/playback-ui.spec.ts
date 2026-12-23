@@ -1109,13 +1109,13 @@ test.describe('event-timeline FR-26 design toolbar (new page only)', () => {
   });
 });
 
-// TC-102 -- SRS FR-7.10 (v3.10): Playback times are the device's wall clock,
+// TC-103 -- SRS FR-7.10 (v3.11): Playback times are the device's wall clock,
 // whatever zone the browser is in. The mock camera is at GMT+09:00 and the
 // browser runs in UTC here. A camera search sends the device's own digits
 // (the player package strips T/Z for cameras), the camera answers in the same
 // digits, and the timeline, the list and Selected Time show those digits.
 test.describe('FR-7.10 Playback time zone (new page only)', () => {
-  test('TC-102: browser in UTC, camera at +09:00 -- the search, the window range, list entries and Selected Time use device digits', async ({ browser }) => {
+  test('TC-103: browser in UTC, camera at +09:00 -- the search, the window range, list entries and Selected Time use device digits', async ({ browser }) => {
     const requests: { from: string; to: string }[] = [];
     const page = await openPlaybackWithTimeline(browser, undefined, async (p) => {
       await p.setViewportSize({ width: 2400, height: 1000 });
@@ -1144,7 +1144,7 @@ test.describe('FR-7.10 Playback time zone (new page only)', () => {
   });
 });
 
-// TC-103 -- SRS FR-7.6 (v3.10): a double-click always plays from what was
+// TC-104 -- SRS FR-7.6 (v3.11): a double-click always plays from what was
 // double-clicked. Stopped, it plays at once; in a session started with an end
 // time it stops and plays again (a seek cannot leave that range); in an
 // open-ended session it seeks. Player state is faked as in TC-81c.
@@ -1163,7 +1163,7 @@ test.describe('FR-7.6 timeline double-click (new page only)', () => {
     if (hasEnd !== undefined) w.__fakeEnd = hasEnd ? '2026-01-01T00:00:00' : null;
   }, { name, hasEnd });
 
-  test('TC-103: stopped -> play; playing with an end -> stop, then play on STOPPED; open-ended -> seek', async ({ browser }) => {
+  test('TC-104: stopped -> play; playing with an end -> stop, then play on STOPPED; open-ended -> seek', async ({ browser }) => {
     let day = '';
     const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, (d) => { day = d; return eventItems(d); }));
     await page.setViewportSize({ width: 1600, height: 1000 });
@@ -1212,7 +1212,7 @@ test.describe('FR-7.6 timeline double-click (new page only)', () => {
   });
 });
 
-// TC-104 -- event-timeline FR-24.6/FR-26.5 (v2.31): the list never scrolls
+// TC-105 -- event-timeline FR-24.6/FR-26.5 (v2.31): the list never scrolls
 // sideways, and the toolbar stays on one row with the widget about 940 px wide.
 test.describe('event-timeline list width and compact toolbar (new page only)', () => {
   const eventItems = (day: string) => [
@@ -1221,7 +1221,7 @@ test.describe('event-timeline list width and compact toolbar (new page only)', (
     { Result: 3, Type: 'Rule2', StartTime: `${day} 12:00:00`, EndTime: `${day} 12:10:00` },
   ];
 
-  test('TC-104: no horizontal scroll in the list; one toolbar row at a 940 px widget', async ({ browser }) => {
+  test('TC-105: no horizontal scroll in the list; one toolbar row at a 940 px widget', async ({ browser }) => {
     const page = await openPlaybackWithTimeline(browser, undefined, async (p) => {
       await p.setViewportSize({ width: 2400, height: 1000 });
       await routeTimeline(p, eventItems);
