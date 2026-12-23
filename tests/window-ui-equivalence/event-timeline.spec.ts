@@ -166,7 +166,22 @@ test.describe('Event Timeline component (new page only)', () => {
     // "Normal disables End Time" behavior is not reproduced.
     const page = await openNewPageWithTimeline(browser);
 
-    const eventItem = page.locator('#timeline .event-timeline-item:not(.evt-normal)').first();
+    // FR-27 (v2.32): overview events are 2 px ticks, so click a lane's bar.
+    // The mock's items are anchored to "now - 20 h", not to the calendar day
+    // clicked above, so search the last day first to bring them into view.
+    await page.locator('#timeline .event-timeline-preset-btn', { hasText: /^1D$/ }).click();
+    await expect.poll(() => page.evaluate(() => {
+      const track = document.querySelector('#timeline .event-timeline-detail-row .event-timeline-row-track')?.getBoundingClientRect();
+      const bar = track && [...document.querySelectorAll<HTMLElement>('#timeline .event-timeline-detail-row .event-timeline-item:not(.evt-normal)')]
+        .find((el) => { const r = el.getBoundingClientRect(); return r.width >= 2 && r.left >= track.left + 10 && r.right <= track.right - 10; });
+      return bar?.dataset.itemId ?? null;
+    })).not.toBeNull();
+    const eventId = await page.evaluate(() => {
+      const track = document.querySelector('#timeline .event-timeline-detail-row .event-timeline-row-track')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('#timeline .event-timeline-detail-row .event-timeline-item:not(.evt-normal)')]
+        .find((el) => { const r = el.getBoundingClientRect(); return r.width >= 2 && r.left >= track.left + 10 && r.right <= track.right - 10; })!.dataset.itemId;
+    });
+    const eventItem = page.locator(`#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="${eventId}"]`);
     await eventItem.click();
     await expect(eventItem).toHaveClass(/event-timeline-item-selected/);
     expect(await page.locator('#selected_has_end_time').isChecked()).toBe(true);

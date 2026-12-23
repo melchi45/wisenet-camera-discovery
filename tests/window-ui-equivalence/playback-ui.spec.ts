@@ -223,7 +223,8 @@ test.describe('FR-7.9 Playback UI (new page only)', () => {
     await page.waitForTimeout(500);
     await dispatchTimestamp(page, Date.now() - 2 * 60 * 60 * 1000, false);
     await expect(page.locator('#event_timeline_custom_time_label')).toBeVisible();
-    await expect(page.locator('#event_timeline_custom_time_label')).toHaveText(/\d\d-\d\d \d\d:\d\d:\d\d/);
+    // FR-27 (v2.32): the 24 h window still fits a day, so time of day only.
+    await expect(page.locator('#event_timeline_custom_time_label')).toHaveText(/^\d\d:\d\d:\d\d$/);
     await page.context().close();
   });
 
@@ -413,7 +414,7 @@ test.describe('FR-7.6/FR-7.8.8 timeline update in place, search cache (new page 
   test('TC-84a: a Rule change re-search keeps the same widget, its zoom and its collapsed rows', async ({ browser }) => {
     const page = await openPlaybackWithTimeline(browser);
     await page.evaluate(() => { (document.querySelector('#timeline .event-timeline') as HTMLElement).dataset.tc84 = 'mounted'; });
-    await page.locator('#timeline .event-timeline-zoom-btn', { hasText: '+' }).click();
+    await page.locator('#timeline .event-timeline-zoom-btn[aria-label="Zoom in"]').click();
     const zoomBefore = await page.locator('#timeline .event-timeline-zoom-readout').textContent();
     expect(zoomBefore).not.toBe('x1.0');
     await page.locator('#timeline .event-timeline-collapse-btn').click();
@@ -489,7 +490,7 @@ test.describe('event-timeline FR-19 toolbar groups (new page only)', () => {
     // Zoom controls send no request; Fit undoes the zoom.
     const requests: string[] = [];
     page.on('request', (req) => { if (req.url().includes('recording.cgi')) requests.push(req.url()); });
-    await zoom.locator('.event-timeline-zoom-btn', { hasText: '+' }).click();
+    await zoom.locator('.event-timeline-zoom-btn[aria-label="Zoom in"]').click();
     await expect(zoom.locator('.event-timeline-zoom-readout')).not.toHaveText('x1.0');
     await fit.click();
     await expect(zoom.locator('.event-timeline-zoom-readout')).toHaveText('x1.0');
@@ -887,6 +888,11 @@ test.describe('event-timeline FR-23 lane sub-labels and hover card (new page onl
     // FR-25 (v2.29): with the event list showing, the widget has a minimum
     // height and the card fits under the last row; the list is collapsed here.
     await page.setViewportSize({ width: 1600, height: 1000 });
+    // FR-27 (v2.32): the list shows at this width now; close it for this case.
+    const listToggle = page.locator('#timeline .event-timeline-list-toggle');
+    await expect(listToggle).toHaveAttribute('aria-expanded', 'true');
+    await listToggle.click();
+    await expect(listToggle).toHaveAttribute('aria-expanded', 'false');
     await expect.poll(async () => Math.round((await page.locator('#timeline .event-timeline-axis-spacer').boundingBox())!.width)).toBe(120);
     const widget = page.locator('#timeline .event-timeline');
     const card = page.locator('#timeline .event-timeline-tooltip');
@@ -938,6 +944,8 @@ test.describe('event-timeline FR-24 event list and previous/next event (new page
   test('TC-96: on a narrow host the list starts collapsed; the toggle opens it; picking an entry selects that event', async ({ browser }) => {
     const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, eventItems));
     await page.setViewportSize({ width: 1600, height: 1000 });
+    // FR-27 (v2.32): the list starts collapsed only on a host at most 640 px wide.
+    await page.locator('#timeline').evaluate((el) => { (el as HTMLElement).style.width = '620px'; });
     await expect(list(page)).toBeHidden();
     await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
     await toggle(page).click();
@@ -1031,10 +1039,11 @@ test.describe('event-timeline FR-25 design layout (new page only)', () => {
     const overview = page.locator('#timeline .event-timeline > .event-timeline-overview > .event-timeline-overview-row');
     await expect(overview).toHaveCount(1);
     await expect(page.locator('#timeline .event-timeline-body .event-timeline-overview-row')).toHaveCount(0);
-    await expect(overview.locator('.event-timeline-row-label')).toHaveText('Overview');
+    await expect(overview.locator('.event-timeline-row-label')).toHaveText('Day overview');
     await expect(overview.locator('.event-timeline-row-sublabel')).toHaveText('Drag the window to zoom');
     expect(await overview.locator('.event-timeline-overview-tick').count()).toBeGreaterThanOrEqual(2);
-    await expect(overview.locator('.event-timeline-overview-tick').first()).toHaveText(/^\d\d:\d\d:\d\d$/);
+    // FR-27 (v2.32): round times, HH:mm.
+    await expect(overview.locator('.event-timeline-overview-tick').first()).toHaveText(/^\d\d:\d\d$/);
     await expect.poll(() => width(page, '#timeline .event-timeline-overview-row .event-timeline-row-header'))
       .toBe(await width(page, '#timeline .event-timeline-list'));
 
@@ -1049,8 +1058,10 @@ test.describe('event-timeline FR-25 design layout (new page only)', () => {
     expect(await page.locator('#timeline .event-timeline-grid-line').count())
       .toBe(await page.locator('#timeline .event-timeline-axis-tick').count());
 
-    // Collapsed list: the label column follows the lane labels.
+    // Collapsed list: the label column follows the lane labels. FR-27
+    // (v2.32): the list shows at 1600 too, so it is closed with its toggle.
     await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.locator('#timeline .event-timeline-list-toggle').click();
     await expect(page.locator('#timeline .event-timeline-list')).toBeHidden();
     await expect.poll(() => width(page, '#timeline .event-timeline-overview-row .event-timeline-row-header'))
       .toBe(await width(page, '#timeline .event-timeline-axis-spacer'));
@@ -1237,6 +1248,38 @@ test.describe('event-timeline list width and compact toolbar (new page only)', (
         .map((selector) => { const r = document.querySelector('#timeline ' + selector)!.getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
       return Math.max(...tops) - Math.min(...tops);
     })).toBeLessThanOrEqual(4);
+    await page.context().close();
+  });
+});
+
+// TC-106 -- event-timeline FR-27 (v2.32), SRS FR-7.9.13 v3.12: the approved
+// design's look, matched on a real camera. A day's overview reads 00:00 ...
+// 24:00 on round hours, the axis is round HH:mm times, the list shows beside
+// the lanes at the usual width, and with nothing playing a selected event
+// carries the playhead and its time of day.
+test.describe('event-timeline FR-27 design match (new page only)', () => {
+  const eventItems = (day: string) => [
+    { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 20:00:00` },
+    { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+    { Result: 3, Type: 'Rule2', StartTime: `${day} 12:00:00`, EndTime: `${day} 12:10:00` },
+  ];
+
+  test('TC-106: round ticks, Day overview, list beside the lanes, playhead on the selected event', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, eventItems));
+    await page.setViewportSize({ width: 1736, height: 1000 });
+    await expect(page.locator('#timeline .event-timeline-overview-row .event-timeline-row-label')).toHaveText('Day overview');
+    await expect(page.locator('#timeline .event-timeline-overview-tick')).toHaveText(['00:00', '06:00', '12:00', '18:00', '24:00']);
+    for (const text of await page.locator('#timeline .event-timeline-axis-tick').allTextContents()) {
+      expect(text).toMatch(/^\d\d:\d\d$/);
+    }
+    await expect(page.locator('#timeline .event-timeline-list')).toBeVisible();
+
+    await page.locator('#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="3__group"]').click();
+    await expect(page.locator('#event_timeline_custom_time_label')).toHaveText('12:00:00');
+    await expect(page.locator('#timeline .event-timeline-zoom-btn[aria-label="Zoom in"] svg')).toHaveCount(1);
+    const tops = await page.evaluate(() => ['.event-timeline-selected-time', '.event-timeline-rule-type', '.event-timeline-nav', '.event-timeline-presets', '.event-timeline-zoom-controls']
+      .map((selector) => { const r = document.querySelector('#timeline ' + selector)!.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }));
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(4);
     await page.context().close();
   });
 });

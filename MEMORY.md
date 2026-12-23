@@ -4506,3 +4506,27 @@ otherwise stop + play (`restartPlayback()`).
 Event list horizontal scrollbar: `.event-timeline-list-item` is a `<button>` with `width: 100%`; the
 padding (content-box) and the page's 1px button margin overflowed the list. `box-sizing:
 border-box` alone left 2px -- the margin was found only by measuring in TC-105.
+
+## Timeline: matched to the approved design on a real camera, not on the mock (2026-12-23)
+
+PRs #37/#38/#40 implemented proposal D's structure, and every check passed, yet the user found the page
+still visibly different -- three times. What had been verified was element presence and layout, at
+mock widths (1600/2400), never the real widget (~850 px on a 1736 px window at 125 %) side by side
+with the design's own values. The ProposalD source in the design artifact carries exact values (track
+heights, colours, tick spacing); FR-27 applies them and was checked by screenshotting the real camera
+in Edge Canary after each change until nothing differed but intentional extras (☰ list toggle, the
+"+ End"/"→ end" chip, the overview collapse caret, and the 1H...1Y search presets, which search the
+last N ending now -- the design's 10M/30M/1H/1D are zoom widths, a different function).
+
+Things that only showed up on the real device:
+- At ~850 px the list was collapsed (900 px breakpoint), so the design's main feature was hidden.
+- Ticks split the window evenly (`05:59:59`, `12-23 04:47:59`); the design uses round times.
+- Rule colours came from the Rule number (Rule12 -> pink); the design colours by event kind.
+- Overlapping translucent bars (Normal at 55 % opacity) stack darker; use an opaque color-mix.
+- "Rule12" as a lane name is the camera's own `RuleName` (the default), not a lookup failure.
+
+Test fallout worth knowing: the mock's ~150-item timeline is anchored to "now - 20 h", not to the
+calendar day the tests click; it only looked in-range because the pre-#40 UTC parse shifted the day
+extent by 9 h. TC-6/TC-7 used to click the first overview item (now a 2 px tick) and now runs a 1D
+search first. With the playhead parked on a selected event, its 9 px hit area covers that bar; a plain
+click passes through to the item underneath (FR-23), so selection still works.

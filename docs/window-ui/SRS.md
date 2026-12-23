@@ -153,6 +153,7 @@
 | 3.09 | 2026-12-23 | Youngho Kim | FR-7.9.12: the Event Timeline toolbar follows the approved design (event-timeline FR-26): one row with the start date and a "Selected time" chip, Rule, Overlapped Id, then ‹ ☰ ›, the presets and the zoom buttons; the end time moved into a popover opened from the chip. |
 | 3.10 | 2026-12-23 | Youngho Kim | Added FR-12.11 (`src/shared-v2/`-only, extension only): a "Local WebSocket discovery server" section in the ⚙️ Settings dashboard, controlling the native host's new opt-in `ws://127.0.0.1:<port>/discover` server that runs alongside `externally_connectable`. Requested directly by the user. Full spec in `docs/local-ws-discovery-server/`. See DESIGN.md v2.33. |
 | 3.11 | 2026-12-23 | Youngho Kim | New FR-7.10: Playback times are the device's wall clock whatever zone the browser is in (search ranges, the timeline extent and axis, items, the list, Selected Time). Found on a real camera (KST) from a browser checked against the approved design: the timeline ran 09:00–08:59 and list times and Selected Time disagreed. FR-7.6: a double-click now always plays from what was double-clicked -- stopped or paused it starts playback, in a session started with an end time it stops and plays again, only an open-ended session is seeked; before, it acted only while PLAYING and only by seeking, which a session with an end time ignores. |
+| 3.12 | 2026-12-23 | Youngho Kim | FR-7.9.13: the Event Timeline matched to the approved design on a real camera (event-timeline FR-27), after the user found it still differed: "Day overview", round `HH:mm` ticks (00:00 ... 24:00 for a day) in the playback zone, lane colours by event kind, the orange playhead moved to a selected event while nothing plays, the list beside the lanes at the usual width. |
 
 ## Conventions
 
@@ -1285,6 +1286,16 @@
      Has End Time and the end date/time are in a popover opened from the chip's end button, which
      shows the end time while one is set (an item click sets one, FR-7.6). Nothing about what plays
      changes. `docs/event-timeline-component/SRS.md` FR-26.
+  13. **Design match (v3.12).** Checked on a real camera (widget ~850 px) against the approved design:
+     the overview row is "Day overview"; ticks are round times in the playback zone
+     (`formatAxisLabel` = `formatPlaybackTime` with `HH:mm:ss`/`HH:mm`/`MM-DD`,
+     `utcOffsetMinutes` = `playbackDisplayOffsetMinutes()`), so a day reads 00:00 06:00 12:00 18:00
+     24:00; a Rule's lane colour follows its event kind (its first `EventSources` `Type`: motion,
+     audio, face, defocus/tamper, object/video analysis), else the Rule-number palette; with nothing
+     playing or paused, selecting an event (bar, list, previous/next, double-click on empty track)
+     moves the playhead to it, so the orange line and its time mark where Play starts. Lane names are
+     the rules' `RuleName` from `dynamicrules` (a camera whose rule is still named "Rule12" shows
+     that). `docs/event-timeline-component/SRS.md` FR-27.
 
 - **FR-7.10 (v3.11, `src/shared-v2/` only): Playback times are device wall-clock time.**
   1. When `#use_gmt` is checked (a camera's `date` info sets it, with `#timezone` = its offset),

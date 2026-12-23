@@ -49,6 +49,12 @@ function isCamera(): boolean {
 }
 
 /** Formats an instant in the Playback display zone. */
+/** FR-7.9.13 (v3.12): the display offset in minutes (event-timeline's
+ *  round ticks align to it). */
+export function playbackDisplayOffsetMinutes(): number {
+  return moment().utcOffset(playbackDisplayOffset()).utcOffset();
+}
+
 export function formatPlaybackTime(date: Date, format: string): string {
   return moment(date).utcOffset(playbackDisplayOffset()).format(format);
 }

@@ -46,6 +46,7 @@
 | 2.29 | 2026-12-23 | Youngho Kim | New FR-25: the layout of the approved design (proposal D, timeline redesign step 4 part A). The overview becomes its own row above the list and the rows, with tick labels and a label column as wide as the list; the list is 300 px with time-of-day entries and the window's range in its header; lanes are 36 px with 18 px bars, a colour dot and gridlines; the playhead label sits above the lanes. New `formatClock` option. Requested by the user after comparing the shipped widget with the design. |
 | 2.30 | 2026-12-23 | Youngho Kim | New FR-26: the toolbar of the approved design (timeline redesign step 4 part B). One row: start date and a "Selected time" chip, Rule, Overlapped Id; previous/next event with the list toggle (moved from under the row labels, FR-24.3), the presets and the zoom group. The end time moved into a popover opened from the chip (FR-11's fields and ids unchanged). Captions off-screen at every width; the zoom readout also off-screen at most 900 px. |
 | 2.31 | 2026-12-23 | Youngho Kim | Checked against the approved design on a real camera: FR-24.6 (new) list entries never overflow the list (it drew a horizontal scrollbar); FR-25.8 (new) the overview collapse button is 18 px; FR-26.4 the compact toolbar applies up to 1000 px (was 900), so it keeps one row at about 940 px. |
+| 2.32 | 2026-12-23 | Youngho Kim | New FR-27: the approved design's look, matched on a real camera (TNM-C2712TDR, widget ~850 px) after the user found the page still differed: round axis/overview ticks labelled by step unit (new `formatAxisLabel`, `utcOffsetMinutes`), the playhead label shows the time of day within a day, solid lane bars in the event kind's colour, a 28 px overview strip (translucent recordings, 2 px event ticks, orange window), orange playhead/selection, icon zoom buttons, the list shown down to 640 px (240 px up to 1000 px), the "Selected time" caption down to 820 px. Supersedes FR-24.4's 900 px collapse width. |
 
 ## Interface
 
@@ -455,6 +456,28 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
      wide (900 px before v2.31) the "Selected time" caption and the zoom readout are off-screen too
      and the preset segments and group gaps tighten, so the toolbar keeps one row at the usual
      width under the video (~780 px) and at about 940 px.
+
+- **FR-27 (design match, v2.32)**: the approved design's look, checked on a real camera.
+  1. Axis and overview ticks sit on round times: the smallest step from 1 s, 2 s, 5 s ... 30 min,
+     1 h, 2 h, 3 h, 6 h, 12 h, 1 d ... that keeps at most one tick per 80 px (axis, at most 10) or
+     100 px (overview, at most 6), aligned to the display zone (`utcOffsetMinutes`, default the
+     browser's). They are labelled by `formatAxisLabel(date, unit)`: `second` (`HH:mm:ss`) for steps
+     under a minute, `day` (`MM-DD`) for steps of a day or more and for midnight ticks of a window
+     longer than a day, else `minute` (`HH:mm`). A day's midnight at its end reads `24:00` (a search
+     day ending at 23:59:59 still gets it). Gridlines follow the ticks.
+  2. The playhead label shows `formatClock` while the window is at most a day, else `formatTick`.
+  3. Detail-row bars are solid in the row's kind colour (Normal as a 55 % mix), 3 px wide when the
+     item has no end; a selected item has a 2 px orange (`#f37321`) outline 2 px out.
+  4. The overview strip is 28 px with Normal items as a 32 % band over its full height and other
+     items as 2 px × 10 px ticks at the bottom; the window is a 2 px orange border over an 18 %
+     orange fill. The overview carries no playhead copy.
+  5. The playhead and its label are orange with dark text; the selected list entry is tinted
+     orange with an orange time.
+  6. Zoom out/in and Fit are icon buttons (accessible names "Zoom out", "Zoom in", "Fit to
+     recordings"; Fit keeps the text "Fit" off-screen).
+  7. The event list shows by default down to a 640 px host (240 px wide up to 1000 px, 300 px
+     above) and starts collapsed below; this supersedes FR-24.4's 900 px. The "Selected time"
+     caption shows down to an 820 px host.
 
 ## Non-functional requirements
 
