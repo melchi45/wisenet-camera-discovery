@@ -140,6 +140,14 @@ export interface MountEventTimelineOptions {
    *  entries and its window range and for the overview's tick labels when
    *  the extent is at most a day. Defaults to the browser's local time. */
   formatClock?: (date: Date) => string;
+  /** FR-27 (v2.32): axis and overview tick labels. Ticks sit on round times
+   *  (every 5 minutes, every 6 hours...) and are labelled with the unit of
+   *  their step: `second` -> `HH:mm:ss`, `minute` -> `HH:mm`, `day` ->
+   *  `MM-DD`. Defaults to the browser's local time. */
+  formatAxisLabel?: (date: Date, unit: EventTimelineTickUnit) => string;
+  /** FR-27 (v2.32): the display zone's UTC offset in minutes, so round
+   *  ticks fall on round local times. Defaults to the browser's offset. */
+  utcOffsetMinutes?: () => number;
   /** Defaults to a plain "1h 2m 3s"-style formatter. */
   formatDuration?: (ms: number) => string;
   /** Fires on a plain (non-dragging) click on an item, in either the
@@ -304,11 +312,15 @@ const ITEM_PICK_TOLERANCE_PX = 4;
 // real width comes from rowHeaderWidthPx(), since CSS narrows the column to
 // 120 px on hosts at most 768 px wide).
 const ROW_HEADER_WIDTH_PX = 150;
-const AXIS_TICK_COUNT = 5;
-/** FR-20 (v2.23): minimum track width per axis interval. A label such as
- *  "12-01 03:00:00" is ~90px; below 5 x this the axis drops intervals
- *  instead of overlapping labels (e.g. in a narrow #stage column). */
-const AXIS_MIN_INTERVAL_PX = 110;
+/** FR-27 (v2.32): round ticks are short ("03:30"), so they can sit closer. */
+const NICE_AXIS_MIN_INTERVAL_PX = 80;
+const NICE_AXIS_MAX_INTERVALS = 10;
+
+// FR-27 (v2.32): magnifier and fit icons for the zoom group (static markup).
+const ICON_ATTRS = 'width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"';
+const ZOOM_OUT_ICON = `<svg ${ICON_ATTRS}><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17M6 8.5h5"/></svg>`;
+const ZOOM_IN_ICON = `<svg ${ICON_ATTRS}><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5 17 17M6 8.5h5M8.5 6v5"/></svg>`;
+const FIT_ICON = `<svg ${ICON_ATTRS}><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>`;
 
 const ZOOM_PRESETS: { label: string; ms: number; name: string }[] = [
   { label: '1H', ms: 3600_000, name: '1 hour' },
@@ -333,6 +345,60 @@ function defaultFormatClock(date: Date): string {
 }
 
 const DAY_MS = 24 * 3600_000;
+
+export type EventTimelineTickUnit = 'second' | 'minute' | 'day';
+
+function defaultFormatAxisLabel(date: Date, unit: EventTimelineTickUnit): string {
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  if (unit === 'day') {
+    return `${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+  }
+  const hm = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  return unit === 'second' ? `${hm}:${pad2(date.getSeconds())}` : hm;
+}
+
+/** FR-27 (v2.32): tick steps, smallest first. */
+const NICE_STEPS_MS = [
+  1, 2, 5, 10, 15, 30,
+].map((n) => n * 1000).concat(
+  [1, 2, 5, 10, 15, 30].map((n) => n * 60_000),
+  [1, 2, 3, 6, 12].map((n) => n * 3600_000),
+  [1, 2, 7, 14, 30, 90, 180, 365].map((n) => n * DAY_MS),
+);
+
+/** A search day ends at 23:59:59, one second short of the next midnight; a
+ *  tick that close to the end still counts, so a day reads 00:00 ... 24:00. */
+const TICK_END_SLACK_MS = 1000;
+
+interface AxisTick { time: number; label: string; }
+
+/** FR-27 (v2.32): round ticks over [start, end] at most `maxIntervals`
+ *  apart, aligned to the display zone (`offsetMs`), labelled by `format`. */
+function computeNiceTicks(
+  start: number,
+  end: number,
+  maxIntervals: number,
+  offsetMs: number,
+  format: (date: Date, unit: EventTimelineTickUnit) => string,
+): AxisTick[] {
+  const span = Math.max(end - start, 1);
+  const step = NICE_STEPS_MS.find((s) => span / s <= maxIntervals) ?? NICE_STEPS_MS[NICE_STEPS_MS.length - 1];
+  const ticks: AxisTick[] = [];
+  const first = Math.ceil((start + offsetMs) / step) * step - offsetMs;
+  for (let t = first; t <= end + TICK_END_SLACK_MS && ticks.length < 400; t += step) {
+    const atMidnight = (((t + offsetMs) % DAY_MS) + DAY_MS) % DAY_MS === 0;
+    let unit: EventTimelineTickUnit = step < 60_000 ? 'second' : step >= DAY_MS ? 'day' : 'minute';
+    if (unit === 'minute' && atMidnight && span > DAY_MS + TICK_END_SLACK_MS) {
+      unit = 'day';
+    }
+    let label = format(new Date(t), unit);
+    if (unit === 'minute' && atMidnight && t > start && span <= DAY_MS + TICK_END_SLACK_MS) {
+      label = '24:00';
+    }
+    ticks.push({ time: t, label });
+  }
+  return ticks;
+}
 
 function defaultFormatDuration(ms: number): string {
   const totalSeconds = Math.max(0, Math.round(ms / 1000));
@@ -393,6 +459,10 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
 
   const formatTick = config.formatTick ?? defaultFormatTick;
   const formatClock = config.formatClock ?? defaultFormatClock;
+  const formatAxisLabel = config.formatAxisLabel ?? defaultFormatAxisLabel;
+  const utcOffsetMs = (at: number): number => (config.utcOffsetMinutes !== undefined
+    ? config.utcOffsetMinutes()
+    : -new Date(at).getTimezoneOffset()) * 60_000;
   const formatDuration = config.formatDuration ?? defaultFormatDuration;
 
   // FR-18 (v2.21): rows/items/extent are replaceable after mount
@@ -603,8 +673,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.className = 'event-timeline-preset-btn event-timeline-reset-btn';
-  resetBtn.textContent = 'Fit';
+  resetBtn.innerHTML = `${FIT_ICON}<span class="event-timeline-visually-hidden">Fit</span>`;
   resetBtn.title = 'Zoom out to the whole searched range';
+  resetBtn.setAttribute('aria-label', 'Fit to recordings');
   resetBtn.addEventListener('click', () => setWindow(dataStart.getTime(), dataEnd.getTime()));
 
   const zoomControlsEl = document.createElement('div');
@@ -618,14 +689,15 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   const zoomOutBtn = document.createElement('button');
   zoomOutBtn.type = 'button';
   zoomOutBtn.className = 'event-timeline-zoom-btn';
-  zoomOutBtn.textContent = '−';
+  // FR-27 (v2.32): icons, as in the design; each keeps its accessible name.
+  zoomOutBtn.innerHTML = ZOOM_OUT_ICON;
   zoomOutBtn.setAttribute('aria-label', 'Zoom out');
   const zoomReadout = document.createElement('span');
   zoomReadout.className = 'event-timeline-zoom-readout';
   const zoomInBtn = document.createElement('button');
   zoomInBtn.type = 'button';
   zoomInBtn.className = 'event-timeline-zoom-btn';
-  zoomInBtn.textContent = '+';
+  zoomInBtn.innerHTML = ZOOM_IN_ICON;
   zoomInBtn.setAttribute('aria-label', 'Zoom in');
   zoomOutBtn.addEventListener('click', () => zoomAroundRatio(0.5, BUTTON_ZOOM_FACTOR));
   zoomInBtn.addEventListener('click', () => zoomAroundRatio(0.5, 1 / BUTTON_ZOOM_FACTOR));
@@ -1667,34 +1739,33 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   function renderAxis(): void {
     axisTrack.replaceChildren();
     const widthPx = axisTrack.clientWidth;
-    const intervals = Math.max(1, Math.min(AXIS_TICK_COUNT, Math.floor(widthPx / AXIS_MIN_INTERVAL_PX)));
-    // FR-25 (v2.29): one gridline per tick across the lanes.
+    // FR-27 (v2.32): round times, as in the design ("03:30", "03:35"...),
+    // with one gridline per tick across the lanes (FR-25).
+    const maxIntervals = Math.max(1, Math.min(NICE_AXIS_MAX_INTERVALS, Math.floor(widthPx / NICE_AXIS_MIN_INTERVAL_PX)));
+    const ticks = computeNiceTicks(windowStart, windowEnd, maxIntervals, utcOffsetMs(windowStart), formatAxisLabel)
+      .filter((tick) => tick.time >= windowStart && tick.time <= windowEnd + TICK_END_SLACK_MS);
     const headerPx = rowHeaderWidthPx();
     gridEl.style.left = `${headerPx}px`;
     const lines: HTMLElement[] = [];
-    for (let i = 0; i <= intervals; i += 1) {
+    for (const { time, label } of ticks) {
+      const ratio = clamp(timeToRatio(time, windowStart, windowEnd), 0, 1);
       const line = document.createElement('span');
       line.className = 'event-timeline-grid-line';
-      line.style.left = `${(i / intervals) * 100}%`;
+      line.style.left = `${ratio * 100}%`;
       lines.push(line);
-    }
-    gridEl.replaceChildren(...lines);
-    for (let i = 0; i <= intervals; i += 1) {
-      const ratio = i / intervals;
-      const t = ratioToTime(ratio, windowStart, windowEnd);
       const tick = document.createElement('span');
       tick.className = 'event-timeline-axis-tick';
-      // v2.9: the end labels used to be centred on the track's edges and
-      // got clipped (e.g. "12-16 13:54:51" at the right end).
-      if (i === 0) {
+      // v2.9: labels at the very edges are not centred, or they get clipped.
+      if (ratio * widthPx < 24) {
         tick.classList.add('event-timeline-axis-tick-first');
-      } else if (i === intervals) {
+      } else if ((1 - ratio) * widthPx < 24) {
         tick.classList.add('event-timeline-axis-tick-last');
       }
       tick.style.left = `${ratio * widthPx}px`;
-      tick.textContent = formatTick(new Date(t));
+      tick.textContent = label;
       axisTrack.append(tick);
     }
+    gridEl.replaceChildren(...lines);
   }
 
   /** FR-25 (v2.29): tick labels under the overview track, over the whole
@@ -1704,20 +1775,22 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
       return;
     }
     const widthPx = overviewRefs.trackEl.clientWidth;
-    const intervals = Math.max(1, Math.min(4, Math.floor(widthPx / AXIS_MIN_INTERVAL_PX)));
-    const format = fullRangeMs() <= DAY_MS ? formatClock : formatTick;
+    const start = dataStart.getTime();
+    const end = dataEnd.getTime();
+    // FR-27 (v2.32): a day reads 00:00 06:00 12:00 18:00 24:00.
+    const maxIntervals = Math.max(1, Math.min(6, Math.floor(widthPx / 100)));
     const ticks: HTMLElement[] = [];
-    for (let i = 0; i <= intervals; i += 1) {
-      const ratio = i / intervals;
+    for (const { time, label } of computeNiceTicks(start, end, maxIntervals, utcOffsetMs(start), formatAxisLabel)) {
+      const ratio = clamp(timeToRatio(time, start, end), 0, 1);
       const tick = document.createElement('span');
       tick.className = 'event-timeline-overview-tick';
-      if (i === 0) {
+      if (ratio * widthPx < 24) {
         tick.classList.add('event-timeline-overview-tick-first');
-      } else if (i === intervals) {
+      } else if ((1 - ratio) * widthPx < 24) {
         tick.classList.add('event-timeline-overview-tick-last');
       }
       tick.style.left = `${ratio * 100}%`;
-      tick.textContent = format(new Date(ratioToTime(ratio, dataStart.getTime(), dataEnd.getTime())));
+      tick.textContent = label;
       ticks.push(tick);
     }
     overviewAxisEl.replaceChildren(...ticks);
@@ -1909,7 +1982,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     customTimeEl.style.left = left;
     customTimeEl.style.display = visible ? '' : 'none';
     if (customTimeLabelEl !== null) {
-      customTimeLabelEl.textContent = formatTick(customTime);
+      // FR-27 (v2.32): the time of day only within a day, as in the design.
+      customTimeLabelEl.textContent = windowEnd - windowStart <= DAY_MS + TICK_END_SLACK_MS ? formatClock(customTime) : formatTick(customTime);
       // FR-25: centred on the line; only near the right end does it end there.
       customTimeLabelEl.classList.toggle('event-timeline-custom-time-label-flip', ratio > 0.92);
     }

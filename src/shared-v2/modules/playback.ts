@@ -9,12 +9,12 @@
 // and docs/window-ui/DESIGN.md for the full rationale (reported directly
 // by the user).
 
-import { mountEventTimeline, EventTimelineController, EventTimelineItem, EventTimelineRow } from '../../component/event-timeline/event-timeline';
+import { mountEventTimeline, EventTimelineController, EventTimelineItem, EventTimelineRow, EventTimelineTickUnit } from '../../component/event-timeline/event-timeline';
 import { state } from './state';
 import { changedebug, fastJsonStringfy } from './helpers';
 import { initSunapiManager } from './device';
 import { canSeekInSession, onPlayerFrameRendered, restartPlayback } from './videoControl';
-import { formatPlaybackTime, instantToSearchTime, parsePlaybackTime, wallClockToPlayerTime } from './playbackTimeZone';
+import { formatPlaybackTime, playbackDisplayOffsetMinutes, instantToSearchTime, parsePlaybackTime, wallClockToPlayerTime } from './playbackTimeZone';
 
 declare var SunapiError: any;
 declare var RTSPOverWebSocketBaseError: any;
@@ -452,6 +452,27 @@ function mergeOverlappingSameTypeResults(elements: any[]): any[] {
   return merged;
 }
 
+/** FR-7.9.13 (v3.12): the colour of a Rule's lane follows its event kind, as
+ *  in the approved design (motion amber, audio blue, face purple...), from
+ *  the rule's first EventSources `Type`. `null` when the rule has no cached
+ *  entry or an unmapped kind; the Rule-number palette applies then. */
+function kindColorClass(type: string): string | null {
+  const ruleNumber = parseInt((type ?? '').toLowerCase().match(/^rule(\d+)$/)?.[1] ?? '', 10);
+  if (Number.isNaN(ruleNumber)) {
+    return null;
+  }
+  const entry = state.dynamicRuleEntries.find((candidate: any) => Number(candidate?.Rule) === ruleNumber - 1);
+  const sourceType = String((Array.isArray(entry?.EventSources) ? entry.EventSources[0]?.Type : '') ?? '').toLowerCase();
+  if (sourceType === '') return null;
+  if (sourceType.includes('motion')) return 'evt-motiondetection';
+  if (sourceType.includes('audioanalysis') || sourceType.includes('soundclassification')) return 'evt-audioanalysis';
+  if (sourceType.includes('audio')) return 'evt-audiodetection';
+  if (sourceType.includes('face')) return 'evt-facedetection';
+  if (sourceType.includes('defocus') || sourceType.includes('tamper')) return 'evt-defocusdetection';
+  if (sourceType.includes('object') || sourceType.includes('videoanalysis') || sourceType.includes('iva')) return 'evt-videoanalysis';
+  return null;
+}
+
 function assignEventColorClass(colorAssignments: Map<string, string>, type: string): string {
   const key = (type ?? '').toLowerCase();
   if (key === 'normal') {
@@ -459,6 +480,11 @@ function assignEventColorClass(colorAssignments: Map<string, string>, type: stri
   }
   let colorClass = colorAssignments.get(key);
   if (typeof colorClass === 'undefined') {
+    const byKind = kindColorClass(type);
+    if (byKind !== null) {
+      colorAssignments.set(key, byKind);
+      return byKind;
+    }
     const ruleNumber = parseInt(key.match(/(\d+)\s*$/)?.[1] ?? '', 10);
     const index = Number.isNaN(ruleNumber) ? colorAssignments.size : ruleNumber - 1;
     const wrapped = ((index % EVENT_COLOR_CLASSES.length) + EVENT_COLOR_CLASSES.length) % EVENT_COLOR_CLASSES.length;
@@ -647,7 +673,8 @@ export function updateTimeline(
     const rows: EventTimelineRow[] = [
       // event-timeline FR-25 (window-ui FR-7.9.11, v3.08): the overview row
       // above the list and the lanes, as in the approved design.
-      { id: 'All', label: 'Overview', sublabel: 'Drag the window to zoom', overview: true },
+      // FR-7.9.13 (v3.12): "Day overview", the design's caption.
+      { id: 'All', label: 'Day overview', sublabel: 'Drag the window to zoom', overview: true },
       ...(hasNormal ? [{ id: 'Normal', label: 'Normal', colorClass: 'evt-normal', sublabel: sublabelFor('Recording', countByType.get('normal') ?? 0), listed: false }] : []),
       ...ruleGroupIds.map((type) => ({
         id: type,
@@ -760,6 +787,18 @@ export function updateTimeline(
       lastSelectedTime = { startDate, startTime, endDate, endTime };
       selectionVersion++;
       state.eventTimeline?.setSelectedTime(startDate, startTime, endDate, endTime);
+      movePlayheadIfIdle(item.start);
+    }
+
+    // FR-7.9.13 (v3.12): with nothing playing, the playhead marks where Play
+    // will start, as in the approved design (the selected event carries the
+    // orange line and its time). While a stream runs it keeps following the
+    // stream's own timestamps.
+    function movePlayheadIfIdle(time: Date): void {
+      const readyState = state.getSelectedPlayer()?.readyState;
+      if (readyState !== RTSPOverWebSocketPlayState.PLAYING && readyState !== RTSPOverWebSocketPlayState.PAUSED) {
+        state.eventTimeline?.setCustomTime(time);
+      }
     }
 
     // FR-7.6 (v3.11): a double-click on empty track space -- Selected Time
@@ -773,6 +812,7 @@ export function updateTimeline(
       lastSelectedTime = { startDate, startTime, endDate: null, endTime: null };
       selectionVersion++;
       state.eventTimeline?.setSelectedTime(startDate, startTime, null, null);
+      movePlayheadIfIdle(time);
     }
 
     // FR-7.6 v2.96 (event-timeline FR-18): a timeline this function mounted
@@ -817,6 +857,9 @@ export function updateTimeline(
       onRuleTypeChange,
       formatTick,
       formatClock,
+      // FR-7.9.13 (v3.12): round ticks in the same zone as everything else.
+      formatAxisLabel: (date: Date, unit: EventTimelineTickUnit) => formatPlaybackTime(date, unit === 'second' ? 'HH:mm:ss' : unit === 'day' ? 'MM-DD' : 'HH:mm'),
+      utcOffsetMinutes: playbackDisplayOffsetMinutes,
       onSelect: (item) => {
         // FR-7.6 (v3.02): no longer ignored while PLAYING. A single click
         // always updates Selected Time and the player's startTime/endTime
