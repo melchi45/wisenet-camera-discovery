@@ -9,12 +9,12 @@
 // and docs/window-ui/DESIGN.md for the full rationale (reported directly
 // by the user).
 
-import moment from 'moment';
 import { mountEventTimeline, EventTimelineController, EventTimelineItem, EventTimelineRow } from '../../component/event-timeline/event-timeline';
 import { state } from './state';
-import { changedebug, fastJsonStringfy, gettimezonestring } from './helpers';
+import { changedebug, fastJsonStringfy } from './helpers';
 import { initSunapiManager } from './device';
-import { onPlayerFrameRendered } from './videoControl';
+import { canSeekInSession, onPlayerFrameRendered, restartPlayback } from './videoControl';
+import { formatPlaybackTime, instantToSearchTime, parsePlaybackTime, wallClockToPlayerTime } from './playbackTimeZone';
 
 declare var SunapiError: any;
 declare var RTSPOverWebSocketBaseError: any;
@@ -41,20 +41,6 @@ declare var HTTP_STATUS_CODES: any;
  *  `[now - preset, now]` fresh, it never needs to know the previous range. */
 let manualPanelInitialized = false;
 
-/** GMT-aware, matching every other search's own `moment(...).utcOffset(...)`
- *  conversion pattern (e.g. playbackCalendar.ts's equivalent) -- `date` is
- *  interpreted in LOCAL browser time (the same "wall clock" a native
- *  `<input type="date"|"time">` would show), formatted to SUNAPI's
- *  `YYYY-MM-DD HH:mm:ss` shape first. */
-function formatManualSearchTime(date: Date): string {
-  const pad2 = (n: number) => String(n).padStart(2, '0');
-  const raw = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
-  if ((document.getElementById('use_gmt') as HTMLInputElement).checked) {
-    const timezone = gettimezonestring((document.getElementById('timezone') as HTMLInputElement).value);
-    return moment(raw).utcOffset(timezone).format('YYYY-MM-DD[T]HH:mm:ss[Z]');
-  }
-  return raw;
-}
 
 /** FR-7.1/FR-7.3 v2.0: getOverlappedIdList() then getTimeline() for
  *  `[fromDate, toDate]` -- sequenced, not concurrent, for the same reason
@@ -77,8 +63,9 @@ function runManualTimelineSearch(fromDate: Date, toDate: Date): void {
       initSunapiManager();
     }
 
-    const fromStr = formatManualSearchTime(fromDate);
-    const toStr = formatManualSearchTime(toDate);
+    // FR-7.10 (v3.11): playbackTimeZone.ts.
+    const fromStr = instantToSearchTime(fromDate);
+    const toStr = instantToSearchTime(toDate);
     const channel = Number(state.getSelectedPlayer().channel) - 1;
 
     // `state.deviceInformation.attributes` is populated deep inside
@@ -685,8 +672,9 @@ export function updateTimeline(
     const items: EventTimelineItem[] = [];
     mergedResults.forEach((timeline_element: any) => {
       try {
-        const start = new Date(timeline_element.StartTime);
-        const end = new Date(timeline_element.EndTime);
+        // FR-7.10 (v3.11): a camera's times are its own wall clock.
+        const start = parsePlaybackTime(timeline_element.StartTime);
+        const end = parsePlaybackTime(timeline_element.EndTime);
         const colorClass = assignEventColorClass(colorAssignments, timeline_element.Type);
         const item: EventTimelineItem = {
           id: String(timeline_element.Result),
@@ -712,20 +700,16 @@ export function updateTimeline(
       }
     });
 
-    function formatInDeviceZone(date: Date, format: string): string {
-      if (!(document.getElementById('use_gmt') as HTMLInputElement).checked) {
-        const timezone = gettimezonestring((document.getElementById('timezone') as HTMLInputElement).value);
-        return moment(date).utcOffset(timezone).format(format);
-      }
-      return moment(date).utcOffset(state.localGmtOffset).format(format);
-    }
+    // FR-7.10 (v3.11): the device's zone when known, else the browser's.
+    // This used the device's zone only while #use_gmt was UNchecked (when
+    // #timezone holds a stale/default value) -- the test was inverted.
     function formatTick(date: Date): string {
-      return formatInDeviceZone(date, 'MM-DD HH:mm:ss');
+      return formatPlaybackTime(date, 'MM-DD HH:mm:ss');
     }
     // event-timeline FR-25: the event list and the overview ticks show the
     // time of day only, in the same zone as the axis.
     function formatClock(date: Date): string {
-      return formatInDeviceZone(date, 'HH:mm:ss');
+      return formatPlaybackTime(date, 'HH:mm:ss');
     }
 
     // Shared by onSelect and onDoubleClick below. onSelect bails out
@@ -755,19 +739,20 @@ export function updateTimeline(
       // needed when writing them. The UI display fields below are no
       // longer read back from the player (that would now show UTC digits,
       // not local ones); they're computed independently from `item.start`/
-      // `item.end` via `moment(...).utcOffset(...)`, same as this file's
+      // `item.end` via formatPlaybackTime() (FR-7.10), same as this file's
       // string-`item.start` handling elsewhere.
       const player = state.getSelectedPlayer();
       player.startTime = item.start.toISOString();
-      const startDate = moment(item.start).utcOffset(state.localGmtOffset).format('YYYY-MM-DD');
-      const startTime = moment(item.start).utcOffset(state.localGmtOffset).format('HH:mm:ss');
+      // FR-7.10 (v3.11): same zone as the timeline's labels.
+      const startDate = formatPlaybackTime(item.start, 'YYYY-MM-DD');
+      const startTime = formatPlaybackTime(item.start, 'HH:mm:ss');
 
       let endDate: string | null = null;
       let endTime: string | null = null;
       if (item.end) {
         player.endTime = item.end.toISOString();
-        endDate = moment(item.end).utcOffset(state.localGmtOffset).format('YYYY-MM-DD');
-        endTime = moment(item.end).utcOffset(state.localGmtOffset).format('HH:mm:ss');
+        endDate = formatPlaybackTime(item.end, 'YYYY-MM-DD');
+        endTime = formatPlaybackTime(item.end, 'HH:mm:ss');
       } else {
         player.endTime = null;
       }
@@ -775,6 +760,19 @@ export function updateTimeline(
       lastSelectedTime = { startDate, startTime, endDate, endTime };
       selectionVersion++;
       state.eventTimeline?.setSelectedTime(startDate, startTime, endDate, endTime);
+    }
+
+    // FR-7.6 (v3.11): a double-click on empty track space -- Selected Time
+    // starts at `time`, with no end.
+    function applyInstantToSelectedTime(time: Date): void {
+      const player = state.getSelectedPlayer();
+      player.startTime = time.toISOString();
+      player.endTime = null;
+      const startDate = formatPlaybackTime(time, 'YYYY-MM-DD');
+      const startTime = formatPlaybackTime(time, 'HH:mm:ss');
+      lastSelectedTime = { startDate, startTime, endDate: null, endTime: null };
+      selectionVersion++;
+      state.eventTimeline?.setSelectedTime(startDate, startTime, null, null);
     }
 
     // FR-7.6 v2.96 (event-timeline FR-18): a timeline this function mounted
@@ -838,30 +836,33 @@ export function updateTimeline(
         }
       },
       onDoubleClick: (time, item) => {
-        const player = state.getSelectedPlayer();
-        if (player.readyState !== RTSPOverWebSocketPlayState.PLAYING) {
-          return;
-        }
+        // FR-7.6 (v3.11): a double-click always plays from what was
+        // double-clicked. It used to act only while PLAYING, and only by
+        // seeking: stopped or paused it did nothing, and in a session started
+        // with an end time (Selected Time from an item always has one) a seek
+        // outside that range went nowhere -- seen on a real camera, where the
+        // picked event was 1 s long and the session had already ended. Now it
+        // seeks only in an open-ended running session and otherwise restarts
+        // playback from the new Selected Time.
         try {
           // `item` (v2.14, event-timeline.ts) is only provided when the
-          // double-click actually landed on an event item -- prefer its own
-          // exact start over the pixel-derived `time` (an approximation of
-          // where the click landed, previously the only signal available
-          // here) both for the seek target below and for keeping Selected
-          // Time in sync (applyItemToSelectedTime above). A double-click on
-          // empty track space (no item under the cursor) still falls back
-          // to `time`, same as before.
+          // double-click landed on an event item -- prefer its exact start
+          // over the pixel-derived `time`. Empty track space selects `time`
+          // with no end.
           if (item !== undefined) {
             applyItemToSelectedTime(item);
+          } else {
+            applyInstantToSelectedTime(time);
           }
-          // rtsp-over-websocket's seekingTime now normalizes unconditionally
-          // to true UTC at the setter regardless of device type (see that
-          // repo's MEMORY.md) -- no more camera-only/#use_gmt-gated branch
-          // needed here.
           const seekTarget = item !== undefined ? item.start : time;
-          player.seekingTime = seekTarget.toISOString();
+          if (canSeekInSession()) {
+            // The setter normalizes to UTC (rtsp-over-websocket MEMORY.md).
+            state.getSelectedPlayer().seekingTime = seekTarget.toISOString();
+          } else {
+            restartPlayback();
+          }
         } catch (error) {
-          console.error('timeline double-click seek error:', error);
+          console.error('timeline double-click error:', error);
         }
       },
       // FR-14 (docs/event-timeline-component/SRS.md): dragging the
@@ -886,7 +887,7 @@ export function updateTimeline(
           // needed here. `displayTime` is the separate, purely-local string
           // used below for updateTimestampReadout()'s own display.
           const seekingTime = time.toISOString();
-          const displayTime = moment(time).utcOffset(state.localGmtOffset).format('YYYY-MM-DD[T]HH:mm:ss');
+          const displayTime = formatPlaybackTime(time, 'YYYY-MM-DD[T]HH:mm:ss');
           // Reported directly by the user: dragging the marker backward
           // (to an earlier point) and resuming played the stream in
           // reverse instead of forward from the new position. The most
@@ -938,8 +939,9 @@ export function updateTimeline(
           // GMT-converts a naive string itself (see that repo's MEMORY.md);
           // appending 'Z' here would instead have it wrongly trusted as
           // literal UTC.
-          player.startTime = startDate + 'T' + startTime;
-          player.endTime = endDate !== null && endTime !== null ? endDate + 'T' + endTime : null;
+          // FR-7.10 (v3.11): typed in the display zone (playbackTimeZone.ts).
+          player.startTime = wallClockToPlayerTime(startDate, startTime);
+          player.endTime = endDate !== null && endTime !== null ? wallClockToPlayerTime(endDate, endTime) : null;
           lastSelectedTime = { startDate, startTime, endDate, endTime };
           selectionVersion++;
           // Real bug fix, reported directly by the user: startTime/endTime's
@@ -1001,9 +1003,9 @@ export function updateTimeline(
  *  `isUtcDigits` parameter -- `true` means `dateStr`/`timeStr` are true-UTC
  *  digits (`'Z'` appended), `false` means they're local-styled digits
  *  instead (same convention this component's own timeline items already
- *  use: `updateTimeline()`'s `new Date(timeline_element.StartTime)` parses
- *  SUNAPI's bare, timezone-less `"YYYY-MM-DD HH:mm:ss"` wire format as LOCAL
- *  time -- standard JS Date parsing of an unsuffixed string, see
+ *  use: `updateTimeline()`'s `parsePlaybackTime(timeline_element.StartTime)`
+ *  reads SUNAPI's bare, timezone-less `"YYYY-MM-DD HH:mm:ss"` wire format in
+ *  the Playback zone (FR-7.10 v3.11; plain local-time parsing before), see
  *  `tools/mock-sunapi-server/server.js`'s `formatLocalSunapiTime()` comment,
  *  confirmed against a real device). Getting this wrong in either direction
  *  shifts the reconstructed instant by this machine's own UTC offset
@@ -1090,7 +1092,8 @@ function updateTimestampReadout(dateStr: string, timeStr: string, isUtcDigits: b
     }
   }
 
-  const markerDate = new Date(dateStr + 'T' + timeStr + (isUtcDigits ? 'Z' : ''));
+  // FR-7.10 (v3.11): local digits are read in the same zone as the items.
+  const markerDate = isUtcDigits ? new Date(dateStr + 'T' + timeStr + 'Z') : parsePlaybackTime(dateStr + ' ' + timeStr);
   state.eventTimeline?.setCustomTime(moveTimelineMarker ? markerDate : null);
 }
 

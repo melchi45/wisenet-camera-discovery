@@ -148,6 +148,7 @@
 | 2.31 | 2026-12-23 | Youngho Kim | SRS.md v3.08 FR-7.9.11: `updateTimeline()` labels the overview row "Overview" with the sublabel "Drag the window to zoom" and passes `formatClock`, which shares a new `formatInDeviceZone()` with `formatTick` so both read `use_gmt`/`timezone` the same way. Layout itself is in the component (event-timeline DESIGN v2.26). |
 | 2.32 | 2026-12-23 | Youngho Kim | SRS.md v3.09 FR-7.9.12: no page code change -- the toolbar is the component's (event-timeline DESIGN v2.27). Tests that use Has End Time (TC-81e, video-playback-audio TC-17) now open the popover first. |
 | 2.33 | 2026-12-23 | Youngho Kim | SRS.md v3.10 FR-12.11: new `modules/localDiscoveryServerSettings.ts`, mounted from `debugPanels.ts`; `.sd-settings-section` styles in `settings-dashboard.css`. Uses `chrome.storage` instead of the dashboard's `localStorage` because the service worker acts on it. New "FR-12.11" section and deviation entry below. See `docs/local-ws-discovery-server/DESIGN.md`. |
+| 2.34 | 2026-12-23 | Youngho Kim | SRS.md v3.11 FR-7.10/FR-7.6: new `modules/playbackTimeZone.ts` owns every Playback time conversion (`formatPlaybackTime`, `parsePlaybackTime`, `wallClockToSearchTime`, `instantToSearchTime`, `wallClockToPlayerTime`); `playbackCalendar.ts`'s `applyCalendarGmtConversion`/`formatDateForCalendarSearch` and `playback.ts`'s `formatManualSearchTime` are gone. `onDoubleClick` plays from what was double-clicked via `videoControl.ts`'s new `canSeekInSession()` (PLAYING, open-ended session) / `restartPlayback()` (`runAfterStop(playIfReady)`); `playingSession` records `hasEnd`. New deviation row. See "FR-7.10: Playback time zone" below. |
 
 ## `src/shared-v2/` module structure
 
@@ -1344,7 +1345,44 @@ use `subscribePlayerEvent(type, handler)` and identify the player via `event.tar
 FR-4.12's stream indicator never updated before v2.13. The root fix belongs in the player package
 (sibling repo), not here.
 
+## FR-7.10: Playback time zone (`src/shared-v2/` only)
+
+**Why.** Checked on a real camera (TNM-C2712TDR, KST, `#use_gmt` on, `#timezone` 9) against the
+approved design: the day's timeline ran 09:00–08:59, list entries and the Selected Time they set
+disagreed by nine hours. Three bugs, each hidden by the others:
+
+- The Calendar search built `moment(raw).utcOffset(tz).format('...[Z]')`: the device's digits
+  labelled `Z`. The search itself was right only because the player package's `buildTimelineUri`
+  strips `T`/`Z` for cameras (a curl query with a real `Z` is taken as UTC by the camera: 333
+  results instead of 807 for the same day).
+- `dataRange = new Date(strSearchStartTime)` then parsed that string as UTC: the extent was shifted.
+- `formatTick`'s `#use_gmt` test was inverted, and items (`new Date(StartTime)`) were read in the
+  browser's zone rather than the device's.
+
+**What.** `modules/playbackTimeZone.ts` is the one place that knows the zone:
+
+| Function | Input → output |
+|---|---|
+| `playbackDisplayOffset()` | `gettimezonestring(#timezone)` when `#use_gmt` is checked, else `state.localGmtOffset` |
+| `formatPlaybackTime(date, fmt)` | instant → digits in that offset (axis, clock, readout, Selected Time) |
+| `parsePlaybackTime(text)` | `Z`/offset strings → that instant; zone-less → read in that offset |
+| `wallClockToSearchTime(raw)` | camera or no device offset: `raw`; NVR: UTC `...THH:mm:ssZ` |
+| `instantToSearchTime(date)` | presets/manual flow: NVR → UTC `Z`; camera → device digits |
+| `wallClockToPlayerTime(d, t)` | Selected Time → ISO UTC with an offset, else `dTt` |
+
+**Double-click (FR-7.6 v3.11).** `onDoubleClick` applies the item (or `applyInstantToSelectedTime`
+for empty track) and then seeks only when `canSeekInSession()` holds (PLAYING and the session was
+opened without an end time, captured as `playingSession.hasEnd`); otherwise `restartPlayback()`
+stops if needed and presses Play once STOPPED. The bumped selection version keeps FR-6.9's resume
+from overriding the pick.
+
 ## Deviations from legacy behavior (intentional, listed so equivalence tests don't chase them)
+
+- **Playback times follow the device's zone and a double-click always plays (v3.11).** The legacy
+  page has the same inverted `#use_gmt` test and UTC parse of the search range, so its timeline is
+  shifted by the device offset when the browser is in another zone, and its double-click does
+  nothing unless already playing. The new page shows device wall-clock time throughout (FR-7.10) and
+  plays from a double-click in every state (FR-7.6). Asserted by TC-103/TC-104 on the new page only.
 
 - **`changefullscreen` no longer re-toggles fullscreen (FR-11.1 v3.03).** The legacy page binds its
   toggle to both the `#fullscreen` click and the player's `changefullscreen`, so every enter/leave

@@ -4478,3 +4478,31 @@ a localhost socket is reachable by every page the user visits. Spec: `docs/local
   `DEF_RES_SCAN_EXT` packet (`tests/unit/native-host-discovery-server.test.js`).
 - Open: Chrome Local Network Access behavior for a public `https://` page -> `ws://127.0.0.1` is
   unverified, which is why the GitHub Pages demo does not fall back to this server yet.
+
+## Playback times: device wall clock, and three bugs that hid each other (2026-12-23)
+
+Found on a real camera (TNM-C2712TDR, KST, `POSIXTimeZone=STWT-9`) while checking the timeline
+against the approved design: the day's timeline ran 09:00–08:59 and list entries disagreed with the
+Selected Time they set. Three bugs, each masking the others:
+
+- The Calendar search formatted the device's local digits with a `Z` suffix. It still found the
+  right recordings only because `@melchi45/rtsp-over-websocket`'s `buildTimelineUri` strips `T`/`Z`
+  from `FromDate`/`ToDate` when `deviceType === "camera"`; the camera reads digits as local time and
+  answers with zone-less local strings. A curl query with a real `Z` IS taken as UTC by the camera
+  (333 results for `T00:00:00Z ~ T23:59:59Z` vs 807 for the local day). So "fixing" the search to real
+  UTC + `Z` breaks it for cameras -- the first attempt here did exactly that.
+- `new Date(strSearchStartTime)` parsed that `Z` string as UTC, shifting the timeline extent.
+- `formatTick`'s `#use_gmt` test was inverted, and items were parsed in the browser's zone.
+
+All conversions now live in `src/shared-v2/modules/playbackTimeZone.ts` (FR-7.10). Zone-less device
+strings are always read in the device offset; tests that care run the browser in UTC (TC-103), since
+the dev machine is itself in KST and would hide the bug.
+
+Same session, FR-7.6: a timeline double-click only ever seeked, and only while PLAYING. A session
+opened with an end time (every item click sets one) ignores a seek outside that range, so the
+double-click "did nothing". It now plays in every state: seek only for an open-ended session,
+otherwise stop + play (`restartPlayback()`).
+
+Event list horizontal scrollbar: `.event-timeline-list-item` is a `<button>` with `width: 100%`; the
+padding (content-box) and the page's 1px button margin overflowed the list. `box-sizing:
+border-box` alone left 2px -- the margin was found only by measuring in TC-105.

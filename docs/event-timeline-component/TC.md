@@ -41,6 +41,7 @@
 | 1.24 | 2026-12-22 | Youngho Kim | Added TC-34 for FR-23.5 (SRS v2.28). |
 | 1.25 | 2026-12-23 | Youngho Kim | Added TC-35 for FR-25 (SRS v2.29); TC-34 now runs at 1600 px, where the list is collapsed and the body has no minimum height. |
 | 1.26 | 2026-12-23 | Youngho Kim | Added TC-36 for FR-26 (SRS v2.30). TC-81e/TC-17 open the end popover before using Has End Time; TC-93 checks the "Selected time" caption on a wide host (the group captions are off-screen at every width now). |
+| 1.27 | 2026-12-23 | Youngho Kim | Added TC-37 for FR-24.6/FR-26.4 (SRS v2.31). |
 
 ## Method
 
@@ -90,6 +91,7 @@ checks the resulting *state* — window width, active preset, selected item — 
 | TC-34 | FR-23.5 (card placement, v2.28) | As TC-29 | Hover an item of the last row, then one of the first row | Last row: the card ends above the item, inside the widget, with `event-timeline-tooltip-above`; first row: under the item, inside the widget, without it. `docs/window-ui/TC.md` TC-99. |
 | TC-35 | FR-25 (design layout, v2.29) | Calendar day search with routed items (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00), viewport 2400×1000, then 1600×1000 | Read the overview block, the list and a lane | The overview row is the only child row of `.event-timeline > .event-timeline-overview`, none in the body; label "Overview", sublabel "Drag the window to zoom"; ≥ 2 `HH:mm:ss` overview ticks; its label column is as wide as the list. Entries show `HH:mm:ss` with a `MM-DD HH:mm:ss` tooltip; the header range reads `HH:mm:ss – HH:mm:ss`. A lane has a dot with an `evt-` class and a 36 px track; gridlines = axis ticks. At 1600 the list is hidden and the label column is as wide as the lane labels. (window-ui TC-100) |
 | TC-36 | FR-26 (design toolbar, v2.30) | Calendar day search with routed items (Normal 09:00–20:00, Rule1 10:00–10:30), viewport 1600×1000 | Read the toolbar; click the Rule1 bar; open/close the end popover (button, Escape, outside press); uncheck Has End Time | `toolbar-right` holds nav, presets, zoom in that order and the axis spacer has no nav; the five groups share one row; the toggle is named "Event list". End button "+ End", popover and checkbox hidden; after the click the button reads `→ <#selected_end_time>`; the popover opens with Has End Time checked, `aria-expanded` follows, Escape and an outside press close it; unchecking returns the button to "+ End". (window-ui TC-101) |
+| TC-37 | FR-24.6, FR-26.4 (v2.31) | Calendar day search with routed items, viewport 2400×1000 | Read the list's scroll width; set the host to 940 px | The list's `scrollWidth` is at most its `clientWidth`; the toolbar groups share one row at 940 px. (window-ui TC-105) |
 
 ## Not covered here
 

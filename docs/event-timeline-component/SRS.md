@@ -45,6 +45,7 @@
 | 2.28 | 2026-12-22 | Youngho Kim | FR-23.5: the hover card goes above the item when it would run past the widget's bottom (the last row's items, cut off by the host). Found checking a real camera's single Rule12 row. |
 | 2.29 | 2026-12-23 | Youngho Kim | New FR-25: the layout of the approved design (proposal D, timeline redesign step 4 part A). The overview becomes its own row above the list and the rows, with tick labels and a label column as wide as the list; the list is 300 px with time-of-day entries and the window's range in its header; lanes are 36 px with 18 px bars, a colour dot and gridlines; the playhead label sits above the lanes. New `formatClock` option. Requested by the user after comparing the shipped widget with the design. |
 | 2.30 | 2026-12-23 | Youngho Kim | New FR-26: the toolbar of the approved design (timeline redesign step 4 part B). One row: start date and a "Selected time" chip, Rule, Overlapped Id; previous/next event with the list toggle (moved from under the row labels, FR-24.3), the presets and the zoom group. The end time moved into a popover opened from the chip (FR-11's fields and ids unchanged). Captions off-screen at every width; the zoom readout also off-screen at most 900 px. |
+| 2.31 | 2026-12-23 | Youngho Kim | Checked against the approved design on a real camera: FR-24.6 (new) list entries never overflow the list (it drew a horizontal scrollbar); FR-25.8 (new) the overview collapse button is 18 px; FR-26.4 the compact toolbar applies up to 1000 px (was 900), so it keeps one row at about 940 px. |
 
 ## Interface
 
@@ -406,6 +407,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   4. On hosts at most 900 px wide the list is collapsed and the toggle opens it; wider, it shows by
      default and the toggle hides it. The toggle's `aria-expanded` follows what is on screen.
   5. Without `eventList`, nothing of this is built or shown; the toolbar is unchanged either way.
+  6. (v2.31) Entries are never wider than the list: the list does not scroll sideways.
 
 - **FR-25 (design layout, v2.29)**: step 4 of the timeline redesign, part A -- the layout of the
   approved design (proposal D). No id, class or behavior of FR-1..FR-24 changes.
@@ -431,6 +433,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   6. The playhead's time label is centred above the lanes (the rows area has room above for it)
      instead of beside the line inside the first lane; near the right end it ends at the line.
   7. Hover cards (FR-23) are delegated from the widget's root, so overview items keep theirs.
+  8. (v2.31) The overview row's collapse button is 18 px wide with a 12 px glyph, as in the design.
 
 - **FR-26 (design toolbar, v2.30)**: step 4 of the timeline redesign, part B -- the toolbar of the
   approved design. Ids and the Selected Time contract (FR-11, `onSelectedTimeChange`,
@@ -448,10 +451,10 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
      `aria-expanded` follows it. `setSelectedTime()` and edits update the button's text.
   3. The list toggle is an icon button (☰, accessible name "Event list").
   4. The group captions ("Last", "Zoom") and the Rule/Overlapped Id captions are off-screen at every
-     width (still in the DOM text; every control keeps its own accessible name). At most 900 px
-     wide the "Selected time" caption and the zoom readout are off-screen too and the preset
-     segments tighten, so the toolbar keeps one row at the usual width under the video (~780 px).
-     Between about 900 and 960 px it may wrap to two rows.
+     width (still in the DOM text; every control keeps its own accessible name). At most 1000 px
+     wide (900 px before v2.31) the "Selected time" caption and the zoom readout are off-screen too
+     and the preset segments and group gaps tighten, so the toolbar keeps one row at the usual
+     width under the video (~780 px) and at about 940 px.
 
 ## Non-functional requirements
 

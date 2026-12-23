@@ -152,6 +152,7 @@
 | 3.08 | 2026-12-23 | Youngho Kim | FR-7.9.11: the Event Timeline takes the layout of the approved design (event-timeline FR-25): an "Overview" row above the list and the lanes, a 300 px list with time-of-day entries and the window's range, 36 px lanes with colour dots and gridlines. `formatClock` uses the same zone as the axis. Requested by the user, who found the design not applied. |
 | 3.09 | 2026-12-23 | Youngho Kim | FR-7.9.12: the Event Timeline toolbar follows the approved design (event-timeline FR-26): one row with the start date and a "Selected time" chip, Rule, Overlapped Id, then ‹ ☰ ›, the presets and the zoom buttons; the end time moved into a popover opened from the chip. |
 | 3.10 | 2026-12-23 | Youngho Kim | Added FR-12.11 (`src/shared-v2/`-only, extension only): a "Local WebSocket discovery server" section in the ⚙️ Settings dashboard, controlling the native host's new opt-in `ws://127.0.0.1:<port>/discover` server that runs alongside `externally_connectable`. Requested directly by the user. Full spec in `docs/local-ws-discovery-server/`. See DESIGN.md v2.33. |
+| 3.11 | 2026-12-23 | Youngho Kim | New FR-7.10: Playback times are the device's wall clock whatever zone the browser is in (search ranges, the timeline extent and axis, items, the list, Selected Time). Found on a real camera (KST) from a browser checked against the approved design: the timeline ran 09:00–08:59 and list times and Selected Time disagreed. FR-7.6: a double-click now always plays from what was double-clicked -- stopped or paused it starts playback, in a session started with an end time it stops and plays again, only an open-ended session is seeked; before, it acted only while PLAYING and only by seeking, which a session with an end time ignores. |
 
 ## Conventions
 
@@ -886,7 +887,12 @@
   no effect; re-seeking to the current position (not `startTime`) picks up the new range without
   jumping playback back to the start. **As of v3.02** a single click is no longer ignored while
   `PLAYING`: it updates Selected Time and the player's `startTime`/`endTime` (setters only), without
-  seeking -- double-click still seeks; FR-6.9 v3.02 keeps that pick through Stop. As of v1.18 (preserved through the v2.0 move)
+  seeking -- double-click still seeks; FR-6.9 v3.02 keeps that pick through Stop. **As of v3.11** a
+  double-click always plays from what was double-clicked (the item's start, else the time under the
+  pointer, which then becomes Selected Time with no end): stopped or paused, it presses Play; while
+  `PLAYING` a session started with an end time is stopped and played again (a seek cannot leave the
+  range that session was opened with), and only an open-ended session is seeked
+  (`videoControl.ts`'s `canSeekInSession()`/`restartPlayback()`). As of v1.18 (preserved through the v2.0 move)
   this sets and enables **both** Start and End Time for every item, `"Normal"`-classed items
   included — a DEVIATION from `src/shared/`'s legacy behavior, which nulled `endTime` and disabled
   End Time specifically for `"Normal"`-classed items, with no documented rationale, even though
@@ -1279,6 +1285,24 @@
      Has End Time and the end date/time are in a popover opened from the chip's end button, which
      shows the end time while one is set (an item click sets one, FR-7.6). Nothing about what plays
      changes. `docs/event-timeline-component/SRS.md` FR-26.
+
+- **FR-7.10 (v3.11, `src/shared-v2/` only): Playback times are device wall-clock time.**
+  1. When `#use_gmt` is checked (a camera's `date` info sets it, with `#timezone` = its offset),
+     every Playback time shown or entered is the device's wall clock: the timeline extent and axis
+     ticks, item positions, list entries and the window range, the playhead readout and Selected
+     Time. Otherwise the browser's own offset (`state.localGmtOffset`) is used, as before.
+  2. A zone-less time string from the device (Timeline `StartTime`/`EndTime`, the search range
+     itself) is read in that zone, never in the browser's zone. A string with `Z` or an offset is
+     taken as the instant it names.
+  3. Camera searches send the device's own digits (`YYYY-MM-DD HH:mm:ss`): the player package
+     strips `T`/`Z` from `FromDate`/`ToDate` for cameras and the camera reads them as local time. A
+     Calendar day searches `00:00:00`–`23:59:59` of that day on the device. NVR searches with an
+     offset send UTC (`YYYY-MM-DDTHH:mm:ssZ`).
+  4. Selected Time is handed to the player as an instant (ISO UTC) when an offset is known, else as
+     the zone-less `YYYY-MM-DDTHH:mm:ss` the player converts itself.
+  5. Verified on a real camera (TNM-C2712TDR, KST): the day's timeline runs 00:00:00–23:59:59, a list
+     entry and the Selected Time it sets read the same digits, and the video OSD matches the
+     readout. `modules/playbackTimeZone.ts`.
 
 ## FR-8: Audio
 

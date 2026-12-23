@@ -903,6 +903,7 @@
 
 .event-timeline-list-scroll {
   position: relative;
+  overflow-x: hidden;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -1040,6 +1041,12 @@
   padding: 0 10px 14px 0;
 }
 
+.event-timeline-overview-row .event-timeline-collapse-btn {
+  /* FR-25.8 (v2.31): it read as a stray dot at 9 px. */
+  width: 18px;
+  font-size: 12px;
+}
+
 .event-timeline-overview-row .event-timeline-row-label {
   font-size: 11px;
   text-transform: none;
@@ -1122,6 +1129,11 @@
 }
 
 .event-timeline-list-item {
+  /* FR-24.6 (v2.31): border-box and no margin, or width 100% plus the
+     padding (and the page's 1px button margin) overflowed the list and drew
+     a horizontal scrollbar under it. */
+  box-sizing: border-box;
+  margin: 0;
   grid-template-columns: 8px 62px minmax(0, 1fr) auto;
   gap: 10px;
   height: 30px;
@@ -1388,10 +1400,12 @@
   min-width: 128px;
 }
 
-/* FR-26: at the usual width under the video (<= 900 px) the zoom factor
-   readout goes off-screen (the design has none; it stays the zoom group's
-   text) and the preset segments tighten, so the toolbar keeps one row. */
-@container (max-width: 900px) {
+/* FR-26: at the usual widths under the video the zoom factor readout goes
+   off-screen (the design has none; it stays the zoom group's text) and the
+   preset segments tighten, so the toolbar keeps one row. FR-26.5 (v2.31):
+   up to 1000 px, not 900 -- a 1920 px screen gives the widget ~940 px, where
+   the toolbar still wrapped to two rows on a real camera. */
+@container (max-width: 1000px) {
   .event-timeline-zoom-readout {
     position: absolute;
     width: 1px;
