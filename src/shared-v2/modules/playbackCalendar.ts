@@ -11,15 +11,15 @@
 // (playback.ts imports nothing from here), so this file's existence adds
 // zero risk to that module's existing behavior/tests.
 
-import moment from 'moment';
 import { mountCalendar, CalendarController } from '../../component/calendar/calendar';
 import { mountEventTimeline } from '../../component/event-timeline/event-timeline';
 import { state } from './state';
-import { changedebug, fastJsonStringfy, gettimezonestring } from './helpers';
+import { changedebug, fastJsonStringfy } from './helpers';
 import { parseRecordedDaysFromCalendarSearch, updateTimeline, clearSelectedTime, updateManualPlaybackPanelVisibility } from './playback';
 import { noteDeviceInfo } from './connectionPanel';
 import { cachedSearch, searchCacheKey } from './searchCache';
 import { setPlaybackLayout } from './dynamicLayout';
+import { instantToSearchTime, parsePlaybackTime, wallClockToSearchTime } from './playbackTimeZone';
 
 // SUNAPI's own documented attributes.cgi `Language` parameter enum (FR-7.8.1)
 // -- not server-fetched, since no endpoint returns "which languages does
@@ -532,8 +532,10 @@ function onCalendarDayClick(year: number, month: number, day: number): void {
     setCalendarCollapsed(true, dayStr);
     setCalendarPopupOpen(false, pickedFromPopup);
     runOverlappedAndTimelineSearch(
-      applyCalendarGmtConversion(dayStr + ' 00:00:00'),
-      applyCalendarGmtConversion(dayStr + ' 23:59:59'),
+      // FR-7.10 (v3.10): the day in the device's zone, converted to UTC
+      // when that zone is known (playbackTimeZone.ts).
+      wallClockToSearchTime(dayStr + ' 00:00:00'),
+      wallClockToSearchTime(dayStr + ' 23:59:59'),
       true,
     );
   } catch (error) {
@@ -541,24 +543,6 @@ function onCalendarDayClick(year: number, month: number, day: number): void {
   }
 }
 
-/** GMT-aware, matching FR-7.1's own equivalent conversion -- `raw` is
- *  `YYYY-MM-DD HH:mm:ss` (local wall-clock components), converted to
- *  SUNAPI's `YYYY-MM-DD[T]HH:mm:ss[Z]` shape if `#use_gmt` is checked. */
-function applyCalendarGmtConversion(raw: string): string {
-  if ((document.getElementById('use_gmt') as HTMLInputElement).checked) {
-    const timezone = gettimezonestring((document.getElementById('timezone') as HTMLInputElement).value);
-    return moment(raw).utcOffset(timezone).format('YYYY-MM-DD[T]HH:mm:ss[Z]');
-  }
-  return raw;
-}
-
-/** For the Event Timeline's own preset-button clicks (FR-7.8.2 v2.0) --
- *  `date` is interpreted in local browser time, same as
- *  playback.ts's formatManualSearchTime(). */
-function formatDateForCalendarSearch(date: Date): string {
-  const pad2 = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
-}
 
 /** The date range this flow's last search actually used -- no DOM field
  *  tracks it any more (`#calendar_start_date`/etc. were removed along
@@ -723,7 +707,8 @@ function runCalendarTimelineSearch(): void {
         if (typeof timeline !== 'undefined') {
           updateTimeline(
             timeline.TimeLineSearchResults, onCalendarRangePresetSelect,
-            { start: new Date(strSearchStartTime), end: new Date(strSearchEndTime) },
+            // FR-7.10 (v3.10): the bounds are device wall clock, not UTC.
+            { start: parsePlaybackTime(strSearchStartTime), end: parsePlaybackTime(strSearchEndTime) },
             currentOverlappedIds, overlappedId,
             currentRuleTypeOptions, currentRuleTypeValue, onRuleTypeChange,
           );
@@ -745,8 +730,8 @@ function runCalendarTimelineSearch(): void {
  *  previously-clicked day's 00:00:00-23:59:59. */
 function onCalendarRangePresetSelect(fromDate: Date, toDate: Date): void {
   runOverlappedAndTimelineSearch(
-    applyCalendarGmtConversion(formatDateForCalendarSearch(fromDate)),
-    applyCalendarGmtConversion(formatDateForCalendarSearch(toDate)),
+    instantToSearchTime(fromDate),
+    instantToSearchTime(toDate),
   );
 }
 

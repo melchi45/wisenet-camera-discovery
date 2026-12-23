@@ -17,8 +17,8 @@ async function openNewPage(browser: any): Promise<Page> {
 
 /** Same bootstrap as playback-calendar.spec.ts: Playback + SUNAPI On against
  *  the mock server, then a Calendar day click so #timeline is populated. */
-async function openPlaybackWithTimeline(browser: any, overlappedIds?: string[], beforeGoto?: (page: Page) => Promise<void>): Promise<Page> {
-  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+async function openPlaybackWithTimeline(browser: any, overlappedIds?: string[], beforeGoto?: (page: Page) => Promise<void>, contextOptions: Record<string, unknown> = {}): Promise<Page> {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, ...contextOptions });
   const page = await context.newPage();
   await page.route('https://img.icons8.com/**', (route: any) => route.abort());
   if (beforeGoto !== undefined) {
@@ -1105,6 +1105,138 @@ test.describe('event-timeline FR-26 design toolbar (new page only)', () => {
     await expect(endToggle).toHaveText('+ End');
     await page.mouse.click(5, 5);
     await expect(popover).toBeHidden();
+    await page.context().close();
+  });
+});
+
+// TC-102 -- SRS FR-7.10 (v3.10): Playback times are the device's wall clock,
+// whatever zone the browser is in. The mock camera is at GMT+09:00 and the
+// browser runs in UTC here. A camera search sends the device's own digits
+// (the player package strips T/Z for cameras), the camera answers in the same
+// digits, and the timeline, the list and Selected Time show those digits.
+test.describe('FR-7.10 Playback time zone (new page only)', () => {
+  test('TC-102: browser in UTC, camera at +09:00 -- the search, the window range, list entries and Selected Time use device digits', async ({ browser }) => {
+    const requests: { from: string; to: string }[] = [];
+    const page = await openPlaybackWithTimeline(browser, undefined, async (p) => {
+      await p.setViewportSize({ width: 2400, height: 1000 });
+      await p.route(/msubmenu=timeline/, async (route: any) => {
+        const params = new URL(route.request().url()).searchParams;
+        const from = params.get('FromDate') ?? '';
+        requests.push({ from, to: params.get('ToDate') ?? '' });
+        const day = from.slice(0, 10);
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ TimeLineSearchResults: [{ Channel: 0, Results: [
+          { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 20:00:00` },
+          { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+        ] }] }) });
+      });
+    }, { timezoneId: 'UTC' });
+    expect(await page.evaluate(() => new Date().getTimezoneOffset())).toBe(0);
+    const day = requests[0].from.slice(0, 10);
+    expect(requests[0]).toEqual({ from: `${day} 00:00:00`, to: `${day} 23:59:59` });
+
+    await expect(page.locator('#timeline .event-timeline-list-range')).toHaveText('00:00:00 – 23:59:59');
+    const entry = page.locator('#timeline .event-timeline-list-item').first();
+    await expect(entry.locator('.event-timeline-list-time')).toHaveText('10:00:00');
+    await entry.click();
+    await expect.poll(() => selected(page)).toBe('10:00:00');
+    await expect(page.locator('#selected_end_time')).toHaveValue('10:30:00');
+    await page.context().close();
+  });
+});
+
+// TC-103 -- SRS FR-7.6 (v3.10): a double-click always plays from what was
+// double-clicked. Stopped, it plays at once; in a session started with an end
+// time it stops and plays again (a seek cannot leave that range); in an
+// open-ended session it seeks. Player state is faked as in TC-81c.
+test.describe('FR-7.6 timeline double-click (new page only)', () => {
+  const eventItems = (day: string) => [
+    { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 20:00:00` },
+    { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+    { Result: 3, Type: 'Rule2', StartTime: `${day} 12:00:00`, EndTime: `${day} 12:10:00` },
+    { Result: 4, Type: 'Rule1', StartTime: `${day} 15:00:00`, EndTime: `${day} 15:20:00` },
+  ];
+  const bar = (page: Page, id: string) => page.locator(`#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="${id}__group"]`);
+  const calls = (page: Page) => page.evaluate(() => (window as any).__calls);
+  const setFake = (page: Page, name: 'PLAYING' | 'STOPPED', hasEnd?: boolean) => page.evaluate(({ name, hasEnd }) => {
+    const w = window as any;
+    w.__fakeState = w.RTSPOverWebSocketPlayState[name];
+    if (hasEnd !== undefined) w.__fakeEnd = hasEnd ? '2026-01-01T00:00:00' : null;
+  }, { name, hasEnd });
+
+  test('TC-103: stopped -> play; playing with an end -> stop, then play on STOPPED; open-ended -> seek', async ({ browser }) => {
+    let day = '';
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, (d) => { day = d; return eventItems(d); }));
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await dispatchState(page, 'STOPPED'); // enables #play_button
+    await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const w = window as any;
+      w.__calls = { play: 0, stop: 0, seek: [] as string[] };
+      w.__fakeState = w.RTSPOverWebSocketPlayState.STOPPED;
+      w.__fakeEnd = null;
+      Object.defineProperty(el, 'readyState', { configurable: true, get: () => w.__fakeState });
+      Object.defineProperty(el, 'endTime', { configurable: true, get: () => w.__fakeEnd, set: () => {} });
+      Object.defineProperty(el, 'seekingTime', { configurable: true, get: () => null, set: (v: string) => { w.__calls.seek.push(v); } });
+      el.play = () => { w.__calls.play++; };
+      el.stop = () => { w.__calls.stop++; };
+    });
+
+    // Stopped: plays the double-clicked event at once.
+    await bar(page, '2').dblclick();
+    await expect.poll(() => selected(page)).toBe('10:00:00');
+    expect(await calls(page)).toEqual({ play: 1, stop: 0, seek: [] });
+
+    // Playing a session with an end: stop first, play again on STOPPED.
+    await setFake(page, 'PLAYING', true);
+    await dispatchState(page, 'PLAYING');
+    await bar(page, '3').dblclick();
+    await expect.poll(() => selected(page)).toBe('12:00:00');
+    expect(await calls(page)).toEqual({ play: 1, stop: 1, seek: [] });
+    await setFake(page, 'STOPPED');
+    await dispatchState(page, 'STOPPED');
+    expect(await calls(page)).toEqual({ play: 2, stop: 1, seek: [] });
+    await expect.poll(() => selected(page)).toBe('12:00:00');
+
+    // Playing an open-ended session: seek to the event's start, no stop.
+    await setFake(page, 'PLAYING', false);
+    await dispatchState(page, 'PLAYING');
+    await bar(page, '4').dblclick();
+    await expect.poll(() => selected(page)).toBe('15:00:00');
+    const expected = await page.evaluate((d) => {
+      // Device digits at GMT+09:00 (the mock camera's zone) as an instant.
+      const [y, m, dd] = d.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, dd, 15 - 9, 0, 0)).toISOString();
+    }, day);
+    expect(await calls(page)).toEqual({ play: 2, stop: 1, seek: [expected] });
+    await page.context().close();
+  });
+});
+
+// TC-104 -- event-timeline FR-24.6/FR-26.5 (v2.31): the list never scrolls
+// sideways, and the toolbar stays on one row with the widget about 940 px wide.
+test.describe('event-timeline list width and compact toolbar (new page only)', () => {
+  const eventItems = (day: string) => [
+    { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 20:00:00` },
+    { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+    { Result: 3, Type: 'Rule2', StartTime: `${day} 12:00:00`, EndTime: `${day} 12:10:00` },
+  ];
+
+  test('TC-104: no horizontal scroll in the list; one toolbar row at a 940 px widget', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, async (p) => {
+      await p.setViewportSize({ width: 2400, height: 1000 });
+      await routeTimeline(p, eventItems);
+    });
+    const scroll = page.locator('#timeline .event-timeline-list-scroll');
+    await expect(scroll).toBeVisible();
+    const widths = await scroll.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(widths.scroll).toBeLessThanOrEqual(widths.client);
+
+    await page.locator('#timeline').evaluate((el) => { (el as HTMLElement).style.width = '940px'; });
+    await expect.poll(() => page.evaluate(() => {
+      const tops = ['.event-timeline-selected-time', '.event-timeline-rule-type', '.event-timeline-nav', '.event-timeline-presets', '.event-timeline-zoom-controls']
+        .map((selector) => { const r = document.querySelector('#timeline ' + selector)!.getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+      return Math.max(...tops) - Math.min(...tops);
+    })).toBeLessThanOrEqual(4);
     await page.context().close();
   });
 });
