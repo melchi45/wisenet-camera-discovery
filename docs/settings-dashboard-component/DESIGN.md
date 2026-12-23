@@ -17,6 +17,7 @@
 | 1.1 | 2026-09-16 | Youngho Kim | Documented the body height-budgeting fix below — `#app_header` sitting in normal flow above `#container` was overflowing `html`/`body`'s fixed 100%-viewport height by the header's own rendered height, silently clipped (not scrolled) by `window.css`'s `overflow: hidden`, permanently hiding the bottom of `#control-panel` (worst-case: the last, "ONVIF Information" collapsible panel). User-reported with a screenshot. |
 | 1.2 | 2026-12-16 | Youngho Kim | SRS FR-10: third store `getOnvifToastSettings()`/`setOnvifToastSettings()`/`onOnvifToastSettingsChanged()` and three more form rows, consumed by `src/shared-v2/modules/onvifEventToast.ts`. |
 | 1.3 | 2026-12-23 | Youngho Kim | Noted the one section in `#settings_form` that is not this component's: `src/shared-v2/modules/localDiscoveryServerSettings.ts` (window-ui FR-12.11) appends an extension-only section backed by `chrome.storage`, not this store. See "Sections owned by other modules". |
+| 1.4 | 2026-12-23 | Youngho Kim | A second section in `#settings_form` that is not this component's: `src/shared-v2/modules/startupWindowSettings.ts` (window-ui FR-12.12) appends an extension-only "Browser startup" section stored in `chrome.storage.local`, before the FR-12.11 one. This component is unchanged. |
 
 ## Sections owned by other modules
 

@@ -4566,3 +4566,21 @@ picks the source (`?transport=auto|extension|ws`, auto = extension first, WS on 
 static-demo build, so `tools/static-demo-ws-check/check.js` drives it end to end (served on
 `http://localhost`). The real `https://` Pages origin and Chrome's Local Network Access behavior for it
 are still unverified (TC-LDS-17).
+
+## Opening the window at browser startup: onStartup is not enough (2026-12-23)
+
+window-ui FR-12.12 ("Open this window when the browser starts", ⚙️ Settings, `chrome.storage.local`
+`openWindowOnStartup`). Checked in Edge Canary:
+
+- An unpacked extension loaded with `--load-extension` gets `onInstalled` reason `install` on every
+  browser start and never `chrome.runtime.onStartup`. A persisted "Load unpacked" install should get
+  `onStartup`, but that path could not be automated here. So `background.ts` decides on "first run of
+  the service worker in this browser session" (`chrome.storage.session['startupWindowHandled']`), with
+  `onStartup` still registered to wake the worker, and only `onInstalled` reason `update` (reload, new
+  version) suppressing the window. `install` needs no suppression: a real first install has no stored
+  setting, so the option is off.
+- A reused test profile kept running an older cached `background.js` even after `dist/` changed, so
+  the first diagnostics "showed" no event at all. Test service-worker changes on a fresh profile, and
+  check the running worker's code (e.g. `typeof someNewFunction`) before trusting a result.
+- `chrome.windows.create()` refuses `state: 'minimized'` with `width`/`height`; create, then
+  `chrome.windows.update(id, {state: 'minimized'})` -- verified to give a minimized popup.

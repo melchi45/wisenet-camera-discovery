@@ -263,3 +263,14 @@ test('TC-102: Local WebSocket discovery server settings are absent outside the e
   await expect(page.locator('#settings_form #settings_rotate_threshold_mb')).toBeVisible();
   await expect(page.locator('#settings_local_discovery_server')).toHaveCount(0);
 });
+
+// window-ui TC-108: the extension-only "Browser startup" section (FR-12.12)
+// is never mounted on the nodejs page (IS_EXTENSION false) -- a web page
+// cannot open itself when the browser starts. Its extension-side behaviour
+// (background.ts's onStartup) is checked by hand in Edge, as for TC-102.
+test('TC-108: Browser startup settings are absent outside the extension', async ({ page }) => {
+  await page.goto(NEW_URL, { timeout: 60000 });
+  await page.locator('#settings_button').click();
+  await expect(page.locator('#settings_form #settings_rotate_threshold_mb')).toBeVisible();
+  await expect(page.locator('#settings_startup_window')).toHaveCount(0);
+});

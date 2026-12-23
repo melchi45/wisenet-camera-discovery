@@ -25,6 +25,7 @@
 | 1.9 | 2026-12-15 | Youngho Kim | `background.ts` accepts `onConnectExternal` ports from `https://melchi45.github.io` (the GitHub Pages static demo, `src/shared-v2/` SRS FR-1.6): replays `socket.knownDevices`, then pushes each new result; `manifest.json` `externally_connectable.matches` lists that origin. See "Web pages: the GitHub Pages device-list bridge". |
 | 1.10 | 2026-12-23 | Youngho Kim | The native host can also serve discovery results on an opt-in `ws://127.0.0.1:<port>/discover`, alongside `externally_connectable` (which is unchanged). `background.ts` drives it from `chrome.storage.local['localDiscoveryServer']` by wrapping `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop`; `socket.ts` is unchanged. See "Local programs: the native host's WebSocket discovery server" and `docs/local-ws-discovery-server/`. |
 | 1.11 | 2026-12-23 | Youngho Kim | The GitHub Pages demo falls back to the native host's local WebSocket discovery server when the extension can't be reached (window-ui FR-1.7). See "Web pages". |
+| 1.12 | 2026-12-23 | Youngho Kim | `background.ts` can open the installer window when the browser starts (`chrome.runtime.onStartup`, opt-in `chrome.storage.local['openWindowOnStartup']`, window-ui SRS FR-12.12); see "Opening the window at browser startup". |
 
 ## Why this exists
 
@@ -206,6 +207,18 @@ the native host can also serve discovery results on `ws://127.0.0.1:<port>/disco
   `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop` right after `importScripts()`, the same
   "wrap, don't edit `socket.ts`" approach as the `displayResult` wrap above.
 - The settings UI is `src/shared-v2/` only (window-ui SRS FR-12.11); `src/shared/` has none.
+
+## Opening the window at browser startup
+
+`background.ts` opens `window.html` only on request (toolbar icon, its context menu, an external
+`{window:true}` message) -- and, opt-in, once when the browser starts: on its first run in a browser
+session (a `chrome.storage.session` flag; `onStartup` alone misses unpacked extensions loaded with
+`--load-extension`), it reads `chrome.storage.local['openWindowOnStartup'] = {enabled, minimized}` and
+calls the same `openAppWindow()` the icon uses (minimizing the new window when asked). A reload of the
+extension (`onInstalled` reason `update`) does not open it. Off by default; set from the
+⚙️ Settings dashboard's extension-only "Browser startup" section (`src/shared-v2/modules/
+startupWindowSettings.ts`, window-ui SRS FR-12.12). Automatic discovery at startup does not depend on
+it. `src/shared/` has no such setting.
 
 ## `examples/server.ts`: mirroring `background.ts`'s role
 
