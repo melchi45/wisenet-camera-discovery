@@ -39,6 +39,7 @@
 | 1.22 | 2026-12-22 | Youngho Kim | Added TC-29/TC-30 for FR-23 (SRS v2.26); TC-27 now also covers the playhead hit area's click-through. |
 | 1.23 | 2026-12-22 | Youngho Kim | Added TC-31..TC-33 for FR-24 (SRS v2.27). |
 | 1.24 | 2026-12-22 | Youngho Kim | Added TC-34 for FR-23.5 (SRS v2.28). |
+| 1.25 | 2026-12-23 | Youngho Kim | Added TC-35 for FR-25 (SRS v2.29); TC-34 now runs at 1600 px, where the list is collapsed and the body has no minimum height. |
 
 ## Method
 
@@ -86,6 +87,7 @@ checks the resulting *state* — window width, active preset, selected item — 
 | TC-32 | FR-24 (previous/next, v2.27) | As TC-31 | Step next/next/previous; zoom in four times; step next twice | Previous disabled at the start; 10:00, 12:00, 10:00; the 15:00 bar is outside the track before and inside after, selected, and next is disabled. `docs/window-ui/TC.md` TC-97. |
 | TC-33 | FR-24 (wide host, v2.27) | As TC-31, viewport 2400×1000 | Read the list and the toggle | Visible by default with 3 entries; `aria-expanded="true"`. `docs/window-ui/TC.md` TC-98. |
 | TC-34 | FR-23.5 (card placement, v2.28) | As TC-29 | Hover an item of the last row, then one of the first row | Last row: the card ends above the item, inside the widget, with `event-timeline-tooltip-above`; first row: under the item, inside the widget, without it. `docs/window-ui/TC.md` TC-99. |
+| TC-35 | FR-25 (design layout, v2.29) | Calendar day search with routed items (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00), viewport 2400×1000, then 1600×1000 | Read the overview block, the list and a lane | The overview row is the only child row of `.event-timeline > .event-timeline-overview`, none in the body; label "Overview", sublabel "Drag the window to zoom"; ≥ 2 `HH:mm:ss` overview ticks; its label column is as wide as the list. Entries show `HH:mm:ss` with a `MM-DD HH:mm:ss` tooltip; the header range reads `HH:mm:ss – HH:mm:ss`. A lane has a dot with an `evt-` class and a 36 px track; gridlines = axis ticks. At 1600 the list is hidden and the label column is as wide as the lane labels. (window-ui TC-100) |
 
 ## Not covered here
 

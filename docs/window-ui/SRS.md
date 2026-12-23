@@ -149,6 +149,7 @@
 | 3.05 | 2026-12-22 | Youngho Kim | FR-7.9.8: the Event Timeline toolbar fits one row at its usual width and the overview strip reads as a day minimap (event-timeline FR-22). Step 1 of the timeline redesign (proposal "D": one-row toolbar + day minimap + event list, plus lane sub-labels from `dynamicrules`/`dynamicrulesoptions`), approved directly by the user with the recommended options: app colors kept, list scoped to the zoom window and collapsed on narrow hosts, presets kept at 1H–1Y, one PR per step. See DESIGN.md v2.28. |
 | 3.06 | 2026-12-22 | Youngho Kim | FR-7.9.9: Event Timeline rows show their event type and item count under the RuleName, and items a hover card (event-timeline FR-23). The type is each configured rule's `EventSources[].EventName_<Language>` from `dynamicrules`, else `dynamicrulesoptions`' `Type_<Language>` for the same channel and `Type` (now also fetched, `state.dynamicRuleOptions`), else the raw `Type`. Also fixes the playhead drawn too far right on narrow hosts. Step 2 of 3. See DESIGN.md v2.29. |
 | 3.07 | 2026-12-22 | Youngho Kim | FR-7.9.10: the Event Timeline gets an event list (the Rule rows' items in the zoom window, by RuleName; Normal left out) and previous/next event buttons (event-timeline FR-24). The list is collapsed behind an "Events" toggle at the timeline's usual width under the video and shown by default on a wider host. Step 3 of 3. See DESIGN.md v2.30. |
+| 3.08 | 2026-12-23 | Youngho Kim | FR-7.9.11: the Event Timeline takes the layout of the approved design (event-timeline FR-25): an "Overview" row above the list and the lanes, a 300 px list with time-of-day entries and the window's range, 36 px lanes with colour dots and gridlines. `formatClock` uses the same zone as the axis. Requested by the user, who found the design not applied. |
 
 ## Conventions
 
@@ -1264,6 +1265,12 @@
      FR-7.6), panning the window to it first when it lies outside. At the timeline's usual width in
      `#playback_dock` (at most 900 px) the list is collapsed and the "Events" toggle under the row
      labels opens it; wider, it shows by default. `docs/event-timeline-component/SRS.md` FR-24.
+  11. **Design layout (v3.08).** The timeline follows the approved design (proposal D): the overview
+     row, labelled "Overview" / "Drag the window to zoom", sits above both the event list and the
+     lanes with tick labels under it; list entries show the time of day (`HH:mm:ss`, in the same zone
+     as the axis: `formatClock` beside `formatTick`) and the list header the zoom window's range;
+     lanes are taller with a colour dot before each RuleName and gridlines at the axis ticks; the
+     playhead's time label sits above the lanes. `docs/event-timeline-component/SRS.md` FR-25.
 
 ## FR-8: Audio
 

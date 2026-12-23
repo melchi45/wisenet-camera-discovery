@@ -1019,6 +1019,188 @@
   font-size: 13px;
 }
 
+/* FR-25 (v2.29): the layout of the approved design (proposal D). The
+   overview is its own full-width row above the list and the lanes, with a
+   label column as wide as the list and tick labels under the track; the
+   list and the lanes sit in a full-bleed body under a rule; lanes are 36 px
+   with 18 px bars, a colour dot before the name and gridlines at the axis
+   ticks; the playhead's time label sits above the lanes. */
+.event-timeline-overview[hidden] {
+  display: none;
+}
+
+.event-timeline-row.event-timeline-overview-row {
+  grid-template-columns: var(--event-timeline-overview-side, 150px) minmax(0, 1fr);
+  height: auto;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.event-timeline-overview-row .event-timeline-row-header {
+  padding: 0 10px 14px 0;
+}
+
+.event-timeline-overview-row .event-timeline-row-label {
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.event-timeline-overview-track-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.event-timeline-overview-track {
+  height: 28px;
+  border-radius: 4px;
+  background: var(--surface-sunken);
+}
+
+.event-timeline-overview-items {
+  inset: 4px 0;
+}
+
+.event-timeline-overview-axis {
+  position: relative;
+  height: 14px;
+}
+
+.event-timeline-overview-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.event-timeline-overview-tick-first { transform: none; }
+.event-timeline-overview-tick-last { transform: translateX(-100%); }
+
+.event-timeline-body {
+  margin: 0 -8px -8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.event-timeline-list-shown .event-timeline-body {
+  min-height: 200px;
+}
+
+.event-timeline-main {
+  padding: 22px 8px 6px 8px;
+}
+
+.event-timeline-has-list .event-timeline-list {
+  width: 300px;
+  min-height: 0;
+  margin-right: 0;
+  border: 0;
+  border-right: 1px solid var(--border-color);
+  border-radius: 0;
+}
+
+.event-timeline-list-header {
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.event-timeline-list-count {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.event-timeline-list-range {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-timeline-list-item {
+  grid-template-columns: 8px 62px minmax(0, 1fr) auto;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+}
+
+.event-timeline-list-time {
+  font-size: 11px;
+}
+
+.event-timeline-row.event-timeline-detail-row,
+.event-timeline-detail-row .event-timeline-row-track {
+  height: 36px;
+}
+
+.event-timeline-detail-row .event-timeline-item {
+  top: 9px;
+  bottom: 9px;
+}
+
+.event-timeline-detail-row .event-timeline-row-label {
+  color: var(--font-color);
+}
+
+.event-timeline-row-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: var(--evt-unknown-border);
+}
+
+.event-timeline-row-dot.evt-normal { background: var(--evt-normal-border); }
+.event-timeline-row-dot.evt-motiondetection { background: var(--evt-motiondetection-border); }
+.event-timeline-row-dot.evt-audiodetection { background: var(--evt-audiodetection-border); }
+.event-timeline-row-dot.evt-facedetection { background: var(--evt-facedetection-border); }
+.event-timeline-row-dot.evt-audioanalysis { background: var(--evt-audioanalysis-border); }
+.event-timeline-row-dot.evt-videoanalysis { background: var(--evt-videoanalysis-border); }
+.event-timeline-row-dot.evt-defocusdetection { background: var(--evt-defocusdetection-border); }
+.event-timeline-row-dot.evt-unknown { background: var(--evt-unknown-border); }
+.event-timeline-row-dot.evt-ai { background: var(--evt-ai-border); }
+
+.event-timeline-detail-row .event-timeline-row-header {
+  gap: 8px;
+  padding: 0 8px 0 2px;
+}
+
+.event-timeline-grid {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.event-timeline-grid-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-color);
+  opacity: 0.6;
+}
+
+.event-timeline-custom-time-label {
+  top: -19px;
+  left: 0;
+  transform: translateX(-50%);
+  line-height: 16px;
+  font-weight: 600;
+}
+
+/* Near the right end the label ends at the line instead of centring on it. */
+.event-timeline-custom-time-label-flip {
+  left: 0;
+  right: auto;
+  transform: translateX(-100%);
+}
+
 /* Narrow hosts: the group captions and field labels move off-screen (still
    read by screen readers and still in the DOM's text) so the controls fit
    on one row; each control also carries its own aria-label. */
