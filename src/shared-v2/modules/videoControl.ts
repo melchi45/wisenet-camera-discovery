@@ -144,7 +144,7 @@ let pendingAfterStop: (() => void) | null = null;
  *  so stopping a Live stream after the switch to Playback wrote the Live
  *  position into startTime, and it also overwrote a Selected Time picked
  *  while the stop was in flight. */
-// `hasEnd` (FR-7.6 v3.10): the session was started with an end time, so a
+// `hasEnd` (FR-7.6 v3.11): the session was started with an end time, so a
 // seek past it goes nowhere -- a double-click restarts instead.
 let playingSession: { playType: unknown; selectionVersion: number; hasEnd: boolean } | null = null;
 let afterStopFallbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -226,7 +226,7 @@ export function onchangeiframe(): void {
   }
 }
 
-/** FR-7.6 (v3.10): whether the running session can seek anywhere in the
+/** FR-7.6 (v3.11): whether the running session can seek anywhere in the
  *  recording -- false while stopped/paused, and for a session started with an
  *  end time (Selected Time from an item always has one). */
 export function canSeekInSession(): boolean {
@@ -238,7 +238,7 @@ export function canSeekInSession(): boolean {
   }
 }
 
-/** FR-7.6 (v3.10): plays the current Selected Time from the start: stops a
+/** FR-7.6 (v3.11): plays the current Selected Time from the start: stops a
  *  running or paused session first (runAfterStop), then presses Play. The
  *  caller has already picked a new Selected Time, so the STOPPED handler keeps
  *  it instead of resuming from the last position (FR-6.9). */

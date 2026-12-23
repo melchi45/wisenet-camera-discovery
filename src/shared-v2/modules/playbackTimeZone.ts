@@ -1,4 +1,4 @@
-// FR-7.10 (docs/window-ui/SRS.md v3.10): one time zone for every Playback
+// FR-7.10 (docs/window-ui/SRS.md v3.11): one time zone for every Playback
 // time -- the search range sent to recording.cgi, the timeline's extent, its
 // labels, the items parsed from the reply, and Selected Time.
 //
