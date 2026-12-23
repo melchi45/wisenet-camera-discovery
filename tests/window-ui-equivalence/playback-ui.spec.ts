@@ -880,13 +880,24 @@ test.describe('event-timeline FR-23 lane sub-labels and hover card (new page onl
   // real camera's single Rule12 row); there it is placed above the item.
   test('TC-99: the hover card stays inside the widget -- above an item of the last row, below one of the first', async ({ browser }) => {
     const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, ruleItems));
+    // FR-25 (v2.29): with the event list showing, the widget has a minimum
+    // height and the card fits under the last row; the list is collapsed here.
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await expect.poll(async () => Math.round((await page.locator('#timeline .event-timeline-axis-spacer').boundingBox())!.width)).toBe(120);
     const widget = page.locator('#timeline .event-timeline');
     const card = page.locator('#timeline .event-timeline-tooltip');
     const hover = async (id: string) => {
       const item = page.locator(`#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="${id}"]`);
-      const box = (await item.boundingBox())!;
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await expect(card).toBeVisible();
+      // The viewport change re-renders the bars from a ResizeObserver, which
+      // can land after a first read of the box: re-read and move until the
+      // card shows.
+      let box = (await item.boundingBox())!;
+      await expect(async () => {
+        await page.mouse.move(5, 5);
+        box = (await item.boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await expect(card).toBeVisible({ timeout: 500 });
+      }).toPass({ timeout: 5000 });
       return { item: box, card: (await card.boundingBox())!, widget: (await widget.boundingBox())! };
     };
     const last = await hover('4__group');
@@ -991,6 +1002,54 @@ test.describe('event-timeline FR-24 event list and previous/next event (new page
     await expect(list(page)).toBeVisible();
     await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
     await expect(entries(page)).toHaveCount(3);
+    await page.context().close();
+  });
+});
+
+// TC-100 -- event-timeline FR-25 (v2.29), SRS FR-7.9.11 v3.08: the layout of
+// the approved design. The overview is its own row above the list and the
+// lanes, with tick labels and a label column as wide as the list (as the lane
+// labels when the list is collapsed); list entries show the time of day and
+// the header the window's range; lanes have a colour dot and gridlines.
+test.describe('event-timeline FR-25 design layout (new page only)', () => {
+  const eventItems = (day: string) => [
+    { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 20:00:00` },
+    { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+    { Result: 3, Type: 'Rule2', StartTime: `${day} 12:00:00`, EndTime: `${day} 12:10:00` },
+  ];
+  const width = (page: Page, selector: string) => page.locator(selector).evaluate((el) => Math.round(el.getBoundingClientRect().width));
+
+  test('TC-100: overview row above list and lanes; clock-only list times and window range; lane dots and gridlines', async ({ browser }) => {
+    const page = await openPlaybackWithTimeline(browser, undefined, async (p) => {
+      await p.setViewportSize({ width: 2400, height: 1000 });
+      await routeTimeline(p, eventItems);
+    });
+    const overview = page.locator('#timeline .event-timeline > .event-timeline-overview > .event-timeline-overview-row');
+    await expect(overview).toHaveCount(1);
+    await expect(page.locator('#timeline .event-timeline-body .event-timeline-overview-row')).toHaveCount(0);
+    await expect(overview.locator('.event-timeline-row-label')).toHaveText('Overview');
+    await expect(overview.locator('.event-timeline-row-sublabel')).toHaveText('Drag the window to zoom');
+    expect(await overview.locator('.event-timeline-overview-tick').count()).toBeGreaterThanOrEqual(2);
+    await expect(overview.locator('.event-timeline-overview-tick').first()).toHaveText(/^\d\d:\d\d:\d\d$/);
+    await expect.poll(() => width(page, '#timeline .event-timeline-overview-row .event-timeline-row-header'))
+      .toBe(await width(page, '#timeline .event-timeline-list'));
+
+    const entries = page.locator('#timeline .event-timeline-list-item');
+    await expect(entries.locator('.event-timeline-list-time')).toHaveText([/^\d\d:\d\d:\d\d$/, /^\d\d:\d\d:\d\d$/]);
+    await expect(entries.first()).toHaveAttribute('title', /^\d\d-\d\d \d\d:\d\d:\d\d$/);
+    await expect(page.locator('#timeline .event-timeline-list-range')).toHaveText(/^\d\d:\d\d:\d\d – \d\d:\d\d:\d\d$/);
+
+    const rule1Row = page.locator('#timeline .event-timeline-detail-row', { has: page.locator('.event-timeline-row-label', { hasText: '움직임 감지 (CH1)' }) });
+    await expect(rule1Row.locator('.event-timeline-row-dot')).toHaveClass(/evt-/);
+    expect(Math.round((await rule1Row.locator('.event-timeline-row-track').boundingBox())!.height)).toBe(36);
+    expect(await page.locator('#timeline .event-timeline-grid-line').count())
+      .toBe(await page.locator('#timeline .event-timeline-axis-tick').count());
+
+    // Collapsed list: the label column follows the lane labels.
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await expect(page.locator('#timeline .event-timeline-list')).toBeHidden();
+    await expect.poll(() => width(page, '#timeline .event-timeline-overview-row .event-timeline-row-header'))
+      .toBe(await width(page, '#timeline .event-timeline-axis-spacer'));
     await page.context().close();
   });
 });

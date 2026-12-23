@@ -4426,3 +4426,17 @@ bottom, where `#playback_dock` (`overflow: auto`) clips it. The card now flips a
 would cross the widget's bottom (event-timeline FR-23.5, TC-99). The same check showed the Rule<N> =
 `Rule` + 1 mapping and `EventName_<Language>` (only present when `Language=` is sent) hold on that
 device: Timeline `Rule12` is `dynamicrules` `Rule: 11`, "움직임 감지", CH1.
+
+## Timeline redesign step 4A: the approved layout, applied for real (2026-12-23)
+
+After steps 1-3 the user compared the extension with proposal D and found the design "not applied":
+the steps had added D's pieces (one-row toolbar, sublabels, list) inside the old structure. Step 4
+is split in two PRs. Part A (event-timeline FR-25) is the structure: the overview row moved out of
+`rowsWrapper` into its own root-level block above the list and the lanes, with ticks and a label
+column as wide as the list; 300 px list with clock-only times (`formatClock`) and the window range;
+36 px lanes with colour dots and gridlines; playhead label above the lanes. Part B is the toolbar.
+The user kept the app's own colours instead of D's orange accent. Non-obvious: whether the list
+shows depends on the 900 px container query AND the toggle, so the overview's label column width
+and the body's minimum height are set from JS (`renderOverviewSide()`); a CSS-only
+`.event-timeline-has-list` rule applied the minimum height while the list was collapsed and broke
+the hover-card flip (TC-99).
