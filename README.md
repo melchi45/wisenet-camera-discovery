@@ -37,6 +37,8 @@ it can't discover anything. A banner at the top says so.
 4. **Start Discovery** asks the extension for a new discovery round. **Stop Discovery**
    disconnects from it; the list already shown stays.
 
+![GitHub Pages web demo listing the devices the extension discovered](docs/images/web-demo.png)
+
 What does and doesn't work there:
 
 | | On the web demo |
@@ -102,10 +104,38 @@ items are in [ROADMAP.md](ROADMAP.md). A release is cut by bumping
 tag push, not on the merge.
 
 # Main GUI
-If you execute the discovery application, you can see the popup window like this.
-![Chrome extension discovery UI](docs/images/chrome-extension.png)
+Click the extension's toolbar icon to open the installer window. The discovery list fills in as
+devices answer; pick a row, enter the password and click **Connect** to see the device summary and
+its live video:
+
+![Chrome extension window: discovery list, connected camera and live video](docs/images/chrome-extension.png)
 
 This code is very simple example for Hanwha IP Camera discover on Chrome Browser using Chrome Extension API.
+
+### Playback
+
+Switch **Play Type** to **Playback**. A calendar marks the days with recordings; pick a day to load
+its recording timeline under the video: a "Day overview" strip to zoom with, one lane per event
+rule, and the event list beside it. Double-click the timeline to play from that point.
+
+![Playback: recording timeline, event list and playing recording](docs/images/playback.png)
+
+### Log panels
+
+The Debug Information, Discovery, RTSP and ONVIF Information panels sit under the video, one open
+at a time. Each has a search bar (plain text or regex, Prev/Next) and **Save to file**, which writes
+the panel's lines to a log file in a folder you choose, so they stay searchable after the panel
+trims them.
+
+![Discovery log panel searching for a model name](docs/images/log-search.png)
+
+### Settings
+
+The ⚙️ button in the header opens the settings: log file rotation and retention, how much each log
+panel keeps, ONVIF event popups, and (extension only) opening this window when the browser starts
+and the local WebSocket discovery server.
+
+![Settings dialog](docs/images/settings.png)
 
 ## Build
 
@@ -238,6 +268,8 @@ next to the search box:
   * **Name** — one hub per model-line prefix (e.g. `PNM-9322VQP` groups under `PNM`).
   * **MAC Address** — one hub per vendor OUI (the MAC's first 3 octets).
   * **Port** / **Protocol** — one hub per exact value.
+
+  ![Star Topology view grouped by IP address](docs/images/star-topology.png)
 
   These groupings are a client-side convenience, not real network topology — SUNAPI discovery
   replies don't carry any parent/child device relationship, so hub nodes are never linked to each
