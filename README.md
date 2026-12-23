@@ -70,7 +70,7 @@ undecided items are in [ROADMAP.md](ROADMAP.md).
   a day minimap; each rule row shows its event type and count under the RuleName, and items a hover
   card; the playhead is drawn at the right time on narrow hosts; an event list beside the rows and
   previous/next event buttons (collapsed behind "Events" at the usual width under the video).
-- **Local WebSocket discovery server** (opt-in, extension only): the native host can also serve
+- **Local WebSocket discovery server** (PR #39, opt-in, extension only): the native host can also serve
   discovered devices on `ws://127.0.0.1:47711/discover` for desktop apps, scripts and non-Chromium
   browsers, alongside the unchanged `externally_connectable` channels. Turned on in ⚙️ Settings;
   browser pages need an allowed origin, other programs a token. See
