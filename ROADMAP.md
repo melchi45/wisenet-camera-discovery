@@ -29,11 +29,6 @@ it too or only the extension's native host; the confirmation flow against miscon
 device; and which real devices it is verified on (it changes device settings, so it needs a test
 camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN/TC) first.
 
-### F2. Export the discovery list
-
-Save the list (name, model, IP, MAC, ports, firmware, URL) as CSV, for installation reports and
-asset lists. Undecided: CSV only or also XLSX; all rows or the current search filter's rows.
-
 ### F3. Discovery list checks
 
 - Mark devices that are new or gone since the previous round (fits the automatic discovery loop).
@@ -126,7 +121,7 @@ Undecided: show only, or also set time/NTP (a settings change, so it needs F1's 
 ### F15. Installation report
 
 One HTML/PDF report with each device's model, IP, MAC, firmware and one snapshot, built from the
-existing Capture plus F2 and F4. Undecided: format, snapshot size, and the report template.
+existing Capture, the discovery list CSV export and F4. Undecided: format, snapshot size, and the report template.
 
 ### F16. NVR channels in the discovery views
 
@@ -225,11 +220,6 @@ origin/token checks).
 Send events and device added/gone to a webhook or MQTT, for home automation and IoT systems.
 Undecided: which side sends (native host or Node.js server), and retries.
 
-### F34. Command-line tool
-
-The npm package has no `bin`. Add one, for example `npx wisenet-discover --json` / `--csv`, for
-scripts and CI. Fits with D4.
-
 ### F35. Desktop app
 
 Ship one installable app (for example Electron) instead of the extension plus native host, with no
@@ -282,11 +272,6 @@ CI runs on `ubuntu-latest` only, so the Windows path most users take (`install-h
 launcher, registry registration) is never run. Undecided: how much runs on `windows-latest`, and
 whether it joins M2.
 
-### M7. Automated dependency updates
-
-There is no `.github/dependabot.yml`; the last security bumps (#42) were manual. Undecided:
-Dependabot or Renovate, grouping, and the private GitHub Packages dependency.
-
 ## Distribution
 
 ### D1. Native host without a separate Node.js install
@@ -307,13 +292,6 @@ visibility, and keeping the extension ID that the web demo and `externally_conne
 
 `@melchi45/wisenet-udp-discovery`'s package page returns 404 when signed out. Undecided: whether
 the package should be public.
-
-### D4. npm package API
-
-The package ships no TypeScript types (`.d.ts`), and its root (`index.js`) is the CLI demo: a
-`require()` of the package name starts a discovery run, so users must import
-`/udpDiscovery` instead (README "Using the published npm package"). Undecided: whether to change
-the root's behavior (breaking for anyone running it as a script), and adding an `exports` map.
 
 ## Security
 

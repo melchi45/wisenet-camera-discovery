@@ -50,14 +50,29 @@ for how/when it's published. To install it elsewhere:
    # or, to track pre-release builds published on every push to main:
    npm install @melchi45/wisenet-udp-discovery@beta
    ```
-4. Use it the same way as the [API](#api) below, just via the package name
-   instead of a relative `require()` — note this package's `main`
-   (`index.js`) is the CLI demo above and starts a discovery run as a
-   side effect of being `require()`d, so import the `udpDiscovery`
-   submodule directly rather than the package root:
+4. Use it the same way as the [API](#api) below, via the package name. TypeScript types are included:
    ```javascript
-   const { UDPDiscovery } = require('@melchi45/wisenet-udp-discovery/udpDiscovery');
+   const { UDPDiscovery } = require('@melchi45/wisenet-udp-discovery');
    ```
+   Up to 1.3.5 the package root started a discovery run when `require()`d; with those versions import
+   `@melchi45/wisenet-udp-discovery/udpDiscovery` instead, which still works.
+
+## Command line
+
+```bash
+npx wisenet-discover                       # table
+npx wisenet-discover --json > devices.json
+npx wisenet-discover --csv --timeout 10000 > devices.csv
+```
+
+`npx wisenet-discover` works where the package is installed; elsewhere use
+`npx -p @melchi45/wisenet-udp-discovery wisenet-discover`. From a build, run `node dist/nodejs/cli.js`.
+
+- Results go to stdout, messages to stderr.
+- Exit code: 0 when the round finished (even with no device), 1 on a network error, 2 on a wrong option.
+- Other options (`--broadcast`, `--send-port`, `--receive-port`) are in `--help`.
+- The output has a fixed set of fields. The device's raw reply also has a password field, which the
+  command never prints.
 
 ## Quick Start
 
@@ -183,7 +198,7 @@ never need it.
 | `url` | string | Convenience HTTP/HTTPS URL |
 | `rtspUrl` | string | RTSP stream URL (profile1) |
 | `DDNSURL` | string | DDNS hostname |
-| `version` | number | Firmware version |
+| `version` | number | Capability bit flags (`NVERSION` in `sunapi/protocol`), not the firmware version |
 
 ## Request/Response classes
 

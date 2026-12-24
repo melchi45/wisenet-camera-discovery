@@ -4656,3 +4656,19 @@ languages ship. Decisions worth keeping:
 - **No RTL yet**: Arabic/Hebrew need a mirrored split layout; left for phase 2.
 - **18 of the 20 tables are machine-written** (by subagents, from `en.ts`, following `ko.ts`'s choices)
   and need native review; the unit test only checks keys, non-empty values and placeholders.
+
+## Discovery export, `wisenet-discover` and package types (2026-12-24)
+
+ROADMAP F2, F34, D4, M7. Not obvious from the code:
+
+- **The raw device object carries `chPassword`** (`toLegacyDeviceObject()`). `cli.ts` prints a fixed
+  field list for that reason; don't switch it to dumping the object.
+- **A discovery reply has no firmware version.** `version` is the `NVERSION` bit mask, although
+  `src/nodejs/README.md` called it the firmware version until now. Firmware needs SUNAPI (F4).
+- **Device names are untrusted input**: anything on the LAN can answer. `csvCell()` neutralizes
+  spreadsheet formulas and the CLI table strips control characters.
+- **The `.d.ts` files are hand-written** (`src/nodejs/types/`): the sources use `module.exports`, for which
+  `tsc` emits no usable declarations. `nodejs-package-api.test.js` fails when an export has no type.
+- **No `exports` map**: it would block the deep imports users were told to use (`/udpDiscovery`, `/sunapi/*`).
+- **Dependabot can't read Actions secrets.** Without `GH_PACKAGES_TOKEN` under the Dependabot secrets, both
+  its npm updates and `npm ci` in CI on its pull requests fail.

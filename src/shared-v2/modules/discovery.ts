@@ -9,6 +9,8 @@ import { applyConnectionTargetChange } from './connectionChange';
 import { on_change_use_sunapi_client } from './device';
 import { appendDiscoveryLogLine } from './helpers';
 import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
+import { discoveryCsvFileName, downloadCsv } from './discoveryExport';
+import { toCsv } from '../../nodejs/csv';
 
 declare var IS_EXTENSION: boolean;
 declare var chrome: any;
@@ -102,15 +104,20 @@ export function addDiscoveredDeviceRow(data: any): void {
 // ---------------------------------------------------------------------
 // FR-2.2: table sort/render.
 // ---------------------------------------------------------------------
-export function renderDiscoveryTable(): void {
-  let filtered = state.dataSet.filter((row) => {
+/** The rows the list shows: search filter, then sort. Also what FR-2.11 exports. */
+function visibleRows(): string[][] {
+  const filtered = state.dataSet.filter((row) => {
     if (state.discoverySearchText === '') return true;
     return row.some((cell) => String(cell).toLowerCase().indexOf(state.discoverySearchText) !== -1);
   });
 
   const col = state.discoverySortColumn;
   const dir = state.discoverySortAscending ? 1 : -1;
-  filtered = filtered.slice().sort((a, b) => String(a[col]).localeCompare(String(b[col]), undefined, { numeric: true }) * dir);
+  return filtered.sort((a, b) => String(a[col]).localeCompare(String(b[col]), undefined, { numeric: true }) * dir);
+}
+
+export function renderDiscoveryTable(): void {
+  const filtered = visibleRows();
 
   const tbody = document.querySelector('#datatable tbody')!;
   tbody.replaceChildren();
@@ -126,6 +133,8 @@ export function renderDiscoveryTable(): void {
     tbody.append(tr);
   });
 
+  (document.getElementById('discovery_export_csv') as HTMLButtonElement).disabled = filtered.length === 0;
+
   const infoElement = document.getElementById('datatable_info')!;
   if (filtered.length === 0) {
     infoElement.textContent = 'Showing 0 to 0 of 0 entries';
@@ -134,6 +143,12 @@ export function renderDiscoveryTable(): void {
       'Showing 1 to ' + filtered.length + ' of ' + filtered.length + ' entries' +
       (filtered.length !== state.dataSet.length ? ' (filtered from ' + state.dataSet.length + ' total entries)' : '');
   }
+}
+
+/** FR-2.11: saves the visible rows, in both views, under the table's own headers. */
+function exportDiscoveryCsv(): void {
+  const header = Array.from(document.querySelectorAll('#datatable thead th[data-column]'), (th) => th.textContent!);
+  downloadCsv(discoveryCsvFileName(new Date()), toCsv(header, visibleRows()));
 }
 
 /** FR-4.12.4: per-row Connect / Open web page buttons (after the six data
@@ -384,6 +399,8 @@ export function setupDiscovery(): void {
     renderDiscoveryTable();
     if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
   });
+
+  document.getElementById('discovery_export_csv')!.addEventListener('click', exportDiscoveryCsv);
 
   document.getElementById('discovery_view_type')!.addEventListener('change', function (this: HTMLSelectElement) {
     setDiscoveryViewType(this.value);

@@ -262,6 +262,15 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   [docs/i18n-component/](docs/i18n-component/).
 - **Supported Node.js versions** (ROADMAP D6): `engines` is `>=22` in both `package.json` files, and CI
   builds and runs the unit tests on Node.js 22 and 24.
+- **Export the discovery list** (ROADMAP F2): **Export CSV** next to the list's View selector saves the
+  rows the list shows (search filter and sort applied) as a CSV file that Excel opens.
+- **Command-line tool** (ROADMAP F34): `wisenet-discover`, in the npm package, prints one discovery
+  round as a table, `--json` or `--csv`. See [below](#using-the-published-npm-package-github-packages).
+- **npm package API** (ROADMAP D4): TypeScript types, and `require()` of the package root gives the API
+  instead of starting a discovery run. `node index.js` still runs the demo. There is no `exports` map:
+  it would break imports of other files in the package.
+- **Automated dependency updates** (ROADMAP M7): Dependabot, weekly for the root package. It needs
+  `GH_PACKAGES_TOKEN` as a *Dependabot* secret too (`.github/dependabot.yml`).
 
 ### Released
 
@@ -302,7 +311,6 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | ID | Area | Track | Item | Undecided | Status |
 |---|---|---|---|---|---|
 | [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Installer | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed |
-| [F2](ROADMAP.md#f2-export-the-discovery-list) | Feature | Installer | Export the discovery list as CSV | CSV only or XLSX; all rows or filtered | Proposed |
 | [F3](ROADMAP.md#f3-discovery-list-checks) | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | Where the previous round is kept; how flags show | Proposed |
 | [F4](ROADMAP.md#f4-batch-device-check) | Feature | Installer | Batch device check: firmware, model, recording state of selected devices | Credentials for many devices; concurrency | Proposed |
 | [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Stream profile per tile; browser limits; Live only? | Proposed |
@@ -334,7 +342,6 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed |
 | [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Sending side; retries | Proposed |
-| [F34](ROADMAP.md#f34-command-line-tool) | Feature | Integration | Command-line tool (`npx wisenet-discover --json/--csv`) | Fits with D4 | Proposed |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Foundation | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
 | [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
@@ -342,11 +349,9 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | One change or per library; Playback time zone tests | Proposed |
 | [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | All at once or by folder | Proposed |
 | [M6](ROADMAP.md#m6-windows-ci-and-native-host-tests) | Maintenance | Foundation | Windows CI and native host tests | Scope on `windows-latest`; join M2? | Proposed |
-| [M7](ROADMAP.md#m7-automated-dependency-updates) | Maintenance | Foundation | Automated dependency updates | Dependabot or Renovate; private package | Proposed |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
-| [D4](ROADMAP.md#d4-npm-package-api) | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | Breaking the root; `exports` map | Proposed |
 | [S1](ROADMAP.md#s1-vulnerable-dependencies-of-the-player-package) | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), `fast-xml-parser` (moderate) | Upgrade or replace `three`; re-verifying Dewarp | Proposed |
 
 # Main GUI
@@ -791,11 +796,12 @@ npm install @melchi45/wisenet-udp-discovery@1.3.4    # a specific release
 npm install @melchi45/wisenet-udp-discovery@beta     # newest manual beta build
 ```
 
-**4. Use it as a library.** Import the `udpDiscovery` submodule, **not** the package root: the root
-(`index.js`) is the CLI demo below and starts a discovery run as soon as it's `require()`d.
+**4. Use it as a library.** TypeScript types are included. Up to 1.3.5 the package root started a
+discovery run as soon as it was `require()`d; with those versions import
+`@melchi45/wisenet-udp-discovery/udpDiscovery` instead, which still works.
 
 ```javascript
-const { UDPDiscovery } = require('@melchi45/wisenet-udp-discovery/udpDiscovery');
+const { UDPDiscovery } = require('@melchi45/wisenet-udp-discovery');
 
 const discovery = new UDPDiscovery({ timeout: 5000 }); // stops by itself after 5 s
 
@@ -816,12 +822,14 @@ are listed in [src/nodejs/README.md](src/nodejs/README.md#camera-object-fields).
 `import pkg from '@melchi45/wisenet-udp-discovery/udpDiscovery.js'` and use
 `pkg.UDPDiscovery`.
 
-**5. Or run what ships in it.** The package also contains the CLI and the example server with the
-full discovery UI:
+**5. Or run what ships in it.** The package also contains a command (after 1.3.5) and the example
+server with the full discovery UI:
 
 ```bash
-# one 5-second discovery round, printed to the console
-node node_modules/@melchi45/wisenet-udp-discovery/index.js
+# one 5-second discovery round; results on stdout, messages on stderr
+npx wisenet-discover                 # table
+npx wisenet-discover --json          # or --csv
+npx wisenet-discover --help          # timeout, broadcast address, ports
 
 # the example server (http://localhost:8080/, https://localhost:8443/); it needs ws
 npm install ws

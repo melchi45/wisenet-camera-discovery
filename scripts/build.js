@@ -610,6 +610,8 @@ copyDir(path.join(ROOT, 'src', 'chrome-extension', 'icons'), path.join(DIST_EXT,
 if (buildNode) {
 console.log('Assembling dist/nodejs/...');
 copyDir(path.join(BUILD_NODE, 'nodejs'), DIST_NODE);
+// Hand-written public .d.ts files, placed next to the .js they describe.
+copyDir(path.join(ROOT, 'src', 'nodejs', 'types'), DIST_NODE);
 // src/nodejs/ -> src/sunapi/ is '../sunapi/'; dist/nodejs/ ->
 // dist/nodejs/sunapi/ is one level shallower, './sunapi/' — see
 // fixSunapiRequirePaths above.

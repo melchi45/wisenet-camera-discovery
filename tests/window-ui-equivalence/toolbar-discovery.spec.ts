@@ -1,5 +1,6 @@
 // TC-1..TC-6 -- SRS FR-1 (Toolbar) and FR-2 (Discovery result panel).
-import { test, expect } from '@playwright/test';
+import { readFileSync } from 'fs';
+import { test, expect, Page } from '@playwright/test';
 import { MOCK_SUNAPI_PORT } from '../../playwright.config';
 import { openBothPages, startDiscoveryBoth, expectSameState, toggleAutoDiscovery, resetServerSettings, BothPages } from './support';
 
@@ -132,5 +133,57 @@ test.describe('FR-2 Discovery result panel', () => {
     await expectSameState(pages, '#use_native_tls_proxy_checkbox', ['checked']);
     await expectSameState(pages, '#web', ['disabled']);
     await expectSameState(pages, '#use_sunapi_client_checkbox', ['checked']);
+  });
+});
+
+// FR-2.11 is src/shared-v2/-only, so this drives the new page alone.
+test.describe('FR-2.11 Export CSV (new page only)', () => {
+  async function exportCsv(page: Page): Promise<{ name: string; text: string }> {
+    const waiting = page.waitForEvent('download');
+    await page.locator('#discovery_export_csv').click();
+    const download = await waiting;
+    return { name: download.suggestedFilename(), text: readFileSync(await download.path(), 'utf8') };
+  }
+
+  test('TC-111: exports the visible rows, in the shown order, in both views', async ({ browser }) => {
+    const pages = await openBothPages(browser);
+    try {
+      const page = pages.newPage;
+      const button = page.locator('#discovery_export_csv');
+      await expect(button).toBeDisabled();
+      await startDiscoveryBoth(pages);
+      await expect(button).toBeEnabled();
+
+      // Any device on the network picks its own name.
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent('discover', {
+        detail: { data: { DeviceName: '=HYPERLINK("x"),정문', IPAddress: '10.0.0.9', MACAddress: 'AA:BB:CC:00:00:09', Port: 80, URL: '', Protocol: 'http' } },
+      })));
+      const header = '\uFEFFName,IP Address,MAC Address,Port,Http URL,Protocol';
+
+      const all = await exportCsv(page);
+      expect(all.name).toMatch(/^wisenet-discovery-\d{8}-\d{6}\.csv$/);
+      const lines = all.text.split('\r\n');
+      expect(lines[0]).toBe(header);
+      expect(lines).toHaveLength(5); // header, three devices, final line end
+      expect(all.text).toContain(`"'=HYPERLINK(""x""),정문",10.0.0.9,AA:BB:CC:00:00:09,80,,http\r\n`);
+      const shown = await page.locator('#datatable tbody tr td:nth-child(2)').allTextContents();
+      expect(lines.slice(1, 4).map((line) => line.match(/\d+\.\d+\.\d+\.\d+/)![0])).toEqual(shown);
+
+      await page.locator('#datatable_search').fill('nvr');
+      await page.locator('#discovery_view_type').selectOption('topology');
+      const filtered = await exportCsv(page);
+      expect(filtered.text.split('\r\n')).toHaveLength(3);
+      expect(filtered.text).toContain('MOCK-NVR-01');
+
+      // Phone width, with the topology-only Group by selector showing.
+      await page.setViewportSize({ width: 390, height: 800 });
+      const box = (await button.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(390);
+
+      await page.locator('#datatable_search').fill('no such device');
+      await expect(button).toBeDisabled();
+    } finally {
+      await pages.close();
+    }
   });
 });
