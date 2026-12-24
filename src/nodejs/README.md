@@ -25,7 +25,7 @@ The discovery sends a fixed UDP broadcast packet, then parses binary responses f
 
 ## Requirements
 
-- Node.js 12+
+- Node.js 22+ (tested in CI on 22 and 24)
 - No npm packages required
 - Port 7711 may require elevated privileges on some systems
 

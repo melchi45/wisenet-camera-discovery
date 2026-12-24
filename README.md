@@ -21,7 +21,7 @@ zip of it, which you load in the browser's developer mode. No build, no Node.js 
 **What you need**
 
 * Chrome or Microsoft Edge (desktop, Windows/macOS/Linux).
-* [Node.js](https://nodejs.org/) (LTS) in `PATH`, for the native messaging host that sends the UDP
+* [Node.js](https://nodejs.org/) 22 or later in `PATH`, for the native messaging host that sends the UDP
   discovery broadcast (step 5). Without it the window opens, but discovery finds nothing.
 * A PC on the same LAN segment as the cameras/NVRs (UDP broadcast does not cross routers).
 
@@ -125,6 +125,27 @@ extensions page click **Remove** on the old card and **Load unpacked** the new f
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
 
+### Uninstalling
+
+1. On the extensions page, click **Remove** on the extension's card.
+2. Remove the native host registration from the `native-host` folder used in step 5:
+
+   **Windows**
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File uninstall-host.ps1
+   ```
+
+   **macOS / Linux**
+
+   ```sh
+   sh uninstall-host.sh
+   ```
+
+   It deletes the host's registry entries (Windows) or manifest files (macOS/Linux) for both
+   Chrome and Edge, and nothing else. Running it again is harmless.
+3. Delete the folder from step 2.
+
 ### Building from source instead
 
 To run your own build rather than a release: `npm install && npm run build` (see [Build](#build)),
@@ -225,24 +246,22 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### v1.3.5 (next release, on `main` after v1.3.4)
+### Next release (on `main` after v1.3.5)
 
-- **Help for an https camera whose certificate is rejected** (PR #49): on the GitHub Pages demo an
-  https:// camera was blocked by its self-signed certificate and by the browser's local network
-  access check. A failed connection now offers **Open camera to accept certificate**, ⚙️ Settings has a
-  "Camera certificate" section, and the hints and the demo banner name both steps.
-- **Double-click an event-list entry to play it** (PR #50): the timeline's event list plays from an
-  entry on double-click, the same as double-clicking that event's bar.
-- **README install and usage guides** (PR #51): installing the Release zip in Chrome/Edge step by step
-  with screenshots, opening and testing the web demo from the repository's Deployments, and using the
-  `@melchi45/wisenet-udp-discovery` package from GitHub Packages.
-- **Roadmap** (PR #52–#54): the proposed items in [ROADMAP.md](ROADMAP.md) and the
-  [Planned (roadmap)](#planned-roadmap) table below, grouped by track.
+- **Fisheye dewarp guide** (PR #56): [docs/fisheye-dewarp.md](docs/fisheye-dewarp.md) with a capture of every
+  Dewarp layout from a real fisheye camera.
+- **Native host uninstall script** (ROADMAP D5): `uninstall-host.ps1`/`uninstall-host.sh` remove the
+  registration for both Chrome and Edge; see [Uninstalling](#uninstalling).
+- **Fewer extension permissions** (ROADMAP S2): the unused `clipboardRead` and `notifications` are gone.
+  `host_permissions` stays `<all_urls>`, because cameras are at arbitrary addresses.
+- **Supported Node.js versions** (ROADMAP D6): `engines` is `>=22` in both `package.json` files, and CI
+  builds and runs the unit tests on Node.js 22 and 24.
 
 ### Released
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.3.5 | 2026-12-24 | Help for an https camera whose certificate is rejected (PR #49); double-click an event-list entry to play it (#50); README install and usage guides (#51); roadmap (#52–#54) |
 | v1.3.4 | 2026-12-24 | Web demo falls back to the native host's local WebSocket discovery server (PR #44); option to open the window when the browser starts (#45); event-timeline CI fix on UTC runners (#46); README screenshots recaptured in Edge Canary (#47) |
 | v1.3.3 | 2026-12-23 | Playback times in the device's wall clock whatever the browser's zone, timeline double-click plays what was double-clicked (PR #40); timeline matched to the approved design on a real camera (#41); dependency security bumps: vite, ws, moment, the express chain, source-map-js (#42) |
 | v1.3.2 | 2026-12-23 | Playback timeline redesign: one-row toolbar, day-minimap overview, rule rows with event type and count, hover cards, event list with previous/next event (PR #32–#34); opt-in local WebSocket discovery server in the native host (#39) |
@@ -260,8 +279,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-`package.json` is `1.3.5`; v1.3.5 is released by pushing the `v1.3.5` tag once that bump is merged. A
-release is cut by bumping `package.json` in a PR and pushing a `v<version>` tag on the merge commit:
+`package.json` is `1.3.5`, the latest release. A release is cut by bumping `package.json` in a PR and pushing a `v<version>` tag on the merge commit:
 `release.yml` runs on the tag push, not on the merge.
 
 ### Planned (roadmap)
@@ -323,10 +341,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
 | [D4](ROADMAP.md#d4-npm-package-api) | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | Breaking the root; `exports` map | Proposed |
-| [D5](ROADMAP.md#d5-native-host-uninstall-script) | Distribution | Foundation | Native host uninstall script | Both browsers; pointing to it on removal | Proposed |
-| [D6](ROADMAP.md#d6-supported-nodejs-versions) | Distribution | Foundation | Supported Node.js versions (`engines`, CI matrix) | Lowest version | Proposed |
 | [S1](ROADMAP.md#s1-vulnerable-dependencies-of-the-player-package) | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), `fast-xml-parser` (moderate) | Upgrade or replace `three`; re-verifying Dewarp | Proposed |
-| [S2](ROADMAP.md#s2-narrower-extension-permissions) | Security | Foundation | Narrower extension permissions: unused `clipboardRead`/`notifications`, `<all_urls>` | Narrowing `<all_urls>`; F12 needs `notifications` | Proposed |
 
 # Main GUI
 Click the extension's toolbar icon to open the installer window. The discovery list fills in as
@@ -668,7 +683,7 @@ mode is active:
    you'd rather drive discovery manually with the **Start Discovery**
    button.
 
-The native host requires [Node.js](https://nodejs.org/) available in `PATH`.
+The native host requires [Node.js](https://nodejs.org/) 22 or later available in `PATH`.
 
 **After changing anything under `src/`**, re-run `npm run build` and
 reload the extension (`chrome://extensions` → the reload icon on this

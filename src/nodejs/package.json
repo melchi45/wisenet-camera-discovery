@@ -16,6 +16,9 @@
     "discovery",
     "onvif"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
