@@ -269,29 +269,64 @@ Proposed, not scheduled: no item has a target release yet. Each links to its det
 [ROADMAP.md](ROADMAP.md), which says what is still undecided. When an item is picked up, it moves
 to the release it ships in above.
 
-| ID | Area | Item | Undecided | Status |
-|---|---|---|---|---|
-| [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed |
-| [F2](ROADMAP.md#f2-export-the-discovery-list) | Feature | Export the discovery list as CSV | CSV only or XLSX; all rows or filtered | Proposed |
-| [F3](ROADMAP.md#f3-discovery-list-checks) | Feature | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | Where the previous round is kept; how flags show | Proposed |
-| [F4](ROADMAP.md#f4-batch-device-check) | Feature | Batch device check: firmware, model, recording state of selected devices | Credentials for many devices; concurrency | Proposed |
-| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Multi-camera view (2×2 / 3×3) | Stream profile per tile; browser limits; Live only? | Proposed |
-| [F6](ROADMAP.md#f6-ptz-control) | Feature | PTZ control and presets | Control surface; verified models | Proposed |
-| [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
-| [F8](ROADMAP.md#f8-wider-discovery) | Feature | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
-| [F9](ROADMAP.md#f9-ui-languages-korean-first) | Feature | UI languages (Korean first) | Which languages; one mechanism for all pages? | Proposed |
-| [F10](ROADMAP.md#f10-firefox-extension) | Feature | Firefox extension | Demand; native host registration for Firefox | Proposed |
-| [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Optional saved device credentials | Whether at all; security design | Proposed |
-| [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
-| [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
-| [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Split `MEMORY.md` and `CLAUDE.md` | How to split; which entries go | Proposed |
-| [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | One change or per library; Playback time zone tests | Proposed |
-| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
-| [D2](ROADMAP.md#d2-store-listing) | Distribution | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
-| [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | npm package visibility | Public or not | Proposed |
-| [D4](ROADMAP.md#d4-npm-package-api) | Distribution | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | Breaking the root; `exports` map | Proposed |
-| [S1](ROADMAP.md#s1-vulnerable-dependencies-of-the-player-package) | Security | Vulnerable player dependencies: `three@0.84.0` (high), `fast-xml-parser` (moderate) | Upgrade or replace `three`; re-verifying Dewarp | Proposed |
-| [R1](ROADMAP.md#r1-release-v135-and-refresh-the-readme-milestones) | Release | Release v1.3.5 (#49–#52) and refresh the stale v1.3.4 milestone text | Release now or wait | Proposed |
+**Track** groups items by the direction they serve, so a direction can be picked as a whole:
+*Installer* (commissioning devices on site), *Monitoring* (watching and reviewing video and
+events), *Integration* (use from other programs), *Common* (any direction) and *Foundation*
+(maintenance, distribution, security, release).
+
+| ID | Area | Track | Item | Undecided | Status |
+|---|---|---|---|---|---|
+| [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Installer | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed |
+| [F2](ROADMAP.md#f2-export-the-discovery-list) | Feature | Installer | Export the discovery list as CSV | CSV only or XLSX; all rows or filtered | Proposed |
+| [F3](ROADMAP.md#f3-discovery-list-checks) | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | Where the previous round is kept; how flags show | Proposed |
+| [F4](ROADMAP.md#f4-batch-device-check) | Feature | Installer | Batch device check: firmware, model, recording state of selected devices | Credentials for many devices; concurrency | Proposed |
+| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Stream profile per tile; browser limits; Live only? | Proposed |
+| [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
+| [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
+| [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
+| [F9](ROADMAP.md#f9-ui-languages-korean-first-with-a-language-setting) | Feature | Common | UI languages (Korean first) and a Language section in ⚙️ Settings (Auto / English / 한국어) | Languages; one mechanism for all pages; tests pinned to English | Proposed |
+| [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed |
+| [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device credentials | Whether at all; security design | Proposed |
+| [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |
+| [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls (unconfirmed); refresh interval | Proposed |
+| [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Show only or also set | Proposed |
+| [F15](ROADMAP.md#f15-installation-report) | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | Format; template | Proposed |
+| [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed |
+| [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
+| [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |
+| [F19](ROADMAP.md#f19-device-favorites-and-groups) | Feature | Common | Device favorites and groups by site, kept when not discovered | Storage; link to F8 | Proposed |
+| [F20](ROADMAP.md#f20-player-keyboard-shortcuts) | Feature | Common | Player keyboard shortcuts | Bindings; text field focus | Proposed |
+| [F21](ROADMAP.md#f21-new-device-setup-wizard) | Feature | Installer | New device setup wizard: password → IP → time → profile | Required steps; skipping | Proposed |
+| [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed |
+| [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Which settings; rejected values | Proposed |
+| [F24](ROADMAP.md#f24-firmware-check-and-batch-upgrade) | Feature | Installer | Firmware check and batch upgrade | Firmware source; failure recovery | Proposed |
+| [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Page vs native host checks | Proposed |
+| [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: default password, HTTP only, old firmware | Check list; grading | Proposed |
+| [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
+| [F28](ROADMAP.md#f28-event-history-and-export) | Feature | Monitoring | Event history and CSV export | Retention; needs F12? | Proposed |
+| [F29](ROADMAP.md#f29-camera-tour) | Feature | Monitoring | Camera tour (cycle cameras) | Interval; stream profile | Proposed |
+| [F30](ROADMAP.md#f30-playback-bookmarks) | Feature | Monitoring | Playback bookmarks with notes | Storage; sharing between PCs | Proposed |
+| [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
+| [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed |
+| [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Sending side; retries | Proposed |
+| [F34](ROADMAP.md#f34-command-line-tool) | Feature | Integration | Command-line tool (`npx wisenet-discover --json/--csv`) | Fits with D4 | Proposed |
+| [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
+| [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Foundation | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
+| [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
+| [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | How to split; which entries go | Proposed |
+| [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | One change or per library; Playback time zone tests | Proposed |
+| [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | All at once or by folder | Proposed |
+| [M6](ROADMAP.md#m6-windows-ci-and-native-host-tests) | Maintenance | Foundation | Windows CI and native host tests | Scope on `windows-latest`; join M2? | Proposed |
+| [M7](ROADMAP.md#m7-automated-dependency-updates) | Maintenance | Foundation | Automated dependency updates | Dependabot or Renovate; private package | Proposed |
+| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
+| [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
+| [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
+| [D4](ROADMAP.md#d4-npm-package-api) | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | Breaking the root; `exports` map | Proposed |
+| [D5](ROADMAP.md#d5-native-host-uninstall-script) | Distribution | Foundation | Native host uninstall script | Both browsers; pointing to it on removal | Proposed |
+| [D6](ROADMAP.md#d6-supported-nodejs-versions) | Distribution | Foundation | Supported Node.js versions (`engines`, CI matrix) | Lowest version | Proposed |
+| [S1](ROADMAP.md#s1-vulnerable-dependencies-of-the-player-package) | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), `fast-xml-parser` (moderate) | Upgrade or replace `three`; re-verifying Dewarp | Proposed |
+| [S2](ROADMAP.md#s2-narrower-extension-permissions) | Security | Foundation | Narrower extension permissions: unused `clipboardRead`/`notifications`, `<all_urls>` | Narrowing `<all_urls>`; F12 needs `notifications` | Proposed |
+| [R1](ROADMAP.md#r1-release-v135-and-refresh-the-readme-milestones) | Release | Foundation | Release v1.3.5 (#49–#52) and refresh the stale v1.3.4 milestone text | Release now or wait | Proposed |
 
 # Main GUI
 Click the extension's toolbar icon to open the installer window. The discovery list fills in as
