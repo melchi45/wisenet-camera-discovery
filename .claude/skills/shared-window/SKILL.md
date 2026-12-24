@@ -102,5 +102,5 @@ the actual failure mode this note exists to head off — it has happened before.
   that one now also chains `build:shared-v2` as its own last step (see this file's
   "Caveat" above), which would immediately overwrite exactly the output you're trying to verify.
 - If the change is a non-obvious decision worth preserving beyond just the architecture doc (a
-  redesign, a real bug fix with a root cause, a naming/scope call), add an entry to this repo's
-  root `MEMORY.md`, matching its existing entries' style.
+  redesign, a real bug fix with a root cause, a naming/scope call), add an entry to the
+  matching `docs/memory/<area>.md` and its heading to the index in root `MEMORY.md`.
