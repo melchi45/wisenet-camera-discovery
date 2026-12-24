@@ -393,6 +393,11 @@
   padding: 2px 10px;
 }
 
+/* FR-2.11: on a phone-width page the toolbar wraps, so Export CSV stays reachable. */
+.datatable-toolbar {
+  flex-wrap: wrap;
+}
+
 .discovery.is-collapsed {
   display: none;
 }

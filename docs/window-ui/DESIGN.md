@@ -155,6 +155,7 @@
 | 2.38 | 2026-12-24 | Youngho Kim | SRS.md v3.15 FR-4.12.6: new `modules/cameraCertificate.ts` (`cameraCertificateUrl()`, `cameraAddressFromTarget()`, `openCameraCertificatePage()`, `setupCameraCertificateAction()`, `setCameraCertificateActionVisible()`, `mountCameraCertificateSettings()`); `window.html` gains `#camera_accept_certificate` under `#connection_hint`; `connectionPanel.ts`'s `describeConnectionFailure()` returns `certificate: true` for an unreachable https:// target and `setStatus()` hides the button; `debugPanels.ts` mounts the Settings section last, on every page; `staticDemo.ts`'s banner text. See "FR-4.12.6". |
 | 2.39 | 2026-12-24 | Youngho Kim | SRS.md v3.16 FR-7.6: no page change -- `playback.ts`'s existing `onDoubleClick` now also receives event-list double-clicks from the component (event-timeline FR-28, DESIGN v2.30). |
 | 2.40 | 2026-12-24 | Youngho Kim | SRS.md v3.17 FR-16: new `src/component/i18n/` (see `docs/i18n-component/`); `window.ts` initializes it first; `window.html` gains `data-i18n*` attributes (the automatic-discovery text moved into a `<span>`); `toolbar.ts`, `session.ts`, `connectionPanel.ts`, `startupWindowSettings.ts`, `localDiscoveryServerSettings.ts`, `cameraCertificate.ts` build text through `t()`/`translateElement()`. `connectionPanel.ts`'s `setStatus()` now takes text/hint functions so a language change can re-render them. `playwright.config.ts` pins `locale: 'en-US'`. See "FR-16". |
+| 2.41 | 2026-12-24 | Youngho Kim | SRS.md v3.18 FR-2.11: new `modules/discoveryExport.ts`; `discovery.ts` splits `visibleRows()` out of `renderDiscoveryTable()` so the table and the export share one filter and sort; cell quoting comes from `src/nodejs/csv.ts`, shared with the `wisenet-discover` command. See "FR-2.11". |
 
 ## `src/shared-v2/` module structure
 
@@ -177,6 +178,7 @@ src/shared-v2/
                                 gettimezonestring, checkUserAccount, checkEventSubGroup/
                                 checkAIEventSubGroup, scrollbottom/scrollbottomrtsp)
     toolbar.ts                  (FR-1)
+    discoveryExport.ts           (FR-2.11 — CSV file name and download)
     discovery.ts                 (FR-2.1-FR-2.5 — table + topology; satisfies docs/star-topology/'s
                                 SRS too, reimplemented fresh, not copied)
     dynamicLayout.ts              (FR-2.6, src/shared-v2/-only — see "FR-2.6: Dynamic split layout"
@@ -518,6 +520,15 @@ were also both suggested and rejected as mismatched tools (a cookie is meant for
 needs on each request; the Cache API stores HTTP request/response pairs, not arbitrary scalars) —
 plain `localStorage` is both the simplest fit and consistent with
 `docs/settings-dashboard-component/`'s own precedent for this exact kind of client-only preference.
+
+## FR-2.11: Export CSV (`src/shared-v2/` only)
+
+- `visibleRows()` (`discovery.ts`) is the only filter + sort for the table and the export, so the file
+  can't differ from the screen. `renderDiscoveryTable()` runs on every added row and search input,
+  in Star Topology too, so it also keeps the button's `disabled` state right.
+- `src/nodejs/csv.ts` is DOM-free and Node-free: Vite bundles it here, `tsc` compiles it for the npm
+  package's `cli.ts`. The formula guard therefore lives in one place.
+- CSV only, no XLSX: every spreadsheet opens it, and XLSX would need a library.
 
 ## FR-2.8: Log dock (`src/shared-v2/` only)
 

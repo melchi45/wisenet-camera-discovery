@@ -159,6 +159,7 @@
 | 3.15 | 2026-12-24 | Youngho Kim | Added FR-4.12.6 (`src/shared-v2/`-only, every page): help for an https:// camera whose certificate the browser rejects -- an "Open camera to accept certificate" button under a failed connection's hint, and a "Camera certificate" section in the ⚙️ Settings dashboard. Requested directly by the user after the GitHub Pages demo could not reach a camera. FR-1.5's banner text now names the two steps an https:// camera needs there instead of saying camera access is unavailable. |
 | 3.16 | 2026-12-24 | Youngho Kim | FR-7.6: a double-click on an entry of the timeline's event list plays that event, the same as a double-click on its bar (event-timeline FR-28). Requested directly by the user. |
 | 3.17 | 2026-12-24 | Youngho Kim | Added FR-16 (`src/shared-v2/`-only, every page): UI language -- a Language section first in the ⚙️ Settings dashboard (Auto + 20 languages) and translated text for the header, toolbar, panel titles, connection card and status line, device summary, Control tab names and every Settings section. Requested directly by the user (ROADMAP F9 phase 1, "최소 16개 언어, 최대 25개 언어"). Spec: `docs/i18n-component/`. |
+| 3.18 | 2026-12-24 | Youngho Kim | Added FR-2.11 (`src/shared-v2/`-only, every page): `#discovery_export_csv` saves the discovery list as CSV (ROADMAP F2). |
 
 ## Conventions
 
@@ -252,6 +253,17 @@
   `appendLogPanelLine()`, so FR-12.7's ceiling, the log archive and sticky-scroll apply. Lines are
   logged for every result, not only new IPs (same as the nodejs target). The nodejs `discover` event
   does not append (socket.ts already wrote the line).
+- **FR-2.11** (`src/shared-v2/`-only, v3.18): **Export CSV.** `#discovery_export_csv` in the list's
+  toolbar downloads `wisenet-discovery-YYYYMMDD-HHmmss.csv` (PC's local time):
+  - The rows are the ones the list shows: FR-2.1's search filter and FR-2.2's sort, in the table and
+    in Star Topology alike. It is disabled while no row is listed.
+  - The toolbar wraps on a narrow page, so the button stays inside the panel.
+  - The columns are the table's six, with its header text. The model is the Name column (devices
+    answer with the model as their name). Firmware is not in a discovery reply; it needs a SUNAPI
+    connection (ROADMAP F4).
+  - UTF-8 with a BOM, CRLF line ends, RFC 4180 quoting. A cell starting with `=`, `+`, `-`, `@`, tab or
+    CR gets a leading `'`, because device names come from the network and a spreadsheet would run
+    them as formulas.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

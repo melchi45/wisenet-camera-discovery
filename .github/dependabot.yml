@@ -1,0 +1,49 @@
+# Automated dependency updates (ROADMAP M7).
+#
+# Needs GH_PACKAGES_TOKEN as a *Dependabot* secret (Settings -> Secrets and
+# variables -> Dependabot), besides the Actions secret of the same name:
+# Dependabot can't read Actions secrets. The registry below uses it to resolve
+# @melchi45/rtsp-over-websocket, and ci.yml uses it for `npm ci` on
+# Dependabot's own pull requests.
+version: 2
+
+registries:
+  github-packages:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{ secrets.GH_PACKAGES_TOKEN }}
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    registries:
+      - github-packages
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 5
+    groups:
+      # One pull request for the routine bumps; each major version gets its own.
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Follows the lowest supported Node.js version ("engines": >=22).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: npm
+    directory: /src/nodejs
+    schedule:
+      interval: monthly
+      timezone: Asia/Seoul
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Asia/Seoul
+    groups:
+      actions:
+        patterns: ['*']

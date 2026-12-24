@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "Node.js port of WiseNet Chrome UDP IP camera discovery",
   "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "wisenet-discover": "cli.js"
+  },
   "scripts": {
     "start": "node index.js",
     "example:server": "node examples/server.js",

@@ -85,7 +85,8 @@ src/
 
   nodejs/                     <- nodejs package
     examples/server.ts        (the example server — now stateful, see below)
-    udpDiscovery.ts, index.ts
+    udpDiscovery.ts, index.ts, cli.ts, csv.ts
+    types/                    <- hand-written .d.ts, copied next to the built .js
 ```
 
 `scripts/build.js`'s `copySharedWebAssets(destDir)` copies `src/shared/`'s build output
@@ -283,6 +284,10 @@ that feature. In particular, [`docs/star-topology/DESIGN.md`](star-topology/DESI
 `renderDiscoveryTopology()` call **destroys and reconstructs** the `vis.Network` instance from
 scratch rather than reusing it via `setOptions()`/`setData()` — reuse was tried first and caused
 every interaction (hover/click/drag) to misbehave after a search/group-by re-render.
+
+In the shipped `src/shared-v2/` page the list's toolbar also has **Export CSV** (window-ui SRS FR-2.11). Its
+cell formatting, `src/nodejs/csv.ts`, is shared with the npm package's `wisenet-discover` command
+(`src/nodejs/cli.ts`).
 
 `#discovery_view_type` (`window.html`, next to `#datatable_search`) toggles between the original
 `#datatable` table and `#datatable_topology`, a node-link diagram rendered by
