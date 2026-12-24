@@ -225,23 +225,25 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### v1.3.4 (next release, on `main` after v1.3.3)
+### v1.3.5 (next release, on `main` after v1.3.4)
 
-- **Web demo falls back to the local WebSocket server** (PR #44): when the extension can't be
-  reached, the GitHub Pages demo gets its device list from the native host's local WebSocket discovery
-  server (`ws://127.0.0.1:<port>/discover`, opt-in in ⚙️ Settings), so it also works in browsers
-  without the extension. `?transport=` and `?wsport=` pick the source.
-- **Open the window when the browser starts** (PR #45, extension only): a "Browser startup" section in
-  ⚙️ Settings opens the installer window at browser start, optionally minimized. Off by default.
-- **CI fix** (PR #46): the event-timeline Playwright test no longer fails on UTC runners; the mock
-  camera now writes its timeline in its own time zone.
-- **README screenshots** (PR #47): recaptured in Edge Canary on a real camera, plus web demo, Star
-  Topology, log search and settings screenshots.
+- **Help for an https camera whose certificate is rejected** (PR #49): on the GitHub Pages demo an
+  https:// camera was blocked by its self-signed certificate and by the browser's local network
+  access check. A failed connection now offers **Open camera to accept certificate**, ⚙️ Settings has a
+  "Camera certificate" section, and the hints and the demo banner name both steps.
+- **Double-click an event-list entry to play it** (PR #50): the timeline's event list plays from an
+  entry on double-click, the same as double-clicking that event's bar.
+- **README install and usage guides** (PR #51): installing the Release zip in Chrome/Edge step by step
+  with screenshots, opening and testing the web demo from the repository's Deployments, and using the
+  `@melchi45/wisenet-udp-discovery` package from GitHub Packages.
+- **Roadmap** (PR #52–#54): the proposed items in [ROADMAP.md](ROADMAP.md) and the
+  [Planned (roadmap)](#planned-roadmap) table below, grouped by track.
 
 ### Released
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.3.4 | 2026-12-24 | Web demo falls back to the native host's local WebSocket discovery server (PR #44); option to open the window when the browser starts (#45); event-timeline CI fix on UTC runners (#46); README screenshots recaptured in Edge Canary (#47) |
 | v1.3.3 | 2026-12-23 | Playback times in the device's wall clock whatever the browser's zone, timeline double-click plays what was double-clicked (PR #40); timeline matched to the approved design on a real camera (#41); dependency security bumps: vite, ws, moment, the express chain, source-map-js (#42) |
 | v1.3.2 | 2026-12-23 | Playback timeline redesign: one-row toolbar, day-minimap overview, rule rows with event type and count, hover cards, event list with previous/next event (PR #32–#34); opt-in local WebSocket discovery server in the native host (#39) |
 | v1.3.1 | 2026-12-22 | Playback time selection against a running stream, Stop keeps a newer pick, item picked under the pointer (PR #28); fullscreen follows the player (#29); `@melchi45/rtsp-over-websocket` 1.1.20 with its fullscreen and stop/play resume fixes, page workarounds removed (#30) |
@@ -258,10 +260,9 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-`package.json` is `1.3.4`; v1.3.4 is released by pushing the `v1.3.4` tag once that bump is merged. Open
-items are in [ROADMAP.md](ROADMAP.md). A release is cut by bumping
-`package.json` in a PR and pushing a `v<version>` tag on the merge commit: `release.yml` runs on the
-tag push, not on the merge.
+`package.json` is `1.3.5`; v1.3.5 is released by pushing the `v1.3.5` tag once that bump is merged. A
+release is cut by bumping `package.json` in a PR and pushing a `v<version>` tag on the merge commit:
+`release.yml` runs on the tag push, not on the merge.
 
 ### Planned (roadmap)
 
@@ -326,7 +327,6 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [D6](ROADMAP.md#d6-supported-nodejs-versions) | Distribution | Foundation | Supported Node.js versions (`engines`, CI matrix) | Lowest version | Proposed |
 | [S1](ROADMAP.md#s1-vulnerable-dependencies-of-the-player-package) | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), `fast-xml-parser` (moderate) | Upgrade or replace `three`; re-verifying Dewarp | Proposed |
 | [S2](ROADMAP.md#s2-narrower-extension-permissions) | Security | Foundation | Narrower extension permissions: unused `clipboardRead`/`notifications`, `<all_urls>` | Narrowing `<all_urls>`; F12 needs `notifications` | Proposed |
-| [R1](ROADMAP.md#r1-release-v135-and-refresh-the-readme-milestones) | Release | Foundation | Release v1.3.5 (#49–#52) and refresh the stale v1.3.4 milestone text | Release now or wait | Proposed |
 
 # Main GUI
 Click the extension's toolbar icon to open the installer window. The discovery list fills in as
