@@ -3,49 +3,208 @@
 
 [![Hanwha Vision License](https://img.shields.io/badge/license-Hanwha%20Vision%20Software%20License%201.0-blue.svg?style=flat)](LICENSE.txt)
 
-## How to add chrome extension app
-This extension isn't published on the Chrome Web Store (or Edge Add-ons), so it has to be
-loaded manually in developer mode:
+Three ways to use it, no build needed:
 
-1. Build it: `npm install && npm run build` (see "Build" below).
-2. Open `chrome://extensions` in the address bar (Edge: `edge://extensions`).
-3. Turn on **Developer mode** — a toggle in the top-right corner of that page.
-4. Click **Load unpacked**, then select **`dist/chrome-extension`** (not the repository
-   root) as the folder to load.
-5. The extension's icon appears in the toolbar — pin it if it doesn't show automatically,
-   then click it to open the popup below.
+* **Chrome/Edge extension**: download the zip from the latest Release →
+  [Install the extension from a GitHub Release](#install-the-extension-from-a-github-release-chrome--edge)
+* **Web demo in the browser**: the repository's Deployments (`github-pages`) →
+  [Web demo](#web-demo-httpsmelchi45githubiowisenet-camera-discovery)
+* **Node.js package** for your own programs: the repository's Packages →
+  [Using the published npm package](#using-the-published-npm-package-github-packages)
 
-**After changing anything under `src/`**, re-run `npm run build` and click the reload icon
-on this extension's card at `chrome://extensions` to pick up the change.
+## Install the extension from a GitHub Release (Chrome / Edge)
+
+This extension isn't published on the Chrome Web Store (or Edge Add-ons). Every release on the
+[Releases page](https://github.com/melchi45/wisenet-camera-discovery/releases) carries a ready-built
+zip of it, which you load in the browser's developer mode. No build, no Node.js project setup.
+
+**What you need**
+
+* Chrome or Microsoft Edge (desktop, Windows/macOS/Linux).
+* [Node.js](https://nodejs.org/) (LTS) in `PATH`, for the native messaging host that sends the UDP
+  discovery broadcast (step 5). Without it the window opens, but discovery finds nothing.
+* A PC on the same LAN segment as the cameras/NVRs (UDP broadcast does not cross routers).
+
+### 1. Download the zip
+
+Open the [latest release](https://github.com/melchi45/wisenet-camera-discovery/releases/latest) and,
+under **Assets**, download `wisenet-camera-ip-installer-extension-<version>.zip`. The two
+"Source code" archives are the repository sources, not the extension.
+
+![Release v1.3.4 with the extension zip under Assets](docs/images/install-1-release-assets.png)
+
+### 2. Extract it to a folder you keep
+
+Extract the zip (Windows: right-click → **Extract All…**) to a folder that stays where it is, for
+example `C:\WisenetIPInstaller\1.3.4\`. The browser loads the extension from that folder every time
+it starts, and the native host registered in step 5 runs from its `native-host\` subfolder, so
+**don't extract into Downloads and delete it afterwards**.
+
+The extracted folder must directly contain `manifest.json`:
+
+```text
+C:\WisenetIPInstaller\1.3.4\
+├── manifest.json      ← the folder to select in step 4
+├── background.js
+├── window.html
+├── window.js
+├── css\  external-lib\  icons\  scripts\  sunapi\
+└── native-host\       ← install-host.ps1 / install-host.sh (step 5)
+```
+
+If you see a single folder inside instead, go one level down: select the folder that holds
+`manifest.json`.
+
+### 3. Turn on Developer mode
+
+Open the extensions page: type `edge://extensions` (Edge) or `chrome://extensions` (Chrome) in the
+address bar. Turn on **Developer mode**: bottom-left in Edge, top-right in Chrome.
+
+![Edge extensions page with the Developer mode toggle highlighted](docs/images/install-2-edge-developer-mode.png)
+
+### 4. Load unpacked
+
+With Developer mode on, **Load unpacked** appears. Click it and select the folder from step 2 (the
+one with `manifest.json`).
+
+| Edge | Chrome |
+|---|---|
+| ![Edge: Load unpacked under Developer options](docs/images/install-3-edge-load-unpacked.png) | ![Chrome: Load unpacked in the toolbar under the header](docs/images/install-3-chrome-load-unpacked.png) |
+
+The card **Wisenet Camera/NVR Player Extension with IP Installer** appears with the release version
+and the ID `ihcdpceodailngfjicepeliafblopphg`. The ID is the same on every PC (the `key` in
+`manifest.json` fixes it), so the command in step 5 can be copied as is.
+
+![Edge: the loaded extension card with its ID highlighted](docs/images/install-4-edge-loaded.png)
+
+Pin the extension from the toolbar's puzzle-piece (Extensions) menu so its icon stays visible.
+
+### 5. Register the native messaging host (once per PC)
+
+Manifest V3 extensions can't send UDP themselves, so discovery runs in a small Node.js program that
+the browser starts on the extension's behalf. Register it once from the `native-host` folder inside
+the folder from step 2:
+
+**Windows** (PowerShell, no administrator rights needed: it writes to the current user's registry)
+
+```powershell
+cd C:\WisenetIPInstaller\1.3.4\native-host
+powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
+```
+
+**macOS / Linux**
+
+```sh
+cd ~/WisenetIPInstaller/1.3.4/native-host
+sh install-host.sh ihcdpceodailngfjicepeliafblopphg
+```
+
+The script registers the host for **both** Chrome and Edge. It prints a warning if `node` isn't in
+`PATH`. Install Node.js and run it again.
+
+### 6. Restart the browser and open the window
+
+**Quit the browser completely** (every window, plus any background instance in the system tray),
+because a browser reads native host registrations only when it starts. Then click the extension's
+toolbar icon: the installer window opens and the discovery list fills as devices answer. See
+[Main GUI](#main-gui) for what to do next.
+
+If the list stays empty:
+
+* Check that `node -v` works in a new terminal.
+* Re-run step 5, then restart the browser fully again. In Edge, `Get-Process msedge` in PowerShell
+  should come back empty before you start it again.
+* Check that the PC and the cameras are on the same subnet, and that a firewall isn't blocking UDP
+  ports `7701`/`7711`.
+* More: [src/chrome-extension/native-host/README.md](src/chrome-extension/native-host/README.md).
+
+### Updating to a new release
+
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.3.5\`), then on the
+extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
+native host's registration points into the extension folder, run step 5 again from the new
+folder's `native-host`, restart the browser, and then delete the old folder.
+
+### Building from source instead
+
+To run your own build rather than a release: `npm install && npm run build` (see [Build](#build)),
+then **Load unpacked** → **`dist/chrome-extension`** (not the repository root), and register the
+native host from `dist/chrome-extension/native-host/` as in step 5. **After changing anything under
+`src/`**, re-run `npm run build` and click **Reload** on the extension's card to pick up the change.
 
 ## Web demo: https://melchi45.github.io/wisenet-camera-discovery/
 
 The window UI is also published to GitHub Pages on every push to `main`
 (`.github/workflows/pages.yml`). It's a static page with no server behind it, so on its own
-it can't discover anything. A banner at the top says so.
+it can't discover anything. A banner at the top says so. It's a quick way to try the UI, and,
+with the extension installed, a device list you can open from any tab.
 
-**With the extension installed, that page lists the cameras/NVRs the extension discovers:**
+### Opening it from the repository's Deployments
 
-1. Install the extension as above (Chrome or Edge, **Load unpacked** →
-   `dist/chrome-extension`), and install its native messaging host once
-   ([src/chrome-extension/native-host/README.md](src/chrome-extension/native-host/README.md)).
-   The extension finds devices on your LAN in the background as soon as it's loaded.
+Every Pages build is recorded as a deployment of the `github-pages` environment:
+
+1. On the [repository page](https://github.com/melchi45/wisenet-camera-discovery), find
+   **Deployments** in the right-hand sidebar (under Releases/Packages) and click
+   **github-pages**. This list is shown to signed-in GitHub users.
+2. The newest entry at the top is what's live now. It shows the commit it was built from and when.
+   Click its URL, <https://melchi45.github.io/wisenet-camera-discovery/>, or **View deployment**.
+3. The **Actions** tab → **Pages** workflow shows the same builds with their logs, if a
+   deployment is missing or failed.
+
+The URL is always the same, so you can also bookmark it directly. After a push to `main`, the new
+build usually goes live within a minute or two. Reload with Ctrl+F5 if the browser still shows the
+cached page.
+
+### Testing it
+
+**A. Without the extension (UI only)** — open the URL in any browser. The yellow banner says that
+device discovery is not available there; the table stays empty. You can still check the layout,
+dark mode, the ⚙️ Settings dialog and the Control panel tabs.
+
+![Web demo banner when no extension or local server is reachable](docs/images/web-demo-static-banner.png)
+
+**B. With the extension (Chrome/Edge)** — the page lists the cameras/NVRs the extension discovers:
+
+1. Install the extension and its native host as in
+   [Install the extension from a GitHub Release](#install-the-extension-from-a-github-release-chrome--edge)
+   (or from your own build). The extension finds devices on your LAN in the background as soon as
+   it's loaded.
 2. Open <https://melchi45.github.io/wisenet-camera-discovery/> in the same browser.
 3. The banner switches to *"device list and discovery come from the Wisenet extension"*.
    The discovery table and the **DISCOVERY** log fill with every device the extension has found
    so far, and keep updating as new ones answer.
 4. **Start Discovery** asks the extension for a new discovery round. **Stop Discovery**
    disconnects from it; the list already shown stays.
+5. Try the search box, **View: Star Topology** and the **DISCOVERY** log search on that list.
 
 ![GitHub Pages web demo listing the devices the extension discovered](docs/images/web-demo.png)
+
+**C. In a browser without the extension (e.g. Firefox), on a PC that has it** — the native host
+can serve the same list on `ws://127.0.0.1:47711/discover`:
+
+1. In Chrome/Edge with the extension, open the installer window → ⚙️ → **Local WebSocket discovery
+   server** → check **Enable server** (port `47711` by default). `https://melchi45.github.io` is
+   already in its allowed origins.
+2. Keep that browser running (the native host lives as long as it does), and open the demo URL in
+   the other browser. The banner says *"device list and discovery come from the local WebSocket
+   discovery server (ws://127.0.0.1)"*.
+3. URL parameters choose the source: `?transport=ws` (local server only),
+   `?transport=extension` (extension only), `?wsport=<port>` if you changed the port. For example
+   `https://melchi45.github.io/wisenet-camera-discovery/?transport=ws&wsport=47711`.
+
+**D. Connecting to a camera from the demo** — only `https://` cameras can be reached from an https
+page. Pick the device, set **Protocol** to HTTPS, and if the connection fails, use **Open camera to
+accept certificate** (or ⚙️ → **Camera certificate**) to accept the camera's self-signed
+certificate in a new tab, then allow **local network access** when the browser asks, and connect
+again.
 
 What does and doesn't work there:
 
 | | On the web demo |
 |---|---|
-| Device list, search, Table/Star Topology views | ✅ with the extension installed |
-| Start/Stop Discovery | ✅ with the extension installed (a round runs in the extension) |
-| Live/Playback video, SUNAPI settings | ❌ mostly: the https page can't reach `http://`/`ws://` cameras (mixed content), and https cameras need a trusted certificate and CORS. Use the extension's own window or `npm run start` for those |
+| Device list, search, Table/Star Topology views | ✅ with the extension (B) or its local WebSocket server (C) |
+| Start/Stop Discovery | ✅ the same (a round runs in the extension's native host) |
+| Live/Playback video, SUNAPI settings | ⚠️ `https://` cameras only, after accepting the camera's certificate and allowing local network access (D). `http://`/`ws://` cameras are blocked as mixed content. Use the extension's own window or `npm run start` for those |
 | "Run discovery automatically" toggle | disabled (it's the extension's own setting) |
 
 Notes:
@@ -498,6 +657,81 @@ either doesn't reach real devices or their replies don't route back —
 nothing (`{"devices":[]}`). This is exactly why the Chrome extension's
 native host has to be registered as a Windows process too (see the
 Chrome extension section above) — same underlying constraint.
+
+### Using the published npm package (GitHub Packages)
+
+Every release also publishes `dist/nodejs/` as
+[`@melchi45/wisenet-udp-discovery`](https://github.com/melchi45/wisenet-camera-discovery/pkgs/npm/wisenet-udp-discovery)
+to GitHub Packages (`.github/workflows/release.yml`). It's listed under **Packages** in the
+repository's right-hand sidebar. Its versions follow the release tags (`v1.3.4` → `1.3.4`, dist-tag
+`latest`). A manual run of the Release workflow publishes `<version>-beta.<sha>` under the `beta`
+dist-tag. Use it when you want discovery inside your own Node.js program or server, without the
+browser extension.
+
+**1. Get a token.** The GitHub Packages npm registry needs authentication even to install. Create a
+[personal access token (classic)](https://github.com/settings/tokens) with the **`read:packages`**
+scope. If the package page returns 404 for your account, ask the repository owner for read access to
+the package.
+
+**2. Point the `@melchi45` scope at GitHub Packages.** In your project, add an `.npmrc` and keep the
+token itself in an environment variable. Don't commit it:
+
+```ini
+# .npmrc (in your project)
+@melchi45:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GH_PACKAGES_TOKEN}
+```
+
+```powershell
+$env:GH_PACKAGES_TOKEN = '<your token>'   # PowerShell; bash: export GH_PACKAGES_TOKEN=<your token>
+```
+
+**3. Install it.**
+
+```bash
+npm install @melchi45/wisenet-udp-discovery          # latest release
+npm install @melchi45/wisenet-udp-discovery@1.3.4    # a specific release
+npm install @melchi45/wisenet-udp-discovery@beta     # newest manual beta build
+```
+
+**4. Use it as a library.** Import the `udpDiscovery` submodule, **not** the package root: the root
+(`index.js`) is the CLI demo below and starts a discovery run as soon as it's `require()`d.
+
+```javascript
+const { UDPDiscovery } = require('@melchi45/wisenet-udp-discovery/udpDiscovery');
+
+const discovery = new UDPDiscovery({ timeout: 5000 }); // stops by itself after 5 s
+
+discovery.on('device', (cam) => {
+  // one event per device, de-duplicated by MAC
+  console.log(cam.chDeviceNameNew || cam.chDeviceName, cam.chIP, cam.chMac, cam.url, cam.rtspUrl);
+});
+discovery.on('done', () => console.log('discovery finished'));
+discovery.on('error', (err) => console.error(err)); // e.g. EACCES binding UDP port 7711
+
+discovery.start();
+```
+
+Options: `sendPort` (`7701`), `receivePort` (`7711`), `broadcastAddr` (`255.255.255.255`),
+`timeout` (`5000` ms). Events: `listening`, `sent`, `device`, `parseError`, `done`, `error`.
+The device fields (`chIP`, `chMac`, `nHttpPort`, `nHttpsPort`, `url`, `rtspUrl`, `modelType`, …)
+are listed in [src/nodejs/README.md](src/nodejs/README.md#camera-object-fields). From an ES module,
+`import pkg from '@melchi45/wisenet-udp-discovery/udpDiscovery.js'` and use
+`pkg.UDPDiscovery`.
+
+**5. Or run what ships in it.** The package also contains the CLI and the example server with the
+full discovery UI:
+
+```bash
+# one 5-second discovery round, printed to the console
+node node_modules/@melchi45/wisenet-udp-discovery/index.js
+
+# the example server (http://localhost:8080/, https://localhost:8443/); it needs ws
+npm install ws
+node node_modules/@melchi45/wisenet-udp-discovery/examples/server.js
+```
+
+The WSL note above applies here too: run it on the Windows side, on the cameras' LAN.
 
 ### note
 
