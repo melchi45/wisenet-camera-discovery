@@ -66,11 +66,11 @@ found a device.
 
 Phase 1 (next release, `docs/i18n-component/`) added ⚙️ Settings → Language (Auto + 20 languages) and
 translated the header, toolbar, connection card, device summary, Control tab names and the Settings
-dialog. Phase 2 so far added the discovery list, the Video tab and player buttons, the calendar legend
-and the event history. Still English:
+dialog. Phase 2 so far added the discovery list, all four Control tabs, the calendar legend, the
+playback timeline, the event history, saved devices and bookmarks. Still English:
 
-- The Audio/Tools/Advanced tab contents, the calendar's month and weekday names, the timeline and event
-  list, error modals, toasts and the log panels' own controls.
+- The calendar's month and weekday names, event names, error modals, toasts and the log panels' own
+  controls.
 - Right-to-left languages (Arabic, Hebrew): the split layout would need mirroring first.
 - The extension's name and description (`manifest.json` `_locales`).
 

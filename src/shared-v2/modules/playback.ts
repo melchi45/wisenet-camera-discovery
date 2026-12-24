@@ -14,7 +14,7 @@ import { state } from './state';
 import { changedebug, fastJsonStringfy } from './helpers';
 import { initSunapiManager } from './device';
 import { canSeekInSession, onPlayerFrameRendered, restartPlayback } from './videoControl';
-import { translateAttribute } from '../../component/i18n/i18n';
+import { t, translateAttribute } from '../../component/i18n/i18n';
 import { formatPlaybackTime, playbackDisplayOffsetMinutes, instantToSearchTime, parsePlaybackTime, wallClockToPlayerTime } from './playbackTimeZone';
 
 declare var SunapiError: any;
@@ -730,7 +730,7 @@ export function updateTimeline(
       // event-timeline FR-25 (window-ui FR-7.9.11, v3.08): the overview row
       // above the list and the lanes, as in the approved design.
       // FR-7.9.13 (v3.12): "Day overview", the design's caption.
-      { id: 'All', label: 'Day overview', sublabel: 'Drag the window to zoom', overview: true },
+      { id: 'All', label: t('timeline.overview'), sublabel: t('timeline.overviewHint'), overview: true },
       ...(hasNormal ? [{ id: 'Normal', label: 'Normal', colorClass: 'evt-normal', sublabel: sublabelFor('Recording', countByType.get('normal') ?? 0), listed: false }] : []),
       ...ruleGroupIds.map((type) => ({
         id: type,
@@ -1142,7 +1142,7 @@ function updateTimestampReadout(dateStr: string, timeStr: string, isUtcDigits: b
     const readout = document.createElement('span');
     readout.id = 'timestamp_readout';
     readout.className = 'timestamp-readout';
-    readout.title = 'Current position';
+    translateAttribute(readout, 'title', 'timeline.position');
     document.getElementById('live_control')!.append(readout);
     timestampDateEl = dateInput;
     timestampTimeEl = timeInput;

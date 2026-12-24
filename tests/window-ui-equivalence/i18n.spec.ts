@@ -141,3 +141,22 @@ test('TC-I18N-6: discovery list, player controls and event history follow the la
   await expect(page.locator('#play_button')).toHaveText('Play');
   await page.context().close();
 });
+
+test('TC-I18N-7: the Audio, Tools and Advanced tabs follow the language', async ({ browser }) => {
+  const ko = TABLES.ko;
+  const page = await openPage(browser, 'en-US');
+  await expect(page.locator('label[for="statistics"]')).toContainText('Show Statistics:');
+  await chooseLanguage(page, 'ko');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#unmute')).toHaveText(ko['audio.unmute']);
+  await expect(page.locator('#mute')).toHaveText(ko['audio.mute']);
+  await expect(page.locator('#talk_toggle [aria-label]').first()).toHaveAttribute('aria-label', ko['audio.talkOn']);
+  await expect(page.locator('label[for="backup_filename"]')).toHaveText(ko['tools.filename']);
+  await expect(page.locator('label[for="fullscreen"]')).toHaveText(ko['tools.fullscreen']);
+  await expect(page.locator('label[for="statistics"]')).toContainText(ko['advanced.statistics']);
+  // The checkbox inside that label must survive the text change.
+  await expect(page.locator('label[for="statistics"] #statistics')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('#unmute')).toHaveText(ko['audio.unmute']);
+  await page.context().close();
+});

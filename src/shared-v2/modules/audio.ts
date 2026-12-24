@@ -1,5 +1,6 @@
 // Audio -- SRS FR-8.
 
+import { t, translateAttribute } from '../../component/i18n/i18n';
 import { state } from './state';
 import { changedebug, fastJsonStringfy } from './helpers';
 import { mountSwitch, SwitchController } from '../../component/switch/switch';
@@ -127,7 +128,7 @@ export function setupAudio(): void {
   muteSwitch = mountSwitch({
     containerId: 'mute_toggle',
     variant: 'segmented',
-    options: [{ value: 'unmuted', label: 'Unmute' }, { value: 'muted', label: 'Mute' }],
+    options: [{ value: 'unmuted', label: t('audio.unmute') }, { value: 'muted', label: t('audio.mute') }],
   });
   // MediaRouter.ts's `_mute` defaults to `true` -- mountSwitch() itself
   // defaults a button-group's first option ("Unmute") active when neither
@@ -150,6 +151,8 @@ export function setupAudio(): void {
     variant: 'icon-toggle',
     options: [{ value: 'off', label: 'Talk Off', icon: 'mic' }, { value: 'on', label: 'Talk On', icon: 'mic' }],
   });
+  const talkIcon = document.querySelector('#talk_toggle .ws-switch-icon-toggle-label [aria-label]');
+  if (talkIcon !== null) translateAttribute(talkIcon, 'aria-label', 'audio.talkOn');
 
   ['unmute', 'mute', 'volume', 'getaudiovolume', 'talk'].forEach((id) => {
     (document.getElementById(id) as HTMLButtonElement | HTMLSelectElement | HTMLInputElement).disabled = true;
