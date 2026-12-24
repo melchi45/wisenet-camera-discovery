@@ -189,6 +189,48 @@ test.describe('FR-2.11 Export CSV (new page only)', () => {
   });
 });
 
+test.describe('FR-2.12 Discovery list checks (new page only)', () => {
+  test('TC-112: new, conflicting, default-IP and missing devices are marked', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('wisenet-discovery-devices', JSON.stringify([
+        { name: 'KNOWN', ip: '10.0.0.1', mac: 'AA:BB:CC:00:00:11' },
+        { name: 'GONE', ip: '10.0.0.2', mac: 'AA:BB:CC:00:00:12' },
+      ]));
+    });
+    await page.clock.install();
+    await page.goto(NEW_URL);
+    const discover = (name: string, ip: string, mac: string) => page.evaluate((data) => {
+      window.dispatchEvent(new CustomEvent('discover', { detail: { data } }));
+    }, { DeviceName: name, IPAddress: ip, MACAddress: mac, Port: 80, URL: '', Protocol: 'http' });
+    const row = (ip: string) => page.locator('#datatable tbody tr', { hasText: ip });
+
+    await discover('KNOWN', '10.0.0.1', 'AA:BB:CC:00:00:11');
+    await discover('ADDED', '10.0.0.3', 'AA:BB:CC:00:00:13');
+    await discover('FRESH', '192.168.1.100', 'AA:BB:CC:00:00:14');
+    await expect(row('10.0.0.1').locator('.discovery-flag')).toHaveCount(0);
+    await expect(row('10.0.0.3').locator('.discovery-flag-new')).toHaveCount(1);
+    await expect(row('192.168.1.100').locator('.discovery-flag-default-ip')).toHaveCount(1);
+
+    // A second MAC on a listed IP: flagged in place, the selection stays.
+    await row('10.0.0.1').click();
+    await discover('TWIN', '10.0.0.1', 'AA:BB:CC:00:00:15');
+    await expect(row('10.0.0.1').locator('.discovery-flag-conflict')).toHaveAttribute('title', /AA:BB:CC:00:00:15 \(TWIN\)/);
+    await expect(row('10.0.0.1')).toHaveClass(/selected/);
+    await expect(row('10.0.0.1').locator('td').first()).toHaveText('KNOWN');
+
+    // Missing devices only after the round had time to finish.
+    const missing = page.locator('#discovery_missing');
+    await expect(missing).toBeHidden();
+    await page.clock.runFor(11000);
+    await expect(missing).toHaveText('Not answering since last time (1): GONE (10.0.0.2)');
+    const stored = await page.evaluate(() => localStorage.getItem('wisenet-discovery-devices'));
+    expect(stored).toContain('ADDED');
+    expect(stored).not.toContain('GONE');
+    await discover('GONE', '10.0.0.2', 'AA:BB:CC:00:00:12');
+    await expect(missing).toBeHidden();
+  });
+});
+
 test.describe('FR-2.3 Star Topology clicks (new page only)', () => {
   test('TC-115: clicking a device node selects the device', async ({ page }) => {
     await page.goto(NEW_URL);

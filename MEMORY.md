@@ -4673,6 +4673,17 @@ ROADMAP F2, F34, D4, M7. Not obvious from the code:
 - **Dependabot can't read Actions secrets.** Without `GH_PACKAGES_TOKEN` under the Dependabot secrets, both
   its npm updates and `npm ci` in CI on its pull requests fail.
 
+## Discovery checks, event history, shortcuts (2026-12-25)
+
+ROADMAP F3, F28, F20, M5; window-ui SRS FR-2.12, FR-12.13, FR-6.16.
+
+- **The page never learns when a discovery round ends** on the native host, so new/missing devices are
+  judged against the previous page session, not the previous round.
+- **`knownDevices` is keyed by IP**, so of two devices sharing an IP a late-opened extension window is only
+  sent one. The conflict badge then appears with the next round, not at once.
+- **`onmeta()` used `evt.currentTarget`**, which the player package never sets: the event edge tracker's
+  per-player scope was always empty. It uses `evt.target` now.
+
 ## `vis` -> `vis-network`, `moment` removed from the shipped page (2026-12-25)
 
 ROADMAP M4. `src/shared/` keeps both until M1, so they stay in `package.json`.

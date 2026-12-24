@@ -451,3 +451,88 @@
   max-width: calc(92vw - 12px);
   max-height: calc(88vh - 40px);
 }
+
+/* FR-2.12: discovery list checks. The badge text comes from data-label. */
+.discovery-flag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--accent, #2563eb);
+}
+
+.discovery-flag::after {
+  content: attr(data-label);
+}
+
+.discovery-flag-conflict {
+  color: var(--danger, #dc2626);
+}
+
+#datatable tr.selected .discovery-flag {
+  color: inherit;
+}
+
+.discovery-missing {
+  margin-top: 4px;
+  font-size: 1.1rem;
+  color: var(--text-subtle);
+}
+
+/* FR-12.13: event history dialog. */
+#event_history_modal .modal-content-popup {
+  box-sizing: border-box;
+  width: 92vw;
+  max-width: 900px;
+  margin: 5vh auto;
+}
+
+#event_history_modal .close-popup {
+  border: 0;
+  background: none;
+  padding: 0 4px;
+}
+
+.event-history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.event-history-toolbar input {
+  flex: 1 1 160px;
+}
+
+.event-history-scroll {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+#event_history_table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#event_history_table th,
+#event_history_table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#event_history_table td:first-child {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+#event_history_table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}

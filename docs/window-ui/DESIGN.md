@@ -156,6 +156,7 @@
 | 2.39 | 2026-12-24 | Youngho Kim | SRS.md v3.16 FR-7.6: no page change -- `playback.ts`'s existing `onDoubleClick` now also receives event-list double-clicks from the component (event-timeline FR-28, DESIGN v2.30). |
 | 2.40 | 2026-12-24 | Youngho Kim | SRS.md v3.17 FR-16: new `src/component/i18n/` (see `docs/i18n-component/`); `window.ts` initializes it first; `window.html` gains `data-i18n*` attributes (the automatic-discovery text moved into a `<span>`); `toolbar.ts`, `session.ts`, `connectionPanel.ts`, `startupWindowSettings.ts`, `localDiscoveryServerSettings.ts`, `cameraCertificate.ts` build text through `t()`/`translateElement()`. `connectionPanel.ts`'s `setStatus()` now takes text/hint functions so a language change can re-render them. `playwright.config.ts` pins `locale: 'en-US'`. See "FR-16". |
 | 2.41 | 2026-12-24 | Youngho Kim | SRS.md v3.18 FR-2.11: new `modules/discoveryExport.ts`; `discovery.ts` splits `visibleRows()` out of `renderDiscoveryTable()` so the table and the export share one filter and sort; cell quoting comes from `src/nodejs/csv.ts`, shared with the `wisenet-discover` command. See "FR-2.11". |
+| 2.42 | 2026-12-25 | Youngho Kim | SRS.md v3.19: new `modules/discoveryChecks.ts`, `modules/onvifEventHistory.ts`, `modules/shortcuts.ts`; `src/shared-v2/tsconfig.window.json` is now `strict` (ROADMAP M5). See "FR-2.12", "FR-6.16", "FR-12.13". |
 | 2.43 | 2026-12-25 | Youngho Kim | ROADMAP M4: `moment` replaced by `modules/fixedOffsetTime.ts` (Playback only needs fixed UTC offsets) and plain `Date` in `src/component/calendar/`; `vis` by `vis-network`. No behavior change intended. |
 
 ## `src/shared-v2/` module structure
@@ -530,6 +531,16 @@ plain `localStorage` is both the simplest fit and consistent with
 - `src/nodejs/csv.ts` is DOM-free and Node-free: Vite bundles it here, `tsc` compiles it for the npm
   package's `cli.ts`. The formula guard therefore lives in one place.
 - CSV only, no XLSX: every spreadsheet opens it, and XLSX would need a library.
+
+## FR-2.12: List checks (`src/shared-v2/` only)
+
+- No transport tells the page when a round ends (the native host never sends `done`), so rounds are
+  not compared. The baseline is the list from the last time the page was open, and "missing" waits
+  10 s after the first answer.
+- Comparison is per /24: an installer moves between sites, and the last site's cameras are not
+  missing at this one.
+- `updateRowFlags()` changes badges in place. `renderDiscoveryTable()` would drop the row selection.
+- Badge text is CSS (`data-label`), like the row actions, so `rowData()` and TC-4 still read the name.
 
 ## FR-2.8: Log dock (`src/shared-v2/` only)
 
@@ -2088,3 +2099,14 @@ The mechanism is [`docs/i18n-component/DESIGN.md`](../i18n-component/DESIGN.md).
   The fallback lives in `extensionBridge.ts` so `toolbar.ts`/`window.ts` keep calling the same two
   functions. Nothing equivalent in `src/shared/`. Checked by `tools/static-demo-ws-check/check.js`
   (TC.md TC-107), not by the Playwright suite.
+
+## FR-6.16: Keyboard shortcuts (`src/shared-v2/` only)
+
+`modules/shortcuts.ts` clicks buttons instead of calling the player, so `onstatechange()`'s enable/disable
+rules stay the only definition of what is possible now.
+
+## FR-12.13: Event history (`src/shared-v2/` only)
+
+`handleOnvifMetaForToast()` feeds both the popups and the history. It used to return early with popups
+off; now the edge tracker always runs. It also takes the player from `evt.target`: the package never
+sets `currentTarget`, so every player used to share one event state.

@@ -32,12 +32,10 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 
 ### F3. Discovery list checks
 
-- Mark devices that are new or gone since the previous round (fits the automatic discovery loop).
-- Flag IP conflicts (two MACs answering with one IP), devices outside the PC's subnet, and devices
-  still on a factory default IP.
+Done (window-ui SRS FR-2.12): new and missing devices, IP conflicts, factory default IP.
 
-Undecided: where "previous round" is kept (per session or persisted), and how the flags show in
-the Table and Star Topology views.
+Still open: flag devices outside the PC's subnet. The page can't read the PC's address, so the native
+host (`os.networkInterfaces()`) and the example server would have to send it. Undecided: the message.
 
 ### F4. Batch device check
 
@@ -147,11 +145,6 @@ Group devices by site with notes, and keep devices that discovery can't reach (o
 the list. Only "recent devices" (IP/port) exists today. Undecided: storage (browser or an exported
 file), and the link to F8's IP-range scan.
 
-### F20. Player keyboard shortcuts
-
-Play/pause (Space), step back/forward in Playback (←/→), fullscreen (F). Undecided: key bindings,
-and conflicts while a text field has focus.
-
 ### F21. New device setup wizard
 
 When a factory-reset device is found, guide password → IP → time/NTP → video profile in one flow.
@@ -188,12 +181,6 @@ Undecided: the check list, and how results are graded.
 Install a trusted certificate on the camera, which fixes at the source the self-signed certificate
 problem PR #49 works around on the web demo. Undecided: SUNAPI support (not confirmed yet), and
 where certificates come from.
-
-### F28. Event history and export
-
-Keep the events that popups show only briefly as per-device history, searchable and exportable as
-CSV, reusing the log archive (`src/component/log-archive/`). Undecided: retention, and whether it
-needs F12's background reception.
 
 ### F29. Camera tour
 
@@ -260,15 +247,11 @@ that comes with M1.
 
 ### M5. Stricter type checking and a linter
 
-`tsconfig.base.json` has `"strict": false`, and there is no ESLint/Prettier config. `MEMORY.md`
-records many latent bugs from the jQuery-era code. Undecided: all at once or folder by folder
-(easier after M1).
+Done: `src/shared-v2/` compiles with `"strict": true`.
 
-### M6. Windows CI and native host tests
-
-CI runs on `ubuntu-latest` only, so the Windows path most users take (`install-host.ps1`, the `.bat`
-launcher, registry registration) is never run. Undecided: how much runs on `windows-latest`, and
-whether it joins M2.
+Still open: the Node.js side (`src/sunapi/`, `src/nodejs/`, the native host; about 200 errors),
+`background.ts` (about 10), and `src/shared/` (leave until M1). There is no ESLint/Prettier config.
+Undecided: which linter and rules.
 
 ## Distribution
 

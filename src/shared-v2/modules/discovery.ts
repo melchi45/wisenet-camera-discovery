@@ -9,7 +9,8 @@ import { applyConnectionTargetChange } from './connectionChange';
 import { on_change_use_sunapi_client } from './device';
 import { appendDiscoveryLogLine } from './helpers';
 import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
-import { discoveryCsvFileName, downloadCsv } from './discoveryExport';
+import { csvFileName, downloadCsv } from './discoveryExport';
+import { DEFAULT_IP, DiscoveryChecks, parseRememberedDevices } from './discoveryChecks';
 import { toCsv } from '../../nodejs/csv';
 
 declare var IS_EXTENSION: boolean;
@@ -92,13 +93,105 @@ function applyDiscoveredDeviceFields(row_data: string[]): void {
 // FR-2.4: adding a discovered device.
 // ---------------------------------------------------------------------
 export function addDiscoveredDeviceRow(data: any): void {
+  reportToChecks(data); // every answer, also of a listed IP: that is how a conflict shows
   const pk = data.IPAddress;
   const exists = state.dataSet.some((row) => row[1] === pk);
   if (!exists) {
     state.dataSet.push([data.DeviceName, data.IPAddress, data.MACAddress, data.Port, data.URL, data.Protocol]);
     renderDiscoveryTable();
     if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
+  } else {
+    updateRowFlags();
   }
+}
+
+// ---------------------------------------------------------------------
+// FR-2.12: list checks (rules in discoveryChecks.ts).
+// ---------------------------------------------------------------------
+const REMEMBERED_DEVICES_KEY = 'wisenet-discovery-devices';
+/** Answers of one round arrive within a few seconds of the first. */
+const CHECKS_SETTLE_MS = 10000;
+
+let checks: DiscoveryChecks | null = null;
+let checksSettled = false;
+
+function reportToChecks(data: any): void {
+  if (checks === null) {
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(REMEMBERED_DEVICES_KEY); } catch { /* storage blocked */ }
+    checks = new DiscoveryChecks(parseRememberedDevices(stored));
+    setTimeout(() => {
+      checksSettled = true;
+      rememberDevices();
+      renderMissingDevices();
+    }, CHECKS_SETTLE_MS);
+  }
+  checks.report({ name: data.DeviceName, ip: data.IPAddress, mac: data.MACAddress });
+  if (checksSettled) {
+    rememberDevices();
+    renderMissingDevices();
+  }
+}
+
+function rememberDevices(): void {
+  try {
+    localStorage.setItem(REMEMBERED_DEVICES_KEY, JSON.stringify(checks!.toRemember()));
+  } catch { /* storage blocked or full: only the next comparison is lost */ }
+}
+
+function renderMissingDevices(): void {
+  const element = document.getElementById('discovery_missing')!;
+  const missing = checks === null ? [] : checks.missing();
+  element.hidden = missing.length === 0;
+  const names = missing.map((device) => (device.name === '' ? device.ip : `${device.name} (${device.ip})`));
+  const text = missing.length === 0 ? '' :
+    `Not answering since last time (${missing.length}): ${names.slice(0, 5).join(', ')}${names.length > 5 ? ', …' : ''}`;
+  // Only on a change: the element is a live region.
+  if (element.textContent !== text) element.textContent = text;
+  element.title = names.join('\n');
+}
+
+interface FlagText {
+  kind: 'conflict' | 'default-ip' | 'new';
+  label: string;
+  title: string;
+}
+
+function flagTexts(row: string[]): FlagText[] {
+  if (checks === null) return [];
+  const flags = checks.flags({ name: row[0], ip: row[1], mac: row[2] });
+  const texts: FlagText[] = [];
+  if (flags.conflictsWith.length > 0) {
+    texts.push({ kind: 'conflict', label: 'IP conflict', title: `Also answering with this IP: ${flags.conflictsWith.join(', ')}` });
+  }
+  if (flags.isDefaultIp) {
+    texts.push({ kind: 'default-ip', label: 'Default IP', title: `${DEFAULT_IP} is the factory default address` });
+  }
+  if (flags.isNew) {
+    texts.push({ kind: 'new', label: 'New', title: 'Not in the previous discovery list' });
+  }
+  return texts;
+}
+
+/** Badges in the Name cell. Like the row actions, their text comes from CSS
+ *  (`data-label`), so the cell's textContent stays the device name. */
+function applyRowFlags(tr: HTMLTableRowElement, row: string[]): void {
+  const cell = tr.cells[0];
+  cell.querySelectorAll('.discovery-flag').forEach((badge) => badge.remove());
+  flagTexts(row).forEach((flag) => {
+    const badge = document.createElement('span');
+    badge.className = `discovery-flag discovery-flag-${flag.kind}`;
+    badge.dataset.label = flag.label;
+    badge.title = flag.title;
+    badge.setAttribute('role', 'img');
+    badge.setAttribute('aria-label', `${flag.label}. ${flag.title}`);
+    cell.append(badge);
+  });
+}
+
+/** In place, not renderDiscoveryTable(): a rebuild would drop the selection. */
+function updateRowFlags(): void {
+  document.querySelectorAll<HTMLTableRowElement>('#datatable tbody tr').forEach((tr) => applyRowFlags(tr, rowData(tr)));
 }
 
 // ---------------------------------------------------------------------
@@ -130,6 +223,7 @@ export function renderDiscoveryTable(): void {
       tr.append(td);
     });
     tr.append(createRowActionsCell());
+    applyRowFlags(tr, row);
     tbody.append(tr);
   });
 
@@ -148,7 +242,7 @@ export function renderDiscoveryTable(): void {
 /** FR-2.11: saves the visible rows, in both views, under the table's own headers. */
 function exportDiscoveryCsv(): void {
   const header = Array.from(document.querySelectorAll('#datatable thead th[data-column]'), (th) => th.textContent!);
-  downloadCsv(discoveryCsvFileName(new Date()), toCsv(header, visibleRows()));
+  downloadCsv(csvFileName('wisenet-discovery', new Date()), toCsv(header, visibleRows()));
 }
 
 /** FR-4.12.4: per-row Connect / Open web page buttons (after the six data
@@ -307,13 +401,16 @@ export function renderDiscoveryTopology(): void {
       }
     });
 
+    const flags = flagTexts(row);
+    const hasConflict = flags.some((flag) => flag.kind === 'conflict');
     nodes.push({
       id: ip,
       label: name || ip,
-      title: ip,
+      title: [ip, ...flags.map((flag) => flag.label)].join(' · '),
       shape: 'dot',
       size: 10,
-      color: colors.leaf,
+      color: hasConflict ? { background: colors.leaf, border: '#ff3b30' } : colors.leaf,
+      ...(hasConflict ? { borderWidth: 4 } : {}),
       font: { color: '#ffffff' },
     });
     edges.push({ from: 'hub:' + groupKey, to: ip, color: { color: '#888888' } });

@@ -49,6 +49,8 @@ npm run clean               # removes dist/ and build/
 npm run test:unit           # builds dist/nodejs/ + build/node/, then node:test over tests/sunapi/ and tests/unit/
                             # (SUNAPI wire format, SIP call status channel, native-host WS Digest proxy) --
                             # run by CI (.github/workflows/ci.yml) and release.yml
+npm run test:native-host    # install script -> host started from its manifest -> uninstall script, on this OS
+                            # -- needs `npm run build` first; on Windows it runs in CI only (real registry)
 npm run test:equivalence    # Playwright tests/window-ui-equivalence/ -- needs `npm run build` first
 ```
 
