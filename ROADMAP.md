@@ -3,12 +3,13 @@
 Open items that are known but not yet scheduled or decided. Released and merged work is listed
 in [README.md](README.md#milestones); per-feature specs live under [`docs/`](docs/).
 
-Each item says what is undecided. When one is picked up, move it to the README milestone it
-ships in and delete it here.
+Each item says what is undecided. When one is done, describe it in the README milestone it ships
+in, set its row in the README table to ✅ Done with the release and pull request, and delete its
+section here.
 
 Items are grouped by area and ordered by suggested priority within each group. None is scheduled.
 Every item here also has a row in README.md's [Planned (roadmap)](README.md#planned-roadmap) table:
-add, change or remove both together.
+add or change both together. IDs are never reused.
 
 ## Features
 
