@@ -264,6 +264,8 @@ test.describe('FR-12.13 Event history', () => {
     await page.locator('#event_history_search').fill('');
     await page.locator('#event_history_clear').click();
     await expect(rows).toHaveCount(0);
+    // Clear disables itself: Escape must work without focus inside the dialog too.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press('Escape');
     await expect(page.locator('#event_history_modal')).toBeHidden();
     await expect(page.locator('#event_history_button')).toBeFocused();

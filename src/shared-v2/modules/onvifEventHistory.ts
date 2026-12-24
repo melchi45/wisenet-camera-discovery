@@ -98,13 +98,15 @@ export function setupOnvifEventHistory(): void {
   modal.addEventListener('click', (event) => {
     if (event.target === modal) close();
   });
-  modal.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') close();
+  // On the document: Clear disables itself, and the focus then leaves the dialog.
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) close();
   });
   search.addEventListener('input', render);
   document.getElementById('event_history_export')!.addEventListener('click', exportCsv);
   document.getElementById('event_history_clear')!.addEventListener('click', () => {
     entries.length = 0;
     render();
+    search.focus();
   });
 }
