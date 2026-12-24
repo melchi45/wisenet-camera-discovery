@@ -570,6 +570,61 @@ function finishTimelineUpdate(items: EventTimelineItem[], sameRange: boolean): v
   }
 }
 
+// FR-7.9.13 (v3.12): with nothing playing, the playhead marks where Play
+// will start, as in the approved design (the selected event carries the
+// orange line and its time). While a stream runs it keeps following the
+// stream's own timestamps.
+function movePlayheadIfIdle(time: Date): void {
+  const readyState = state.getSelectedPlayer()?.readyState;
+  if (readyState !== RTSPOverWebSocketPlayState.PLAYING && readyState !== RTSPOverWebSocketPlayState.PAUSED) {
+    state.eventTimeline?.setCustomTime(time);
+  }
+}
+
+// FR-7.6 (v3.11): a double-click on empty track space -- Selected Time
+// starts at `time`, with no end.
+function applyInstantToSelectedTime(time: Date): void {
+  const player = state.getSelectedPlayer();
+  player.startTime = time.toISOString();
+  player.endTime = null;
+  const startDate = formatPlaybackTime(time, 'YYYY-MM-DD');
+  const startTime = formatPlaybackTime(time, 'HH:mm:ss');
+  lastSelectedTime = { startDate, startTime, endDate: null, endTime: null };
+  selectionVersion++;
+  state.eventTimeline?.setSelectedTime(startDate, startTime, null, null);
+  movePlayheadIfIdle(time);
+}
+
+export interface PlaybackPosition {
+  at: Date;
+  device: string;
+  channel: string;
+}
+
+/** The last position a stream reported, with the device it came from. */
+let lastPosition: PlaybackPosition | null = null;
+
+/** FR-7.11: what a bookmark points at; null until the connected device has
+ *  reported a position. */
+export function getPlaybackPosition(): PlaybackPosition | null {
+  flushPendingTimestampReadout();
+  const player = state.getSelectedPlayer();
+  return lastPosition !== null && lastPosition.device === String(player?.hostname ?? '')
+    && lastPosition.channel === String(player?.channel ?? '1') ? lastPosition : null;
+}
+
+/** Plays the recording from `time` with no end: FR-7.6's double-click on the
+ *  timeline, and FR-7.11's bookmarks. */
+export function playFromInstant(time: Date): void {
+  applyInstantToSelectedTime(time);
+  if (canSeekInSession()) {
+    // The setter normalizes to UTC (rtsp-over-websocket MEMORY.md).
+    state.getSelectedPlayer().seekingTime = time.toISOString();
+  } else {
+    restartPlayback();
+  }
+}
+
 export function updateTimeline(
   results: any,
   onRangePresetSelect?: (fromDate: Date, toDate: Date, label: string) => void,
@@ -791,31 +846,6 @@ export function updateTimeline(
       movePlayheadIfIdle(item.start);
     }
 
-    // FR-7.9.13 (v3.12): with nothing playing, the playhead marks where Play
-    // will start, as in the approved design (the selected event carries the
-    // orange line and its time). While a stream runs it keeps following the
-    // stream's own timestamps.
-    function movePlayheadIfIdle(time: Date): void {
-      const readyState = state.getSelectedPlayer()?.readyState;
-      if (readyState !== RTSPOverWebSocketPlayState.PLAYING && readyState !== RTSPOverWebSocketPlayState.PAUSED) {
-        state.eventTimeline?.setCustomTime(time);
-      }
-    }
-
-    // FR-7.6 (v3.11): a double-click on empty track space -- Selected Time
-    // starts at `time`, with no end.
-    function applyInstantToSelectedTime(time: Date): void {
-      const player = state.getSelectedPlayer();
-      player.startTime = time.toISOString();
-      player.endTime = null;
-      const startDate = formatPlaybackTime(time, 'YYYY-MM-DD');
-      const startTime = formatPlaybackTime(time, 'HH:mm:ss');
-      lastSelectedTime = { startDate, startTime, endDate: null, endTime: null };
-      selectionVersion++;
-      state.eventTimeline?.setSelectedTime(startDate, startTime, null, null);
-      movePlayheadIfIdle(time);
-    }
-
     // FR-7.6 v2.96 (event-timeline FR-18): a timeline this function mounted
     // earlier, with the same flow callbacks, is updated in place -- its zoom
     // (for the same range), collapsed state and Selected Time survive, and no
@@ -893,15 +923,14 @@ export function updateTimeline(
           // double-click landed on an event item -- prefer its exact start
           // over the pixel-derived `time`. Empty track space selects `time`
           // with no end.
-          if (item !== undefined) {
-            applyItemToSelectedTime(item);
-          } else {
-            applyInstantToSelectedTime(time);
+          if (item === undefined) {
+            playFromInstant(time);
+            return;
           }
-          const seekTarget = item !== undefined ? item.start : time;
+          applyItemToSelectedTime(item);
           if (canSeekInSession()) {
             // The setter normalizes to UTC (rtsp-over-websocket MEMORY.md).
-            state.getSelectedPlayer().seekingTime = seekTarget.toISOString();
+            state.getSelectedPlayer().seekingTime = item.start.toISOString();
           } else {
             restartPlayback();
           }
@@ -1139,6 +1168,10 @@ function updateTimestampReadout(dateStr: string, timeStr: string, isUtcDigits: b
   // FR-7.10 (v3.11): local digits are read in the same zone as the items.
   const markerDate = isUtcDigits ? new Date(dateStr + 'T' + timeStr + 'Z') : parsePlaybackTime(dateStr + ' ' + timeStr);
   state.eventTimeline?.setCustomTime(moveTimelineMarker ? markerDate : null);
+  const player = state.getSelectedPlayer();
+  if (!Number.isNaN(markerDate.getTime())) {
+    lastPosition = { at: markerDate, device: String(player?.hostname ?? ''), channel: String(player?.channel ?? '1') };
+  }
 }
 
 /** FR-7.7 v2.94: the player fires `timestamp` once per decoded frame (tens to

@@ -273,8 +273,11 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   `GH_PACKAGES_TOKEN` as a *Dependabot* secret too (`.github/dependabot.yml`).
 - **Windows CI** (ROADMAP M6): every push also builds and runs the unit tests on Windows, and installs,
   starts and uninstalls the native host there and on Linux.
-- **Discovery list checks** (ROADMAP F3): badges for new devices, IP conflicts and the factory default IP,
-  and a line naming the devices that answered last time but not now.
+- **Discovery list checks** (ROADMAP F3): badges for new devices, IP conflicts, the factory default IP and
+  devices outside the PC's subnets, and a line naming the devices that answered last time but not now.
+- **Saved devices** (ROADMAP F19): save devices with a site and a note, add ones discovery can't reach,
+  filter and group by site, and move the list between PCs as a file.
+- **Playback bookmarks** (ROADMAP F30): mark positions in a recording with a note, go back to them, export.
 - **Event history** (ROADMAP F28): **Event history** in the ONVIF Information panel lists the events of the
   playing cameras while the page is open, with search and CSV export.
 - **Keyboard shortcuts** (ROADMAP F20): Space (play/pause), ← / → (frame step in Playback), F (fullscreen).
@@ -327,7 +330,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 |---|---|---|---|---|---|
 | [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Installer | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed |
 | F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| [F3](ROADMAP.md#f3-discovery-list-checks) | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | How the page learns the PC's address | 🔶 All but the PC subnet check done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
+| F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | [F4](ROADMAP.md#f4-batch-device-check) | Feature | Installer | Batch device check: firmware, model, recording state of selected devices | Credentials for many devices; concurrency | Proposed |
 | [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Stream profile per tile; browser limits; Live only? | Proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
@@ -343,7 +346,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |
-| [F19](ROADMAP.md#f19-device-favorites-and-groups) | Feature | Common | Device favorites and groups by site, kept when not discovered | Storage; link to F8 | Proposed |
+| F19 | Feature | Common | Device favorites and groups by site, kept when not discovered | — | ✅ Done, next release ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F20 | Feature | Common | Player keyboard shortcuts | — | ✅ Done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F21](ROADMAP.md#f21-new-device-setup-wizard) | Feature | Installer | New device setup wizard: password → IP → time → profile | Required steps; skipping | Proposed |
 | [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed |
@@ -354,7 +357,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
 | F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F29](ROADMAP.md#f29-camera-tour) | Feature | Monitoring | Camera tour (cycle cameras) | Interval; stream profile | Proposed |
-| [F30](ROADMAP.md#f30-playback-bookmarks) | Feature | Monitoring | Playback bookmarks with notes | Storage; sharing between PCs | Proposed |
+| F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, next release ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed |
 | [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Sending side; retries | Proposed |

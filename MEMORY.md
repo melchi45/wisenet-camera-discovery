@@ -4693,3 +4693,12 @@ ROADMAP M4. `src/shared/` keeps both until M1, so they stay in `package.json`.
   as long as `moment` is installed.
 - `vis-network/standalone` includes its peer dependencies and injects its CSS. npm 7+ installs the peers
   anyway, which is why `package-lock.json` gained more than one package.
+
+## Other subnet, saved devices, bookmarks (2026-12-25)
+
+ROADMAP F3, F19, F30; window-ui SRS FR-2.12, FR-2.13, FR-7.11.
+
+- **`outsideSubnet` is a yes/no per device, not a message with the PC's addresses**: device results also go
+  to external players and to the web demo page, which have no business knowing them.
+- **An installed extension needs its files updated together**: an old native host simply sends no
+  `outsideSubnet`, and no badge appears.

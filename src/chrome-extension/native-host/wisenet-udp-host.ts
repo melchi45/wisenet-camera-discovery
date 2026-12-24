@@ -74,6 +74,7 @@ const crypto = require('crypto');
 const { URL } = require('url');
 const WebSocket = require('ws');
 const { UdpResponse } = require('../../sunapi/response');
+const { isOutsideLocalSubnets } = require('../../sunapi/localSubnet');
 const { UdpRequest, NMODE } = require('../../sunapi/request');
 
 // §3.4.1 "Request" — nMode = DEF_REQ_SCAN_EXT (6), the spec-documented
@@ -521,6 +522,7 @@ function startDiscovery(message) {
       return; // not a scan reply (NON_SCAN_RESPONSE_MODES) — nothing to relay
     }
     const device = response.toLegacyDeviceObject();
+    device.outsideSubnet = isOutsideLocalSubnets(device.chIP);
     sendMessage({ type: 'device', device });
     rememberDiscoveredDevice(device);
     sendToAllDiscoveryClients({ type: 'device', device });

@@ -290,6 +290,11 @@ cell formatting, `src/nodejs/csv.ts`, is shared with the npm package's `wisenet-
 (`src/nodejs/cli.ts`). It also marks new, conflicting and default-IP devices and lists the ones that
 stopped answering (`modules/discoveryChecks.ts`, SRS FR-2.12).
 
+Both transports add `outsideSubnet` to each device (`src/sunapi/localSubnet.ts`: is it in none of the PC's
+subnets?). `socket.ts` passes it on as `OutsideSubnet`, only when true. Players and web pages that get
+devices from the extension see that flag, never the PC's addresses. Saved devices (SRS FR-2.13) are
+page-side only.
+
 `#discovery_view_type` (`window.html`, next to `#datatable_search`) toggles between the original
 `#datatable` table and `#datatable_topology`, a node-link diagram rendered by
 `renderDiscoveryTopology()`. Both views read the same `dataSet: string[][]` — `addDiscoveredDeviceRow()`
