@@ -279,12 +279,19 @@ to the release it ships in above.
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
+| [F9](ROADMAP.md#f9-ui-languages-korean-first) | Feature | UI languages (Korean first) | Which languages; one mechanism for all pages? | Proposed |
+| [F10](ROADMAP.md#f10-firefox-extension) | Feature | Firefox extension | Demand; native host registration for Firefox | Proposed |
+| [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Optional saved device credentials | Whether at all; security design | Proposed |
 | [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
 | [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Split `MEMORY.md` and `CLAUDE.md` | How to split; which entries go | Proposed |
+| [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | One change or per library; Playback time zone tests | Proposed |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | npm package visibility | Public or not | Proposed |
+| [D4](ROADMAP.md#d4-npm-package-api) | Distribution | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | Breaking the root; `exports` map | Proposed |
+| [S1](ROADMAP.md#s1-vulnerable-dependencies-of-the-player-package) | Security | Vulnerable player dependencies: `three@0.84.0` (high), `fast-xml-parser` (moderate) | Upgrade or replace `three`; re-verifying Dewarp | Proposed |
+| [R1](ROADMAP.md#r1-release-v135-and-refresh-the-readme-milestones) | Release | Release v1.3.5 (#49–#52) and refresh the stale v1.3.4 milestone text | Release now or wait | Proposed |
 
 # Main GUI
 Click the extension's toolbar icon to open the installer window. The discovery list fills in as
