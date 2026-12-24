@@ -10,6 +10,7 @@ import { on_change_use_sunapi_client } from './device';
 import { appendDiscoveryLogLine } from './helpers';
 import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
 import { csvFileName, downloadCsv } from './discoveryExport';
+import { onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
 import { DEFAULT_IP, DiscoveryChecks, parseRememberedDevices } from './discoveryChecks';
 import { toCsv } from '../../nodejs/csv';
 
@@ -145,7 +146,7 @@ function renderMissingDevices(): void {
   element.hidden = missing.length === 0;
   const names = missing.map((device) => (device.name === '' ? device.ip : `${device.name} (${device.ip})`));
   const text = missing.length === 0 ? '' :
-    `Not answering since last time (${missing.length}): ${names.slice(0, 5).join(', ')}${names.length > 5 ? ', …' : ''}`;
+    t('list.missing', { count: missing.length, devices: names.slice(0, 5).join(', ') + (names.length > 5 ? ', …' : '') });
   // Only on a change: the element is a live region.
   if (element.textContent !== text) element.textContent = text;
   element.title = names.join('\n');
@@ -162,13 +163,13 @@ function flagTexts(row: string[]): FlagText[] {
   const flags = checks.flags({ name: row[0], ip: row[1], mac: row[2] });
   const texts: FlagText[] = [];
   if (flags.conflictsWith.length > 0) {
-    texts.push({ kind: 'conflict', label: 'IP conflict', title: `Also answering with this IP: ${flags.conflictsWith.join(', ')}` });
+    texts.push({ kind: 'conflict', label: t('list.conflict'), title: t('list.conflictTitle', { devices: flags.conflictsWith.join(', ') }) });
   }
   if (flags.isDefaultIp) {
-    texts.push({ kind: 'default-ip', label: 'Default IP', title: `${DEFAULT_IP} is the factory default address` });
+    texts.push({ kind: 'default-ip', label: t('list.defaultIp'), title: t('list.defaultIpTitle', { ip: DEFAULT_IP }) });
   }
   if (flags.isNew) {
-    texts.push({ kind: 'new', label: 'New', title: 'Not in the previous discovery list' });
+    texts.push({ kind: 'new', label: t('list.new'), title: t('list.newTitle') });
   }
   return texts;
 }
@@ -229,14 +230,23 @@ export function renderDiscoveryTable(): void {
 
   (document.getElementById('discovery_export_csv') as HTMLButtonElement).disabled = filtered.length === 0;
 
-  const infoElement = document.getElementById('datatable_info')!;
-  if (filtered.length === 0) {
-    infoElement.textContent = 'Showing 0 to 0 of 0 entries';
-  } else {
-    infoElement.textContent =
-      'Showing 1 to ' + filtered.length + ' of ' + filtered.length + ' entries' +
-      (filtered.length !== state.dataSet.length ? ' (filtered from ' + state.dataSet.length + ' total entries)' : '');
-  }
+  renderDiscoveryInfo(filtered.length);
+}
+
+function renderDiscoveryInfo(shown: number): void {
+  document.getElementById('datatable_info')!.textContent = shown === 0
+    ? t('list.showingNone')
+    : t('list.showing', { count: shown }) +
+      (shown !== state.dataSet.length ? ' ' + t('list.filtered', { total: state.dataSet.length }) : '');
+}
+
+/** The texts built here rather than marked up with data-i18n. In place, so the
+ *  selected row stays selected. */
+function onDiscoveryLocaleChanged(): void {
+  updateRowFlags();
+  renderDiscoveryInfo(visibleRows().length);
+  renderMissingDevices();
+  if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
 }
 
 /** FR-2.11: saves the visible rows, in both views, under the table's own headers. */
@@ -256,14 +266,14 @@ function createRowActionsCell(): HTMLTableCellElement {
   connect.type = 'button';
   connect.className = 'row-action row-connect';
   connect.dataset.action = 'connect';
-  connect.title = 'Connect';
-  connect.setAttribute('aria-label', 'Connect');
+  translateAttribute(connect, 'title', 'connection.connect');
+  translateAttribute(connect, 'aria-label', 'connection.connect');
   const web = document.createElement('button');
   web.type = 'button';
   web.className = 'row-action row-web';
   web.dataset.action = 'web';
-  web.title = 'Open web page';
-  web.setAttribute('aria-label', 'Open web page');
+  translateAttribute(web, 'title', 'list.openWeb');
+  translateAttribute(web, 'aria-label', 'list.openWeb');
   td.append(connect, web);
   return td;
 }
@@ -475,6 +485,7 @@ export function setDiscoveryViewType(viewType: string): void {
 // ---------------------------------------------------------------------
 export function setupDiscovery(): void {
   setDeviceSelectionHandler(applyDiscoveredDeviceSelection);
+  onLocaleChanged(onDiscoveryLocaleChanged);
   document.querySelectorAll('#datatable thead th[data-column]').forEach((th) => {
     th.addEventListener('click', () => {
       const column = Number((th as HTMLElement).dataset.column);

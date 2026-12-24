@@ -14,6 +14,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-24 | Youngho Kim | Initial SRS (ROADMAP F9, phase 1). |
+| 1.1 | 2026-12-25 | Youngho Kim | FR-10: what phase 2 translates so far. |
 
 ## Functional requirements
 
@@ -46,3 +47,8 @@
   `lang` set) and a hint. Changing it saves and applies at once.
 - **FR-9 (not translated)**: camera/SUNAPI error messages passed through as hints, URLs, model
   names and log lines stay as they are.
+- **FR-10 (phase 2 so far)**: the discovery list, the Video tab's labels and player buttons (with their
+  tooltips), the calendar legend and the event history dialog. Badges, counts and the "not answering"
+  line are rebuilt from `onLocaleChanged()` without re-rendering the rows, so the selection stays. The
+  exported discovery CSV has the table's headers, so they follow the language; the event history's
+  CSV headers are always English.

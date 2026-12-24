@@ -8,7 +8,7 @@ import { state } from './state';
 import { initSunapiManager } from './device';
 import { applyConnectionTargetChange } from './connectionChange';
 import { createEl } from './helpers';
-import { translateAttribute } from '../../component/i18n/i18n';
+import { t, translateAttribute } from '../../component/i18n/i18n';
 
 // FR-3.1: #player_list_div starts empty in window.html -- the original
 // creates its <label>+<select id="player_list"> here, once, before
@@ -21,7 +21,8 @@ export function createPlayerListSelect(): void {
   document.getElementById('player_list_div')!.append(
     createEl('label', {
       id: 'player_list_label',
-      text: 'Player List: ',
+      text: t('player.list'),
+      'data-i18n': 'player.list',
       for: 'player_list',
       style: 'margin-right: 5px;',
     }),

@@ -14,6 +14,7 @@ import { state } from './state';
 import { changedebug, fastJsonStringfy } from './helpers';
 import { initSunapiManager } from './device';
 import { canSeekInSession, onPlayerFrameRendered, restartPlayback } from './videoControl';
+import { translateAttribute } from '../../component/i18n/i18n';
 import { formatPlaybackTime, playbackDisplayOffsetMinutes, instantToSearchTime, parsePlaybackTime, wallClockToPlayerTime } from './playbackTimeZone';
 
 declare var SunapiError: any;
@@ -226,9 +227,9 @@ function setSpeedDirection(reverse: boolean): void {
     return;
   }
   button.setAttribute('aria-pressed', String(reverse));
-  const label = reverse ? 'Forward playback' : 'Reverse playback';
-  button.setAttribute('aria-label', label);
-  button.title = label;
+  const label = reverse ? 'player.forward' : 'player.reverse';
+  translateAttribute(button, 'aria-label', label);
+  translateAttribute(button, 'title', label);
 }
 
 /** Shows a signed speed (a player-reported correction, or a reset to `1`)

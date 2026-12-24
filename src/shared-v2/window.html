@@ -153,7 +153,7 @@
                       <input id="onvif_beautify" type="checkbox" checked>
                     </div>
                   </div>
-                  <button type="button" id="event_history_button" aria-haspopup="dialog">Event history</button>
+                  <button type="button" id="event_history_button" aria-haspopup="dialog" data-i18n="history.title">Event history</button>
                 </div>
                 <textarea id="onvif_info" maxlength="5000" rows="50" cols="100"></textarea>
                 <div id="onvif_search"></div>
@@ -200,35 +200,35 @@
             <div id="recent_devices" class="recent-devices" hidden></div>
             <div id="discovery_body" class="discovery">
               <div class="datatable-toolbar">
-                <input type="search" id="datatable_search" placeholder="Search">
-                <label for="discovery_view_type">View:</label>
+                <input type="search" id="datatable_search" placeholder="Search" data-i18n-placeholder="list.search">
+                <label for="discovery_view_type" data-i18n="list.view">View:</label>
                 <select id="discovery_view_type">
-                  <option value="table">Table</option>
-                  <option value="topology">Star Topology</option>
+                  <option value="table" data-i18n="list.viewTable">Table</option>
+                  <option value="topology" data-i18n="list.viewTopology">Star Topology</option>
                 </select>
                 <span id="discovery_topology_group_by_wrap" style="display:none">
-                  <label for="discovery_topology_group_by">Group by:</label>
+                  <label for="discovery_topology_group_by" data-i18n="list.groupBy">Group by:</label>
                   <select id="discovery_topology_group_by">
-                    <option value="ip">IP Address</option>
-                    <option value="name">Name</option>
-                    <option value="mac">MAC Address</option>
-                    <option value="port">Port</option>
-                    <option value="protocol">Protocol</option>
+                    <option value="ip" data-i18n="list.ipAddress">IP Address</option>
+                    <option value="name" data-i18n="device.name">Name</option>
+                    <option value="mac" data-i18n="list.macAddress">MAC Address</option>
+                    <option value="port" data-i18n="connection.port">Port</option>
+                    <option value="protocol" data-i18n="connection.protocol">Protocol</option>
                   </select>
                 </span>
                 <!-- FR-2.11: saves the rows the list shows now (search filter and sort applied). -->
-                <button type="button" id="discovery_export_csv" title="Save the listed devices as a CSV file" disabled>Export CSV</button>
+                <button type="button" id="discovery_export_csv" title="Save the listed devices as a CSV file" data-i18n="list.exportCsv" data-i18n-title="list.exportCsvTitle" disabled>Export CSV</button>
               </div>
               <div class="datatable-scroll">
                 <table id="datatable" class="dataTable" width="100%">
                   <thead>
                     <tr>
-                      <th data-column="0">Name</th>
-                      <th data-column="1">IP Address</th>
-                      <th data-column="2">MAC Address</th>
-                      <th data-column="3">Port</th>
+                      <th data-column="0" data-i18n="device.name">Name</th>
+                      <th data-column="1" data-i18n="list.ipAddress">IP Address</th>
+                      <th data-column="2" data-i18n="list.macAddress">MAC Address</th>
+                      <th data-column="3" data-i18n="connection.port">Port</th>
                       <th data-column="4">Http URL</th>
-                      <th data-column="5">Protocol</th>
+                      <th data-column="5" data-i18n="connection.protocol">Protocol</th>
                       <th class="row-actions-head"><span class="visually-hidden">Actions</span></th>
                     </tr>
                   </thead>
@@ -332,43 +332,43 @@
                   <div class="field-row">
                     <div id="player_list_div" class="field"></div>
                     <div id="device_info" class="field">
-                      <label for="device_type">Type:</label>
+                      <label for="device_type" data-i18n="player.type">Type:</label>
                       <select id="device_type">
-                        <option value="camera">Camera</option>
+                        <option value="camera" data-i18n="player.camera">Camera</option>
                         <option value="nvr">NVR</option>
                       </select>
                     </div>
                     <div id="channel_info" class="field">
-                      <label for="channel">Channel:</label>
+                      <label for="channel" data-i18n="player.channel">Channel:</label>
                       <input type="text" id="channel" size="4" value="1">
                     </div>
                     <div id="profile_info" class="field">
-                      <label for="profile">Profile:</label>
+                      <label for="profile" data-i18n="player.profile">Profile:</label>
                       <input type="textbox" id="profile" size="10" value="">
                     </div>
                   </div>
                 </div>
                 <div id="video_control_info" class="panel-subgroup">
-                  <p class="subgroup-title">Video Control</p>
+                  <p class="subgroup-title" data-i18n="player.videoControl">Video Control</p>
                   <div id="video_control" class="field-row">
                     <div class="field" id="live_control">
-                      <label>Control:</label>
-                      <button id="play_button" title="Shortcut: Space" aria-keyshortcuts="Space">Play</button>
-                      <button id="stop_button">Stop</button>
-                      <button id="pause_button" title="Shortcut: Space" aria-keyshortcuts="Space">Pause</button>
-                      <button id="resume_button" title="Shortcut: Space" aria-keyshortcuts="Space">Resume</button>
+                      <label data-i18n="player.control">Control:</label>
+                      <button id="play_button" title="Shortcut: Space" aria-keyshortcuts="Space" data-i18n="player.play" data-i18n-title="player.shortcutSpace">Play</button>
+                      <button id="stop_button" data-i18n="player.stop">Stop</button>
+                      <button id="pause_button" title="Shortcut: Space" aria-keyshortcuts="Space" data-i18n="player.pause" data-i18n-title="player.shortcutSpace">Pause</button>
+                      <button id="resume_button" title="Shortcut: Space" aria-keyshortcuts="Space" data-i18n="player.resume" data-i18n-title="player.shortcutSpace">Resume</button>
                       <!-- FR-7.9 (v2.91): Playback transport, next to Play/Pause instead of a
                            separate row; shown only in Playback (playbackCalendar.ts's
                            updatePlaybackSunapiUIVisibility()). -->
                       <span id="playback_transport" class="playback-transport" hidden>
-                        <button id="backward" class="step-button" title="Step back one frame (←)" aria-keyshortcuts="ArrowLeft" aria-label="Step back one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10" rx="0.5"/><path d="M14 3v10L5.5 8z"/></svg></button>
-                        <button id="forward" class="step-button" title="Step forward one frame (→)" aria-keyshortcuts="ArrowRight" aria-label="Step forward one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3v10l8.5-5z"/><rect x="12" y="3" width="2" height="10" rx="0.5"/></svg></button>
+                        <button id="backward" class="step-button" title="Step back one frame (←)" aria-keyshortcuts="ArrowLeft" aria-label="Step back one frame" data-i18n-title="player.stepBackTitle" data-i18n-aria-label="player.stepBack"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10" rx="0.5"/><path d="M14 3v10L5.5 8z"/></svg></button>
+                        <button id="forward" class="step-button" title="Step forward one frame (→)" aria-keyshortcuts="ArrowRight" aria-label="Step forward one frame" data-i18n-title="player.stepForwardTitle" data-i18n-aria-label="player.stepForward"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3v10l8.5-5z"/><rect x="12" y="3" width="2" height="10" rx="0.5"/></svg></button>
                         <!-- FR-7.5 v2.95: direction and magnitude are separate controls
                              (one 26-option list before). #speed holds the magnitude only;
                              playback.ts's getRequestedSpeed() adds the sign. -->
-                        <span id="speed_group" class="speed-group" role="group" aria-label="Playback speed">
-                          <button id="speed_direction" class="speed-direction" type="button" aria-pressed="false" title="Reverse playback" aria-label="Reverse playback"><svg class="speed-direction-forward" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10l9-5z"/></svg><svg class="speed-direction-reverse" viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3v10L3 8z"/></svg></button>
-                          <select id="speed" title="Playback speed" aria-label="Playback speed magnitude">
+                        <span id="speed_group" class="speed-group" role="group" aria-label="Playback speed" data-i18n-aria-label="player.speed">
+                          <button id="speed_direction" class="speed-direction" type="button" aria-pressed="false" title="Reverse playback" aria-label="Reverse playback" data-i18n-title="player.reverse" data-i18n-aria-label="player.reverse"><svg class="speed-direction-forward" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3v10l9-5z"/></svg><svg class="speed-direction-reverse" viewBox="0 0 16 16" aria-hidden="true"><path d="M12 3v10L3 8z"/></svg></button>
+                          <select id="speed" title="Playback speed" data-i18n-title="player.speed" aria-label="Playback speed magnitude">
                             <option value="0.25">0.25x</option>
                             <option value="0.5">0.5x</option>
                             <option value="0.75">0.75x</option>
@@ -383,19 +383,19 @@
                             <option value="256">256x</option>
                           </select>
                         </span>
-                        <button id="go_live" class="go-live-button" title="Switch to Live and play">● Go Live</button>
+                        <button id="go_live" class="go-live-button" title="Switch to Live and play" data-i18n="player.goLive" data-i18n-title="player.goLiveTitle">● Go Live</button>
                       </span>
-                      <button id="capture_button">Download Img.</button>
-                      <button id="capture2_button">Capture</button>
+                      <button id="capture_button" data-i18n="player.download">Download Img.</button>
+                      <button id="capture2_button" data-i18n="player.capture">Capture</button>
                     </div>
                     <div class="field-row">
                       <div class="field">
-                        <label class="switch">Play Type:</label>
+                        <label class="switch" data-i18n="player.playType">Play Type:</label>
                         <div id="play_type_toggle" role="tablist" aria-label="Play type">
                           <input type="radio" name="play_type" id="live_radio" value="live" checked>
-                          <label for="live_radio">Live</label>
+                          <label for="live_radio" data-i18n="player.live">Live</label>
                           <input type="radio" name="play_type" id="playback_radio" value="playback">
-                          <label for="playback_radio">Playback</label>
+                          <label for="playback_radio" data-i18n="player.playback">Playback</label>
                         </div>
                       </div>
                       <div class="field" id="framedrop_info">
@@ -408,11 +408,11 @@
                       </div>
                       <div class="field">
                         <input id="minimap" type="checkbox" checked="false">
-                        <label for="minimap">Show Minimap</label>
+                        <label for="minimap" data-i18n="player.minimap">Show Minimap</label>
                       </div>
                       <div class="field">
                         <input id="bestshot" type="checkbox" checked="false">
-                        <label for="bestshot">Show AI Bestshot</label>
+                        <label for="bestshot" data-i18n="player.bestshot">Show AI Bestshot</label>
                       </div>
                       <!-- FR-6.13/FR-7.9 v2.95: the bestshot filter sits next to the
                            Show AI Bestshot it narrows (it is a player display filter, not a
@@ -453,7 +453,7 @@
                   </div>
                 </div>
                 <div id="video_source_group" class="panel-subgroup">
-                  <p class="subgroup-title">Video Source (selected channel)</p>
+                  <p class="subgroup-title" data-i18n="player.videoSource">Video Source (selected channel)</p>
                   <div id="video_source_summary" class="field-row"></div>
                   <div id="video_profile_list" class="profile-list"></div>
                 </div>
@@ -476,7 +476,7 @@
                          date button and opens as a popup (#playback_calendar_popup) on demand,
                          freeing the Video tab's height. Hidden until a day is picked
                          (playbackCalendar.ts's setCalendarCollapsed()). -->
-                    <button type="button" id="playback_calendar_toggle" class="calendar-date-toggle" aria-expanded="false" aria-controls="playback_calendar_popup" aria-label="Choose a date" title="Choose a date" hidden>
+                    <button type="button" id="playback_calendar_toggle" class="calendar-date-toggle" aria-expanded="false" aria-controls="playback_calendar_popup" aria-label="Choose a date" title="Choose a date" data-i18n-title="calendar.chooseDate" hidden>
                       <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
                       <span id="playback_calendar_toggle_text"></span>
                       <span class="calendar-date-toggle-caret" aria-hidden="true">▾</span>
@@ -487,9 +487,9 @@
                       </div>
                       <!-- FR-7.9 (v2.91): what the calendar's colours mean. -->
                       <div id="playback_calendar_legend" class="calendar-legend" aria-label="Calendar legend">
-                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-recording"></span>Recording</span>
-                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-selected"></span>Selected</span>
-                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-empty"></span>No recording</span>
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-recording"></span><span data-i18n="calendar.recording">Recording</span></span>
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-selected"></span><span data-i18n="calendar.selected">Selected</span></span>
+                        <span class="calendar-legend-item"><span class="calendar-legend-swatch calendar-legend-empty"></span><span data-i18n="calendar.noRecording">No recording</span></span>
                       </div>
                     </div>
                     <!-- Rule used to be a static field here (a "calendar_search_area"
@@ -763,16 +763,16 @@
     <!-- FR-12.13: ONVIF event history (modules/onvifEventHistory.ts). -->
     <div id="event_history_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="event_history_title">
       <div class="modal-content-popup">
-        <button type="button" class="close-popup" aria-label="Close">&times;</button>
-        <h2 id="event_history_title">Event history</h2>
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="event_history_title" data-i18n="history.title">Event history</h2>
         <div class="event-history-toolbar">
-          <input type="search" id="event_history_search" placeholder="Search" aria-label="Search events">
-          <button type="button" id="event_history_export">Export CSV</button>
-          <button type="button" id="event_history_clear">Clear</button>
+          <input type="search" id="event_history_search" placeholder="Search" aria-label="Search events" data-i18n-placeholder="list.search" data-i18n-aria-label="history.search">
+          <button type="button" id="event_history_export" data-i18n="list.exportCsv">Export CSV</button>
+          <button type="button" id="event_history_clear" data-i18n="history.clear">Clear</button>
         </div>
         <div class="event-history-scroll">
           <table id="event_history_table">
-            <thead><tr><th>Time</th><th>Device</th><th>Event</th><th>Source</th></tr></thead>
+            <thead><tr><th data-i18n="history.time">Time</th><th data-i18n="device.title">Device</th><th data-i18n="history.event">Event</th><th data-i18n="history.source">Source</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>

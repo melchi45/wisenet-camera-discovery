@@ -2,6 +2,7 @@
 // popups (onvifEventToast.ts) show only for a few seconds, for as long as the
 // page is open: searchable, and exportable as CSV.
 
+import { onLocaleChanged, t } from '../../component/i18n/i18n';
 import { toCsv } from '../../nodejs/csv';
 import { csvFileName, downloadCsv } from './discoveryExport';
 
@@ -54,8 +55,9 @@ function render(): void {
     return tr;
   }));
   document.getElementById('event_history_info')!.textContent = entries.length === 0
-    ? 'No events yet. Events of a playing camera are listed here while this page is open.'
-    : `${found.length} of ${entries.length} events` + (found.length > MAX_ROWS ? ` (newest ${MAX_ROWS} shown)` : '');
+    ? t('history.empty')
+    : t('history.count', { shown: found.length, total: entries.length }) +
+      (found.length > MAX_ROWS ? ' ' + t('history.newest', { max: MAX_ROWS }) : '');
   (document.getElementById('event_history_export') as HTMLButtonElement).disabled = found.length === 0;
   (document.getElementById('event_history_clear') as HTMLButtonElement).disabled = entries.length === 0;
 }
@@ -102,6 +104,7 @@ export function setupOnvifEventHistory(): void {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isOpen()) close();
   });
+  onLocaleChanged(render);
   search.addEventListener('input', render);
   document.getElementById('event_history_export')!.addEventListener('click', exportCsv);
   document.getElementById('event_history_clear')!.addEventListener('click', () => {

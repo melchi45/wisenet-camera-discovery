@@ -316,8 +316,8 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   (`src/shared-v2/modules/fisheyeDewarp.ts`, FR-6.14) only sets the player's `fisheye` lens; SUNAPI exposes
   no FOV/projection, so it comes from `fisheyeLens.ts`'s verified-only model table — read
   `docs/window-ui/SRS.md` FR-6.14 and `MEMORY.md` before changing it.
-- `src/shared-v2/`'s header, toolbar, connection card, device summary, Control tab names and the whole
-  ⚙️ Settings dialog are translated (20 languages, ⚙️ → Language, default Auto = browser language) by
+- `src/shared-v2/`'s header, toolbar, connection card, device summary, discovery list, Control tab names,
+  Video tab, event history and the whole ⚙️ Settings dialog are translated (20 languages, ⚙️ → Language, default Auto = browser language) by
   `src/component/i18n/` — page-side string tables, not `chrome.i18n`. New user-facing text in those
   areas needs a key in `messages/en.ts` (and every other table, or the build fails); markup uses
   `data-i18n*` on leaf elements only, code uses `t()`/`translateElement()`. `en.ts` must keep the exact

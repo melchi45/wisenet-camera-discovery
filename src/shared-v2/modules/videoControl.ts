@@ -1,5 +1,6 @@
 // Video Control -- SRS FR-6.
 
+import { t } from '../../component/i18n/i18n';
 import { handleOnvifMetaForToast } from './onvifEventToast';
 import { mountSwitch } from '../../component/switch/switch';
 import { state } from './state';
@@ -805,7 +806,7 @@ export function setupVideoControl(): void {
   mountSwitch({
     containerId: 'play_type_toggle',
     variant: 'segmented',
-    options: [{ value: 'live', label: 'Live' }, { value: 'playback', label: 'Playback' }],
+    options: [{ value: 'live', label: t('player.live') }, { value: 'playback', label: t('player.playback') }],
   });
 
   document.getElementById('minimap')!.addEventListener('change', onchangeminimap);
