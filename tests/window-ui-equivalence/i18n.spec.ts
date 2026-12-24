@@ -103,3 +103,41 @@ test('TC-I18N-5: every listed language applies its own table', async ({ browser 
   }
   await page.context().close();
 });
+
+test('TC-I18N-6: discovery list, player controls and event history follow the language', async ({ browser }) => {
+  const ko = TABLES.ko;
+  const page = await openPage(browser, 'en-US');
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('discover', {
+    detail: { data: { DeviceName: 'X', IPAddress: '192.168.1.100', MACAddress: 'AA:BB:CC:00:00:01', Port: 80, URL: '', Protocol: 'http' } },
+  })));
+  await expect(page.locator('#datatable_info')).toHaveText('Showing 1 to 1 of 1 entries');
+  await page.locator('#datatable tbody tr').click();
+
+  await chooseLanguage(page, 'ko');
+  await expect(page.locator('#datatable_info')).toHaveText(ko['list.showing'].replaceAll('{count}', '1'));
+  await expect(page.locator('#datatable th[data-column="1"]')).toHaveText(ko['list.ipAddress']);
+  await expect(page.locator('.discovery-flag-default-ip')).toHaveAttribute('data-label', ko['list.defaultIp']);
+  await expect(page.locator('#datatable tbody tr')).toHaveClass(/selected/);
+  await expect(page.locator('#datatable .row-connect')).toHaveAttribute('title', ko['connection.connect']);
+  await expect(page.locator('#play_button')).toHaveText(ko['player.play']);
+  await expect(page.locator('#play_button')).toHaveAttribute('title', ko['player.shortcutSpace']);
+  await expect(page.locator('#speed_direction')).toHaveAttribute('aria-label', ko['player.reverse']);
+  await expect(page.locator('label[for="live_radio"]')).toHaveText(ko['player.live']);
+  await expect(page.locator('#player_list_label')).toHaveText(ko['player.list'].trim());
+  // The switch labels are built at startup: a reload must not bring English back.
+  await page.reload();
+  await expect(page.locator('label[for="live_radio"]')).toHaveText(ko['player.live']);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('discover', {
+    detail: { data: { DeviceName: 'X', IPAddress: '192.168.1.100', MACAddress: 'AA:BB:CC:00:00:01', Port: 80, URL: '', Protocol: 'http' } },
+  })));
+  await page.locator('#onvif_disclosure summary .disclosure-title').click();
+  await page.locator('#event_history_button').click();
+  await expect(page.locator('#event_history_info')).toHaveText(ko['history.empty']);
+  await expect(page.locator('#event_history_modal .close-popup')).toHaveText('×');
+  await page.keyboard.press('Escape');
+
+  await chooseLanguage(page, 'en');
+  await expect(page.locator('#datatable_info')).toHaveText('Showing 1 to 1 of 1 entries');
+  await expect(page.locator('#play_button')).toHaveText('Play');
+  await page.context().close();
+});
