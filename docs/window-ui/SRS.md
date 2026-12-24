@@ -156,6 +156,7 @@
 | 3.12 | 2026-12-23 | Youngho Kim | FR-7.9.13: the Event Timeline matched to the approved design on a real camera (event-timeline FR-27), after the user found it still differed: "Day overview", round `HH:mm` ticks (00:00 ... 24:00 for a day) in the playback zone, lane colours by event kind, the orange playhead moved to a selected event while nothing plays, the list beside the lanes at the usual width. |
 | 3.13 | 2026-12-23 | Youngho Kim | Added FR-1.7 (`src/shared-v2/`-only, GitHub Pages build): the static demo falls back to the native host's local WebSocket discovery server (`ws://127.0.0.1:<port>/discover`, `docs/local-ws-discovery-server/`) when the extension can't be reached, so the device list also works in browsers without the extension. `?transport=` and `?wsport=` select the source. FR-1.5 gains a fourth banner state, `connected-ws`; FR-1.6's "unavailable" now falls back first. Requested directly by the user. See DESIGN.md v2.36. |
 | 3.14 | 2026-12-23 | Youngho Kim | Added FR-12.12 (`src/shared-v2/`-only, extension only): a "Browser startup" section in the ⚙️ Settings dashboard -- "Open this window when the browser starts" (default off) and "Start minimized"; `background.ts` opens the toolbar-icon window from `chrome.runtime.onStartup`. Requested directly by the user ("Edge 시작시 자동으로 시작"). See DESIGN.md v2.36. |
+| 3.15 | 2026-12-24 | Youngho Kim | Added FR-4.12.6 (`src/shared-v2/`-only, every page): help for an https:// camera whose certificate the browser rejects -- an "Open camera to accept certificate" button under a failed connection's hint, and a "Camera certificate" section in the ⚙️ Settings dashboard. Requested directly by the user after the GitHub Pages demo could not reach a camera. FR-1.5's banner text now names the two steps an https:// camera needs there instead of saying camera access is unavailable. |
 
 ## Conventions
 
@@ -188,13 +189,17 @@
 - **FR-1.5** (`src/shared-v2/`-only, v2.83): when built with `WISENET_STATIC_DEMO=1` (only
   `.github/workflows/pages.yml` sets it) and not running as the extension, `#app_header` shows a
   `#static_demo_banner` note (`role="note"`) between the title and the ⚙️ button saying device
-  discovery and camera access are unavailable on the static GitHub Pages site. GitHub Pages has no
+  discovery and camera access are unavailable on the static GitHub Pages site (camera wording changed
+  in v3.15, see below). GitHub Pages has no
   `examples/server.ts` behind it, so `/discover` and `/settings` fail, and an https:// page cannot
   reach http:// cameras. Every other build compiles the banner out (`__WISENET_STATIC_DEMO__` is a
   Vite `define` constant), so the Playwright suite and the shipped extension never see it.
   Since v2.84 the banner has three states (`data-state`): `unavailable` (no extension reachable),
   `connected` (FR-1.6), `disconnected` (the user clicked Stop Discovery). Since v3.13 a fourth,
   `connected-ws` (FR-1.7), and `unavailable` means neither source answered.
+  Since v3.15 the banner no longer says camera access is unavailable: every state ends with one
+  sentence saying an https:// camera needs its certificate accepted (⚙️ → Camera certificate,
+  FR-4.12.6) and local network access allowed, and that http:// cameras cannot be reached.
 - **FR-1.6** (`src/shared-v2/`-only, GitHub Pages build, v2.84): on load, the static demo opens
   `chrome.runtime.connect('ihcdpceodailngfjicepeliafblopphg')` (`modules/extensionBridge.ts`) without
   starting a new round. When the extension answers `wisenet-known-devices`, every device in it, and
@@ -491,6 +496,28 @@
       connect", "Enter the password to connect", "Enter a hostname or IP address to connect", "Enter a
       port number to connect" — with no hint line. That input gets `aria-invalid="true"` (amber
       border) until it is typed into or the status changes. The existing error popup is unchanged.
+  - **FR-4.12.6 Camera certificate help** (v3.15, every page). Requested directly by the user: on the
+    GitHub Pages demo an https:// camera never connected. The camera answers CORS for that origin; the
+    browser drops the request first, because of a self-signed certificate (or one not issued for the
+    IP, `net::ERR_CERT_COMMON_NAME_INVALID`), and, on a page served from the internet, until the user
+    allows local network access for the site. No page code can override either.
+    - `#camera_accept_certificate` ("Open camera to accept certificate") sits under
+      `#connection_hint`. It is shown only after a failed chain that `describeConnectionFailure()`
+      classifies as "Camera not reachable" for an https:// target (code 0 or a `TypeError`), and is
+      hidden by every other status change. Clicking it opens `https://<host>[:<port>]/` (the
+      Connection card's target; port 443 is left out) in a new tab (`noopener`).
+    - The page cannot tell a rejected certificate from an unreachable host, so the hint keeps saying
+      "if". Outside the extension the hint also says to allow local network access when the browser
+      asks.
+    - The ⚙️ Settings dashboard gets a "Camera certificate" section (`#settings_camera_certificate`) on
+      every page: a "Camera address" field (`#settings_camera_certificate_address`), refilled from the
+      Connection card each time the dashboard opens (host, plus the port only when the protocol is
+      HTTPS and the port is not 443), and "Open camera to accept certificate"
+      (`#settings_camera_certificate_open`, Enter in the field does the same). The address accepts
+      `host`, `host:port`, `[v6]:port` or a pasted URL (its scheme and path are dropped); the button is
+      disabled while the field holds no usable host. Nothing is stored.
+    - The legacy error popup (FR-13) still opens on the same failure and must be closed before the
+      button can be clicked.
 
 ## FR-5: Video Source / Profile List
 

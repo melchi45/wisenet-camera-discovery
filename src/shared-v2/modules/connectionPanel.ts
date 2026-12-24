@@ -14,6 +14,7 @@ import { initSunapiManager } from './device';
 import { play, onStopClick } from './videoControl';
 import { getFisheyeDewarpState } from './fisheyeDewarp';
 import { subscribePlayerEvent } from './playerEventHub';
+import { setCameraCertificateActionVisible, setupCameraCertificateAction } from './cameraCertificate';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
@@ -100,6 +101,8 @@ function setStatus(next: ConnectionPhase, text: string, hint = '', missingFieldI
     hintEl.textContent = hint;
     hintEl.hidden = hint === '';
   }
+  // FR-4.12.6: only noteSunapiInitFailed() shows it again, after this.
+  setCameraCertificateActionVisible(false);
   const connect = byId<HTMLButtonElement>('camera_connect');
   if (connect !== null) {
     connect.disabled = next === 'connecting';
@@ -135,7 +138,10 @@ function connectedText(): string {
  *  package's SunapiClient: an XHR status (401, 490 account lock, 408 its own
  *  5 s timeout) or 0 when the request never completed (unreachable host,
  *  refused port, or a TLS certificate the browser rejected). */
-export function describeConnectionFailure(error: any, target = currentTarget()): { text: string; hint: string; missingFieldId?: string } {
+export function describeConnectionFailure(
+  error: any,
+  target = currentTarget(),
+): { text: string; hint: string; missingFieldId?: string; certificate?: boolean } {
   const AuthErrorCtor = (window as any).AuthError;
   if (typeof AuthErrorCtor === 'function' && error instanceof AuthErrorCtor) {
     // FR-4.12.5: one neutral line naming the empty field -- the raw
@@ -160,8 +166,10 @@ export function describeConnectionFailure(error: any, target = currentTarget()):
     if (target.protocol === 'https') {
       const certHint = IS_EXTENSION
         ? 'If the camera uses a self-signed certificate, turn on "Bypass Untrusted Certificate", or open the camera\'s address once in a tab and accept the certificate.'
-        : 'If the camera uses a self-signed certificate, open the camera\'s address once in a tab and accept the certificate.';
-      return { text: 'Camera not reachable', hint: `${base} ${certHint}` };
+        : 'If the camera uses a self-signed certificate, open the camera\'s address once in a tab and accept the certificate. '
+          + 'If the browser asks to let this site access devices on your local network, allow it.';
+      // FR-4.12.6: #camera_accept_certificate opens that address.
+      return { text: 'Camera not reachable', hint: `${base} ${certHint}`, certificate: true };
     }
     return { text: 'Camera not reachable', hint: `${base} Check the hostname, port, and that the camera is on this network.` };
   }
@@ -195,10 +203,11 @@ export function noteSunapiInitSucceeded(): void {
 /** The chain failed (SUNAPI switch already turned back Off by device.ts). */
 export function noteSunapiInitFailed(error: unknown): void {
   playAfterConnect = false;
-  const { text, hint, missingFieldId } = describeConnectionFailure(error);
+  const { text, hint, missingFieldId, certificate } = describeConnectionFailure(error);
   const AuthErrorCtor = (window as any).AuthError;
   const isMissingInput = typeof AuthErrorCtor === 'function' && error instanceof AuthErrorCtor;
   setStatus(isMissingInput ? 'attention' : 'failed', text, hint, missingFieldId ?? '');
+  setCameraCertificateActionVisible(certificate === true);
   renderDeviceSummary();
 }
 
@@ -509,6 +518,7 @@ function setupDiscoveryCollapse(): void {
 export function setupConnectionPanel(): void {
   byId('camera_connect')?.addEventListener('click', connectCamera);
   byId('camera_disconnect')?.addEventListener('click', disconnectCamera);
+  setupCameraCertificateAction();
   // Not element.addEventListener(): the player keeps only one listener per
   // type (playerEventHub.ts) -- this one was silently dropped before FR-6.15.
   subscribePlayerEvent('statechange', onPlayerStateChangeForStatus);

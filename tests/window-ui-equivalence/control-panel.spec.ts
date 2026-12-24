@@ -231,6 +231,67 @@ test.describe('FR-4.12 Control panel layout', () => {
     expect(connect.x + connect.width).toBeGreaterThan(card.x + card.width - 4);
   });
 
+  test('TC-79l: an https:// connection that never completes offers to open the camera for its certificate', async ({ page, context }) => {
+    await open(page);
+    await prepareFirstDevice(page);
+    // An http:// page locks the HTTP/HTTPS switch (FR-4.10); set the radio
+    // directly, as a GitHub Pages (https://) page would have it.
+    await page.locator('#port').fill('1');
+    await page.locator('#port').dispatchEvent('change');
+    await page.evaluate(() => {
+      (document.getElementById('http_radio') as HTMLInputElement).checked = false;
+      (document.getElementById('https_radio') as HTMLInputElement).checked = true;
+    });
+    const button = page.locator('#camera_accept_certificate');
+    await expect(button).toBeHidden();
+    await page.locator('#camera_connect').click();
+    await expect(statusText(page)).toHaveText('Camera not reachable', { timeout: 15000 });
+    await expect(page.locator('#connection_hint')).toContainText('accept the certificate');
+    await expect(button).toBeVisible();
+    await expect(button).toHaveText('Open camera to accept certificate');
+    // The legacy error popup (FR-13) opens on the same failure; close it first, as a user would.
+    await page.locator('#myModal .close-popup').first().click();
+    await expect(page.locator('#myModal')).toBeHidden();
+
+    await context.route('https://127.0.0.1:1/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<p>camera</p>' }));
+    const [tab] = await Promise.all([context.waitForEvent('page'), button.click()]);
+    await tab.waitForURL('https://127.0.0.1:1/');
+    await tab.close();
+
+    // The next attempt hides it again until it fails the same way.
+    await page.evaluate(() => {
+      (document.getElementById('https_radio') as HTMLInputElement).checked = false;
+      (document.getElementById('http_radio') as HTMLInputElement).checked = true;
+    });
+    await page.locator('#camera_connect').click();
+    await expect(page.locator('#connection_hint')).toContainText("Can't reach http://127.0.0.1:1.", { timeout: 15000 });
+    await expect(button).toBeHidden();
+  });
+
+  test('TC-79m: the Settings dashboard opens a typed camera address over https:// for its certificate', async ({ page, context }) => {
+    await open(page);
+    await page.locator('#hostname').fill('192.0.2.5');
+    await page.locator('#settings_button').click();
+    const section = page.locator('#settings_form #settings_camera_certificate');
+    await expect(section).toBeVisible();
+    const address = section.locator('#settings_camera_certificate_address');
+    const openButton = section.locator('#settings_camera_certificate_open');
+    // Refilled from the Connection card; an http:// port is not carried over.
+    await expect(address).toHaveValue('192.0.2.5');
+
+    await address.fill('');
+    await expect(openButton).toBeDisabled();
+    await address.fill('not a host');
+    await expect(openButton).toBeDisabled();
+
+    await address.fill('http://192.0.2.5:8443/stw-cgi/attributes.cgi');
+    await expect(openButton).toBeEnabled();
+    await context.route('https://192.0.2.5:8443/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<p>camera</p>' }));
+    const [tab] = await Promise.all([context.waitForEvent('page'), openButton.click()]);
+    await tab.waitForURL('https://192.0.2.5:8443/');
+    await tab.close();
+  });
+
   test('TC-79k: Connect with an empty password asks for it without a red failure', async ({ page }) => {
     await open(page);
     await prepareFirstDevice(page);

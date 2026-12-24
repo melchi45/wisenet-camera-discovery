@@ -15,6 +15,7 @@ import { mountSettingsDashboardTrigger, mountSettingsForm } from '../../componen
 import { mountSwitch } from '../../component/switch/switch';
 import { mountLocalDiscoveryServerSettings } from './localDiscoveryServerSettings';
 import { mountStartupWindowSettings } from './startupWindowSettings';
+import { mountCameraCertificateSettings } from './cameraCertificate';
 import { state } from './state';
 import {
   appendDiscoveryLogLine,
@@ -231,4 +232,6 @@ export function setupDebugPanels(): void {
   // FR-12.12 / FR-12.11: extension-only sections; no-ops on the nodejs page.
   mountStartupWindowSettings('settings_form');
   mountLocalDiscoveryServerSettings('settings_form');
+  // FR-4.12.6: every page (extension, nodejs, GitHub Pages).
+  mountCameraCertificateSettings('settings_form');
 }
