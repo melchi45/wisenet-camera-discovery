@@ -75,11 +75,22 @@ backup flow (`src/shared-v2/modules/backup.ts`) already covers, and the file for
 Undecided: whether non-Hanwha devices are in scope at all, and how the list marks which protocol
 found a device.
 
-### F9. UI languages (Korean first)
+### F9. UI languages (Korean first), with a language setting
 
-All UI text is English and fixed; nothing uses `chrome.i18n` or `_locales`. Undecided: which
-languages, and whether the extension, the web demo and the Node.js example page share one
-mechanism.
+All UI text is English and fixed; nothing uses `chrome.i18n` or `_locales`. The ⚙️ Settings
+dialog has no language choice either: its sections are the log archive, log panel limits, ONVIF
+event popups, and (extension only) the local WebSocket discovery server, browser startup and
+camera certificate.
+
+- Translate the UI text, Korean first.
+- Add a **Language** section to ⚙️ Settings (`src/component/settings-dashboard/`): *Auto (browser
+  language)*, English, 한국어, saved like the other settings, applied without reopening the window
+  if possible.
+
+Undecided: which languages; whether the extension, the web demo and the Node.js example page share
+one mechanism (`chrome.i18n` exists only in the extension, so a page-side string table is likely);
+whether log panel lines and device messages are translated or stay English; and how the Playwright
+equivalence tests, which match English text, pin the language.
 
 ### F10. Firefox extension
 
@@ -94,6 +105,139 @@ Credentials are never stored today by design: the recent devices list keeps only
 and protocol (window-ui SRS FR-4.12.4). With many devices, and for F4, typing passwords every time
 gets slow. Undecided: whether to add it at all, and if so the security design (encryption, where
 it is kept, how it is cleared).
+
+### F12. Background event alerts
+
+ONVIF event popups (window-ui SRS FR-12.9) show only while the window is open and playing that
+camera. The extension already requests the `notifications` permission and doesn't use it. Alert on
+events (motion, fire detection, …) from chosen devices as desktop notifications, with the window
+closed. Undecided: how events are received in the background (the SUNAPI event subscription to use
+is not confirmed yet), and a limit on the number of devices.
+
+### F13. Device status dashboard
+
+Storage (SD/HDD) state, recording state and uptime per device. Only `system.cgi?msubmenu=deviceinfo`
+is read today. Overlaps F4; design them together. Undecided: the SUNAPI calls (not confirmed yet),
+and the refresh interval.
+
+### F14. Time synchronization check
+
+Show each device's clock offset from the PC and whether NTP is set. Playback already works in the
+device's wall clock, so reading device time exists. A wrong clock breaks recording search on site.
+Undecided: show only, or also set time/NTP (a settings change, so it needs F1's confirmation flow).
+
+### F15. Installation report
+
+One HTML/PDF report with each device's model, IP, MAC, firmware and one snapshot, built from the
+existing Capture plus F2 and F4. Undecided: format, snapshot size, and the report template.
+
+### F16. NVR channels in the discovery views
+
+Expand an NVR in the table and Star Topology to its channels and play one directly; today the
+channel is typed in the Control panel (`#channel`). Undecided: when channel data is read (on
+connect or on expand), and credentials for it.
+
+### F17. AI metadata search in Playback
+
+Find recording ranges by object attributes (person, vehicle, …); Playback search is by date and
+event rule today, and Live already has "Show AI Bestshot". Undecided: supported models and the
+SUNAPI search calls (not confirmed yet), and how results show on the timeline.
+
+### F18. Device configuration backup and restore
+
+Export a device's settings to a file and apply it again after a replacement or factory reset.
+Undecided: SUNAPI support (not confirmed yet), and restoring to a different model.
+
+### F19. Device favorites and groups
+
+Group devices by site with notes, and keep devices that discovery can't reach (other subnets) in
+the list. Only "recent devices" (IP/port) exists today. Undecided: storage (browser or an exported
+file), and the link to F8's IP-range scan.
+
+### F20. Player keyboard shortcuts
+
+Play/pause (Space), step back/forward in Playback (←/→), fullscreen (F). Undecided: key bindings,
+and conflicts while a text field has focus.
+
+### F21. New device setup wizard
+
+When a factory-reset device is found, guide password → IP → time/NTP → video profile in one flow.
+Builds on F1 and F14. Undecided: which steps are required, and skipping steps.
+
+### F22. Focus and zoom assist
+
+Remote focus/zoom for motorized-lens cameras, with a focus indicator, for installers aligning a
+camera. Undecided: supported models and SUNAPI calls (not confirmed yet).
+
+### F23. Batch video settings
+
+Apply codec, resolution, bitrate and frame rate to several cameras at once; today a profile is only
+selected, not changed. Undecided: which settings, and handling devices that reject a value.
+
+### F24. Firmware check and batch upgrade
+
+Compare firmware versions, flag outdated devices, and upgrade selected ones. Undecided: where
+firmware files come from, and recovery when an upgrade fails.
+
+### F25. Network diagnostics
+
+Per device: response time, reachability of HTTP/HTTPS/RTSP ports, and bandwidth per stream, using
+the player's existing statistics (Drops, Latency, …). Undecided: which checks run from the page and
+which need the native host.
+
+### F26. Security check report
+
+Per device: default password, HTTP-only access, outdated firmware, services that could be off.
+Undecided: the check list, and how results are graded.
+
+### F27. Camera certificate management
+
+Install a trusted certificate on the camera, which fixes at the source the self-signed certificate
+problem PR #49 works around on the web demo. Undecided: SUNAPI support (not confirmed yet), and
+where certificates come from.
+
+### F28. Event history and export
+
+Keep the events that popups show only briefly as per-device history, searchable and exportable as
+CSV, reusing the log archive (`src/component/log-archive/`). Undecided: retention, and whether it
+needs F12's background reception.
+
+### F29. Camera tour
+
+Cycle through chosen cameras at an interval; a lighter alternative to F5. Undecided: interval and
+stream profile.
+
+### F30. Playback bookmarks
+
+Mark points in a recording with a note, list them and export the list. Undecided: storage, and
+whether bookmarks are shared between PCs.
+
+### F31. Evidence export
+
+Exported video carries a hash and the device/time details, so tampering can be checked. Extends F7.
+Undecided: hash algorithm, and the metadata format.
+
+### F32. Wider local API
+
+The local WebSocket discovery server sends discovery results only. Add device status and events
+for other programs. Undecided: message schema and access control (it reuses the server's
+origin/token checks).
+
+### F33. Forward events and discovery changes
+
+Send events and device added/gone to a webhook or MQTT, for home automation and IoT systems.
+Undecided: which side sends (native host or Node.js server), and retries.
+
+### F34. Command-line tool
+
+The npm package has no `bin`. Add one, for example `npx wisenet-discover --json` / `--csv`, for
+scripts and CI. Fits with D4.
+
+### F35. Desktop app
+
+Ship one installable app (for example Electron) instead of the extension plus native host, with no
+Node.js install or host registration. An alternative to D1: one of the two is chosen. Undecided:
+which, and what happens to the extension and the web demo.
 
 ## Maintenance
 
@@ -129,6 +273,23 @@ which old entries can go.
 Undecided: one change or one per library, and the regression tests needed around Playback time
 zones (see `MEMORY.md`'s time zone entries). Fits well with M1.
 
+### M5. Stricter type checking and a linter
+
+`tsconfig.base.json` has `"strict": false`, and there is no ESLint/Prettier config. `MEMORY.md`
+records many latent bugs from the jQuery-era code. Undecided: all at once or folder by folder
+(easier after M1).
+
+### M6. Windows CI and native host tests
+
+CI runs on `ubuntu-latest` only, so the Windows path most users take (`install-host.ps1`, the `.bat`
+launcher, registry registration) is never run. Undecided: how much runs on `windows-latest`, and
+whether it joins M2.
+
+### M7. Automated dependency updates
+
+There is no `.github/dependabot.yml`; the last security bumps (#42) were manual. Undecided:
+Dependabot or Renovate, grouping, and the private GitHub Packages dependency.
+
 ## Distribution
 
 ### D1. Native host without a separate Node.js install
@@ -155,6 +316,17 @@ The package ships no TypeScript types (`.d.ts`), and its root (`index.js`) is th
 `/udpDiscovery` instead (README "Using the published npm package"). Undecided: whether to change
 the root's behavior (breaking for anyone running it as a script), and adding an `exports` map.
 
+### D5. Native host uninstall script
+
+`install-host.ps1`/`install-host.sh` exist, but nothing removes the registration: the registry
+entries and the manifest under `%LOCALAPPDATA%` stay. Undecided: remove for both Chrome and Edge,
+and whether the extension's removal points to it.
+
+### D6. Supported Node.js versions
+
+No `engines` field in `package.json`; the Node.js package README says Node.js 12+, while CI runs
+Node 22 only. Undecided: the lowest supported version (current LTS?), and a CI matrix.
+
 ## Security
 
 ### S1. Vulnerable dependencies of the player package
@@ -169,6 +341,13 @@ the root's behavior (breaking for anyone running it as a script), and adding an 
 Both are fixed in the player repository, then picked up here by a version bump. Undecided: whether
 to upgrade `three` (a large jump in its API) or replace it, and how the Dewarp views are
 re-verified on a real fisheye camera.
+
+### S2. Narrower extension permissions
+
+`manifest.json` requests `clipboardRead` and `notifications`, and no code uses either (the token
+copy uses `navigator.clipboard.writeText`, which needs no permission). `host_permissions` is
+`<all_urls>`. Store review (D2) looks at both. Undecided: whether `<all_urls>` can be narrowed, since
+camera addresses are arbitrary; and `notifications` stays if F12 is picked up.
 
 ## Release
 
