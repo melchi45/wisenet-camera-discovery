@@ -75,22 +75,19 @@ backup flow (`src/shared-v2/modules/backup.ts`) already covers, and the file for
 Undecided: whether non-Hanwha devices are in scope at all, and how the list marks which protocol
 found a device.
 
-### F9. UI languages (Korean first), with a language setting
+### F9. UI languages, phase 2
 
-All UI text is English and fixed; nothing uses `chrome.i18n` or `_locales`. The ⚙️ Settings
-dialog has no language choice either: its sections are the log archive, log panel limits, ONVIF
-event popups, and (extension only) the local WebSocket discovery server, browser startup and
-camera certificate.
+Phase 1 (next release, `docs/i18n-component/`) added ⚙️ Settings → Language (Auto + 20 languages) and
+translated the header, toolbar, connection card, device summary, Control tab names and the Settings
+dialog. Still English:
 
-- Translate the UI text, Korean first.
-- Add a **Language** section to ⚙️ Settings (`src/component/settings-dashboard/`): *Auto (browser
-  language)*, English, 한국어, saved like the other settings, applied without reopening the window
-  if possible.
+- The Video/Audio/Tools/Advanced tab contents, Playback (calendar, timeline, event list), the
+  discovery table, modals, toasts and the log panels' own controls.
+- Right-to-left languages (Arabic, Hebrew): the split layout would need mirroring first.
+- The extension's name and description (`manifest.json` `_locales`).
 
-Undecided: which languages; whether the extension, the web demo and the Node.js example page share
-one mechanism (`chrome.i18n` exists only in the extension, so a page-side string table is likely);
-whether log panel lines and device messages are translated or stay English; and how the Playwright
-equivalence tests, which match English text, pin the language.
+Undecided: whether log panel lines and device messages are ever translated; native-speaker review of
+the 18 machine-written tables; and which RTL languages are worth the layout work.
 
 ### F10. Firefox extension
 

@@ -4632,3 +4632,27 @@ that event. The first click selects the entry, and selecting rebuilds every entr
 the selection), so the second click hits a new `<button>`. The `dblclick` listener is therefore delegated to
 `listScrollEl` (lives for the whole mount) and resolves the item through `listEntryItems`. Don't move it onto the
 entries. TC-109 was checked to fail without the change.
+
+## UI translation: page-side tables, English pinned in tests (2026-12-24)
+
+ROADMAP F9 phase 1 (`docs/i18n-component/`). The user first asked for a Language setting with Korean,
+then, mid-change, for "the representative languages, at least 16 and at most 25": 20 left-to-right
+languages ship. Decisions worth keeping:
+
+- **Not `chrome.i18n`**: it exists only in the extension and can't be switched from the page; the same
+  `src/shared-v2/` page ships as the Node.js example page and the GitHub Pages demo. Tables are plain
+  TS objects bundled into `window.js`; `Record<MessageKey, string>` makes a missing key a build error.
+- **English must stay byte-identical**: the equivalence suite compares English text with the legacy
+  page. `en.ts` values were copied from the existing strings, and `initI18n()` rewrites the markup even
+  in English so a markup/table mismatch shows up there first.
+- **`playwright.config.ts` pins `locale: 'en-US'`**: the default setting is Auto, so on a non-English
+  machine (this repo's own developer machine is Korean) every equivalence spec would otherwise compare
+  a Korean page with the English legacy page.
+- **`data-i18n` only on leaf elements**: `applyTranslations()` sets `textContent`. The automatic-
+  discovery label held its checkbox, so its text moved into a `<span>`.
+- **Status line kept as functions**: re-calling `setStatus()` on a language change would hide the
+  certificate button and re-mark empty fields, so `connectionPanel.ts` stores text/hint closures and
+  re-renders only the text.
+- **No RTL yet**: Arabic/Hebrew need a mirrored split layout; left for phase 2.
+- **18 of the 20 tables are machine-written** (by subagents, from `en.ts`, following `ko.ts`'s choices)
+  and need native review; the unit test only checks keys, non-empty values and placeholders.

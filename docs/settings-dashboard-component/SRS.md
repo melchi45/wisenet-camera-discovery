@@ -17,6 +17,7 @@
 | 1.2 | 2026-09-17 | Youngho Kim | Added a SECOND settings group, `LogPanelSettings` (`liveMaxChars`/`pausedMaxChars`) with its own `localStorage` key and its own get/set/onChange trio — how much text each log panel's `<textarea>` itself holds, previously hardcoded constants in `helpers.ts`. Deliberately a separate group rather than more fields on `LogArchiveSettings` (these govern the live panels, not the on-disk archive), which is what MRD.md's "Why one general store, not a log-archive-specific one" already called for. `mountSettingsForm()` renders both groups. Requested directly by the user as part of a fundamental review of log-panel memory use — see `../textarea-search-component/` FR-33. |
 | 1.1 | 2026-09-16 | Youngho Kim | Revised FR-6: `#app_header` sitting outside `#container` alone wasn't sufficient — `body`'s own fixed `height: 100%` didn't budget the header's height out, silently overflowing and getting clipped by `overflow: hidden` (real bug, reported with a screenshot; the bottom of `#control-panel` was permanently hidden). Documents the `body`-becomes-a-column-flex-container fix. |
 | 1.2 | 2026-12-16 | Youngho Kim | Added FR-10: a third settings group for ONVIF event popups (`docs/window-ui/SRS.md` FR-12.9). |
+| 1.3 | 2026-12-24 | Youngho Kim | Added FR-11: a fourth group, the UI language (`docs/i18n-component/`). |
 
 ## Interface
 
@@ -101,6 +102,13 @@ export function mountSettingsDashboardTrigger(config: MountSettingsDashboardTrig
   falls back per field on a missing/wrong-typed value. Same save-on-`change` rule as FR-4; a
   duration outside 1–30 is ignored, not saved (FR-5). Read fresh on every popup by
   `src/shared-v2/modules/onvifEventToast.ts`.
+- **FR-11 (UI language group)**: a fourth group, one value: `auto` or a language code from
+  `../i18n-component/` (`LanguageSetting`). Own `localStorage` key (`wisenet-ui-language`), stored as
+  the plain string; `getUiLanguageSetting()` reads an unknown or missing value as `auto`.
+  `setUiLanguageSetting()` saves and notifies `onUiLanguageSettingChanged()` listeners; the page
+  applies it (`window.ts` → `setLanguage()`). `mountSettingsForm()` renders it first, as the
+  `#settings_language` section with `#settings_language_select`, and every label the component
+  renders is translated (`../i18n-component/` SRS FR-5).
 
 ## Non-functional requirements
 

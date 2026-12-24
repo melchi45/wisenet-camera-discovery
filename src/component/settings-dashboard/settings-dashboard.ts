@@ -12,6 +12,14 @@
 // logArchive.ts's rotate()) -- no reload needed, and no separate "Save"
 // button, matching this codebase's existing toggle/checkbox convention.
 
+import {
+  LANGUAGES,
+  normalizeLanguageSetting,
+  translateAttribute,
+  translateElement,
+  type LanguageSetting,
+} from '../i18n/i18n';
+
 export interface LogArchiveSettings {
   /** Once a target's current archive file would exceed this many
    *  megabytes, it rotates to a new file instead of continuing to grow. */
@@ -69,6 +77,42 @@ const MAX_ONVIF_TOAST_DURATION_SEC = 30;
 
 type OnvifToastSettingsChangeListener = (settings: OnvifToastSettings) => void;
 const onvifToastListeners: OnvifToastSettingsChangeListener[] = [];
+
+/** UI language (ROADMAP F9, docs/i18n-component/). A fourth store, same
+ *  "one function group per setting group" rule. The store only persists the
+ *  choice; the page applies it (src/component/i18n/'s setLanguage()). */
+const LANGUAGE_STORAGE_KEY = 'wisenet-ui-language';
+type LanguageSettingChangeListener = (setting: LanguageSetting) => void;
+const languageListeners: LanguageSettingChangeListener[] = [];
+
+export function getUiLanguageSetting(): LanguageSetting {
+  try {
+    return normalizeLanguageSetting(localStorage.getItem(LANGUAGE_STORAGE_KEY));
+  } catch {
+    return 'auto';
+  }
+}
+
+export function setUiLanguageSetting(setting: LanguageSetting): void {
+  const value = normalizeLanguageSetting(setting);
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, value);
+  } catch {
+    // Best-effort, same as setLogArchiveSettings().
+  }
+  languageListeners.forEach((listener) => listener(value));
+}
+
+/** Returns an unsubscribe function. */
+export function onUiLanguageSettingChanged(listener: LanguageSettingChangeListener): () => void {
+  languageListeners.push(listener);
+  return () => {
+    const index = languageListeners.indexOf(listener);
+    if (index !== -1) {
+      languageListeners.splice(index, 1);
+    }
+  };
+}
 
 type SettingsChangeListener = (settings: LogArchiveSettings) => void;
 const listeners: SettingsChangeListener[] = [];
@@ -224,11 +268,13 @@ export function mountSettingsForm(containerId: string): void {
   }
   container.classList.add('sd-settings-form');
 
+  container.append(buildLanguageSection());
+
   const thresholdRow = document.createElement('div');
   thresholdRow.className = 'sd-settings-row';
   const thresholdLabel = document.createElement('label');
   thresholdLabel.htmlFor = 'settings_rotate_threshold_mb';
-  thresholdLabel.textContent = 'Rotate log file at (MB)';
+  translateElement(thresholdLabel, 'settings.rotateThreshold');
   const thresholdInput = document.createElement('input');
   thresholdInput.type = 'number';
   thresholdInput.id = 'settings_rotate_threshold_mb';
@@ -240,7 +286,7 @@ export function mountSettingsForm(containerId: string): void {
   retentionRow.className = 'sd-settings-row';
   const retentionLabel = document.createElement('label');
   retentionLabel.htmlFor = 'settings_max_rotated_files';
-  retentionLabel.textContent = 'Keep last N rotated files';
+  translateElement(retentionLabel, 'settings.maxRotatedFiles');
   const retentionInput = document.createElement('input');
   retentionInput.type = 'number';
   retentionInput.id = 'settings_max_rotated_files';
@@ -250,13 +296,13 @@ export function mountSettingsForm(containerId: string): void {
 
   const hint = document.createElement('p');
   hint.className = 'sd-settings-hint';
-  hint.textContent = 'Applies to the "💾 Save to file" log archive in Debug Information/Discovery/RTSP/ONVIF Information. Takes effect on the next rotation -- no reload needed.';
+  translateElement(hint, 'settings.archiveHint');
 
   const liveRow = document.createElement('div');
   liveRow.className = 'sd-settings-row';
   const liveLabel = document.createElement('label');
   liveLabel.htmlFor = 'settings_live_panel_max_chars';
-  liveLabel.textContent = 'Keep in panel (characters)';
+  translateElement(liveLabel, 'settings.livePanelMax');
   const liveInput = document.createElement('input');
   liveInput.type = 'number';
   liveInput.id = 'settings_live_panel_max_chars';
@@ -268,7 +314,7 @@ export function mountSettingsForm(containerId: string): void {
   pausedRow.className = 'sd-settings-row';
   const pausedLabel = document.createElement('label');
   pausedLabel.htmlFor = 'settings_paused_panel_max_chars';
-  pausedLabel.textContent = 'Keep while paused (characters)';
+  translateElement(pausedLabel, 'settings.pausedPanelMax');
   const pausedInput = document.createElement('input');
   pausedInput.type = 'number';
   pausedInput.id = 'settings_paused_panel_max_chars';
@@ -278,13 +324,13 @@ export function mountSettingsForm(containerId: string): void {
 
   const panelHint = document.createElement('p');
   panelHint.className = 'sd-settings-hint';
-  panelHint.textContent = 'How much each log panel itself holds -- lower uses less memory, higher lets you scroll back further. The paused limit applies while a panel is scrolled up, searching, or has selected text, so incoming lines do not shift what you are reading. Anything past these limits still goes to the log archive above when a folder is connected.';
+  translateElement(panelHint, 'settings.panelHint');
 
   const toastEnabledRow = document.createElement('div');
   toastEnabledRow.className = 'sd-settings-row';
   const toastEnabledLabel = document.createElement('label');
   toastEnabledLabel.htmlFor = 'settings_onvif_toast_enabled';
-  toastEnabledLabel.textContent = 'Pop up ONVIF events';
+  translateElement(toastEnabledLabel, 'settings.onvifToastEnabled');
   const toastEnabledInput = document.createElement('input');
   toastEnabledInput.type = 'checkbox';
   toastEnabledInput.id = 'settings_onvif_toast_enabled';
@@ -294,7 +340,7 @@ export function mountSettingsForm(containerId: string): void {
   toastDurationRow.className = 'sd-settings-row';
   const toastDurationLabel = document.createElement('label');
   toastDurationLabel.htmlFor = 'settings_onvif_toast_duration_sec';
-  toastDurationLabel.textContent = 'Popup duration (seconds)';
+  translateElement(toastDurationLabel, 'settings.onvifToastDuration');
   const toastDurationInput = document.createElement('input');
   toastDurationInput.type = 'number';
   toastDurationInput.id = 'settings_onvif_toast_duration_sec';
@@ -307,16 +353,16 @@ export function mountSettingsForm(containerId: string): void {
   toastFilterRow.className = 'sd-settings-row';
   const toastFilterLabel = document.createElement('label');
   toastFilterLabel.htmlFor = 'settings_onvif_toast_topic_filter';
-  toastFilterLabel.textContent = 'Only these events';
+  translateElement(toastFilterLabel, 'settings.onvifToastFilter');
   const toastFilterInput = document.createElement('input');
   toastFilterInput.type = 'text';
   toastFilterInput.id = 'settings_onvif_toast_topic_filter';
-  toastFilterInput.placeholder = 'e.g. Motion, Relay (empty = all)';
+  translateAttribute(toastFilterInput, 'placeholder', 'settings.onvifToastFilterPlaceholder');
   toastFilterRow.append(toastFilterLabel, toastFilterInput);
 
   const toastHint = document.createElement('p');
   toastHint.className = 'sd-settings-hint';
-  toastHint.textContent = 'Shows a short popup over the video when an ONVIF event turns on (motion, relay, digital input, tampering, ...). Works even when the ONVIF Information panel\'s "Use" is off. Click a popup to open the ONVIF Information panel.';
+  translateElement(toastHint, 'settings.onvifToastHint');
 
   container.append(thresholdRow, retentionRow, hint, liveRow, pausedRow, panelHint, toastEnabledRow, toastDurationRow, toastFilterRow, toastHint);
 
@@ -379,6 +425,50 @@ export function mountSettingsForm(containerId: string): void {
   onLogPanelSettingsChanged(renderFromPanelSettings);
 
   container.dataset.settingsFormMounted = 'true';
+}
+
+/** The Language section, first in the form. Option labels for a specific
+ *  language are that language's own name (never translated), so a user who
+ *  picked the wrong one can still find their own. */
+function buildLanguageSection(): HTMLDivElement {
+  const section = document.createElement('div');
+  section.id = 'settings_language';
+  section.className = 'sd-settings-section';
+
+  const heading = translateElement(document.createElement('h3'), 'settings.language.heading');
+
+  const row = document.createElement('div');
+  row.className = 'sd-settings-row';
+  const label = translateElement(document.createElement('label'), 'settings.language.label');
+  label.htmlFor = 'settings_language_select';
+  const select = document.createElement('select');
+  select.id = 'settings_language_select';
+  const autoOption = document.createElement('option');
+  autoOption.value = 'auto';
+  translateElement(autoOption, 'settings.language.auto');
+  select.append(autoOption);
+  for (const language of LANGUAGES) {
+    const option = document.createElement('option');
+    option.value = language.code;
+    option.textContent = language.name;
+    option.lang = language.code;
+    select.append(option);
+  }
+  row.append(label, select);
+
+  const hint = translateElement(document.createElement('p'), 'settings.language.hint');
+  hint.className = 'sd-settings-hint';
+
+  section.append(heading, row, hint);
+
+  select.value = getUiLanguageSetting();
+  select.addEventListener('change', () => {
+    setUiLanguageSetting(normalizeLanguageSetting(select.value));
+  });
+  onUiLanguageSettingChanged((setting) => {
+    select.value = setting;
+  });
+  return section;
 }
 
 export interface MountSettingsDashboardTriggerOptions {

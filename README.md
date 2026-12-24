@@ -254,6 +254,12 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   registration for both Chrome and Edge; see [Uninstalling](#uninstalling).
 - **Fewer extension permissions** (ROADMAP S2): the unused `clipboardRead` and `notifications` are gone.
   `host_permissions` stays `<all_urls>`, because cameras are at arbitrary addresses.
+- **UI languages, phase 1** (ROADMAP F9): ⚙️ Settings → **Language** (Auto = the browser's language, or
+  one of 20: English, 한국어, 日本語, 简体中文, 繁體中文, Español, Português (Brasil), Français, Deutsch,
+  Italiano, Nederlands, Polski, Čeština, Русский, Українська, Türkçe, Tiếng Việt, ไทย,
+  Bahasa Indonesia, हिन्दी). Translates the header, toolbar, connection card and status line, device
+  summary, Control tab names and the Settings dialog, at once and without reopening the window. See
+  [docs/i18n-component/](docs/i18n-component/).
 - **Supported Node.js versions** (ROADMAP D6): `engines` is `>=22` in both `package.json` files, and CI
   builds and runs the unit tests on Node.js 22 and 24.
 
@@ -303,7 +309,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
-| [F9](ROADMAP.md#f9-ui-languages-korean-first-with-a-language-setting) | Feature | Common | UI languages (Korean first) and a Language section in ⚙️ Settings (Auto / English / 한국어) | Languages; one mechanism for all pages; tests pinned to English | Proposed |
+| [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: tab contents, Playback, log panel controls, RTL, `_locales` | Log lines and device messages; native review; RTL | Proposed |
 | [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed |
 | [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device credentials | Whether at all; security design | Proposed |
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |
@@ -381,9 +387,10 @@ trims them.
 
 ### Settings
 
-The ⚙️ button in the header opens the settings: log file rotation and retention, how much each log
-panel keeps, ONVIF event popups, and (extension only) opening this window when the browser starts
-and the local WebSocket discovery server.
+The ⚙️ button in the header opens the settings: the display language (Auto follows the browser, or
+pick one of 20 languages), log file rotation and retention, how much each log panel keeps, ONVIF
+event popups, the camera certificate helper, and (extension only) opening this window when the
+browser starts and the local WebSocket discovery server.
 
 ![Settings dialog](docs/images/settings.png)
 

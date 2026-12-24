@@ -27,6 +27,8 @@
 // (net::ERR_ABORTED); with it granted, SUNAPI connected and live video played.
 // No page API can grant it, so the hints only tell the user to allow it.
 
+import { translateElement } from '../../component/i18n/i18n';
+
 const ADDRESS_INPUT_ID = 'settings_camera_certificate_address';
 
 /** Pure: a user-typed or Connection-card address -> the camera's https://
@@ -121,13 +123,13 @@ export function mountCameraCertificateSettings(containerId: string, settingsButt
   section.className = 'sd-settings-section';
 
   const heading = document.createElement('h3');
-  heading.textContent = 'Camera certificate';
+  translateElement(heading, 'settings.cert.heading');
 
   const row = document.createElement('div');
   row.className = 'sd-settings-row';
   const label = document.createElement('label');
   label.htmlFor = ADDRESS_INPUT_ID;
-  label.textContent = 'Camera address';
+  translateElement(label, 'settings.cert.address');
   const input = document.createElement('input');
   input.type = 'text';
   input.id = ADDRESS_INPUT_ID;
@@ -144,16 +146,12 @@ export function mountCameraCertificateSettings(containerId: string, settingsButt
   const button = document.createElement('button');
   button.type = 'button';
   button.id = 'settings_camera_certificate_open';
-  button.textContent = 'Open camera to accept certificate';
+  translateElement(button, 'connection.acceptCertificate');
   actions.append(button);
 
   const hint = document.createElement('p');
   hint.className = 'sd-settings-hint';
-  hint.textContent = 'An https:// camera with a self-signed certificate is blocked by the browser before this page '
-    + 'can reach it. Open the camera here, choose Advanced → Proceed on the warning page, then come back and Connect. '
-    + 'The browser keeps the exception for a while; repeat this if the connection fails again later. '
-    + 'On a page served from the internet (such as GitHub Pages) the browser also asks once whether this site may '
-    + 'access devices on your local network: allow it, or the connection is held until the request times out.';
+  translateElement(hint, 'settings.cert.hint');
 
   section.append(heading, row, actions, hint);
   container.append(section);

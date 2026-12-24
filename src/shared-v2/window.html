@@ -59,7 +59,7 @@
          already). See docs/settings-dashboard-component/. -->
     <header id="app_header">
       <h1>Wisenet IP Installer</h1>
-      <button id="settings_button" type="button" aria-label="Settings" title="Settings">⚙️</button>
+      <button id="settings_button" type="button" aria-label="Settings" title="Settings" data-i18n-aria-label="header.settings" data-i18n-title="header.settings">⚙️</button>
     </header>
     <div id="container" class="container">
       <!-- FR-2.8: #stage is the left column (row mode) / top block (column mode) and
@@ -172,12 +172,12 @@
       <div id="control-panel">
         <div id="discovery" class="toolbar">
           <div class="toolbar-group">
-            <button id="init">Start Discovery</button>
-            <button id="disconnect" disabled="disabled">Stop Discovery</button>
-            <button id="web" disabled="disabled">Show Web Area</button>
+            <button id="init" data-i18n="toolbar.startDiscovery">Start Discovery</button>
+            <button id="disconnect" disabled="disabled" data-i18n="toolbar.stopDiscovery">Stop Discovery</button>
+            <button id="web" disabled="disabled" data-i18n="toolbar.showWebArea">Show Web Area</button>
             <label class="toolbar-checkbox">
               <input type="checkbox" id="auto_discovery_toggle">
-              Run discovery automatically (minimized window)
+              <span data-i18n="toolbar.autoDiscovery">Run discovery automatically (minimized window)</span>
             </label>
           </div>
           <div class="toolbar-group">
@@ -186,16 +186,16 @@
             </label>
             <div class="theme-icon">
               <img src="https://img.icons8.com/emoji/32/000000/crescent-moon-emoji.png" />
-              <em>Dark Mode</em>
+              <em data-i18n="toolbar.darkMode">Dark Mode</em>
             </div>
           </div>
         </div>
         <div class="panel-stack">
           <div class="panel">
             <div class="panel-title-row">
-              <label for="debug" class="panel-title">Discovery result</label>
+              <label for="debug" class="panel-title" data-i18n="discovery.title">Discovery result</label>
               <!-- FR-4.12.4: collapse the result list while working on one device. -->
-              <button type="button" id="discovery_collapse" class="discovery-collapse" aria-expanded="true" aria-controls="discovery_body">Hide list</button>
+              <button type="button" id="discovery_collapse" class="discovery-collapse" aria-expanded="true" aria-controls="discovery_body" data-i18n="discovery.hideList">Hide list</button>
             </div>
             <!-- FR-4.12.4: devices connected to recently (no credentials stored). -->
             <div id="recent_devices" class="recent-devices" hidden></div>
@@ -241,13 +241,13 @@
         </div>
         <div class="panel-stack">
           <div class="panel">
-            <label for="debug" class="panel-title">Control</label>
+            <label for="debug" class="panel-title" data-i18n="control.title">Control</label>
             <div class="panel-body">
               <!-- FR-4.12 (src/shared-v2/-only): Control is a connection card, a device
                    summary and four tabs. Every control keeps its id; only its place moved
                    (docs/window-ui/DESIGN.md "FR-4.12: Control panel layout"). -->
               <div id="device" class="panel-subgroup connect-card">
-                <p class="subgroup-title">Connection</p>
+                <p class="subgroup-title" data-i18n="connection.title">Connection</p>
                 <!-- FR-4.12.5: label-above grid form. Target row (host takes the free
                      width) and account row stack, or sit side by side on a wide card.
                      #user stays the element session.ts shows/hides with an inline
@@ -255,16 +255,16 @@
                 <div class="connect-fields">
                   <div class="connect-grid connect-grid-target">
                     <div id="hostname_info" class="field connect-field connect-field-host">
-                      <label for="hostname">Hostname / IP</label>
-                      <input type="text" id="hostname" size="16" value="" placeholder="e.g. 192.168.1.100" autocomplete="off" spellcheck="false">
+                      <label for="hostname" data-i18n="connection.host">Hostname / IP</label>
+                      <input type="text" id="hostname" size="16" value="" placeholder="e.g. 192.168.1.100" data-i18n-placeholder="connection.hostPlaceholder" autocomplete="off" spellcheck="false">
                     </div>
                     <div id="port_info" class="field connect-field connect-field-port">
-                      <label for="port">Port</label>
+                      <label for="port" data-i18n="connection.port">Port</label>
                       <input type="text" id="port" size="4" value="" inputmode="numeric" autocomplete="off">
                     </div>
                     <div class="field connect-field connect-field-protocol">
-                      <label class="switch">Protocol</label>
-                      <div id="http_type_toggle" role="tablist" aria-label="Protocol">
+                      <label class="switch" data-i18n="connection.protocol">Protocol</label>
+                      <div id="http_type_toggle" role="tablist" aria-label="Protocol" data-i18n-aria-label="connection.protocol">
                         <input type="radio" name="http_type" id="http_radio" value="http" checked>
                         <label for="http_radio">HTTP</label>
                         <input type="radio" name="http_type" id="https_radio" value="https">
@@ -275,14 +275,14 @@
                   <div id="user">
                     <div class="connect-grid connect-grid-account">
                       <div class="field connect-field">
-                        <label for="username">User</label>
+                        <label for="username" data-i18n="connection.user">User</label>
                         <input type="text" id="username" value="admin" autocomplete="off" spellcheck="false">
                       </div>
                       <div class="field connect-field">
-                        <label for="password">Password</label>
+                        <label for="password" data-i18n="connection.password">Password</label>
                         <div class="password-field">
                           <input type="password" id="password" value="password">
-                          <button type="button" id="password_toggle" class="password-toggle" aria-label="Show password" aria-pressed="false">
+                          <button type="button" id="password_toggle" class="password-toggle" aria-label="Show password" data-i18n-aria-label="connection.showPassword" aria-pressed="false">
                             <svg class="icon-eye" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
                               <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
                             </svg>
@@ -297,7 +297,7 @@
                 </div>
                 <div id="native_tls_proxy_field" class="field connect-option">
                   <input id="use_native_tls_proxy_checkbox" type="checkbox">
-                  <label for="use_native_tls_proxy_checkbox">Bypass Untrusted Certificate (Native Host)</label>
+                  <label for="use_native_tls_proxy_checkbox" data-i18n="connection.nativeTlsProxy">Bypass Untrusted Certificate (Native Host)</label>
                 </div>
                 <div class="connect-footer">
                   <div id="connection_status" class="connection-status" data-phase="idle" role="status" aria-live="polite">
@@ -306,23 +306,23 @@
                     <span id="stream_status" class="stream-status" hidden></span>
                   </div>
                   <div class="connect-actions">
-                    <button type="button" id="camera_disconnect" disabled>Disconnect</button>
-                    <button type="button" id="camera_connect" class="primary">Connect</button>
+                    <button type="button" id="camera_disconnect" disabled data-i18n="connection.disconnect">Disconnect</button>
+                    <button type="button" id="camera_connect" class="primary" data-i18n="connection.connect">Connect</button>
                   </div>
                 </div>
                 <p id="connection_hint" class="connection-hint" hidden></p>
-                <button type="button" id="camera_accept_certificate" class="connection-certificate-action" hidden>Open camera to accept certificate</button>
+                <button type="button" id="camera_accept_certificate" class="connection-certificate-action" hidden data-i18n="connection.acceptCertificate">Open camera to accept certificate</button>
               </div>
               <div id="device_summary" class="panel-subgroup device-summary" hidden>
-                <p class="subgroup-title">Device</p>
+                <p class="subgroup-title" data-i18n="device.title">Device</p>
                 <dl id="device_summary_list" class="device-summary-list"></dl>
                 <div id="device_capabilities" class="device-capabilities"></div>
               </div>
-              <div id="control_tabs" class="control-tabs" role="tablist" aria-label="Control">
-                <button type="button" role="tab" id="control_tab_video_button" aria-controls="control_tab_video" aria-selected="true">Video</button>
-                <button type="button" role="tab" id="control_tab_audio_button" aria-controls="control_tab_audio" aria-selected="false" tabindex="-1">Audio</button>
-                <button type="button" role="tab" id="control_tab_tools_button" aria-controls="control_tab_tools" aria-selected="false" tabindex="-1">Tools</button>
-                <button type="button" role="tab" id="control_tab_advanced_button" aria-controls="control_tab_advanced" aria-selected="false" tabindex="-1">Advanced</button>
+              <div id="control_tabs" class="control-tabs" role="tablist" aria-label="Control" data-i18n-aria-label="control.title">
+                <button type="button" role="tab" id="control_tab_video_button" aria-controls="control_tab_video" data-i18n="tab.video" aria-selected="true">Video</button>
+                <button type="button" role="tab" id="control_tab_audio_button" aria-controls="control_tab_audio" data-i18n="tab.audio" aria-selected="false" tabindex="-1">Audio</button>
+                <button type="button" role="tab" id="control_tab_tools_button" aria-controls="control_tab_tools" data-i18n="tab.tools" aria-selected="false" tabindex="-1">Tools</button>
+                <button type="button" role="tab" id="control_tab_advanced_button" aria-controls="control_tab_advanced" data-i18n="tab.advanced" aria-selected="false" tabindex="-1">Advanced</button>
               </div>
               <div id="control_tab_video" class="control-tabpanel" role="tabpanel" aria-labelledby="control_tab_video_button">
                 <div id="stream_target" class="panel-subgroup">
@@ -752,7 +752,7 @@
     <div id="settings_modal" class="modal-popup">
       <div class="modal-content-popup">
         <span class="close-popup">&times;</span>
-        <h2>Settings</h2>
+        <h2 data-i18n="header.settings">Settings</h2>
         <div id="settings_form"></div>
       </div>
     </div>

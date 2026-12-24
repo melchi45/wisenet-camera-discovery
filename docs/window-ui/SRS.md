@@ -158,6 +158,7 @@
 | 3.14 | 2026-12-23 | Youngho Kim | Added FR-12.12 (`src/shared-v2/`-only, extension only): a "Browser startup" section in the ⚙️ Settings dashboard -- "Open this window when the browser starts" (default off) and "Start minimized"; `background.ts` opens the toolbar-icon window from `chrome.runtime.onStartup`. Requested directly by the user ("Edge 시작시 자동으로 시작"). See DESIGN.md v2.36. |
 | 3.15 | 2026-12-24 | Youngho Kim | Added FR-4.12.6 (`src/shared-v2/`-only, every page): help for an https:// camera whose certificate the browser rejects -- an "Open camera to accept certificate" button under a failed connection's hint, and a "Camera certificate" section in the ⚙️ Settings dashboard. Requested directly by the user after the GitHub Pages demo could not reach a camera. FR-1.5's banner text now names the two steps an https:// camera needs there instead of saying camera access is unavailable. |
 | 3.16 | 2026-12-24 | Youngho Kim | FR-7.6: a double-click on an entry of the timeline's event list plays that event, the same as a double-click on its bar (event-timeline FR-28). Requested directly by the user. |
+| 3.17 | 2026-12-24 | Youngho Kim | Added FR-16 (`src/shared-v2/`-only, every page): UI language -- a Language section first in the ⚙️ Settings dashboard (Auto + 20 languages) and translated text for the header, toolbar, panel titles, connection card and status line, device summary, Control tab names and every Settings section. Requested directly by the user (ROADMAP F9 phase 1, "최소 16개 언어, 최대 25개 언어"). Spec: `docs/i18n-component/`. |
 
 ## Conventions
 
@@ -1931,6 +1932,27 @@
   still in flight (`state.sunapiInitGeneration`): when it settles it re-applies the Off state instead of
   re-checking the switch and re-attaching `player.sunapiClient`, and a failure shows no popup. Turning it
   back On before it settles queues the usual re-run instead (FR-4.11). TC-71.
+
+## FR-16: UI language (`src/shared-v2/` only, every page)
+
+Requested directly by the user (ROADMAP F9, phase 1). The mechanism and its rules are specified in
+[`docs/i18n-component/`](../i18n-component/SRS.md); this section lists what the page does with it.
+
+- **FR-16.1**: `window.ts` calls `initI18n(getUiLanguageSetting())` before any other setup, and
+  applies every later Settings change with `setLanguage()`.
+- **FR-16.2**: ⚙️ Settings starts with a Language section (`#settings_language`,
+  `#settings_language_select`): *Auto (browser language)* and 20 languages under their own names.
+- **FR-16.3**: translated: `#settings_button`'s label, the Settings title, `#init`/`#disconnect`/
+  `#web`, the automatic-discovery checkbox text, the theme label, the Discovery result and Control
+  titles, `#discovery_collapse`, recent-device chips, the `#device` connection card (labels,
+  placeholder, `#password_toggle`'s label, native TLS proxy checkbox, Connect/Disconnect, the
+  certificate button, `#connection_status_text`, `#stream_status`, `#connection_hint`), the device
+  summary card, the four Control tab names, and every Settings section (log archive, log panels,
+  ONVIF popups, Browser startup, Local WebSocket discovery server, Camera certificate).
+- **FR-16.4**: everything else stays English in phase 1 (tab contents, Playback, log panels, discovery
+  table, modals, toasts), and camera-supplied messages are shown as received.
+- **FR-16.5**: in English the page's text is exactly what it was before FR-16, so every equivalence test
+  against the legacy page is unaffected.
 
 ## NFR-1: Mobile layout
 

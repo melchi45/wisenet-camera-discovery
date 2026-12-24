@@ -15,6 +15,7 @@ import { play, onStopClick } from './videoControl';
 import { getFisheyeDewarpState } from './fisheyeDewarp';
 import { subscribePlayerEvent } from './playerEventHub';
 import { setCameraCertificateActionVisible, setupCameraCertificateAction } from './cameraCertificate';
+import { onLocaleChanged, t, translateElement, type MessageKey } from '../../component/i18n/i18n';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
@@ -26,11 +27,11 @@ export type ConnectionPhase = 'idle' | 'attention' | 'connecting' | 'connected' 
 
 /** checkUserAccount()'s AuthError messages (helpers.ts) -> the empty field
  *  and what the status line says. FR-4.12.5. */
-const MISSING_FIELD: Record<string, { id: string; text: string }> = {
-  'Invalid User Name': { id: 'username', text: 'Enter a user name to connect' },
-  'Invalid User Password': { id: 'password', text: 'Enter the password to connect' },
-  'Invalid hostname': { id: 'hostname', text: 'Enter a hostname or IP address to connect' },
-  'Invalid port number': { id: 'port', text: 'Enter a port number to connect' },
+const MISSING_FIELD: Record<string, { id: string; key: MessageKey }> = {
+  'Invalid User Name': { id: 'username', key: 'status.enterUser' },
+  'Invalid User Password': { id: 'password', key: 'status.enterPassword' },
+  'Invalid hostname': { id: 'hostname', key: 'status.enterHost' },
+  'Invalid port number': { id: 'port', key: 'status.enterPort' },
 };
 
 const TAB_STORAGE_KEY = 'wisenet-control-tab';
@@ -49,6 +50,11 @@ interface RecentDevice {
 /** Set by Connect; a successful SUNAPI chain then starts Play once. */
 let playAfterConnect = false;
 let phase: ConnectionPhase = 'idle';
+/** The status line's text and hint, kept as functions so a language change
+ *  (docs/i18n-component/) can re-render them without re-running setStatus()'s
+ *  side effects. */
+let statusText: () => string = () => t('status.notConnected');
+let statusHint: () => string = () => '';
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -61,9 +67,9 @@ function currentTarget(): { host: string; port: string; protocol: 'http' | 'http
   return { host, port, protocol };
 }
 
-function targetLabel(): string {
-  const { host, port, protocol } = currentTarget();
-  return host === '' ? '(no hostname)' : `${protocol}://${host}${port !== '' ? ':' + port : ''}`;
+function targetLabel(target = currentTarget()): string {
+  const { host, port, protocol } = target;
+  return host === '' ? t('status.noHostname') : `${protocol}://${host}${port !== '' ? ':' + port : ''}`;
 }
 
 // ---------------------------------------------------------------------
@@ -78,8 +84,23 @@ function clearMissingField(): void {
   document.querySelectorAll('#device input[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
 }
 
-function setStatus(next: ConnectionPhase, text: string, hint = '', missingFieldId = ''): void {
+function renderStatusText(): void {
+  const textEl = byId('connection_status_text');
+  if (textEl !== null) {
+    textEl.textContent = statusText();
+  }
+  const hintEl = byId('connection_hint');
+  if (hintEl !== null) {
+    const hint = statusHint();
+    hintEl.textContent = hint;
+    hintEl.hidden = hint === '';
+  }
+}
+
+function setStatus(next: ConnectionPhase, text: () => string, hint: () => string = () => '', missingFieldId = ''): void {
   phase = next;
+  statusText = text;
+  statusHint = hint;
   clearMissingField();
   if (missingFieldId !== '') {
     const field = byId<HTMLInputElement>(missingFieldId);
@@ -92,15 +113,7 @@ function setStatus(next: ConnectionPhase, text: string, hint = '', missingFieldI
   if (status !== null) {
     status.dataset.phase = next;
   }
-  const textEl = byId('connection_status_text');
-  if (textEl !== null) {
-    textEl.textContent = text;
-  }
-  const hintEl = byId('connection_hint');
-  if (hintEl !== null) {
-    hintEl.textContent = hint;
-    hintEl.hidden = hint === '';
-  }
+  renderStatusText();
   // FR-4.12.6: only noteSunapiInitFailed() shows it again, after this.
   setCameraCertificateActionVisible(false);
   const connect = byId<HTMLButtonElement>('camera_connect');
@@ -120,7 +133,7 @@ function updateDisconnectEnabled(): void {
 
 function connectedText(): string {
   const info = state.deviceInformation.deviceInfo;
-  const parts = ['Connected'];
+  const parts = [t('status.connected')];
   if (info && typeof info.Model === 'string' && info.Model !== '') {
     parts.push(info.Model);
   }
@@ -148,33 +161,31 @@ export function describeConnectionFailure(
     // "Invalid User Password" message is not repeated as a hint.
     const missing = MISSING_FIELD[String(error.message)];
     return missing !== undefined
-      ? { text: missing.text, hint: '', missingFieldId: missing.id }
-      : { text: 'Fill in hostname, port, user and password to connect', hint: '' };
+      ? { text: t(missing.key), hint: '', missingFieldId: missing.id }
+      : { text: t('status.fillIn'), hint: '' };
   }
   const code = Number(error?.errorCode);
   if (code === 401) {
-    return { text: 'Authentication failed (401)', hint: 'Check the user name and password.' };
+    return { text: t('status.auth401'), hint: t('status.auth401Hint') };
   }
   if (code === 490) {
-    return { text: 'Account locked (490)', hint: 'Too many failed logins. Wait a while, or unlock the account on the camera.' };
+    return { text: t('status.locked490'), hint: t('status.locked490Hint') };
   }
   if (code === 408) {
-    return { text: 'Timed out (408)', hint: 'The camera did not answer in time. Check the hostname, port and network.' };
+    return { text: t('status.timeout408'), hint: t('status.timeout408Hint') };
   }
   if (code === 0 || (Number.isNaN(code) && error?.name === 'TypeError')) {
-    const base = `Can't reach ${target.protocol}://${target.host}${target.port !== '' ? ':' + target.port : ''}.`;
+    const base = t('status.cantReach', { target: `${target.protocol}://${target.host}${target.port !== '' ? ':' + target.port : ''}` });
     if (target.protocol === 'https') {
-      const certHint = IS_EXTENSION
-        ? 'If the camera uses a self-signed certificate, turn on "Bypass Untrusted Certificate", or open the camera\'s address once in a tab and accept the certificate.'
-        : 'If the camera uses a self-signed certificate, open the camera\'s address once in a tab and accept the certificate. '
-          + 'If the browser asks to let this site access devices on your local network, allow it.';
+      const certHint = IS_EXTENSION ? t('status.certHintExtension') : t('status.certHintPage');
       // FR-4.12.6: #camera_accept_certificate opens that address.
-      return { text: 'Camera not reachable', hint: `${base} ${certHint}`, certificate: true };
+      return { text: t('status.unreachable'), hint: `${base} ${certHint}`, certificate: true };
     }
-    return { text: 'Camera not reachable', hint: `${base} Check the hostname, port, and that the camera is on this network.` };
+    return { text: t('status.unreachable'), hint: `${base} ${t('status.checkNetwork')}` };
   }
-  const message = typeof error?.message === 'string' && error.message !== '' ? error.message : 'Unknown error';
-  return { text: Number.isFinite(code) ? `SUNAPI error ${code}` : 'Connection failed', hint: message };
+  // The camera's own message stays as it came (not translated).
+  const message = typeof error?.message === 'string' && error.message !== '' ? error.message : t('status.unknownError');
+  return { text: Number.isFinite(code) ? t('status.sunapiError', { code }) : t('status.failed'), hint: message };
 }
 
 // ---------------------------------------------------------------------
@@ -183,12 +194,13 @@ export function describeConnectionFailure(
 
 /** initSunapiManager() has started a chain. */
 export function noteSunapiInitStarted(): void {
-  setStatus('connecting', 'Connecting to ' + targetLabel() + ' …');
+  const target = currentTarget();
+  setStatus('connecting', () => t('status.connecting', { target: targetLabel(target) }));
 }
 
 /** The chain finished and SUNAPI is On. */
 export function noteSunapiInitSucceeded(): void {
-  setStatus('connected', connectedText());
+  setStatus('connected', connectedText);
   rememberRecentDevice();
   renderDeviceSummary();
   if (playAfterConnect) {
@@ -203,10 +215,16 @@ export function noteSunapiInitSucceeded(): void {
 /** The chain failed (SUNAPI switch already turned back Off by device.ts). */
 export function noteSunapiInitFailed(error: unknown): void {
   playAfterConnect = false;
-  const { text, hint, missingFieldId, certificate } = describeConnectionFailure(error);
+  const target = currentTarget();
+  const { missingFieldId, certificate } = describeConnectionFailure(error, target);
   const AuthErrorCtor = (window as any).AuthError;
   const isMissingInput = typeof AuthErrorCtor === 'function' && error instanceof AuthErrorCtor;
-  setStatus(isMissingInput ? 'attention' : 'failed', text, hint, missingFieldId ?? '');
+  setStatus(
+    isMissingInput ? 'attention' : 'failed',
+    () => describeConnectionFailure(error, target).text,
+    () => describeConnectionFailure(error, target).hint,
+    missingFieldId ?? '',
+  );
   setCameraCertificateActionVisible(certificate === true);
   renderDeviceSummary();
 }
@@ -218,7 +236,7 @@ export function noteSunapiInitFailed(error: unknown): void {
 export function noteSunapiOff(): void {
   playAfterConnect = false;
   state.deviceInformation.deviceInfo = undefined;
-  setStatus('idle', 'Not connected');
+  setStatus('idle', () => t('status.notConnected'));
   renderDeviceSummary();
 }
 
@@ -226,7 +244,7 @@ export function noteSunapiOff(): void {
 export function noteDeviceInfo(info: any): void {
   state.deviceInformation.deviceInfo = info;
   if (phase === 'connected') {
-    setStatus('connected', connectedText());
+    setStatus('connected', connectedText);
   }
   updateRecentDeviceName(info);
   renderDeviceSummary();
@@ -264,7 +282,7 @@ export function disconnectCamera(): void {
   if (sunapi !== null && sunapi.checked) {
     sunapi.click(); // -> on_change_use_sunapi_client()'s Off branch
   }
-  setStatus('idle', 'Not connected');
+  setStatus('idle', () => t('status.notConnected'));
   renderDeviceSummary();
 }
 
@@ -281,15 +299,16 @@ function onPlayerStateChangeForStatus(evt: any): void {
   if (readyState === RTSPOverWebSocketPlayState?.PLAYING) {
     const el = document.getElementById(elementId) as any;
     const isPlayback = el && RTSPOverWebSocketPlayType && el.playType === RTSPOverWebSocketPlayType.PLAYBACK;
-    indicator.textContent = isPlayback ? '● Playback' : '● Live';
+    translateElement(indicator, isPlayback ? 'status.playback' : 'status.live');
     indicator.dataset.state = 'playing';
     indicator.hidden = false;
   } else if (readyState === RTSPOverWebSocketPlayState?.PAUSED) {
-    indicator.textContent = 'Paused';
+    translateElement(indicator, 'status.paused');
     indicator.dataset.state = 'paused';
     indicator.hidden = false;
   } else if (readyState === RTSPOverWebSocketPlayState?.STOPPED) {
     indicator.hidden = true;
+    indicator.removeAttribute('data-i18n');
     indicator.textContent = '';
   }
   updateDisconnectEnabled();
@@ -299,11 +318,11 @@ function onPlayerStateChangeForStatus(evt: any): void {
 // FR-4.12.2: device summary card.
 // ---------------------------------------------------------------------
 
-function addItem(list: HTMLElement, label: string, value: unknown): void {
+function addItem(list: HTMLElement, label: MessageKey | string, value: unknown): void {
   if (value === undefined || value === null || value === '') return;
   const wrap = document.createElement('div');
   const dt = document.createElement('dt');
-  dt.textContent = label;
+  dt.textContent = label.includes('.') ? t(label as MessageKey) : label;
   const dd = document.createElement('dd');
   dd.textContent = String(value);
   dd.title = String(value);
@@ -324,26 +343,26 @@ export function renderDeviceSummary(): void {
   }
   const info = state.deviceInformation.deviceInfo ?? {};
   const player = state.getSelectedPlayer();
-  addItem(list, 'Model', info.Model);
-  addItem(list, 'Name', info.DeviceName);
-  addItem(list, 'Firmware', info.FirmwareVersion);
-  addItem(list, 'Serial', info.SerialNumber);
+  addItem(list, 'device.model', info.Model);
+  addItem(list, 'device.name', info.DeviceName);
+  addItem(list, 'device.firmware', info.FirmwareVersion);
+  addItem(list, 'device.serial', info.SerialNumber);
   addItem(list, 'MAC', info.ConnectedMACAddress);
-  addItem(list, 'Address', targetLabel());
+  addItem(list, 'device.address', targetLabel());
   const channels = state.deviceInformation.channels;
   if (Array.isArray(channels)) {
-    addItem(list, 'Channels', channels.length);
+    addItem(list, 'device.channels', channels.length);
   }
-  addItem(list, 'Time zone', state.deviceInformation.timezone?.TimeZone);
+  addItem(list, 'device.timeZone', state.deviceInformation.timezone?.TimeZone);
   addItem(list, 'SUNAPI (CGI)', info.CGIVersion);
   addItem(list, 'ONVIF', info.ONVIFVersion);
 
   const capabilities: string[] = [];
-  if (state.getSunapiManager?.()?.supportSIP === true) capabilities.push('SIP call');
-  if (getFisheyeDewarpState().supported) capabilities.push('Fisheye');
-  if (player?.motionDetection === true) capabilities.push('Motion detection');
-  if (player?.temperatureDetection === true) capabilities.push('Temperature');
-  if (player?.earlyFireDetection === true) capabilities.push('Early fire detection');
+  if (state.getSunapiManager?.()?.supportSIP === true) capabilities.push(t('device.sipCall'));
+  if (getFisheyeDewarpState().supported) capabilities.push(t('device.fisheye'));
+  if (player?.motionDetection === true) capabilities.push(t('device.motionDetection'));
+  if (player?.temperatureDetection === true) capabilities.push(t('device.temperature'));
+  if (player?.earlyFireDetection === true) capabilities.push(t('device.earlyFireDetection'));
   capabilities.forEach((name) => {
     const badge = document.createElement('span');
     badge.className = 'capability-badge';
@@ -477,7 +496,7 @@ export function renderRecentDevices(): void {
   if (list.length === 0) return;
   const label = document.createElement('span');
   label.className = 'recent-devices-label';
-  label.textContent = 'Recent:';
+  translateElement(label, 'discovery.recent');
   container.append(label);
   list.forEach((device) => {
     const chip = document.createElement('button');
@@ -485,7 +504,7 @@ export function renderRecentDevices(): void {
     chip.className = 'recent-device';
     chip.dataset.ip = device.ip;
     chip.textContent = device.name !== '' ? `${device.name} · ${device.ip}` : device.ip;
-    chip.title = `Connect to ${device.protocol}://${device.ip}${device.port !== '' ? ':' + device.port : ''}`;
+    chip.title = t('discovery.recentConnectTo', { target: `${device.protocol}://${device.ip}${device.port !== '' ? ':' + device.port : ''}` });
     chip.addEventListener('click', () => {
       if (applyDeviceSelection !== null) {
         const url = `${device.protocol}://${device.ip}${device.port !== '' ? ':' + device.port : ''}/`;
@@ -509,7 +528,7 @@ function setupDiscoveryCollapse(): void {
     const collapse = !body.classList.contains('is-collapsed');
     body.classList.toggle('is-collapsed', collapse);
     button.setAttribute('aria-expanded', String(!collapse));
-    button.textContent = collapse ? 'Show list' : 'Hide list';
+    translateElement(button, collapse ? 'discovery.showList' : 'discovery.hideList');
   });
 }
 
@@ -525,5 +544,12 @@ export function setupConnectionPanel(): void {
   setupControlTabs();
   setupDiscoveryCollapse();
   renderRecentDevices();
-  setStatus('idle', 'Not connected');
+  setStatus('idle', () => t('status.notConnected'));
+  // docs/i18n-component/: text this module builds from state is re-rendered;
+  // markup and translateElement() text is handled by applyTranslations().
+  onLocaleChanged(() => {
+    renderStatusText();
+    renderDeviceSummary();
+    renderRecentDevices();
+  });
 }

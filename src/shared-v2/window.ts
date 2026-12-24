@@ -24,8 +24,15 @@ import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
 import { setupStaticDemoBanner } from './modules/staticDemo';
 import { isExtensionBridgeMode, startExtensionBridge } from './modules/extensionBridge';
+import { initI18n, setLanguage } from '../component/i18n/i18n';
+import { getUiLanguageSetting, onUiLanguageSettingChanged } from '../component/settings-dashboard/settings-dashboard';
 
 document.addEventListener('DOMContentLoaded', () => {
+  // docs/i18n-component/: first, so every module below builds its text in
+  // the chosen language. A change in ⚙️ Settings applies it right away.
+  initI18n(getUiLanguageSetting());
+  onUiLanguageSettingChanged(setLanguage);
+
   setupToolbar();
   setupStaticDemoBanner();
   setupSplitLayout();

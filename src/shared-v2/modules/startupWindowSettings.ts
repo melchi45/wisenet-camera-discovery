@@ -11,6 +11,8 @@
 // Not mounted at all outside the extension (IS_EXTENSION false): a web page
 // cannot open itself when the browser starts.
 
+import { translateElement, type MessageKey } from '../../component/i18n/i18n';
+
 declare var chrome: any;
 declare var IS_EXTENSION: boolean;
 
@@ -28,12 +30,12 @@ export function normalizeStartupWindowSettings(raw: unknown): StartupWindowSetti
   return { enabled: value.enabled === true, minimized: value.minimized === true };
 }
 
-function makeCheckboxRow(labelText: string, input: HTMLInputElement): HTMLDivElement {
+function makeCheckboxRow(labelKey: MessageKey, input: HTMLInputElement): HTMLDivElement {
   const row = document.createElement('div');
   row.className = 'sd-settings-row';
   const label = document.createElement('label');
   label.htmlFor = input.id;
-  label.textContent = labelText;
+  translateElement(label, labelKey);
   row.append(label, input);
   return row;
 }
@@ -53,7 +55,7 @@ export function mountStartupWindowSettings(containerId: string): void {
   section.className = 'sd-settings-section';
 
   const heading = document.createElement('h3');
-  heading.textContent = 'Browser startup';
+  translateElement(heading, 'settings.startup.heading');
 
   const enabledInput = document.createElement('input');
   enabledInput.type = 'checkbox';
@@ -65,13 +67,12 @@ export function mountStartupWindowSettings(containerId: string): void {
 
   const hint = document.createElement('p');
   hint.className = 'sd-settings-hint';
-  hint.textContent = 'Opens this window, as the toolbar icon does, each time the browser starts with this profile. '
-    + 'Automatic discovery runs at startup either way; this only adds the window.';
+  translateElement(hint, 'settings.startup.hint');
 
   section.append(
     heading,
-    makeCheckboxRow('Open this window when the browser starts', enabledInput),
-    makeCheckboxRow('Start minimized', minimizedInput),
+    makeCheckboxRow('settings.startup.enabled', enabledInput),
+    makeCheckboxRow('settings.startup.minimized', minimizedInput),
     hint,
   );
   container.append(section);
