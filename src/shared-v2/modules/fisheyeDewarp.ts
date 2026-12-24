@@ -102,7 +102,7 @@ export function applyFisheyeSupport(attributes: unknown): void {
       info.lens = resolveLensProfile(info.model);
       return fetchFisheyeLensView();
     })
-    .then((view) => {
+    .then((view: Awaited<ReturnType<typeof fetchFisheyeLensView>> | undefined) => {
       if (myGeneration !== generation || !info) return;
       if (view) {
         info.lensModel = view.lensModel;

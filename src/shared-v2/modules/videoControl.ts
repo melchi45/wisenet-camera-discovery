@@ -700,7 +700,9 @@ export function onmeta(evt: any): void {
   // FR-12.9: ONVIF event popups. Runs before (and independently of) the
   // panel logging below -- changeonvif() is gated on the panel's "Use"
   // checkbox, the popups are not.
-  handleOnvifMetaForToast(evt.detail?.xml, (evt.currentTarget as HTMLElement | null)?.id ?? '');
+  // `target`: the player package never sets `currentTarget`.
+  const player = evt.target as any;
+  handleOnvifMetaForToast(evt.detail?.xml, player?.id ?? '', String(player?.hostname ?? ''));
   if (typeof evt.detail.xml === 'string') {
     const xml = state.onvifBeautify ? beautifyXml(evt.detail.xml) : evt.detail.xml;
     changeonvif('onmeta: ' + xml);

@@ -287,7 +287,8 @@ every interaction (hover/click/drag) to misbehave after a search/group-by re-ren
 
 In the shipped `src/shared-v2/` page the list's toolbar also has **Export CSV** (window-ui SRS FR-2.11). Its
 cell formatting, `src/nodejs/csv.ts`, is shared with the npm package's `wisenet-discover` command
-(`src/nodejs/cli.ts`).
+(`src/nodejs/cli.ts`). It also marks new, conflicting and default-IP devices and lists the ones that
+stopped answering (`modules/discoveryChecks.ts`, SRS FR-2.12).
 
 `#discovery_view_type` (`window.html`, next to `#datatable_search`) toggles between the original
 `#datatable` table and `#datatable_topology`, a node-link diagram rendered by

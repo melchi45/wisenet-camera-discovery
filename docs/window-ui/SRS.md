@@ -160,6 +160,7 @@
 | 3.16 | 2026-12-24 | Youngho Kim | FR-7.6: a double-click on an entry of the timeline's event list plays that event, the same as a double-click on its bar (event-timeline FR-28). Requested directly by the user. |
 | 3.17 | 2026-12-24 | Youngho Kim | Added FR-16 (`src/shared-v2/`-only, every page): UI language -- a Language section first in the ⚙️ Settings dashboard (Auto + 20 languages) and translated text for the header, toolbar, panel titles, connection card and status line, device summary, Control tab names and every Settings section. Requested directly by the user (ROADMAP F9 phase 1, "최소 16개 언어, 최대 25개 언어"). Spec: `docs/i18n-component/`. |
 | 3.18 | 2026-12-24 | Youngho Kim | Added FR-2.11 (`src/shared-v2/`-only, every page): `#discovery_export_csv` saves the discovery list as CSV (ROADMAP F2). |
+| 3.19 | 2026-12-25 | Youngho Kim | Added FR-2.12 (discovery list checks, ROADMAP F3), FR-6.16 (player keyboard shortcuts, ROADMAP F20) and FR-12.13 (event history, ROADMAP F28). All `src/shared-v2/`-only. |
 
 ## Conventions
 
@@ -264,6 +265,20 @@
   - UTF-8 with a BOM, CRLF line ends, RFC 4180 quoting. A cell starting with `=`, `+`, `-`, `@`, tab or
     CR gets a leading `'`, because device names come from the network and a spreadsheet would run
     them as formulas.
+- **FR-2.12** (`src/shared-v2/`-only, v3.19): **List checks.** Badges next to the device name:
+  - **New**: the MAC is not in the previous list, and that list has a device in the same /24. A known
+    MAC on another IP is not new. Without a previous list, nothing is.
+  - **IP conflict**: another MAC answered with the same IP within 60 s. The tooltip names it. The row
+    stays the first device's (FR-2.4 dedupes by IP).
+  - **Default IP**: 192.168.1.100, the address a device falls back to without a DHCP server.
+  - Below the list, `#discovery_missing` names the devices of the previous list that have not answered,
+    10 s after the first answer, and only in /24s where something answered.
+  - The "previous list" is what this browser saw the last time the page was open
+    (`localStorage['wisenet-discovery-devices']`: name, IP, MAC; at most 2,000). It is replaced 10 s
+    after the first answer, per /24, so other sites' lists are kept.
+  - Star Topology adds the badge texts to the node tooltip and a red border on a conflict.
+  - Not covered: devices outside the PC's own subnet. The page can't read the PC's address
+    (ROADMAP F3).
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.
@@ -818,6 +833,13 @@
   5. **`#use_waiting_icon`** (checked by default) turns the overlay on/off; off hides it at once.
   6. The overlay is `pointer-events: none` (the player's own menu/controls stay usable) and honours
      `prefers-reduced-motion`.
+
+- **FR-6.16** (`src/shared-v2/`-only, v3.19): **Keyboard shortcuts.** Space = Pause, Resume or Play,
+  whichever button is enabled (in that order); ← / → = step back/forward one frame, in Playback only;
+  F = fullscreen. A key clicks the page's own button, so it is subject to the same enabled state.
+  Ignored with a modifier key, in a text field, select, tab or slider, and while a dialog is open;
+  Space is also left to a focused button or link. F goes by key position, so it works in a Korean
+  input mode. The buttons' tooltips and `aria-keyshortcuts` name the keys.
 
 ## FR-7: Playback
 
@@ -1879,6 +1901,16 @@
      after creation when `minimized` is set. If that window is already open, it is focused, or left as
      it is when `minimized` is set; no second window opens.
   3. Automatic discovery at startup is unchanged and independent of this setting.
+
+- **FR-12.13** (`src/shared-v2/`-only, v3.19): **Event history.** `#event_history_button` in the ONVIF
+  Information panel opens a dialog listing the events FR-12.9 detects (same edge rules and cooldown),
+  newest first, with time, device, event and source.
+  - It records every such event even when popups are off or filtered out: those settings affect
+    popups only.
+  - Search covers all columns and the topic. **Export CSV** saves the matching events (UTC, local time,
+    device, event, source, topic; same cell rules as FR-2.11). **Clear** empties the list.
+  - In memory only: at most 5,000 events, gone when the page closes. 300 rows are drawn at once. Events
+    are received only from cameras playing in this page (background reception is ROADMAP F12).
 
 ## FR-13: Modals
 

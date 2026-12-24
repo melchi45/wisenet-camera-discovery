@@ -8,6 +8,7 @@
 // onmeta() only ever reads evt.detail.xml. The XML shapes are real Wisenet
 // captures (see the player package's onvifMetadata.test.ts).
 
+import { readFileSync } from 'fs';
 import { test, expect, type Page } from '@playwright/test';
 import { NEW_URL } from '../../playwright.config';
 
@@ -227,5 +228,46 @@ test.describe('docs/settings-dashboard-component/ FR-10', () => {
     await page.locator('#settings_onvif_toast_duration_sec').fill('99');
     await page.locator('#settings_onvif_toast_duration_sec').dispatchEvent('change');
     expect(await read()).toEqual({ enabled: false, durationSec: 2, topicFilter: 'Motion' });
+  });
+});
+
+test.describe('FR-12.13 Event history', () => {
+  test('TC-113: lists every event, popups on or off; search, export, clear', async ({ page }) => {
+    await open(page, { enabled: false, durationSec: 4, topicFilter: '' });
+    await page.evaluate(() => { (document.querySelector('rtsp-over-websocket') as any).hostname = '10.0.0.5'; });
+    await page.locator('#onvif_disclosure summary .disclosure-title').click();
+    await page.locator('#event_history_button').click();
+    const rows = page.locator('#event_history_table tbody tr');
+    await expect(rows).toHaveCount(0);
+    await expect(page.locator('#event_history_export')).toBeDisabled();
+
+    await dispatchMeta(page, eventXml(MOTION_ON()));
+    await dispatchMeta(page, eventXml(MOTION_ON())); // repeated state: not an event
+    await dispatchMeta(page, eventXml(RELAY_ON));
+    await expect(rows).toHaveCount(2);
+    await expect(toasts(page)).toHaveCount(0);
+    await expect(rows.first()).toContainText('Relay'); // newest first
+    await expect(rows.last()).toContainText('10.0.0.5');
+
+    await page.locator('#event_history_search').fill('motion');
+    await expect(rows).toHaveCount(1);
+    const waiting = page.waitForEvent('download');
+    await page.locator('#event_history_export').click();
+    const download = await waiting;
+    expect(download.suggestedFilename()).toMatch(/^wisenet-events-\d{8}-\d{6}\.csv$/);
+    const lines = readFileSync(await download.path(), 'utf8').split('\r\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toBe('\uFEFFUTC,Local time,Device,Event,Source,Topic');
+    expect(lines[1]).toContain('2026-12-16T03:24:19.000Z,');
+    expect(lines[1]).toContain('VideoSource/MotionAlarm');
+
+    await page.locator('#event_history_search').fill('');
+    await page.locator('#event_history_clear').click();
+    await expect(rows).toHaveCount(0);
+    // Clear disables itself: Escape must work without focus inside the dialog too.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#event_history_modal')).toBeHidden();
+    await expect(page.locator('#event_history_button')).toBeFocused();
   });
 });

@@ -271,6 +271,12 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   it would break imports of other files in the package.
 - **Automated dependency updates** (ROADMAP M7): Dependabot, weekly for the root package. It needs
   `GH_PACKAGES_TOKEN` as a *Dependabot* secret too (`.github/dependabot.yml`).
+- **Discovery list checks** (ROADMAP F3): badges for new devices, IP conflicts and the factory default IP,
+  and a line naming the devices that answered last time but not now.
+- **Event history** (ROADMAP F28): **Event history** in the ONVIF Information panel lists the events of the
+  playing cameras while the page is open, with search and CSV export.
+- **Keyboard shortcuts** (ROADMAP F20): Space (play/pause), ← / → (frame step in Playback), F (fullscreen).
+- **Stricter type checking** (ROADMAP M5): `src/shared-v2/` compiles with `strict`.
 
 ### Released
 
@@ -315,7 +321,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 |---|---|---|---|---|---|
 | [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Installer | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed |
 | F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| [F3](ROADMAP.md#f3-discovery-list-checks) | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | Where the previous round is kept; how flags show | Proposed |
+| [F3](ROADMAP.md#f3-discovery-list-checks) | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | How the page learns the PC's address | 🔶 All but the PC subnet check done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F4](ROADMAP.md#f4-batch-device-check) | Feature | Installer | Batch device check: firmware, model, recording state of selected devices | Credentials for many devices; concurrency | Proposed |
 | [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Stream profile per tile; browser limits; Live only? | Proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
@@ -332,7 +338,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |
 | [F19](ROADMAP.md#f19-device-favorites-and-groups) | Feature | Common | Device favorites and groups by site, kept when not discovered | Storage; link to F8 | Proposed |
-| [F20](ROADMAP.md#f20-player-keyboard-shortcuts) | Feature | Common | Player keyboard shortcuts | Bindings; text field focus | Proposed |
+| F20 | Feature | Common | Player keyboard shortcuts | — | ✅ Done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F21](ROADMAP.md#f21-new-device-setup-wizard) | Feature | Installer | New device setup wizard: password → IP → time → profile | Required steps; skipping | Proposed |
 | [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Which settings; rejected values | Proposed |
@@ -340,7 +346,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Page vs native host checks | Proposed |
 | [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: default password, HTTP only, old firmware | Check list; grading | Proposed |
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
-| [F28](ROADMAP.md#f28-event-history-and-export) | Feature | Monitoring | Event history and CSV export | Retention; needs F12? | Proposed |
+| F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F29](ROADMAP.md#f29-camera-tour) | Feature | Monitoring | Camera tour (cycle cameras) | Interval; stream profile | Proposed |
 | [F30](ROADMAP.md#f30-playback-bookmarks) | Feature | Monitoring | Playback bookmarks with notes | Storage; sharing between PCs | Proposed |
 | [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
@@ -352,7 +358,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | How to split; which entries go | Proposed |
 | [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | One change or per library; Playback time zone tests | Proposed |
-| [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | All at once or by folder | Proposed |
+| [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | Linter and rules | 🔶 `src/shared-v2/` done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [M6](ROADMAP.md#m6-windows-ci-and-native-host-tests) | Maintenance | Foundation | Windows CI and native host tests | Scope on `windows-latest`; join M2? | Proposed |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
