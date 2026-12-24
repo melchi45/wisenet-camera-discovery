@@ -256,12 +256,6 @@ Still open: the Node.js side (`src/sunapi/`, `src/nodejs/`, the native host; abo
 `background.ts` (about 10), and `src/shared/` (leave until M1). There is no ESLint/Prettier config.
 Undecided: which linter and rules.
 
-### M6. Windows CI and native host tests
-
-CI runs on `ubuntu-latest` only, so the Windows path most users take (`install-host.ps1`, the `.bat`
-launcher, registry registration) is never run. Undecided: how much runs on `windows-latest`, and
-whether it joins M2.
-
 ## Distribution
 
 ### D1. Native host without a separate Node.js install

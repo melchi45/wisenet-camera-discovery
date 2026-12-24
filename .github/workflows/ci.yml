@@ -67,6 +67,9 @@ jobs:
       - name: Unit tests (src/sunapi/ wire format)
         run: npm run test:unit
 
+      - name: Native host install / start / uninstall
+        run: npm run test:native-host
+
       - name: Install Playwright browser
         if: matrix.node == 22
         run: npx playwright install --with-deps chromium
@@ -74,3 +77,31 @@ jobs:
       - name: Equivalence tests (window-ui, Playwright)
         if: matrix.node == 22
         run: npm run test:equivalence
+
+  # The platform most users install on (ROADMAP M6): a native Windows build,
+  # the unit tests (native host included), and install-host.ps1 -> the .bat
+  # launcher -> uninstall-host.ps1 against the runner's own registry.
+  windows:
+    runs-on: windows-latest
+    name: windows (Node 22)
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configure npm auth for @melchi45 GitHub Packages
+        shell: bash
+        run: |
+          echo "@melchi45:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GH_PACKAGES_TOKEN }}" >> .npmrc
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npm run test:unit
+
+      - run: npm run test:native-host
