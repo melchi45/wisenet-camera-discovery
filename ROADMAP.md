@@ -75,6 +75,26 @@ backup flow (`src/shared-v2/modules/backup.ts`) already covers, and the file for
 Undecided: whether non-Hanwha devices are in scope at all, and how the list marks which protocol
 found a device.
 
+### F9. UI languages (Korean first)
+
+All UI text is English and fixed; nothing uses `chrome.i18n` or `_locales`. Undecided: which
+languages, and whether the extension, the web demo and the Node.js example page share one
+mechanism.
+
+### F10. Firefox extension
+
+`manifest.json` has no `browser_specific_settings`, so the extension is Chrome/Edge only. Firefox
+supports MV3 extensions and native messaging; today Firefox users get only the web demo through
+the local WebSocket discovery server. Undecided: whether there is demand, and extending the native
+host install scripts to register with Firefox.
+
+### F11. Optional saved device credentials
+
+Credentials are never stored today by design: the recent devices list keeps only name, IP, port
+and protocol (window-ui SRS FR-4.12.4). With many devices, and for F4, typing passwords every time
+gets slow. Undecided: whether to add it at all, and if so the security design (encryption, where
+it is kept, how it is cleared).
+
 ## Maintenance
 
 ### M1. Retire `src/shared/`
@@ -99,6 +119,16 @@ run a headed Edge, and how the native host is stubbed there.
 `MEMORY.md` is about 4,600 lines. Undecided: the split (by area, e.g. `docs/memory/<area>.md`) and
 which old entries can go.
 
+### M4. Replace dated libraries
+
+- `vis@4.20.1-SNAPSHOT` is discontinued and now serves only Star Topology's `vis.Network`
+  (docs/star-topology/); `vis-network` is its maintained successor.
+- `moment` / `moment-timezone` are in maintenance mode; `Intl` (and `Temporal` where available)
+  can cover the Playback time zone handling.
+
+Undecided: one change or one per library, and the regression tests needed around Playback time
+zones (see `MEMORY.md`'s time zone entries). Fits well with M1.
+
 ## Distribution
 
 ### D1. Native host without a separate Node.js install
@@ -117,3 +147,33 @@ visibility, and keeping the extension ID that the web demo and `externally_conne
 
 `@melchi45/wisenet-udp-discovery`'s package page returns 404 when signed out. Undecided: whether
 the package should be public.
+
+### D4. npm package API
+
+The package ships no TypeScript types (`.d.ts`), and its root (`index.js`) is the CLI demo: a
+`require()` of the package name starts a discovery run, so users must import
+`/udpDiscovery` instead (README "Using the published npm package"). Undecided: whether to change
+the root's behavior (breaking for anyone running it as a script), and adding an `exports` map.
+
+## Security
+
+### S1. Vulnerable dependencies of the player package
+
+`npm audit --omit=dev` reports two, both coming through `@melchi45/rtsp-over-websocket`:
+
+- `three@0.84.0` (pinned exactly): **high**, no fixed version in that range. The player uses it
+  for its 3D fisheye views (`src/player/util/FishEye3D.ts`, `FishEye3DMulti.ts`), so it backs the
+  Dewarp menu (window-ui SRS FR-6.14).
+- `fast-xml-parser@5.11.1`: moderate (ReDoS-class), fixed in a newer 5.x.
+
+Both are fixed in the player repository, then picked up here by a version bump. Undecided: whether
+to upgrade `three` (a large jump in its API) or replace it, and how the Dewarp views are
+re-verified on a real fisheye camera.
+
+## Release
+
+### R1. Release v1.3.5 and refresh the README milestones
+
+PRs #49–#52 are merged but not released, and README's `### v1.3.4 (next release, ...)` heading and
+`### Next` paragraph still describe v1.3.4 as unreleased. Undecided: whether to release what is
+on `main` now, or wait for another item.
