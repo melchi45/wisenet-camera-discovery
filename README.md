@@ -345,6 +345,16 @@ rule, and the event list beside it. Double-click the timeline to play from that 
 
 ![Playback: recording timeline, event list and playing recording](docs/images/playback.png)
 
+### Fisheye dewarp
+
+For fisheye cameras (for example XNF-A8014R), right-click the video → **Dewarp** to turn the round
+picture into flat views: Dewarp, Panorama, Double Panorama, Quad, Rotate, Hemisphere, 1O + 3R,
+1O + 8R and 4R, or back to Original. Drag to aim a view, use the wheel to zoom, double-click to reset.
+Every layout, with screenshots from a real camera, is explained in
+[docs/fisheye-dewarp.md](docs/fisheye-dewarp.md).
+
+![Fisheye dewarp: Quad layout](docs/images/fisheye/dewarp-quad.jpg)
+
 ### Log panels
 
 The Debug Information, Discovery, RTSP and ONVIF Information panels sit under the video, one open
