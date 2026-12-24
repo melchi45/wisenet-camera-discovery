@@ -583,6 +583,8 @@ for (const file of [
   'wisenet-udp-host.bat',
   'install-host.ps1',
   'install-host.sh',
+  'uninstall-host.ps1',
+  'uninstall-host.sh',
   'com.wisenet.ipinstaller.json.template',
   'README.md',
 ]) {

@@ -32,6 +32,9 @@
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true});require('fs').rmSync('build',{recursive:true,force:true})\"",
     "start": "node scripts/build.js node && node scripts/build.js shared-v2 && node dist/nodejs/examples/server.js"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@melchi45/rtsp-over-websocket": "^1.1.20",
     "moment": "^2.31.0",

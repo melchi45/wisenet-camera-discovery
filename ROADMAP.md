@@ -109,7 +109,7 @@ it is kept, how it is cleared).
 ### F12. Background event alerts
 
 ONVIF event popups (window-ui SRS FR-12.9) show only while the window is open and playing that
-camera. The extension already requests the `notifications` permission and doesn't use it. Alert on
+camera. Needs the `notifications` permission added back to `manifest.json` (removed as unused). Alert on
 events (motion, fire detection, …) from chosen devices as desktop notifications, with the window
 closed. Undecided: how events are received in the background (the SUNAPI event subscription to use
 is not confirmed yet), and a limit on the number of devices.
@@ -301,7 +301,9 @@ or an installer. Undecided: which, and code signing.
 ### D2. Store listing
 
 Publish to Edge Add-ons / Chrome Web Store (unlisted or organization-only) so installs skip
-Developer mode and Load unpacked. The native host still installs separately. Undecided: listing
+Developer mode and Load unpacked. The native host still installs separately. The listing has to
+justify `host_permissions: <all_urls>`: cameras sit at arbitrary addresses the user types in, and
+match patterns can't express private address ranges, so it can't be narrowed. Undecided: listing
 visibility, and keeping the extension ID that the web demo and `externally_connectable` rely on.
 
 ### D3. npm package visibility
@@ -315,17 +317,6 @@ The package ships no TypeScript types (`.d.ts`), and its root (`index.js`) is th
 `require()` of the package name starts a discovery run, so users must import
 `/udpDiscovery` instead (README "Using the published npm package"). Undecided: whether to change
 the root's behavior (breaking for anyone running it as a script), and adding an `exports` map.
-
-### D5. Native host uninstall script
-
-`install-host.ps1`/`install-host.sh` exist, but nothing removes the registration: the registry
-entries and the manifest under `%LOCALAPPDATA%` stay. Undecided: remove for both Chrome and Edge,
-and whether the extension's removal points to it.
-
-### D6. Supported Node.js versions
-
-No `engines` field in `package.json`; the Node.js package README says Node.js 12+, while CI runs
-Node 22 only. Undecided: the lowest supported version (current LTS?), and a CI matrix.
 
 ## Security
 
@@ -341,10 +332,3 @@ Node 22 only. Undecided: the lowest supported version (current LTS?), and a CI m
 Both are fixed in the player repository, then picked up here by a version bump. Undecided: whether
 to upgrade `three` (a large jump in its API) or replace it, and how the Dewarp views are
 re-verified on a real fisheye camera.
-
-### S2. Narrower extension permissions
-
-`manifest.json` requests `clipboardRead` and `notifications`, and no code uses either (the token
-copy uses `navigator.clipboard.writeText`, which needs no permission). `host_permissions` is
-`<all_urls>`. Store review (D2) looks at both. Undecided: whether `<all_urls>` can be narrowed, since
-camera addresses are arbitrary; and `notifications` stays if F12 is picked up.

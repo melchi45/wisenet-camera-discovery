@@ -35,12 +35,20 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Supported Node.js versions (package.json "engines": >=22, ROADMAP D6):
+    # build + unit tests run on each. The Playwright suite drives a browser,
+    # not Node itself, so it runs once, on the lowest supported version.
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    name: test (Node ${{ matrix.node }})
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
           cache: npm
 
       - name: Configure npm auth for @melchi45 GitHub Packages
@@ -60,7 +68,9 @@ jobs:
         run: npm run test:unit
 
       - name: Install Playwright browser
+        if: matrix.node == 22
         run: npx playwright install --with-deps chromium
 
       - name: Equivalence tests (window-ui, Playwright)
+        if: matrix.node == 22
         run: npm run test:equivalence

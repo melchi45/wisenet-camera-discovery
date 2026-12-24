@@ -19,8 +19,6 @@
   "permissions": [
     "nativeMessaging",
     "storage",
-    "clipboardRead",
-    "notifications",
     "contextMenus"
   ],
   "host_permissions": [
