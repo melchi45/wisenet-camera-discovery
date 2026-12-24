@@ -222,8 +222,8 @@ Notes:
 
 ## Milestones
 
-Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Open and
-undecided items are in [ROADMAP.md](ROADMAP.md).
+Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
+items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
 ### v1.3.4 (next release, on `main` after v1.3.3)
 
@@ -262,6 +262,29 @@ undecided items are in [ROADMAP.md](ROADMAP.md).
 items are in [ROADMAP.md](ROADMAP.md). A release is cut by bumping
 `package.json` in a PR and pushing a `v<version>` tag on the merge commit: `release.yml` runs on the
 tag push, not on the merge.
+
+### Planned (roadmap)
+
+Proposed, not scheduled: no item has a target release yet. Each links to its details in
+[ROADMAP.md](ROADMAP.md), which says what is still undecided. When an item is picked up, it moves
+to the release it ships in above.
+
+| ID | Area | Item | Undecided | Status |
+|---|---|---|---|---|
+| [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed |
+| [F2](ROADMAP.md#f2-export-the-discovery-list) | Feature | Export the discovery list as CSV | CSV only or XLSX; all rows or filtered | Proposed |
+| [F3](ROADMAP.md#f3-discovery-list-checks) | Feature | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | Where the previous round is kept; how flags show | Proposed |
+| [F4](ROADMAP.md#f4-batch-device-check) | Feature | Batch device check: firmware, model, recording state of selected devices | Credentials for many devices; concurrency | Proposed |
+| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Multi-camera view (2×2 / 3×3) | Stream profile per tile; browser limits; Live only? | Proposed |
+| [F6](ROADMAP.md#f6-ptz-control) | Feature | PTZ control and presets | Control surface; verified models | Proposed |
+| [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
+| [F8](ROADMAP.md#f8-wider-discovery) | Feature | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
+| [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
+| [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
+| [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Split `MEMORY.md` and `CLAUDE.md` | How to split; which entries go | Proposed |
+| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
+| [D2](ROADMAP.md#d2-store-listing) | Distribution | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
+| [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | npm package visibility | Public or not | Proposed |
 
 # Main GUI
 Click the extension's toolbar icon to open the installer window. The discovery list fills in as

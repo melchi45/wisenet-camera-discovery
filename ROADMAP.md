@@ -6,4 +6,114 @@ in [README.md](README.md#milestones); per-feature specs live under [`docs/`](doc
 Each item says what is undecided. When one is picked up, move it to the README milestone it
 ships in and delete it here.
 
-No open items right now.
+Items are grouped by area and ordered by suggested priority within each group. None is scheduled.
+Every item here also has a row in README.md's [Planned (roadmap)](README.md#planned-roadmap) table:
+add, change or remove both together.
+
+## Features
+
+### F1. Device network setup over UDP (IP Installer)
+
+Discovery only sends `DEF_REQ_SCAN_EXT` today, although `src/sunapi/protocol.ts` already defines
+the setup opcodes and their replies: `DEF_REQ_APPLY_EXT` (7) / `DEF_RES_APPLY_EXT` (23) and
+`DEF_REQ_APPLY_PASSWORD` (9) / `DEF_RES_APPLY_PASSWORD` (25), plus the error replies
+(`DEF_RES_APPLY_ERR`, `DEF_RES_PASSWORD_ERR`, `DEF_RES_APPLY_PASSWORD_ERR`,
+`DEF_RES_ROUTER_CONN_ERR`). Candidates:
+
+- Change one device's IP, subnet mask, gateway, ports and DHCP/static mode from the discovery list.
+- Set the first password on a factory-reset device.
+- Assign IPs to several selected devices from a start address.
+
+Undecided: which of the three come first; whether the Node.js package and the example server get
+it too or only the extension's native host; the confirmation flow against misconfiguring a
+device; and which real devices it is verified on (it changes device settings, so it needs a test
+camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN/TC) first.
+
+### F2. Export the discovery list
+
+Save the list (name, model, IP, MAC, ports, firmware, URL) as CSV, for installation reports and
+asset lists. Undecided: CSV only or also XLSX; all rows or the current search filter's rows.
+
+### F3. Discovery list checks
+
+- Mark devices that are new or gone since the previous round (fits the automatic discovery loop).
+- Flag IP conflicts (two MACs answering with one IP), devices outside the PC's subnet, and devices
+  still on a factory default IP.
+
+Undecided: where "previous round" is kept (per session or persisted), and how the flags show in
+the Table and Star Topology views.
+
+### F4. Batch device check
+
+Connect to several selected devices over SUNAPI and collect firmware version, model and
+recording state into one table, reusing `src/shared-v2/modules/device.ts`. Undecided: how
+credentials are given for many devices (one shared password or per device), and how many
+connections run at once.
+
+### F5. Multi-camera view
+
+Play 2×2 / 3×3 cameras at once; today one player plays one camera. Undecided: the stream profile
+per tile (a low-resolution profile by default?), CPU/memory limits in the browser, and whether
+Playback joins it or it stays Live only.
+
+### F6. PTZ control
+
+Pan/tilt/zoom and presets for PTZ cameras over SUNAPI; nothing in `src/shared-v2/` handles PTZ
+today. Undecided: the control surface (overlay on the video or a Control panel tab), and which
+PTZ models it is verified on.
+
+### F7. Export a playback range
+
+Save a range picked on the Playback timeline to a file. Undecided: how much of this the existing
+backup flow (`src/shared-v2/modules/backup.ts`) already covers, and the file format.
+
+### F8. Wider discovery
+
+- ONVIF WS-Discovery, so devices from other vendors show in the same list.
+- Discovery across subnets by an IP range, where the broadcast doesn't reach.
+
+Undecided: whether non-Hanwha devices are in scope at all, and how the list marks which protocol
+found a device.
+
+## Maintenance
+
+### M1. Retire `src/shared/`
+
+`src/shared-v2/` is what ships; `src/shared/` is still built (`dist/legacy-preview/`) as the
+baseline of `tests/window-ui-equivalence/`, and `src/shared-v2/` still imports from
+`src/shared/scripts/` (e.g. `nativeWebSocketTransport`). Retiring it means moving the shared
+scripts to a neutral place, turning the equivalence tests into `src/shared-v2/`-only tests with
+fixed expectations, then removing the old page and its build step. Undecided: when the
+equivalence baseline is no longer needed. Large change: plan first.
+
+### M2. Extension-target tests
+
+Playwright drives only the Node.js target (`IS_EXTENSION=false`), so the native-host certificate
+bypass, `chrome.*` APIs, the web demo bridge (`onConnectExternal`) and the local WebSocket
+discovery server have no automated test. Edge loads `dist/chrome-extension/` with
+`--load-extension` under Playwright (used for the README screenshots). Undecided: whether CI can
+run a headed Edge, and how the native host is stubbed there.
+
+### M3. Split `MEMORY.md` and `CLAUDE.md`
+
+`MEMORY.md` is about 4,600 lines. Undecided: the split (by area, e.g. `docs/memory/<area>.md`) and
+which old entries can go.
+
+## Distribution
+
+### D1. Native host without a separate Node.js install
+
+The host needs Node.js in `PATH` and a per-PC script run, which must be re-run whenever the
+extension folder moves. Candidates: a single executable (Node.js single executable applications)
+or an installer. Undecided: which, and code signing.
+
+### D2. Store listing
+
+Publish to Edge Add-ons / Chrome Web Store (unlisted or organization-only) so installs skip
+Developer mode and Load unpacked. The native host still installs separately. Undecided: listing
+visibility, and keeping the extension ID that the web demo and `externally_connectable` rely on.
+
+### D3. npm package visibility
+
+`@melchi45/wisenet-udp-discovery`'s package page returns 404 when signed out. Undecided: whether
+the package should be public.
