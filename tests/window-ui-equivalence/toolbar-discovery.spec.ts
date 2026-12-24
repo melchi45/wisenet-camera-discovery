@@ -2,6 +2,7 @@
 import { readFileSync } from 'fs';
 import { test, expect, Page } from '@playwright/test';
 import { MOCK_SUNAPI_PORT } from '../../playwright.config';
+import { NEW_URL } from '../../playwright.config';
 import { openBothPages, startDiscoveryBoth, expectSameState, toggleAutoDiscovery, resetServerSettings, BothPages } from './support';
 
 test.describe('FR-1 Toolbar', () => {
@@ -185,5 +186,36 @@ test.describe('FR-2.11 Export CSV (new page only)', () => {
     } finally {
       await pages.close();
     }
+  });
+});
+
+test.describe('FR-2.3 Star Topology clicks (new page only)', () => {
+  test('TC-115: clicking a device node selects the device', async ({ page }) => {
+    await page.goto(NEW_URL);
+    await page.evaluate(() => {
+      window.dispatchEvent(new CustomEvent('discover', {
+        detail: { data: { DeviceName: 'NODE', IPAddress: '10.1.2.3', MACAddress: 'AA:BB:CC:00:00:21', Port: 80, URL: '', Protocol: 'http' } },
+      }));
+    });
+    await page.selectOption('#discovery_view_type', 'topology');
+    const canvas = page.locator('#datatable_topology canvas');
+    await expect(canvas).toBeVisible();
+    await page.waitForTimeout(1500); // the layout settles, then a 300 ms fit animation
+    // The canvas has no elements to locate: find the device node by its fill
+    // color (hub nodes are darker, TOPOLOGY_GROUP_COLORS[0]).
+    const spot = await canvas.evaluate((el: HTMLCanvasElement) => {
+      const { data, width, height } = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+      let n = 0, sx = 0, sy = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          if (data[i] === 0xf0 && data[i + 1] === 0xa3 && data[i + 2] === 0xa3) { n++; sx += x; sy += y; }
+        }
+      }
+      return { n, x: (sx / n) * (el.clientWidth / width), y: (sy / n) * (el.clientHeight / height) };
+    });
+    expect(spot.n).toBeGreaterThan(20);
+    await canvas.click({ position: { x: spot.x, y: spot.y } });
+    await expect(page.locator('#hostname')).toHaveValue('10.1.2.3');
   });
 });

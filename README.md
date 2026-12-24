@@ -271,6 +271,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   it would break imports of other files in the package.
 - **Automated dependency updates** (ROADMAP M7): Dependabot, weekly for the root package. It needs
   `GH_PACKAGES_TOKEN` as a *Dependabot* secret too (`.github/dependabot.yml`).
+- **Dated libraries** (ROADMAP M4): Star Topology uses the maintained `vis-network` instead of `vis`, and
+  Playback no longer needs `moment`.
 
 ### Released
 
@@ -351,7 +353,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Foundation | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
 | [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | How to split; which entries go | Proposed |
-| [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | One change or per library; Playback time zone tests | Proposed |
+| [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | Goes with M1 | 🔶 Shipped page done, next release ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); package removal proposed |
 | [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | All at once or by folder | Proposed |
 | [M6](ROADMAP.md#m6-windows-ci-and-native-host-tests) | Maintenance | Foundation | Windows CI and native host tests | Scope on `windows-latest`; join M2? | Proposed |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |

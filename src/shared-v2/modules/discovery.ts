@@ -2,7 +2,7 @@
 // docs/star-topology/'s SRS too (grouping/search-drilldown behavior),
 // reimplemented fresh here rather than copied -- see docs/window-ui/DESIGN.md.
 
-import * as vis from 'vis';
+import { DataSet, Network } from 'vis-network/standalone';
 import { state, TOPOLOGY_GROUP_COLORS, TOPOLOGY_GROUP_COLUMN } from './state';
 import { onPlayerSelect } from './session';
 import { applyConnectionTargetChange } from './connectionChange';
@@ -319,7 +319,7 @@ export function renderDiscoveryTopology(): void {
     edges.push({ from: 'hub:' + groupKey, to: ip, color: { color: '#888888' } });
   });
 
-  const data = { nodes: new (vis as any).DataSet(nodes), edges: new (vis as any).DataSet(edges) };
+  const data = { nodes: new DataSet(nodes), edges: new DataSet(edges) };
   const options = {
     physics: { barnesHut: { springLength: 90 }, stabilization: { iterations: 150, fit: false } },
     interaction: { hover: true },
@@ -331,7 +331,7 @@ export function renderDiscoveryTopology(): void {
     state.visNetwork = null;
   }
 
-  state.visNetwork = new (vis as any).Network(container, data, options);
+  state.visNetwork = new Network(container, data, options);
   state.visNetwork.on('click', (params: any) => {
     if (params.nodes.length === 0) return;
     let nodeId = state.visNetwork.getNodeAt(params.pointer.DOM);

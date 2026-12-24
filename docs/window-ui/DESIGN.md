@@ -156,6 +156,7 @@
 | 2.39 | 2026-12-24 | Youngho Kim | SRS.md v3.16 FR-7.6: no page change -- `playback.ts`'s existing `onDoubleClick` now also receives event-list double-clicks from the component (event-timeline FR-28, DESIGN v2.30). |
 | 2.40 | 2026-12-24 | Youngho Kim | SRS.md v3.17 FR-16: new `src/component/i18n/` (see `docs/i18n-component/`); `window.ts` initializes it first; `window.html` gains `data-i18n*` attributes (the automatic-discovery text moved into a `<span>`); `toolbar.ts`, `session.ts`, `connectionPanel.ts`, `startupWindowSettings.ts`, `localDiscoveryServerSettings.ts`, `cameraCertificate.ts` build text through `t()`/`translateElement()`. `connectionPanel.ts`'s `setStatus()` now takes text/hint functions so a language change can re-render them. `playwright.config.ts` pins `locale: 'en-US'`. See "FR-16". |
 | 2.41 | 2026-12-24 | Youngho Kim | SRS.md v3.18 FR-2.11: new `modules/discoveryExport.ts`; `discovery.ts` splits `visibleRows()` out of `renderDiscoveryTable()` so the table and the export share one filter and sort; cell quoting comes from `src/nodejs/csv.ts`, shared with the `wisenet-discover` command. See "FR-2.11". |
+| 2.43 | 2026-12-25 | Youngho Kim | ROADMAP M4: `moment` replaced by `modules/fixedOffsetTime.ts` (Playback only needs fixed UTC offsets) and plain `Date` in `src/component/calendar/`; `vis` by `vis-network`. No behavior change intended. |
 
 ## `src/shared-v2/` module structure
 

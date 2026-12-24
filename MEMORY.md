@@ -4672,3 +4672,13 @@ ROADMAP F2, F34, D4, M7. Not obvious from the code:
 - **No `exports` map**: it would block the deep imports users were told to use (`/udpDiscovery`, `/sunapi/*`).
 - **Dependabot can't read Actions secrets.** Without `GH_PACKAGES_TOKEN` under the Dependabot secrets, both
   its npm updates and `npm ci` in CI on its pull requests fail.
+
+## `vis` -> `vis-network`, `moment` removed from the shipped page (2026-12-25)
+
+ROADMAP M4. `src/shared/` keeps both until M1, so they stay in `package.json`.
+
+- Playback works at fixed UTC offsets only (the device reports an offset, not a zone), so ~40 lines of
+  `fixedOffsetTime.ts` replace `moment`. `tests/unit/fixed-offset-time.test.js` holds the two equal; keep it
+  as long as `moment` is installed.
+- `vis-network/standalone` includes its peer dependencies and injects its CSS. npm 7+ installs the peers
+  anyway, which is why `package-lock.json` gained more than one package.

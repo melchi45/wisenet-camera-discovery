@@ -17,7 +17,7 @@
 // digits labelled UTC. The library stripped the `Z`, so the search itself was
 // right, but the timeline's extent parsed the same strings as UTC: a KST day
 // showed as 09:00-08:59, with its first nine hours off the left edge.
-import moment from 'moment';
+import { formatAtOffset, offsetToMinutes, wallClockToInstant } from './fixedOffsetTime';
 import { state } from './state';
 import { gettimezonestring } from './helpers';
 
@@ -52,11 +52,11 @@ function isCamera(): boolean {
 /** FR-7.9.13 (v3.12): the display offset in minutes (event-timeline's
  *  round ticks align to it). */
 export function playbackDisplayOffsetMinutes(): number {
-  return moment().utcOffset(playbackDisplayOffset()).utcOffset();
+  return offsetToMinutes(playbackDisplayOffset());
 }
 
 export function formatPlaybackTime(date: Date, format: string): string {
-  return moment(date).utcOffset(playbackDisplayOffset()).format(format);
+  return formatAtOffset(date, playbackDisplayOffset(), format);
 }
 
 /** A recording.cgi time string -> an instant. A string with a zone (`Z` or an
@@ -65,8 +65,7 @@ export function parsePlaybackTime(text: string): Date {
   if (/(Z|[+-]\d\d:?\d\d)$/i.test(text.trim())) {
     return new Date(text);
   }
-  const parsed = moment(text.trim().replace('T', ' ') + playbackDisplayOffset(), 'YYYY-MM-DD HH:mm:ssZ', true);
-  return parsed.isValid() ? parsed.toDate() : new Date(text);
+  return wallClockToInstant(text, playbackDisplayOffset()) ?? new Date(text);
 }
 
 /** `raw` is a wall-clock `YYYY-MM-DD HH:mm:ss` in the display zone (a
@@ -76,14 +75,15 @@ export function wallClockToSearchTime(raw: string): string {
   if (offset === null || isCamera()) {
     return raw;
   }
-  return moment(raw + offset, 'YYYY-MM-DD HH:mm:ssZ').utc().format(SUNAPI_UTC_FORMAT);
+  const instant = wallClockToInstant(raw, offset);
+  return instant === null ? raw : formatAtOffset(instant, 'Z', SUNAPI_UTC_FORMAT);
 }
 
 /** `date` is an instant (e.g. a preset's "now - 1 day"); returns the
  *  recording.cgi search parameter. */
 export function instantToSearchTime(date: Date): string {
   if (deviceUtcOffset() !== null && !isCamera()) {
-    return moment(date).utc().format(SUNAPI_UTC_FORMAT);
+    return formatAtOffset(date, 'Z', SUNAPI_UTC_FORMAT);
   }
   return formatPlaybackTime(date, SUNAPI_LOCAL_FORMAT);
 }
@@ -95,5 +95,5 @@ export function wallClockToPlayerTime(date: string, time: string): string {
   if (offset === null) {
     return date + 'T' + time;
   }
-  return moment(`${date} ${time}${offset}`, 'YYYY-MM-DD HH:mm:ssZ').toISOString();
+  return wallClockToInstant(`${date} ${time}`, offset)?.toISOString() ?? date + 'T' + time;
 }
