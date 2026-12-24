@@ -63,6 +63,10 @@
 
 'use strict';
 
+import type { IncomingMessage, ServerResponse } from 'http';
+import type { WebSocket as WsConnection } from 'ws';
+import type { WisenetDevice } from '../types/udpDiscovery';
+
 // Loads .env (if present) into process.env before anything below reads
 // HTTP_PORT/HTTPS_PORT — see loadEnv.ts for where it looks and why.
 require('./loadEnv');
@@ -124,7 +128,7 @@ function ensureSelfSignedCert() {
       '-subj', '/CN=localhost'
     ], { stdio: 'inherit' });
     return true;
-  } catch (err) {
+  } catch (err: any) {
     console.error('[server] could not generate a self-signed cert (is openssl installed and on PATH?):', err.message);
     console.error('[server] continuing with HTTP only.');
     return false;
@@ -139,16 +143,16 @@ const AUTO_DISCOVERY_DEFAULT = true;
 // extension's background.js. A WS client that connects after a device was
 // already found by the background loop replays this cache first — see
 // wss.on('connection') below.
-const knownDevices = {};
+const knownDevices: Record<string, WisenetDevice> = {};
 // Every currently-open WS /discover connection — the background loop
 // pushes each newly-found device to all of them, mirroring
 // chrome.runtime.sendMessage's extension-wide broadcast.
-const connectedClients: Set<any> = new Set();
+const connectedClients: Set<WsConnection> = new Set();
 
 let autoDiscoveryEnabled = AUTO_DISCOVERY_DEFAULT;
-let autoDiscoveryTimer = null;
+let autoDiscoveryTimer: NodeJS.Timeout | null = null;
 
-function broadcastToClients(type, payload) {
+function broadcastToClients(type: string, payload: object) {
   const message = JSON.stringify(Object.assign({ type }, payload));
   for (const ws of connectedClients) {
     if (ws.readyState === ws.OPEN) {
@@ -160,11 +164,11 @@ function broadcastToClients(type, payload) {
 /** One background scan: updates the cache and pushes new devices to every open connection. */
 function runBackgroundDiscoveryRound() {
   const discovery = new UDPDiscovery({ timeout: DEFAULT_TIMEOUT_MS });
-  discovery.on('device', (device) => {
+  discovery.on('device', (device: WisenetDevice) => {
     knownDevices[device.chIP] = device;
     broadcastToClients('device', { device });
   });
-  discovery.on('error', (err) => {
+  discovery.on('error', (err: Error) => {
     console.error('[server] background discovery error:', err.message);
   });
   discovery.start();
@@ -182,7 +186,7 @@ function stopAutoDiscovery() {
   autoDiscoveryTimer = null;
 }
 
-function setAutoDiscoveryEnabled(enabled) {
+function setAutoDiscoveryEnabled(enabled: boolean) {
   autoDiscoveryEnabled = enabled;
   if (enabled) {
     startAutoDiscovery();
@@ -192,18 +196,18 @@ function setAutoDiscoveryEnabled(enabled) {
 }
 
 /** Runs one discovery round and resolves with every device found. */
-function runDiscoveryOnce(timeoutMs) {
-  return new Promise((resolve, reject) => {
+function runDiscoveryOnce(timeoutMs: number) {
+  return new Promise<WisenetDevice[]>((resolve, reject) => {
     const discovery = new UDPDiscovery({ timeout: timeoutMs });
-    const devices = [];
-    discovery.on('device', (device) => devices.push(device));
+    const devices: WisenetDevice[] = [];
+    discovery.on('device', (device: WisenetDevice) => devices.push(device));
     discovery.on('error', reject);
     discovery.on('done', () => resolve(devices));
     discovery.start();
   });
 }
 
-const CONTENT_TYPES = {
+const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
   '.css': 'text/css',
@@ -213,7 +217,7 @@ const CONTENT_TYPES = {
 };
 
 /** Serves a file under `baseDir` (window.js, css/*, scripts/*, external-lib/**). */
-function serveStaticFileFrom(baseDir, res, urlPathname) {
+function serveStaticFileFrom(baseDir: string, res: ServerResponse, urlPathname: string) {
   const filePath = path.join(baseDir, urlPathname);
   // Reject anything that escapes baseDir (e.g. "/../../etc/passwd").
   if (filePath !== baseDir && !filePath.startsWith(baseDir + path.sep)) {
@@ -221,7 +225,7 @@ function serveStaticFileFrom(baseDir, res, urlPathname) {
     res.end(JSON.stringify({ error: 'forbidden' }));
     return;
   }
-  fs.readFile(filePath, (err, body) => {
+  fs.readFile(filePath, (err: Error, body: Buffer) => {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'not found' }));
@@ -234,14 +238,14 @@ function serveStaticFileFrom(baseDir, res, urlPathname) {
 }
 
 /** Serves a file under PUBLIC_DIR (window.js, css/*, scripts/*, external-lib/**). */
-function serveStaticFile(res, urlPathname) {
+function serveStaticFile(res: ServerResponse, urlPathname: string) {
   serveStaticFileFrom(PUBLIC_DIR, res, urlPathname);
 }
 
-function readJsonBody(req): Promise<any> {
+function readJsonBody(req: IncomingMessage): Promise<any> {
   return new Promise((resolve, reject) => {
     let raw = '';
-    req.on('data', (chunk) => { raw += chunk; });
+    req.on('data', (chunk: Buffer) => { raw += chunk; });
     req.on('end', () => {
       try {
         resolve(raw ? JSON.parse(raw) : {});
@@ -253,11 +257,11 @@ function readJsonBody(req): Promise<any> {
   });
 }
 
-function handleRequest(req, res) {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+function handleRequest(req: IncomingMessage, res: ServerResponse) {
+  const url = new URL(req.url!, `http://${req.headers.host}`);
 
   if (req.method === 'GET' && (url.pathname === '/shared-v2' || url.pathname === '/shared-v2/')) {
-    fs.readFile(SHARED_V2_WINDOW_HTML_PATH, (err, body) => {
+    fs.readFile(SHARED_V2_WINDOW_HTML_PATH, (err: Error, body: Buffer) => {
       if (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'dist/shared-v2-preview/ not built -- run `npm run build:shared-v2` first: ' + err.message }));
@@ -275,7 +279,7 @@ function handleRequest(req, res) {
   }
 
   if (req.method === 'GET' && url.pathname === '/') {
-    fs.readFile(WINDOW_HTML_PATH, (err, body) => {
+    fs.readFile(WINDOW_HTML_PATH, (err: Error, body: Buffer) => {
       if (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
@@ -333,10 +337,10 @@ function handleRequest(req, res) {
   res.end(JSON.stringify({ error: 'not found' }));
 }
 
-function handleWsConnection(ws) {
+function handleWsConnection(ws: WsConnection) {
   connectedClients.add(ws);
 
-  const send = (type, payload) => {
+  const send = (type: string, payload: object) => {
     if (ws.readyState === ws.OPEN) {
       ws.send(JSON.stringify(Object.assign({ type }, payload)));
     }
@@ -354,12 +358,12 @@ function handleWsConnection(ws) {
   const discovery = new UDPDiscovery();
   discovery.on('listening', () => send('listening', {}));
   discovery.on('sent', () => send('sent', {}));
-  discovery.on('device', (device) => {
+  discovery.on('device', (device: WisenetDevice) => {
     knownDevices[device.chIP] = device;
     send('device', { device });
   });
-  discovery.on('parseError', (err) => send('parseError', { message: err.message }));
-  discovery.on('error', (err) => send('error', { message: err.message }));
+  discovery.on('parseError', (err: Error) => send('parseError', { message: err.message }));
+  discovery.on('error', (err: Error) => send('error', { message: err.message }));
   discovery.on('done', () => {
     // Not ws.close() — the connection stays open to keep receiving
     // whatever the background auto-discovery loop finds next (see

@@ -183,13 +183,13 @@ chrome.storage.onChanged.addListener(function (changes, areaName) {
 const AUTO_DISCOVERY_SETTING_KEY = 'autoDiscoveryEnabled';
 const AUTO_DISCOVERY_DEFAULT = true;
 
-function withAutoDiscoverySetting(callback) {
+function withAutoDiscoverySetting(callback: (enabled: boolean) => void) {
   chrome.storage.local.get({ [AUTO_DISCOVERY_SETTING_KEY]: AUTO_DISCOVERY_DEFAULT }, function (data) {
     callback(data[AUTO_DISCOVERY_SETTING_KEY]);
   });
 }
 
-function applyAutoDiscoverySetting(enabled) {
+function applyAutoDiscoverySetting(enabled: boolean) {
   console.log('[wisenet] applyAutoDiscoverySetting(' + enabled + ')');
   if (enabled) {
     socket.start();
@@ -226,13 +226,13 @@ chrome.storage.onChanged.addListener(function (changes, areaName) {
 // window it already created after ~30s idle and opens a duplicate one on
 // the next click.
 
-function getStoredWindowId(callback) {
+function getStoredWindowId(callback: (id: number | null) => void) {
   chrome.storage.session.get({ appWindowId: null }, function (data) {
     callback(data.appWindowId);
   });
 }
 
-function setStoredWindowId(id) {
+function setStoredWindowId(id: number | null | undefined) {
   chrome.storage.session.set({ appWindowId: id });
 }
 
@@ -249,7 +249,7 @@ function createAppWindow(minimized?: boolean) {
     if (createdWindow) {
       setStoredWindowId(createdWindow.id);
       if (minimized === true) {
-        chrome.windows.update(createdWindow.id, { state: 'minimized' }, function () {
+        chrome.windows.update(createdWindow.id!, { state: 'minimized' }, function () {
           if (chrome.runtime.lastError) {
             console.warn('[wisenet] Could not minimize the window:', chrome.runtime.lastError.message);
           }
@@ -262,7 +262,7 @@ function createAppWindow(minimized?: boolean) {
 }
 
 function openAppWindow(minimized?: boolean) {
-  getStoredWindowId(function (id) {
+  getStoredWindowId(function (id: number | null) {
     if (id !== null && minimized === true) {
       // Already open (e.g. restored with the session): leave it as it is.
       return;
@@ -305,7 +305,7 @@ const STARTUP_WINDOW_HANDLED_KEY = 'startupWindowHandled';
 // against the top-level check.
 const STARTUP_WINDOW_CHECK_DELAY_MS = 1000;
 
-function normalizeOpenWindowOnStartup(raw) {
+function normalizeOpenWindowOnStartup(raw: any) {
   const value = raw && typeof raw === 'object' ? raw : {};
   return { enabled: value.enabled === true, minimized: value.minimized === true };
 }
@@ -345,7 +345,7 @@ chrome.runtime.onInstalled.addListener(function (details) {
 setTimeout(openWindowIfFirstRunOfSession, STARTUP_WINDOW_CHECK_DELAY_MS);
 
 chrome.windows.onRemoved.addListener(function (windowId) {
-  getStoredWindowId(function (id) {
+  getStoredWindowId(function (id: number | null) {
     if (windowId === id) {
       setStoredWindowId(null);
     }
@@ -441,7 +441,7 @@ function postToWebDiscoveryPorts(message: unknown): void {
 // document, so that's all it does). Wrapping it is how every new result,
 // whichever round produced it, reaches the open web ports.
 const originalDisplayResult = socket.displayResult;
-socket.displayResult = function (data) {
+socket.displayResult = function (data: any) {
   originalDisplayResult.call(socket, data);
   if (webDiscoveryPorts.size > 0 && data && socket.knownDevices[data.chIP]) {
     postToWebDiscoveryPorts({ type: 'wisenet-discover-result', detail: socket.knownDevices[data.chIP] });

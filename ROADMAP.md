@@ -230,11 +230,9 @@ that comes with M1.
 
 ### M5. Stricter type checking and a linter
 
-Done: `src/shared-v2/` compiles with `"strict": true`.
+Done: everything except `src/shared/` compiles with `"strict": true` (leave that one until M1).
 
-Still open: the Node.js side (`src/sunapi/`, `src/nodejs/`, the native host; about 200 errors),
-`background.ts` (about 10), and `src/shared/` (leave until M1). There is no ESLint/Prettier config.
-Undecided: which linter and rules.
+Still open: there is no ESLint/Prettier config. Undecided: which linter and rules.
 
 ## Distribution
 

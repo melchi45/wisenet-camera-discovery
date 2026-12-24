@@ -26,7 +26,7 @@ function generatePacketId() {
   for (const name of Object.keys(nets)) {
     for (const net of nets[name] || []) {
       if (!net.internal && net.mac && net.mac !== '00:00:00:00:00:00') {
-        macBytes = Buffer.from(net.mac.split(':').map((b) => parseInt(b, 16)));
+        macBytes = Buffer.from(net.mac.split(':').map((b: string) => parseInt(b, 16)));
         break outer;
       }
     }
@@ -98,7 +98,7 @@ class UdpRequest {
   send(socket: any, port: number, address: string) {
     const buf = this.toBuffer();
     return new Promise<void>((resolve, reject) => {
-      socket.send(buf, 0, buf.length, port, address, (err) => {
+      socket.send(buf, 0, buf.length, port, address, (err: Error | null) => {
         if (err) reject(err); else resolve();
       });
     });

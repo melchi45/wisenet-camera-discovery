@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    "strict": true,
     "target": "ES2020",
     "module": "CommonJS",
     "moduleDetection": "force",

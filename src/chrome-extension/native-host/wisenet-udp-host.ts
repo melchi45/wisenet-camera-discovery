@@ -66,6 +66,52 @@
 
 'use strict';
 
+import type { RemoteInfo, Socket as UdpSocket } from 'dgram';
+import type { ClientRequest, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
+import type { AddressInfo } from 'net';
+import type { Duplex } from 'stream';
+import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
+
+// Types only: this file compiles with "strict": true, and none of it is in
+// the output. A message from the extension is JSON from another process, so
+// its fields stay `any` and are checked where they are used.
+type HostMessage = Record<string, any>;
+
+interface DiscoveryConfig {
+  receivePort: number;
+  sendPort: number;
+  broadcastAddress: string;
+}
+
+interface ProxyRequest {
+  method?: string;
+  url: string;
+  headers?: Record<string, string>;
+  body?: string;
+}
+
+interface ProxyResponse {
+  status?: number;
+  statusText?: string;
+  headers: IncomingMessage['headers'];
+  body: string;
+}
+
+// Either an error or a response, so checking `err` settles which one it is.
+type ProxyResult = [err: Error, res: null] | [err: null, res: ProxyResponse];
+type ProxyCallback = (...result: ProxyResult) => void;
+
+type DiscoveryClient = WsConnection & { isAlive?: boolean };
+
+interface DiscoveryServerState {
+  httpServer: HttpServer;
+  wss: WebSocketServer;
+  clients: Set<DiscoveryClient>;
+  pingTimer: NodeJS.Timeout | null;
+  allowedOrigins: string[];
+  token: string;
+}
+
 const dgram = require('dgram');
 const https = require('https');
 const http = require('http');
@@ -101,17 +147,17 @@ function buildDiscoveryPacket() {
   return new UdpRequest({ nMode: NMODE.DEF_REQ_SCAN_EXT }).toBuffer();
 }
 
-let sock = null;
-let config = null;
+let sock: UdpSocket | null = null;
+let config: DiscoveryConfig | null = null;
 
-function sendMessage(message) {
+function sendMessage(message: HostMessage) {
   const payload = Buffer.from(JSON.stringify(message), 'utf8');
   const header = Buffer.alloc(4);
   header.writeUInt32LE(payload.length, 0);
   process.stdout.write(Buffer.concat([header, payload]));
 }
 
-function sendError(err) {
+function sendError(err: any) {
   sendMessage({ type: 'error', message: String(err && err.message ? err.message : err) });
 }
 
@@ -130,7 +176,7 @@ function sendError(err) {
 // "fetch any URL while ignoring TLS errors" primitive for anything able to
 // reach this native host, which is not the intent (see
 // docs/native-https-proxy/SRS.md's non-functional requirements).
-function isAllowedProxyHost(hostname) {
+function isAllowedProxyHost(hostname: string) {
   const version = net.isIP(hostname);
   if (version === 4) {
     const parts = hostname.split('.').map(Number);
@@ -154,8 +200,8 @@ function isAllowedProxyHost(hostname) {
 
 // Parses an RFC 7616 `WWW-Authenticate: Digest ...` challenge header into
 // its key/value directives (realm, nonce, qop, opaque, algorithm, ...).
-function parseWWWAuthenticateDigest(header) {
-  const result = {};
+function parseWWWAuthenticateDigest(header: string) {
+  const result: Record<string, string> = {};
   const re = /(\w+)=("([^"]*)"|[^,]*)/g;
   let m;
   while ((m = re.exec(header)) !== null) {
@@ -164,7 +210,7 @@ function parseWWWAuthenticateDigest(header) {
   return result;
 }
 
-function digestHash(algorithm, text) {
+function digestHash(algorithm: string | undefined, text: string) {
   const alg = (algorithm || 'MD5').toUpperCase().replace('-SESS', '');
   const nodeAlg = alg === 'SHA-256' || alg === 'SHA256' ? 'sha256' : 'md5';
   return crypto.createHash(nodeAlg).update(text, 'utf8').digest('hex');
@@ -175,7 +221,13 @@ function digestHash(algorithm, text) {
 // @melchi45/rtsp-over-websocket player does in-browser (XO.digestSchema /
 // setDigestHeader), reimplemented here in Node since those are private,
 // minified internals of that package and not exported for reuse.
-function buildDigestAuthHeader({ method, uri, username, password, challenge }) {
+function buildDigestAuthHeader({ method, uri, username, password, challenge }: {
+  method: string;
+  uri: string;
+  username: string;
+  password: string;
+  challenge: Record<string, string>;
+}) {
   const realm = challenge.realm || '';
   const nonce = challenge.nonce || '';
   const qop = challenge.qop ? challenge.qop.split(',')[0].trim() : undefined;
@@ -208,27 +260,27 @@ const HTTP_REQUEST_TIMEOUT_MS = 15000;
 // `callback` is guaranteed to fire exactly once (guarded against the
 // error/timeout paths racing a response that arrives around the same
 // moment).
-function performHttpRequest({ method, url, headers, body }, callback) {
+function performHttpRequest({ method, url, headers, body }: ProxyRequest, callback: ProxyCallback) {
   let parsed;
   try {
     parsed = new URL(url);
-  } catch (err) {
-    callback(new Error('invalid url: ' + (err && err.message ? err.message : err)));
+  } catch (err: any) {
+    callback(new Error('invalid url: ' + (err && err.message ? err.message : err)), null);
     return;
   }
   if (!isAllowedProxyHost(parsed.hostname)) {
     callback(new Error(
       'refusing to proxy to "' + parsed.hostname + '": only a literal ' +
       'private/loopback/link-local IP address may be used with the HTTPS proxy'
-    ));
+    ), null);
     return;
   }
 
   let settled = false;
-  const settle = (err, res) => {
+  const settle = (err: Error | null, res: ProxyResponse | null) => {
     if (settled) return;
     settled = true;
-    callback(err, res);
+    (callback as typeof settle)(err, res);
   };
 
   process.stderr.write('[wisenet-udp-host] httpRequest ' + (method || 'GET') + ' ' + url + '\n');
@@ -243,9 +295,9 @@ function performHttpRequest({ method, url, headers, body }, callback) {
     // The whole point of this proxy: this device runs its own trust
     // decision (the user opted in from window.ts), not the browser's.
     rejectUnauthorized: false,
-  }, (res) => {
-    const chunks = [];
-    res.on('data', (chunk) => chunks.push(chunk));
+  }, (res: IncomingMessage) => {
+    const chunks: Buffer[] = [];
+    res.on('data', (chunk: Buffer) => chunks.push(chunk));
     res.on('end', () => {
       process.stderr.write('[wisenet-udp-host] httpRequest ' + url + ' -> ' + res.statusCode + '\n');
       settle(null, {
@@ -259,7 +311,7 @@ function performHttpRequest({ method, url, headers, body }, callback) {
   req.setTimeout(HTTP_REQUEST_TIMEOUT_MS, () => {
     req.destroy(new Error('request to ' + url + ' timed out after ' + HTTP_REQUEST_TIMEOUT_MS + 'ms'));
   });
-  req.on('error', (err) => {
+  req.on('error', (err: NodeJS.ErrnoException) => {
     process.stderr.write('[wisenet-udp-host] httpRequest ' + url + ' failed: ' + (err && err.message ? err.message : err) + '\n');
     settle(err, null);
   });
@@ -271,7 +323,7 @@ function performHttpRequest({ method, url, headers, body }, callback) {
 // a single Digest-auth challenge/retry round if the device asks for one
 // (SUNAPI devices default to Digest auth) — the extension always gets back
 // exactly one `httpResponse`/`httpError` per `requestId`.
-function handleHttpRequest(message) {
+function handleHttpRequest(message: HostMessage) {
   const { requestId, method, url, headers, body, username, password } = message;
   if (!requestId || !url) {
     sendMessage({ type: 'httpError', requestId, message: 'httpRequest requires "requestId" and "url"' });
@@ -290,7 +342,7 @@ function handleHttpRequest(message) {
       let parsedUrl;
       try {
         parsedUrl = new URL(url);
-      } catch (parseErr) {
+      } catch (parseErr: any) {
         sendMessage({ type: 'httpError', requestId, message: String(parseErr && parseErr.message ? parseErr.message : parseErr) });
         return;
       }
@@ -325,11 +377,11 @@ function handleHttpRequest(message) {
 // connection, so the protocol is connectionId-keyed rather than
 // requestId/one-shot: one wsOpen per active stream, followed by any number
 // of wsSend/wsMessage frames until a wsClose (from either side).
-const wsConnections = new Map(); // connectionId -> ws.WebSocket
+const wsConnections = new Map<string, WsConnection>(); // connectionId -> ws.WebSocket
 
 const WS_CONNECT_TIMEOUT_MS = 15000;
 
-function handleWsOpen(message) {
+function handleWsOpen(message: HostMessage) {
   // `username`/`password` are optional (added for the SUNAPI WebSocket
   // DataStream, wss://<camera>/ws/datastream -- SIP call status, see
   // src/shared-v2/modules/sipCallStatusSocket.ts). That endpoint answers the
@@ -352,7 +404,7 @@ function handleWsOpen(message) {
   let parsed;
   try {
     parsed = new URL(url);
-  } catch (err) {
+  } catch (err: any) {
     sendMessage({ type: 'wsError', connectionId, message: 'invalid url: ' + (err && err.message ? err.message : err) });
     return;
   }
@@ -373,7 +425,7 @@ function handleWsOpen(message) {
     sendMessage({ type: 'wsError', connectionId, message: 'connect to ' + url + ' timed out after ' + WS_CONNECT_TIMEOUT_MS + 'ms' });
     const pending = wsConnections.get(connectionId);
     wsConnections.delete(connectionId);
-    try { if (pending) pending.terminate(); } catch (err) { /* already gone */ }
+    try { if (pending) pending.terminate(); } catch (err: any) { /* already gone */ }
   }, WS_CONNECT_TIMEOUT_MS);
 
   // One Digest retry at most: the first attempt goes out without
@@ -381,17 +433,17 @@ function handleWsOpen(message) {
   // username) reconnects once with an Authorization header built from it.
   // A second 401 -- wrong credentials -- is reported as a wsError, not
   // retried again.
-  const connect = (authHeader) => {
+  const connect = (authHeader: string | null) => {
     const options: { rejectUnauthorized: boolean; headers?: Record<string, string> } = { rejectUnauthorized: false };
     if (authHeader) {
       options.headers = { Authorization: authHeader };
     }
     const ws = new WebSocket(url, options);
     wsConnections.set(connectionId, ws);
-    ws.on('unexpected-response', (req, res) => {
+    ws.on('unexpected-response', (req: ClientRequest, res: IncomingMessage) => {
       const wwwAuthenticate = res.headers && res.headers['www-authenticate'];
       res.resume();
-      try { req.destroy(); } catch (err) { /* already gone */ }
+      try { req.destroy(); } catch (err: any) { /* already gone */ }
       // Detach this attempt's handlers (it must not report open/close/error
       // for a connection we are discarding), keeping a no-op 'error' listener
       // so a late socket error on the dropped attempt cannot crash the host
@@ -416,19 +468,19 @@ function handleWsOpen(message) {
     attachWsHandlers(ws);
   };
 
-  const attachWsHandlers = (ws) => {
+  const attachWsHandlers = (ws: DiscoveryClient) => {
     ws.on('open', () => {
       clearTimeout(connectTimeoutId);
       sendMessage({ type: 'wsOpen', connectionId });
     });
-    ws.on('message', (data) => {
+    ws.on('message', (data: Buffer) => {
       sendMessage({ type: 'wsMessage', connectionId, data: Buffer.from(data).toString('base64') });
     });
-    ws.on('error', (err) => {
+    ws.on('error', (err: NodeJS.ErrnoException) => {
       clearTimeout(connectTimeoutId);
       sendMessage({ type: 'wsError', connectionId, message: String(err && err.message ? err.message : err) });
     });
-    ws.on('close', (code, reason) => {
+    ws.on('close', (code: number, reason: Buffer) => {
       clearTimeout(connectTimeoutId);
       wsConnections.delete(connectionId);
       sendMessage({ type: 'wsClose', connectionId, code, reason: reason ? reason.toString() : '' });
@@ -438,7 +490,7 @@ function handleWsOpen(message) {
   connect(null);
 }
 
-function handleWsSend(message) {
+function handleWsSend(message: HostMessage) {
   // `binary: false` (optional, default binary) sends a TEXT frame -- the
   // SUNAPI WebSocket DataStream speaks JSON-RPC text frames; the RTSP
   // /StreamingServer stream keeps sending binary frames exactly as before.
@@ -450,12 +502,12 @@ function handleWsSend(message) {
   }
   try {
     ws.send(Buffer.from(data, 'base64'), { binary: binary !== false });
-  } catch (err) {
+  } catch (err: any) {
     sendMessage({ type: 'wsError', connectionId, message: String(err && err.message ? err.message : err) });
   }
 }
 
-function handleWsClose(message) {
+function handleWsClose(message: HostMessage) {
   const { connectionId } = message;
   const ws = wsConnections.get(connectionId);
   if (!ws) {
@@ -463,7 +515,7 @@ function handleWsClose(message) {
   }
   try {
     ws.close();
-  } catch (err) {
+  } catch (err: any) {
     // already closed
   }
 }
@@ -472,7 +524,7 @@ function stopDiscovery() {
   if (sock !== null) {
     try {
       sock.close();
-    } catch (err) {
+    } catch (err: any) {
       // already closed
     }
     sock = null;
@@ -494,7 +546,7 @@ function broadcast() {
   });
 }
 
-function startDiscovery(message) {
+function startDiscovery(message: HostMessage) {
   stopDiscovery();
 
   config = {
@@ -505,16 +557,16 @@ function startDiscovery(message) {
 
   sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
 
-  sock.on('error', (err) => {
+  sock!.on('error', (err) => {
     sendError(err);
     stopDiscovery();
   });
 
-  sock.on('message', (data, rinfo) => {
+  sock!.on('message', (data, rinfo) => {
     let response;
     try {
       response = UdpResponse.parse(data, rinfo);
-    } catch (err) {
+    } catch (err: any) {
       sendError(err);
       return;
     }
@@ -528,9 +580,9 @@ function startDiscovery(message) {
     sendToAllDiscoveryClients({ type: 'device', device });
   });
 
-  sock.bind(config.receivePort, () => {
-    sock.setBroadcast(true);
-    sendMessage({ type: 'started', receivePort: config.receivePort });
+  sock!.bind(config.receivePort, () => {
+    sock!.setBroadcast(true);
+    sendMessage({ type: 'started', receivePort: config!.receivePort });
     broadcast();
   });
 }
@@ -575,26 +627,26 @@ const LOOPBACK_HOSTNAMES = ['127.0.0.1', 'localhost', '[::1]'];
 
 // chIP -> latest device object, replayed to every client on connect (the same
 // catch-up background.ts's 'wisenet-request-known-devices' gives window.html).
-const knownDiscoveredDevices = new Map();
-let discoveryServer = null; // { httpServer, wss, clients, pingTimer, allowedOrigins, token }
+const knownDiscoveredDevices = new Map<string, HostMessage>();
+let discoveryServer: DiscoveryServerState | null = null; // { httpServer, wss, clients, pingTimer, allowedOrigins, token }
 let lastClientBroadcastAt = 0;
 
-function rememberDiscoveredDevice(device) {
+function rememberDiscoveredDevice(device: HostMessage) {
   if (!device || typeof device.chIP !== 'string') {
     return;
   }
   knownDiscoveredDevices.delete(device.chIP); // re-insert: Map keeps insertion order, newest last
   knownDiscoveredDevices.set(device.chIP, device);
   if (knownDiscoveredDevices.size > DISCOVERY_SERVER_MAX_KNOWN_DEVICES) {
-    knownDiscoveredDevices.delete(knownDiscoveredDevices.keys().next().value);
+    knownDiscoveredDevices.delete(knownDiscoveredDevices.keys().next().value!);
   }
 }
 
-function normalizeOrigin(origin) {
+function normalizeOrigin(origin: string) {
   return String(origin).trim().toLowerCase().replace(/\/+$/, '');
 }
 
-function tokensMatch(expected, actual) {
+function tokensMatch(expected: unknown, actual: unknown) {
   if (typeof expected !== 'string' || expected === '' || typeof actual !== 'string') {
     return false;
   }
@@ -604,11 +656,11 @@ function tokensMatch(expected, actual) {
 }
 
 /** Returns null when the upgrade may proceed, otherwise [status, reason]. */
-function checkDiscoveryClient(state, req) {
+function checkDiscoveryClient(state: DiscoveryServerState, req: IncomingMessage): [number, string] | null {
   let url;
   try {
     url = new URL(req.url || '/', 'http://' + DISCOVERY_SERVER_HOST);
-  } catch (err) {
+  } catch (err: any) {
     return [400, 'Bad Request'];
   }
   if (url.pathname !== DISCOVERY_SERVER_PATH) {
@@ -633,27 +685,27 @@ function checkDiscoveryClient(state, req) {
   return null;
 }
 
-function sendToDiscoveryClient(ws, message) {
+function sendToDiscoveryClient(ws: DiscoveryClient, message: HostMessage) {
   if (ws.readyState === WebSocket.OPEN) {
     ws.send(JSON.stringify(message));
   }
 }
 
-function sendToAllDiscoveryClients(message) {
+function sendToAllDiscoveryClients(message: HostMessage) {
   if (discoveryServer === null) {
     return;
   }
   discoveryServer.clients.forEach((ws) => sendToDiscoveryClient(ws, message));
 }
 
-function handleDiscoveryClientMessage(ws, data, isBinary) {
+function handleDiscoveryClientMessage(ws: DiscoveryClient, data: Buffer, isBinary: boolean) {
   if (isBinary) {
     return;
   }
   let request;
   try {
     request = JSON.parse(data.toString('utf8'));
-  } catch (err) {
+  } catch (err: any) {
     sendToDiscoveryClient(ws, { type: 'error', message: 'invalid JSON' });
     return;
   }
@@ -677,50 +729,50 @@ function handleDiscoveryClientMessage(ws, data, isBinary) {
   sendToDiscoveryClient(ws, { type: 'sent' });
 }
 
-function onDiscoveryClient(state, ws) {
+function onDiscoveryClient(state: DiscoveryServerState, ws: DiscoveryClient) {
   state.clients.add(ws);
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
-  ws.on('message', (data, isBinary) => handleDiscoveryClientMessage(ws, data, isBinary));
+  ws.on('message', (data: Buffer, isBinary: boolean) => handleDiscoveryClientMessage(ws, data, isBinary));
   ws.on('close', () => state.clients.delete(ws));
   ws.on('error', () => { /* 'close' follows */ });
   knownDiscoveredDevices.forEach((device) => sendToDiscoveryClient(ws, { type: 'device', device }));
 }
 
-function stopDiscoveryServer(notify) {
+function stopDiscoveryServer(notify: boolean) {
   const state = discoveryServer;
   if (state === null) {
     return;
   }
   discoveryServer = null;
-  clearInterval(state.pingTimer);
+  clearInterval(state.pingTimer!);
   state.clients.forEach((ws) => {
-    try { ws.close(1001, 'server stopping'); } catch (err) { /* already gone */ }
+    try { ws.close(1001, 'server stopping'); } catch (err: any) { /* already gone */ }
   });
   state.clients.clear();
-  try { state.wss.close(); } catch (err) { /* already closed */ }
-  try { state.httpServer.close(); } catch (err) { /* not listening */ }
+  try { state.wss.close(); } catch (err: any) { /* already closed */ }
+  try { state.httpServer.close(); } catch (err: any) { /* not listening */ }
   if (notify) {
     sendMessage({ type: 'discoveryServerStopped' });
   }
 }
 
-function startDiscoveryServer(message) {
+function startDiscoveryServer(message: HostMessage) {
   stopDiscoveryServer(false);
 
   const port = Number.isInteger(message.port) && message.port >= 0 && message.port <= 65535
     ? message.port
     : DISCOVERY_SERVER_DEFAULT_PORT;
-  const state = {
-    httpServer: http.createServer((req, res) => {
+  const state: DiscoveryServerState = {
+    httpServer: http.createServer((req: IncomingMessage, res: ServerResponse) => {
       res.writeHead(426, { 'Content-Type': 'text/plain' });
       res.end('WebSocket only: ws://' + DISCOVERY_SERVER_HOST + ':<port>' + DISCOVERY_SERVER_PATH + '\n');
     }),
     wss: new WebSocket.Server({ noServer: true, maxPayload: DISCOVERY_SERVER_MAX_PAYLOAD }),
-    clients: new Set<any>(), // ws.WebSocket -- `ws` is require()d untyped here
+    clients: new Set<DiscoveryClient>(),
     pingTimer: null,
     allowedOrigins: (Array.isArray(message.allowedOrigins) ? message.allowedOrigins : [])
-      .filter((origin) => typeof origin === 'string' && origin.trim() !== '')
+      .filter((origin: string) => typeof origin === 'string' && origin.trim() !== '')
       .map(normalizeOrigin),
     token: typeof message.token === 'string' ? message.token : '',
   };
@@ -735,7 +787,7 @@ function startDiscoveryServer(message) {
     state.wss.handleUpgrade(req, socket, head, (ws) => onDiscoveryClient(state, ws));
   });
 
-  state.httpServer.on('error', (err) => {
+  state.httpServer.on('error', (err: NodeJS.ErrnoException) => {
     if (discoveryServer === state) {
       stopDiscoveryServer(false);
     }
@@ -756,15 +808,15 @@ function startDiscoveryServer(message) {
           return;
         }
         ws.isAlive = false;
-        try { ws.ping(); } catch (err) { /* closing */ }
+        try { ws.ping(); } catch (err: any) { /* closing */ }
       });
     }, DISCOVERY_SERVER_PING_INTERVAL_MS);
     state.pingTimer.unref();
-    sendMessage({ type: 'discoveryServerStarted', port: state.httpServer.address().port });
+    sendMessage({ type: 'discoveryServerStarted', port: (state.httpServer.address() as AddressInfo).port });
   });
 }
 
-function handleMessage(message) {
+function handleMessage(message: HostMessage) {
   switch (message.command) {
     case 'start':
       startDiscovery(message);
@@ -812,7 +864,7 @@ process.stdin.on('data', (chunk) => {
     inputBuffer = inputBuffer.slice(4 + length);
     try {
       handleMessage(JSON.parse(body));
-    } catch (err) {
+    } catch (err: any) {
       sendError(err);
     }
   }
@@ -823,7 +875,7 @@ process.stdin.on('end', () => {
   stopDiscovery();
   stopDiscoveryServer(false);
   wsConnections.forEach((ws) => {
-    try { ws.terminate(); } catch (err) { /* already gone */ }
+    try { ws.terminate(); } catch (err: any) { /* already gone */ }
   });
   wsConnections.clear();
   process.exit(0);

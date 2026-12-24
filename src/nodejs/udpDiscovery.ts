@@ -1,5 +1,8 @@
 'use strict';
 
+import type { RemoteInfo } from 'dgram';
+import type { UDPDiscoveryOptions } from './types/udpDiscovery';
+
 const dgram = require('dgram');
 const EventEmitter = require('events');
 // request.js/response.js/protocol.js live in ../sunapi/ (not this
@@ -64,7 +67,7 @@ const RESPONSE_MODE_SCAN_EXT = NMODE.DEF_RES_SCAN_EXT;
 class UDPDiscovery extends EventEmitter {
   [key: string]: any;
 
-  constructor(options: Record<string, any> = {}) {
+  constructor(options: UDPDiscoveryOptions = {}) {
     super();
     this.sendPort      = options.sendPort      || SEND_PORT;
     this.receivePort   = options.receivePort   || RECEIVE_PORT;
@@ -83,12 +86,12 @@ class UDPDiscovery extends EventEmitter {
 
     this._socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
 
-    this._socket.on('error', (err) => {
+    this._socket.on('error', (err: Error | null) => {
       this.emit('error', err);
       this.stop();
     });
 
-    this._socket.on('message', (msg, rinfo) => {
+    this._socket.on('message', (msg: Buffer, rinfo: RemoteInfo) => {
       // Verification step for the DEF_REQ_SCAN_EXT (6) request sent by
       // _sendDiscovery() below: §3.4.2 documents that this request opcode
       // draws a DEF_RES_SCAN_EXT (12) response. response.js's UdpResponse
@@ -143,7 +146,7 @@ class UDPDiscovery extends EventEmitter {
     this._socket.send(
       packet, 0, packet.length,
       this.sendPort, this.broadcastAddr,
-      (err) => { if (err) this.emit('error', err); else this.emit('sent'); }
+      (err: Error | null) => { if (err) this.emit('error', err); else this.emit('sent'); }
     );
   }
 
@@ -166,7 +169,7 @@ class UDPDiscovery extends EventEmitter {
    * today, so this is safe -- flagged here in case a future caller
    * expects raw bytes.
    */
-  _parseResponse(buf, rinfo) {
+  _parseResponse(buf: Buffer, rinfo: RemoteInfo) {
     const r = UdpResponse.parse(buf, rinfo);
     if (!r) return null;
 
