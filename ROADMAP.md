@@ -267,12 +267,6 @@ zones (see `MEMORY.md`'s time zone entries). Fits well with M1.
 records many latent bugs from the jQuery-era code. Undecided: all at once or folder by folder
 (easier after M1).
 
-### M6. Windows CI and native host tests
-
-CI runs on `ubuntu-latest` only, so the Windows path most users take (`install-host.ps1`, the `.bat`
-launcher, registry registration) is never run. Undecided: how much runs on `windows-latest`, and
-whether it joins M2.
-
 ## Distribution
 
 ### D1. Native host without a separate Node.js install

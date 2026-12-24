@@ -271,6 +271,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   it would break imports of other files in the package.
 - **Automated dependency updates** (ROADMAP M7): Dependabot, weekly for the root package. It needs
   `GH_PACKAGES_TOKEN` as a *Dependabot* secret too (`.github/dependabot.yml`).
+- **Windows CI** (ROADMAP M6): every push also builds and runs the unit tests on Windows, and installs,
+  starts and uninstalls the native host there and on Linux.
 
 ### Released
 
@@ -353,7 +355,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | How to split; which entries go | Proposed |
 | [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | One change or per library; Playback time zone tests | Proposed |
 | [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | All at once or by folder | Proposed |
-| [M6](ROADMAP.md#m6-windows-ci-and-native-host-tests) | Maintenance | Foundation | Windows CI and native host tests | Scope on `windows-latest`; join M2? | Proposed |
+| M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, next release ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
