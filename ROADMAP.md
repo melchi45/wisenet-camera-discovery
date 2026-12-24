@@ -348,11 +348,3 @@ re-verified on a real fisheye camera.
 copy uses `navigator.clipboard.writeText`, which needs no permission). `host_permissions` is
 `<all_urls>`. Store review (D2) looks at both. Undecided: whether `<all_urls>` can be narrowed, since
 camera addresses are arbitrary; and `notifications` stays if F12 is picked up.
-
-## Release
-
-### R1. Release v1.3.5 and refresh the README milestones
-
-PRs #49–#52 are merged but not released, and README's `### v1.3.4 (next release, ...)` heading and
-`### Next` paragraph still describe v1.3.4 as unreleased. Undecided: whether to release what is
-on `main` now, or wait for another item.
