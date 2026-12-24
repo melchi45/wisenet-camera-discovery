@@ -17,6 +17,15 @@
 | 1.1 | 2026-08-27 | Youngho Kim | Documented disabling `layout.improvedLayout` to stop a repeated console warning. |
 | 1.2 | 2026-08-28 | Youngho Kim | Added Title/Abstract/Author/Milestone/History metadata. |
 | 1.3 | 2026-09-01 | Youngho Kim | Added "The `ip` grouping's hub hierarchy" section: `/8`→`/16`→`/24` hub-to-hub chain, dedup via `hubSeen`, and the per-`/8`-root color-cycling change. |
+| 1.4 | 2026-12-25 | Youngho Kim | `src/shared-v2/` uses `vis-network` instead of the discontinued `vis` (ROADMAP M4). See "Library: `vis` and `vis-network`". |
+
+## Library: `vis` and `vis-network`
+
+The shipped page (`src/shared-v2/modules/discovery.ts`) imports `Network` and `DataSet` from
+`vis-network/standalone`, the maintained successor of `vis`; it brings its own CSS. `src/shared/`, kept
+only as the test baseline (ROADMAP M1), still uses `vis@4.20`. The API, options and events used here are
+the same in both, so "`vis.Network`" below means either; references to `node_modules/vis/dist/vis.js`
+describe the old one. TC-5 compares both pages, TC-115 (window-ui) clicks a node.
 
 ## Feasibility finding: `vis.Network` needed zero new dependencies
 

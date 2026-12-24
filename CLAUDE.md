@@ -233,8 +233,8 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   zoom-scrubber row plus one detail row per distinct Rule#, no charting library, replacing the
   vendored `vis` package's `vis.Timeline` used here previously. Read
   [`docs/event-timeline-component/`](docs/event-timeline-component/) (MRD/PRD/SRS/DESIGN/TC) before
-  changing its zoom/pan/row/coloring behavior. `vis` itself is still a real dependency — Star
-  Topology's `vis.Network` (`docs/star-topology/`) is unaffected and unchanged.
+  changing its zoom/pan/row/coloring behavior. Star Topology uses
+  `vis-network` (`docs/star-topology/`); `vis` and `moment` remain only for `src/shared/`.
 - `src/shared-v2/` is a from-scratch, independently-written reimplementation of `src/shared/`'s
   `window.html`/`window.ts`, built directly from a full SDD spec — read
   [`docs/window-ui/`](docs/window-ui/) (MRD/PRD/SRS/DESIGN/TC) before touching it; the

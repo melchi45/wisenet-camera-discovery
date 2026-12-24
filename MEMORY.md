@@ -4683,3 +4683,13 @@ ROADMAP F3, F28, F20, M5; window-ui SRS FR-2.12, FR-12.13, FR-6.16.
   sent one. The conflict badge then appears with the next round, not at once.
 - **`onmeta()` used `evt.currentTarget`**, which the player package never sets: the event edge tracker's
   per-player scope was always empty. It uses `evt.target` now.
+
+## `vis` -> `vis-network`, `moment` removed from the shipped page (2026-12-25)
+
+ROADMAP M4. `src/shared/` keeps both until M1, so they stay in `package.json`.
+
+- Playback works at fixed UTC offsets only (the device reports an offset, not a zone), so ~40 lines of
+  `fixedOffsetTime.ts` replace `moment`. `tests/unit/fixed-offset-time.test.js` holds the two equal; keep it
+  as long as `moment` is installed.
+- `vis-network/standalone` includes its peer dependencies and injects its CSS. npm 7+ installs the peers
+  anyway, which is why `package-lock.json` gained more than one package.
