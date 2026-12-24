@@ -414,18 +414,6 @@ function buildSharedV2({ dev = false } = {}) {
     path.join(ROOT, 'src', 'component', 'event-timeline', 'event-timeline.css'),
     path.join(DIST_SHARED_V2, 'css', 'event-timeline.css')
   );
-  // node_modules/vis is still needed here -- src/shared-v2/'s Star Topology
-  // view (renderDiscoveryTopology(), docs/star-topology/) uses vis.Network,
-  // a separate part of the same vendored package; only the Playback
-  // timeline (vis.Timeline) was replaced by the component above.
-  copyFile(
-    path.join(ROOT, 'node_modules', 'vis', 'dist', 'vis.css'),
-    path.join(DIST_SHARED_V2, 'external-lib', 'vis', 'vis.css')
-  );
-  copyDir(
-    path.join(ROOT, 'node_modules', 'vis', 'dist', 'img'),
-    path.join(DIST_SHARED_V2, 'external-lib', 'vis', 'img')
-  );
   copyFile(
     path.join(ROOT, 'node_modules', '@melchi45', 'rtsp-over-websocket', 'dist', 'player', 'rtsp-over-websocket.esm.js'),
     path.join(DIST_SHARED_V2, 'external-lib', 'rtsp-over-websocket', 'rtsp-over-websocket.esm.js')

@@ -12,7 +12,6 @@
 // conventions (the discovery table/topology and Video Source/Profile list
 // already render dynamically from data for the same reason).
 
-import moment from 'moment';
 
 export interface MountCalendarOptions {
   /** id of an existing, empty container element. */
@@ -119,8 +118,8 @@ export function mountCalendar(config: MountCalendarOptions): CalendarController 
     const grid = document.createElement('div');
     grid.className = 'calendar-grid';
 
-    const daysInMonth = moment({ year, month: month - 1 }).daysInMonth();
-    const firstWeekday = moment({ year, month: month - 1, day: 1 }).day();
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const firstWeekday = new Date(year, month - 1, 1).getDay();
 
     for (let i = 0; i < firstWeekday; i += 1) {
       const blank = document.createElement('span');

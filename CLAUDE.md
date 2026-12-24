@@ -49,6 +49,8 @@ npm run clean               # removes dist/ and build/
 npm run test:unit           # builds dist/nodejs/ + build/node/, then node:test over tests/sunapi/ and tests/unit/
                             # (SUNAPI wire format, SIP call status channel, native-host WS Digest proxy) --
                             # run by CI (.github/workflows/ci.yml) and release.yml
+npm run test:native-host    # install script -> host started from its manifest -> uninstall script, on this OS
+                            # -- needs `npm run build` first; on Windows it runs in CI only (real registry)
 npm run test:equivalence    # Playwright tests/window-ui-equivalence/ -- needs `npm run build` first
 ```
 
@@ -231,8 +233,8 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   zoom-scrubber row plus one detail row per distinct Rule#, no charting library, replacing the
   vendored `vis` package's `vis.Timeline` used here previously. Read
   [`docs/event-timeline-component/`](docs/event-timeline-component/) (MRD/PRD/SRS/DESIGN/TC) before
-  changing its zoom/pan/row/coloring behavior. `vis` itself is still a real dependency — Star
-  Topology's `vis.Network` (`docs/star-topology/`) is unaffected and unchanged.
+  changing its zoom/pan/row/coloring behavior. Star Topology uses
+  `vis-network` (`docs/star-topology/`); `vis` and `moment` remain only for `src/shared/`.
 - `src/shared-v2/` is a from-scratch, independently-written reimplementation of `src/shared/`'s
   `window.html`/`window.ts`, built directly from a full SDD spec — read
   [`docs/window-ui/`](docs/window-ui/) (MRD/PRD/SRS/DESIGN/TC) before touching it; the

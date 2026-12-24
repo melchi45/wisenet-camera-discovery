@@ -28,6 +28,7 @@
     "build:shared-v2": "node scripts/build.js shared-v2",
     "build:shared-v2:dev": "node scripts/build.js shared-v2:dev",
     "test:unit": "node scripts/build.js node && node --test \"tests/sunapi/**/*.test.js\" \"tests/unit/**/*.test.js\"",
+    "test:native-host": "node --test \"tests/native-host/**/*.test.js\"",
     "test:equivalence": "playwright test",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true});require('fs').rmSync('build',{recursive:true,force:true})\"",
     "start": "node scripts/build.js node && node scripts/build.js shared-v2 && node dist/nodejs/examples/server.js"
@@ -40,6 +41,7 @@
     "moment": "^2.31.0",
     "moment-timezone": "^0.5.48",
     "vis": "^4.20.1-SNAPSHOT",
+    "vis-network": "^10.3.7",
     "ws": "^8.23.2"
   },
   "devDependencies": {

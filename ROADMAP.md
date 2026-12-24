@@ -241,13 +241,10 @@ which old entries can go.
 
 ### M4. Replace dated libraries
 
-- `vis@4.20.1-SNAPSHOT` is discontinued and now serves only Star Topology's `vis.Network`
-  (docs/star-topology/); `vis-network` is its maintained successor.
-- `moment` / `moment-timezone` are in maintenance mode; `Intl` (and `Temporal` where available)
-  can cover the Playback time zone handling.
+Done: the shipped page (`src/shared-v2/`) no longer uses `vis` or `moment`.
 
-Undecided: one change or one per library, and the regression tests needed around Playback time
-zones (see `MEMORY.md`'s time zone entries). Fits well with M1.
+Still open: removing both from `package.json`. Only `src/shared/`, the test baseline, needs them, so
+that comes with M1.
 
 ### M5. Stricter type checking and a linter
 
@@ -256,12 +253,6 @@ Done: `src/shared-v2/` compiles with `"strict": true`.
 Still open: the Node.js side (`src/sunapi/`, `src/nodejs/`, the native host; about 200 errors),
 `background.ts` (about 10), and `src/shared/` (leave until M1). There is no ESLint/Prettier config.
 Undecided: which linter and rules.
-
-### M6. Windows CI and native host tests
-
-CI runs on `ubuntu-latest` only, so the Windows path most users take (`install-host.ps1`, the `.bat`
-launcher, registry registration) is never run. Undecided: how much runs on `windows-latest`, and
-whether it joins M2.
 
 ## Distribution
 
