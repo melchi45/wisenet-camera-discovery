@@ -1,6 +1,7 @@
 // Toolbar -- SRS FR-1.
 
 import { mountSwitch } from '../../component/switch/switch';
+import { translateElement } from '../../component/i18n/i18n';
 import { isExtensionBridgeMode, startExtensionBridge, stopExtensionBridge } from './extensionBridge';
 
 declare var socket: any;
@@ -133,10 +134,10 @@ function changedarkmode(this: HTMLInputElement): void {
   if (isDark) {
     document.documentElement.setAttribute('data-theme', 'dark');
     icon.src = 'https://img.icons8.com/emoji/32/000000/crescent-moon-emoji.png';
-    label.textContent = 'Dark Mode';
+    translateElement(label, 'toolbar.darkMode');
   } else {
     document.documentElement.setAttribute('data-theme', 'light');
     icon.src = 'https://img.icons8.com/offices/32/ffffff/sun.png';
-    label.textContent = 'Light Mode';
+    translateElement(label, 'toolbar.lightMode');
   }
 }

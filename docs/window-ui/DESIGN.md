@@ -154,6 +154,7 @@
 | 2.37 | 2026-12-23 | Youngho Kim | SRS.md v3.14 FR-12.12: new `modules/startupWindowSettings.ts`, mounted from `debugPanels.ts` before FR-12.11's section; `background.ts` gains `OPEN_WINDOW_ON_STARTUP_KEY` + a `chrome.runtime.onStartup` listener, and `createAppWindow()`/`openAppWindow()` take an optional `minimized`. New "FR-12.12" section and deviation entry below. |
 | 2.38 | 2026-12-24 | Youngho Kim | SRS.md v3.15 FR-4.12.6: new `modules/cameraCertificate.ts` (`cameraCertificateUrl()`, `cameraAddressFromTarget()`, `openCameraCertificatePage()`, `setupCameraCertificateAction()`, `setCameraCertificateActionVisible()`, `mountCameraCertificateSettings()`); `window.html` gains `#camera_accept_certificate` under `#connection_hint`; `connectionPanel.ts`'s `describeConnectionFailure()` returns `certificate: true` for an unreachable https:// target and `setStatus()` hides the button; `debugPanels.ts` mounts the Settings section last, on every page; `staticDemo.ts`'s banner text. See "FR-4.12.6". |
 | 2.39 | 2026-12-24 | Youngho Kim | SRS.md v3.16 FR-7.6: no page change -- `playback.ts`'s existing `onDoubleClick` now also receives event-list double-clicks from the component (event-timeline FR-28, DESIGN v2.30). |
+| 2.40 | 2026-12-24 | Youngho Kim | SRS.md v3.17 FR-16: new `src/component/i18n/` (see `docs/i18n-component/`); `window.ts` initializes it first; `window.html` gains `data-i18n*` attributes (the automatic-discovery text moved into a `<span>`); `toolbar.ts`, `session.ts`, `connectionPanel.ts`, `startupWindowSettings.ts`, `localDiscoveryServerSettings.ts`, `cameraCertificate.ts` build text through `t()`/`translateElement()`. `connectionPanel.ts`'s `setStatus()` now takes text/hint functions so a language change can re-render them. `playwright.config.ts` pins `locale: 'en-US'`. See "FR-16". |
 
 ## `src/shared-v2/` module structure
 
@@ -1432,6 +1433,23 @@ for empty track) and then seeks only when `canSeekInSession()` holds (PLAYING an
 opened without an end time, captured as `playingSession.hasEnd`); otherwise `restartPlayback()`
 stops if needed and presses Play once STOPPED. The bumped selection version keeps FR-6.9's resume
 from overriding the pick.
+
+## FR-16: UI language (`src/shared-v2/` only)
+
+The mechanism is [`docs/i18n-component/DESIGN.md`](../i18n-component/DESIGN.md). Page-side notes:
+
+- `initI18n()` runs first in `DOMContentLoaded`, so modules that build text read the chosen language
+  from the start; only text already on screen needs re-rendering on a change.
+- `connectionPanel.ts` keeps the status line's text and hint as functions (`statusText`/`statusHint`)
+  and re-renders them, the device summary and the recent-device chips from `onLocaleChanged()`.
+  `describeConnectionFailure()` is called again on re-render with the target captured at failure time,
+  so editing the hostname afterwards doesn't change the message.
+- Settings sections built in code (`startupWindowSettings.ts`, `localDiscoveryServerSettings.ts`,
+  `cameraCertificate.ts`, `settings-dashboard.ts`) use `translateElement()`; only the local discovery
+  server's status line, composed from state, re-renders from `onLocaleChanged()`.
+- English stays byte-identical (FR-16.5), and `playwright.config.ts` pins the browser to `en-US`
+  because the default setting is Auto: on a non-English machine the equivalence specs would otherwise
+  compare a translated page with the English legacy page.
 
 ## Deviations from legacy behavior (intentional, listed so equivalence tests don't chase them)
 

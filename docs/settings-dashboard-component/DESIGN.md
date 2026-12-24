@@ -18,6 +18,7 @@
 | 1.2 | 2026-12-16 | Youngho Kim | SRS FR-10: third store `getOnvifToastSettings()`/`setOnvifToastSettings()`/`onOnvifToastSettingsChanged()` and three more form rows, consumed by `src/shared-v2/modules/onvifEventToast.ts`. |
 | 1.3 | 2026-12-23 | Youngho Kim | Noted the one section in `#settings_form` that is not this component's: `src/shared-v2/modules/localDiscoveryServerSettings.ts` (window-ui FR-12.11) appends an extension-only section backed by `chrome.storage`, not this store. See "Sections owned by other modules". |
 | 1.4 | 2026-12-23 | Youngho Kim | A second section in `#settings_form` that is not this component's: `src/shared-v2/modules/startupWindowSettings.ts` (window-ui FR-12.12) appends an extension-only "Browser startup" section stored in `chrome.storage.local`, before the FR-12.11 one. This component is unchanged. |
+| 1.5 | 2026-12-24 | Youngho Kim | SRS FR-11: fourth store `getUiLanguageSetting()`/`setUiLanguageSetting()`/`onUiLanguageSettingChanged()` and the Language section, rendered first; every label goes through `../i18n-component/`'s `translateElement()`. The store only persists; applying the language is the page's job (`window.ts`). |
 
 ## Sections owned by other modules
 

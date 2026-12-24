@@ -14,6 +14,8 @@
 // native host there, and the nodejs example server already IS a WS /discover
 // server.
 
+import { onLocaleChanged, t, translateAttribute, translateElement, type MessageKey } from '../../component/i18n/i18n';
+
 declare var chrome: any;
 declare var IS_EXTENSION: boolean;
 
@@ -51,33 +53,33 @@ function generateToken(): string {
 /** Pure: the status line text for a stored status + the enabled setting. */
 export function describeLocalDiscoveryServerStatus(status: any, enabled: boolean): string {
   if (!enabled) {
-    return 'Off';
+    return t('settings.lds.off');
   }
   if (!status || typeof status.state !== 'string') {
-    return 'Waiting for the native host (automatic discovery must be on)';
+    return t('settings.lds.waitingForHost');
   }
   switch (status.state) {
     case 'running':
-      return `Running on ws://127.0.0.1:${status.port}/discover`;
+      return t('settings.lds.running', { port: status.port });
     case 'starting':
-      return `Starting on port ${status.port}...`;
+      return t('settings.lds.starting', { port: status.port });
     case 'waiting-for-host':
-      return 'Waiting for the native host (automatic discovery must be on)';
+      return t('settings.lds.waitingForHost');
     case 'error':
       return status.code === 'EADDRINUSE'
-        ? 'Port already in use (another browser or program is using it)'
-        : `Error: ${status.message || status.code || 'unknown'}`;
+        ? t('settings.lds.portInUse')
+        : t('settings.lds.error', { message: status.message || status.code || 'unknown' });
     default:
-      return 'Off';
+      return t('settings.lds.off');
   }
 }
 
-function makeRow(labelText: string, input: HTMLElement, inputId: string): HTMLDivElement {
+function makeRow(labelKey: MessageKey, input: HTMLElement, inputId: string): HTMLDivElement {
   const row = document.createElement('div');
   row.className = 'sd-settings-row';
   const label = document.createElement('label');
   label.htmlFor = inputId;
-  label.textContent = labelText;
+  translateElement(label, labelKey);
   row.append(label, input);
   return row;
 }
@@ -97,7 +99,7 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   section.className = 'sd-settings-section';
 
   const heading = document.createElement('h3');
-  heading.textContent = 'Local WebSocket discovery server';
+  translateElement(heading, 'settings.lds.heading');
 
   const enabledInput = document.createElement('input');
   enabledInput.type = 'checkbox';
@@ -113,7 +115,7 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   const originsInput = document.createElement('textarea');
   originsInput.id = 'settings_lds_allowed_origins';
   originsInput.rows = 3;
-  originsInput.placeholder = 'One origin per line, e.g. https://example.com';
+  translateAttribute(originsInput, 'placeholder', 'settings.lds.allowedOriginsPlaceholder');
 
   const tokenInput = document.createElement('input');
   tokenInput.type = 'text';
@@ -122,11 +124,11 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   const copyButton = document.createElement('button');
   copyButton.type = 'button';
   copyButton.id = 'settings_lds_token_copy';
-  copyButton.textContent = 'Copy';
+  translateElement(copyButton, 'settings.lds.copy');
   const regenerateButton = document.createElement('button');
   regenerateButton.type = 'button';
   regenerateButton.id = 'settings_lds_token_regenerate';
-  regenerateButton.textContent = 'Regenerate';
+  translateElement(regenerateButton, 'settings.lds.regenerate');
   const tokenControls = document.createElement('div');
   tokenControls.className = 'sd-settings-inline';
   tokenControls.append(tokenInput, copyButton, regenerateButton);
@@ -137,16 +139,14 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
 
   const hint = document.createElement('p');
   hint.className = 'sd-settings-hint';
-  hint.textContent = 'Sends discovered devices to other programs over ws://127.0.0.1:<port>/discover, alongside the extension\'s own channels. '
-    + 'Browser pages must be listed under Allowed origins; programs without an Origin header (desktop apps, scripts) connect with ?token=<token>. '
-    + 'Runs only while automatic discovery is on.';
+  translateElement(hint, 'settings.lds.hint');
 
   section.append(
     heading,
-    makeRow('Enable server', enabledInput, enabledInput.id),
-    makeRow('Port', portInput, portInput.id),
-    makeRow('Allowed origins', originsInput, originsInput.id),
-    makeRow('Token', tokenControls, tokenInput.id),
+    makeRow('settings.lds.enabled', enabledInput, enabledInput.id),
+    makeRow('settings.lds.port', portInput, portInput.id),
+    makeRow('settings.lds.allowedOrigins', originsInput, originsInput.id),
+    makeRow('settings.lds.token', tokenControls, tokenInput.id),
     statusText,
     hint,
   );
@@ -160,7 +160,7 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     portInput.value = String(current.port);
     originsInput.value = current.allowedOrigins.join('\n');
     tokenInput.value = current.token;
-    statusText.textContent = 'Status: ' + describeLocalDiscoveryServerStatus(lastStatus, current.enabled);
+    statusText.textContent = t('settings.lds.status', { status: describeLocalDiscoveryServerStatus(lastStatus, current.enabled) });
   }
 
   function save(next: LocalDiscoveryServerSettings): void {
@@ -214,5 +214,8 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
       render();
     }
   });
+  // The status line is built from state, so it re-renders on a language
+  // change; the rest is marked by translateElement().
+  onLocaleChanged(render);
   render();
 }

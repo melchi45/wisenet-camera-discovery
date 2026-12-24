@@ -1,0 +1,48 @@
+# SRS — UI Translation (i18n) Component
+
+| | |
+|---|---|
+| Title | UI Translation (i18n) Component — Software Requirements Specification (SRS) |
+| Abstract | Functional requirements for src/component/i18n/ and its Settings section. |
+| Status | Implemented (phase 1) |
+| Author | Youngho Kim |
+| Milestone | Next release (on `main` after v1.3.5) |
+| Related docs | [MRD](MRD.md) · [PRD](PRD.md) · [SRS](SRS.md) · [DESIGN](DESIGN.md) · [TC](TC.md) |
+
+## History
+
+| Version | Date | Author | Description |
+|---|---|---|---|
+| 1.0 | 2026-12-24 | Youngho Kim | Initial SRS (ROADMAP F9, phase 1). |
+
+## Functional requirements
+
+- **FR-1 (tables)**: `src/component/i18n/messages/en.ts` is the source table. Every other table is
+  `Record<MessageKey, string>`, so a missing key fails the build; `messages/index.ts` lists each
+  language once in `LANGUAGES` (code + own name, in Settings order) and `TABLES`. There are 16 to 25
+  languages. Every table keeps each English `{placeholder}` exactly.
+- **FR-2 (English unchanged)**: `en.ts` values equal the text the page showed before translation;
+  markup text equals its key's English value.
+- **FR-3 (lookup)**: `t(key, params?)` returns the current language's text, falling back to English,
+  with `{name}` replaced from `params` (a placeholder with no value stays as is).
+- **FR-4 (markup)**: `applyTranslations(root)` rewrites `textContent` of `[data-i18n]` and the
+  `title`/`placeholder`/`aria-label` attributes named by `data-i18n-title`/`-placeholder`/
+  `-aria-label`. Only leaf elements carry `data-i18n`. Unknown keys are left alone.
+- **FR-5 (built text)**: `translateElement(el, key)`/`translateAttribute(el, attr, key)` set the text
+  and the matching `data-i18n*` attribute, so later language changes rewrite it. Text built from
+  state (status line, device summary, recent chips, local discovery server status) re-renders from
+  `onLocaleChanged()`.
+- **FR-6 (resolution)**: setting `auto` takes the first entry of `navigator.languages` that
+  `matchLocale()` maps to a table, else `en`. `matchLocale()`: exact code (case-insensitive); `zh`
+  with `Hant`/`TW`/`HK`/`MO` → `zh-TW`, other `zh` → `zh-CN`; `pt*` → `pt-BR`; otherwise the base
+  subtag. While `auto`, a `languagechange` event re-resolves.
+- **FR-7 (apply)**: `initI18n(setting)` runs first in `window.ts`'s `DOMContentLoaded` handler,
+  before any module builds text; `setLanguage(setting)` applies a change, sets `<html lang>`, runs
+  `applyTranslations(document)`, then the listeners.
+- **FR-8 (setting)**: `settings-dashboard.ts` stores the choice under `localStorage`
+  `wisenet-ui-language` (`getUiLanguageSetting`/`setUiLanguageSetting`/`onUiLanguageSettingChanged`;
+  unknown values read as `auto`). `mountSettingsForm()` puts `#settings_language` first: an
+  `<h3>`, `#settings_language_select` (`auto`, then every `LANGUAGES` entry under its own name with
+  `lang` set) and a hint. Changing it saves and applies at once.
+- **FR-9 (not translated)**: camera/SUNAPI error messages passed through as hints, URLs, model
+  names and log lines stay as they are.

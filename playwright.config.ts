@@ -27,6 +27,11 @@ export default defineConfig({
   timeout: 30000,
   use: {
     ignoreHTTPSErrors: true,
+    // The src/shared-v2/ page picks its UI language from the browser when the
+    // setting is Auto (docs/i18n-component/). The equivalence specs compare
+    // English text with the legacy page, so the browser is pinned to English;
+    // i18n.spec.ts opens its own contexts with other locales.
+    locale: 'en-US',
   },
   webServer: [
     {

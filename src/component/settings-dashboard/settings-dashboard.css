@@ -95,3 +95,15 @@
   color: var(--text-muted);
   font-size: 1.05rem;
 }
+
+/* The Language section (docs/i18n-component/) opens the form, so it has
+   no divider above it. */
+.sd-settings-form > .sd-settings-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.sd-settings-row select {
+  min-width: 100px;
+}

@@ -1,0 +1,30 @@
+# TC — UI Translation (i18n) Component
+
+| | |
+|---|---|
+| Title | UI Translation (i18n) Component — Test Cases (TC) |
+| Abstract | Test cases for UI translation and the Language setting. |
+| Status | Implemented (phase 1) |
+| Author | Youngho Kim |
+| Milestone | Next release (on `main` after v1.3.5) |
+| Related docs | [MRD](MRD.md) · [PRD](PRD.md) · [SRS](SRS.md) · [DESIGN](DESIGN.md) · [TC](TC.md) |
+
+## History
+
+| Version | Date | Author | Description |
+|---|---|---|---|
+| 1.0 | 2026-12-24 | Youngho Kim | Initial TC (ROADMAP F9, phase 1). |
+
+Page tests: `tests/window-ui-equivalence/i18n.spec.ts` (new page only), run with
+`npx playwright test tests/window-ui-equivalence/i18n.spec.ts` after `npm run build`. Unit tests:
+`tests/unit/i18n.test.js` (`npm run test:unit`).
+
+| ID | Title | Preconditions | Steps | Expected result |
+|---|---|---|---|---|
+| TC-I18N-1 | English browser | Browser `en-US`, nothing stored | Open the page; open ⚙️ | `<html lang="en">`; English text; select shows Auto (FR-2, FR-6, FR-8). |
+| TC-I18N-2 | Choose Korean, reload, back to English | Browser `en-US` | Select 한국어; check text; reload; select English | Korean text in markup, status line, placeholder, aria-label and settings sections; kept after reload; English text back after English (FR-4, FR-5, FR-7, FR-8). |
+| TC-I18N-3 | Auto follows the browser | Browsers `ko-KR`, `zh-HK`, `zh-CN`, `pt-PT`, `ar-EG` | Open the page | `lang` and text are `ko`, `zh-TW`, `zh-CN`, `pt-BR`, `en` (FR-6). |
+| TC-I18N-4 | Text set later follows the language | Korean chosen | Collapse the list; reveal the password; choose English | Korean "Show list" and "Hide password"; both English after switching (FR-5). |
+| TC-I18N-5 | Every language applies | Browser `en-US` | Select each language in turn | Options are Auto plus `LANGUAGES` in order; each sets `lang` and its table's text (FR-1, FR-7). |
+| TC-I18N-U1 | Tables complete | — | Unit test | 16–25 languages; every table has en's keys, non-empty, same placeholders (FR-1). |
+| TC-I18N-U2 | Resolution | — | Unit test | `resolveLocale`/`matchLocale`/`normalizeLanguageSetting` cases, `t()` placeholders (FR-3, FR-6). |
