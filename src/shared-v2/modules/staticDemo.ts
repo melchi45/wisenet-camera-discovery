@@ -9,7 +9,8 @@
 // the page, so socket.ts's `/discover` WebSocket and toolbar.ts's `/settings`
 // fetch both fail, and an https:// page cannot reach http:// cameras (mixed
 // content). The banner says so instead of leaving an empty discovery table
-// unexplained. Since FR-1.6 the device list can still come from the installed
+// unexplained, and (FR-4.12.6) points at the ⚙️ certificate step an https://
+// camera needs. Since FR-1.6 the device list can still come from the installed
 // extension (extensionBridge.ts), and the banner text follows that
 // connection's state. It sits inside #app_header (not as a new <body>
 // sibling), so the header/#container height budget in window.css is unchanged.
@@ -24,20 +25,25 @@ export function isStaticDemo(): boolean {
 
 export type StaticDemoBannerState = 'unavailable' | 'connected' | 'connected-ws' | 'disconnected';
 
+// FR-4.12.6: an https:// camera is reachable from this https:// page once the
+// browser trusts its certificate (the camera answers CORS for the Pages
+// origin); an http:// camera is mixed content and never is.
+const CAMERA_TEXT =
+  'To connect to an https:// camera, accept its certificate first (⚙️ → Camera certificate) and allow ' +
+  'local network access when the browser asks; http:// cameras cannot be reached from this page.';
+
 const BANNER_TEXT: Record<StaticDemoBannerState, string> = {
   unavailable:
-    'Static demo (GitHub Pages): device discovery and camera access are not available here. ' +
+    'Static demo (GitHub Pages): device discovery is not available here. ' +
     'Install the Wisenet Chrome/Edge extension (and, for other browsers, turn on its Local WebSocket ' +
-    'discovery server) to list devices here, or use "npm run start" on your LAN.',
+    'discovery server) to list devices here, or use "npm run start" on your LAN. ' + CAMERA_TEXT,
   connected:
-    'Static demo (GitHub Pages): device list and discovery come from the Wisenet extension. ' +
-    'Camera access is not available here.',
+    'Static demo (GitHub Pages): device list and discovery come from the Wisenet extension. ' + CAMERA_TEXT,
   'connected-ws':
     'Static demo (GitHub Pages): device list and discovery come from the local WebSocket discovery ' +
-    'server (ws://127.0.0.1). Camera access is not available here.',
+    'server (ws://127.0.0.1). ' + CAMERA_TEXT,
   disconnected:
-    'Static demo (GitHub Pages): disconnected. ' +
-    'Click Start Discovery to reconnect. Camera access is not available here.',
+    'Static demo (GitHub Pages): disconnected. Click Start Discovery to reconnect. ' + CAMERA_TEXT,
 };
 
 export function setupStaticDemoBanner(): void {

@@ -152,6 +152,7 @@
 | 2.35 | 2026-12-23 | Youngho Kim | SRS.md v3.12 FR-7.9.13: `playback.ts` labels the overview "Day overview", passes `formatAxisLabel`/`utcOffsetMinutes` (new `playbackTimeZone.ts` `playbackDisplayOffsetMinutes()`), colours a Rule's lane by `kindColorClass()` before the Rule-number palette, and `movePlayheadIfIdle()` (called from `applyItemToSelectedTime()`/`applyInstantToSelectedTime()`) moves the playhead to a selection unless PLAYING/PAUSED. The look itself is the component's (event-timeline DESIGN v2.29). |
 | 2.36 | 2026-12-23 | Youngho Kim | SRS.md v3.13 FR-1.7: new `modules/localWsBridge.ts` (`startLocalWsBridge()`/`stopLocalWsBridge()`, `toDiscoveryResult()`, `localWsPortFromQuery()`); `extensionBridge.ts` picks the source (`bridgeTransportFromQuery()`, fallback in `extensionUnavailable()`); `staticDemo.ts` banner state `connected-ws`. Deviation entry below. |
 | 2.37 | 2026-12-23 | Youngho Kim | SRS.md v3.14 FR-12.12: new `modules/startupWindowSettings.ts`, mounted from `debugPanels.ts` before FR-12.11's section; `background.ts` gains `OPEN_WINDOW_ON_STARTUP_KEY` + a `chrome.runtime.onStartup` listener, and `createAppWindow()`/`openAppWindow()` take an optional `minimized`. New "FR-12.12" section and deviation entry below. |
+| 2.38 | 2026-12-24 | Youngho Kim | SRS.md v3.15 FR-4.12.6: new `modules/cameraCertificate.ts` (`cameraCertificateUrl()`, `cameraAddressFromTarget()`, `openCameraCertificatePage()`, `setupCameraCertificateAction()`, `setCameraCertificateActionVisible()`, `mountCameraCertificateSettings()`); `window.html` gains `#camera_accept_certificate` under `#connection_hint`; `connectionPanel.ts`'s `describeConnectionFailure()` returns `certificate: true` for an unreachable https:// target and `setStatus()` hides the button; `debugPanels.ts` mounts the Settings section last, on every page; `staticDemo.ts`'s banner text. See "FR-4.12.6". |
 
 ## `src/shared-v2/` module structure
 
@@ -654,6 +655,30 @@ Control
     `noteSunapiInitFailed()` maps it to the `attention` phase with one line naming the field
     (`MISSING_FIELD`, keyed by the error's message) and marks that input `aria-invalid`; the old red
     "Missing connection details" + raw "Invalid User Password" hint said the same thing twice.
+- **FR-4.12.6: Camera certificate help (v2.38).** `modules/cameraCertificate.ts`.
+  - Why a button and not a fix: on the GitHub Pages origin the camera (TNM-C2712TDR, checked
+    2026-12-24) already answers CORS correctly — `Access-Control-Allow-Origin: https://melchi45.github.io`,
+    credentials allowed, `WWW-Authenticate` exposed. Two browser gates stop the request before page code
+    sees it: the certificate (`net::ERR_CERT_COMMON_NAME_INVALID`), and Local Network Access (a public
+    origin requesting 192.168.x.x; `navigator.permissions.query({name: 'local-network-access'})` read
+    `prompt`). Measured in Edge Canary with the static-demo build served as that origin: certificate
+    accepted but LNA not granted → `attributes.cgi` held, then cancelled (`net::ERR_ABORTED`) and the
+    card said "Camera not reachable"; both allowed → SUNAPI connected and live video played (2592×1944).
+    Neither gate can be lifted from the page, so the page only opens the camera's address and words the
+    hints.
+  - The player's `SunapiClient` also sends `XClient: XMLHttpRequest`, which this camera's
+    `Access-Control-Allow-Headers` does not list. Dropping it made no difference once LNA was the
+    blocker, and with LNA granted the chain succeeded with it, so it was left alone.
+  - The button's visibility is owned by `setStatus()` (always hides) and `noteSunapiInitFailed()` (shows
+    when `describeConnectionFailure()` says `certificate: true`), so connecting, success, Off and an
+    AuthError all clear it without extra bookkeeping.
+  - `cameraCertificateUrl()` builds the URL through `new URL('https://' + host)` and returns only its
+    `origin + '/'`, so a typed or pasted value can never open anything but an https:// origin.
+  - The Settings field is refilled from `#hostname`/`#port`/`#https_radio` by a capture-phase click
+    listener on `#settings_button`, which runs before the dashboard opens; an http port (80, 8080) is
+    not where the certificate is served, so it is dropped.
+  - `.connection-certificate-action[hidden]` restates `display: none`; the input gets an inline 220px
+    width because `.sd-settings-row input` (settings-dashboard component CSS) is sized for numbers.
 - **Double-click.** Its two clicks select and then deselect the row (FR-2.5's toggle), so the
   `dblclick` handler selects it again before connecting.
 - **Recent devices never store credentials**, and a chip goes through the same row-selection function

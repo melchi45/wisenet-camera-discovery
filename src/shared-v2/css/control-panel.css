@@ -22,6 +22,17 @@
   margin-top: 6px;
 }
 
+/* FR-4.12.6: under the hint, only after an https:// connection that never
+   completed. Without this the [hidden] attribute would lose to a later
+   display rule on buttons. */
+.connect-card > .connection-certificate-action {
+  margin-top: 8px;
+}
+
+.connection-certificate-action[hidden] {
+  display: none;
+}
+
 /* FR-4.12.5: label-above grid form. Target row and account row stack; on
    a wide card they sit side by side. */
 .connect-fields {

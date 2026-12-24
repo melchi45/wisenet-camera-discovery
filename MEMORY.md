@@ -4599,3 +4599,28 @@ window and sat under the "Day overview" row header, which intercepted the click 
 - Reproduce CI's zone locally with `$env:TZ = 'UTC'; npx playwright test` (PowerShell): it reproduced the CI
   failure here (the mock server follows `TZ`). Run the suite under both UTC and the machine's own zone after touching
   anything time-related in the mock or in `playbackTimeZone.ts`.
+
+## GitHub Pages demo could not reach a camera: two browser gates, not CORS (2026-12-24)
+
+Reported as `strict-origin-when-cross-origin` on `https://<camera>/stw-cgi/attributes.cgi`. That is only the
+Referrer-Policy DevTools shows for the request, not the error. window-ui FR-4.12.6 (certificate button + ⚙️
+"Camera certificate" section) came out of it.
+
+- **CORS was never the problem.** The camera (TNM-C2712TDR) answers `Access-Control-Allow-Origin:
+  https://melchi45.github.io` with credentials and exposes `WWW-Authenticate` (checked with curl, Origin set).
+- **Gate 1, certificate:** `net::ERR_CERT_COMMON_NAME_INVALID` (self-signed, not issued for the IP).
+- **Gate 2, Local Network Access:** a public https:// origin requesting 192.168.x.x is held until the user allows
+  "access devices on your local network" (`navigator.permissions.query({name:'local-network-access'})` →
+  `prompt`). With the certificate ignored but LNA not granted, the player's XHR came back `canceled`
+  (`net::ERR_ABORTED`) and the card said "Camera not reachable" — the same text as a rejected certificate, so it
+  looked like the certificate step "didn't work". With `ctx.grantPermissions(['local-network-access'])` too, SUNAPI
+  connected and live video played.
+- **Playwright's `page.on('console')` showed neither cause.** Use a CDP session (`Network.loadingFailed`,
+  `Log.entryAdded`) and a direct `fetch` from the page per variant, with a per-case timeout: an LNA-held request
+  never settles on its own in a headed test browser.
+- The player's `SunapiClient` sends `XClient: XMLHttpRequest`, which the camera's `Access-Control-Allow-Headers`
+  does not list; it was not the blocker (the chain succeeded with it once LNA was granted). Don't "fix" it as the
+  cause of this report.
+- Reproduce the Pages origin locally: build with `WISENET_STATIC_DEMO=1 npm run build:shared-v2`, copy
+  `dist/nodejs/examples/public/` aside, rebuild without the variable, and serve the copy through
+  `ctx.route('https://melchi45.github.io/wisenet-camera-discovery/**')` in a headed Edge Canary.
