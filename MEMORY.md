@@ -4624,3 +4624,11 @@ Referrer-Policy DevTools shows for the request, not the error. window-ui FR-4.12
 - Reproduce the Pages origin locally: build with `WISENET_STATIC_DEMO=1 npm run build:shared-v2`, copy
   `dist/nodejs/examples/public/` aside, rebuild without the variable, and serve the copy through
   `ctx.route('https://melchi45.github.io/wisenet-camera-discovery/**')` in a headed Edge Canary.
+
+## Event-list double-click: the entry is rebuilt between the two clicks (2026-12-24)
+
+event-timeline FR-28 / window-ui FR-7.6 v3.16 (requested by the user): double-clicking an event-list entry plays
+that event. The first click selects the entry, and selecting rebuilds every entry (`renderEventList()`'s key includes
+the selection), so the second click hits a new `<button>`. The `dblclick` listener is therefore delegated to
+`listScrollEl` (lives for the whole mount) and resolves the item through `listEntryItems`. Don't move it onto the
+entries. TC-109 was checked to fail without the change.

@@ -44,6 +44,7 @@
 | 2.27 | 2026-12-23 | Youngho Kim | SRS v2.30 FR-26: the toolbar is `toolbarLeft` + a new `toolbarRight` (`margin-left: auto`), replacing the old left-group/zoom-group `space-between` pair; the nav group is prepended to `toolbarRight` instead of the axis spacer. The end fields keep their elements and listeners and only move into `.event-timeline-end-popover`; `updateEndToggle()` (called from `updateEndFieldsEnabled()`, which `setSelectedTime()` already calls, and from the end inputs' change handlers) keeps the button text in step. Outside presses are caught by one capture-phase `pointerdown` listener on `document`, removed in `destroy()`. The readout is hidden with the same off-screen clip as the captions rather than `display: none`, so TC-85's `toHaveText` still reads it. Width budget at 780 px (measured): left 382 px + right 359 px + gaps < 764 px of content width. |
 | 2.28 | 2026-12-23 | Youngho Kim | SRS v2.31: `.event-timeline-list-item` gets `box-sizing: border-box` and `margin: 0` (width 100% plus padding and the page's 1px button margin overflowed by 2–20 px) and `.event-timeline-list-scroll` `overflow-x: hidden`; the FR-26 compaction container query is `max-width: 1000px` with 6 px group gaps; `.event-timeline-overview-row .event-timeline-collapse-btn` is 18 px wide with a 12 px glyph. |
 | 2.29 | 2026-12-23 | Youngho Kim | SRS v2.32 FR-27: `computeNiceTicks()` (step table `NICE_STEPS_MS`, zone-aligned via `utcOffsetMinutes`, `TICK_END_SLACK_MS` so 23:59:59 gets a `24:00` tick) replaces the even-split `renderAxis()`/`renderOverviewAxis()`; gridlines sit at the tick times. The playhead label uses `formatClock` within a day. Zoom buttons render inline SVG (`ZOOM_OUT_ICON`/`ZOOM_IN_ICON`/`FIT_ICON`). CSS: a closing FR-27 block sets the design palette (`--event-timeline-accent: #f37321`, kind colours), solid lane bars, the overview strip/ticks/orange window, the orange playhead and list selection; the list's collapse container query moves from 900 to 640 px with a 240 px list up to 1000 px; the caption's off-screen query moves to 820 px. |
+| 2.30 | 2026-12-24 | Youngho Kim | SRS v2.33 FR-28: one delegated `dblclick` listener on `listScrollEl` resolves the entry through `listEntryItems` (refilled by `renderEventList()`) and calls `onDoubleClick(item.start, item)`. See "Double-click on a list entry". |
 
 ## Why a full custom widget, not a `vis.Timeline` reskin
 
@@ -152,6 +153,16 @@ JS does with it). The handles are now purely visual; a resize is instead detecte
 the highlight's current edge (`RESIZE_EDGE_PX`, 6px), computed from `windowStart`/`windowEnd`
 directly inside the track's own pointerdown handler — no separate element ever sits on the pixel a
 real item occupies.
+
+## Double-click on a list entry (FR-28 v2.33)
+
+The entries are rebuilt whenever the selection changes (`renderEventList()`'s key includes
+`selectedItemId`), and a double-click's first click selects the entry. The second click therefore
+lands on a *new* button, so a `dblclick` listener on each entry would not see the double-click
+reliably. Instead one listener sits on `listScrollEl`, which lives for the whole mount, and resolves
+`event.target.closest('.event-timeline-list-item')`'s `data-item-id` through `listEntryItems`, a map
+`renderEventList()` refills with the entries it draws. The item passed on is the listed one (for an
+overview pick, the detail row's `<id>__group` copy); callers only read its `start`/`end`.
 
 ## Not idempotent, unlike `calendar`/`switch`/`disclosure` — an explicit `destroy()` instead
 

@@ -43,6 +43,7 @@
 | 1.26 | 2026-12-23 | Youngho Kim | Added TC-36 for FR-26 (SRS v2.30). TC-81e/TC-17 open the end popover before using Has End Time; TC-93 checks the "Selected time" caption on a wide host (the group captions are off-screen at every width now). |
 | 1.27 | 2026-12-23 | Youngho Kim | Added TC-37 for FR-24.6/FR-26.4 (SRS v2.31). |
 | 1.28 | 2026-12-23 | Youngho Kim | Added TC-38 for FR-27 (SRS v2.32). TC-6/TC-7 click a lane bar after a 1D search (overview events are 2 px ticks); TC-96 narrows the host to 620 px to see the collapsed list; TC-99/TC-35 close the list with its toggle; TC-35 expects "Day overview" and `HH:mm` overview ticks; TC-81f expects a time-of-day playhead label; zoom buttons are found by accessible name. |
+| 1.29 | 2026-12-24 | Youngho Kim | Added TC-39 for FR-28 (SRS v2.33), automated as window-ui TC-109. |
 
 ## Method
 
@@ -94,6 +95,7 @@ checks the resulting *state* — window width, active preset, selected item — 
 | TC-36 | FR-26 (design toolbar, v2.30) | Calendar day search with routed items (Normal 09:00–20:00, Rule1 10:00–10:30), viewport 1600×1000 | Read the toolbar; click the Rule1 bar; open/close the end popover (button, Escape, outside press); uncheck Has End Time | `toolbar-right` holds nav, presets, zoom in that order and the axis spacer has no nav; the five groups share one row; the toggle is named "Event list". End button "+ End", popover and checkbox hidden; after the click the button reads `→ <#selected_end_time>`; the popover opens with Has End Time checked, `aria-expanded` follows, Escape and an outside press close it; unchecking returns the button to "+ End". (window-ui TC-101) |
 | TC-37 | FR-24.6, FR-26.4 (v2.31) | Calendar day search with routed items, viewport 2400×1000 | Read the list's scroll width; set the host to 940 px | The list's `scrollWidth` is at most its `clientWidth`; the toolbar groups share one row at 940 px. (window-ui TC-105) |
 | TC-38 | FR-27 (design match, v2.32) | Calendar day search with routed items (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00), viewport 1736×1000 | Read the overview and axis ticks; click the Rule2 bar; read the toolbar | Overview label "Day overview", ticks `00:00 06:00 12:00 18:00 24:00`; every axis tick `HH:mm`; the list shows; after the click the playhead label reads `12:00:00`; the zoom-in button holds an icon; the toolbar groups share one row. (window-ui TC-106) |
+| TC-39 | FR-28 (play from the event list, v2.33) | Calendar day search with routed items (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00, Rule1 15:00), player state faked | Click the second entry; double-click the first entry while stopped; double-click the third while an open-ended session plays | The click only selects (Selected Time 12:00:00, no play/seek); the first double-click selects 10:00:00, marks that entry `aria-current`, and plays once; the second seeks to 15:00:00 device time without stopping. `tests/window-ui-equivalence/playback-ui.spec.ts` TC-109. |
 
 ## Not covered here
 

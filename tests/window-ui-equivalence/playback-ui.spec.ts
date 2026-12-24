@@ -1221,6 +1221,54 @@ test.describe('FR-7.6 timeline double-click (new page only)', () => {
     expect(await calls(page)).toEqual({ play: 2, stop: 1, seek: [expected] });
     await page.context().close();
   });
+
+  // TC-109 -- event-timeline FR-28 (v2.33): a double-click on an event-list
+  // entry plays that event, exactly as a double-click on its bar does. The
+  // first click selects the entry and rebuilds the list, so the second click
+  // lands on a new element; the component listens on the list itself.
+  test('TC-109: double-clicking an event-list entry plays that event', async ({ browser }) => {
+    let day = '';
+    const page = await openPlaybackWithTimeline(browser, undefined, (p) => routeTimeline(p, (d) => { day = d; return eventItems(d); }));
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await dispatchState(page, 'STOPPED');
+    await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const w = window as any;
+      w.__calls = { play: 0, stop: 0, seek: [] as string[] };
+      w.__fakeState = w.RTSPOverWebSocketPlayState.STOPPED;
+      w.__fakeEnd = null;
+      Object.defineProperty(el, 'readyState', { configurable: true, get: () => w.__fakeState });
+      Object.defineProperty(el, 'endTime', { configurable: true, get: () => w.__fakeEnd, set: () => {} });
+      Object.defineProperty(el, 'seekingTime', { configurable: true, get: () => null, set: (v: string) => { w.__calls.seek.push(v); } });
+      el.play = () => { w.__calls.play++; };
+      el.stop = () => { w.__calls.stop++; };
+    });
+    const entries = page.locator('#timeline .event-timeline-list-item');
+    await expect(entries).toHaveCount(3);
+
+    // A single click only selects.
+    await entries.nth(1).click();
+    await expect.poll(() => selected(page)).toBe('12:00:00');
+    expect(await calls(page)).toEqual({ play: 0, stop: 0, seek: [] });
+
+    // Stopped: a double-click plays the entry's event at once.
+    await entries.nth(0).dblclick();
+    await expect.poll(() => selected(page)).toBe('10:00:00');
+    await expect(entries.nth(0)).toHaveAttribute('aria-current', 'true');
+    expect(await calls(page)).toEqual({ play: 1, stop: 0, seek: [] });
+
+    // Playing an open-ended session: seek to the entry's start.
+    await setFake(page, 'PLAYING', false);
+    await dispatchState(page, 'PLAYING');
+    await entries.nth(2).dblclick();
+    await expect.poll(() => selected(page)).toBe('15:00:00');
+    const expected = await page.evaluate((d) => {
+      const [y, m, dd] = d.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, dd, 15 - 9, 0, 0)).toISOString();
+    }, day);
+    expect(await calls(page)).toEqual({ play: 1, stop: 0, seek: [expected] });
+    await page.context().close();
+  });
 });
 
 // TC-105 -- event-timeline FR-24.6/FR-26.5 (v2.31): the list never scrolls

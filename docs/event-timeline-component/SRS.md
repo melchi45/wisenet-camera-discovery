@@ -47,6 +47,7 @@
 | 2.30 | 2026-12-23 | Youngho Kim | New FR-26: the toolbar of the approved design (timeline redesign step 4 part B). One row: start date and a "Selected time" chip, Rule, Overlapped Id; previous/next event with the list toggle (moved from under the row labels, FR-24.3), the presets and the zoom group. The end time moved into a popover opened from the chip (FR-11's fields and ids unchanged). Captions off-screen at every width; the zoom readout also off-screen at most 900 px. |
 | 2.31 | 2026-12-23 | Youngho Kim | Checked against the approved design on a real camera: FR-24.6 (new) list entries never overflow the list (it drew a horizontal scrollbar); FR-25.8 (new) the overview collapse button is 18 px; FR-26.4 the compact toolbar applies up to 1000 px (was 900), so it keeps one row at about 940 px. |
 | 2.32 | 2026-12-23 | Youngho Kim | New FR-27: the approved design's look, matched on a real camera (TNM-C2712TDR, widget ~850 px) after the user found the page still differed: round axis/overview ticks labelled by step unit (new `formatAxisLabel`, `utcOffsetMinutes`), the playhead label shows the time of day within a day, solid lane bars in the event kind's colour, a 28 px overview strip (translucent recordings, 2 px event ticks, orange window), orange playhead/selection, icon zoom buttons, the list shown down to 640 px (240 px up to 1000 px), the "Selected time" caption down to 820 px. Supersedes FR-24.4's 900 px collapse width. |
+| 2.33 | 2026-12-24 | Youngho Kim | New FR-28: a double-click on an event-list entry fires `onDoubleClick(item.start, item)`, as a double-click on that item's bar does, so the page plays that event. Requested directly by the user. |
 
 ## Interface
 
@@ -478,6 +479,15 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   7. The event list shows by default down to a 640 px host (240 px wide up to 1000 px, 300 px
      above) and starts collapsed below; this supersedes FR-24.4's 900 px. The "Selected time"
      caption shows down to an 820 px host.
+
+- **FR-28 (play from the event list, v2.33)**: requested directly by the user.
+  1. A double-click on an event-list entry (FR-24) fires `onDoubleClick(item.start, item)` with that
+     entry's item -- the same call a double-click on the item's bar makes, so the caller plays from
+     the event's start (`docs/window-ui/SRS.md` FR-7.6).
+  2. A single click keeps FR-24's behavior: it selects the item (and fires `onSelect`) and nothing
+     else. A double-click's first click therefore selects the entry before the double-click fires.
+  3. Nothing happens when `onDoubleClick` is not configured, or on the "more"/"No events in view"
+     notes.
 
 ## Non-functional requirements
 

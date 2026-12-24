@@ -163,7 +163,9 @@ export interface MountEventTimelineOptions {
    *  end of a 4-minute item the user had double-clicked well inside),
    *  whereas `item.start`/`item.end` are the event's real, exact boundaries.
    *  Callers that want an exact seek onto the double-clicked event itself
-   *  should prefer `item` over `time` when it's present. */
+   *  should prefer `item` over `time` when it's present.
+   *  FR-28 (v2.33): also fires on a double-click on an event-list entry
+   *  (`eventList`), with `time` = `item.start` and that entry's item. */
   onDoubleClick?: (time: Date, item?: EventTimelineItem) => void;
   /** Fires when the user edits the Selected Time inputs directly (typing a
    *  new date/time, or toggling "Has End Time") -- NOT fired by
@@ -910,6 +912,23 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   listScrollEl.setAttribute('role', 'list');
   listScrollEl.setAttribute('aria-label', 'Events in view');
   listEl.append(listHeaderEl, listScrollEl);
+  // FR-28 (v2.33): a double-click on a list entry acts like a double-click
+  // on that item's bar -- onDoubleClick(item.start, item), so the caller
+  // plays from it. Delegated to listScrollEl, which lives for the whole
+  // mount: the first click selects the entry, and selecting rebuilds every
+  // entry (renderEventList's key includes the selection), so the second
+  // click lands on a new element and a listener on the old one would never
+  // see the double-click. The first click has already selected the item.
+  const listEntryItems = new Map<string, EventTimelineItem>();
+  listScrollEl.addEventListener('dblclick', (event) => {
+    const entry = (event.target as HTMLElement).closest<HTMLElement>('.event-timeline-list-item');
+    const item = entry?.dataset.itemId !== undefined ? listEntryItems.get(entry.dataset.itemId) : undefined;
+    if (item === undefined || !config.onDoubleClick) {
+      return;
+    }
+    event.preventDefault();
+    config.onDoubleClick(item.start, item);
+  });
   if (config.eventList === true) {
     root.classList.add('event-timeline-has-list');
     bodyEl.append(listEl);
@@ -1513,7 +1532,9 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     const rowLabel = new Map(detailRows.map((row) => [row.id, row.label]));
     const entries: HTMLElement[] = [];
     let selectedEntry: HTMLElement | null = null;
+    listEntryItems.clear();
     for (const item of inView.slice(0, LIST_MAX_ENTRIES)) {
+      listEntryItems.set(item.id, item);
       const entry = document.createElement('button');
       entry.type = 'button';
       entry.className = 'event-timeline-list-item';

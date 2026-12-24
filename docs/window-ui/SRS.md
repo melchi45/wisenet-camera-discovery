@@ -157,6 +157,7 @@
 | 3.13 | 2026-12-23 | Youngho Kim | Added FR-1.7 (`src/shared-v2/`-only, GitHub Pages build): the static demo falls back to the native host's local WebSocket discovery server (`ws://127.0.0.1:<port>/discover`, `docs/local-ws-discovery-server/`) when the extension can't be reached, so the device list also works in browsers without the extension. `?transport=` and `?wsport=` select the source. FR-1.5 gains a fourth banner state, `connected-ws`; FR-1.6's "unavailable" now falls back first. Requested directly by the user. See DESIGN.md v2.36. |
 | 3.14 | 2026-12-23 | Youngho Kim | Added FR-12.12 (`src/shared-v2/`-only, extension only): a "Browser startup" section in the ⚙️ Settings dashboard -- "Open this window when the browser starts" (default off) and "Start minimized"; `background.ts` opens the toolbar-icon window from `chrome.runtime.onStartup`. Requested directly by the user ("Edge 시작시 자동으로 시작"). See DESIGN.md v2.36. |
 | 3.15 | 2026-12-24 | Youngho Kim | Added FR-4.12.6 (`src/shared-v2/`-only, every page): help for an https:// camera whose certificate the browser rejects -- an "Open camera to accept certificate" button under a failed connection's hint, and a "Camera certificate" section in the ⚙️ Settings dashboard. Requested directly by the user after the GitHub Pages demo could not reach a camera. FR-1.5's banner text now names the two steps an https:// camera needs there instead of saying camera access is unavailable. |
+| 3.16 | 2026-12-24 | Youngho Kim | FR-7.6: a double-click on an entry of the timeline's event list plays that event, the same as a double-click on its bar (event-timeline FR-28). Requested directly by the user. |
 
 ## Conventions
 
@@ -942,7 +943,9 @@
   pointer, which then becomes Selected Time with no end): stopped or paused, it presses Play; while
   `PLAYING` a session started with an end time is stopped and played again (a seek cannot leave the
   range that session was opened with), and only an open-ended session is seeked
-  (`videoControl.ts`'s `canSeekInSession()`/`restartPlayback()`). As of v1.18 (preserved through the v2.0 move)
+  (`videoControl.ts`'s `canSeekInSession()`/`restartPlayback()`). **As of v3.16** a double-click on
+  an entry of the event list (event-timeline FR-24) does the same as a double-click on that event's
+  bar (event-timeline FR-28 calls the same `onDoubleClick` with the entry's item). As of v1.18 (preserved through the v2.0 move)
   this sets and enables **both** Start and End Time for every item, `"Normal"`-classed items
   included — a DEVIATION from `src/shared/`'s legacy behavior, which nulled `endTime` and disabled
   End Time specifically for `"Normal"`-classed items, with no documented rationale, even though
