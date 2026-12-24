@@ -155,6 +155,7 @@
                       <input id="onvif_beautify" type="checkbox" checked>
                     </div>
                   </div>
+                  <button type="button" id="event_history_button" aria-haspopup="dialog">Event history</button>
                 </div>
                 <textarea id="onvif_info" maxlength="5000" rows="50" cols="100"></textarea>
                 <div id="onvif_search"></div>
@@ -238,6 +239,8 @@
               </div>
               <div id="datatable_topology" style="display:none"></div>
               <div id="datatable_info" class="datatable-info"></div>
+              <!-- FR-2.12: devices of the previous list that did not answer this time. -->
+              <div id="discovery_missing" class="discovery-missing" role="status" hidden></div>
             </div>
           </div>
         </div>
@@ -352,16 +355,16 @@
                   <div id="video_control" class="field-row">
                     <div class="field" id="live_control">
                       <label>Control:</label>
-                      <button id="play_button">Play</button>
+                      <button id="play_button" title="Shortcut: Space" aria-keyshortcuts="Space">Play</button>
                       <button id="stop_button">Stop</button>
-                      <button id="pause_button">Pause</button>
-                      <button id="resume_button">Resume</button>
+                      <button id="pause_button" title="Shortcut: Space" aria-keyshortcuts="Space">Pause</button>
+                      <button id="resume_button" title="Shortcut: Space" aria-keyshortcuts="Space">Resume</button>
                       <!-- FR-7.9 (v2.91): Playback transport, next to Play/Pause instead of a
                            separate row; shown only in Playback (playbackCalendar.ts's
                            updatePlaybackSunapiUIVisibility()). -->
                       <span id="playback_transport" class="playback-transport" hidden>
-                        <button id="backward" class="step-button" title="Step back one frame" aria-label="Step back one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10" rx="0.5"/><path d="M14 3v10L5.5 8z"/></svg></button>
-                        <button id="forward" class="step-button" title="Step forward one frame" aria-label="Step forward one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3v10l8.5-5z"/><rect x="12" y="3" width="2" height="10" rx="0.5"/></svg></button>
+                        <button id="backward" class="step-button" title="Step back one frame (←)" aria-keyshortcuts="ArrowLeft" aria-label="Step back one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10" rx="0.5"/><path d="M14 3v10L5.5 8z"/></svg></button>
+                        <button id="forward" class="step-button" title="Step forward one frame (→)" aria-keyshortcuts="ArrowRight" aria-label="Step forward one frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3v10l8.5-5z"/><rect x="12" y="3" width="2" height="10" rx="0.5"/></svg></button>
                         <!-- FR-7.5 v2.95: direction and magnitude are separate controls
                              (one 26-option list before). #speed holds the magnitude only;
                              playback.ts's getRequestedSpeed() adds the sign. -->
@@ -626,7 +629,7 @@
                 </div>
                 <div id="screen">
                   <div class="field-row">
-                    <input type="checkbox" id="fullscreen">
+                    <input type="checkbox" id="fullscreen" title="Shortcut: F" aria-keyshortcuts="F">
                     <label for="fullscreen">Fullscreen</label>
                     <input type="checkbox" id="use_waiting_icon">
                     <label for="use_waiting_icon">Use Loading Icon when onwait state</label>
@@ -756,6 +759,26 @@
         <span class="close-popup">&times;</span>
         <h2 data-i18n="header.settings">Settings</h2>
         <div id="settings_form"></div>
+      </div>
+    </div>
+
+    <!-- FR-12.13: ONVIF event history (modules/onvifEventHistory.ts). -->
+    <div id="event_history_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="event_history_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close">&times;</button>
+        <h2 id="event_history_title">Event history</h2>
+        <div class="event-history-toolbar">
+          <input type="search" id="event_history_search" placeholder="Search" aria-label="Search events">
+          <button type="button" id="event_history_export">Export CSV</button>
+          <button type="button" id="event_history_clear">Clear</button>
+        </div>
+        <div class="event-history-scroll">
+          <table id="event_history_table">
+            <thead><tr><th>Time</th><th>Device</th><th>Event</th><th>Source</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="event_history_info" class="datatable-info" role="status"></div>
       </div>
     </div>
 

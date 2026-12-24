@@ -9,6 +9,7 @@
 // duration, topic filter) live in the ⚙️ dashboard,
 // src/component/settings-dashboard/'s OnvifToastSettings.
 
+import { addOnvifHistoryEntry } from './onvifEventHistory';
 import { mountToastStack, type ToastStackController } from '../../component/toast/toast';
 import { getOnvifToastSettings } from '../../component/settings-dashboard/settings-dashboard';
 import {
@@ -49,23 +50,30 @@ export function setupOnvifEventToast(): void {
 }
 
 /** Called from onmeta() with every 'meta' event's XML. `scope` keeps each
- *  player's event state separate (the player element's id). */
-export function handleOnvifMetaForToast(xml: unknown, scope: string): void {
+ *  player's event state separate (the player element's id); `device` is what
+ *  the history (FR-12.13) lists the event under. */
+export function handleOnvifMetaForToast(xml: unknown, scope: string, device: string): void {
   if (stack === null || typeof xml !== 'string' || !hasOnvifEventNotification(xml)) {
     return;
   }
   const settings = getOnvifToastSettings();
-  if (!settings.enabled) {
-    return;
-  }
   for (const notification of parseOnvifEventNotifications(xml)) {
-    // The tracker sees every notification, filtered or not, so its on/off
-    // state stays right when the filter changes later.
+    // The tracker sees every notification, shown or not, so its on/off
+    // state stays right when the settings change later.
     if (!tracker.shouldNotify(scope, notification)) {
       continue;
     }
     const description = describeOnvifEvent(notification);
-    if (!matchesTopicFilter(settings.topicFilter, notification, description.label)) {
+    // The history keeps every event; the popup settings only affect popups.
+    const at = new Date(notification.utcTime ?? NaN);
+    addOnvifHistoryEntry({
+      at: Number.isNaN(at.getTime()) ? new Date() : at,
+      device,
+      event: description.label,
+      source: description.summary,
+      topic: notification.topicPath,
+    });
+    if (!settings.enabled || !matchesTopicFilter(settings.topicFilter, notification, description.label)) {
       continue;
     }
     stack.show({

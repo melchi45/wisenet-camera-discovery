@@ -1,10 +1,10 @@
-// Saving the discovery list to a file -- SRS FR-2.11.
+// CSV files: the discovery list (SRS FR-2.11) and the event history (FR-12.13).
 
-/** `wisenet-discovery-YYYYMMDD-HHmmss.csv`, in the PC's local time. */
-export function discoveryCsvFileName(now: Date): string {
+/** `<prefix>-YYYYMMDD-HHmmss.csv`, in the PC's local time. */
+export function csvFileName(prefix: string, now: Date): string {
   const two = (n: number) => String(n).padStart(2, '0');
   const date = `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}`;
-  return `wisenet-discovery-${date}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}.csv`;
+  return `${prefix}-${date}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}.csv`;
 }
 
 /** Downloads `csv` with a UTF-8 BOM: without it Excel reads the file in the

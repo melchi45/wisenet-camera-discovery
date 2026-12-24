@@ -16,6 +16,8 @@ import { setupInstantPlayback } from './modules/instantPlayback';
 import { setupScreen } from './modules/screen';
 import { setupDebugPanels } from './modules/debugPanels';
 import { setupOnvifEventToast } from './modules/onvifEventToast';
+import { setupOnvifEventHistory } from './modules/onvifEventHistory';
+import { setupShortcuts } from './modules/shortcuts';
 import { setupLogDock } from './modules/logDock';
 import { setupConnectionPanel } from './modules/connectionPanel';
 import { setupStreamLoader } from './modules/streamLoader';
@@ -65,6 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // FR-12.9: after setupDebugPanels(), which mounts #onvif_disclosure (a
   // popup click opens it).
   setupOnvifEventToast();
+  setupOnvifEventHistory(); // FR-12.13
+  setupShortcuts(); // FR-6.16
   // FR-2.8: after setupDebugPanels() (the four <details> it mounts are the
   // dock's tabs).
   setupLogDock();
