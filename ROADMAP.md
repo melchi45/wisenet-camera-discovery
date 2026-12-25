@@ -64,7 +64,7 @@ found a device.
 
 ### F9. UI languages, phase 2
 
-Phase 1 (next release, `docs/i18n-component/`) added ⚙️ Settings → Language (Auto + 20 languages) and
+Phase 1 (v1.4.0, `docs/i18n-component/`) added ⚙️ Settings → Language (Auto + 20 languages) and
 translated the header, toolbar, connection card, device summary, Control tab names and the Settings
 dialog. Phase 2 so far added the rest of the page, including the log panels' controls, the calendar and
 the message dialogs. Still open:

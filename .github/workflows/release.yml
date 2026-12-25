@@ -123,6 +123,16 @@ jobs:
       - name: Stamp version onto src/nodejs/package.json
         run: node scripts/set-nodejs-version.js "${{ steps.version.outputs.version }}"
 
+      # Fast wire-format regression gate before anything is published — if the
+      # SUNAPI packet layout broke, fail the release here rather than shipping
+      # it. The slower Playwright equivalence suite runs in ci.yml on every
+      # push/PR instead, so it has already gated whatever commit this tag
+      # points at; re-running it here would only duplicate that at release time.
+      # Must stay BEFORE the build: test:unit rebuilds dist/nodejs/ with the old
+      # src/shared/ page, which the npm package would then ship.
+      - name: Unit tests (src/sunapi/ wire format)
+        run: npm run test:unit
+
       # Builds BOTH dist/chrome-extension/ and dist/nodejs/, then overlays
       # both with the src/shared-v2/ UI rewrite — see CLAUDE.md's
       # "src/shared-v2/ ... build output is no longer isolated" note.
@@ -130,14 +140,6 @@ jobs:
       # src/shared/ UI.
       - name: Build dist/chrome-extension/ + dist/nodejs/ (+ src/shared-v2/ UI overlay)
         run: npm run build
-
-      # Fast wire-format regression gate before anything is published — if the
-      # SUNAPI packet layout broke, fail the release here rather than shipping
-      # it. The slower Playwright equivalence suite runs in ci.yml on every
-      # push/PR instead, so it has already gated whatever commit this tag
-      # points at; re-running it here would only duplicate that at release time.
-      - name: Unit tests (src/sunapi/ wire format)
-        run: npm run test:unit
 
       - name: Zip dist/chrome-extension/
         run: |

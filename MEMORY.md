@@ -35,6 +35,7 @@ in them can mean an entry that is now in another file.
 - [`vis` -> `vis-network`, `moment` removed from the shipped page (2026-12-25)](docs/memory/build-and-tests.md#vis---vis-network-moment-removed-from-the-shipped-page-2026-12-25)
 - [Strict types for the Node side and `background.ts` (2026-12-25)](docs/memory/build-and-tests.md#strict-types-for-the-node-side-and-backgroundts-2026-12-25)
 - [Extension tests: headless Chromium, real native host (2026-12-25)](docs/memory/build-and-tests.md#extension-tests-headless-chromium-real-native-host-2026-12-25)
+- [The release workflow must run the unit tests before the build (2026-12-25)](docs/memory/build-and-tests.md#the-release-workflow-must-run-the-unit-tests-before-the-build-2026-12-25)
 
 ## [Discovery, native host, extension window, web demo](docs/memory/discovery-and-native-host.md)
 

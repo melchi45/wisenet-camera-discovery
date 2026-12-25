@@ -488,3 +488,10 @@ are checked where they are used.
   on the network may answer too: don't assert device counts.
 - `http://my.localhost` is in the manifest's `externally_connectable` but not in `background.ts`'s
   `WEB_DISCOVERY_ORIGINS`: the port opens and is then disconnected.
+
+## The release workflow must run the unit tests before the build (2026-12-25)
+
+`npm run test:unit` starts with a Node-only build, which writes `dist/nodejs/` again with the legacy
+`src/shared/` page and without the `src/shared-v2/` overlay. `release.yml` built first and tested after,
+so the published npm package had the old page; the extension zip was not affected. Now it tests first.
+After a local `test:unit`, run `npm run build` again before using `dist/nodejs/`.
