@@ -214,8 +214,15 @@
                     <option value="mac" data-i18n="list.macAddress">MAC Address</option>
                     <option value="port" data-i18n="connection.port">Port</option>
                     <option value="protocol" data-i18n="connection.protocol">Protocol</option>
+                    <option value="site" data-i18n="saved.site">Site</option>
                   </select>
                 </span>
+                <!-- FR-2.13: saved devices. -->
+                <span id="discovery_site_wrap" hidden>
+                  <label for="discovery_site" data-i18n="saved.filter">Site:</label>
+                  <select id="discovery_site"></select>
+                </span>
+                <button type="button" id="discovery_add_device" aria-haspopup="dialog" data-i18n="saved.add">Add device</button>
                 <!-- FR-2.11: saves the rows the list shows now (search filter and sort applied). -->
                 <button type="button" id="discovery_export_csv" title="Save the listed devices as a CSV file" data-i18n="list.exportCsv" data-i18n-title="list.exportCsvTitle" disabled>Export CSV</button>
               </div>
@@ -384,6 +391,7 @@
                           </select>
                         </span>
                         <button id="go_live" class="go-live-button" title="Switch to Live and play" data-i18n="player.goLive" data-i18n-title="player.goLiveTitle">● Go Live</button>
+                        <button type="button" id="bookmark_button" aria-haspopup="dialog" data-i18n="bookmark.title">Bookmarks</button>
                       </span>
                       <button id="capture_button" data-i18n="player.download">Download Img.</button>
                       <button id="capture2_button" data-i18n="player.capture">Capture</button>
@@ -760,6 +768,61 @@
       </div>
     </div>
 
+    <!-- FR-2.13: save/edit a device, or add one by hand (modules/savedDevicesDialog.ts). -->
+    <div id="saved_device_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="saved_device_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="saved_device_title" data-i18n="saved.only">Saved devices</h2>
+        <form id="saved_device_form" class="saved-device-form" autocomplete="off">
+          <label for="saved_device_name" data-i18n="device.name">Name</label>
+          <input type="text" id="saved_device_name" maxlength="100">
+          <label for="saved_device_ip" data-i18n="list.ipAddress">IP Address</label>
+          <input type="text" id="saved_device_ip" maxlength="15" inputmode="decimal">
+          <label for="saved_device_port" data-i18n="connection.port">Port</label>
+          <input type="number" id="saved_device_port" min="1" max="65535">
+          <label for="saved_device_protocol" data-i18n="connection.protocol">Protocol</label>
+          <select id="saved_device_protocol"><option value="http">http</option><option value="https">https</option></select>
+          <label for="saved_device_site" data-i18n="saved.site">Site</label>
+          <input type="text" id="saved_device_site" list="saved_device_sites" maxlength="100">
+          <datalist id="saved_device_sites"></datalist>
+          <label for="saved_device_note" data-i18n="saved.note">Note</label>
+          <input type="text" id="saved_device_note" maxlength="500">
+          <div class="dialog-buttons">
+            <button type="submit" id="saved_device_save" data-i18n="saved.saveButton">Save</button>
+            <button type="button" id="saved_device_remove" data-i18n="saved.remove">Remove</button>
+          </div>
+        </form>
+        <div id="saved_device_message" class="dialog-message" role="status"></div>
+        <div class="dialog-buttons">
+          <button type="button" id="saved_device_export" data-i18n="saved.export">Export list</button>
+          <button type="button" id="saved_device_import" data-i18n="saved.import">Import list</button>
+          <input type="file" id="saved_device_file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+
+    <!-- FR-7.11: playback bookmarks (modules/playbackBookmarks.ts). -->
+    <div id="bookmark_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="bookmark_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="bookmark_title" data-i18n="bookmark.title">Bookmarks</h2>
+        <div id="bookmark_position"></div>
+        <form id="bookmark_form" class="event-history-toolbar" autocomplete="off">
+          <input type="text" id="bookmark_note" maxlength="500" placeholder="Note" aria-label="Note" data-i18n-placeholder="saved.note" data-i18n-aria-label="saved.note">
+          <button type="submit" id="bookmark_add" data-i18n="bookmark.add">Add bookmark</button>
+          <button type="button" id="bookmark_export" data-i18n="list.exportCsv">Export CSV</button>
+        </form>
+        <div id="bookmark_message" class="dialog-message" role="status"></div>
+        <div class="event-history-scroll">
+          <table id="bookmark_table" class="dialog-table">
+            <thead><tr><th data-i18n="history.time">Time</th><th data-i18n="device.title">Device</th><th data-i18n="bookmark.channel">Channel</th><th data-i18n="saved.note">Note</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="bookmark_empty" class="datatable-info" data-i18n="bookmark.empty">No bookmarks yet</div>
+      </div>
+    </div>
+
     <!-- FR-12.13: ONVIF event history (modules/onvifEventHistory.ts). -->
     <div id="event_history_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="event_history_title">
       <div class="modal-content-popup">
@@ -771,7 +834,7 @@
           <button type="button" id="event_history_clear" data-i18n="history.clear">Clear</button>
         </div>
         <div class="event-history-scroll">
-          <table id="event_history_table">
+          <table id="event_history_table" class="dialog-table">
             <thead><tr><th data-i18n="history.time">Time</th><th data-i18n="device.title">Device</th><th data-i18n="history.event">Event</th><th data-i18n="history.source">Source</th></tr></thead>
             <tbody></tbody>
           </table>

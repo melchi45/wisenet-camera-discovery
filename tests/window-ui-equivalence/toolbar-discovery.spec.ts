@@ -261,3 +261,76 @@ test.describe('FR-2.3 Star Topology clicks (new page only)', () => {
     await expect(page.locator('#hostname')).toHaveValue('10.1.2.3');
   });
 });
+
+test.describe('FR-2.12/FR-2.13 Other subnet and saved devices (new page only)', () => {
+  const discover = (page: Page, data: object) => page.evaluate((detail) => {
+    window.dispatchEvent(new CustomEvent('discover', { detail: { data: { Port: 80, URL: '', Protocol: 'http', ...detail } } }));
+  }, data);
+  const row = (page: Page, text: string) => page.locator('#datatable tbody tr', { hasText: text });
+
+  test('TC-116: a device outside the PC\'s subnets is marked, through the /discover socket too', async ({ page }) => {
+    await page.goto(NEW_URL);
+    await page.evaluate(() => (window as any).socket.onDevice({
+      chDeviceName: 'FAR', chIP: '10.9.9.9', chMac: 'AA:BB:CC:00:00:31', httpType: 0, nHttpPort: 80, outsideSubnet: true,
+    }));
+    await expect(row(page, '10.9.9.9').locator('.discovery-flag-outside')).toHaveAttribute('data-label', 'Other subnet');
+    await discover(page, { DeviceName: 'NEAR', IPAddress: '10.9.9.8', MACAddress: 'AA:BB:CC:00:00:32' });
+    await expect(row(page, '10.9.9.8').locator('.discovery-flag')).toHaveCount(0);
+  });
+
+  test('TC-117: save with a site, filter, keep after reload, follow the device, export and import', async ({ page }) => {
+    await page.goto(NEW_URL);
+    await expect(page.locator('#discovery_site_wrap')).toBeHidden();
+    await discover(page, { DeviceName: 'LOBBY', IPAddress: '10.0.0.1', MACAddress: 'AA:BB:CC:00:00:41' });
+    await discover(page, { DeviceName: 'OTHER', IPAddress: '10.0.0.2', MACAddress: 'AA:BB:CC:00:00:42' });
+    await row(page, 'LOBBY').locator('.row-save').click();
+    await expect(page.locator('#saved_device_ip')).toHaveValue('10.0.0.1');
+    await expect(row(page, 'LOBBY')).not.toHaveClass(/selected/);
+    await page.locator('#saved_device_site').fill('HQ');
+    await page.locator('#saved_device_note').fill('east door');
+    await page.locator('#saved_device_save').click();
+    await expect(page.locator('#saved_device_modal')).toBeHidden();
+    await expect(row(page, 'LOBBY').locator('.discovery-flag-site')).toHaveAttribute('data-label', 'HQ');
+
+    // By hand, for a device discovery can't reach.
+    await page.locator('#discovery_add_device').click();
+    await page.locator('#saved_device_ip').fill('300.1.1.1');
+    await page.locator('#saved_device_save').click();
+    await expect(page.locator('#saved_device_message')).toHaveText('Enter a valid IP address');
+    await page.locator('#saved_device_ip').fill('10.8.0.1');
+    await page.locator('#saved_device_name').fill('REMOTE');
+    await page.keyboard.press('Enter');
+    await expect(row(page, 'REMOTE').locator('.discovery-flag-not-found')).toHaveCount(1);
+
+    await page.locator('#discovery_site').selectOption('site:HQ');
+    await expect(page.locator('#datatable tbody tr')).toHaveCount(1);
+    await page.locator('#discovery_site').selectOption('saved');
+    await expect(page.locator('#datatable tbody tr')).toHaveCount(2);
+    await page.locator('#datatable_search').fill('east door');
+    await expect(page.locator('#datatable tbody tr')).toHaveCount(1);
+
+    await page.reload();
+    await expect(page.locator('#datatable tbody tr')).toHaveCount(2);
+    // It answers from a new address: one row, no longer "Not found".
+    await discover(page, { DeviceName: 'LOBBY', IPAddress: '10.0.0.77', MACAddress: 'AA:BB:CC:00:00:41' });
+    await expect(row(page, 'LOBBY')).toHaveCount(1);
+    await expect(row(page, 'LOBBY').locator('td').nth(1)).toHaveText('10.0.0.77');
+    await expect(row(page, 'LOBBY').locator('.discovery-flag-not-found')).toHaveCount(0);
+    await expect(row(page, 'LOBBY').locator('.discovery-flag-site')).toHaveCount(1);
+
+    await page.locator('#discovery_add_device').click();
+    const waiting = page.waitForEvent('download');
+    await page.locator('#saved_device_export').click();
+    const file = await (await waiting).path();
+    await page.keyboard.press('Escape');
+    await row(page, 'REMOTE').locator('.row-save').click();
+    await page.locator('#saved_device_remove').click();
+    await expect(row(page, 'REMOTE')).toHaveCount(0);
+    await page.locator('#discovery_add_device').click();
+    await page.locator('#saved_device_file').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+    await expect(page.locator('#saved_device_message')).toHaveText('This file is not a saved device list');
+    await page.locator('#saved_device_file').setInputFiles({ name: 'devices.json', mimeType: 'application/json', buffer: readFileSync(file) });
+    await expect(page.locator('#saved_device_message')).toHaveText('2 devices imported');
+    await expect(row(page, 'REMOTE')).toHaveCount(1);
+  });
+});

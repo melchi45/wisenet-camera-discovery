@@ -40,6 +40,7 @@ export function toDiscoveryResult(data: any): any {
     URL: data.DDNSURL,
     Model: data.modelType,
     Protocol: protocol,
+    ...(data.outsideSubnet === true ? { OutsideSubnet: true } : {}),
   };
 }
 

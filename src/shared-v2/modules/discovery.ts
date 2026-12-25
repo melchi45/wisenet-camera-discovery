@@ -12,6 +12,8 @@ import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
 import { csvFileName, downloadCsv } from './discoveryExport';
 import { onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
 import { DEFAULT_IP, DiscoveryChecks, parseRememberedDevices } from './discoveryChecks';
+import { getSavedDevices, openSavedDeviceDialog, setupSavedDevices } from './savedDevicesDialog';
+import { findSaved, isSameDevice, sitesOf, type SavedDevice } from './savedDevices';
 import { toCsv } from '../../nodejs/csv';
 
 declare var IS_EXTENSION: boolean;
@@ -95,6 +97,11 @@ function applyDiscoveredDeviceFields(row_data: string[]): void {
 // ---------------------------------------------------------------------
 export function addDiscoveredDeviceRow(data: any): void {
   reportToChecks(data); // every answer, also of a listed IP: that is how a conflict shows
+  if (data.OutsideSubnet === true) outsideSubnetIps.add(data.IPAddress);
+  else outsideSubnetIps.delete(data.IPAddress);
+  // FR-2.13: the device's own answer replaces the saved entry shown for it,
+  // also when it answers from another address now.
+  removeUndiscoveredRows({ ip: data.IPAddress, mac: String(data.MACAddress ?? '') });
   const pk = data.IPAddress;
   const exists = state.dataSet.some((row) => row[1] === pk);
   if (!exists) {
@@ -107,8 +114,67 @@ export function addDiscoveredDeviceRow(data: any): void {
 }
 
 // ---------------------------------------------------------------------
+// FR-2.13: saved devices (savedDevices.ts, savedDevicesDialog.ts).
+// ---------------------------------------------------------------------
+/** IPs of rows that are only in the list because they are saved. */
+const undiscoveredIps = new Set<string>();
+/** '' all, 'saved', or 'site:<name>'. */
+let siteFilter = '';
+
+function removeUndiscoveredRows(device: { ip: string; mac: string }): void {
+  state.dataSet = state.dataSet.filter((row) => {
+    const replaced = undiscoveredIps.has(row[1]) && (row[1] === device.ip || isSameDevice({ ip: row[1], mac: row[2] }, device));
+    if (replaced) undiscoveredIps.delete(row[1]);
+    return !replaced;
+  });
+}
+
+function savedFor(row: string[]): SavedDevice | undefined {
+  return findSaved(getSavedDevices(), { ip: row[1], mac: String(row[2] ?? '') });
+}
+
+/** Lists the saved devices nothing has answered for, and drops removed ones. */
+function syncSavedRows(): void {
+  state.dataSet = state.dataSet.filter((row) => !undiscoveredIps.has(row[1]));
+  undiscoveredIps.clear();
+  getSavedDevices().forEach((device) => {
+    if (state.dataSet.some((row) => row[1] === device.ip || isSameDevice({ ip: row[1], mac: String(row[2] ?? '') }, device))) return;
+    state.dataSet.push([device.name, device.ip, device.mac, device.port, device.url, device.protocol]);
+    undiscoveredIps.add(device.ip);
+  });
+}
+
+/** The Site selector: only there once a device is saved. */
+function renderSiteFilter(): void {
+  const saved = getSavedDevices();
+  const select = document.getElementById('discovery_site') as HTMLSelectElement;
+  const options: [string, string][] = [
+    ['', t('saved.all')], ['saved', t('saved.only')], ...sitesOf(saved).map((site): [string, string] => ['site:' + site, site]),
+  ];
+  if (!options.some(([value]) => value === siteFilter) || saved.length === 0) siteFilter = '';
+  select.replaceChildren(...options.map(([value, label]) => new Option(label, value, false, value === siteFilter)));
+  document.getElementById('discovery_site_wrap')!.hidden = saved.length === 0;
+}
+
+function onSavedDevicesChanged(): void {
+  renderSiteFilter();
+  syncSavedRows();
+  renderDiscoveryTable();
+  if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
+}
+
+function saveRow(row: string[]): void {
+  openSavedDeviceDialog({
+    name: row[0] ?? '', ip: row[1], mac: String(row[2] ?? ''), port: String(row[3] ?? ''), url: row[4] ?? '',
+    protocol: row[5] === 'https' ? 'https' : 'http', site: '', note: '',
+  });
+}
+
+// ---------------------------------------------------------------------
 // FR-2.12: list checks (rules in discoveryChecks.ts).
 // ---------------------------------------------------------------------
+/** Told per answer by the native host / example server. */
+const outsideSubnetIps = new Set<string>();
 const REMEMBERED_DEVICES_KEY = 'wisenet-discovery-devices';
 /** Answers of one round arrive within a few seconds of the first. */
 const CHECKS_SETTLE_MS = 10000;
@@ -153,15 +219,26 @@ function renderMissingDevices(): void {
 }
 
 interface FlagText {
-  kind: 'conflict' | 'default-ip' | 'new';
+  kind: 'conflict' | 'outside' | 'default-ip' | 'new' | 'not-found' | 'site';
   label: string;
   title: string;
 }
 
 function flagTexts(row: string[]): FlagText[] {
-  if (checks === null) return [];
-  const flags = checks.flags({ name: row[0], ip: row[1], mac: row[2] });
   const texts: FlagText[] = [];
+  const saved = savedFor(row);
+  if (saved !== undefined && saved.site !== '') {
+    texts.push({ kind: 'site', label: saved.site, title: saved.note === '' ? t('saved.site') : saved.note });
+  }
+  if (undiscoveredIps.has(row[1])) {
+    texts.push({ kind: 'not-found', label: t('saved.notFound'), title: t('saved.notFoundTitle') });
+    return texts;
+  }
+  if (outsideSubnetIps.has(row[1])) {
+    texts.push({ kind: 'outside', label: t('list.outside'), title: t('list.outsideTitle') });
+  }
+  if (checks === null) return texts;
+  const flags = checks.flags({ name: row[0], ip: row[1], mac: row[2] });
   if (flags.conflictsWith.length > 0) {
     texts.push({ kind: 'conflict', label: t('list.conflict'), title: t('list.conflictTitle', { devices: flags.conflictsWith.join(', ') }) });
   }
@@ -188,6 +265,14 @@ function applyRowFlags(tr: HTMLTableRowElement, row: string[]): void {
     badge.setAttribute('aria-label', `${flag.label}. ${flag.title}`);
     cell.append(badge);
   });
+  tr.classList.toggle('row-not-found', undiscoveredIps.has(row[1]));
+  const save = tr.querySelector<HTMLElement>('.row-save');
+  if (save !== null) {
+    const isSaved = savedFor(row) !== undefined;
+    save.classList.toggle('is-saved', isSaved);
+    translateAttribute(save, 'title', isSaved ? 'saved.edit' : 'saved.save');
+    translateAttribute(save, 'aria-label', isSaved ? 'saved.edit' : 'saved.save');
+  }
 }
 
 /** In place, not renderDiscoveryTable(): a rebuild would drop the selection. */
@@ -198,12 +283,18 @@ function updateRowFlags(): void {
 // ---------------------------------------------------------------------
 // FR-2.2: table sort/render.
 // ---------------------------------------------------------------------
-/** The rows the list shows: search filter, then sort. Also what FR-2.11 exports. */
+/** The search text (row cells, saved site and note) and the Site selector. */
+function isRowVisible(row: string[]): boolean {
+  const saved = savedFor(row);
+  if (siteFilter !== '' && (saved === undefined || (siteFilter !== 'saved' && siteFilter !== 'site:' + saved.site))) return false;
+  if (state.discoverySearchText === '') return true;
+  return [...row, saved?.site ?? '', saved?.note ?? '']
+    .some((cell) => String(cell).toLowerCase().indexOf(state.discoverySearchText) !== -1);
+}
+
+/** The rows the list shows: filters, then sort. Also what FR-2.11 exports. */
 function visibleRows(): string[][] {
-  const filtered = state.dataSet.filter((row) => {
-    if (state.discoverySearchText === '') return true;
-    return row.some((cell) => String(cell).toLowerCase().indexOf(state.discoverySearchText) !== -1);
-  });
+  const filtered = state.dataSet.filter(isRowVisible);
 
   const col = state.discoverySortColumn;
   const dir = state.discoverySortAscending ? 1 : -1;
@@ -243,6 +334,7 @@ function renderDiscoveryInfo(shown: number): void {
 /** The texts built here rather than marked up with data-i18n. In place, so the
  *  selected row stays selected. */
 function onDiscoveryLocaleChanged(): void {
+  renderSiteFilter();
   updateRowFlags();
   renderDiscoveryInfo(visibleRows().length);
   renderMissingDevices();
@@ -274,7 +366,11 @@ function createRowActionsCell(): HTMLTableCellElement {
   web.dataset.action = 'web';
   translateAttribute(web, 'title', 'list.openWeb');
   translateAttribute(web, 'aria-label', 'list.openWeb');
-  td.append(connect, web);
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = 'row-action row-save'; // its title is set by applyRowFlags()
+  save.dataset.action = 'save';
+  td.append(connect, web, save);
   return td;
 }
 
@@ -318,6 +414,7 @@ function updateDiscoverySortIndicator(): void {
 // FR-2.3: Star Topology.
 // ---------------------------------------------------------------------
 function getTopologyGroupKey(row: string[], groupBy: string): string {
+  if (groupBy === 'site') return savedFor(row)?.site || t('saved.noSite');
   const column = TOPOLOGY_GROUP_COLUMN.hasOwnProperty(groupBy) ? TOPOLOGY_GROUP_COLUMN[groupBy] : 1;
   const value = String(row[column]);
   if (groupBy === 'ip') {
@@ -372,12 +469,7 @@ export function renderDiscoveryTopology(): void {
   const edges: any[] = [];
 
   state.dataSet.forEach((row) => {
-    if (
-      state.discoverySearchText !== '' &&
-      !row.some((cell) => String(cell).toLowerCase().indexOf(state.discoverySearchText) !== -1)
-    ) {
-      return;
-    }
+    if (!isRowVisible(row)) return;
 
     const name = row[0];
     const ip = row[1];
@@ -500,7 +592,14 @@ export function setupDiscovery(): void {
     });
   });
   updateDiscoverySortIndicator();
-  renderDiscoveryTable();
+  setupSavedDevices(onSavedDevicesChanged);
+  onSavedDevicesChanged(); // the first render, saved devices included
+
+  document.getElementById('discovery_site')!.addEventListener('change', function (this: HTMLSelectElement) {
+    siteFilter = this.value;
+    renderDiscoveryTable();
+    if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
+  });
 
   document.getElementById('datatable_search')!.addEventListener('input', function (this: HTMLInputElement) {
     state.discoverySearchText = this.value.trim().toLowerCase();
@@ -537,6 +636,8 @@ export function setupDiscovery(): void {
     if (action !== null) {
       if (action.dataset.action === 'web') {
         window.open(deviceWebUrl(rowData(tr)), '_blank', 'noopener');
+      } else if (action.dataset.action === 'save') {
+        saveRow(rowData(tr));
       } else {
         selectRow(tr);
         connectCamera();

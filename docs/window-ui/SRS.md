@@ -161,6 +161,7 @@
 | 3.17 | 2026-12-24 | Youngho Kim | Added FR-16 (`src/shared-v2/`-only, every page): UI language -- a Language section first in the ⚙️ Settings dashboard (Auto + 20 languages) and translated text for the header, toolbar, panel titles, connection card and status line, device summary, Control tab names and every Settings section. Requested directly by the user (ROADMAP F9 phase 1, "최소 16개 언어, 최대 25개 언어"). Spec: `docs/i18n-component/`. |
 | 3.18 | 2026-12-24 | Youngho Kim | Added FR-2.11 (`src/shared-v2/`-only, every page): `#discovery_export_csv` saves the discovery list as CSV (ROADMAP F2). |
 | 3.19 | 2026-12-25 | Youngho Kim | Added FR-2.12 (discovery list checks, ROADMAP F3), FR-6.16 (player keyboard shortcuts, ROADMAP F20) and FR-12.13 (event history, ROADMAP F28). All `src/shared-v2/`-only. |
+| 3.20 | 2026-12-25 | Youngho Kim | FR-2.12: "Other subnet". Added FR-2.13 (saved devices and sites, ROADMAP F19) and FR-7.11 (playback bookmarks, ROADMAP F30). |
 
 ## Conventions
 
@@ -277,8 +278,19 @@
     (`localStorage['wisenet-discovery-devices']`: name, IP, MAC; at most 2,000). It is replaced 10 s
     after the first answer, per /24, so other sites' lists are kept.
   - Star Topology adds the badge texts to the node tooltip and a red border on a conflict.
-  - Not covered: devices outside the PC's own subnet. The page can't read the PC's address
-    (ROADMAP F3).
+  - **Other subnet** (v3.20): the device is in none of the PC's IPv4 subnets. The native host and the
+    example server decide it (`src/sunapi/localSubnet.ts`) and send only `outsideSubnet: true` with the
+    device; the page never gets the PC's addresses. No badge when it can't be told.
+- **FR-2.13** (`src/shared-v2/`-only, v3.20): **Saved devices.** The ☆ button of a row saves the device
+  with an optional site and note; **Add device** adds one by hand (name, IP, port, protocol, site,
+  note), for devices discovery can't reach.
+  - Saved devices are always listed. One that has not answered is dimmed with a **Not found** badge and
+    can be connected like any other row. Its own answer replaces it, also from a new IP (same MAC).
+  - The site is a badge (tooltip: the note), a filter (**Site**, shown once a device is saved: all,
+    saved, or one site), a Star Topology grouping, and part of the search.
+  - Stored in `localStorage['wisenet-saved-devices']`, at most 5,000, never with credentials. **Export
+    list** / **Import list** move them between PCs as JSON; importing adds to the list and replaces
+    entries for the same device (MAC, or IP when a MAC is unknown).
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.
@@ -1401,6 +1413,14 @@
   5. Verified on a real camera (TNM-C2712TDR, KST): the day's timeline runs 00:00:00–23:59:59, a list
      entry and the Selected Time it sets read the same digits, and the video OSD matches the
      readout. `modules/playbackTimeZone.ts`.
+- **FR-7.11** (`src/shared-v2/`-only, v3.20): **Bookmarks.** `#bookmark_button` (Playback only) opens a
+  dialog that adds the current position with a note and lists all bookmarks, newest recording first.
+  - The position is the last one the connected device and channel reported, fixed when the dialog
+    opens. Without one, adding is disabled.
+  - **Go to** plays from the bookmark with no end, like FR-7.6's double-click. It is disabled for
+    another device or channel; its tooltip names the one to connect to.
+  - Stored in `localStorage['wisenet-playback-bookmarks']` (UTC time, device address, channel, note; at
+    most 2,000). **Export CSV** saves them; there is no import.
 
 ## FR-8: Audio
 

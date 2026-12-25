@@ -57,6 +57,8 @@ export interface WisenetDevice {
   url: string;
   rtspUrl: string;
   _rinfo: RemoteInfo;
+  /** Not in any of this PC's subnets, so probably not reachable. Undefined when it can't be told. */
+  outsideSubnet?: boolean;
 }
 
 export interface UDPDiscoveryEvents {

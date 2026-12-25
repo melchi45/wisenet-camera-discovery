@@ -30,13 +30,6 @@ it too or only the extension's native host; the confirmation flow against miscon
 device; and which real devices it is verified on (it changes device settings, so it needs a test
 camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN/TC) first.
 
-### F3. Discovery list checks
-
-Done (window-ui SRS FR-2.12): new and missing devices, IP conflicts, factory default IP.
-
-Still open: flag devices outside the PC's subnet. The page can't read the PC's address, so the native
-host (`os.networkInterfaces()`) and the example server would have to send it. Undecided: the message.
-
 ### F4. Batch device check
 
 Connect to several selected devices over SUNAPI and collect firmware version, model and
@@ -140,12 +133,6 @@ SUNAPI search calls (not confirmed yet), and how results show on the timeline.
 Export a device's settings to a file and apply it again after a replacement or factory reset.
 Undecided: SUNAPI support (not confirmed yet), and restoring to a different model.
 
-### F19. Device favorites and groups
-
-Group devices by site with notes, and keep devices that discovery can't reach (other subnets) in
-the list. Only "recent devices" (IP/port) exists today. Undecided: storage (browser or an exported
-file), and the link to F8's IP-range scan.
-
 ### F21. New device setup wizard
 
 When a factory-reset device is found, guide password → IP → time/NTP → video profile in one flow.
@@ -187,11 +174,6 @@ where certificates come from.
 
 Cycle through chosen cameras at an interval; a lighter alternative to F5. Undecided: interval and
 stream profile.
-
-### F30. Playback bookmarks
-
-Mark points in a recording with a note, list them and export the list. Undecided: storage, and
-whether bookmarks are shared between PCs.
 
 ### F31. Evidence export
 

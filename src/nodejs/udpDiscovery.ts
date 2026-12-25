@@ -9,6 +9,7 @@ const EventEmitter = require('events');
 // internal layout — see sunapi/README.md.
 const { UdpRequest }  = require('../sunapi/request');
 const { UdpResponse } = require('../sunapi/response');
+const { isOutsideLocalSubnets } = require('../sunapi/localSubnet');
 const {
   SEND_PORT, RECEIVE_PORT, BROADCAST_ADDR, NMODE, NON_SCAN_RESPONSE_MODES,
 } = require('../sunapi/protocol');
@@ -171,6 +172,7 @@ class UDPDiscovery extends EventEmitter {
 
     const result = r.toLegacyDeviceObject();
     result._rinfo = rinfo;
+    result.outsideSubnet = isOutsideLocalSubnets(result.chIP);
     return result;
   }
 }

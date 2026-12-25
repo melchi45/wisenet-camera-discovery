@@ -263,7 +263,7 @@ var socket = {
     var httpType = data.httpType;
     var svnp = data.nDevicePort;
 
-    var result = {
+    var result: Record<string, any> = {
       "DeviceName": deviceName,
       "IPAddress": ipAddress,
       "MACAddress": macAddress,
@@ -274,6 +274,12 @@ var socket = {
                 ((httpType === 0) ? "http" : "https") :
                 new URL(data.url).protocol.split(':')[0]
     };
+
+    // Told by the native host / example server (src/sunapi/localSubnet.ts): the
+    // page itself can't know the PC's subnets.
+    if (data.outsideSubnet === true) {
+      result.OutsideSubnet = true;
+    }
 
     socket.knownDevices[ipAddress] = result;
 

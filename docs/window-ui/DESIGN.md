@@ -158,6 +158,7 @@
 | 2.41 | 2026-12-24 | Youngho Kim | SRS.md v3.18 FR-2.11: new `modules/discoveryExport.ts`; `discovery.ts` splits `visibleRows()` out of `renderDiscoveryTable()` so the table and the export share one filter and sort; cell quoting comes from `src/nodejs/csv.ts`, shared with the `wisenet-discover` command. See "FR-2.11". |
 | 2.42 | 2026-12-25 | Youngho Kim | SRS.md v3.19: new `modules/discoveryChecks.ts`, `modules/onvifEventHistory.ts`, `modules/shortcuts.ts`; `src/shared-v2/tsconfig.window.json` is now `strict` (ROADMAP M5). See "FR-2.12", "FR-6.16", "FR-12.13". |
 | 2.43 | 2026-12-25 | Youngho Kim | ROADMAP M4: `moment` replaced by `modules/fixedOffsetTime.ts` (Playback only needs fixed UTC offsets) and plain `Date` in `src/component/calendar/`; `vis` by `vis-network`. No behavior change intended. |
+| 2.44 | 2026-12-25 | Youngho Kim | SRS.md v3.20: new `modules/savedDevices.ts`, `savedDevicesDialog.ts`, `playbackBookmarks.ts` and `dialog.ts` (shared dialog behavior, also used by the event history). See "FR-2.13", "FR-7.11". |
 
 ## `src/shared-v2/` module structure
 
@@ -2110,3 +2111,17 @@ rules stay the only definition of what is possible now.
 `handleOnvifMetaForToast()` feeds both the popups and the history. It used to return early with popups
 off; now the edge tracker always runs. It also takes the player from `evt.target`: the package never
 sets `currentTarget`, so every player used to share one event state.
+
+## FR-2.13: Saved devices (`src/shared-v2/` only)
+
+- `state.dataSet` holds the saved-but-unanswered rows too, tracked in `undiscoveredIps`, so sorting,
+  searching, CSV export, selection and Connect need no second code path.
+- `isRowVisible()` is the one filter for the table, the CSV and Star Topology.
+- Imported files are untrusted: `parseSaved()` keeps known fields only, checks IP and port, and drops a
+  URL that is not http(s), because the row's web button opens it.
+
+## FR-7.11: Bookmarks (`src/shared-v2/` only)
+
+`playFromInstant()` and `getPlaybackPosition()` (`playback.ts`) were split out of `updateTimeline()`'s
+callbacks. The position is recorded where the readout is drawn, with the device and channel it came
+from, so a bookmark can't get the time of one device and the address of the next.

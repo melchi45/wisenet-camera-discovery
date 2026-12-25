@@ -4,6 +4,7 @@
 
 import { onLocaleChanged, t } from '../../component/i18n/i18n';
 import { toCsv } from '../../nodejs/csv';
+import { setupDialog, type DialogController } from './dialog';
 import { csvFileName, downloadCsv } from './discoveryExport';
 
 export interface OnvifHistoryEntry {
@@ -37,9 +38,7 @@ function matching(): OnvifHistoryEntry[] {
     .reverse();
 }
 
-function isOpen(): boolean {
-  return (document.getElementById('event_history_modal') as HTMLElement).style.display === 'block';
-}
+let dialog: DialogController;
 
 function render(): void {
   const found = matching();
@@ -68,11 +67,11 @@ export function addOnvifHistoryEntry(entry: OnvifHistoryEntry): void {
   entries.push(entry);
   if (entries.length > MAX_ENTRIES) entries.shift();
   // Redrawn at most twice a second, and only while someone is looking.
-  if (renderQueued || !isOpen()) return;
+  if (renderQueued || !dialog.isOpen()) return;
   renderQueued = true;
   setTimeout(() => {
     renderQueued = false;
-    if (isOpen()) render();
+    if (dialog.isOpen()) render();
   }, 500);
 }
 
@@ -83,26 +82,11 @@ function exportCsv(): void {
 }
 
 export function setupOnvifEventHistory(): void {
-  const modal = document.getElementById('event_history_modal') as HTMLElement;
-  const opener = document.getElementById('event_history_button') as HTMLButtonElement;
+  dialog = setupDialog('event_history_modal');
   const search = document.getElementById('event_history_search') as HTMLInputElement;
-  const close = (): void => {
-    modal.style.display = 'none';
-    opener.focus();
-  };
-
-  opener.addEventListener('click', () => {
-    modal.style.display = 'block';
+  document.getElementById('event_history_button')!.addEventListener('click', () => {
+    dialog.open(search);
     render();
-    search.focus();
-  });
-  modal.querySelector('.close-popup')!.addEventListener('click', close);
-  modal.addEventListener('click', (event) => {
-    if (event.target === modal) close();
-  });
-  // On the document: Clear disables itself, and the focus then leaves the dialog.
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isOpen()) close();
   });
   onLocaleChanged(render);
   search.addEventListener('input', render);

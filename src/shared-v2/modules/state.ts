@@ -25,7 +25,7 @@ export const TOPOLOGY_GROUP_COLORS: TopologyColorEntry[] = [
 ];
 
 export const TOPOLOGY_GROUP_COLUMN: { [key: string]: number } = {
-  ip: 1, name: 0, mac: 2, port: 3, protocol: 5,
+  ip: 1, name: 0, mac: 2, port: 3, protocol: 5, // 'site' is not a column: discovery.ts's siteOf()
 };
 
 class State {

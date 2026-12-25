@@ -484,14 +484,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-#event_history_modal .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-#event_history_modal .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -513,26 +513,77 @@
   overflow: auto;
 }
 
-#event_history_table {
+.dialog-table {
   width: 100%;
   border-collapse: collapse;
 }
 
-#event_history_table th,
-#event_history_table td {
+.dialog-table th,
+.dialog-table td {
   padding: 4px 8px;
   border-bottom: 1px solid var(--border-color);
   text-align: left;
   overflow-wrap: anywhere;
 }
 
-#event_history_table td:first-child {
+.dialog-table td:first-child {
   white-space: nowrap;
   overflow-wrap: normal;
 }
 
-#event_history_table thead th {
+.dialog-table thead th {
   position: sticky;
   top: 0;
   background: var(--surface);
+}
+
+/* FR-2.13: saved devices. */
+.discovery-flag-site,
+.discovery-flag-not-found {
+  color: var(--text-subtle);
+}
+
+#datatable tr.row-not-found td:not(.row-actions) {
+  opacity: 0.7;
+}
+
+#datatable .row-save::before {
+  content: "\2606";
+}
+
+#datatable .row-save.is-saved::before {
+  content: "\2605";
+}
+
+#saved_device_form,
+#bookmark_form {
+  border: 0;
+  padding: 0;
+}
+
+.modal-popup[role="dialog"]#saved_device_modal .modal-content-popup {
+  max-width: 460px;
+}
+
+.saved-device-form {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+.dialog-message:not(:empty) {
+  margin: 8px 0;
+}
+
+.dialog-table button + button {
+  margin-left: 6px;
 }
