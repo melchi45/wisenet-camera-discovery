@@ -160,6 +160,7 @@
 | 2.43 | 2026-12-25 | Youngho Kim | ROADMAP M4: `moment` replaced by `modules/fixedOffsetTime.ts` (Playback only needs fixed UTC offsets) and plain `Date` in `src/component/calendar/`; `vis` by `vis-network`. No behavior change intended. |
 | 2.44 | 2026-12-25 | Youngho Kim | SRS.md v3.20: new `modules/savedDevices.ts`, `savedDevicesDialog.ts`, `playbackBookmarks.ts` and `dialog.ts` (shared dialog behavior, also used by the event history). See "FR-2.13", "FR-7.11". |
 | 2.45 | 2026-12-25 | Youngho Kim | SRS.md v3.21: `playerEvents.ts`'s `onchangeport()`, `device.ts`'s `changeport()` and `discovery.ts`'s `applyDiscoveredDeviceSelection()`. New "Deviations from legacy behavior" bullet. |
+| 2.46 | 2026-12-25 | Youngho Kim | `modals.ts` gains `showMessage()`/`showError()`, used instead of `window.popup()` (which stays): translated, and camera or player text is no longer read as HTML. Calendar, log archive and search bar use `src/component/i18n/`. |
 
 ## `src/shared-v2/` module structure
 

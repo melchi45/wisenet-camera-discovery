@@ -63,6 +63,8 @@
 // high-frequency panel traced to this re-running its O(buffer size) work on
 // every single append; see DESIGN.md's "notifyContentChanged() is throttled".
 
+import { onLocaleChanged, t, translateAttribute, translateElement } from '../i18n/i18n';
+
 export interface MountTextareaSearchOptions {
   /** id of an EXISTING, normally-empty wrapper element this component
    *  renders its search-bar markup into. */
@@ -297,11 +299,11 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'ts-search-input';
-  input.setAttribute('aria-label', 'Search');
+  translateAttribute(input, 'aria-label', 'list.search');
 
   const regexLabel = document.createElement('label');
   regexLabel.className = 'ts-search-toggle-label';
-  regexLabel.title = 'Use regular expression';
+  translateAttribute(regexLabel, 'title', 'log.regex');
   const regexCheckbox = document.createElement('input');
   regexCheckbox.type = 'checkbox';
   regexLabel.appendChild(regexCheckbox);
@@ -309,7 +311,7 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
 
   const caseLabel = document.createElement('label');
   caseLabel.className = 'ts-search-toggle-label';
-  caseLabel.title = 'Case-sensitive';
+  translateAttribute(caseLabel, 'title', 'log.caseSensitive');
   const caseCheckbox = document.createElement('input');
   caseCheckbox.type = 'checkbox';
   caseLabel.appendChild(caseCheckbox);
@@ -321,22 +323,22 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
   const searchButton = document.createElement('button');
   searchButton.type = 'button';
   searchButton.className = 'ts-search-button';
-  searchButton.textContent = 'Search';
+  translateElement(searchButton, 'list.search');
   searchButton.disabled = true;
 
   const prevButton = document.createElement('button');
   prevButton.type = 'button';
   prevButton.className = 'ts-search-prev';
-  prevButton.textContent = 'Prev';
+  translateElement(prevButton, 'log.prev');
   prevButton.disabled = true;
-  prevButton.setAttribute('aria-label', 'Previous match');
+  translateAttribute(prevButton, 'aria-label', 'log.previousMatch');
 
   const nextButton = document.createElement('button');
   nextButton.type = 'button';
   nextButton.className = 'ts-search-next';
-  nextButton.textContent = 'Next';
+  translateElement(nextButton, 'log.next');
   nextButton.disabled = true;
-  nextButton.setAttribute('aria-label', 'Next match');
+  translateAttribute(nextButton, 'aria-label', 'log.nextMatch');
 
   const archiveResults = document.createElement('div');
   archiveResults.className = 'ts-archive-results';
@@ -359,7 +361,7 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
   // so a first-time user sees regex is even an option without having to find
   // the .* toggle first.
   function updatePlaceholder(): void {
-    input.placeholder = `e.g. Motion  or regex: ${config.examplePattern ?? DEFAULT_EXAMPLE_PATTERN}`;
+    input.placeholder = t('log.searchPlaceholder', { pattern: config.examplePattern ?? DEFAULT_EXAMPLE_PATTERN });
   }
   updatePlaceholder();
 
@@ -373,7 +375,7 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
       : matches.length === 0
         ? '0/0'
         : currentIndex === -1
-          ? `${matches.length} found`
+          ? t('log.found', { count: matches.length })
           : `${currentIndex + 1}/${matches.length}`;
     prevButton.disabled = matches.length === 0;
     nextButton.disabled = matches.length === 0;
@@ -408,7 +410,7 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
       archiveResults.hidden = false;
       const note = document.createElement('div');
       note.className = 'ts-archive-results-note';
-      note.textContent = `Archive search error: ${result.error}`;
+      note.textContent = t('log.archiveError', { message: String(result.error) });
       archiveResults.appendChild(note);
       return;
     }
@@ -434,7 +436,7 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
     if (result.truncated) {
       const note = document.createElement('div');
       note.className = 'ts-archive-results-note';
-      note.textContent = `Showing first ${archiveOnlyLines.length} archived matches -- refine your search for more.`;
+      note.textContent = t('log.archiveLimit', { count: archiveOnlyLines.length });
       archiveResults.appendChild(note);
     }
   }
@@ -509,7 +511,7 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
       const tick = document.createElement('div');
       tick.className = i === currentIndex ? 'ts-match-tick ts-match-tick-current' : 'ts-match-tick';
       tick.style.top = `${Math.max(0, Math.min(topPx, gutterHeight - 3))}px`;
-      tick.title = `Match ${i + 1}/${matches.length}`;
+      tick.title = t('log.matchTick', { index: i + 1, count: matches.length });
       tick.addEventListener('click', () => {
         commitToIndex(i);
         runArchiveSearch();
@@ -695,6 +697,12 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
   const resizeObserver = new ResizeObserver(() => renderGutter());
   resizeObserver.observe(target);
 
+  const stopLocaleUpdates = onLocaleChanged(() => {
+    updatePlaceholder();
+    updateCountLabel();
+    renderGutter();
+  });
+
   container.dataset.textareaSearchMounted = 'true';
 
   const controller: TextareaSearchController = {
@@ -727,6 +735,7 @@ export function mountTextareaSearch(config: MountTextareaSearchOptions): Textare
       delete container.dataset.textareaSearchMounted;
       controllersByTargetId.delete(config.targetId);
       resizeObserver.disconnect();
+      stopLocaleUpdates();
       if (notifyContentChangedTimer !== null) {
         clearTimeout(notifyContentChangedTimer);
       }

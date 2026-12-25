@@ -23,6 +23,8 @@
 // renderSipCallState() through applySipStatusFromSocket() below; polling is
 // the fallback whenever the subscription isn't (or stops being) available.
 
+import { showMessage } from './modals';
+import { t } from '../../component/i18n/i18n';
 import { state } from './state';
 import { stopSipCallStatusSocket } from './sipCallStatusSocket';
 
@@ -93,9 +95,9 @@ export function renderSipCallState(callState: SipCallState, testCallState: SipTe
   // that happens to still report it -- lastTestCallState tracks that.
   if (testCallState !== lastTestCallState) {
     if (testCallState === 'Success') {
-      (window as any).popup('<div><h4>SIP test call succeeded.</h4></div>');
+      showMessage(t('dialog.sipTestOk'));
     } else if (testCallState === 'Failure') {
-      (window as any).popup('<div><h4>SIP test call failed.</h4></div>');
+      showMessage(t('dialog.sipTestFailed'));
     }
   }
   lastTestCallState = testCallState;
@@ -177,7 +179,7 @@ function reportSipControlFailure(command: string, response: any): void {
     const err = response.Error || {};
     const reason = err.Reason || err.Details || 'Unknown error';
     console.error('[sipCall] ' + command + ' failed', response);
-    (window as any).popup('<div><h4>SIP ' + command + ' failed (Code: ' + (err.Code ?? '-') + ')<br>' + reason + '</h4></div>');
+    showMessage(t('dialog.sipCommandFailed', { command, code: err.Code ?? '-' }), String(reason));
   }
 }
 

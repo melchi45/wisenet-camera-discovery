@@ -31,6 +31,7 @@
 // src/component/settings-dashboard/ (read fresh from there on every
 // rotation, not cached) -- see docs/settings-dashboard-component/.
 
+import { onLocaleChanged, t, translateElement, type MessageKey } from '../i18n/i18n';
 import { getLogArchiveSettings } from '../settings-dashboard/settings-dashboard';
 
 // showDirectoryPicker() and its options type aren't in this repo's
@@ -302,20 +303,18 @@ async function readFileText(dir: FileSystemDirectoryHandle, entry: ArchiveEntry,
   }
 }
 
-async function connectAndOpen(config: MountLogArchiveOptions, status: HTMLSpanElement, button: HTMLButtonElement): Promise<void> {
+async function connectAndOpen(config: MountLogArchiveOptions): Promise<FileSystemDirectoryHandle | null> {
   let dir: FileSystemDirectoryHandle;
   try {
     dir = await ensureDirectoryConnected();
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
-      return; // User cancelled the picker -- not an error.
+      return null; // User cancelled the picker -- not an error.
     }
     throw error;
   }
   await openTargetFile(config, dir);
-  status.textContent = `Connected: ${dir.name}/`;
-  button.textContent = '💾 Connected';
-  button.disabled = true;
+  return dir;
 }
 
 /** Idempotent -- guarded by `data-log-archive-mounted`, same convention as
@@ -380,18 +379,39 @@ export function mountLogArchive(config: MountLogArchiveOptions): LogArchiveContr
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'la-connect-button';
-  button.textContent = '💾 Save to file';
+  translateElement(button, 'log.saveToFile');
 
   const status = document.createElement('span');
   status.className = 'la-status';
-  status.textContent = 'Not connected';
+  // The folder's name is in the text, so it is kept to write it again when
+  // the language changes.
+  let statusKey: MessageKey = 'status.notConnected';
+  let folderName = '';
+  const renderStatus = (): void => {
+    status.textContent = t(statusKey, { name: folderName });
+  };
+  const showConnected = (dir: FileSystemDirectoryHandle): void => {
+    statusKey = 'log.connectedTo';
+    folderName = dir.name;
+    renderStatus();
+    translateElement(button, 'log.connectedButton');
+    button.disabled = true;
+  };
+  const showFailed = (): void => {
+    statusKey = 'log.connectFailed';
+    renderStatus();
+  };
+  renderStatus();
+  onLocaleChanged(renderStatus);
 
   container.append(button, status);
 
   button.addEventListener('click', () => {
-    connectAndOpen(config, status, button).catch((error) => {
+    connectAndOpen(config).then((dir) => {
+      if (dir !== null) showConnected(dir);
+    }).catch((error) => {
       console.error('logArchive: connect failed', error);
-      status.textContent = 'Failed to connect';
+      showFailed();
     });
   });
 
@@ -404,13 +424,11 @@ export function mountLogArchive(config: MountLogArchiveOptions): LogArchiveContr
     }
     openTargetFile(config, directoryHandle)
       .then(() => {
-        status.textContent = `Connected: ${directoryHandle!.name}/`;
-        button.textContent = '💾 Connected';
-        button.disabled = true;
+        showConnected(directoryHandle!);
       })
       .catch((error) => {
         console.error('logArchive: failed to open target file after directory connect', error);
-        status.textContent = 'Failed to connect';
+        showFailed();
       });
   });
   // Covers the (currently theoretical, since all four panels mount before

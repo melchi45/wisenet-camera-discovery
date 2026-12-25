@@ -66,11 +66,10 @@ found a device.
 
 Phase 1 (next release, `docs/i18n-component/`) added ⚙️ Settings → Language (Auto + 20 languages) and
 translated the header, toolbar, connection card, device summary, Control tab names and the Settings
-dialog. Phase 2 so far added the discovery list, all four Control tabs, the calendar legend, the
-playback timeline, the event history, saved devices and bookmarks. Still English:
+dialog. Phase 2 so far added the rest of the page, including the log panels' controls, the calendar and
+the message dialogs. Still open:
 
-- The calendar's month and weekday names, event names, error modals, toasts and the log panels' own
-  controls.
+- Event names and event toasts, which show what the camera sends.
 - Right-to-left languages (Arabic, Hebrew): the split layout would need mirroring first.
 - The extension's name and description (`manifest.json` `_locales`).
 

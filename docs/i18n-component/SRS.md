@@ -16,6 +16,7 @@
 | 1.0 | 2026-12-24 | Youngho Kim | Initial SRS (ROADMAP F9, phase 1). |
 | 1.1 | 2026-12-25 | Youngho Kim | FR-10: what phase 2 translates so far. |
 | 1.2 | 2026-12-25 | Youngho Kim | FR-11. |
+| 1.3 | 2026-12-25 | Youngho Kim | FR-12. |
 
 ## Functional requirements
 
@@ -56,3 +57,6 @@
 - **FR-11 (phase 2)**: the Audio, Tools and Advanced tabs' labels and buttons, the profile badges, and the
   event timeline's toolbar, event list and overview caption. The timeline component imports this one
   directly. The overview caption changes with the next search, not at once.
+- **FR-12 (phase 2)**: the log panels' controls (`textarea-search`, `log-archive`), the message dialog
+  (`modals.ts` `showMessage()`/`showError()`, which write text and never markup), and the calendar. Month
+  and weekday names come from `Intl`, always in the Gregorian calendar, not from the tables.

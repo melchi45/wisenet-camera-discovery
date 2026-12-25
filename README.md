@@ -282,7 +282,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   playing cameras while the page is open, with search and CSV export.
 - **Keyboard shortcuts** (ROADMAP F20): Space (play/pause), ← / → (frame step in Playback), F (fullscreen).
 - **UI languages, phase 2** (ROADMAP F9): the discovery list, all Control tabs, player buttons, the
-  calendar legend, the playback timeline and the event history are translated too.
+  calendar, the playback timeline, the event history, log panel controls and messages are translated too.
 - **Stricter type checking** (ROADMAP M5): everything except the legacy `src/shared/` compiles with `strict`.
 - **Fixed: HTTPS cameras on a port other than 443** (extension): the connection no longer falls back to HTTP.
 - **Extension tests** (ROADMAP M2): the built extension runs in Chromium with its native host on every push.
@@ -338,7 +338,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
-| [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: calendar names, error dialogs, log panel controls, RTL, `_locales` | Log lines and device messages; native review; RTL | 🔶 Done for the main screens, next release ([PR #58](https://github.com/melchi45/wisenet-camera-discovery/pull/58), [PR #65](https://github.com/melchi45/wisenet-camera-discovery/pull/65), [PR #67](https://github.com/melchi45/wisenet-camera-discovery/pull/67)); rest proposed |
+| [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: event names, RTL, `_locales` | Log lines and device messages; native review; RTL | 🔶 Page done, next release ([PR #58](https://github.com/melchi45/wisenet-camera-discovery/pull/58), [PR #65](https://github.com/melchi45/wisenet-camera-discovery/pull/65), [PR #67](https://github.com/melchi45/wisenet-camera-discovery/pull/67), [PR #71](https://github.com/melchi45/wisenet-camera-discovery/pull/71)); rest proposed |
 | [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed |
 | [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device credentials | Whether at all; security design | Proposed |
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |

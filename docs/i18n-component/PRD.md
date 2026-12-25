@@ -16,6 +16,7 @@
 | 1.0 | 2026-12-24 | Youngho Kim | Initial PRD (ROADMAP F9, phase 1). |
 | 1.1 | 2026-12-25 | Youngho Kim | Phase 2, first part: discovery list, Video tab, calendar legend, event history. |
 | 1.2 | 2026-12-25 | Youngho Kim | Phase 2, second part: Audio/Tools/Advanced tabs, playback timeline, profile badges. |
+| 1.3 | 2026-12-25 | Youngho Kim | Phase 2, last part: log panel controls, calendar names, message dialogs. |
 
 ## Goals
 
@@ -40,11 +41,14 @@ the calendar legend and the event history dialog.
 Second part: the Audio, Tools and Advanced tabs, the playback timeline's toolbar and event list, and the
 profile badges.
 
+Last part: the log panels' titles, buttons and search bar, the calendar's month and weekday names, and the
+page's own message dialogs.
+
 ## Non-goals (so far)
 
-- The calendar's month and weekday names, event names, tooltips with a time or count in them, the player's
-  own right-click menu, log panel chrome and lines, error modals, toasts. These stay English (the
-  Language hint names the main ones). So do product and codec terms (SUNAPI, GMT, FrameDrop, wasm, …).
+- Log lines, camera responses, error text from the player or the camera, event names, event toasts, tooltips
+  with a time in them, and the player's own right-click menu. These stay English (the Language hint names
+  the main ones). So do product and codec terms (SUNAPI, GMT, FrameDrop, wasm, …).
 - Right-to-left languages (Arabic, Hebrew): they need the page laid out right-to-left first.
 - The extension's name/description in `manifest.json` (`_locales`).
 - `src/shared/` (the legacy page).
