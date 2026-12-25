@@ -145,7 +145,9 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
 - Prefer small, targeted edits — `window.ts` in particular is large (~3,000 lines) and has
   latent quirks from its jQuery-era history (see `MEMORY.md`); check whether a comment nearby
   explains *why* something looks odd before "fixing" it.
-- See [`MEMORY.md`](MEMORY.md) for non-obvious past decisions and bugs found/fixed in this repo.
+- See [`MEMORY.md`](MEMORY.md) for non-obvious past decisions and bugs found/fixed in this repo. It is
+  the index; the entries are in `docs/memory/<area>.md`. A new entry goes at the end of its area's file
+  **and** into the index (`npm run test:unit` checks that they match).
 - **Every `src/shared/` change updates `docs/architecture.md` in the same change, not just the
   first change of a session.** This applies per-edit, not per-conversation — a session that
   touches `window.ts`/`window.html`/`window.css` five separate times needs `docs/architecture.md`

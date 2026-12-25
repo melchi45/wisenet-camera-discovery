@@ -218,8 +218,10 @@ run a headed Edge, and how the native host is stubbed there.
 
 ### M3. Split `MEMORY.md` and `CLAUDE.md`
 
-`MEMORY.md` is about 4,600 lines. Undecided: the split (by area, e.g. `docs/memory/<area>.md`) and
-which old entries can go.
+Done: `MEMORY.md` is an index of `docs/memory/<area>.md`; no entry was removed.
+
+Still open: `CLAUDE.md` (about 320 lines, loaded into every agent session). Undecided: which of its
+rules can move to the component docs, and whether old memory entries can go.
 
 ### M4. Replace dated libraries
 

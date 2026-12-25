@@ -82,5 +82,5 @@ checkout (`file:...`) or the published registry version.
   needs `npm run build` first) — it's the mechanism that catches an unintended drift from
   `src/shared/`'s behavior beyond the documented deviations.
 - If the change is a non-obvious decision worth preserving beyond the spec docs (a redesign, a
-  real bug fix with a root cause, a naming/scope call), add an entry to this repo's root
-  `MEMORY.md`, matching its existing entries' style.
+  real bug fix with a root cause, a naming/scope call), add an entry to the matching
+  `docs/memory/<area>.md` and its heading to the index in root `MEMORY.md`.
