@@ -723,3 +723,11 @@ languages ship. Decisions worth keeping:
 - **No RTL yet**: Arabic/Hebrew need a mirrored split layout; left for phase 2.
 - **18 of the 20 tables are machine-written** (by subagents, from `en.ts`, following `ko.ts`'s choices)
   and need native review; the unit test only checks keys, non-empty values and placeholders.
+
+## HTTPS on a port other than 443 fell back to HTTP in the extension (2026-12-25)
+
+`onchangeport()` had `player.https = (port === 443)` from the original page. Typing 8443 set it to false,
+the player answered with `changeprotocol`, and the HTTPS switch flipped back. Selecting a discovered
+device put the switch right afterwards but not `player.https`, so SUNAPI used HTTPS and the stream did
+not. Found by TC-EXT-5 on its first CI run: the local player stub sent no `changeport` event, so it passed
+without the real package.

@@ -85,6 +85,9 @@ function applyDiscoveredDeviceFields(row_data: string[]): void {
   if (IS_EXTENSION) {
     (document.getElementById('https_radio') as HTMLInputElement).checked = isHttps;
     (document.getElementById('http_radio') as HTMLInputElement).checked = !isHttps;
+    // Not only the radios: the stream connection reads the player's own flag,
+    // and the port alone doesn't tell (onchangeport()).
+    player.https = isHttps;
   }
   (document.getElementById('use_native_tls_proxy_checkbox') as HTMLInputElement).checked = isHttps;
 

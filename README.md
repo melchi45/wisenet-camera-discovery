@@ -284,6 +284,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **UI languages, phase 2** (ROADMAP F9): the discovery list, all Control tabs, player buttons, the
   calendar legend, the playback timeline and the event history are translated too.
 - **Stricter type checking** (ROADMAP M5): everything except the legacy `src/shared/` compiles with `strict`.
+- **Fixed: HTTPS cameras on a port other than 443** (extension): the connection no longer falls back to HTTP.
 - **Extension tests** (ROADMAP M2): the built extension runs in Chromium with its native host on every push.
 - **Dated libraries** (ROADMAP M4): Star Topology uses the maintained `vis-network` instead of `vis`, and
   Playback no longer needs `moment`.

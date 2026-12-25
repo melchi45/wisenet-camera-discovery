@@ -209,6 +209,33 @@ test('TC-EXT-5: "Bypass Untrusted Certificate" reaches a camera the browser refu
   }
 });
 
+test('TC-EXT-7: a discovered camera on another HTTPS port stays on HTTPS', async () => {
+  const page = await browser.openWindow();
+  camera.ip = '192.168.77.13';
+  camera.httpsPort = 8443;
+  camera.announce();
+  const target = () => page.evaluate(() => {
+    const player = document.querySelector('rtsp-over-websocket') as any;
+    return [
+      (document.getElementById('https_radio') as HTMLInputElement).checked,
+      (document.getElementById('port') as HTMLInputElement).value,
+      player.https,
+      String(player.port),
+    ];
+  });
+  await page.locator('#datatable tbody tr', { hasText: '192.168.77.13' }).locator('td').nth(1).click();
+  await expect.poll(target).toEqual([true, '8443', true, '8443']);
+
+  // The standard ports still pick the scheme, another one keeps it.
+  for (const [port, https] of [['80', false], ['8080', false], ['443', true], ['8443', true]] as const) {
+    await page.locator('#port').fill(port);
+    await page.locator('#port').dispatchEvent('change');
+    await expect.poll(target).toEqual([https, port, https, port]);
+  }
+  camera.httpsPort = 0;
+  await page.close();
+});
+
 test('TC-EXT-6: "open at browser startup" opens the window in the next session', async () => {
   const windowUrl = `chrome-extension://${EXTENSION_ID}/window.html`;
   const page = await browser.openWindow();

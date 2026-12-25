@@ -25,6 +25,8 @@ export class FakeCamera {
   private socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
   requests = 0;
   ip = '192.168.77.10';
+  /** Set for a device that uses HTTPS. */
+  httpsPort = 0;
 
   async start(): Promise<void> {
     this.socket.on('message', () => {
@@ -40,8 +42,9 @@ export class FakeCamera {
       chIP: this.ip,
       chMAC: '00:09:18:AA:BB:' + this.ip.split('.')[3].padStart(2, '0'),
       chDeviceName: 'XNV-TEST',
-      nHttpMode: 0,
+      nHttpMode: this.httpsPort ? 1 : 0,
       nHttpPort: 80,
+      nHttpsPort: this.httpsPort,
     }).toBuffer();
     this.socket.send(packet, 7711, '127.0.0.1');
   }

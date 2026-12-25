@@ -101,7 +101,7 @@
 | 2.68 | 2026-12-25 | Youngho Kim | Added TC-112 (FR-2.12), TC-113 (FR-12.13) and TC-114 (FR-6.16), SRS v3.19. |
 | 2.69 | 2026-12-25 | Youngho Kim | Added TC-115: a Star Topology node click with `vis-network` (ROADMAP M4). `tests/unit/fixed-offset-time.test.js` compares the Playback time functions with `moment`. |
 | 2.70 | 2026-12-25 | Youngho Kim | Added TC-116 (FR-2.12), TC-117 (FR-2.13) and TC-118 (FR-7.11), SRS v3.20. |
-| 2.71 | 2026-12-25 | Youngho Kim | Added "Extension target" (TC-EXT-1..6), ROADMAP M2. |
+| 2.71 | 2026-12-25 | Youngho Kim | Added "Extension target" (TC-EXT-1..7), ROADMAP M2. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -257,6 +257,7 @@ throwaway profile, and a fake camera on this PC (UDP 7701 -> 7711). Linux only.
 | TC-EXT-4 | FR-12.11 local WebSocket server | Turn on in Settings; connect with the token, without it, with a foreign Origin; turn off | Off by default; device, 401, 403; refused again when off |
 | TC-EXT-5 | Bypass Untrusted Certificate | HTTPS camera with a self-signed certificate and Digest; tick the box; Connect | The browser's own request is refused; `attributes.cgi` arrives with a Digest answer |
 | TC-EXT-6 | FR-12.12 open at browser startup | Turn on; restart the browser with the same profile | The window opens by itself |
+@@ FR-4.7 HTTPS on another port | Select a discovered HTTPS camera on 8443; then type 80, 8080, 443, 8443 | Switch, port, player `.https` and `.port` agree; only 80 and 443 change the scheme |
 
 ## Not verifiable in this environment (documented boundary, not a silent gap)
 
