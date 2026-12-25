@@ -12,6 +12,7 @@
 // conventions (the discovery table/topology and Video Source/Profile list
 // already render dynamically from data for the same reason).
 
+import { getLocale, onLocaleChanged, translateAttribute } from '../i18n/i18n';
 
 export interface MountCalendarOptions {
   /** id of an existing, empty container element. */
@@ -43,11 +44,16 @@ export interface CalendarController {
   goToMonth(year: number, month: number): void;
 }
 
-const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTH_LABELS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
+/** Always the Gregorian calendar: the camera's recordings are listed by it,
+ *  while e.g. Thai would show the Buddhist year. */
+function dateText(date: Date, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(`${getLocale()}-u-ca-gregory`, { ...options, timeZone: 'UTC' }).format(date);
+}
+
+/** 1 January 2023 was a Sunday, the grid's first column. */
+function weekdayLabels(): string[] {
+  return [1, 2, 3, 4, 5, 6, 7].map((day) => dateText(new Date(Date.UTC(2023, 0, day)), { weekday: 'short' }));
+}
 
 // Idempotency (SRS FR-7) can't just skip re-attaching listeners the way
 // switch/disclosure do -- unlike those two, this component's state (year/
@@ -90,16 +96,18 @@ export function mountCalendar(config: MountCalendarOptions): CalendarController 
     prevButton.type = 'button';
     prevButton.className = 'calendar-nav-button calendar-nav-prev';
     prevButton.textContent = '<';
+    translateAttribute(prevButton, 'aria-label', 'calendar.previousMonth');
     prevButton.addEventListener('click', () => goToMonth(month === 1 ? year - 1 : year, month === 1 ? 12 : month - 1));
 
     const label = document.createElement('span');
     label.className = 'calendar-month-label';
-    label.textContent = `${MONTH_LABELS[month - 1]} ${year}`;
+    label.textContent = dateText(new Date(Date.UTC(year, month - 1, 1)), { year: 'numeric', month: 'long' });
 
     const nextButton = document.createElement('button');
     nextButton.type = 'button';
     nextButton.className = 'calendar-nav-button calendar-nav-next';
     nextButton.textContent = '>';
+    translateAttribute(nextButton, 'aria-label', 'calendar.nextMonth');
     nextButton.addEventListener('click', () => goToMonth(month === 12 ? year + 1 : year, month === 12 ? 1 : month + 1));
 
     header.append(prevButton, label, nextButton);
@@ -107,7 +115,7 @@ export function mountCalendar(config: MountCalendarOptions): CalendarController 
 
     const weekdayRow = document.createElement('div');
     weekdayRow.className = 'calendar-weekday-row';
-    for (const w of WEEKDAY_LABELS) {
+    for (const w of weekdayLabels()) {
       const cell = document.createElement('span');
       cell.className = 'calendar-weekday-cell';
       cell.textContent = w;
@@ -171,6 +179,7 @@ export function mountCalendar(config: MountCalendarOptions): CalendarController 
   }
 
   render();
+  onLocaleChanged(render);
   if (config.onMonthChange) {
     config.onMonthChange(year, month);
   }

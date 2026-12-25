@@ -320,10 +320,11 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   no FOV/projection, so it comes from `fisheyeLens.ts`'s verified-only model table — read
   `docs/window-ui/SRS.md` FR-6.14 and `MEMORY.md` before changing it.
 - `src/shared-v2/`'s header, toolbar, connection card, device summary, discovery list, Control tabs,
-  playback timeline, event history, saved devices, bookmarks and the whole ⚙️ Settings dialog are translated (20 languages, ⚙️ → Language, default Auto = browser language) by
+  playback timeline, calendar, event history, saved devices, bookmarks, log panel controls, message dialogs and the whole ⚙️ Settings dialog are translated (20 languages, ⚙️ → Language, default Auto = browser language) by
   `src/component/i18n/` — page-side string tables, not `chrome.i18n`. New user-facing text in those
   areas needs a key in `messages/en.ts` (and every other table, or the build fails); markup uses
-  `data-i18n*` on leaf elements only, code uses `t()`/`translateElement()`. `en.ts` must keep the exact
+  `data-i18n*` on leaf elements only, code uses `t()`/`translateElement()`,
+  message dialogs `modals.ts`'s `showMessage()`/`showError()`. `en.ts` must keep the exact
   English text, and `playwright.config.ts` pins `locale: 'en-US'` for the equivalence suite. Read
   [`docs/i18n-component/`](docs/i18n-component/) (MRD/PRD/SRS/DESIGN/TC) before changing it.
 - Playback + SUNAPI On shows a Calendar-driven search flow (Language/Rule pickers feeding

@@ -160,3 +160,28 @@ test('TC-I18N-7: the Audio, Tools and Advanced tabs follow the language', async 
   await expect(page.locator('#unmute')).toHaveText(ko['audio.unmute']);
   await page.context().close();
 });
+
+test('TC-I18N-8: log panels, search bar and message dialog follow the language', async ({ browser }) => {
+  const ko = TABLES.ko;
+  const page = await openPage(browser, 'en-US');
+  const debug = page.locator('#debug_disclosure');
+  await expect(debug.locator('summary')).toContainText('Debug Information');
+  await expect(page.locator('#debug_search .ts-search-input')).toHaveAttribute('placeholder', /^e\.g\. Motion/);
+
+  await chooseLanguage(page, 'ko');
+  await expect(debug.locator('.disclosure-title')).toHaveText(ko['log.debug']);
+  await expect(page.locator('#clear_debug')).toHaveText(ko['log.clear']);
+  await expect(page.locator('label[for="use_debug"] #use_debug')).toHaveCount(1); // the checkbox stays in its label
+  await expect(page.locator('#debug_search .ts-search-next')).toHaveText(ko['log.next']);
+  await expect(page.locator('#debug_search .ts-search-input')).toHaveAttribute('placeholder', /^예: Motion/);
+  await expect(page.locator('#debug_archive .la-connect-button')).toHaveText(ko['log.saveToFile']);
+
+  await page.keyboard.press('Escape');
+  // A 503 from the camera; its text is shown as text, not as markup.
+  await page.evaluate(() => {
+    document.querySelector('rtsp-over-websocket')!.dispatchEvent(new CustomEvent('error', { detail: { error: 513, message: 'busy <b>now</b>' } }));
+  });
+  await expect(page.locator('#myModal')).toBeVisible();
+  await expect(page.locator('#myModal .message')).toContainText('오류: busy <b>now</b>');
+  await page.context().close();
+});

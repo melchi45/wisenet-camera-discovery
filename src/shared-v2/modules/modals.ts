@@ -1,5 +1,27 @@
 // Modals -- SRS FR-13.
 
+import { t } from '../../component/i18n/i18n';
+
+/** Opens the message dialog. Text only: a camera's error text must not be read
+ *  as markup, so this doesn't go through window.popup()'s innerHTML. */
+export function showMessage(...lines: string[]): void {
+  const heading = document.createElement('h4');
+  lines.forEach((line, i) => {
+    if (i > 0) heading.append(document.createElement('br'));
+    heading.append(line);
+  });
+  document.querySelectorAll('.message').forEach((el) => {
+    const body = document.createElement('div');
+    body.append(heading.cloneNode(true));
+    el.replaceChildren(body);
+  });
+  (document.getElementById('myModal') as HTMLElement).style.display = 'block';
+}
+
+export function showError(code: number, message: string): void {
+  showMessage(t('dialog.errorCode', { code: (window as any).toHex(code) }), t('dialog.error', { message }));
+}
+
 export function setupModals(): void {
   document.querySelectorAll('.close-popup').forEach((el) => {
     el.addEventListener('click', () => {

@@ -195,6 +195,15 @@ test.describe('FR-7.8 SUNAPI-driven Calendar search (new page only)', () => {
     await expect(page.locator('#timeline')).toBeVisible();
     await expect(page.locator('#event_rules_type')).toBeVisible();
 
+    // docs/i18n-component/SRS.md FR-12: month and weekday names.
+    const month = page.locator('.calendar-month-label');
+    await expect(month).toHaveText(/^[A-Z][a-z]+ \d{4}$/);
+    await page.click('#settings_button');
+    await page.selectOption('#settings_language_select', 'ko');
+    await expect(month).toHaveText(/^\d{4}년 \d{1,2}월$/);
+    await expect(page.locator('.calendar-weekday-cell').first()).toHaveText('일');
+    expect(await page.locator('#playback_calendar .calendar-day-has-recording').count()).toBe(highlighted);
+
     await page.context().close();
   });
 

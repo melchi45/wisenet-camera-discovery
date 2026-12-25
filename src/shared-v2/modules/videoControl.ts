@@ -1,5 +1,6 @@
 // Video Control -- SRS FR-6.
 
+import { showError } from './modals';
 import { t } from '../../component/i18n/i18n';
 import { handleOnvifMetaForToast } from './onvifEventToast';
 import { mountSwitch } from '../../component/switch/switch';
@@ -123,9 +124,9 @@ export function play(): void {
   } catch (error: any) {
     changedebug('play error: ' + fastJsonStringfy(error));
     if (error instanceof AuthError) {
-      (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.errorCode) + '<br>Error: ' + error.message + '</h4></div>');
+      showError(error.errorCode, error.message);
     } else if (error instanceof RTSPOverWebSocketBaseError) {
-      (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.errorCode) + '<br>Error: ' + error.message + '</h4></div>');
+      showError(error.errorCode, error.message);
     }
   }
 }
@@ -693,7 +694,7 @@ export function onError(error: any): void {
   // specifically as errorCode 0x0201 (513 decimal) -- see that repo's
   // RtspClient.ts's `ResponseCode === 503` branch.
   if (typeof error === 'object' && error.detail && error.detail.error === 513) {
-    (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.detail.error) + '<br>Error: ' + error.detail.message + '</h4></div>');
+    showError(error.detail.error, error.detail.message);
   }
 }
 

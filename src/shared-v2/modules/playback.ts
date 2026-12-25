@@ -9,6 +9,7 @@
 // and docs/window-ui/DESIGN.md for the full rationale (reported directly
 // by the user).
 
+import { showMessage } from './modals';
 import { mountEventTimeline, EventTimelineController, EventTimelineItem, EventTimelineRow, EventTimelineTickUnit } from '../../component/event-timeline/event-timeline';
 import { state } from './state';
 import { changedebug, fastJsonStringfy } from './helpers';
@@ -113,9 +114,9 @@ function runManualTimelineSearch(fromDate: Date, toDate: Date): void {
           return;
         }
         if (error instanceof SunapiError) {
-          (window as any).popup('<div><h4>getOverlappedIdList error: ' + error.errorCode + '<br>message: ' + error.message + '<br>URI: ' + error.uri + '</h4></div>');
+          showMessage('getOverlappedIdList: ' + error.errorCode, t('dialog.error', { message: error.message }), 'URI: ' + error.uri);
         } else if (error instanceof RTSPOverWebSocketBaseError) {
-          (window as any).popup('<div><h4>getOverlappedIdList error: ' + error.errorCode + '<br>message: ' + error.message + '</h4></div>');
+          showMessage('getOverlappedIdList: ' + error.errorCode, t('dialog.error', { message: error.message }));
         }
       })
       .finally(() => {
@@ -1045,7 +1046,7 @@ export function updateTimeline(
     // see lastSelectedTime's own doc comment above.
     finishTimelineUpdate(items, false);
   } else {
-    (window as any).popup('Result is empty' + fastJsonStringfy(results));
+    showMessage(t('dialog.noResults'), fastJsonStringfy(results));
   }
 }
 

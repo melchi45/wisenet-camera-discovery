@@ -3,6 +3,8 @@
 // this is the direct implementation). Also FR-4.6/4.7/4.9 (timezone, HTTP/
 // HTTPS switch, is_android).
 
+import { showError, showMessage } from './modals';
+import { t } from '../../component/i18n/i18n';
 import { mountSwitch } from '../../component/switch/switch';
 import { NativeSunapiClient } from '../../shared/scripts/nativeSunapiClient';
 import { createNativeTransportFactory } from '../../shared/scripts/nativeWebSocketTransport';
@@ -413,7 +415,7 @@ export function initSunapiManager(): void {
       .then((attributes: any) => {
         const initialized = typeof attributes.Initialized === 'string' ? JSON.parse(attributes.Initialized) : attributes.Initialized;
         if (initialized === false) {
-          (window as any).popup('<div><h4>Device is not initialize</h4></div>');
+          showMessage(t('dialog.notInitialized'));
         }
 
         changedebug('onattributes: ' + fastJsonStringfy(attributes));
@@ -555,7 +557,7 @@ export function initSunapiManager(): void {
           fetchDeviceLanguage();
           return state.getSunapiManager().getVideoSource();
         } else {
-          (window as any).popup('<div><h4>Device attributes not ready.</h4></div>');
+          showMessage(t('dialog.attributesNotReady'));
           throw new Error('Device attributes not ready');
         }
       })
@@ -564,7 +566,7 @@ export function initSunapiManager(): void {
           videoChannels = VideoSource;
           return state.getSunapiManager().getVideoProfilePolicyAll();
         } else {
-          (window as any).popup('<div><h4>Video Source is not defined.</h4></div>');
+          showMessage(t('dialog.noVideoSource'));
         }
       })
       .then((videoProfilePolicies: any) => {
@@ -574,7 +576,7 @@ export function initSunapiManager(): void {
           });
           return state.getSunapiManager().getVideoProfile();
         } else {
-          (window as any).popup('<div><h4>Video Profile policy is not defined.</h4></div>');
+          showMessage(t('dialog.noProfilePolicy'));
         }
       })
       .then((videoProfile: any) => {
@@ -591,7 +593,7 @@ export function initSunapiManager(): void {
         if (typeof timezoneList !== 'undefined') {
           state.deviceInformation.timezoneList = timezoneList;
         } else {
-          (window as any).popup('<div><h4>timezone list infomation can not get.</h4></div>');
+          showMessage(t('dialog.noTimezones'));
         }
         return state.getSunapiManager().getDateInfo();
       })
@@ -631,7 +633,7 @@ export function initSunapiManager(): void {
         } else if (player.device === 'nvr') {
           state.deviceInformation.dateInfo = dateInfo;
         } else {
-          (window as any).popup('<div><h4>dateInfo infomation can not get.</h4></div>');
+          showMessage(t('dialog.noDateInfo'));
         }
       })
       .then(() => {
@@ -681,12 +683,12 @@ export function initSunapiManager(): void {
         resetFisheyeDewarp();
         if (error instanceof SunapiError) {
           (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = false;
-          (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.errorCode) + '<br>Error: ' + error.message + '</h4></div>');
+          showError(error.errorCode, error.message);
         } else if (error instanceof RTSPOverWebSocketBaseError) {
-          (window as any).popup('<div><h4>getOverlappedIdList error: ' + error.errorCode + '<br>message: ' + error.message + '</h4></div>');
+          showMessage('getOverlappedIdList: ' + error.errorCode, t('dialog.error', { message: error.message }));
         } else if (error instanceof DOMException) {
           (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = false;
-          (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex((error as any).errorCode) + '<br>Error: ' + error.message + '</h4></div>');
+          showError((error as any).errorCode, error.message);
         }
         (document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement).checked = false;
         if (!state.sunapiInitRerunRequested) {
@@ -700,7 +702,7 @@ export function initSunapiManager(): void {
     changedebug('initSunapiManager: ' + fastJsonStringfy(error));
     if (error instanceof AuthError) {
       (document.querySelector('input[id="use_sunapi_client_checkbox"]') as HTMLInputElement).checked = false;
-      (window as any).popup('<div><h4>Error Code: ' + (window as any).toHex(error.errorCode) + '<br>Error: ' + error.message + '</h4></div>');
+      showError(error.errorCode, error.message);
     }
   }
 }

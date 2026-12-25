@@ -102,6 +102,7 @@
 | 2.69 | 2026-12-25 | Youngho Kim | Added TC-115: a Star Topology node click with `vis-network` (ROADMAP M4). `tests/unit/fixed-offset-time.test.js` compares the Playback time functions with `moment`. |
 | 2.70 | 2026-12-25 | Youngho Kim | Added TC-116 (FR-2.12), TC-117 (FR-2.13) and TC-118 (FR-7.11), SRS v3.20. |
 | 2.71 | 2026-12-25 | Youngho Kim | Added "Extension target" (TC-EXT-1..7), ROADMAP M2. |
+| 2.72 | 2026-12-25 | Youngho Kim | TC-31 also checks the calendar's month and weekday names in Korean. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
