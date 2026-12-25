@@ -1,7 +1,7 @@
 // TC-20..TC-24 -- SRS FR-9 (Backup), FR-10 (Instant playback), FR-11
 // (Screen), FR-12 (Debug/Discovery/RTSP panels), FR-13 (Modals). All
 // client-side-only (no discovery/SUNAPI needed) except where noted.
-import { test, expect } from '@playwright/test';
+import { rec, test, expect } from '@playwright/test';
 import { openBothPages, expectSameState, BothPages } from './support';
 
 test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
@@ -18,6 +18,7 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
     await pages.oldPage.locator('#backup_checkbox').evaluate((el: HTMLInputElement) => el.click());
     await pages.newPage.locator('#backup_checkbox').evaluate((el: HTMLInputElement) => el.click());
 
+    rec('newMessages', { n: newMessages, o: oldMessages });
     expect(newMessages).toEqual(oldMessages);
     await expectSameState(pages, '#backup_checkbox', ['checked']);
   });
@@ -27,6 +28,7 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
     await pages.newPage.locator('#instantplayback_checkbox').evaluate((el: HTMLInputElement) => el.click());
     const oldType = await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).playType);
     const newType = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).playType);
+    rec('newType', { n: newType, o: oldType });
     expect(newType).toBe(oldType);
   });
 

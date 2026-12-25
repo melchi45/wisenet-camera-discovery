@@ -2,7 +2,7 @@
 // FR-8 (Audio). See docs/window-ui/TC.md's "Not verifiable in this
 // environment" section for why FR-6/FR-8 use synthetic player events
 // instead of a real stream.
-import { test, expect } from '@playwright/test';
+import { rec, test, expect } from '@playwright/test';
 import {
   openBothPages, startDiscoveryBoth, fillCredentialsBoth,
   expectSameState, BothPages, selectFirstDeviceBoth,
@@ -204,6 +204,7 @@ test.describe('FR-7 Playback (mock SUNAPI)', () => {
     // (new-page-only) zoom/pan/select/Hide test cases, not duplicated here.
     const newOverviewItemCount = await pages.newPage.locator('#timeline .event-timeline-overview-row .event-timeline-item').count();
     const newTotalItemCount = await pages.newPage.locator('#timeline .event-timeline-item').count();
+    rec('newOverviewItemCount', { n: newOverviewItemCount, o: oldItemCount });
     expect(newOverviewItemCount).toBe(oldItemCount);
     // The mock fixture always includes some non-Normal (MotionDetection)
     // events, so at least one extra per-Rule row item is expected here too.

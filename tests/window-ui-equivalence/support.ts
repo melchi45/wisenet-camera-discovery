@@ -3,7 +3,7 @@
 // here follows: perform the identical action on both the original page and
 // the new one, then assert identical resulting DOM state.
 
-import { Browser, Page, expect } from '@playwright/test';
+import { Browser, Page, expect, test } from '@playwright/test';
 import { MOCK_SUNAPI_PORT, NEW_URL, OLD_URL } from '../../playwright.config';
 
 /** Puts both page servers' in-memory /settings back to the fixture default
@@ -126,5 +126,11 @@ export async function readState(page: Page, selector: string, props: string[]): 
 export async function expectSameState(pages: BothPages, selector: string, props: string[]): Promise<void> {
   const oldState = await readState(pages.oldPage, selector, props);
   const newState = await readState(pages.newPage, selector, props);
+  const extra = await pages.newPage.locator(selector).evaluate((el: any) => ({ css: el.style?.cssText, shown: getComputedStyle(el).display, theme: el.dataset?.theme }));
+  rec(selector, { oldState, newState, extra });
   expect(newState, `#${selector} ${props.join('/')}`).toEqual(oldState);
+}
+
+export function rec(label: string, value: unknown): void {
+  console.log(`REC|${test.info().title.slice(0, 40)}|${label}|${JSON.stringify(value)}`);
 }

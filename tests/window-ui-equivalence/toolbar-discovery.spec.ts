@@ -1,5 +1,5 @@
 // TC-1..TC-6 -- SRS FR-1 (Toolbar) and FR-2 (Discovery result panel).
-import { readFileSync } from 'fs';
+import { rec, readFileSync } from 'fs';
 import { test, expect, Page } from '@playwright/test';
 import { MOCK_SUNAPI_PORT } from '../../playwright.config';
 import { NEW_URL } from '../../playwright.config';
@@ -60,6 +60,7 @@ test.describe('FR-1 Toolbar', () => {
 
     const oldTheme = await pages.oldPage.evaluate(() => document.documentElement.getAttribute('data-theme'));
     const newTheme = await pages.newPage.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    rec('newTheme', { n: newTheme, o: oldTheme });
     expect(newTheme).toBe(oldTheme);
 
     await expectSameState(pages, '.theme-icon em', ['textContent']);

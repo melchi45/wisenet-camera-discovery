@@ -1,5 +1,5 @@
 // TC-7..TC-13 -- SRS FR-3 (Session), FR-4 (Device), FR-5 (Video Source/Profile List).
-import { test, expect } from '@playwright/test';
+import { rec, test, expect } from '@playwright/test';
 import {
   openBothPages, startDiscoveryBoth, fillCredentialsBoth, clickCheckboxBoth,
   expectSameState, BothPages, selectFirstDeviceBoth,
@@ -27,6 +27,7 @@ test.describe('FR-3 Session', () => {
     await expectSameState(pages, '#player_list', ['value']);
     const oldOptions = await pages.oldPage.locator('#player_list option').count();
     const newOptions = await pages.newPage.locator('#player_list option').count();
+    rec('newOptions', { n: newOptions, o: oldOptions });
     expect(newOptions).toBe(oldOptions);
 
     await pages.oldPage.locator('#player_list').dispatchEvent('change');
@@ -41,12 +42,14 @@ test.describe('FR-3 Session', () => {
     await fillCredentialsBoth(pages, 'admin', 'admin1234');
     const oldUser = await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).username);
     const newUser = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).username);
+    rec('newUser', { n: newUser, o: oldUser });
     expect(newUser).toBe(oldUser);
 
     await pages.oldPage.locator('#statistics').evaluate((el: HTMLInputElement) => { el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true })); });
     await pages.newPage.locator('#statistics').evaluate((el: HTMLInputElement) => { el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true })); });
     const oldStats = await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).statistics);
     const newStats = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).statistics);
+    rec('newStats', { n: newStats, o: oldStats });
     expect(newStats).toBe(oldStats);
   });
 
@@ -85,6 +88,7 @@ test.describe('FR-4 Device (client-side only)', () => {
     await pages.newPage.selectOption('#device_type', { index: 1 });
     let oldDevice = await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).device);
     let newDevice = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).device);
+    rec('newDevice', { n: newDevice, o: oldDevice });
     expect(newDevice).toBe(oldDevice);
     // Restore to camera for the rest of this file's tests.
     await pages.oldPage.selectOption('#device_type', { index: 0 });
@@ -96,6 +100,7 @@ test.describe('FR-4 Device (client-side only)', () => {
     await pages.newPage.locator('#hostname').dispatchEvent('change');
     const oldHost = await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).hostname);
     const newHost = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).hostname);
+    rec('newHost', { n: newHost, o: oldHost });
     expect(newHost).toBe(oldHost);
   });
 
