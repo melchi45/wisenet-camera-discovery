@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-12-24 | Youngho Kim | Initial SRS (ROADMAP F9, phase 1). |
 | 1.1 | 2026-12-25 | Youngho Kim | FR-10: what phase 2 translates so far. |
+| 1.2 | 2026-12-25 | Youngho Kim | FR-11. |
 
 ## Functional requirements
 
@@ -52,3 +53,6 @@
   line are rebuilt from `onLocaleChanged()` without re-rendering the rows, so the selection stays. The
   exported discovery CSV has the table's headers, so they follow the language; the event history's
   CSV headers are always English.
+- **FR-11 (phase 2)**: the Audio, Tools and Advanced tabs' labels and buttons, the profile badges, and the
+  event timeline's toolbar, event list and overview caption. The timeline component imports this one
+  directly. The overview caption changes with the next search, not at once.

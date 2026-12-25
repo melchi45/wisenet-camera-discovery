@@ -3,6 +3,7 @@
 // gap this file used to preserve as-is -- now fixed, see FR-5.3 below) --
 // this is the direct implementation.
 
+import { translateElement } from '../../component/i18n/i18n';
 import { state } from './state';
 // Circular with device.ts (device.ts also imports from this module) --
 // safe in ESM as long as the binding is only used inside a function body
@@ -215,19 +216,19 @@ export function renderVideoProfileInfo(): void {
       if (profile.Profile === policy.DefaultProfile) {
         const b = document.createElement('span');
         b.className = 'profile-badge default';
-        b.textContent = 'Default';
+        translateElement(b, 'profile.default');
         badges.append(b);
       }
       if (profile.Profile === policy.EventProfile) {
         const b = document.createElement('span');
         b.className = 'profile-badge event';
-        b.textContent = 'Event';
+        translateElement(b, 'profile.event');
         badges.append(b);
       }
       if (profile.Profile === policy.RecordProfile) {
         const b = document.createElement('span');
         b.className = 'profile-badge record';
-        b.textContent = 'Record';
+        translateElement(b, 'profile.record');
         badges.append(b);
       }
 

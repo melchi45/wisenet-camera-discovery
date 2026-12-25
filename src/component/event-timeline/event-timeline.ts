@@ -58,6 +58,8 @@
 // `onRuleTypeChange` (unlike Overlapped Id, which callers read passively
 // via `getOverlappedId()`) since a Rule change is itself expected to
 // trigger a fresh Timeline query, not just be read back later.
+import { translateAttribute, translateElement } from '../i18n/i18n';
+
 
 export interface EventTimelineRow {
   id: string;
@@ -647,7 +649,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   presetsEl.setAttribute('aria-label', searchesRange ? 'Search the last' : 'Show the last');
   const presetsLabel = document.createElement('span');
   presetsLabel.className = 'event-timeline-group-label';
-  presetsLabel.textContent = 'Last';
+  translateElement(presetsLabel, 'timeline.last');
   presetsLabel.setAttribute('aria-hidden', 'true');
   presetsEl.append(presetsLabel);
   const presetButtons: HTMLButtonElement[] = [];
@@ -676,31 +678,31 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   resetBtn.type = 'button';
   resetBtn.className = 'event-timeline-preset-btn event-timeline-reset-btn';
   resetBtn.innerHTML = `${FIT_ICON}<span class="event-timeline-visually-hidden">Fit</span>`;
-  resetBtn.title = 'Zoom out to the whole searched range';
-  resetBtn.setAttribute('aria-label', 'Fit to recordings');
+  translateAttribute(resetBtn, 'title', 'timeline.fitTitle');
+  translateAttribute(resetBtn, 'aria-label', 'timeline.fit');
   resetBtn.addEventListener('click', () => setWindow(dataStart.getTime(), dataEnd.getTime()));
 
   const zoomControlsEl = document.createElement('div');
   zoomControlsEl.className = 'event-timeline-zoom-controls';
   zoomControlsEl.setAttribute('role', 'group');
-  zoomControlsEl.setAttribute('aria-label', 'Zoom');
+  translateAttribute(zoomControlsEl, 'aria-label', 'timeline.zoom');
   const zoomLabel = document.createElement('span');
   zoomLabel.className = 'event-timeline-group-label';
-  zoomLabel.textContent = 'Zoom';
+  translateElement(zoomLabel, 'timeline.zoom');
   zoomLabel.setAttribute('aria-hidden', 'true');
   const zoomOutBtn = document.createElement('button');
   zoomOutBtn.type = 'button';
   zoomOutBtn.className = 'event-timeline-zoom-btn';
   // FR-27 (v2.32): icons, as in the design; each keeps its accessible name.
   zoomOutBtn.innerHTML = ZOOM_OUT_ICON;
-  zoomOutBtn.setAttribute('aria-label', 'Zoom out');
+  translateAttribute(zoomOutBtn, 'aria-label', 'timeline.zoomOut');
   const zoomReadout = document.createElement('span');
   zoomReadout.className = 'event-timeline-zoom-readout';
   const zoomInBtn = document.createElement('button');
   zoomInBtn.type = 'button';
   zoomInBtn.className = 'event-timeline-zoom-btn';
   zoomInBtn.innerHTML = ZOOM_IN_ICON;
-  zoomInBtn.setAttribute('aria-label', 'Zoom in');
+  translateAttribute(zoomInBtn, 'aria-label', 'timeline.zoomIn');
   zoomOutBtn.addEventListener('click', () => zoomAroundRatio(0.5, BUTTON_ZOOM_FACTOR));
   zoomInBtn.addEventListener('click', () => zoomAroundRatio(0.5, 1 / BUTTON_ZOOM_FACTOR));
   zoomControlsEl.append(zoomLabel, zoomOutBtn, zoomReadout, zoomInBtn, resetBtn);
@@ -728,7 +730,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
 
   const selectedTimeLabel = document.createElement('span');
   selectedTimeLabel.className = 'event-timeline-selected-time-label';
-  selectedTimeLabel.textContent = 'Selected time';
+  translateElement(selectedTimeLabel, 'timeline.selectedTime');
 
   const selectedStartDate = document.createElement('input');
   selectedStartDate.type = 'date';
@@ -788,10 +790,16 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     const hasEnd = hasEndTimeCheckbox.checked && selectedEndTime.value !== '';
     endToggleBtn.textContent = hasEnd ? `→ ${selectedEndTime.value}` : '+ End';
     endToggleBtn.classList.toggle('event-timeline-end-toggle-set', hasEnd);
-    endToggleBtn.title = hasEnd
-      ? `Ends ${selectedEndDate.value} ${selectedEndTime.value} -- change or remove the end time`
-      : 'Add an end time';
-    endToggleBtn.setAttribute('aria-label', hasEnd ? `End time ${selectedEndDate.value} ${selectedEndTime.value}` : 'Add an end time');
+    if (hasEnd) {
+      // Written here, not by a language change: the text holds the time.
+      endToggleBtn.removeAttribute('data-i18n-title');
+      endToggleBtn.removeAttribute('data-i18n-aria-label');
+      endToggleBtn.title = `Ends ${selectedEndDate.value} ${selectedEndTime.value} -- change or remove the end time`;
+      endToggleBtn.setAttribute('aria-label', `End time ${selectedEndDate.value} ${selectedEndTime.value}`);
+    } else {
+      translateAttribute(endToggleBtn, 'title', 'timeline.addEnd');
+      translateAttribute(endToggleBtn, 'aria-label', 'timeline.addEnd');
+    }
   }
 
   function setEndPopoverOpen(open: boolean): void {
@@ -900,7 +908,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   listHeaderEl.className = 'event-timeline-list-header';
   const listTitleEl = document.createElement('span');
   listTitleEl.className = 'event-timeline-list-title';
-  listTitleEl.textContent = 'Events';
+  translateElement(listTitleEl, 'timeline.events');
   const listCountEl = document.createElement('span');
   listCountEl.className = 'event-timeline-list-count';
   // FR-25 (v2.29): the zoom window's range, at the header's right end.
@@ -1169,8 +1177,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   prevEventBtn.type = 'button';
   prevEventBtn.className = 'event-timeline-nav-btn event-timeline-prev-event';
   prevEventBtn.textContent = '‹';
-  prevEventBtn.setAttribute('aria-label', 'Previous event');
-  prevEventBtn.title = 'Previous event';
+  translateAttribute(prevEventBtn, 'aria-label', 'timeline.previous');
+  translateAttribute(prevEventBtn, 'title', 'timeline.previous');
   const listToggleBtn = document.createElement('button');
   listToggleBtn.type = 'button';
   listToggleBtn.className = 'event-timeline-nav-btn event-timeline-list-toggle';
@@ -1178,18 +1186,18 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
   listToggleBtn.textContent = '☰';
   listToggleBtn.setAttribute('aria-label', 'Event list');
   listToggleBtn.setAttribute('aria-controls', listEl.id);
-  listToggleBtn.title = 'Show or hide the event list';
+  translateAttribute(listToggleBtn, 'title', 'timeline.list');
   const nextEventBtn = document.createElement('button');
   nextEventBtn.type = 'button';
   nextEventBtn.className = 'event-timeline-nav-btn event-timeline-next-event';
   nextEventBtn.textContent = '›';
-  nextEventBtn.setAttribute('aria-label', 'Next event');
-  nextEventBtn.title = 'Next event';
+  translateAttribute(nextEventBtn, 'aria-label', 'timeline.next');
+  translateAttribute(nextEventBtn, 'title', 'timeline.next');
   if (config.eventList === true) {
     const navEl = document.createElement('div');
     navEl.className = 'event-timeline-nav';
     navEl.setAttribute('role', 'group');
-    navEl.setAttribute('aria-label', 'Events');
+    translateAttribute(navEl, 'aria-label', 'timeline.events');
     navEl.append(prevEventBtn, listToggleBtn, nextEventBtn);
     // FR-26 (v2.30): in the toolbar, before the presets, as in the design.
     toolbarRight.prepend(navEl);
@@ -1577,7 +1585,7 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
     if (inView.length === 0) {
       const empty = document.createElement('span');
       empty.className = 'event-timeline-list-empty';
-      empty.textContent = 'No events in view';
+      translateElement(empty, 'timeline.noEvents');
       entries.push(empty);
     }
     listScrollEl.replaceChildren(...entries);

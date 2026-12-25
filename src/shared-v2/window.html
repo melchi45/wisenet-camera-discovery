@@ -539,16 +539,16 @@
                 <div id="audio">
                   <div class="field-row">
                     <div class="field">
-                      <label class="switch">Audio Control:</label>
+                      <label class="switch" data-i18n="audio.control">Audio Control:</label>
                     </div>
                     <div class="field">
                       <div id="mute_toggle">
-                        <button id="unmute" data-value="unmuted">Unmute</button>
-                        <button id="mute" data-value="muted">Mute</button>
+                        <button id="unmute" data-value="unmuted" data-i18n="audio.unmute">Unmute</button>
+                        <button id="mute" data-value="muted" data-i18n="audio.mute">Mute</button>
                       </div>
                     </div>
                     <div class="field">
-                      <label class="switch" for="volume">Volume Level:</label>
+                      <label class="switch" for="volume" data-i18n="audio.volume">Volume Level:</label>
                       <select id="volume">
                         <option value="0">Level 1</option>
                         <option value="1">Level 2</option>
@@ -559,26 +559,26 @@
                       </select>
                     </div>
                     <div class="field">
-                      <label class="switch" for="getaudiovolume">Volume Input(0-5):</label>
+                      <label class="switch" for="getaudiovolume" data-i18n="audio.input">Volume Input(0-5):</label>
                       <input type="text" id="getaudiovolume" value="Current Volume">
                     </div>
                     <div class="field">
-                      <label class="switch">Talk:</label>
+                      <label class="switch" data-i18n="audio.talk">Talk:</label>
                       <div id="talk_toggle">
                         <input type="checkbox" id="talk">
                       </div>
                     </div>
                     <div id="sip_call_field" class="field" style="display:none">
-                      <label class="switch">Call:</label>
+                      <label class="switch" data-i18n="audio.callLabel">Call:</label>
                       <div id="sip_call_control">
-                        <button id="sip_call_start" class="ws-icon-btn ws-icon-btn-call" data-icon="call" title="Call"></button>
-                        <button id="sip_call_ringing" class="ws-icon-btn ws-icon-btn-ringing" data-icon="ringing" title="Ringing - click to answer" style="display:none"></button>
-                        <button id="sip_call_refuse" class="ws-icon-btn ws-icon-btn-refuse" data-icon="refuse" title="Refuse" style="display:none"></button>
-                        <button id="sip_call_disconnect" class="ws-icon-btn ws-icon-btn-disconnect" data-icon="disconnect" title="Disconnect" style="display:none"></button>
+                        <button id="sip_call_start" class="ws-icon-btn ws-icon-btn-call" data-icon="call" title="Call" data-i18n-title="audio.call"></button>
+                        <button id="sip_call_ringing" class="ws-icon-btn ws-icon-btn-ringing" data-icon="ringing" title="Ringing - click to answer" data-i18n-title="audio.ringing" style="display:none"></button>
+                        <button id="sip_call_refuse" class="ws-icon-btn ws-icon-btn-refuse" data-icon="refuse" title="Refuse" data-i18n-title="audio.refuse" style="display:none"></button>
+                        <button id="sip_call_disconnect" class="ws-icon-btn ws-icon-btn-disconnect" data-icon="disconnect" title="Disconnect" data-i18n-title="connection.disconnect" style="display:none"></button>
                       </div>
                     </div>
                     <div class="field">
-                      <label for="audio_shift">Audio shift</label>
+                      <label for="audio_shift" data-i18n="audio.shift">Audio shift</label>
                       <input id="audio_shift" type="number" min="-5000" max="5000" step="1" value="0" size="6">
                     </div>
                   </div>
@@ -588,22 +588,22 @@
                 <div id="backup_control">
                   <div class="field-row">
                     <div class="field">
-                      <label for="backup_checkbox" class="switch">Backup:</label>
+                      <label for="backup_checkbox" class="switch" data-i18n="tools.backup">Backup:</label>
                       <input id="backup_checkbox" type="checkbox">
                     </div>
                     <div class="field">
-                      <label for="backup_filename" class="switch">Filename:</label>
+                      <label for="backup_filename" class="switch" data-i18n="tools.filename">Filename:</label>
                       <input type="text" id="backup_filename" value="">
                     </div>
                     <div class="field">
-                      <label for="backup_time" class="switch">Backup Time:</label>
+                      <label for="backup_time" class="switch" data-i18n="tools.backupTime">Backup Time:</label>
                       <input type="text" id="backup_time">
                     </div>
                     <div class="field">
-                      <label for="media_record_start" class="switch">Capture:</label>
-                      <button id="media_record_start">Capture</button>
-                      <button id="media_record_stop">Stop</button>
-                      <button id="media_record_show">Show</button>
+                      <label for="media_record_start" class="switch" data-i18n="tools.capture">Capture:</label>
+                      <button id="media_record_start" data-i18n="player.capture">Capture</button>
+                      <button id="media_record_stop" data-i18n="player.stop">Stop</button>
+                      <button id="media_record_show" data-i18n="tools.show">Show</button>
                       <video id="displayVideo" autoplay="true" playsinline="" webkit-playsinline="1" controls="1" width="320" height="240" style="display:none"></video>
                     </div>
                   </div>
@@ -611,34 +611,34 @@
                 <div id="instantplayback_control">
                   <div class="field-row">
                     <div class="field">
-                      <label for="instantplayback_checkbox" class="switch">Instant playback:</label>
+                      <label for="instantplayback_checkbox" class="switch" data-i18n="tools.instant">Instant playback:</label>
                       <input id="instantplayback_checkbox" type="checkbox">
                     </div>
                     <div class="field">
-                      <label for="instantplayback_start" class="switch">Start time (From):</label>
-                      <input type="text" id="instantplayback_start" style="width: 30px;"> sec
+                      <label for="instantplayback_start" class="switch" data-i18n="tools.from">Start time (From):</label>
+                      <input type="text" id="instantplayback_start" style="width: 30px;"> <span data-i18n="tools.sec">sec</span>
                     </div>
                     <div class="field">
-                      <label for="instantplayback_end" class="switch">End time (To):</label>
-                      <input type="text" id="instantplayback_end" style="width: 30px;"> sec
+                      <label for="instantplayback_end" class="switch" data-i18n="tools.to">End time (To):</label>
+                      <input type="text" id="instantplayback_end" style="width: 30px;"> <span data-i18n="tools.sec">sec</span>
                     </div>
                     <div class="field">
-                      <button id="instantplayback_play_button">Play</button>
-                      <button id="instantplayback_pause_button">Pause</button>
+                      <button id="instantplayback_play_button" data-i18n="player.play">Play</button>
+                      <button id="instantplayback_pause_button" data-i18n="player.pause">Pause</button>
                     </div>
                     <div class="field">
-                      <label for="instantplayback_seek_time" class="switch">Seek time:</label>
+                      <label for="instantplayback_seek_time" class="switch" data-i18n="tools.seekTime">Seek time:</label>
                       <input type="text" id="instantplayback_seek_time">
-                      <button id="instantplayback_seek_button">Seek</button>
+                      <button id="instantplayback_seek_button" data-i18n="tools.seek">Seek</button>
                     </div>
                   </div>
                 </div>
                 <div id="screen">
                   <div class="field-row">
-                    <input type="checkbox" id="fullscreen" title="Shortcut: F" aria-keyshortcuts="F">
-                    <label for="fullscreen">Fullscreen</label>
+                    <input type="checkbox" id="fullscreen" title="Shortcut: F" aria-keyshortcuts="F" data-i18n-title="player.shortcutF">
+                    <label for="fullscreen" data-i18n="tools.fullscreen">Fullscreen</label>
                     <input type="checkbox" id="use_waiting_icon">
-                    <label for="use_waiting_icon">Use Loading Icon when onwait state</label>
+                    <label for="use_waiting_icon" data-i18n="tools.waitingIcon">Use Loading Icon when onwait state</label>
                   </div>
                 </div>
               </div>
@@ -657,7 +657,7 @@
                     </div>
                   </div>
                   <div class="field">
-                    <label for="timezone">Timezone:</label>
+                    <label for="timezone" data-i18n="advanced.timezone">Timezone:</label>
                     <select id="timezone">
                       <option value="-12">GMT-12:00</option>
                       <option value="-11">GMT-11:00</option>
@@ -709,15 +709,15 @@
                        when the Calendar panel does show -- unchanged, just
                        populated earlier now. -->
                   <div class="field">
-                    <label for="event_rules_language">Language:</label>
+                    <label for="event_rules_language" data-i18n="advanced.language">Language:</label>
                     <select id="event_rules_language"></select>
                   </div>
                   <div class="field">
-                    <label for="is_android">Is Android?</label>
+                    <label for="is_android" data-i18n="advanced.android">Is Android?</label>
                     <input id="is_android" type="checkbox">
                   </div>
                   <div class="field">
-                    <label for="statistics">Show Statistics:
+                    <label for="statistics"><span data-i18n="advanced.statistics">Show Statistics:</span>
                       <input id="statistics" type="checkbox">
                     </label>
                   </div>
@@ -725,10 +725,10 @@
                 <div class="field-row">
                   <div class="field" id="reconnect_info">
                     <input id="reconnect" type="checkbox" checked="false">
-                    <label for="reconnect">Reconnect:</label>
+                    <label for="reconnect" data-i18n="advanced.reconnect">Reconnect:</label>
                   </div>
                   <div class="field" id="renderer_info">
-                    <label for="renderer_type">Renderer Type:</label>
+                    <label for="renderer_type" data-i18n="advanced.renderer">Renderer Type:</label>
                     <select id="renderer_type">
                       <option value="auto">auto</option>
                       <option value="video" selected>video tag</option>
@@ -736,7 +736,7 @@
                     </select>
                   </div>
                   <div class="field" id="audio_encoder_mode_info">
-                    <label for="audio_encoder_mode">Audio Transcode Type:</label>
+                    <label for="audio_encoder_mode" data-i18n="advanced.transcode">Audio Transcode Type:</label>
                     <select id="audio_encoder_mode">
                       <option value="auto" selected>auto</option>
                       <option value="wasm">wasm</option>
