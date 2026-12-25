@@ -159,6 +159,7 @@
 | 2.42 | 2026-12-25 | Youngho Kim | SRS.md v3.19: new `modules/discoveryChecks.ts`, `modules/onvifEventHistory.ts`, `modules/shortcuts.ts`; `src/shared-v2/tsconfig.window.json` is now `strict` (ROADMAP M5). See "FR-2.12", "FR-6.16", "FR-12.13". |
 | 2.43 | 2026-12-25 | Youngho Kim | ROADMAP M4: `moment` replaced by `modules/fixedOffsetTime.ts` (Playback only needs fixed UTC offsets) and plain `Date` in `src/component/calendar/`; `vis` by `vis-network`. No behavior change intended. |
 | 2.44 | 2026-12-25 | Youngho Kim | SRS.md v3.20: new `modules/savedDevices.ts`, `savedDevicesDialog.ts`, `playbackBookmarks.ts` and `dialog.ts` (shared dialog behavior, also used by the event history). See "FR-2.13", "FR-7.11". |
+| 2.45 | 2026-12-25 | Youngho Kim | SRS.md v3.21: `playerEvents.ts`'s `onchangeport()`, `device.ts`'s `changeport()` and `discovery.ts`'s `applyDiscoveredDeviceSelection()`. New "Deviations from legacy behavior" bullet. |
 
 ## `src/shared-v2/` module structure
 
@@ -1477,6 +1478,10 @@ The mechanism is [`docs/i18n-component/DESIGN.md`](../i18n-component/DESIGN.md).
 
 ## Deviations from legacy behavior (intentional, listed so equivalence tests don't chase them)
 
+- **HTTPS on a port other than 443 (v2.45, extension)**: the original sets `player.https = (port === 443)`
+  on every port change, so a camera on e.g. 8443 fell back to HTTP. `src/shared-v2/` only follows ports 80
+  and 443. The player element does the same on its own when `.port` is assigned, without an event, so
+  `changeport()` writes the switch's state back to `.https`. Covered by TC-EXT-5/7.
 - **Playback times follow the device's zone and a double-click always plays (v3.11).** The legacy
   page has the same inverted `#use_gmt` test and UTC parse of the search range, so its timeline is
   shifted by the device offset when the browser is in another zone, and its double-click does

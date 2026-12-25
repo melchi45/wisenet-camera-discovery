@@ -90,12 +90,19 @@ function onchangehostname(event: any): void {
  *  advertise port 443. Reported directly by the user with the exact
  *  repro (`http://localhost:8080`, selecting a discovered
  *  `https://.../index.htm` camera on port 443 flipped the toggle to
- *  HTTPS). */
+ *  HTTPS).
+ *
+ *  Only the two standard ports say anything about the scheme (v3.21): the
+ *  original's `https = (port === 443)` turned HTTPS off for every camera on
+ *  another HTTPS port, e.g. 8443. */
 function onchangeport(event: any): void {
   try {
     changedebug('onchangeport: ' + fastJsonStringfy(event.detail));
     if (IS_EXTENSION) {
-      state.getSelectedPlayer().https = event.detail.port == '443';
+      const port = String(event.detail.port);
+      if (port === '443' || port === '80') {
+        state.getSelectedPlayer().https = port === '443';
+      }
     }
   } catch (error) {
     console.error(error);

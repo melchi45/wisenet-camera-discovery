@@ -208,14 +208,6 @@ scripts to a neutral place, turning the equivalence tests into `src/shared-v2/`-
 fixed expectations, then removing the old page and its build step. Undecided: when the
 equivalence baseline is no longer needed. Large change: plan first.
 
-### M2. Extension-target tests
-
-Playwright drives only the Node.js target (`IS_EXTENSION=false`), so the native-host certificate
-bypass, `chrome.*` APIs, the web demo bridge (`onConnectExternal`) and the local WebSocket
-discovery server have no automated test. Edge loads `dist/chrome-extension/` with
-`--load-extension` under Playwright (used for the README screenshots). Undecided: whether CI can
-run a headed Edge, and how the native host is stubbed there.
-
 ### M3. Split `MEMORY.md` and `CLAUDE.md`
 
 Done: `MEMORY.md` is an index of `docs/memory/<area>.md`; no entry was removed.

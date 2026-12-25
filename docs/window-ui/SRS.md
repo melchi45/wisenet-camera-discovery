@@ -162,6 +162,7 @@
 | 3.18 | 2026-12-24 | Youngho Kim | Added FR-2.11 (`src/shared-v2/`-only, every page): `#discovery_export_csv` saves the discovery list as CSV (ROADMAP F2). |
 | 3.19 | 2026-12-25 | Youngho Kim | Added FR-2.12 (discovery list checks, ROADMAP F3), FR-6.16 (player keyboard shortcuts, ROADMAP F20) and FR-12.13 (event history, ROADMAP F28). All `src/shared-v2/`-only. |
 | 3.20 | 2026-12-25 | Youngho Kim | FR-2.12: "Other subnet". Added FR-2.13 (saved devices and sites, ROADMAP F19) and FR-7.11 (playback bookmarks, ROADMAP F30). |
+| 3.21 | 2026-12-25 | Youngho Kim | FR-4.7 fix (extension): a port other than 80/443 no longer switches the connection to HTTP. |
 
 ## Conventions
 
@@ -418,7 +419,9 @@
 - **FR-4.7**: The HTTP/HTTPS switch (`#http_type_toggle`) has **two independent** `change` handlers
   on the same radios: one defaults `#port` to 80/443 and re-runs SUNAPI init if on, the other writes
   player `.https`. The player's own `changeprotocol` event syncs the radio `.checked` directly
-  (bypassing both handlers, same pattern as device selection).
+  (bypassing both handlers, same pattern as device selection). In the extension the player's `changeport`
+  event also sets the scheme, but only for the standard ports (v3.21): 443 is HTTPS, 80 is HTTP, any other
+  port leaves it as it is, and the switch is written back to player `.https` after a port change. Selecting a discovered device writes player `.https` from its protocol.
 - **FR-4.8**: `#native_tls_proxy_field` is hidden entirely outside the extension target; full spec:
   `docs/native-https-proxy/`. Not re-specified here.
 - **FR-4.9**: `#is_android` writes player `.android`.

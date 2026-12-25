@@ -52,6 +52,8 @@ npm run test:unit           # builds dist/nodejs/ + build/node/, then node:test 
 npm run test:native-host    # install script -> host started from its manifest -> uninstall script, on this OS
                             # -- needs `npm run build` first; on Windows it runs in CI only (real registry)
 npm run test:equivalence    # Playwright tests/window-ui-equivalence/ -- needs `npm run build` first
+npm run test:extension      # Playwright tests/extension/: the built extension + real native host + fake camera,
+                            # headless Chromium, Linux only -- needs `npm run build` first
 ```
 
 `.github/workflows/pages.yml` publishes `dist/nodejs/examples/public/` to GitHub Pages on every push
@@ -273,10 +275,9 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   exist (e.g. two real legacy crash bugs are *not* reproduced) — see `docs/window-ui/DESIGN.md`'s
   "Deviations from legacy behavior" and the corresponding test cases in
   `docs/window-ui/TC.md`/`tests/window-ui-equivalence/` before assuming a mismatch is a new bug
-  rather than a known, asserted-on-purpose asymmetry. Playwright only ever drove the nodejs runtime
-  target (`IS_EXTENSION=false`) — the extension-only `IS_EXTENSION`-gated code paths (native-host
-  bypass checkbox, `chrome.*` APIs) are untested by that suite and are now load-bearing in the real
-  shipped extension; see `docs/window-ui/PRD.md`'s Non-Goals.
+  rather than a known, asserted-on-purpose asymmetry. That suite only drives the nodejs runtime
+  target (`IS_EXTENSION=false`); the extension-only paths (native host, certificate bypass, `chrome.*`
+  APIs, web demo bridge) are covered by `tests/extension/` (`docs/window-ui/TC.md` "Extension target").
 - The four log panels (Debug Information/Discovery/RTSP/ONVIF Information) are no longer in
   `#control-panel`: they sit under the video in `#log_dock`, inside a `#stage` wrapper that now carries
   the row-mode split (`src/shared-v2/modules/logDock.ts` + `split-layout.css`, SRS FR-2.8). They are

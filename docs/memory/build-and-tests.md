@@ -475,3 +475,16 @@ JavaScript: here only two `callback(err)` calls gained an explicit `null`. `tsco
 behaviour change nobody has tried in a browser. `require()` results are still `any`; messages from the
 extension and the settings read from storage stay `any` on purpose (they come from another process) and
 are checked where they are used.
+
+## Extension tests: headless Chromium, real native host (2026-12-25)
+
+`tests/extension/` needs no headed browser and no stub for the native host:
+
+- `channel: 'chromium'` runs the full Chromium in its new headless mode, which loads extensions. The default
+  headless shell doesn't, and current Chrome builds ignore `--load-extension`.
+- With `--user-data-dir`, Chromium on Linux looks for the native messaging manifest in
+  `<profile>/NativeMessagingHosts/`, not under `$HOME`, so the test copies the installed one there.
+- The host's broadcast comes back to the same PC, so a UDP socket on 7701 can play the camera. Real cameras
+  on the network may answer too: don't assert device counts.
+- `http://my.localhost` is in the manifest's `externally_connectable` but not in `background.ts`'s
+  `WEB_DISCOVERY_ORIGINS`: the port opens and is then disconnected.
