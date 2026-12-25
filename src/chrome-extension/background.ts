@@ -376,7 +376,7 @@ chrome.runtime.onMessageExternal.addListener(
     console.log("message" + JSON.stringify(message));
     // SECURITY: only act on messages from one of our own known player
     // extensions (socket.playerExtensionIds, substituted at build time from
-    // src/shared/scripts/player-extension-ids.json — the same single source
+    // src/common/scripts/player-extension-ids.json — the same single source
     // of truth manifest.json's externally_connectable.ids is built from).
     // manifest.json already restricts WHO can send here at the platform
     // layer, but this is defense in depth: without it, any extension allowed

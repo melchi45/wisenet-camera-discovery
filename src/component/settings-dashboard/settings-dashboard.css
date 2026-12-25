@@ -1,6 +1,6 @@
 /* Settings Dashboard component styles -- see docs/settings-dashboard-component/
    (MRD/PRD/SRS/DESIGN/TC). The modal chrome itself (backdrop/box/close
-   button) is src/shared/css/modal.css's existing .modal-popup/
+   button) is src/common/css/modal.css's existing .modal-popup/
    .modal-content-popup/.close-popup -- reused as-is, not duplicated here.
    Header bar styling also lives here since it's this component's only
    consumer (the ⚙️ settings button). */

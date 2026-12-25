@@ -1549,7 +1549,7 @@
   name="BoxTemperatureDetection" type="bool" .../>`), parsed via
   `XmlParser.parseAttributeSectionByChannel()` — the same `@melchi45/rtsp-over-websocket` class
   `SunapiManager` itself uses internally, now also exposed as a `window.XmlParser` global via
-  `legacy-globals-bridge.js` (`src/shared/scripts/`, shared by both `dist/` targets) specifically
+  `legacy-globals-bridge.js` (`src/common/scripts/`, shared by both `dist/` targets) specifically
   for this. The JSON-response candidate-key branch (for a device whose `attributes.cgi` returns
   parsed JSON rather than XML, mirroring `SunapiManager.detectSipSupport()`'s own dual-shape
   handling) is an **unverified guess**, flagged the same way that method's own JSON branch already

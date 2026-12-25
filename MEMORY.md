@@ -10,7 +10,8 @@ first. Where the code or docs say "see `MEMORY.md`", search this index for the t
 heading to the list here. `tests/unit/memory-index.test.js` checks that the two match.
 
 Older entries were written when everything was in one file, so "above", "below" or "the previous entry"
-in them can mean an entry that is now in another file.
+in them can mean an entry that is now in another file. Entries before 2026-12-26 name `src/shared/scripts/`,
+`src/shared/types/` and three files of `src/shared/css/` that are now in `src/common/`.
 
 ## [Build, tooling, tests, repository](docs/memory/build-and-tests.md)
 

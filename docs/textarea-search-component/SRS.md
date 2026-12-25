@@ -261,7 +261,7 @@ export function notifyContentChanged(targetId: string): void;
   (`liveMaxChars`, default 100,000) and "Keep while paused" (`pausedMaxChars`, default 2,000,000,
   never allowed below `liveMaxChars`). A change takes effect on the very next appended line, no
   reload. Stored under its own `localStorage` key, separate from the log-archive settings group.
-- **FR-34 (`#result` is bounded too)**: `src/shared/scripts/socket.ts`'s `logStatus()`/
+- **FR-34 (`#result` is bounded too)**: `src/common/scripts/socket.ts`'s `logStatus()`/
   `displayResult()` write `#result` with `value +=` directly and are reused unmodified
   (`docs/window-ui/PRD.md`'s Non-Goals), so that panel had no ceiling at all and grew for the life
   of the page. `debugPanels.ts` now applies the same numeric trim (`helpers.ts`'s `trimLogPanel()`)

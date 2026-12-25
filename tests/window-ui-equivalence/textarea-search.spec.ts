@@ -66,7 +66,7 @@ test.describe('textarea-search: sticky-scroll pause/resume (FR-1/FR-2)', () => {
   test('TC-2/TC-3: a real #debug append respects/resumes sticky-scroll based on scroll position', async ({ page }) => {
     await openDebugPanel(page);
     // Enough lines to make #debug (rows="50" but a fixed 90px CSS height,
-    // src/shared/css/window.css) actually scrollable.
+    // src/common/css/window.css) actually scrollable.
     await setDebugContent(page, Array.from({ length: 80 }, (_, i) => `line ${i}`));
 
     // #hostname's 'change' handler (device.ts's changehostname()) fires the
@@ -319,7 +319,7 @@ test.describe('textarea-search: sticky-scroll pause/resume (FR-1/FR-2)', () => {
   });
 
   test('TC-37: #result is bounded too (socket.ts writes it directly, bypassing appendLogPanelLine)', async ({ page }) => {
-    // #result had no ceiling at all: src/shared/scripts/socket.ts's
+    // #result had no ceiling at all: src/common/scripts/socket.ts's
     // logStatus()/displayResult() write `resultTextarea.value += ...`
     // directly and are reused unmodified from src/shared/ (a documented
     // Non-Goal to fork), so it grew for the life of the page. debugPanels.ts

@@ -293,7 +293,7 @@ export function onchangespeed(event: any): void {
 // fixed switch on known names left every real event bucketed into the
 // same "unknown" color.
 // `evt-`-prefixed so these can never collide with an unrelated global CSS
-// class of the same bare name -- `src/shared/css/table.css`'s own `.normal`
+// class of the same bare name -- `src/common/css/table.css`'s own `.normal`
 // (`height: 40px; border: 1px solid red;`, meant for something else
 // entirely in the discovery table) is reused as-is by src/shared-v2/'s
 // window.html and was silently bleeding into the Normal row's label/items

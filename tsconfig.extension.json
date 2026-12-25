@@ -12,6 +12,6 @@
   },
   "include": [
     "src/chrome-extension/background.ts",
-    "src/shared/types/globals.d.ts"
+    "src/common/types/globals.d.ts"
   ]
 }

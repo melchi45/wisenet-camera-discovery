@@ -92,7 +92,7 @@ elsewhere.
   `mountSettingsDashboardTrigger()`.
 - `src/component/settings-dashboard/settings-dashboard.css` — `#app_header`/`#settings_button`
   styling (this component's only consumer of header chrome) and the settings form's row layout; the
-  modal chrome itself (backdrop/box/close button) is `src/shared/css/modal.css`'s existing
+  modal chrome itself (backdrop/box/close button) is `src/common/css/modal.css`'s existing
   `.modal-popup`/`.modal-content-popup`/`.close-popup`, reused as-is.
 - `src/shared-v2/window.html` — `#app_header` (title + `#settings_button`), `#settings_modal`
   (containing the `#settings_form` mount point).

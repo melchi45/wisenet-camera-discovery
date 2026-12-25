@@ -161,6 +161,7 @@
 | 2.44 | 2026-12-25 | Youngho Kim | SRS.md v3.20: new `modules/savedDevices.ts`, `savedDevicesDialog.ts`, `playbackBookmarks.ts` and `dialog.ts` (shared dialog behavior, also used by the event history). See "FR-2.13", "FR-7.11". |
 | 2.45 | 2026-12-25 | Youngho Kim | SRS.md v3.21: `playerEvents.ts`'s `onchangeport()`, `device.ts`'s `changeport()` and `discovery.ts`'s `applyDiscoveredDeviceSelection()`. New "Deviations from legacy behavior" bullet. |
 | 2.46 | 2026-12-25 | Youngho Kim | `modals.ts` gains `showMessage()`/`showError()`, used instead of `window.popup()` (which stays): translated, and camera or player text is no longer read as HTML. Calendar, log archive and search bar use `src/component/i18n/`. |
+| 2.47 | 2026-12-26 | Youngho Kim | The files used by both pages moved from `src/shared/` to `src/common/` (ROADMAP M1, step 1); the built page is unchanged. Rows above keep the old paths. |
 
 ## `src/shared-v2/` module structure
 
@@ -235,7 +236,7 @@ src/shared-v2/
   tsconfig.window.json, vite.config.ts   (mirrors src/shared/'s own, new outDir)
 ```
 
-Reused unmodified (imported by relative path, never copied): `src/shared/scripts/socket.ts`,
+Reused unmodified (imported by relative path, never copied): `src/common/scripts/socket.ts`,
 `nativeSunapiClient.ts`, `nativeWebSocketTransport.ts`, `legacy-globals-bridge.js`; `src/component/
 switch/`, `src/component/disclosure/`; `src/sunapi/` (only indirectly, via the vendored player).
 
@@ -894,7 +895,7 @@ day-click fix described above (unconditionally re-showing the container first) n
 `#timeline` itself instead of `#calendar_search_area`, same reasoning.
 
 `#playback_control_calendar` and `#timeline` are also now laid out side by side
-(`.playback-calendar-timeline-row`, `src/shared/css/window.css`) instead of stacked vertically,
+(`.playback-calendar-timeline-row`, `src/common/css/window.css`) instead of stacked vertically,
 requested directly by the user — `#timeline` stays a plain sibling of `#playback_control_calendar`,
 not nested inside it (nesting would hide it whenever the manual flow's own panel is active instead,
 since both flows share this one widget instance). Fixing this exposed a second, unrelated layout
@@ -1700,7 +1701,7 @@ The mechanism is [`docs/i18n-component/DESIGN.md`](../i18n-component/DESIGN.md).
   `#username`/`#password` `change` handlers covered by FR-3.2/the redundant-init deviation above).
   The markup (`.password-field` wrapper + `#password_toggle` + two `<svg>` icons) is
   `src/shared-v2/window.html`-only; the CSS (`.password-field`/`.password-toggle`/icon sizing)
-  lives in `src/shared/css/window.css` since that's the one physical `css/window.css` both pages'
+  lives in `src/common/css/window.css` since that's the one physical `css/window.css` both pages'
   markup links to (see this doc's `css/` re-export note above) — those rules are simply unmatched,
   harmless dead weight against `src/shared/`'s own markup, which has no `.password-field` wrapper
   and keeps `#password` as plain `type="text"`.
@@ -2002,7 +2003,7 @@ The mechanism is [`docs/i18n-component/DESIGN.md`](../i18n-component/DESIGN.md).
     after that rule itself was last touched), so it had been falling back to its bare
     `<textarea rows="50" cols="100">` HTML attributes — a fixed monospace-character grid box that
     doesn't match its three siblings' full-width, fixed-pixel-height flex sizing. `#onvif_info` is
-    now added to that same shared rule. `css/window.css` is `src/shared/css/window.css` physically
+    now added to that same shared rule. `css/window.css` is `src/common/css/window.css` physically
     (see "Build wiring" below and this doc's own module-structure note — `src/shared-v2/` doesn't
     have its own copy, `buildSharedV2()` reuses `src/shared/`'s CSS unmodified), so this edit
     technically touches a `src/shared/` file — harmless for that tree itself, since it has no

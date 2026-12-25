@@ -12,8 +12,8 @@
 import moment from 'moment';
 import 'moment-timezone';
 import * as vis from 'vis';
-import { NativeSunapiClient } from './scripts/nativeSunapiClient';
-import { createNativeTransportFactory } from './scripts/nativeWebSocketTransport';
+import { NativeSunapiClient } from '../common/scripts/nativeSunapiClient';
+import { createNativeTransportFactory } from '../common/scripts/nativeWebSocketTransport';
 import { mountSwitch, SwitchController } from '../component/switch/switch';
 import { mountDisclosure } from '../component/disclosure/disclosure';
 

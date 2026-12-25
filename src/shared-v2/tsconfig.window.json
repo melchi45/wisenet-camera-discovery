@@ -9,5 +9,5 @@
     "types": ["chrome"],
     "noEmit": true
   },
-  "include": ["window.ts", "modules/**/*.ts", "../shared/types/globals.d.ts"]
+  "include": ["window.ts", "modules/**/*.ts", "../common/types/globals.d.ts"]
 }

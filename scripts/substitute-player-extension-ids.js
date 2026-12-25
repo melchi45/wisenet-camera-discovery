@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // socket.ts declares `playerExtensionIds: __PLAYER_EXTENSION_IDS__` (a
-// bare identifier — see src/shared/types/globals.d.ts's ambient `declare
+// bare identifier — see src/common/types/globals.d.ts's ambient `declare
 // var __PLAYER_EXTENSION_IDS__: string[]` for why it type-checks as-is)
 // rather than hardcoding the ID list inline, so the list can live in its
-// own editable JSON file (src/shared/scripts/player-extension-ids.json).
+// own editable JSON file (src/common/scripts/player-extension-ids.json).
 // tsc has no idea this token is special — it just emits it unchanged —
 // so after compiling socket.ts, this replaces the literal token text
 // with the real array as a JSON literal, the same template-substitution
@@ -25,7 +25,7 @@ if (!compiledSocketJsPath) {
   process.exit(1);
 }
 
-const idsPath = path.join(__dirname, '..', 'src', 'shared', 'scripts', 'player-extension-ids.json');
+const idsPath = path.join(__dirname, '..', 'src', 'common', 'scripts', 'player-extension-ids.json');
 const parsed = JSON.parse(fs.readFileSync(idsPath, 'utf8'));
 const ids = parsed.player_extension_ids;
 if (!Array.isArray(ids)) {

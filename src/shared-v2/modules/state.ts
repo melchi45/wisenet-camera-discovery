@@ -8,7 +8,7 @@
 
 import type { SwitchController } from '../../component/switch/switch';
 import type { EventTimelineController } from '../../component/event-timeline/event-timeline';
-import type { NativeSunapiClient } from '../../shared/scripts/nativeSunapiClient';
+import type { NativeSunapiClient } from '../../common/scripts/nativeSunapiClient';
 
 export interface TopologyColorEntry {
   hub: string;

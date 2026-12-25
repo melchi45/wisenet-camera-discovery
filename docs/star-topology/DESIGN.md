@@ -191,7 +191,7 @@ pure noise/wasted-computation fix with no positioning-quality tradeoff for this 
 - **`src/shared/window.html`** — `#discovery_view_type` (Table/Star Topology), 
   `#discovery_topology_group_by_wrap` > `#discovery_topology_group_by` (5 grouping options),
   `#datatable_topology` (the graph container, `vis.Network` mounts its canvas into this div).
-- **`src/shared/css/table.css`** — `.datatable-toolbar` laid out as a flex row (search box +
+- **`src/common/css/table.css`** — `.datatable-toolbar` laid out as a flex row (search box +
   both selects); `#datatable_topology` given a fixed height matching `.datatable-scroll`'s.
 - **`src/shared/window.ts`**:
   - `getTopologyGroupKey()` / `getTopologyHubLabel()` — the per-`groupBy`-type rules from

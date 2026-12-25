@@ -3,7 +3,7 @@
 // (NEW_URL): src/shared-v2/-only, same pattern as log-dock.spec.ts.
 //
 // Discovery lines are driven through the page's own global `socket` object
-// (the unmodified src/shared/scripts/socket.ts), exactly as a `/discover`
+// (the unmodified src/common/scripts/socket.ts), exactly as a `/discover`
 // WebSocket message would: socket.onDevice() -> socket.displayResult().
 
 import { test, expect, type Page } from '@playwright/test';
