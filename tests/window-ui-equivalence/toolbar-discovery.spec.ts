@@ -1,9 +1,10 @@
 // TC-1..TC-6 -- SRS FR-1 (Toolbar) and FR-2 (Discovery result panel).
-import { rec, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import { test, expect, Page } from '@playwright/test';
 import { MOCK_SUNAPI_PORT } from '../../playwright.config';
 import { NEW_URL } from '../../playwright.config';
 import { openBothPages, startDiscoveryBoth, expectSameState, toggleAutoDiscovery, resetServerSettings, BothPages } from './support';
+import { rec } from './support';
 
 test.describe('FR-1 Toolbar', () => {
   let pages: BothPages;

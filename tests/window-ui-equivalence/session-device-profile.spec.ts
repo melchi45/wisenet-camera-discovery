@@ -1,9 +1,10 @@
 // TC-7..TC-13 -- SRS FR-3 (Session), FR-4 (Device), FR-5 (Video Source/Profile List).
-import { rec, test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import {
   openBothPages, startDiscoveryBoth, fillCredentialsBoth, clickCheckboxBoth,
   expectSameState, BothPages, selectFirstDeviceBoth,
 } from './support';
+import { rec } from './support';
 
 /** Common setup shared by TC-8 through TC-13: discover, select the camera
  *  row, fill credentials -- everything short of turning SUNAPI on. */

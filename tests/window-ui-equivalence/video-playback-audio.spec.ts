@@ -2,11 +2,12 @@
 // FR-8 (Audio). See docs/window-ui/TC.md's "Not verifiable in this
 // environment" section for why FR-6/FR-8 use synthetic player events
 // instead of a real stream.
-import { rec, test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import {
   openBothPages, startDiscoveryBoth, fillCredentialsBoth,
   expectSameState, BothPages, selectFirstDeviceBoth,
 } from './support';
+import { rec } from './support';
 
 /** Dispatches a synthetic 'statechange' CustomEvent on the one
  *  <rtsp-over-websocket> element, on both pages -- substitutes for a real

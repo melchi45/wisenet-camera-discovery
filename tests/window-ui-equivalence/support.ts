@@ -127,7 +127,7 @@ export async function expectSameState(pages: BothPages, selector: string, props:
   const oldState = await readState(pages.oldPage, selector, props);
   const newState = await readState(pages.newPage, selector, props);
   const extra = await pages.newPage.locator(selector).evaluate((el: any) => ({ css: el.style?.cssText, shown: getComputedStyle(el).display, theme: el.dataset?.theme }));
-  rec(selector, { oldState, newState, extra });
+  rec(selector, props[0] === 'style' ? extra : { newState, extra });
   expect(newState, `#${selector} ${props.join('/')}`).toEqual(oldState);
 }
 

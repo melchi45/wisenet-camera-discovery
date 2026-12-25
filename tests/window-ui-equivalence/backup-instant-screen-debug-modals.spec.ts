@@ -1,8 +1,9 @@
 // TC-20..TC-24 -- SRS FR-9 (Backup), FR-10 (Instant playback), FR-11
 // (Screen), FR-12 (Debug/Discovery/RTSP panels), FR-13 (Modals). All
 // client-side-only (no discovery/SUNAPI needed) except where noted.
-import { rec, test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { openBothPages, expectSameState, BothPages } from './support';
+import { rec } from './support';
 
 test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
   let pages: BothPages;
