@@ -283,7 +283,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **Keyboard shortcuts** (ROADMAP F20): Space (play/pause), ← / → (frame step in Playback), F (fullscreen).
 - **UI languages, phase 2** (ROADMAP F9): the discovery list, all Control tabs, player buttons, the
   calendar legend, the playback timeline and the event history are translated too.
-- **Stricter type checking** (ROADMAP M5): `src/shared-v2/` compiles with `strict`.
+- **Stricter type checking** (ROADMAP M5): everything except the legacy `src/shared/` compiles with `strict`.
 - **Dated libraries** (ROADMAP M4): Star Topology uses the maintained `vis-network` instead of `vis`, and
   Playback no longer needs `moment`.
 
@@ -367,7 +367,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | How to split; which entries go | Proposed |
 | [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | Goes with M1 | 🔶 Shipped page done, next release ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); package removal proposed |
-| [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | Linter and rules | 🔶 `src/shared-v2/` done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
+| [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | Linter and rules | 🔶 `strict` done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)); linter proposed |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, next release ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |

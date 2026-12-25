@@ -1,5 +1,7 @@
 'use strict';
 
+import type { RemoteInfo } from 'dgram';
+
 const {
   FIELDS, PACKET_SIZE, STRING_FIELDS, UINT16_BE_FIELDS, NMODE, NON_SCAN_RESPONSE_MODES,
   NVERSION, hasVersionFlag, NETWORK_MODE, DEVICE_TYPE,
@@ -29,7 +31,7 @@ const {
 
 // Index into FIELDS where the always-present base block ends and the
 // conditionally-present tail block begins (right after chDDNS).
-const EXTENDED_START  = FIELDS.findIndex(([name]) => name === 'chAlias');
+const EXTENDED_START  = FIELDS.findIndex(([name]: [string, number]) => name === 'chAlias');
 const BASE_FIELDS     = FIELDS.slice(0, EXTENDED_START);
 const EXTENDED_FIELDS = FIELDS.slice(EXTENDED_START);
 
@@ -40,23 +42,23 @@ const EXTENDED_FIELDS = FIELDS.slice(EXTENDED_START);
 // Truncate at the first null byte (C-style null-terminated fixed-length
 // field), then decode — prevents trailing garbage bytes from becoming junk
 // characters in e.g. chDeviceName/chDDNS.
-function decodeString(buf, offset, size) {
+function decodeString(buf: Buffer, offset: number, size: number) {
   const raw = buf.subarray(offset, offset + size);
   let end = 0;
   while (end < raw.length && raw[end] !== 0) end++;
   return Buffer.from(raw.subarray(0, end)).toString('utf8').trim();
 }
 
-function decodeUInt8(buf, offset) {
+function decodeUInt8(buf: Buffer, offset: number) {
   return offset < buf.length ? buf.readUInt8(offset) : 0;
 }
 
-function decodeUInt16(buf, offset, bigEndian) {
+function decodeUInt16(buf: Buffer, offset: number, bigEndian: boolean) {
   if (offset + 2 > buf.length) return 0;
   return bigEndian ? buf.readUInt16BE(offset) : buf.readUInt16LE(offset);
 }
 
-function decodeField(name, size, buf, offset) {
+function decodeField(name: string, size: number, buf: Buffer, offset: number) {
   if (STRING_FIELDS.has(name)) return decodeString(buf, offset, size);
   if (size === 1) return decodeUInt8(buf, offset);
   if (size === 2) return decodeUInt16(buf, offset, UINT16_BE_FIELDS.has(name));
@@ -84,7 +86,7 @@ class UdpResponse {
   static SUPPORTED_PROTOCOL: typeof SUPPORTED_PROTOCOL;
   static PASSWORD_STATUS: typeof PASSWORD_STATUS;
 
-  constructor(fields: Record<string, any>, rinfo: any) {
+  constructor(fields: Record<string, any>, rinfo: RemoteInfo) {
     for (const [name] of FIELDS) this[name] = fields[name];
     this.rinfo = rinfo;
   }
@@ -110,7 +112,7 @@ class UdpResponse {
    * when `isExtended`) has `flag` set — pass one of `NVERSION`'s values,
    * e.g. `response.hasVersionFlag(UdpResponse.NVERSION.SUPPORT_NEW_MODEL_NAME)`.
    */
-  hasVersionFlag(flag) {
+  hasVersionFlag(flag: number) {
     return hasVersionFlag(this.nVersion, flag);
   }
 
@@ -120,7 +122,7 @@ class UdpResponse {
    * `SUPPORTED_PROTOCOL`'s values, e.g.
    * `response.hasSupportedProtocol(UdpResponse.SUPPORTED_PROTOCOL.SUNAPI_2_0)`.
    */
-  hasSupportedProtocol(flag) {
+  hasSupportedProtocol(flag: number) {
     return hasSupportedProtocol(this.nSupportedProtocol, flag);
   }
 
@@ -202,12 +204,12 @@ class UdpResponse {
    * one blanket length check (a packet can be numerically "long enough"
    * while still having far too few trailing bytes for the whole block).
    */
-  static parse(buf, rinfo) {
+  static parse(buf: Buffer, rinfo: RemoteInfo) {
     if (!buf || buf.length < 1) return null;
     const nMode = buf.readUInt8(0);
     if (NON_SCAN_RESPONSE_MODES.has(nMode)) return null;
 
-    const fields = {};
+    const fields: Record<string, any> = {};
     let offset = 0;
     for (const [name, size] of BASE_FIELDS) {
       fields[name] = decodeField(name, size, buf, offset);
@@ -238,7 +240,7 @@ class UdpResponse {
 
   /** Plain-object snapshot of every §3.3 field (`undefined` where absent). */
   toObject() {
-    const obj = {};
+    const obj: Record<string, any> = {};
     for (const [name] of FIELDS) obj[name] = this[name];
     return obj;
   }
@@ -247,7 +249,7 @@ class UdpResponse {
   toString() {
     const from = this.rinfo && this.rinfo.address ? ` from ${this.rinfo.address}` : '';
     const fieldStr = FIELDS
-      .map(([name]) => `${name}=${JSON.stringify(this[name])}`)
+      .map(([name]: [string, number]) => `${name}=${JSON.stringify(this[name])}`)
       .join(', ');
     return `UdpResponse${from} { ${fieldStr} }`;
   }

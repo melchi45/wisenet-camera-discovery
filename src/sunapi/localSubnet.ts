@@ -8,7 +8,7 @@
 
 const os = require('os');
 
-function toNumber(ip) {
+function toNumber(ip: string) {
   const parts = String(ip).split('.');
   if (parts.length !== 4) return null;
   let value = 0;
@@ -21,7 +21,7 @@ function toNumber(ip) {
 
 /** True/false, or undefined when it can't be told (no IPv4 network, or `ip`
  *  is not an IPv4 address). `interfaces` is a parameter for the tests. */
-function isOutsideLocalSubnets(ip, interfaces = os.networkInterfaces()) {
+function isOutsideLocalSubnets(ip: string, interfaces = os.networkInterfaces()) {
   const target = toNumber(ip);
   if (target === null) return undefined;
   let known = false;

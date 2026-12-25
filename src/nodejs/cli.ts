@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 
+import type { WisenetDevice } from './types/udpDiscovery';
+
+type OptionValues = Partial<Record<'timeout' | 'send-port' | 'receive-port', string>>;
+type Summary = Record<string, string | number | null | undefined>;
+
 // `wisenet-discover` -- the package's command-line tool (package.json "bin",
 // ROADMAP F34). One discovery round; results go to stdout, everything else to
 // stderr, so stdout can be piped as it is.
@@ -34,7 +39,7 @@ const TABLE_COLUMNS = ['name', 'ip', 'mac', 'url'];
 /** The fields the tool prints. A fixed list, not the raw device object: that
  *  one also carries the packet's password field, which must not end up in a
  *  file or a CI log. */
-function summarize(device) {
+function summarize(device: WisenetDevice): Summary {
   return {
     name: device.chDeviceNameNew || device.chDeviceName || '',
     ip: device.chIP,
@@ -51,20 +56,20 @@ function summarize(device) {
 }
 
 /** Device text in a terminal: control characters (escape sequences) out. */
-function printable(value) {
+function printable(value: unknown) {
   return String(value === undefined || value === null ? '' : value).replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
 }
 
-function toTable(devices) {
+function toTable(devices: Summary[]) {
   const rows = [
     TABLE_COLUMNS.map((column) => column.toUpperCase()),
     ...devices.map((device) => TABLE_COLUMNS.map((column) => printable(device[column]))),
   ];
   const widths = TABLE_COLUMNS.map((_, i) => Math.max(...rows.map((row) => row[i].length)));
-  return rows.map((row) => row.map((cell, i) => cell.padEnd(widths[i])).join('  ').trimEnd() + '\n').join('');
+  return rows.map((row) => row.map((cell: string, i: number) => cell.padEnd(widths[i])).join('  ').trimEnd() + '\n').join('');
 }
 
-function integerOption(values, name, min, max) {
+function integerOption(values: OptionValues, name: keyof OptionValues, min: number, max: number) {
   if (values[name] === undefined) return undefined;
   const number = Number(values[name]);
   if (!/^\d+$/.test(values[name]) || number < min || number > max) {
@@ -73,7 +78,7 @@ function integerOption(values, name, min, max) {
   return number;
 }
 
-function parseOptions(argv) {
+function parseOptions(argv: string[]) {
   const { values } = parseArgs({
     args: argv,
     options: {
@@ -104,11 +109,11 @@ function parseOptions(argv) {
   };
 }
 
-function main(argv) {
+function main(argv: string[]) {
   let options;
   try {
     options = parseOptions(argv);
-  } catch (error) {
+  } catch (error: any) {
     console.error(`wisenet-discover: ${error.message}\n\n${USAGE}`);
     process.exitCode = 2;
     return;
@@ -122,11 +127,11 @@ function main(argv) {
     return;
   }
 
-  const devices = [];
+  const devices: Summary[] = [];
   let failed = false;
   const discovery = new UDPDiscovery(options.discovery);
-  discovery.on('device', (device) => devices.push(summarize(device)));
-  discovery.on('error', (error) => {
+  discovery.on('device', (device: WisenetDevice) => devices.push(summarize(device)));
+  discovery.on('error', (error: NodeJS.ErrnoException) => {
     if (failed) return;
     failed = true;
     process.exitCode = 1;

@@ -4702,3 +4702,12 @@ ROADMAP F3, F19, F30; window-ui SRS FR-2.12, FR-2.13, FR-7.11.
   to external players and to the web demo page, which have no business knowing them.
 - **An installed extension needs its files updated together**: an old native host simply sends no
   `outsideSubnet`, and no badge appears.
+
+## Strict types for the Node side and `background.ts` (2026-12-25)
+
+Annotations only. To check a change like this, compile before and after with `tsc --outDir` and diff the
+JavaScript: here only two `callback(err)` calls gained an explicit `null`. `tsconfig.extension.json` sets
+`alwaysStrict: false` because `strict` would otherwise put `"use strict"` into the service worker, a
+behaviour change nobody has tried in a browser. `require()` results are still `any`; messages from the
+extension and the settings read from storage stay `any` on purpose (they come from another process) and
+are checked where they are used.

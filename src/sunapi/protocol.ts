@@ -117,7 +117,7 @@ const NVERSION = {
 };
 
 /** True if `nVersion` (bitmask) has `flag` (one of `NVERSION`'s values) set. */
-function hasVersionFlag(nVersion, flag) {
+function hasVersionFlag(nVersion: number | undefined, flag: number) {
   return typeof nVersion === 'number' && (nVersion & flag) === flag;
 }
 
@@ -163,7 +163,7 @@ const SUPPORTED_PROTOCOL = {
 };
 
 /** True if `nSupportedProtocol` (bitmask) has `flag` (one of `SUPPORTED_PROTOCOL`'s values) set. */
-function hasSupportedProtocol(nSupportedProtocol, flag) {
+function hasSupportedProtocol(nSupportedProtocol: number | undefined, flag: number) {
   return typeof nSupportedProtocol === 'number' && (nSupportedProtocol & flag) === flag;
 }
 
