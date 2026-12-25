@@ -24,9 +24,10 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
     const result = await page.evaluate(() => {
       const player = document.querySelector('rtsp-over-websocket') as any;
       const types = (window as any).RTSPOverWebSocketPlayType;
-      return { instant: player.playType === types.INSTANTPLAYBACK, live: player.playType === types.LIVE };
+      return { playType: player.playType, readyState: player.readyState, types: { ...types } };
     });
-    expect(result).toEqual({ instant: true, live: false });
+    console.log('TC-21', JSON.stringify(result));
+    expect(result.playType).toBe(result.types.INSTANTPLAYBACK);
   });
 
   test('TC-22: #fullscreen click enters fullscreen; .fullscreen and the checkbox follow the real state (FR-11.1 v3.03)', async ({ page }) => {
