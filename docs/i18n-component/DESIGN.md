@@ -6,7 +6,7 @@
 | Abstract | How the translation mechanism is put together, and what to watch when extending it. |
 | Status | Implemented (phase 1) |
 | Author | Youngho Kim |
-| Milestone | Next release (on `main` after v1.3.5) |
+| Milestone | v1.4.0 |
 | Related docs | [MRD](MRD.md) · [PRD](PRD.md) · [SRS](SRS.md) · [DESIGN](DESIGN.md) · [TC](TC.md) |
 
 ## History

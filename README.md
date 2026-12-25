@@ -120,10 +120,16 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.3.5\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.4.0\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
+
+**Remove** also deletes what the extension has saved in the browser: settings, saved devices and playback
+bookmarks. To keep them, don't remove it. Close the browser completely, replace the contents of the
+current folder with the new zip's, and start the browser again; the extension and the native host stay
+registered. If you do remove it, use **Export list** in Saved devices first and **Import list** after.
+Bookmarks can be exported as CSV but not imported.
 
 ### Uninstalling
 
@@ -246,48 +252,63 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### Next release (on `main` after v1.3.5)
+### v1.4.0 (next release, on `main` after v1.3.5)
 
-- **Fisheye dewarp guide** (PR #56): [docs/fisheye-dewarp.md](docs/fisheye-dewarp.md) with a capture of every
-  Dewarp layout from a real fisheye camera.
-- **Native host uninstall script** (ROADMAP D5): `uninstall-host.ps1`/`uninstall-host.sh` remove the
-  registration for both Chrome and Edge; see [Uninstalling](#uninstalling).
-- **Fewer extension permissions** (ROADMAP S2): the unused `clipboardRead` and `notifications` are gone.
-  `host_permissions` stays `<all_urls>`, because cameras are at arbitrary addresses.
-- **UI languages, phase 1** (ROADMAP F9): ⚙️ Settings → **Language** (Auto = the browser's language, or
+**New in the window**
+
+- **UI languages, phase 1** (ROADMAP F9, PR #58): ⚙️ Settings → **Language** (Auto = the browser's language, or
   one of 20: English, 한국어, 日本語, 简体中文, 繁體中文, Español, Português (Brasil), Français, Deutsch,
   Italiano, Nederlands, Polski, Čeština, Русский, Українська, Türkçe, Tiếng Việt, ไทย,
   Bahasa Indonesia, हिन्दी). Translates the header, toolbar, connection card and status line, device
   summary, Control tab names and the Settings dialog, at once and without reopening the window. See
   [docs/i18n-component/](docs/i18n-component/).
-- **Supported Node.js versions** (ROADMAP D6): `engines` is `>=22` in both `package.json` files, and CI
-  builds and runs the unit tests on Node.js 22 and 24.
-- **Export the discovery list** (ROADMAP F2): **Export CSV** next to the list's View selector saves the
+- **Export the discovery list** (ROADMAP F2, PR #59): **Export CSV** next to the list's View selector saves the
   rows the list shows (search filter and sort applied) as a CSV file that Excel opens.
-- **Command-line tool** (ROADMAP F34): `wisenet-discover`, in the npm package, prints one discovery
+- **Discovery list checks** (ROADMAP F3, PR #62, #66): badges for new devices, IP conflicts, the factory default IP and
+  devices outside the PC's subnets, and a line naming the devices that answered last time but not now.
+- **Saved devices** (ROADMAP F19, PR #66): save devices with a site and a note, add ones discovery can't reach,
+  filter and group by site, and move the list between PCs as a file.
+- **Playback bookmarks** (ROADMAP F30, PR #66): mark positions in a recording with a note, go back to them, export.
+- **Event history** (ROADMAP F28, PR #62): **Event history** in the ONVIF Information panel lists the events of the
+  playing cameras while the page is open, with search and CSV export.
+- **Keyboard shortcuts** (ROADMAP F20, PR #62): Space (play/pause), ← / → (frame step in Playback), F (fullscreen).
+- **UI languages, phase 2** (ROADMAP F9, PR #65, #67, #71): the discovery list, all Control tabs, player buttons, the
+  calendar, the playback timeline, the event history, log panel controls and messages are translated too.
+
+**Fixes**
+
+- **Message dialogs show text from the camera as plain text** (PR #71), not as HTML.
+- **Fixed: HTTPS cameras on a port other than 443** (extension, PR #70): the connection no longer falls back to HTTP.
+- **Fixed: the npm package shipped the old web page** ([PR #72](https://github.com/melchi45/wisenet-camera-discovery/pull/72)): the release workflow ran the unit tests after the
+  build, and they rebuild `dist/nodejs/` with the legacy page.
+
+**Install, npm package and guides**
+
+- **Fisheye dewarp guide** (PR #56): [docs/fisheye-dewarp.md](docs/fisheye-dewarp.md) with a capture of every
+  Dewarp layout from a real fisheye camera.
+- **Native host uninstall script** (ROADMAP D5, PR #57): `uninstall-host.ps1`/`uninstall-host.sh` remove the
+  registration for both Chrome and Edge; see [Uninstalling](#uninstalling).
+- **Fewer extension permissions** (ROADMAP S2, PR #57): the unused `clipboardRead` and `notifications` are gone.
+  `host_permissions` stays `<all_urls>`, because cameras are at arbitrary addresses.
+- **Command-line tool** (ROADMAP F34, PR #59): `wisenet-discover`, in the npm package, prints one discovery
   round as a table, `--json` or `--csv`. See [below](#using-the-published-npm-package-github-packages).
-- **npm package API** (ROADMAP D4): TypeScript types, and `require()` of the package root gives the API
+- **npm package API** (ROADMAP D4, PR #59): TypeScript types, and `require()` of the package root gives the API
   instead of starting a discovery run. `node index.js` still runs the demo. There is no `exports` map:
   it would break imports of other files in the package.
-- **Automated dependency updates** (ROADMAP M7): Dependabot, weekly for the root package. It needs
+
+**Development**
+
+- **Supported Node.js versions** (ROADMAP D6, PR #57): `engines` is `>=22` in both `package.json` files, and CI
+  builds and runs the unit tests on Node.js 22 and 24.
+- **Automated dependency updates** (ROADMAP M7, PR #59): Dependabot, weekly for the root package. It needs
   `GH_PACKAGES_TOKEN` as a *Dependabot* secret too (`.github/dependabot.yml`).
-- **Windows CI** (ROADMAP M6): every push also builds and runs the unit tests on Windows, and installs,
+- **Windows CI** (ROADMAP M6, PR #63): every push also builds and runs the unit tests on Windows, and installs,
   starts and uninstalls the native host there and on Linux.
-- **Discovery list checks** (ROADMAP F3): badges for new devices, IP conflicts, the factory default IP and
-  devices outside the PC's subnets, and a line naming the devices that answered last time but not now.
-- **Saved devices** (ROADMAP F19): save devices with a site and a note, add ones discovery can't reach,
-  filter and group by site, and move the list between PCs as a file.
-- **Playback bookmarks** (ROADMAP F30): mark positions in a recording with a note, go back to them, export.
-- **Event history** (ROADMAP F28): **Event history** in the ONVIF Information panel lists the events of the
-  playing cameras while the page is open, with search and CSV export.
-- **Keyboard shortcuts** (ROADMAP F20): Space (play/pause), ← / → (frame step in Playback), F (fullscreen).
-- **UI languages, phase 2** (ROADMAP F9): the discovery list, all Control tabs, player buttons, the
-  calendar, the playback timeline, the event history, log panel controls and messages are translated too.
-- **Stricter type checking** (ROADMAP M5): everything except the legacy `src/shared/` compiles with `strict`.
-- **Fixed: HTTPS cameras on a port other than 443** (extension): the connection no longer falls back to HTTP.
-- **Extension tests** (ROADMAP M2): the built extension runs in Chromium with its native host on every push.
-- **Dated libraries** (ROADMAP M4): Star Topology uses the maintained `vis-network` instead of `vis`, and
+- **Stricter type checking** (ROADMAP M5, PR #62, #68): everything except the legacy `src/shared/` compiles with `strict`.
+- **Extension tests** (ROADMAP M2, PR #70): the built extension runs in Chromium with its native host on every push.
+- **Dated libraries** (ROADMAP M4, PR #64): Star Topology uses the maintained `vis-network` instead of `vis`, and
   Playback no longer needs `moment`.
+- **Project memory split** (ROADMAP M3, PR #69): `MEMORY.md` is an index of `docs/memory/<area>.md`.
 
 ### Released
 
@@ -311,7 +332,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-`package.json` is `1.3.5`, the latest release. A release is cut by bumping `package.json` in a PR and pushing a `v<version>` tag on the merge commit:
+`package.json` is `1.4.0`; v1.4.0 is released by pushing the `v1.4.0` tag once that bump is merged. A release is cut by bumping `package.json` in a PR and pushing a `v<version>` tag on the merge commit:
 `release.yml` runs on the tag push, not on the merge.
 
 ### Planned (roadmap)
@@ -320,8 +341,8 @@ Open items are proposed, not scheduled: none has a target release yet. Each link
 [ROADMAP.md](ROADMAP.md), which says what is still undecided. Finished items stay in the table with
 their release and pull request; what changed is described in the milestones above.
 
-**Status**: *Proposed* (not started), 🔶 (partly done), ✅ *Done* (merged; "next release" means it is
-not in a tagged release yet).
+**Status**: *Proposed* (not started), 🔶 (partly done), ✅ *Done* (merged; the
+version is the release that has it, or will have it).
 
 **Track** groups items by the direction they serve, so a direction can be picked as a whole:
 *Installer* (commissioning devices on site), *Monitoring* (watching and reviewing video and
@@ -331,14 +352,14 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | ID | Area | Track | Item | Undecided | Status |
 |---|---|---|---|---|---|
 | [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Installer | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed |
-| F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
+| F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
+| F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | [F4](ROADMAP.md#f4-batch-device-check) | Feature | Installer | Batch device check: firmware, model, recording state of selected devices | Credentials for many devices; concurrency | Proposed |
 | [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Stream profile per tile; browser limits; Live only? | Proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
-| [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: event names, RTL, `_locales` | Log lines and device messages; native review; RTL | 🔶 Page done, next release ([PR #58](https://github.com/melchi45/wisenet-camera-discovery/pull/58), [PR #65](https://github.com/melchi45/wisenet-camera-discovery/pull/65), [PR #67](https://github.com/melchi45/wisenet-camera-discovery/pull/67), [PR #71](https://github.com/melchi45/wisenet-camera-discovery/pull/71)); rest proposed |
+| [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: event names, RTL, `_locales` | Log lines and device messages; native review; RTL | 🔶 Page done, v1.4.0 ([PR #58](https://github.com/melchi45/wisenet-camera-discovery/pull/58), [PR #65](https://github.com/melchi45/wisenet-camera-discovery/pull/65), [PR #67](https://github.com/melchi45/wisenet-camera-discovery/pull/67), [PR #71](https://github.com/melchi45/wisenet-camera-discovery/pull/71)); rest proposed |
 | [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed |
 | [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device credentials | Whether at all; security design | Proposed |
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |
@@ -348,8 +369,8 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |
-| F19 | Feature | Common | Device favorites and groups by site, kept when not discovered | — | ✅ Done, next release ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
-| F20 | Feature | Common | Player keyboard shortcuts | — | ✅ Done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
+| F19 | Feature | Common | Device favorites and groups by site, kept when not discovered | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
+| F20 | Feature | Common | Player keyboard shortcuts | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F21](ROADMAP.md#f21-new-device-setup-wizard) | Feature | Installer | New device setup wizard: password → IP → time → profile | Required steps; skipping | Proposed |
 | [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Which settings; rejected values | Proposed |
@@ -357,29 +378,29 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Page vs native host checks | Proposed |
 | [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: default password, HTTP only, old firmware | Check list; grading | Proposed |
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
-| F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
+| F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F29](ROADMAP.md#f29-camera-tour) | Feature | Monitoring | Camera tour (cycle cameras) | Interval; stream profile | Proposed |
-| F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, next release ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
+| F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed |
 | [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Sending side; retries | Proposed |
-| F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
+| F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Foundation | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
-| M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, next release ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
-| [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | `CLAUDE.md`: what can move | 🔶 `MEMORY.md` done, next release ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)) |
-| [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | Goes with M1 | 🔶 Shipped page done, next release ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); package removal proposed |
-| [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | Linter and rules | 🔶 `strict` done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)); linter proposed |
-| M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, next release ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
-| M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
+| M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
+| [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | `CLAUDE.md`: what can move | 🔶 `MEMORY.md` done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)) |
+| [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | Goes with M1 | 🔶 Shipped page done, v1.4.0 ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); package removal proposed |
+| [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | Linter and rules | 🔶 `strict` done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)); linter proposed |
+| M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
+| M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
-| D4 | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| D5 | Distribution | Foundation | Native host uninstall script | — | ✅ Done, next release ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
-| D6 | Distribution | Foundation | Supported Node.js versions (`engines`, CI matrix) | — | ✅ Done, next release ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
+| D4 | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
+| D5 | Distribution | Foundation | Native host uninstall script | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
+| D6 | Distribution | Foundation | Supported Node.js versions (`engines`, CI matrix) | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
 | [S1](ROADMAP.md#s1-vulnerable-dependencies-of-the-player-package) | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), `fast-xml-parser` (moderate) | Upgrade or replace `three`; re-verifying Dewarp | Proposed |
-| S2 | Security | Foundation | Narrower extension permissions: unused `clipboardRead`/`notifications` removed | — | ✅ Done, next release ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
+| S2 | Security | Foundation | Narrower extension permissions: unused `clipboardRead`/`notifications` removed | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
 | R1 | Release | Foundation | Release v1.3.5 and refresh the README milestones | — | ✅ Done, v1.3.5 ([PR #55](https://github.com/melchi45/wisenet-camera-discovery/pull/55)) |
 
 # Main GUI
@@ -850,7 +871,7 @@ are listed in [src/nodejs/README.md](src/nodejs/README.md#camera-object-fields).
 `import pkg from '@melchi45/wisenet-udp-discovery/udpDiscovery.js'` and use
 `pkg.UDPDiscovery`.
 
-**5. Or run what ships in it.** The package also contains a command (after 1.3.5) and the example
+**5. Or run what ships in it.** The package also contains a command (from 1.4.0) and the example
 server with the full discovery UI:
 
 ```bash
