@@ -34,6 +34,7 @@ in them can mean an entry that is now in another file.
 - [CI-only failure of event-timeline TC-6/TC-7: the mock wrote times in the server's zone (2026-12-23)](docs/memory/build-and-tests.md#ci-only-failure-of-event-timeline-tc-6tc-7-the-mock-wrote-times-in-the-servers-zone-2026-12-23)
 - [`vis` -> `vis-network`, `moment` removed from the shipped page (2026-12-25)](docs/memory/build-and-tests.md#vis---vis-network-moment-removed-from-the-shipped-page-2026-12-25)
 - [Strict types for the Node side and `background.ts` (2026-12-25)](docs/memory/build-and-tests.md#strict-types-for-the-node-side-and-backgroundts-2026-12-25)
+- [Extension tests: headless Chromium, real native host (2026-12-25)](docs/memory/build-and-tests.md#extension-tests-headless-chromium-real-native-host-2026-12-25)
 
 ## [Discovery, native host, extension window, web demo](docs/memory/discovery-and-native-host.md)
 

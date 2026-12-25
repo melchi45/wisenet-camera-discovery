@@ -1,0 +1,214 @@
+// docs/window-ui/TC.md "Extension target". The tests share one browser and run
+// in order; each leaves discovery running.
+
+import { test, expect, Page, Worker } from '@playwright/test';
+import { execFileSync } from 'child_process';
+import fs from 'fs';
+import https from 'https';
+import { AddressInfo } from 'net';
+import path from 'path';
+import WebSocket from 'ws';
+import { EXTENSION_ID, ExtensionBrowser, FakeCamera } from './support';
+
+const ROOT = path.join(__dirname, '..', '..');
+const DEMO_URL = 'https://melchi45.github.io/wisenet-camera-discovery/window.html';
+// Not the default 47711, which an installed extension may be using here.
+const WS_PORT = 39789;
+
+// The native host is registered with install-host.sh in a throwaway profile.
+test.skip(process.platform !== 'linux', 'Linux only: elsewhere it would touch the real registration');
+
+const browser = new ExtensionBrowser();
+const camera = new FakeCamera();
+
+test.beforeAll(async () => {
+  await camera.start();
+  browser.installHost();
+  await browser.launch();
+});
+
+test.afterAll(async () => {
+  await browser.close();
+  camera.stop();
+  browser.remove();
+});
+
+/** Whether the service worker holds a native host connection. */
+function hostConnected(worker: Worker): Promise<boolean> {
+  return worker.evaluate(() => (globalThis as any).socket.hostPort !== null);
+}
+
+async function openSettings(page: Page): Promise<void> {
+  await page.locator('#settings_button').click();
+  await expect(page.locator('#settings_modal')).toBeVisible();
+}
+
+test('TC-EXT-1: discovery runs without a window, and a new window catches up', async () => {
+  expect(browser.worker.url()).toBe(`chrome-extension://${EXTENSION_ID}/background.js`);
+  // Through the native host: the request reached the camera before any page.
+  await expect.poll(() => camera.requests).toBeGreaterThan(0);
+  await expect
+    .poll(() => browser.worker.evaluate(() => Object.keys((globalThis as any).socket.knownDevices)))
+    .toContain('192.168.77.10');
+
+  const page = await browser.openWindow();
+  await expect(page.locator('#datatable tbody')).toContainText('192.168.77.10');
+
+  // A device found while the window is open reaches it too.
+  camera.ip = '192.168.77.11';
+  camera.announce();
+  await expect(page.locator('#datatable tbody')).toContainText('192.168.77.11');
+  await page.close();
+});
+
+test('TC-EXT-2: the automatic discovery switch stops and starts the native host', async () => {
+  const page = await browser.openWindow();
+  const toggle = page.locator('#auto_discovery_toggle');
+  await expect(toggle).toBeChecked();
+  expect(await hostConnected(browser.worker)).toBe(true);
+
+  await toggle.evaluate((el: HTMLInputElement) => el.click());
+  await expect.poll(() => hostConnected(browser.worker)).toBe(false);
+
+  const before = camera.requests;
+  await toggle.evaluate((el: HTMLInputElement) => el.click());
+  await expect.poll(() => hostConnected(browser.worker)).toBe(true);
+  await expect.poll(() => camera.requests).toBeGreaterThan(before);
+  await page.close();
+});
+
+test('TC-EXT-3: the web demo gets the device list from the extension; other pages do not', async () => {
+  // The page as GitHub Pages serves it: this build's files, with window.js
+  // compiled the way pages.yml does.
+  const outDir = path.join(ROOT, 'build', 'static-demo-test');
+  execFileSync('npx', ['vite', 'build', '--config', path.join('src', 'shared-v2', 'vite.config.ts'), '--outDir', outDir], {
+    cwd: ROOT,
+    env: { ...process.env, WISENET_STATIC_DEMO: '1' },
+    stdio: 'pipe',
+  });
+  const page = await browser.context.newPage();
+  await page.route('https://melchi45.github.io/**', (route) => {
+    const name = new URL(route.request().url()).pathname.replace('/wisenet-camera-discovery/', '');
+    const file = name === 'window.js' ? path.join(outDir, name) : path.join(ROOT, 'dist', 'nodejs', 'examples', 'public', name);
+    return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
+  });
+  await page.goto(`${DEMO_URL}?transport=extension`);
+  await expect(page.locator('#static_demo_banner')).toHaveAttribute('data-state', 'connected');
+  await expect(page.locator('#datatable tbody')).toContainText('192.168.77.10');
+
+  camera.ip = '192.168.77.12';
+  camera.announce();
+  await expect(page.locator('#datatable tbody')).toContainText('192.168.77.12');
+  await page.close();
+
+  // In the manifest's list, but refused by background.ts's own origin check.
+  const refused = await browser.context.newPage();
+  await refused.route('http://my.localhost/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>page</p>' }));
+  await refused.goto('http://my.localhost/');
+  const result = await refused.evaluate((id) => new Promise((resolve) => {
+    const port = (window as any).chrome.runtime.connect(id);
+    port.onMessage.addListener(() => resolve('message'));
+    port.onDisconnect.addListener(() => resolve('disconnected'));
+  }), EXTENSION_ID);
+  expect(result).toBe('disconnected');
+
+  // Not in the list: the page has no way to reach the extension at all.
+  await refused.route('https://example.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>page</p>' }));
+  await refused.goto('https://example.com/');
+  expect(await refused.evaluate(() => typeof (window as any).chrome?.runtime?.connect)).toBe('undefined');
+  await refused.close();
+});
+
+/** Opens the local discovery socket; resolves with the first device or the refusal. */
+function askLocalServer(query: string, headers: Record<string, string> = {}): Promise<string> {
+  return new Promise((resolve) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${WS_PORT}/discover${query}`, { headers });
+    ws.on('message', (data) => {
+      resolve(JSON.parse(data.toString()).device.chDeviceName);
+      ws.close();
+    });
+    ws.on('unexpected-response', (_req, res) => {
+      resolve(`HTTP ${res.statusCode}`);
+      ws.terminate();
+    });
+    ws.on('error', (error: NodeJS.ErrnoException) => resolve(error.code || error.message));
+  });
+}
+
+test('TC-EXT-4: the local WebSocket server follows its setting', async () => {
+  expect(await askLocalServer('')).toBe('ECONNREFUSED'); // off by default
+
+  const page = await browser.openWindow();
+  await openSettings(page);
+  await page.locator('#settings_lds_port').fill(String(WS_PORT));
+  await page.locator('#settings_lds_port').dispatchEvent('change');
+  await page.locator('#settings_lds_enabled').check();
+  const status = page.locator('#settings_lds_status');
+  await expect(status).toContainText(String(WS_PORT));
+  await expect(status).toContainText('Running');
+
+  const token = await page.locator('#settings_lds_token').inputValue();
+  expect(token).toMatch(/^[0-9a-f]{48}$/);
+  expect(await askLocalServer(`?token=${token}`)).toBe('XNV-TEST');
+  expect(await askLocalServer('')).toBe('HTTP 401');
+  expect(await askLocalServer(`?token=${token}`, { Origin: 'https://example.com' })).toBe('HTTP 403');
+
+  await page.locator('#settings_lds_enabled').uncheck();
+  await expect.poll(() => askLocalServer('')).toBe('ECONNREFUSED');
+  await page.close();
+});
+
+test('TC-EXT-5: "Bypass Untrusted Certificate" reaches a camera the browser refuses', async ({}, testInfo) => {
+  const key = testInfo.outputPath('key.pem');
+  const cert = testInfo.outputPath('cert.pem');
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=camera', '-keyout', key, '-out', cert], { stdio: 'pipe' });
+  const requests: string[] = [];
+  const server = https.createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, (req, res) => {
+    // Digest, as the devices do; the host has to answer the challenge.
+    if (!/^Digest username="admin"/.test(req.headers.authorization || '')) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' });
+      res.end();
+      return;
+    }
+    requests.push(req.url!);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ Initialized: true, MaxChannel: 1 }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = String((server.address() as AddressInfo).port);
+
+  try {
+    const page = await browser.openWindow();
+    await page.locator('input[name="http_type"][value="https"]').evaluate((el: HTMLInputElement) => el.click());
+    for (const [id, value] of [['hostname', '127.0.0.1'], ['port', port], ['username', 'admin'], ['password', 'test-password']]) {
+      await page.locator(`#${id}`).fill(value);
+      await page.locator(`#${id}`).dispatchEvent('change');
+    }
+    // The browser itself refuses this certificate, extension page or not.
+    expect(await page.evaluate((url) => fetch(url).then(() => 'ok', () => 'refused'), `https://127.0.0.1:${port}/`)).toBe('refused');
+    expect(requests).toEqual([]);
+
+    await page.locator('#use_native_tls_proxy_checkbox').check();
+    await page.locator('#camera_connect').click();
+    await expect.poll(() => requests[0]).toBe('/stw-cgi/attributes.cgi');
+    await page.close();
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+});
+
+test('TC-EXT-6: "open at browser startup" opens the window in the next session', async () => {
+  const windowUrl = `chrome-extension://${EXTENSION_ID}/window.html`;
+  const page = await browser.openWindow();
+  await openSettings(page);
+  await page.locator('#settings_startup_window_enabled').check();
+  await expect
+    .poll(() => browser.worker.evaluate(async () => (await (globalThis as any).chrome.storage.local.get('openWindowOnStartup')).openWindowOnStartup?.enabled))
+    .toBe(true);
+  await page.close();
+
+  await browser.close();
+  await browser.launch();
+  await expect.poll(() => browser.context.pages().map((p) => p.url()), { timeout: 15000 }).toContain(windowUrl);
+});

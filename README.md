@@ -284,6 +284,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **UI languages, phase 2** (ROADMAP F9): the discovery list, all Control tabs, player buttons, the
   calendar legend, the playback timeline and the event history are translated too.
 - **Stricter type checking** (ROADMAP M5): everything except the legacy `src/shared/` compiles with `strict`.
+- **Extension tests** (ROADMAP M2): the built extension runs in Chromium with its native host on every push.
 - **Dated libraries** (ROADMAP M4): Star Topology uses the maintained `vis-network` instead of `vis`, and
   Playback no longer needs `moment`.
 
@@ -364,7 +365,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, next release ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Foundation | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
-| [M2](ROADMAP.md#m2-extension-target-tests) | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | Headed Edge in CI; native host stub | Proposed |
+| M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, next release ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | `CLAUDE.md`: what can move | 🔶 `MEMORY.md` done, next release ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)) |
 | [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | Goes with M1 | 🔶 Shipped page done, next release ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); package removal proposed |
 | [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | Linter and rules | 🔶 `strict` done, next release ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)); linter proposed |

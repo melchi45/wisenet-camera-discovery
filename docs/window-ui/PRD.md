@@ -54,13 +54,10 @@ surfaced real dead controls no prior partial documentation pass had found (see [
   Wisenet device (`CLAUDE.md`'s WSL2 networking note). A mock-SUNAPI HTTP server stands in for
   SUNAPI's REST responses; actual video frame rendering is out of scope for automated verification
   — see [TC.md](TC.md)'s explicit boundary list.
-- **Not verified against the Chrome extension target.** Playwright drives the nodejs runtime target
-  only (`IS_EXTENSION=false`) — packing/loading-unpacked/native-host installation isn't automatable
-  here. `IS_EXTENSION`-gated code paths were implemented for spec completeness but never live-tested
-  — **this is now a live risk, not just an out-of-scope note**, since v1.1's build-output overwrite
-  means these paths are load-bearing in the actual shipped `dist/chrome-extension/`. Loading the
-  extension unpacked and manually exercising it (native-host bypass checkbox, `chrome.*` APIs) is
-  recommended before relying on it in production.
+- **The equivalence suite does not cover the Chrome extension target.** It drives the nodejs runtime
+  target only (`IS_EXTENSION=false`). The `IS_EXTENSION`-gated paths have their own suite,
+  `tests/extension/` ([TC.md](TC.md) "Extension target"). Video through the native host's WebSocket
+  relay and the Edge/Windows side of the extension are still checked by hand.
 - **Dead controls are not "fixed."** Every currently-nonfunctional control (§ SRS "Known dead
   controls") stays inert in the new implementation too — this PRD is about equivalence, not
   improvement.

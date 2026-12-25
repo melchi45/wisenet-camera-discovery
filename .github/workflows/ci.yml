@@ -3,13 +3,15 @@ name: CI
 # Runs the test suites on every push and pull request, so regressions are
 # caught before a release tag is ever pushed (release.yml only runs on a
 # `v*` tag or a manual dispatch — it publishes, it isn't where day-to-day
-# testing happens). Two suites run here:
+# testing happens). The suites that run here:
 #   - test:unit        -- src/sunapi/ wire-format round-trip tests (node:test,
 #                          no browser needed; see tests/sunapi/).
 #   - test:equivalence -- the Playwright window-ui-equivalence suite
 #                          (tests/window-ui-equivalence/), which needs a full
 #                          `npm run build` first and drives a headless
 #                          Chromium against the two built pages.
+#   - test:extension   -- dist/chrome-extension/ loaded in Chromium with the real
+#                          native host and a fake camera (tests/extension/).
 #
 # NOTE on the private dependency: @melchi45/rtsp-over-websocket resolves from
 # GitHub Packages, so `npm ci` needs the same authenticated .npmrc +
@@ -77,6 +79,10 @@ jobs:
       - name: Equivalence tests (window-ui, Playwright)
         if: matrix.node == 22
         run: npm run test:equivalence
+
+      - name: Extension tests (built extension + native host, Playwright)
+        if: matrix.node == 22
+        run: npm run test:extension
 
   # The platform most users install on (ROADMAP M6): a native Windows build,
   # the unit tests (native host included), and install-host.ps1 -> the .bat

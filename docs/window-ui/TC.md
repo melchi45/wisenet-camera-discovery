@@ -101,6 +101,7 @@
 | 2.68 | 2026-12-25 | Youngho Kim | Added TC-112 (FR-2.12), TC-113 (FR-12.13) and TC-114 (FR-6.16), SRS v3.19. |
 | 2.69 | 2026-12-25 | Youngho Kim | Added TC-115: a Star Topology node click with `vis-network` (ROADMAP M4). `tests/unit/fixed-offset-time.test.js` compares the Playback time functions with `moment`. |
 | 2.70 | 2026-12-25 | Youngho Kim | Added TC-116 (FR-2.12), TC-117 (FR-2.13) and TC-118 (FR-7.11), SRS v3.20. |
+| 2.71 | 2026-12-25 | Youngho Kim | Added "Extension target" (TC-EXT-1..6), ROADMAP M2. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -241,6 +242,21 @@ which of the two backing fakes a case needs:
 | TC-46 | FR-6.10/FR-6.11/FR-7.7 (`onPlayerFrameRendered()` self-corrects `playerAvailable`, v2.34) | Neither (synthetic `timestamp` event) | On the new page, with `playType` set to `PLAYBACK` and `#forward`/`#backward` currently `disabled` because a prior synthetic `playerstatechange` reported `available: false` (no matching `available: true` has arrived), dispatch a synthetic `timestamp` event with `detail: { mode: 'playback', timestamp: <ISO string> }` | New page only (DEVIATION, no `src/shared/` equivalent): both buttons re-enable — `ontimestamp()`'s `'playback'` case calls `onPlayerFrameRendered()`, which forces `playerAvailable` back to `true` regardless of the stale `playerstatechange:false` that never got a following `true`. A second variant repeats this with `playType` at `LIVE`: the buttons stay `disabled`, since `onPlayerFrameRendered()` still routes through `updateStepButtonsEnabled()`'s existing `playType === PLAYBACK` check. |
 | TC-47 | FR-12.5 (ONVIF Information panel + `onmeta()` routing, v1.60/v1.61) | Neither (synthetic `meta` event) | On the new page, with `#use_onvif` and `#onvif_beautify` both left at their default (checked/On), dispatch a synthetic `meta` event on the `<rtsp-over-websocket>` element with `detail: { xml: '<a><b>x</b></a>' }` | New page only (DEVIATION, no `src/shared/` equivalent — that page has no `#onvif_disclosure`/`#onvif_info`): `#onvif_info` gains a line starting `onmeta: ` followed by `beautifyXml()`'s indented multi-line rendering of the XML (`<a>`, then `  <b>x</b>`, then `</a>`, each `\r\n`-joined) and `#debug` is unaffected (unlike `src/shared/`'s original, which appends `onmeta()`'s line to `#debug` instead — that page also has no `.xml` field to read from, its own `onmeta` unconditionally reads `.json`). A second variant unchecks `#use_onvif` first: dispatching the same event leaves `#onvif_info` unchanged, mirroring `#use_debug`'s existing gating behavior (TC-23). A third variant leaves `#use_onvif` checked but unchecks `#onvif_beautify`: the appended line is `onmeta: <a><b>x</b></a>` (the raw, un-indented XML string, unmodified). A fourth variant dispatches `detail: { json: { some: 'value' } }` (no `.xml` field, `.json` string omitted intentionally — exercises the fallback path): the appended line falls back to `onmeta: ` + `fastJsonStringfy(evt.detail.json)`. `#clear_onvif` and `#onvif_disclosure summary`'s collapse/expand behave identically to `#clear_debug`/`#debug_disclosure` (TC-23), not re-asserted separately here. |
 | TC-54 | FR-12.7 (log panels bounded, DESIGN.md v1.68) | Neither (synthetic `meta`/`statechange` events) | On the new page: (a) uncheck `#onvif_beautify`, dispatch 400 synthetic `meta` events (~1KB raw XML each, distinct `ObjectId`s) on the `<rtsp-over-websocket>` element; (b) dispatch 5000 synthetic `statechange` events carrying a distinct `seq` in `detail`. | New page only (DEVIATION — the original's panels grow without limit): after (a) `#onvif_info`'s value is at most 100,000 characters yet more than half that, begins with `onmeta: ` (a whole line, never a partial one), ends with the last frame's XML, contains the last `ObjectId` and no longer contains the first; after (b) `#debug`'s value is at most 100,000 characters, begins with `onstatechange: `, contains the last `seq` and no longer contains the first. Implemented in `backup-instant-screen-debug-modals.spec.ts`. |
+
+## Extension target
+
+`tests/extension/` (`npm run test:extension`, own config `playwright.extension.config.ts`): the built
+`dist/chrome-extension/` in headless Chromium, the real native host registered by `install-host.sh` in a
+throwaway profile, and a fake camera on this PC (UDP 7701 -> 7711). Linux only.
+
+| ID | Covers | Steps | Expected |
+|---|---|---|---|
+| TC-EXT-1 | Discovery in the service worker, FR-2 | Start the browser; open the window; announce a second device | The request reaches the camera before any page is open; the window lists the device found earlier and the new one |
+| TC-EXT-2 | Automatic discovery switch | Off, then On | The native host connection closes, then opens and sends a new request |
+| TC-EXT-3 | FR-1.6 web demo bridge | Open the static-demo build at `https://melchi45.github.io/`; connect from `http://my.localhost`; open another site | The demo lists known and new devices; the second is disconnected; the third has no `runtime.connect` |
+| TC-EXT-4 | FR-12.11 local WebSocket server | Turn on in Settings; connect with the token, without it, with a foreign Origin; turn off | Off by default; device, 401, 403; refused again when off |
+| TC-EXT-5 | Bypass Untrusted Certificate | HTTPS camera with a self-signed certificate and Digest; tick the box; Connect | The browser's own request is refused; `attributes.cgi` arrives with a Digest answer |
+| TC-EXT-6 | FR-12.12 open at browser startup | Turn on; restart the browser with the same profile | The window opens by itself |
 
 ## Not verifiable in this environment (documented boundary, not a silent gap)
 
