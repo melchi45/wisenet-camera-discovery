@@ -41,7 +41,7 @@ by construction.
 - `src/component/toast/toast.ts` — `mountToastStack()`.
 - `src/component/toast/toast.css` — stack/toast styles, tones, enter/leave animation, reduced motion.
 - `src/shared-v2/window.html` — links `css/toast.css`.
-- `scripts/build.js` — `buildSharedV2()` copies `toast.css` to `dist/shared-v2-preview/css/` and its
-  overwrite loop propagates it to `dist/chrome-extension/` and `dist/nodejs/examples/public/`.
+- `scripts/build.js` — `COMPONENT_CSS` lists `toast`, so `buildWebPage()` copies `toast.css` into the page's
+  `css/` for both `dist/` outputs.
 - Consumer: `src/shared-v2/modules/onvifEventToast.ts` (`docs/window-ui/DESIGN.md` "FR-12.9: ONVIF
   event notifications").

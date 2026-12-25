@@ -261,8 +261,5 @@ component's `EventTimelineRow[]`/`EventTimelineItem[]` shape.
   before the stop/pause.
 - `src/shared-v2/modules/state.ts` — `eventTimeline: EventTimelineController | null` in place of the
   previous `visTimeline: any`.
-- `scripts/build.js` — `buildSharedV2()` copies `event-timeline.css` into
-  `dist/shared-v2-preview/css/` (same pattern `calendar.css`/`switch.css`/`disclosure.css` already
-  use there) and into the shipped `dist/chrome-extension/`/`dist/nodejs/examples/public/` overwrite
-  step alongside `calendar.css`. **Not** copied by `copySharedWebAssets()` (the real product's own
-  asset copy) — `src/shared/` never references this component, matching `PRD.md`'s Non-Goals.
+- `scripts/build.js` — `COMPONENT_CSS` lists `event-timeline`, so `buildWebPage()` copies `event-timeline.css` into the page's
+  `css/` for both `dist/` outputs.

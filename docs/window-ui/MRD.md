@@ -14,7 +14,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-08-28 | Youngho Kim | Initial MRD. |
-| 1.1 | 2026-08-28 | Youngho Kim | Reversed "Why a parallel implementation, not an in-place rewrite" below: per explicit user instruction, `npm run build:shared-v2` now overwrites `dist/chrome-extension/`/`dist/nodejs/`'s shared web assets after `npm run build` runs — see [PRD.md](PRD.md)'s Non-Goals and `scripts/build.js`'s `buildSharedV2()`. |
+| 1.1 | 2026-08-28 | Youngho Kim | Reversed "Why a parallel implementation, not an in-place rewrite" below: per explicit user instruction, `npm run build:shared-v2` now overwrites `dist/chrome-extension/`/`dist/nodejs/`'s shared web assets after `npm run build` runs — see [PRD.md](PRD.md)'s Non-Goals and `scripts/build.js`'s `buildWebPage()`. |
 
 ## Market context
 

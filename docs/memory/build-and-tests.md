@@ -495,3 +495,14 @@ are checked where they are used.
 `src/shared/` page and without the `src/shared-v2/` overlay. `release.yml` built first and tested after,
 so the published npm package had the old page; the extension zip was not affected. Now it tests first.
 After a local `test:unit`, run `npm run build` again before using `dist/nodejs/`.
+
+## The original page was removed; the page is built once (2026-12-26)
+
+ROADMAP M1. `src/shared/` was the baseline of the comparison tests and was still built first, with the
+shipped page copied over it. That order caused the npm package bug above, so there is no overlay any more:
+`buildWebPage()` fills `dist/shared-v2-preview/`, and the outputs get a copy of that folder.
+
+- `moment` is a devDependency only for `tests/unit/fixed-offset-time.test.js`. It also comes in with the
+  player package, which uses `moment-timezone`.
+- A comparison test passes when both pages are equally wrong: TC-21 compared two missing values.
+  Give a check a fixed value.

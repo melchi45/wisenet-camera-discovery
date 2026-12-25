@@ -198,15 +198,6 @@ which, and what happens to the extension and the web demo.
 
 ## Maintenance
 
-### M1. Retire `src/shared/`
-
-`src/shared-v2/` is what ships; `src/shared/`, the old page, is still built (`dist/legacy-preview/`) but
-nothing uses it any more. Three steps:
-
-1. Done: the files both pages use are in `src/common/`.
-2. Done: the 25 tests that compared with the old page have fixed expectations.
-3. Remove `src/shared/`, its build step, and `vis`, `moment` and `moment-timezone`.
-
 ### M3. Split `MEMORY.md` and `CLAUDE.md`
 
 Done: `MEMORY.md` is an index of `docs/memory/<area>.md`; no entry was removed.
@@ -214,16 +205,9 @@ Done: `MEMORY.md` is an index of `docs/memory/<area>.md`; no entry was removed.
 Still open: `CLAUDE.md` (about 320 lines, loaded into every agent session). Undecided: which of its
 rules can move to the component docs, and whether old memory entries can go.
 
-### M4. Replace dated libraries
-
-Done: the shipped page (`src/shared-v2/`) no longer uses `vis` or `moment`.
-
-Still open: removing both from `package.json`. Only `src/shared/`, the test baseline, needs them, so
-that comes with M1.
-
 ### M5. Stricter type checking and a linter
 
-Done: everything except `src/shared/` compiles with `"strict": true` (leave that one until M1).
+Done: everything compiles with `"strict": true`.
 
 Still open: there is no ESLint/Prettier config. Undecided: which linter and rules.
 

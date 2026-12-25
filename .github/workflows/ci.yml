@@ -60,10 +60,10 @@ jobs:
 
       - run: npm ci
 
-      # Builds both dist/ trees + the src/shared-v2/ overlay — the Playwright
+      # Builds both dist/ trees and the web page — the Playwright
       # suite serves dist/nodejs/examples/public/ and dist/shared-v2-preview/,
       # and the unit suite requires dist/nodejs/sunapi/ (build's node step).
-      - name: Build (dist/chrome-extension/ + dist/nodejs/ + src/shared-v2/ overlay)
+      - name: Build (dist/chrome-extension/ + dist/nodejs/)
         run: npm run build
 
       - name: Unit tests (src/sunapi/ wire format)

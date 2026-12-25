@@ -1,11 +1,11 @@
-# Architecture: the shared `src/shared/` UI
+# Architecture: one web page, two consumers
 
 | | |
 |---|---|
-| Title | Architecture: the shared `src/shared/` UI |
+| Title | Architecture: one web page, two consumers |
 | Abstract | What's shared between the Chrome extension and the nodejs example server, the `socket.ts` transport abstraction, discovery result views, control panel data binding, and the reusable UI components (switch, disclosure). |
 | Status | Implemented |
-| Component | `src/common/`, `src/shared/`, `src/component/` |
+| Component | `src/common/`, `src/shared-v2/`, `src/component/` |
 | Author | Youngho Kim |
 | Milestone | Unreleased (post v1.0.2) |
 
@@ -27,6 +27,7 @@
 | 1.11 | 2026-12-23 | Youngho Kim | The GitHub Pages demo falls back to the native host's local WebSocket discovery server when the extension can't be reached (window-ui FR-1.7). See "Web pages". |
 | 1.12 | 2026-12-23 | Youngho Kim | `background.ts` can open the installer window when the browser starts (`chrome.runtime.onStartup`, opt-in `chrome.storage.local['openWindowOnStartup']`, window-ui SRS FR-12.12); see "Opening the window at browser startup". |
 | 1.13 | 2026-12-26 | Youngho Kim | The files both pages use moved to `src/common/` (`scripts/`, `types/`, `css/window.css`, `css/table.css`, `css/modal.css`); `src/shared/` keeps only the old page (ROADMAP M1, step 1). `copySharedWebAssets()` copies both. Built JavaScript and HTML are unchanged. |
+| 1.14 | 2026-12-26 | Youngho Kim | `src/shared/` (the original page) and `dist/legacy-preview/` are removed (ROADMAP M1, step 3); the page is built once by `buildWebPage()`. Text below that explains a `window.ts` behaviour was written for the original; `src/shared-v2/modules/` has the same behaviour unless `docs/window-ui/DESIGN.md` says otherwise. |
 
 ## Why this exists
 
@@ -50,7 +51,7 @@ own discovery *transport* and settings-persistence backend.
 
 ```
 src/
-  common/                     <- used by the old page and src/shared-v2/ alike; ships
+  common/                     <- the page's parts outside the Vite bundle, and its native host clients
     css/{window,modal,table}.css
     scripts/
       socket.ts                (discovery transport — see "socket.ts" below)
@@ -59,17 +60,15 @@ src/
                                 docs/native-https-proxy/; nativeWebSocketTransport.ts
                                 also exports createNativeWebSocket(url, auth), used
                                 only by src/shared-v2/'s sipCallStatusSocket.ts —
-                                window-ui SRS FR-8.15. src/shared/window.ts itself
-                                does not use it and still polls SIP status)
+                                window-ui SRS FR-8.15. It polls
+                                SIP status when the socket can't be opened)
     types/globals.d.ts
     tsconfig.socket.json        (emits, module: none — classic global script)
 
-  shared/                     <- the old page: test baseline only (dist/legacy-preview/)
-    window.html
-    window.ts                 (the full UI: discovery table, player controls, SUNAPI, etc.)
-    css/timeline.css
+  shared-v2/                  <- the web page; see docs/window-ui/
+    window.html, window.ts, modules/*.ts, css/
     tsconfig.window.json        (type-check only, module: ESNext, feeds Vite)
-    vite.config.ts               (bundles window.ts -> build/shared/window.js, one IIFE)
+    vite.config.ts               (bundles window.ts -> build/shared-v2/window.js, one IIFE)
 
   component/                  <- reusable UI components, not shared/-specific;
                                   imported into window.ts by relative path
@@ -93,12 +92,11 @@ src/
     types/                    <- hand-written .d.ts, copied next to the built .js
 ```
 
-`scripts/build.js`'s `copySharedWebAssets(destDir)` copies `src/shared/`'s and `src/common/`'s build output
-(`window.html`, the Vite-built `window.js`, the separately-compiled `scripts/socket.js`,
-`legacy-globals-bridge.js`, `css/`) plus `vis.css`+`img/` and the `@melchi45/rtsp-over-websocket`
-vendor files into **both** `dist/chrome-extension/` and `dist/nodejs/examples/public/` — same
-relative structure in both, so `window.html`'s `<script src="...">`/`<link href="...">` paths
-don't need to differ per target at all.
+`scripts/build.js`'s `buildWebPage()` assembles the page (`window.html`, the Vite-built `window.js`, the
+separately-compiled `scripts/socket.js`, `legacy-globals-bridge.js`, `css/`, `icons/`, and the
+`@melchi45/rtsp-over-websocket` vendor files) in `dist/shared-v2-preview/`, and the build copies that folder
+into **both** `dist/chrome-extension/` and `dist/nodejs/examples/public/` — same relative structure in both,
+so `window.html`'s `<script src="...">`/`<link href="...">` paths don't differ per target at all.
 
 One Vite bundle serves both consumers: `window.ts`'s `chrome.*` call sites are *runtime*
 feature-detected (`IS_EXTENSION`, see below), not built differently per target.
@@ -479,15 +477,11 @@ switching the "Plyaer List:" dropdown between already-existing `<rtsp-over-webso
 network request), and turning "SUNAPI:" On (`initSunapiManager()`'s request chain — channel list,
 video source/profile display, timezone, play-button state).
 
-## Before/after touching `src/common/` or `src/shared/`
+## Before/after touching `src/common/` or `server.ts`
 
-Read this file first. After changing `window.ts`, `socket.ts`, or `server.ts`'s
-discovery/settings pieces, update this file in the same change, and add a `MEMORY.md` entry if
-the change is a non-obvious decision (redesign, real bug fix, naming/architecture call) worth
-preserving beyond just these docs. Changes here affect **both** `dist/chrome-extension/` and
-`dist/nodejs/examples/public/` — verify both builds, not just one you happened to be testing. Use
-`npm run build:no-shared-v2` for this, not plain `npm run build` — that one now also chains
-`npm run build:shared-v2` as its own last step (see `CLAUDE.md`), which immediately
-overwrites `src/shared/`'s own output with the `src/shared-v2/` build, masking exactly the change
-you're trying to verify. See the [`shared-window`](../.claude/skills/shared-window/SKILL.md) skill's
-own "Caveat" for the full explanation.
+Read this file first. After changing `socket.ts`, the native host clients, or `server.ts`'s
+discovery/settings pieces, update this file in the same change, and add a memory entry
+([`MEMORY.md`](../MEMORY.md)) for a non-obvious decision. Changes here affect **both**
+`dist/chrome-extension/` and `dist/nodejs/examples/public/`: run `npm run build` and verify both. The
+[`shared-window`](../.claude/skills/shared-window/SKILL.md) skill has the checklist. Changes to the page
+itself follow [docs/window-ui/](window-ui/).

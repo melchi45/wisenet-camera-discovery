@@ -162,11 +162,12 @@
 | 2.45 | 2026-12-25 | Youngho Kim | SRS.md v3.21: `playerEvents.ts`'s `onchangeport()`, `device.ts`'s `changeport()` and `discovery.ts`'s `applyDiscoveredDeviceSelection()`. New "Deviations from legacy behavior" bullet. |
 | 2.46 | 2026-12-25 | Youngho Kim | `modals.ts` gains `showMessage()`/`showError()`, used instead of `window.popup()` (which stays): translated, and camera or player text is no longer read as HTML. Calendar, log archive and search bar use `src/component/i18n/`. |
 | 2.47 | 2026-12-26 | Youngho Kim | The files used by both pages moved from `src/shared/` to `src/common/` (ROADMAP M1, step 1); the built page is unchanged. Rows above keep the old paths. |
+| 2.48 | 2026-12-26 | Youngho Kim | The original page (`src/shared/`) is removed (ROADMAP M1, step 3); this page is the only one. `buildSharedV2()`, `copySharedWebAssets()` and the overlay of one build over another are replaced by `buildWebPage()`. Text below that says `src/shared/` "keeps" or "is untouched" describes the original as it was: `git show v1.3.5:src/shared/window.ts`. |
 
 ## `src/shared-v2/` module structure
 
 One module per SRS section, all imported from a single `window.ts` entry point (still one Vite
-bundle, same pattern `src/shared/vite.config.ts` already uses) — this is the one deliberate
+bundle) — this is the one deliberate
 structural improvement over the original (a single 3,700-line file): splitting by SRS section makes
 each module's own scope match one FR group exactly, so a future spec change maps to one file, not a
 grep through the whole thing.
@@ -230,7 +231,7 @@ src/shared-v2/
     modals.ts                              (FR-13)
     playerEvents.ts                         (FR-14 — wires every <rtsp-over-websocket> listener,
                                             delegating into the modules above)
-  css/                          (re-exported from src/shared/css/ — see PRD.md's Non-Goals — plus
+  css/                          (src/common/css/ is copied next to it — see PRD.md's Non-Goals — plus
                                 src/component/split-layout/split-layout.css, src/shared-v2/-only,
                                 see "FR-2.6: Dynamic split layout" below)
   tsconfig.window.json, vite.config.ts   (mirrors src/shared/'s own, new outDir)
@@ -1242,14 +1243,10 @@ instead of resetting. See `docs/event-timeline-component/DESIGN.md`'s own file-c
   extension with the option on -> no window.
 ## Build wiring
 
-`scripts/build.js` gains a `buildSharedV2()` step, modeled on the existing shared-asset build but
-targeting `dist/shared-v2-preview/`, run via its own `npm run build:shared-v2` script (still not
-part of the top-level `npm run build`/`all` target). **Update:** per explicit user instruction
-(after the Playwright suite went green), `buildSharedV2()` now also overwrites
-`dist/chrome-extension/`'s and `dist/nodejs/examples/public/`'s shared web assets when run after
-`npm run build` — see [PRD.md](PRD.md)'s Non-Goals and [MRD.md](MRD.md)'s History for the reversed
-"parallel, not in-place" call. Served for Playwright via a small static file server (same minimal
-pattern `src/nodejs/examples/server.ts` already uses for `dist/nodejs/examples/public/`).
+`scripts/build.js`'s `buildWebPage()` compiles the page and assembles it in `dist/shared-v2-preview/`; the
+build then copies that folder into `dist/chrome-extension/` and `dist/nodejs/examples/public/`.
+`npm run build:shared-v2` runs only that step. Playwright serves `dist/shared-v2-preview/` with
+`tools/equivalence-test-server/`.
 
 **Update (browser debugging):** `src/shared-v2/vite.config.ts` sets `build.sourcemap: true`
 unconditionally, so both `npm run build:shared-v2` and the new `npm run build:shared-v2:dev` emit
@@ -1261,7 +1258,7 @@ directly on its `.ts` source, no rebuild needed to inspect it. `build:shared-v2:
 passes `--mode development` through to Vite (the config reads it via
 `minify: mode !== 'development'`) for fully unminified output, mirroring
 `@melchi45/rtsp-over-websocket`'s own `build:player`/`build:player:dev` split (see that package's
-`MEMORY.md`). `buildSharedV2()` (`scripts/build.js`) also now copies `rtsp-over-websocket.esm.js`'s
+`MEMORY.md`). `buildWebPage()` also copies `rtsp-over-websocket.esm.js`'s
 own sibling `.map` (when present) alongside the existing `rtsp-over-websocket.esm.js` copy into
 `external-lib/rtsp-over-websocket/`, guarded with an existence check since older installed
 versions of that package predate its own sourcemap support.
@@ -1269,11 +1266,7 @@ versions of that package predate its own sourcemap support.
 **Update (favicon, v1.66):** `window.html`'s new `<link rel="icon">` tags point at `icons/icon-16.png`/
 `icon-128.png`/`icon-512.png`, reusing `src/chrome-extension/icons/` (the extension manifest's own
 icon set — see `manifest.json`'s `"icons"`/`"default_icon"`) instead of a separate favicon asset.
-`buildSharedV2()` copies that source dir into `dist/shared-v2-preview/icons/` unconditionally, and
-its overwrite loop additionally copies it into `DIST_EXT/icons/` (a harmless re-copy — the
-extension-only assemble step already put the same files there for the manifest) and
-`DIST_NODE/examples/public/icons/` (previously nonexistent, since `src/shared/window.html` has no
-favicon and never referenced `icons/`).
+`buildWebPage()` copies that source dir into the page's `icons/`.
 
 ## Mock-SUNAPI server (`tools/mock-sunapi-server/`)
 
@@ -2005,7 +1998,7 @@ The mechanism is [`docs/i18n-component/DESIGN.md`](../i18n-component/DESIGN.md).
     doesn't match its three siblings' full-width, fixed-pixel-height flex sizing. `#onvif_info` is
     now added to that same shared rule. `css/window.css` is `src/common/css/window.css` physically
     (see "Build wiring" below and this doc's own module-structure note — `src/shared-v2/` doesn't
-    have its own copy, `buildSharedV2()` reuses `src/shared/`'s CSS unmodified), so this edit
+    have its own copy, `buildWebPage()` copies `src/common/css/` unmodified), so this edit
     technically touches a `src/shared/` file — harmless for that tree itself, since it has no
     `#onvif_info` element for the added selector to ever match, same precedent as this same file's
     existing `.password-field`/`.password-toggle` rules (added for `src/shared-v2/`'s password

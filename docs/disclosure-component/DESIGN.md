@@ -98,5 +98,5 @@ correctly since they read/write the live DOM rather than cached state.
   `#rtsp_disclosure"` panels, plus the `<link rel="stylesheet" href="css/disclosure.css">` tag.
 - `src/shared/window.ts` — the three `mountDisclosure()` calls in the `DOMContentLoaded` setup
   block, next to the existing `use_debug`/`clear_debug` wiring.
-- `scripts/build.js` — `copySharedWebAssets()` copies `disclosure.css` into both `dist/` outputs'
-  `css/` directory, same as `switch.css`.
+- `scripts/build.js` — `COMPONENT_CSS` lists `disclosure`, so `buildWebPage()` copies `disclosure.css` into the page's
+  `css/` for both `dist/` outputs.
