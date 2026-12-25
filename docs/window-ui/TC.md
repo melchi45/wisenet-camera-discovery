@@ -103,7 +103,7 @@
 | 2.70 | 2026-12-25 | Youngho Kim | Added TC-116 (FR-2.12), TC-117 (FR-2.13) and TC-118 (FR-7.11), SRS v3.20. |
 | 2.71 | 2026-12-25 | Youngho Kim | Added "Extension target" (TC-EXT-1..7), ROADMAP M2. |
 | 2.72 | 2026-12-25 | Youngho Kim | TC-31 also checks the calendar's month and weekday names in Korean. |
-| 2.73 | 2026-12-26 | Youngho Kim | No case compares with the original page any more; TC-1..TC-26 have fixed expected values (ROADMAP M1, step 2). Stronger than before: TC-8 checks the password too, TC-13 clicks the second profile, TC-19 uses a volume the list has, TC-21 selects a player first. |
+| 2.73 | 2026-12-26 | Youngho Kim | No case compares with the original page any more; TC-1..TC-26 have fixed expected values (ROADMAP M1, step 2). Stronger than before: TC-8 checks the password too, TC-13 clicks the second profile, TC-19 uses a volume the list has, TC-21 selects a player and checks the values written to it. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method

@@ -18,16 +18,20 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
   });
 
   test('TC-21: #instantplayback_checkbox writes player .playType', async ({ page }) => {
+    // Nothing is written before a player is selected.
     await page.locator('#player_list').dispatchEvent('change');
-    await page.locator('#instantplayback_checkbox').evaluate((el: HTMLInputElement) => el.click());
-    // Nothing is written before a player is selected (#player_list's change).
-    const result = await page.evaluate(() => {
+    // The player reports no playType until it plays, so record what the page
+    // writes to it.
+    const { writes, types } = await page.evaluate(() => {
       const player = document.querySelector('rtsp-over-websocket') as any;
-      const types = (window as any).RTSPOverWebSocketPlayType;
-      return { playType: player.playType, readyState: player.readyState, types: { ...types } };
+      const checkbox = document.getElementById('instantplayback_checkbox') as HTMLInputElement;
+      const writes: unknown[] = [];
+      Object.defineProperty(player, 'playType', { configurable: true, get: () => writes.at(-1), set: (value) => writes.push(value) });
+      checkbox.click();
+      checkbox.click();
+      return { writes, types: { ...(window as any).RTSPOverWebSocketPlayType } };
     });
-    console.log('TC-21', JSON.stringify(result));
-    expect(result.playType).toBe(result.types.INSTANTPLAYBACK);
+    expect(writes).toEqual([types.INSTANTPLAYBACK, types.LIVE]);
   });
 
   test('TC-22: #fullscreen click enters fullscreen; .fullscreen and the checkbox follow the real state (FR-11.1 v3.03)', async ({ page }) => {
