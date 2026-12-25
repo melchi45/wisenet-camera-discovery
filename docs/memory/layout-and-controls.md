@@ -729,5 +729,6 @@ languages ship. Decisions worth keeping:
 `onchangeport()` had `player.https = (port === 443)` from the original page. Typing 8443 set it to false,
 the player answered with `changeprotocol`, and the HTTPS switch flipped back. Selecting a discovered
 device put the switch right afterwards but not `player.https`, so SUNAPI used HTTPS and the stream did
-not. Found by TC-EXT-5 on its first CI run: the local player stub sent no `changeport` event, so it passed
+not. The player package does the same inside its `port` setter, without a `changeprotocol` event: after
+assigning `.port`, always assign `.https` too. Found by TC-EXT-5 on its first CI run: the local player stub sent no `changeport` event, so it passed
 without the real package.

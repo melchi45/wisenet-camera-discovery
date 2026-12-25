@@ -257,7 +257,7 @@ throwaway profile, and a fake camera on this PC (UDP 7701 -> 7711). Linux only.
 | TC-EXT-4 | FR-12.11 local WebSocket server | Turn on in Settings; connect with the token, without it, with a foreign Origin; turn off | Off by default; device, 401, 403; refused again when off |
 | TC-EXT-5 | Bypass Untrusted Certificate | HTTPS camera with a self-signed certificate and Digest; tick the box; Connect | The browser's own request is refused; `attributes.cgi` arrives with a Digest answer |
 | TC-EXT-6 | FR-12.12 open at browser startup | Turn on; restart the browser with the same profile | The window opens by itself |
-@@ FR-4.7 HTTPS on another port | Select a discovered HTTPS camera on 8443; then type 80, 8080, 443, 8443 | Switch, port, player `.https` and `.port` agree; only 80 and 443 change the scheme |
+| TC-EXT-7 | FR-4.7 HTTPS on another port | Select a discovered HTTPS camera on 8443; then type 80, 8080, 443, 8443 | Switch, port, player `.https` and `.port` agree; only 80 and 443 change the scheme |
 
 ## Not verifiable in this environment (documented boundary, not a silent gap)
 

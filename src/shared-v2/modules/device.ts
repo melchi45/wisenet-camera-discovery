@@ -158,7 +158,12 @@ export function changeport(this: HTMLInputElement): void {
     // FR-4.11 -- same as changehostname().
     const value = this.value;
     applyConnectionTargetChange(() => {
-      state.getSelectedPlayer().port = value;
+      const player = state.getSelectedPlayer();
+      player.port = value;
+      // The player also sets its own `https` from the port (443 or not),
+      // without an event. The HTTP/HTTPS switch is what the user chose.
+      const https = (document.getElementById('https_radio') as HTMLInputElement).checked;
+      if (Boolean(player.https) !== https) player.https = https;
     }, { reinitSunapi: true });
   } catch (error) {
     console.error(error);

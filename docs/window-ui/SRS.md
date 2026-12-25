@@ -421,7 +421,7 @@
   player `.https`. The player's own `changeprotocol` event syncs the radio `.checked` directly
   (bypassing both handlers, same pattern as device selection). In the extension the player's `changeport`
   event also sets the scheme, but only for the standard ports (v3.21): 443 is HTTPS, 80 is HTTP, any other
-  port leaves it as it is. Selecting a discovered device writes player `.https` from its protocol.
+  port leaves it as it is, and the switch is written back to player `.https` after a port change. Selecting a discovered device writes player `.https` from its protocol.
 - **FR-4.8**: `#native_tls_proxy_field` is hidden entirely outside the extension target; full spec:
   `docs/native-https-proxy/`. Not re-specified here.
 - **FR-4.9**: `#is_android` writes player `.android`.
