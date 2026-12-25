@@ -1,141 +1,101 @@
 // TC-1..TC-6 -- SRS FR-1 (Toolbar) and FR-2 (Discovery result panel).
 import { readFileSync } from 'fs';
 import { test, expect, Page } from '@playwright/test';
-import { MOCK_SUNAPI_PORT } from '../../playwright.config';
 import { NEW_URL } from '../../playwright.config';
-import { openBothPages, startDiscoveryBoth, expectSameState, toggleAutoDiscovery, resetServerSettings, BothPages } from './support';
-import { rec } from './support';
+import { openPage, startDiscovery, expectState, toggleAutoDiscovery, resetServerSettings } from './support';
 
 test.describe('FR-1 Toolbar', () => {
-  let pages: BothPages;
-  test.beforeEach(async ({ browser }) => { pages = await openBothPages(browser); });
-  test.afterEach(async () => {
-    await pages.close();
-    await resetServerSettings();
+  test.beforeEach(async ({ page }) => { await openPage(page); });
+  test.afterEach(async () => { await resetServerSettings(); });
+
+  test('TC-1: #init/#disconnect disabled state flips', async ({ page }) => {
+    await expectState(page, '#init', { disabled: false });
+    await expectState(page, '#disconnect', { disabled: true });
+
+    await page.locator('#init').click();
+    await expectState(page, '#init', { disabled: true });
+    await expectState(page, '#disconnect', { disabled: false });
+
+    await page.locator('#disconnect').click();
+    await expectState(page, '#init', { disabled: false });
+    await expectState(page, '#disconnect', { disabled: true });
   });
 
-  test('TC-1: #init/#disconnect disabled state flips identically', async () => {
-    await expectSameState(pages, '#init', ['disabled']);
-    await expectSameState(pages, '#disconnect', ['disabled']);
+  test('TC-2: #auto_discovery_toggle persists via /settings and round-trips on reload', async ({ page }) => {
+    await expectState(page, '#auto_discovery_toggle', { checked: false });
 
-    await pages.oldPage.locator('#init').click();
-    await pages.newPage.locator('#init').click();
-    await expectSameState(pages, '#init', ['disabled']);
-    await expectSameState(pages, '#disconnect', ['disabled']);
+    await toggleAutoDiscovery(page);
+    await expectState(page, '#auto_discovery_toggle', { checked: true });
+    await expectState(page, '#init', { disabled: true });
 
-    await pages.oldPage.locator('#disconnect').click();
-    await pages.newPage.locator('#disconnect').click();
-    await expectSameState(pages, '#init', ['disabled']);
-    await expectSameState(pages, '#disconnect', ['disabled']);
-  });
-
-  test('TC-2: #auto_discovery_toggle persists via /settings and round-trips on reload', async () => {
-    await expectSameState(pages, '#auto_discovery_toggle', ['checked']);
-
-    await toggleAutoDiscovery(pages.oldPage);
-    await toggleAutoDiscovery(pages.newPage);
-    await expectSameState(pages, '#auto_discovery_toggle', ['checked']);
-    await expectSameState(pages, '#init', ['disabled']);
-
-    await pages.oldPage.reload();
-    await pages.newPage.reload();
-    await pages.oldPage.waitForTimeout(300);
-    await pages.newPage.waitForTimeout(300);
-    await expectSameState(pages, '#auto_discovery_toggle', ['checked']);
-    await expectSameState(pages, '#init', ['disabled']);
+    await page.reload();
+    await page.waitForTimeout(300);
+    await expectState(page, '#auto_discovery_toggle', { checked: true });
+    await expectState(page, '#init', { disabled: true });
 
     // Reset back to off so later tests get a clean #init. Waiting for each
-    // POST matters: afterEach closes both contexts right away, which used to
-    // cancel the new page's save now and then and leave auto discovery ON on
-    // its server -- every later startDiscoveryBoth() then timed out on a
+    // POST matters: afterEach closes the context right away, which used to
+    // cancel the page's save now and then and leave auto discovery ON on
+    // the server -- every later startDiscovery() then timed out on a
     // disabled #init (TC-4..6 and FR-7 TC-15..18 on CI).
-    await toggleAutoDiscovery(pages.oldPage);
-    await toggleAutoDiscovery(pages.newPage);
+    await toggleAutoDiscovery(page);
   });
 
-  test('TC-3: dark-mode switch flips data-theme + icon + label identically', async () => {
-    await expectSameState(pages, 'html', ['dataset']);
+  test('TC-3: dark-mode switch flips data-theme + icon + label', async ({ page }) => {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-    await pages.oldPage.locator('#toggle').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#toggle').evaluate((el: HTMLInputElement) => el.click());
+    await page.locator('#toggle').evaluate((el: HTMLInputElement) => el.click());
 
-    const oldTheme = await pages.oldPage.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    const newTheme = await pages.newPage.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    rec('newTheme', { n: newTheme, o: oldTheme });
-    expect(newTheme).toBe(oldTheme);
-
-    await expectSameState(pages, '.theme-icon em', ['textContent']);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expectState(page, '.theme-icon em', { textContent: 'Light Mode' });
   });
 });
 
 test.describe('FR-2 Discovery result panel', () => {
-  let pages: BothPages;
-  test.beforeEach(async ({ browser }) => {
-    pages = await openBothPages(browser);
-    await startDiscoveryBoth(pages);
+  test.beforeEach(async ({ page }) => {
+    await openPage(page);
+    await startDiscovery(page);
   });
-  test.afterEach(async () => { await pages.close(); });
 
-  test('TC-4: search + column sort match between pages', async () => {
-    await pages.oldPage.locator('#datatable_search').fill('nvr');
-    await pages.newPage.locator('#datatable_search').fill('nvr');
-    await pages.oldPage.locator('#datatable_search').dispatchEvent('input');
-    await pages.newPage.locator('#datatable_search').dispatchEvent('input');
+  test('TC-4: search + column sort', async ({ page }) => {
+    await page.locator('#datatable_search').fill('nvr');
+    await page.locator('#datatable_search').dispatchEvent('input');
 
-    await expectSameState(pages, '#datatable tbody', ['textContent']);
-    await expectSameState(pages, '#datatable_info', ['textContent']);
+    await expectState(page, '#datatable tbody', { textContent: 'MOCK-NVR-01127.0.0.2AA:BB:CC:00:00:029301http' });
+    await expectState(page, '#datatable_info', { textContent: 'Showing 1 to 1 of 1 entries (filtered from 2 total entries)' });
 
-    await pages.oldPage.locator('#datatable_search').fill('');
-    await pages.newPage.locator('#datatable_search').fill('');
-    await pages.oldPage.locator('#datatable_search').dispatchEvent('input');
-    await pages.newPage.locator('#datatable_search').dispatchEvent('input');
+    await page.locator('#datatable_search').fill('');
+    await page.locator('#datatable_search').dispatchEvent('input');
 
     const header = '#datatable thead th:first-child';
-    await pages.oldPage.locator(header).click();
-    await pages.newPage.locator(header).click();
-    await expectSameState(pages, '#datatable tbody', ['textContent']);
-    await pages.oldPage.locator(header).click();
-    await pages.newPage.locator(header).click();
-    await expectSameState(pages, '#datatable tbody', ['textContent']);
+    await page.locator(header).click();
+    await expectState(page, '#datatable tbody', { textContent: 'MOCK-NVR-01127.0.0.2AA:BB:CC:00:00:029301httpMOCK-CAM-01127.0.0.1AA:BB:CC:00:00:019301http' });
+    await page.locator(header).click();
+    await expectState(page, '#datatable tbody', { textContent: 'MOCK-CAM-01127.0.0.1AA:BB:CC:00:00:019301httpMOCK-NVR-01127.0.0.2AA:BB:CC:00:00:029301http' });
   });
 
-  test('TC-5: Star Topology view matches between pages', async () => {
-    await pages.oldPage.selectOption('#discovery_view_type', 'topology');
-    await pages.newPage.selectOption('#discovery_view_type', 'topology');
-    await pages.oldPage.waitForTimeout(300);
-    await pages.newPage.waitForTimeout(300);
+  test('TC-5: Star Topology view renders', async ({ page }) => {
+    await page.selectOption('#discovery_view_type', 'topology');
+    await page.waitForTimeout(300);
 
-    const oldNodeCount = await pages.oldPage.evaluate(() => (window as any).state?.visNetwork?.body?.data?.nodes?.length ?? null);
-    const newNodeCount = await pages.newPage.evaluate(() => (window as any).state?.visNetwork?.body?.data?.nodes?.length ?? null);
-    // visNetwork isn't exposed on `window` in either build (module-private
-    // state) -- fall back to asserting the container actually rendered a
-    // vis-network canvas on both pages, which is the externally-observable
-    // equivalence bar here (the full grouping/search-drilldown matrix is
-    // docs/star-topology/TC.md's job, re-run there, not duplicated here).
-    void oldNodeCount; void newNodeCount;
-    await expect(pages.oldPage.locator('#datatable_topology .vis-network')).toBeVisible();
-    await expect(pages.newPage.locator('#datatable_topology .vis-network')).toBeVisible();
+    // The grouping and search matrix is docs/star-topology/TC.md's job.
+    await expect(page.locator('#datatable_topology .vis-network')).toBeVisible();
 
-    await pages.oldPage.selectOption('#discovery_view_type', 'table');
-    await pages.newPage.selectOption('#discovery_view_type', 'table');
+    await page.selectOption('#discovery_view_type', 'table');
   });
 
-  test('TC-6: selecting a discovered row matches (docs/control-panel-data-binding.md §1)', async () => {
-    await pages.oldPage.locator('#datatable tbody tr').first().click();
-    await pages.newPage.locator('#datatable tbody tr').first().click();
+  test('TC-6: selecting a discovered row fills the connection card (docs/control-panel-data-binding.md §1)', async ({ page }) => {
+    await page.locator('#datatable tbody tr').first().click();
 
-    await expectSameState(pages, '#hostname', ['value']);
-    // Documented deviation (SRS.md FR-4.10 v2.9): outside the extension the
-    // new page defaults #port to 80/443 to match the page's own scheme
-    // instead of the device's advertised port, which the old page still
-    // copies (the fixture advertises MOCK_SUNAPI_PORT).
-    expect(await pages.oldPage.locator('#port').inputValue()).toBe(String(MOCK_SUNAPI_PORT));
-    expect(await pages.newPage.locator('#port').inputValue()).toBe('80');
-    await expectSameState(pages, '#https_radio', ['checked']);
-    await expectSameState(pages, '#http_radio', ['checked']);
-    await expectSameState(pages, '#use_native_tls_proxy_checkbox', ['checked']);
-    await expectSameState(pages, '#web', ['disabled']);
-    await expectSameState(pages, '#use_sunapi_client_checkbox', ['checked']);
+    await expectState(page, '#hostname', { value: '127.0.0.1' });
+    // SRS.md FR-4.10: outside the extension #port follows the page's own scheme,
+    // not the device's advertised port.
+    expect(await page.locator('#port').inputValue()).toBe('80');
+    await expectState(page, '#https_radio', { checked: false });
+    await expectState(page, '#http_radio', { checked: true });
+    await expectState(page, '#use_native_tls_proxy_checkbox', { checked: false });
+    await expectState(page, '#web', { disabled: false });
+    await expectState(page, '#use_sunapi_client_checkbox', { checked: false });
   });
 });
 
@@ -148,46 +108,41 @@ test.describe('FR-2.11 Export CSV (new page only)', () => {
     return { name: download.suggestedFilename(), text: readFileSync(await download.path(), 'utf8') };
   }
 
-  test('TC-111: exports the visible rows, in the shown order, in both views', async ({ browser }) => {
-    const pages = await openBothPages(browser);
-    try {
-      const page = pages.newPage;
-      const button = page.locator('#discovery_export_csv');
-      await expect(button).toBeDisabled();
-      await startDiscoveryBoth(pages);
-      await expect(button).toBeEnabled();
+  test('TC-111: exports the visible rows, in the shown order, in both views', async ({ page }) => {
+    await openPage(page);
+    const button = page.locator('#discovery_export_csv');
+    await expect(button).toBeDisabled();
+    await startDiscovery(page);
+    await expect(button).toBeEnabled();
 
-      // Any device on the network picks its own name.
-      await page.evaluate(() => window.dispatchEvent(new CustomEvent('discover', {
-        detail: { data: { DeviceName: '=HYPERLINK("x"),정문', IPAddress: '10.0.0.9', MACAddress: 'AA:BB:CC:00:00:09', Port: 80, URL: '', Protocol: 'http' } },
-      })));
-      const header = '\uFEFFName,IP Address,MAC Address,Port,Http URL,Protocol';
+    // Any device on the network picks its own name.
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('discover', {
+      detail: { data: { DeviceName: '=HYPERLINK("x"),정문', IPAddress: '10.0.0.9', MACAddress: 'AA:BB:CC:00:00:09', Port: 80, URL: '', Protocol: 'http' } },
+    })));
+    const header = '\uFEFFName,IP Address,MAC Address,Port,Http URL,Protocol';
 
-      const all = await exportCsv(page);
-      expect(all.name).toMatch(/^wisenet-discovery-\d{8}-\d{6}\.csv$/);
-      const lines = all.text.split('\r\n');
-      expect(lines[0]).toBe(header);
-      expect(lines).toHaveLength(5); // header, three devices, final line end
-      expect(all.text).toContain(`"'=HYPERLINK(""x""),정문",10.0.0.9,AA:BB:CC:00:00:09,80,,http\r\n`);
-      const shown = await page.locator('#datatable tbody tr td:nth-child(2)').allTextContents();
-      expect(lines.slice(1, 4).map((line) => line.match(/\d+\.\d+\.\d+\.\d+/)![0])).toEqual(shown);
+    const all = await exportCsv(page);
+    expect(all.name).toMatch(/^wisenet-discovery-\d{8}-\d{6}\.csv$/);
+    const lines = all.text.split('\r\n');
+    expect(lines[0]).toBe(header);
+    expect(lines).toHaveLength(5); // header, three devices, final line end
+    expect(all.text).toContain(`"'=HYPERLINK(""x""),정문",10.0.0.9,AA:BB:CC:00:00:09,80,,http\r\n`);
+    const shown = await page.locator('#datatable tbody tr td:nth-child(2)').allTextContents();
+    expect(lines.slice(1, 4).map((line) => line.match(/\d+\.\d+\.\d+\.\d+/)![0])).toEqual(shown);
 
-      await page.locator('#datatable_search').fill('nvr');
-      await page.locator('#discovery_view_type').selectOption('topology');
-      const filtered = await exportCsv(page);
-      expect(filtered.text.split('\r\n')).toHaveLength(3);
-      expect(filtered.text).toContain('MOCK-NVR-01');
+    await page.locator('#datatable_search').fill('nvr');
+    await page.locator('#discovery_view_type').selectOption('topology');
+    const filtered = await exportCsv(page);
+    expect(filtered.text.split('\r\n')).toHaveLength(3);
+    expect(filtered.text).toContain('MOCK-NVR-01');
 
-      // Phone width, with the topology-only Group by selector showing.
-      await page.setViewportSize({ width: 390, height: 800 });
-      const box = (await button.boundingBox())!;
-      expect(box.x + box.width).toBeLessThanOrEqual(390);
+    // Phone width, with the topology-only Group by selector showing.
+    await page.setViewportSize({ width: 390, height: 800 });
+    const box = (await button.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
 
-      await page.locator('#datatable_search').fill('no such device');
-      await expect(button).toBeDisabled();
-    } finally {
-      await pages.close();
-    }
+    await page.locator('#datatable_search').fill('no such device');
+    await expect(button).toBeDisabled();
   });
 });
 

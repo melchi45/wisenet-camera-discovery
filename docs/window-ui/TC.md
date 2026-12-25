@@ -103,16 +103,19 @@
 | 2.70 | 2026-12-25 | Youngho Kim | Added TC-116 (FR-2.12), TC-117 (FR-2.13) and TC-118 (FR-7.11), SRS v3.20. |
 | 2.71 | 2026-12-25 | Youngho Kim | Added "Extension target" (TC-EXT-1..7), ROADMAP M2. |
 | 2.72 | 2026-12-25 | Youngho Kim | TC-31 also checks the calendar's month and weekday names in Korean. |
+| 2.73 | 2026-12-26 | Youngho Kim | No case compares with the original page any more; TC-1..TC-26 have fixed expected values (ROADMAP M1, step 2). Stronger than before: TC-8 checks the password too, TC-13 clicks the second profile, TC-19 uses a volume the list has, TC-21 selects a player first. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
 
-Every test case (except where noted) loads **both** the original page (`dist/legacy-preview/`, the
-untouched `src/shared/` build kept aside by `scripts/build.js` — `dist/nodejs/examples/public/` itself
-now holds the `src/shared-v2/` page after `npm run build`) and the new page (`dist/shared-v2-preview/`) in separate Playwright contexts, performs the
-identical action on each, and asserts identical resulting DOM state (value/checked/disabled/
-visibility/text content of every element the SRS's corresponding FR names). "Data source" says
-which of the two backing fakes a case needs:
+Every test case drives the shipped page (`dist/shared-v2-preview/`) and asserts fixed values
+(value/checked/disabled/visibility/text content of the elements the SRS's corresponding FR names).
+
+The suite started as a comparison: the same action on the original page and on this one, and equal
+results. The expected values of those cases (TC-1..TC-26) were recorded on 2026-12-26 from the last run of
+that comparison, where both pages gave the same value (ROADMAP M1, step 2). In the table below, "matches"
+and "on both pages" now mean "equals the recorded value", "new page" is the page, and what a row says about
+the old page is history. "Data source" says which of the two backing fakes a case needs:
 
 - **Synthetic discovery** — a fake `discover` `CustomEvent` dispatched via `page.evaluate()`,
   exactly mirroring what `socket.ts` would dispatch on a real UDP reply. No SUNAPI/mock server
