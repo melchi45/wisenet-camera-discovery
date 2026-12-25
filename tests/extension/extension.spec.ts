@@ -79,7 +79,8 @@ test('TC-EXT-2: the automatic discovery switch stops and starts the native host'
 
 test('TC-EXT-3: the web demo gets the device list from the extension; other pages do not', async () => {
   // The page as GitHub Pages serves it: this build's files, with window.js
-  // compiled the way pages.yml does.
+  // compiled the way pages.yml does. Not dist/nodejs/examples/public/: `npm
+  // run test:unit` rebuilds that one with the old src/shared/ page.
   const outDir = path.join(ROOT, 'build', 'static-demo-test');
   execFileSync('npx', ['vite', 'build', '--config', path.join('src', 'shared-v2', 'vite.config.ts'), '--outDir', outDir], {
     cwd: ROOT,
@@ -89,7 +90,7 @@ test('TC-EXT-3: the web demo gets the device list from the extension; other page
   const page = await browser.context.newPage();
   await page.route('https://melchi45.github.io/**', (route) => {
     const name = new URL(route.request().url()).pathname.replace('/wisenet-camera-discovery/', '');
-    const file = name === 'window.js' ? path.join(outDir, name) : path.join(ROOT, 'dist', 'nodejs', 'examples', 'public', name);
+    const file = name === 'window.js' ? path.join(outDir, name) : path.join(ROOT, 'dist', 'shared-v2-preview', name);
     return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
   });
   await page.goto(`${DEMO_URL}?transport=extension`);
