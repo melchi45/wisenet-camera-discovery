@@ -164,7 +164,9 @@ test('TC-EXT-5: "Bypass Untrusted Certificate" reaches a camera the browser refu
   const cert = testInfo.outputPath('cert.pem');
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=camera', '-keyout', key, '-out', cert], { stdio: 'pipe' });
   const requests: string[] = [];
+  const log: string[] = [];
   const server = https.createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, (req, res) => {
+    log.push(`camera: ${req.method} ${req.url} ${req.headers.authorization ? 'with' : 'without'} authorization`);
     // Digest, as the devices do; the host has to answer the challenge.
     if (!/^Digest username="admin"/.test(req.headers.authorization || '')) {
       res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' });
@@ -180,6 +182,8 @@ test('TC-EXT-5: "Bypass Untrusted Certificate" reaches a camera the browser refu
 
   try {
     const page = await browser.openWindow();
+    page.on('console', (message) => log.push(`page: ${message.text()}`));
+    page.on('pageerror', (error) => log.push(`page error: ${error.message}`));
     await page.locator('input[name="http_type"][value="https"]').evaluate((el: HTMLInputElement) => el.click());
     for (const [id, value] of [['hostname', '127.0.0.1'], ['port', port], ['username', 'admin'], ['password', 'test-password']]) {
       await page.locator(`#${id}`).fill(value);
@@ -191,7 +195,13 @@ test('TC-EXT-5: "Bypass Untrusted Certificate" reaches a camera the browser refu
 
     await page.locator('#use_native_tls_proxy_checkbox').check();
     await page.locator('#camera_connect').click();
-    await expect.poll(() => requests[0]).toBe('/stw-cgi/attributes.cgi');
+    try {
+      await expect.poll(() => requests[0]).toBe('/stw-cgi/attributes.cgi');
+    } catch (error) {
+      // The real player package is only installed in CI, so say what happened.
+      console.log([await page.locator('#connection_status').innerText(), await page.locator('#connection_hint').innerText(), ...log].join('\n'));
+      throw error;
+    }
     await page.close();
   } finally {
     server.close();
