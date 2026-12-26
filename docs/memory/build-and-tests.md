@@ -506,3 +506,16 @@ shipped page copied over it. That order caused the npm package bug above, so the
   player package, which uses `moment-timezone`.
 - A comparison test passes when both pages are equally wrong: TC-21 compared two missing values.
   Give a check a fixed value.
+
+## ESLint: which rules, and why these are off (2026-12-26)
+
+ROADMAP M5. `npm run lint` runs the `eslint` and `typescript-eslint` recommended rules, plus three that need
+type information (`no-floating-promises`, `no-misused-promises`, `await-thenable`). No formatter: a
+reformat would touch every file and hide the history of each line.
+
+- Off on purpose: `no-explicit-any` (SUNAPI responses and the player element have no types),
+  `no-require-imports` (scripts and tests are CommonJS), `no-var` (`socket.ts` creates page globals with it).
+- `void` before a promise means "not waited for on purpose", as with the `chrome.storage` writes in
+  `background.ts`. Do not add it only to silence the rule.
+- The first run found no bugs, only unused code.
+- A new `.ts` file under `src/` that no `tsconfig` includes fails the lint with a parsing error.

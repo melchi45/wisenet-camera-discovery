@@ -502,7 +502,7 @@ function runMonthSearch(year: number, month: number, revealSearchArea = true): v
   };
 
   if (barrier) {
-    barrier.finally(doSearch);
+    void barrier.finally(doSearch); // never rejects: fetchDeviceLanguage() catches
   } else {
     doSearch();
   }

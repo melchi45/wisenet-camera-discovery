@@ -143,7 +143,7 @@ var socket = {
         // See onDevice()'s own identical fix below for why this needs a
         // .catch(), not just the surrounding try/catch.
         var sendResult = chrome.runtime.sendMessage(id, { launch: true });
-        if (sendResult && typeof sendResult.catch === 'function') {
+        if (typeof sendResult?.catch === 'function') {
           sendResult.catch(function () {});
         }
       });
@@ -261,7 +261,6 @@ var socket = {
     var url = data.DDNSURL;
     var model = data.modelType;
     var httpType = data.httpType;
-    var svnp = data.nDevicePort;
 
     var result: Record<string, any> = {
       "DeviceName": deviceName,
@@ -291,7 +290,7 @@ var socket = {
     // back, so there's no duplicate row from this).
     try {
       var sendResult = chrome.runtime.sendMessage({ type: "wisenet-discover-result", detail: result });
-      if (sendResult && typeof sendResult.catch === 'function') {
+      if (typeof sendResult?.catch === 'function') {
         sendResult.catch(function () {});
       }
     } catch (error) {
@@ -342,7 +341,7 @@ var socket = {
         // up (chrome.runtime.sendMessage({type: "wisenet-discover-result", ...})'s
         // own .catch()) — this call just didn't have the same guard.
         var sendResult = chrome.runtime.sendMessage(id, device);
-        if (sendResult && typeof sendResult.catch === 'function') {
+        if (typeof sendResult?.catch === 'function') {
           sendResult.catch(function () {});
         }
       });

@@ -414,7 +414,7 @@ function setupControlTabs(): void {
       }
     });
   });
-  let saved: string | null = null;
+  let saved: string | null;
   try {
     saved = localStorage.getItem(TAB_STORAGE_KEY);
   } catch {

@@ -60,6 +60,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       # Builds both dist/ trees and the web page — the Playwright
       # suite serves dist/nodejs/examples/public/ and dist/shared-v2-preview/,
       # and the unit suite requires dist/nodejs/sunapi/ (build's node step).

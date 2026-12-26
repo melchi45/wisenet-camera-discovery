@@ -256,6 +256,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 - **The old page is gone** (ROADMAP M1, M4, [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)): `src/shared/` and the `vis`, `moment` and `moment-timezone`
   packages are removed, and `npm run build` builds the web page once. The page people see is the same.
+- **Linter** (ROADMAP M5, [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)): `npm run lint` (ESLint, bug-finding rules only) runs in CI. No change to the page.
 
 ### v1.4.0 (next release, on `main` after v1.3.5)
 
@@ -395,7 +396,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | `CLAUDE.md`: what can move | 🔶 `MEMORY.md` done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)) |
 | M4 | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | — | ✅ Done, v1.4.0 ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); packages removed after it ([PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
-| [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | Linter and rules | 🔶 `strict` done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)); linter proposed |
+| M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done: `strict` in v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)), linter on `main` ([PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |

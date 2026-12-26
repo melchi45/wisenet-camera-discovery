@@ -12,7 +12,7 @@
 import { showMessage } from './modals';
 import { mountEventTimeline, EventTimelineController, EventTimelineItem, EventTimelineRow, EventTimelineTickUnit } from '../../component/event-timeline/event-timeline';
 import { state } from './state';
-import { changedebug, fastJsonStringfy } from './helpers';
+import { fastJsonStringfy } from './helpers';
 import { initSunapiManager } from './device';
 import { canSeekInSession, onPlayerFrameRendered, restartPlayback } from './videoControl';
 import { t, translateAttribute } from '../../component/i18n/i18n';

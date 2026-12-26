@@ -66,10 +66,9 @@
 
 'use strict';
 
-import type { RemoteInfo, Socket as UdpSocket } from 'dgram';
+import type { Socket as UdpSocket } from 'dgram';
 import type { ClientRequest, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
-import type { Duplex } from 'stream';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
 
 // Types only: this file compiles with "strict": true, and none of it is in

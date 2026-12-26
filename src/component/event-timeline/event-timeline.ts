@@ -1260,8 +1260,8 @@ export function mountEventTimeline(config: MountEventTimelineOptions): EventTime
 
   function zoomAroundRatio(ratio: number, factor: number): void {
     const anchorTime = ratioToTime(ratio, windowStart, windowEnd);
-    let newRange = clamp((windowEnd - windowStart) * factor, MIN_WINDOW_MS, fullRangeMs());
-    let newStart = anchorTime - ratio * newRange;
+    const newRange = clamp((windowEnd - windowStart) * factor, MIN_WINDOW_MS, fullRangeMs());
+    const newStart = anchorTime - ratio * newRange;
     setWindow(newStart, newStart + newRange);
   }
 
