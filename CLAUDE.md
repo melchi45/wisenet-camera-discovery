@@ -8,7 +8,8 @@ WiseNet/Hanwha Chrome IP Installer — a Chrome extension (`dist/chrome-extensio
 unpacked") for discovering and viewing Wisenet cameras/NVRs, plus a standalone Node.js UDP
 discovery package (`dist/nodejs/`, `wisenet-udp-discovery` on npm). Both consumers share the
 same SUNAPI wire-format implementation (`src/sunapi/`) and, since the dual-target UI change, the
-same `window.html`/`window.ts` front end (`src/shared/`) — see
+same web front end (`src/shared-v2/`, with `src/common/`; `src/shared/` is the old page, kept only as a
+test baseline) — see
 [docs/architecture.md](docs/architecture.md) for the full write-up before touching either.
 
 TypeScript sources live under `src/`; `dist/` and `build/` are generated/gitignored — always
@@ -136,7 +137,7 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   also has an opt-in "Bypass Untrusted Certificate (Native Host)" checkbox that avoids that manual
   step via the native messaging host — see
   [docs/native-https-proxy/](docs/native-https-proxy/) (PRD/MRD/SRS/DESIGN/TC) for the full spec
-  before touching `src/shared/scripts/nativeSunapiClient.ts` or
+  before touching `src/common/scripts/nativeSunapiClient.ts` or
   `native-host/wisenet-udp-host.ts`'s `httpRequest` command.
 
 ## Conventions
@@ -239,6 +240,9 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   [`docs/event-timeline-component/`](docs/event-timeline-component/) (MRD/PRD/SRS/DESIGN/TC) before
   changing its zoom/pan/row/coloring behavior. Star Topology uses
   `vis-network` (`docs/star-topology/`); `vis` and `moment` remain only for `src/shared/`.
+- `src/common/` holds what both pages use: `scripts/` (`socket.ts`, the native host's SUNAPI and WebSocket
+  clients, `legacy-globals-bridge.js`, `player-extension-ids.json`), `css/` (`window`, `table`, `modal`) and
+  `types/`. A change there ships, unlike one in `src/shared/`, and needs `docs/architecture.md` updated too.
 - `src/shared-v2/` is a from-scratch, independently-written reimplementation of `src/shared/`'s
   `window.html`/`window.ts`, built directly from a full SDD spec — read
   [`docs/window-ui/`](docs/window-ui/) (MRD/PRD/SRS/DESIGN/TC) before touching it; the

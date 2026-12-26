@@ -98,7 +98,7 @@ function copyFile(src, dest) {
 /**
  * Copies manifest.json into the extension dist, overwriting its
  * `externally_connectable.ids` with the player-extension allowlist from
- * src/shared/scripts/player-extension-ids.json — the SAME single source of
+ * src/common/scripts/player-extension-ids.json — the SAME single source of
  * truth socket.js's `playerExtensionIds` (and background.js's
  * onMessageExternal sender check) are built from, so the manifest's platform-
  * layer "who may connect" list can never silently drift from the code's own
@@ -108,7 +108,7 @@ function copyFile(src, dest) {
  * rather than shipping an empty/`["*"]` list by accident.
  */
 function copyManifestWithPlayerIds(src, dest) {
-  const idsPath = path.join(ROOT, 'src', 'shared', 'scripts', 'player-extension-ids.json');
+  const idsPath = path.join(ROOT, 'src', 'common', 'scripts', 'player-extension-ids.json');
   const parsed = JSON.parse(fs.readFileSync(idsPath, 'utf8'));
   const ids = parsed.player_extension_ids;
   if (!Array.isArray(ids) || ids.length === 0 || !ids.every((id) => typeof id === 'string' && id.length > 0)) {
@@ -174,7 +174,8 @@ function fixSunapiRequirePaths(filePath, fromPrefix, toPrefix) {
 }
 
 
-// src/shared/ (window.html/window.ts/socket.ts/css/legacy-globals-bridge.js)
+// src/shared/ (window.html/window.ts) with src/common/ (socket.ts, css/,
+// legacy-globals-bridge.js),
 // plus its vis.css and rtsp-over-websocket vendor dependencies — copied
 // identically into both dist/chrome-extension/ and
 // dist/nodejs/examples/public/ (see the buildExtension/buildNode sections
@@ -201,9 +202,10 @@ function copySharedWebAssets(destDir) {
   // Hand-written plain ES module (not part of the tsc compile — see its own
   // top comment), copied as-is.
   copyFile(
-    path.join(ROOT, 'src', 'shared', 'scripts', 'legacy-globals-bridge.js'),
+    path.join(ROOT, 'src', 'common', 'scripts', 'legacy-globals-bridge.js'),
     path.join(destDir, 'scripts', 'legacy-globals-bridge.js')
   );
+  copyDir(path.join(ROOT, 'src', 'common', 'css'), path.join(destDir, 'css'));
   copyDir(path.join(ROOT, 'src', 'shared', 'css'), path.join(destDir, 'css'));
   // src/component/ lives outside src/shared/ (reusable UI components, not
   // shared-page-specific) so it isn't picked up by the copyDir above --
@@ -312,8 +314,8 @@ function buildSharedV2({ dev = false } = {}) {
   run('npx', ['vite', 'build', '--config', path.join('src', 'shared-v2', 'vite.config.ts'),
     ...(dev ? ['--mode', 'development'] : [])]);
 
-  console.log('Compiling shared socket.ts (reused unmodified from src/shared/)...');
-  run('npx', ['tsc', '-p', path.join('src', 'shared', 'tsconfig.socket.json'), '--outDir', BUILD_SHARED_V2]);
+  console.log('Compiling shared socket.ts (src/common/)...');
+  run('npx', ['tsc', '-p', path.join('src', 'common', 'tsconfig.socket.json'), '--outDir', BUILD_SHARED_V2]);
   run('node', [path.join('scripts', 'substitute-player-extension-ids.js'), path.join(BUILD_SHARED_V2, 'scripts', 'socket.js')]);
 
   console.log('Assembling dist/shared-v2-preview/...');
@@ -335,12 +337,12 @@ function buildSharedV2({ dev = false } = {}) {
     path.join(DIST_SHARED_V2, 'scripts', 'socket.js')
   );
   copyFile(
-    path.join(ROOT, 'src', 'shared', 'scripts', 'legacy-globals-bridge.js'),
+    path.join(ROOT, 'src', 'common', 'scripts', 'legacy-globals-bridge.js'),
     path.join(DIST_SHARED_V2, 'scripts', 'legacy-globals-bridge.js')
   );
-  // Reused unmodified, same CSS as src/shared/ -- see docs/window-ui/PRD.md's
-  // Non-Goals (not a visual redesign).
-  copyDir(path.join(ROOT, 'src', 'shared', 'css'), path.join(DIST_SHARED_V2, 'css'));
+  // The CSS both pages use -- see docs/window-ui/PRD.md's Non-Goals (not a
+  // visual redesign). src/shared/css/timeline.css is the old page's alone.
+  copyDir(path.join(ROOT, 'src', 'common', 'css'), path.join(DIST_SHARED_V2, 'css'));
   copyFile(
     path.join(ROOT, 'src', 'component', 'switch', 'switch.css'),
     path.join(DIST_SHARED_V2, 'css', 'switch.css')
@@ -407,9 +409,8 @@ function buildSharedV2({ dev = false } = {}) {
     path.join(DIST_SHARED_V2, 'css', 'calendar.css')
   );
   // src/shared-v2/-only (FR-7.6 v1.16, docs/event-timeline-component/) --
-  // replaces src/shared/css/timeline.css (still copied above by the
-  // copyDir() call, but no longer referenced by src/shared-v2/window.html)
-  // for src/shared-v2/'s own custom event-timeline widget.
+  // replaces src/shared/css/timeline.css for src/shared-v2/'s own custom
+  // event-timeline widget.
   copyFile(
     path.join(ROOT, 'src', 'component', 'event-timeline', 'event-timeline.css'),
     path.join(DIST_SHARED_V2, 'css', 'event-timeline.css')
@@ -532,7 +533,7 @@ if (buildExtension) {
 
 if (buildShared) {
   console.log('Compiling shared socket.ts...');
-  run('npx', ['tsc', '-p', path.join('src', 'shared', 'tsconfig.socket.json')]);
+  run('npx', ['tsc', '-p', path.join('src', 'common', 'tsconfig.socket.json')]);
   run('node', [path.join('scripts', 'substitute-player-extension-ids.js'), path.join(BUILD_SHARED, 'scripts', 'socket.js')]);
   // window.ts is excluded from tsconfig.extension.json's `include` (it's
   // bundled by Vite below, which doesn't type-check) — checked separately.

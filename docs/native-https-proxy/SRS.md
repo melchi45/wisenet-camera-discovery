@@ -73,7 +73,7 @@ Host → extension:
 { "type": "httpError", "requestId": "...", "message": "..." }
 ```
 
-`requestId` is how `src/shared/scripts/nativeSunapiClient.ts` matches an async response back to
+`requestId` is how `src/common/scripts/nativeSunapiClient.ts` matches an async response back to
 the `successFn`/`failFn` pair it was issued with — the host does not otherwise track per-request
 state across calls beyond the single 401→retry round in FR-5.
 
@@ -121,7 +121,7 @@ one `wsOpen` is followed by any number of `wsSend`/`wsMessage` frames in either 
 disconnects — see `wisenet-udp-host.ts`'s `process.stdin.on('end', ...)` cleanup, which terminates
 every open `ws` connection along with stopping discovery).
 
-### `NativeTransport`/`NativeWebSocketLike` (`src/shared/scripts/nativeWebSocketTransport.ts`)
+### `NativeTransport`/`NativeWebSocketLike` (`src/common/scripts/nativeWebSocketTransport.ts`)
 
 `NativeWebSocketLike` implements the vendored package's `WebSocketLike` interface
 (`readyState`, `binaryType`, `onopen`/`onmessage`/`onclose`/`onerror`, `send(data)`, `close()`) —

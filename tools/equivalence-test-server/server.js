@@ -3,7 +3,7 @@
 // equivalence suite (tests/window-ui-equivalence/) to serve BOTH the
 // original page (dist/nodejs/examples/public/) and the new one
 // (dist/shared-v2-preview/) on separate ports, with identical fixture
-// discovery data pushed over WS -- see src/shared/scripts/socket.ts's
+// discovery data pushed over WS -- see src/common/scripts/socket.ts's
 // WebSocket transport (reused unmodified by both pages) for the exact
 // message shape this replays ({type: "device", device: {...}}).
 //
@@ -37,7 +37,7 @@ const WINDOW_HTML_PATH = path.join(PUBLIC_DIR, 'window.html');
 // shape (chDeviceName/chIP/chMac/httpType/nHttpPort/...) -- this is what
 // `message.device` actually carries over the wire (see
 // src/sunapi/response.ts's toLegacyDeviceObject(), and
-// src/shared/scripts/socket.ts's onHostMessage -> onDevice -> displayResult,
+// src/common/scripts/socket.ts's onHostMessage -> onDevice -> displayResult,
 // which is what CONVERTS this into the {DeviceName, IPAddress, MACAddress,
 // Port, URL, Protocol} shape discovery.ts's 'discover' listener consumes --
 // sending the already-converted shape here (an earlier draft of this

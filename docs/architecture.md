@@ -5,7 +5,7 @@
 | Title | Architecture: the shared `src/shared/` UI |
 | Abstract | What's shared between the Chrome extension and the nodejs example server, the `socket.ts` transport abstraction, discovery result views, control panel data binding, and the reusable UI components (switch, disclosure). |
 | Status | Implemented |
-| Component | `src/shared/`, `src/component/` |
+| Component | `src/common/`, `src/shared/`, `src/component/` |
 | Author | Youngho Kim |
 | Milestone | Unreleased (post v1.0.2) |
 
@@ -26,6 +26,7 @@
 | 1.10 | 2026-12-23 | Youngho Kim | The native host can also serve discovery results on an opt-in `ws://127.0.0.1:<port>/discover`, alongside `externally_connectable` (which is unchanged). `background.ts` drives it from `chrome.storage.local['localDiscoveryServer']` by wrapping `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop`; `socket.ts` is unchanged. See "Local programs: the native host's WebSocket discovery server" and `docs/local-ws-discovery-server/`. |
 | 1.11 | 2026-12-23 | Youngho Kim | The GitHub Pages demo falls back to the native host's local WebSocket discovery server when the extension can't be reached (window-ui FR-1.7). See "Web pages". |
 | 1.12 | 2026-12-23 | Youngho Kim | `background.ts` can open the installer window when the browser starts (`chrome.runtime.onStartup`, opt-in `chrome.storage.local['openWindowOnStartup']`, window-ui SRS FR-12.12); see "Opening the window at browser startup". |
+| 1.13 | 2026-12-26 | Youngho Kim | The files both pages use moved to `src/common/` (`scripts/`, `types/`, `css/window.css`, `css/table.css`, `css/modal.css`); `src/shared/` keeps only the old page (ROADMAP M1, step 1). `copySharedWebAssets()` copies both. Built JavaScript and HTML are unchanged. |
 
 ## Why this exists
 
@@ -49,10 +50,8 @@ own discovery *transport* and settings-persistence backend.
 
 ```
 src/
-  shared/                     <- built once, copied into both dist/ outputs
-    window.html
-    window.ts                 (the full UI: discovery table, player controls, SUNAPI, etc.)
-    css/{window,modal,table,timeline}.css
+  common/                     <- used by the old page and src/shared-v2/ alike; ships
+    css/{window,modal,table}.css
     scripts/
       socket.ts                (discovery transport — see "socket.ts" below)
       legacy-globals-bridge.js (rtsp-over-websocket ESM -> window globals bridge)
@@ -63,8 +62,13 @@ src/
                                 window-ui SRS FR-8.15. src/shared/window.ts itself
                                 does not use it and still polls SIP status)
     types/globals.d.ts
-    tsconfig.window.json        (type-check only, module: ESNext, feeds Vite)
     tsconfig.socket.json        (emits, module: none — classic global script)
+
+  shared/                     <- the old page: test baseline only (dist/legacy-preview/)
+    window.html
+    window.ts                 (the full UI: discovery table, player controls, SUNAPI, etc.)
+    css/timeline.css
+    tsconfig.window.json        (type-check only, module: ESNext, feeds Vite)
     vite.config.ts               (bundles window.ts -> build/shared/window.js, one IIFE)
 
   component/                  <- reusable UI components, not shared/-specific;
@@ -73,7 +77,7 @@ src/
       switch.ts                 (mountSwitch() — see "Reusable UI" below and
                                   docs/switch-component/)
       switch.css                 (copied into both dist/ css/ dirs by
-                                  scripts/build.js, alongside src/shared/css/)
+                                  scripts/build.js, alongside src/common/css/)
     disclosure/
       disclosure.ts               (mountDisclosure() — see "Reusable UI" below
                                   and docs/disclosure-component/)
@@ -89,7 +93,7 @@ src/
     types/                    <- hand-written .d.ts, copied next to the built .js
 ```
 
-`scripts/build.js`'s `copySharedWebAssets(destDir)` copies `src/shared/`'s build output
+`scripts/build.js`'s `copySharedWebAssets(destDir)` copies `src/shared/`'s and `src/common/`'s build output
 (`window.html`, the Vite-built `window.js`, the separately-compiled `scripts/socket.js`,
 `legacy-globals-bridge.js`, `css/`) plus `vis.css`+`img/` and the `@melchi45/rtsp-over-websocket`
 vendor files into **both** `dist/chrome-extension/` and `dist/nodejs/examples/public/` — same
@@ -160,7 +164,7 @@ Before this change, call site 4 was unguarded top-level code — it would throw 
 outside the extension and abort the rest of `window.ts`'s module-level setup (see `MEMORY.md`'s
 `#broadcast`/`#usegmttime` entry for the same failure class found earlier in this codebase).
 
-There's a 5th, opt-in `chrome.*` call site: `src/shared/scripts/nativeSunapiClient.ts`, its own
+There's a 5th, opt-in `chrome.*` call site: `src/common/scripts/nativeSunapiClient.ts`, its own
 `chrome.runtime.connectNative()` port (separate from `socket.hostPort` above), used only when the
 "Bypass Untrusted Certificate (Native Host)" checkbox is checked — a way to complete SUNAPI
 requests against a camera/NVR with a self-signed HTTPS certificate without the manual
@@ -418,7 +422,7 @@ instead of wrapping onto a new line the way `.field-row` already does for its `.
 Reported directly by the user with a screenshot. Fix: `flex-wrap: wrap` moved onto the base
 `.field` rule unconditionally (harmless when there's room — it only visibly wraps once content
 doesn't fit), so the mobile-only override was removed as redundant. Applies to both `dist/`
-outputs and to `src/shared-v2/` too, since `css/window.css` is `src/shared/`'s and is not one of
+outputs and to `src/shared-v2/` too, since `css/window.css` is `src/common/`'s and is not one of
 the files `build:shared-v2` overwrites (only `window.html`/`window.js`/`scripts/socket.js` and
 `css/calendar.css`/`css/event-timeline.css` are).
 
@@ -475,7 +479,7 @@ switching the "Plyaer List:" dropdown between already-existing `<rtsp-over-webso
 network request), and turning "SUNAPI:" On (`initSunapiManager()`'s request chain — channel list,
 video source/profile display, timezone, play-button state).
 
-## Before/after touching `src/shared/`
+## Before/after touching `src/common/` or `src/shared/`
 
 Read this file first. After changing `window.ts`, `socket.ts`, or `server.ts`'s
 discovery/settings pieces, update this file in the same change, and add a `MEMORY.md` entry if

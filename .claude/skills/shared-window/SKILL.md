@@ -1,11 +1,11 @@
 ---
 name: shared-window
-description: Consult and update docs/architecture.md whenever reading or changing src/shared/ (window.html, window.ts, socket.ts) or src/nodejs/examples/server.ts's discovery/settings pieces. Use before modifying any of these to learn the extension-vs-nodejs transport split (IS_EXTENSION); use after to keep docs/architecture.md in sync and verify BOTH dist/chrome-extension/ and dist/nodejs/examples/public/ still build and work.
+description: Consult and update docs/architecture.md whenever reading or changing src/common/ (socket.ts, native host clients, shared CSS), src/shared/ (the old window.html, window.ts) or src/nodejs/examples/server.ts's discovery/settings pieces. Use before modifying any of these to learn the extension-vs-nodejs transport split (IS_EXTENSION); use after to keep docs/architecture.md in sync and verify BOTH dist/chrome-extension/ and dist/nodejs/examples/public/ still build and work.
 ---
 
 # `src/shared/` — one UI, two consumers — read before, update after
 
-`src/shared/window.html`/`window.ts`/`scripts/socket.ts` serve **both** the Chrome extension
+`src/shared/window.html`/`window.ts` with `src/common/` (`scripts/socket.ts`, CSS) serve **both** the Chrome extension
 (`dist/chrome-extension/`) and the nodejs package's example server
 (`dist/nodejs/examples/public/`) — one build, copied into both outputs by `scripts/build.js`'s
 `copySharedWebAssets()`. See [`docs/architecture.md`](../../../docs/architecture.md) for the
@@ -53,7 +53,7 @@ only testing one side:
   special-case one transport's device shape without checking the other still matches.
 
 - If the change touches SUNAPI client selection (`initSunapiManager()`, `getSunapiManager()`,
-  or anything under `src/shared/scripts/nativeSunapiClient.ts`), also read
+  or anything under `src/common/scripts/nativeSunapiClient.ts`), also read
   `docs/native-https-proxy/` (PRD/MRD/SRS/DESIGN/TC) first — that's the source of truth for the
   "Bypass Untrusted Certificate (Native Host)" feature's `SunapiClientLike`/`attach()` contract,
   not just `docs/architecture.md`'s brief pointer to it.

@@ -386,7 +386,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Sending side; retries | Proposed |
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
-| [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Foundation | Retire `src/shared/` (the legacy page kept as the test baseline) | When the equivalence baseline can go; plan first | Proposed |
+| [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Foundation | Retire `src/shared/` (the legacy page kept as the test baseline) | When to remove it (after a release) | 🔶 Shared files moved ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73)); rest proposed |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | `CLAUDE.md`: what can move | 🔶 `MEMORY.md` done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)) |
 | [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | Goes with M1 | 🔶 Shipped page done, v1.4.0 ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); package removal proposed |
@@ -528,7 +528,7 @@ compiles to under `dist/`):
   automatic discovery directly, with no window at all, unless turned off
   (see below); also opens/focuses window.html on request (toolbar icon,
   right-click menu, or an external message) for manual use.
-* `src/shared/scripts/socket.ts`: talks to the native host (extension) or
+* `src/common/scripts/socket.ts`: talks to the native host (extension) or
   a WebSocket (Node.js example server) and forwards/displays results — no
   packet parsing happens here anymore (see below). See
   [docs/architecture.md](docs/architecture.md) for how this one file
@@ -644,8 +644,8 @@ src/chrome-extension/native-host/wisenet-udp-host.ts (Node.js)
   └─ relays each parsed device object to the extension over native messaging
        │
        ▼
-src/shared/scripts/socket.ts — forwards to every ID in
-src/shared/scripts/player-extension-ids.json, and, if window.html is
+src/common/scripts/socket.ts — forwards to every ID in
+src/common/scripts/player-extension-ids.json, and, if window.html is
 open, displays it in the table
 ```
 
@@ -655,7 +655,7 @@ open, displays it in the table
 ping on `start()`) to a configurable list of other extension IDs — e.g. a
 separate camera-player extension that wants to react to discoveries from
 this one, without polling. That list lives in
-[`src/shared/scripts/player-extension-ids.json`](src/shared/scripts/player-extension-ids.json):
+[`src/common/scripts/player-extension-ids.json`](src/common/scripts/player-extension-ids.json):
 
 ```json
 {

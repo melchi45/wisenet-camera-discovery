@@ -22,7 +22,7 @@
 
 import { state } from './state';
 import { applySipStatusFromSocket } from './sipCall';
-import { createNativeWebSocket } from '../../shared/scripts/nativeWebSocketTransport';
+import { createNativeWebSocket } from '../../common/scripts/nativeWebSocketTransport';
 import { SipCallStatusChannel, SipPollingControl, buildSipDataStreamUrl } from './sipCallStatusChannel';
 
 declare var IS_EXTENSION: boolean;

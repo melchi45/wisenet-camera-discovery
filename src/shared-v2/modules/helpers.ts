@@ -547,7 +547,7 @@ export function appendLogPanelLine(el: HTMLTextAreaElement, data: string): void 
 
 /** Applies the same numeric, no-full-read trim to a panel this file does not
  *  own the append path for -- specifically `#result`, which
- *  `src/shared/scripts/socket.ts` writes to directly with `value +=`
+ *  `src/common/scripts/socket.ts` writes to directly with `value +=`
  *  (reused unmodified from `src/shared/`, a documented Non-Goal to fork), so
  *  it had no ceiling at all and grew for the life of the page. Called from
  *  `debugPanels.ts` on the `discover` event socket.ts already dispatches. */

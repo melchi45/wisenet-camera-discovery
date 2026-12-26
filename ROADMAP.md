@@ -201,11 +201,13 @@ which, and what happens to the extension and the web demo.
 ### M1. Retire `src/shared/`
 
 `src/shared-v2/` is what ships; `src/shared/` is still built (`dist/legacy-preview/`) as the
-baseline of `tests/window-ui-equivalence/`, and `src/shared-v2/` still imports from
-`src/shared/scripts/` (e.g. `nativeWebSocketTransport`). Retiring it means moving the shared
-scripts to a neutral place, turning the equivalence tests into `src/shared-v2/`-only tests with
-fixed expectations, then removing the old page and its build step. Undecided: when the
-equivalence baseline is no longer needed. Large change: plan first.
+baseline of `tests/window-ui-equivalence/`. Three steps:
+
+1. Done: the files both pages use (`socket.ts`, the native host clients, three CSS files) are in
+   `src/common/`. What is left in `src/shared/` is the old page alone.
+2. Turn the 25 tests that compare with the old page into tests with fixed expectations.
+3. Remove `src/shared/`, its build step, and `vis`, `moment` and `moment-timezone`. After a release and a
+   check on a real camera, because the comparison is gone afterwards.
 
 ### M3. Split `MEMORY.md` and `CLAUDE.md`
 

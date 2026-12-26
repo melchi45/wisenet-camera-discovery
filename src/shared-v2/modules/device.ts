@@ -6,8 +6,8 @@
 import { showError, showMessage } from './modals';
 import { t } from '../../component/i18n/i18n';
 import { mountSwitch } from '../../component/switch/switch';
-import { NativeSunapiClient } from '../../shared/scripts/nativeSunapiClient';
-import { createNativeTransportFactory } from '../../shared/scripts/nativeWebSocketTransport';
+import { NativeSunapiClient } from '../../common/scripts/nativeSunapiClient';
+import { createNativeTransportFactory } from '../../common/scripts/nativeWebSocketTransport';
 import { state } from './state';
 import { changedebug, checkUserAccount, applySearchByUTCTimeCapability, fastJsonStringfy } from './helpers';
 import { populateChannelSelect, renderVideoProfileInfo, setChannelWidgetMode, setProfileWidgetMode } from './videoProfile';

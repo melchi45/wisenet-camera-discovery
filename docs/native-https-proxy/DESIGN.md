@@ -52,7 +52,7 @@ browser-XHR-based client (`XO`, minified as `class XO { constructor(e, n = () =>
 XMLHttpRequest())` in the bundled `rtsp-over-websocket.esm.js`) and performs the first
 `/stw-cgi/attributes.cgi` GET **before returning**, ignoring anything already `attach()`ed. So the
 native-proxy path cannot call `SunapiManager.init()` at all — `NativeSunapiClient.initDevice()`
-(`src/shared/scripts/nativeSunapiClient.ts`) replicates `init()`'s few lines of device
+(`src/common/scripts/nativeSunapiClient.ts`) replicates `init()`'s few lines of device
 normalization and issues that first GET itself, then `window.ts` calls
 `getSunapiManager().attach(nativeSunapiClient)` so every later call in the chain transparently uses
 it.
@@ -152,7 +152,7 @@ sequenceDiagram
   (`isAllowedProxyHost`) rejects anything that isn't a private/loopback/link-local address before
   a request is attempted — see [SRS.md](SRS.md) NFR-2.
 
-- **`src/shared/scripts/nativeSunapiClient.ts`** (new) — the `SunapiClientLike` implementation.
+- **`src/common/scripts/nativeSunapiClient.ts`** (new) — the `SunapiClientLike` implementation.
   Vite-bundled into `window.js` via a real `import` in `window.ts` (unlike `socket.ts`, which stays
   a classic global script for `background.ts`'s `importScripts()` — this class only ever runs in
   `window.html`'s own context, never the service worker, so it has no reason to share that
@@ -185,7 +185,7 @@ sequenceDiagram
   takes optional `binary: false` to send a text frame. Both default to the original behavior, so
   the RTSP `/StreamingServer` stream (no credentials, binary) is unaffected.
 
-- **`src/shared/scripts/nativeWebSocketTransport.ts`** (new) — `NativeWebSocketLike implements
+- **`src/common/scripts/nativeWebSocketTransport.ts`** (new) — `NativeWebSocketLike implements
   WebSocketLike`, one dedicated native-messaging port per active stream (mirrors
   `nativeSunapiClient.ts`'s own choice to keep its port separate from `background.ts`'s discovery
   port). `NativeTransport extends Transport` (the real class, reached via the ambient `Transport`

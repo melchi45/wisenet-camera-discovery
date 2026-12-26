@@ -384,7 +384,7 @@ that, every live match would appear a second time in the archive list, which rea
 improvement falls out of this: the archive file now contains recent content, where previously it only
 ever received what had already scrolled past the cap.
 
-**`#result` had no ceiling at all.** `src/shared/scripts/socket.ts` writes it with `value +=`
+**`#result` had no ceiling at all.** `src/common/scripts/socket.ts` writes it with `value +=`
 directly and is reused unmodified (`docs/window-ui/PRD.md`'s Non-Goals), so it never went through
 `appendLogPanelLine()` — it grew for the life of the page. `debugPanels.ts` now hooks the `discover`
 event `socket.ts` already dispatches on `window` and applies the same numeric trim, without forking

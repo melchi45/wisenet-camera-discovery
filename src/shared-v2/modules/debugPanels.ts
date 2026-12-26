@@ -28,7 +28,7 @@ import {
   trimLogPanel,
 } from './helpers';
 
-// The classic `scripts/socket.js` (src/shared/scripts/socket.ts) global.
+// The classic `scripts/socket.js` (src/common/scripts/socket.ts) global.
 declare var socket: any;
 
 export function oncleardebug(): void {
@@ -202,7 +202,7 @@ export function setupDebugPanels(): void {
   mountTextareaSearch({ containerId: 'onvif_search', targetId: 'onvif_info', onSearchArchive: onvifArchive.searchArchive });
 
   // `#result` used to be the one log panel this codebase did NOT own the
-  // append path for: `src/shared/scripts/socket.ts`'s logStatus()/
+  // append path for: `src/common/scripts/socket.ts`'s logStatus()/
   // displayResult() write `resultTextarea.value += ...` directly, so it had
   // no ceiling at all. Since FR-12.10, installDiscoveryLogHooks() above
   // reroutes both through appendLogPanelLine() (which trims itself); this
