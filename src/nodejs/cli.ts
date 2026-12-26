@@ -57,6 +57,7 @@ function summarize(device: WisenetDevice): Summary {
 
 /** Device text in a terminal: control characters (escape sequences) out. */
 function printable(value: unknown) {
+  // eslint-disable-next-line no-control-regex -- control characters are what it removes
   return String(value === undefined || value === null ? '' : value).replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
 }
 

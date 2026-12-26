@@ -163,6 +163,7 @@
 | 2.46 | 2026-12-25 | Youngho Kim | `modals.ts` gains `showMessage()`/`showError()`, used instead of `window.popup()` (which stays): translated, and camera or player text is no longer read as HTML. Calendar, log archive and search bar use `src/component/i18n/`. |
 | 2.47 | 2026-12-26 | Youngho Kim | The files used by both pages moved from `src/shared/` to `src/common/` (ROADMAP M1, step 1); the built page is unchanged. Rows above keep the old paths. |
 | 2.48 | 2026-12-26 | Youngho Kim | The original page (`src/shared/`) is removed (ROADMAP M1, step 3); this page is the only one. `buildSharedV2()`, `copySharedWebAssets()` and the overlay of one build over another are replaced by `buildWebPage()`. Text below that says `src/shared/` "keeps" or "is untouched" describes the original as it was: `git show v1.3.5:src/shared/window.ts`. |
+| 2.49 | 2026-12-26 | Youngho Kim | ESLint clean-up in `src/shared-v2/modules/` and `event-timeline.ts` (ROADMAP M5): unused code removed, no change in behavior. |
 
 ## `src/shared-v2/` module structure
 

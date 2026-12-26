@@ -38,6 +38,7 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Extension tests: headless Chromium, real native host (2026-12-25)](docs/memory/build-and-tests.md#extension-tests-headless-chromium-real-native-host-2026-12-25)
 - [The release workflow must run the unit tests before the build (2026-12-25)](docs/memory/build-and-tests.md#the-release-workflow-must-run-the-unit-tests-before-the-build-2026-12-25)
 - [The original page was removed; the page is built once (2026-12-26)](docs/memory/build-and-tests.md#the-original-page-was-removed-the-page-is-built-once-2026-12-26)
+- [ESLint: which rules, and why these are off (2026-12-26)](docs/memory/build-and-tests.md#eslint-which-rules-and-why-these-are-off-2026-12-26)
 
 ## [Discovery, native host, extension window, web demo](docs/memory/discovery-and-native-host.md)
 

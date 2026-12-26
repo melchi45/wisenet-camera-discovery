@@ -28,6 +28,7 @@
 | 1.12 | 2026-12-23 | Youngho Kim | `background.ts` can open the installer window when the browser starts (`chrome.runtime.onStartup`, opt-in `chrome.storage.local['openWindowOnStartup']`, window-ui SRS FR-12.12); see "Opening the window at browser startup". |
 | 1.13 | 2026-12-26 | Youngho Kim | The files both pages use moved to `src/common/` (`scripts/`, `types/`, `css/window.css`, `css/table.css`, `css/modal.css`); `src/shared/` keeps only the old page (ROADMAP M1, step 1). `copySharedWebAssets()` copies both. Built JavaScript and HTML are unchanged. |
 | 1.14 | 2026-12-26 | Youngho Kim | `src/shared/` (the original page) and `dist/legacy-preview/` are removed (ROADMAP M1, step 3); the page is built once by `buildWebPage()`. Text below that explains a `window.ts` behaviour was written for the original; `src/shared-v2/modules/` has the same behaviour unless `docs/window-ui/DESIGN.md` says otherwise. |
+| 1.15 | 2026-12-26 | Youngho Kim | ESLint clean-up in `socket.ts`, `background.ts` and `cli.ts` (ROADMAP M5): unused code removed, no change in behavior. |
 
 ## Why this exists
 

@@ -22,7 +22,7 @@ export const DEFAULT_LOCAL_WS_PORT = 47711;
 /** Same mapping as socket.ts's displayResult(): legacy device -> table row source. */
 export function toDiscoveryResult(data: any): any {
   const hasHttpType = typeof data.httpType !== 'undefined';
-  let protocol = '';
+  let protocol: string;
   if (hasHttpType) {
     protocol = data.httpType === 0 ? 'http' : 'https';
   } else {

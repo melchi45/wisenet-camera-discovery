@@ -117,7 +117,7 @@ test.describe('FR-12.7 log panels are bounded ', () => {
     // line boundary, and with beautify on a "line" is one of the indented
     // XML lines, which makes "starts on a whole line" awkward to assert.
     await page.locator('#onvif_beautify').evaluate((el: HTMLInputElement) => el.click());
-    const result = await page.evaluate((max) => {
+    const result = await page.evaluate(() => {
       const el = document.querySelector('rtsp-over-websocket') as any;
       // ~1KB of raw XML per frame; 400 frames is ~4x the cap, i.e. a few
       // seconds of a per-video-frame metadata feed.
@@ -127,7 +127,7 @@ test.describe('FR-12.7 log panels are bounded ', () => {
       }
       const value = (document.getElementById('onvif_info') as HTMLTextAreaElement).value;
       return { length: value.length, startsWholeLine: value.startsWith('onmeta: '), endsWithLast: value.trimEnd().endsWith('</tt:MetadataStream>'), hasLastId: value.includes('ObjectId="399"'), hasFirstId: value.includes('ObjectId="0"') };
-    }, MAX);
+    });
     expect(result.length).toBeLessThanOrEqual(MAX_WITH_HYSTERESIS);
     expect(result.length).toBeGreaterThan(MAX / 2);
     expect(result.startsWholeLine).toBe(true);
@@ -143,7 +143,7 @@ test.describe('FR-12.7 log panels are bounded ', () => {
     // over it without risking the default test timeout on a slow runner.
     test.setTimeout(60_000);
     const COUNT = 2000;
-    const result = await page.evaluate(({ max, count }) => {
+    const result = await page.evaluate(({ count }) => {
       const el = document.querySelector('rtsp-over-websocket') as any;
       const readyState = (window as any).RTSPOverWebSocketPlayState.PLAYING;
       for (let i = 0; i < count; i++) {
@@ -151,7 +151,7 @@ test.describe('FR-12.7 log panels are bounded ', () => {
       }
       const value = (document.getElementById('debug') as HTMLTextAreaElement).value;
       return { length: value.length, startsWholeLine: value.startsWith('onstatechange: '), hasLast: value.includes(`"seq":${count - 1}`), hasFirst: value.includes('"seq":0}') };
-    }, { max: MAX, count: COUNT });
+    }, { count: COUNT });
     expect(result.length).toBeLessThanOrEqual(MAX_WITH_HYSTERESIS);
     expect(result.startsWholeLine).toBe(true);
     expect(result.hasLast).toBe(true);

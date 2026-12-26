@@ -28,6 +28,7 @@ npm run build:shared-v2:dev # same as build:shared-v2, unminified (vite build --
                             # for browser debugging; sourcemaps are on for both, see below
 npm run start               # builds dist/nodejs/, then runs the example server (http://localhost:8080/)
 npm run clean               # removes dist/ and build/
+npm run lint                # ESLint (eslint.config.mjs): bug-finding rules only, no formatter -- run by CI
 npm run test:unit           # builds dist/nodejs/ + build/node/, then node:test over tests/sunapi/ and tests/unit/
                             # (SUNAPI wire format, SIP call status channel, native-host WS Digest proxy) --
                             # run by CI (.github/workflows/ci.yml) and release.yml

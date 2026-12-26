@@ -12,9 +12,6 @@ import { state } from './state';
 // below, called well after both modules have finished evaluating.
 import { changechannel, changeprofile } from './device';
 
-declare var RTSPOverWebSocketPlayState: any;
-declare var RTSPOverWebSocketPlayType: any;
-
 /** FR-5.1: swaps #channel between a plain <input> and a <select> in place,
  *  preserving its current value and re-binding the change listener. */
 export function setChannelWidgetMode(useSelect: boolean): HTMLElement {

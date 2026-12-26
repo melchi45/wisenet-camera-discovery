@@ -67,9 +67,10 @@ function askHost(command) {
     function finish(error, message) {
       clearTimeout(timer);
       child.removeAllListeners('exit');
-      child.once('exit', () => (error ? reject(error) : resolve(message)));
+      const finish = () => (error ? reject(error) : resolve(message));
+      child.once('exit', finish);
       child.stdin.end(); // the browser closing the port; the host must exit by itself
-      if (child.exitCode !== null) (error ? reject(error) : resolve(message));
+      if (child.exitCode !== null) finish();
     }
     child.on('error', reject);
     child.on('exit', (code) => finish(new Error(`the host exited with ${code}: ${errors}`)));

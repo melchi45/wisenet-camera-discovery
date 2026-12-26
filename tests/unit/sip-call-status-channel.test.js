@@ -36,9 +36,9 @@ class FakeSocket {
   send(data) { this.sent.push(JSON.parse(data)); }
   close() { this.closed = true; }
   // test helpers
-  open() { this.onopen && this.onopen({}); }
-  receive(obj) { this.onmessage && this.onmessage({ data: new TextEncoder().encode(JSON.stringify(obj)).buffer }); }
-  drop(code = 1006, reason = 'gone') { this.onclose && this.onclose({ code, reason }); }
+  open() { this.onopen?.({}); }
+  receive(obj) { this.onmessage?.({ data: new TextEncoder().encode(JSON.stringify(obj)).buffer }); }
+  drop(code = 1006, reason = 'gone') { this.onclose?.({ code, reason }); }
 }
 
 function setup({ sipSupported = true, polling = true } = {}) {

@@ -418,7 +418,7 @@ function updateDiscoverySortIndicator(): void {
 // ---------------------------------------------------------------------
 function getTopologyGroupKey(row: string[], groupBy: string): string {
   if (groupBy === 'site') return savedFor(row)?.site || t('saved.noSite');
-  const column = TOPOLOGY_GROUP_COLUMN.hasOwnProperty(groupBy) ? TOPOLOGY_GROUP_COLUMN[groupBy] : 1;
+  const column = Object.prototype.hasOwnProperty.call(TOPOLOGY_GROUP_COLUMN, groupBy) ? TOPOLOGY_GROUP_COLUMN[groupBy] : 1;
   const value = String(row[column]);
   if (groupBy === 'ip') {
     const ipParts = value.split('.');

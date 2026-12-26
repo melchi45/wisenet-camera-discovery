@@ -85,7 +85,7 @@ function generateLocalDiscoveryServerToken(): string {
 }
 
 function setLocalDiscoveryServerStatus(status: Record<string, unknown>): void {
-  chrome.storage.session.set({ [LOCAL_DISCOVERY_SERVER_STATUS_KEY]: Object.assign({ updatedAt: Date.now() }, status) });
+  void chrome.storage.session.set({ [LOCAL_DISCOVERY_SERVER_STATUS_KEY]: Object.assign({ updatedAt: Date.now() }, status) });
 }
 
 function postToNativeHost(message: Record<string, unknown>): boolean {
@@ -107,7 +107,7 @@ function applyLocalDiscoveryServerSetting(): void {
       // First enable: mint the token here, the one place that always runs.
       // Saving it fires storage.onChanged, which calls this function again.
       settings.token = generateLocalDiscoveryServerToken();
-      chrome.storage.local.set({ [LOCAL_DISCOVERY_SERVER_SETTING_KEY]: settings });
+      void chrome.storage.local.set({ [LOCAL_DISCOVERY_SERVER_SETTING_KEY]: settings });
       return;
     }
     if (!settings.enabled) {
@@ -156,9 +156,9 @@ socket.onHostDisconnect = function () {
 };
 
 const originalSocketStart = socket.start;
-socket.start = function () {
+socket.start = function (...args: any[]) {
   const wasConnected = socket.hostPort !== null;
-  originalSocketStart.apply(socket, arguments as any);
+  originalSocketStart.apply(socket, args as any);
   // Only on a NEW host connection: start() on a connected host just
   // re-broadcasts, and restarting the server there would drop its clients.
   if (!wasConnected && socket.hostPort !== null) {
@@ -167,8 +167,8 @@ socket.start = function () {
 };
 
 const originalSocketStop = socket.stop;
-socket.stop = function () {
-  originalSocketStop.apply(socket, arguments as any);
+socket.stop = function (...args: any[]) {
+  originalSocketStop.apply(socket, args as any);
   // Our own port.disconnect() fires no onDisconnect here; the host exits on
   // stdin end and takes the server with it.
   applyLocalDiscoveryServerSetting();
@@ -233,7 +233,7 @@ function getStoredWindowId(callback: (id: number | null) => void) {
 }
 
 function setStoredWindowId(id: number | null | undefined) {
-  chrome.storage.session.set({ appWindowId: id });
+  void chrome.storage.session.set({ appWindowId: id });
 }
 
 // `minimized` (FR-12.12, the startup option): chrome.windows.create() refuses
@@ -314,7 +314,7 @@ let startupWindowDecided = false;
 
 function markStartupWindowHandled() {
   startupWindowDecided = true;
-  chrome.storage.session.set({ [STARTUP_WINDOW_HANDLED_KEY]: true });
+  void chrome.storage.session.set({ [STARTUP_WINDOW_HANDLED_KEY]: true });
 }
 
 function openWindowIfFirstRunOfSession() {
