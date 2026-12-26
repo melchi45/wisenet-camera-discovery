@@ -2,43 +2,41 @@
 // (Screen), FR-12 (Debug/Discovery/RTSP panels), FR-13 (Modals). All
 // client-side-only (no discovery/SUNAPI needed) except where noted.
 import { test, expect } from '@playwright/test';
-import { openBothPages, expectSameState, BothPages } from './support';
+import { openPage, expectState } from './support';
 
 test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
-  let pages: BothPages;
-  test.beforeEach(async ({ browser }) => { pages = await openBothPages(browser); });
-  test.afterEach(async () => { await pages.close(); });
+  test.beforeEach(async ({ page }) => { await openPage(page); });
 
-  test('TC-20: empty-filename Backup toggle shows the identical alert and reverts', async () => {
-    const oldMessages: string[] = [];
-    const newMessages: string[] = [];
-    pages.oldPage.on('dialog', (d) => { oldMessages.push(d.message()); d.accept(); });
-    pages.newPage.on('dialog', (d) => { newMessages.push(d.message()); d.accept(); });
+  test('TC-20: empty-filename Backup toggle shows an alert and reverts', async ({ page }) => {
+    const messages: string[] = [];
+    page.on('dialog', (d) => { messages.push(d.message()); d.accept(); });
 
-    await pages.oldPage.locator('#backup_checkbox').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#backup_checkbox').evaluate((el: HTMLInputElement) => el.click());
+    await page.locator('#backup_checkbox').evaluate((el: HTMLInputElement) => el.click());
 
-    expect(newMessages).toEqual(oldMessages);
-    await expectSameState(pages, '#backup_checkbox', ['checked']);
+    expect(messages).toEqual(['Backup file name is empty!!!']);
+    await expectState(page, '#backup_checkbox', { checked: false });
   });
 
-  test('TC-21: #instantplayback_checkbox writes player .playType identically', async () => {
-    await pages.oldPage.locator('#instantplayback_checkbox').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#instantplayback_checkbox').evaluate((el: HTMLInputElement) => el.click());
-    const oldType = await pages.oldPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).playType);
-    const newType = await pages.newPage.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).playType);
-    expect(newType).toBe(oldType);
+  test('TC-21: #instantplayback_checkbox writes player .playType', async ({ page }) => {
+    // Nothing is written before a player is selected.
+    await page.locator('#player_list').dispatchEvent('change');
+    // The player reports no playType until it plays, so record what the page
+    // writes to it.
+    const { writes, types } = await page.evaluate(() => {
+      const player = document.querySelector('rtsp-over-websocket') as any;
+      const checkbox = document.getElementById('instantplayback_checkbox') as HTMLInputElement;
+      const writes: unknown[] = [];
+      Object.defineProperty(player, 'playType', { configurable: true, get: () => writes.at(-1), set: (value) => writes.push(value) });
+      checkbox.click();
+      checkbox.click();
+      return { writes, types: { ...(window as any).RTSPOverWebSocketPlayType } };
+    });
+    expect(writes).toEqual([types.INSTANTPLAYBACK, types.LIVE]);
   });
 
-  test('TC-22: #fullscreen click enters fullscreen; .fullscreen and the checkbox follow the real state (new page, FR-11.1 v3.03)', async () => {
-    // DEVIATION (docs/window-ui/DESIGN.md, FR-11.1 v3.03): the new page no
-    // longer answers the player's 'changefullscreen' by toggling .fullscreen
-    // again. The legacy page still does, which with rtsp-over-websocket
-    // REQ-PLY-149 (a setter that really enters/leaves) leaves fullscreen
-    // right after entering it, so the two pages are no longer compared here.
-    // The same assertions hold on rtsp-over-websocket 1.1.19 (flag-backed
-    // getter) and on REQ-PLY-149 (getter = document.fullscreenElement).
-    const page = pages.newPage;
+  test('TC-22: #fullscreen click enters fullscreen; .fullscreen and the checkbox follow the real state (FR-11.1 v3.03)', async ({ page }) => {
+    // FR-11.1 v3.03: 'changefullscreen' must not toggle .fullscreen again, or
+    // the page leaves fullscreen right after entering it.
     await page.locator('#fullscreen').evaluate((el: HTMLInputElement) => el.click());
     await page.waitForFunction(() => document.fullscreenElement?.id === 'rtsp-over-websocket1');
     await expect.poll(() => page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).fullscreen)).toBe(true);
@@ -55,61 +53,48 @@ test.describe('FR-9 Backup / FR-10 Instant playback / FR-11 Screen', () => {
 });
 
 test.describe('FR-12 Debug/Discovery/RTSP panels', () => {
-  let pages: BothPages;
-  test.beforeEach(async ({ browser }) => { pages = await openBothPages(browser); });
-  test.afterEach(async () => { await pages.close(); });
+  test.beforeEach(async ({ page }) => { await openPage(page); });
 
-  test('TC-23: Use Debug toggle, a log line, Clear, and panel collapse/expand all match', async () => {
-    await expectSameState(pages, '#use_debug', ['checked']);
-    await pages.oldPage.locator('#use_debug').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#use_debug').evaluate((el: HTMLInputElement) => el.click());
-    await expectSameState(pages, '#use_debug', ['checked']);
+  test('TC-23: Use Debug toggle, a log line, Clear, and panel expand', async ({ page }) => {
+    await expectState(page, '#use_debug', { checked: true });
+    await page.locator('#use_debug').evaluate((el: HTMLInputElement) => el.click());
+    await expectState(page, '#use_debug', { checked: false });
 
     // Re-enable, trigger a real debug line via the fullscreen click from
     // FR-11 (onchangefullscreen doesn't log, so use a control that does:
     // #instantplayback_checkbox's own state.getSelectedPlayer() access is
     // silent too -- statechange is the simplest reliable debug-log source).
-    await pages.oldPage.locator('#use_debug').evaluate((el: HTMLInputElement) => el.click());
-    await pages.newPage.locator('#use_debug').evaluate((el: HTMLInputElement) => el.click());
-    for (const page of [pages.oldPage, pages.newPage]) {
-      await page.evaluate(() => {
-        const el = document.querySelector('rtsp-over-websocket') as any;
-        const readyState = (window as any).RTSPOverWebSocketPlayState.PLAYING;
-        el.dispatchEvent(new CustomEvent('statechange', { detail: { readyState, elementId: el.id } }));
-      });
-    }
-    await expectSameState(pages, '#debug', ['value']);
+    await page.locator('#use_debug').evaluate((el: HTMLInputElement) => el.click());
+    await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const readyState = (window as any).RTSPOverWebSocketPlayState.PLAYING;
+      el.dispatchEvent(new CustomEvent('statechange', { detail: { readyState, elementId: el.id } }));
+    });
+    await expectState(page, '#debug', { value: 'onstatechange: {"readyState":1,"elementId":"rtsp-over-websocket1"}\n' });
 
-    await pages.oldPage.locator('#clear_debug').click();
-    await pages.newPage.locator('#clear_debug').click();
-    await expectSameState(pages, '#debug', ['value']);
+    await page.locator('#clear_debug').click();
+    await expectState(page, '#debug', { value: '' });
 
-    await pages.oldPage.locator('#debug_disclosure summary').click();
-    await pages.newPage.locator('#debug_disclosure summary').click();
-    await expectSameState(pages, '#debug_disclosure', ['open']);
+    await page.locator('#debug_disclosure summary').click();
+    await expectState(page, '#debug_disclosure', { open: true });
   });
 });
 
 test.describe('FR-13 Modals', () => {
-  let pages: BothPages;
-  test.beforeEach(async ({ browser }) => { pages = await openBothPages(browser); });
-  test.afterEach(async () => { await pages.close(); });
+  test.beforeEach(async ({ page }) => { await openPage(page); });
 
-  test('TC-24: popup() shows #myModal, close button hides both modals', async () => {
-    for (const page of [pages.oldPage, pages.newPage]) {
-      await page.evaluate(() => (window as any).popup('<div>test</div>'));
-    }
-    await expectSameState(pages, '#myModal', ['style']);
+  test('TC-24: popup() shows #myModal, close button hides both modals', async ({ page }) => {
+    await page.evaluate(() => (window as any).popup('<div>test</div>'));
+    await expect(page.locator('#myModal')).toHaveCSS('display', 'block');
 
-    await pages.oldPage.locator('#myModal .close-popup').click();
-    await pages.newPage.locator('#myModal .close-popup').click();
-    await expectSameState(pages, '#myModal', ['style']);
-    await expectSameState(pages, '#myCapture', ['style']);
+    await page.locator('#myModal .close-popup').click();
+    await expect(page.locator('#myModal')).toHaveCSS('display', 'none');
+    await expect(page.locator('#myCapture')).toHaveCSS('display', 'none');
   });
 });
 
-// TC-54 -- SRS FR-12.7 / DESIGN.md v1.68 (DEVIATION, new page only): every
-// log panel is bounded. The original grows `el.value` without limit (its
+// TC-54 -- SRS FR-12.7 / DESIGN.md v1.68 (DEVIATION from the original page): every
+// log panel is bounded. The original grew `el.value` without limit (its
 // `maxlength="5000"` only ever limited *typed* input), which is the real
 // ~9GB-over-a-long-Live-session leak reported by the user; the new page caps
 // each panel at LOG_PANEL_MAX_CHARS (100,000 chars), trimming whole lines
@@ -119,22 +104,20 @@ test.describe('FR-13 Modals', () => {
 // (see helpers.ts/MEMORY.md/docs/textarea-search-component/DESIGN.md for
 // why), so a flood ending mid-cycle can legitimately still sit anywhere up
 // to that higher ceiling, not exactly MAX.
-test.describe('FR-12.7 log panels are bounded (new page only)', () => {
-  let pages: BothPages;
-  test.beforeEach(async ({ browser }) => { pages = await openBothPages(browser); });
-  test.afterEach(async () => { await pages.close(); });
+test.describe('FR-12.7 log panels are bounded ', () => {
+  test.beforeEach(async ({ page }) => { await openPage(page); });
 
   const MAX = 100_000;
   const TRIM_HYSTERESIS_RATIO = 1.25; // mirrors helpers.ts's own constant
   const MAX_WITH_HYSTERESIS = MAX * TRIM_HYSTERESIS_RATIO;
 
-  test('TC-54a: #onvif_info stays within LOG_PANEL_MAX_CHARS under a flood of meta events', async () => {
+  test('TC-54a: #onvif_info stays within LOG_PANEL_MAX_CHARS under a flood of meta events', async ({ page }) => {
     test.setTimeout(60_000);
     // Beautify off so each frame is exactly one line -- the cap trims at a
     // line boundary, and with beautify on a "line" is one of the indented
     // XML lines, which makes "starts on a whole line" awkward to assert.
-    await pages.newPage.locator('#onvif_beautify').evaluate((el: HTMLInputElement) => el.click());
-    const result = await pages.newPage.evaluate((max) => {
+    await page.locator('#onvif_beautify').evaluate((el: HTMLInputElement) => el.click());
+    const result = await page.evaluate((max) => {
       const el = document.querySelector('rtsp-over-websocket') as any;
       // ~1KB of raw XML per frame; 400 frames is ~4x the cap, i.e. a few
       // seconds of a per-video-frame metadata feed.
@@ -153,14 +136,14 @@ test.describe('FR-12.7 log panels are bounded (new page only)', () => {
     expect(result.hasFirstId).toBe(false);
   });
 
-  test('TC-54b: #debug stays within LOG_PANEL_MAX_CHARS under a flood of statechange events', async () => {
+  test('TC-54b: #debug stays within LOG_PANEL_MAX_CHARS under a flood of statechange events', async ({ page }) => {
     // onstatechange() does real button-state DOM work per call, not just the
     // changedebug() append -- 2000 synchronous dispatches (well past the
     // ~1250 needed to exceed the cap at this line length) is comfortably
     // over it without risking the default test timeout on a slow runner.
     test.setTimeout(60_000);
     const COUNT = 2000;
-    const result = await pages.newPage.evaluate(({ max, count }) => {
+    const result = await page.evaluate(({ max, count }) => {
       const el = document.querySelector('rtsp-over-websocket') as any;
       const readyState = (window as any).RTSPOverWebSocketPlayState.PLAYING;
       for (let i = 0; i < count; i++) {

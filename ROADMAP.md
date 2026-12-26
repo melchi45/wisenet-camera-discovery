@@ -200,14 +200,12 @@ which, and what happens to the extension and the web demo.
 
 ### M1. Retire `src/shared/`
 
-`src/shared-v2/` is what ships; `src/shared/` is still built (`dist/legacy-preview/`) as the
-baseline of `tests/window-ui-equivalence/`. Three steps:
+`src/shared-v2/` is what ships; `src/shared/`, the old page, is still built (`dist/legacy-preview/`) but
+nothing uses it any more. Three steps:
 
-1. Done: the files both pages use (`socket.ts`, the native host clients, three CSS files) are in
-   `src/common/`. What is left in `src/shared/` is the old page alone.
-2. Turn the 25 tests that compare with the old page into tests with fixed expectations.
-3. Remove `src/shared/`, its build step, and `vis`, `moment` and `moment-timezone`. After a release and a
-   check on a real camera, because the comparison is gone afterwards.
+1. Done: the files both pages use are in `src/common/`.
+2. Done: the 25 tests that compared with the old page have fixed expectations.
+3. Remove `src/shared/`, its build step, and `vis`, `moment` and `moment-timezone`.
 
 ### M3. Split `MEMORY.md` and `CLAUDE.md`
 
