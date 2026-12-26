@@ -1,14 +1,16 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-// Mirrors src/shared/vite.config.ts exactly (same reasoning: window.ts's
-// vis-network import bundled into one classic IIFE script;
-// @melchi45/rtsp-over-websocket stays a separate <script type="module">
-// tag for the same CSP/Worker-asset re-inlining reason) — see that file's
-// own comments, not repeated here. Separate outDir so this preview build
-// never collides with the real src/shared/ build output.
+// Bundles window.ts + modules/ + vis-network into one classic (non-module)
+// script. Vite only strips types; `tsc -p tsconfig.window.json` checks them.
 //
-// `npm run build:shared-v2:dev` (scripts/build.js's buildSharedV2({ dev:
+// @melchi45/rtsp-over-websocket stays a separate <script type="module"> tag,
+// not bundled here: re-bundling its prebuilt ESM output risks Vite re-inlining
+// its Worker-referenced vendor files (ffmpeg.js/.wasm etc.) as base64 data:
+// URLs, which the extension's `script-src 'self' 'wasm-unsafe-eval'` CSP
+// (manifest.json) rejects. See that package's own src/player/vite.config.ts.
+//
+// `npm run build:shared-v2:dev` (scripts/build.js's buildWebPage({ dev:
 // true })) passes `--mode development` through to this `vite build`, which
 // this config reads to skip minification for fully readable output — see
 // src/player/vite.config.ts in the rtsp-over-websocket package for the same

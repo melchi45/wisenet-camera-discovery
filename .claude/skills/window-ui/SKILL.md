@@ -1,34 +1,25 @@
 ---
 name: window-ui
-description: Consult and update docs/window-ui/ (MRD/PRD/SRS/DESIGN/TC) whenever reading or changing src/shared-v2/ (window.html, window.ts, modules/*.ts). Use before modifying any of these to learn the spec/deviations-from-legacy this reimplementation follows; use after to keep docs/window-ui/ in sync and verify the build (build:shared-v2[:dev]) still works.
+description: Consult and update docs/window-ui/ (MRD/PRD/SRS/DESIGN/TC) whenever reading or changing src/shared-v2/ (window.html, window.ts, modules/*.ts). Use before modifying any of these to learn the spec it follows; use after to keep docs/window-ui/ in sync and verify the build (build:shared-v2[:dev]) still works.
 ---
 
-# `src/shared-v2/` — spec-driven reimplementation — read before, update after
+# `src/shared-v2/` — the web page, spec-driven — read before, update after
 
-`src/shared-v2/window.html`/`window.ts`/`modules/*.ts` is a from-scratch, independently-written
-reimplementation of `src/shared/`'s `window.html`/`window.ts`, built directly from a full spec —
-see [`docs/window-ui/`](../../../docs/window-ui/) (start at `DESIGN.md`'s "`src/shared-v2/`
-module structure" section, and `MRD.md`/`PRD.md`/`SRS.md`/`TC.md` for the rest of the set).
+`src/shared-v2/window.html`/`window.ts`/`modules/*.ts` is the page both the extension and the Node
+example server ship, built from a full spec — see [`docs/window-ui/`](../../../docs/window-ui/) (start at
+`DESIGN.md`'s "`src/shared-v2/` module structure" section, and `MRD.md`/`PRD.md`/`SRS.md`/`TC.md` for the
+rest of the set). It replaced an original page, `src/shared/`, removed on 2026-12-26; the docs still explain
+some behaviour by comparing with it (`git show v1.3.5:src/shared/window.ts`).
 
-**Not the same thing as `src/shared/`.** That tree has its own skill,
-[`shared-window`](../shared-window/SKILL.md), scoped to `docs/architecture.md` — this skill's
-checklist is scoped to `src/shared-v2/` specifically and does not apply to `src/shared/` changes,
-or vice versa. **Caveat, same as `shared-window`'s**: `npm run build:shared-v2`/`build:shared-v2:dev`
-overwrite `dist/chrome-extension/`'s and `dist/nodejs/examples/public/`'s `window.html`/`window.js`/
-`scripts/socket.js` with this tree's build once a `dist/chrome-extension/`/`dist/nodejs/` assemble
-already exists to overwrite (see `CLAUDE.md` and `docs/window-ui/MRD.md`'s History) — plain
-`npm run build` already chains both steps in the right order, so that's the version that actually
-ships from a single `npm run build`, even though `src/shared/` itself stays untouched.
+`socket.ts`, the native host clients and three CSS files are in `src/common/`: see the
+[`shared-window`](../shared-window/SKILL.md) skill.
 
 ## Before touching `src/shared-v2/`
 
 Read `docs/window-ui/DESIGN.md` first, in particular:
 
-- "Deviations from legacy behavior" — intentional, documented divergences from `src/shared/`'s
-  behavior (some fixed bugs not reproduced, some redesigned flows like FR-7.8's Calendar search
-  and the Event Timeline widget) — don't "fix" one of these back toward legacy without checking
-  this list first; the equivalence test suite (`tests/window-ui-equivalence/`) asserts on the
-  deviation, not the legacy behavior, for each entry here.
+- "Deviations from legacy behavior" — where the page behaves differently from the original on purpose, and
+  why. Don't "fix" one of these back; `tests/window-ui-equivalence/` asserts them.
 - The relevant `FR-*` section of `docs/window-ui/SRS.md` for the area being changed.
 - If the change touches the Playback Calendar/Event Timeline specifically, also read
   [`docs/calendar-component/`](../../../docs/calendar-component/) and/or
@@ -36,8 +27,7 @@ Read `docs/window-ui/DESIGN.md` first, in particular:
   own MRD/PRD/SRS/DESIGN/TC sets are the source of truth for their internals, not just
   `docs/window-ui/DESIGN.md`'s summary of them.
 - `IS_EXTENSION`-guarding (`device.ts`/`discovery.ts`/`playerEvents.ts`/`toolbar.ts` all branch on
-  it) still applies here exactly as `shared-window`'s equivalent note describes for `src/shared/`
-  — an unguarded `chrome.*` reference throws outside the extension.
+  it) is needed for every `chrome.*` use — an unguarded `chrome.*` reference throws outside the extension.
 
 ## Building for browser debugging
 
@@ -72,15 +62,10 @@ checkout (`file:...`) or the published registry version.
 - If the change touched the Playback Calendar/Event Timeline, also keep
   `docs/calendar-component/`/`docs/event-timeline-component/` in sync, not just
   `docs/window-ui/DESIGN.md`'s summary of them.
-- Run `npm run build` (chains the base build + `build:shared-v2` automatically — see `CLAUDE.md`)
-  and verify the result. For a quick browser-debug iteration loop that skips redoing the slower
-  base build every time, `npm run build:shared-v2`/`build:shared-v2:dev` still work standalone, but
-  only have something to overwrite once a `dist/chrome-extension/`/`dist/nodejs/` assemble already
-  exists — a standalone `build:shared-v2` with neither present only produces the non-shipping
-  `dist/shared-v2-preview/`.
-- If `tests/window-ui-equivalence/` exercises the changed area, re-run it (`npx playwright test`,
-  needs `npm run build` first) — it's the mechanism that catches an unintended drift from
-  `src/shared/`'s behavior beyond the documented deviations.
+- Run `npm run build` and verify the result. `npm run build:shared-v2`/`build:shared-v2:dev` rebuild only
+  the page and copy it into the outputs that already exist, for quick iteration.
+- If `tests/window-ui-equivalence/` covers the changed area, re-run it (`npm run test:equivalence`, needs
+  `npm run build` first).
 - If the change is a non-obvious decision worth preserving beyond the spec docs (a redesign, a
   real bug fix with a root cause, a naming/scope call), add an entry to the matching
   `docs/memory/<area>.md` and its heading to the index in root `MEMORY.md`.

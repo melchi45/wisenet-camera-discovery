@@ -6,7 +6,7 @@
     "lib": ["ES2020", "DOM"],
     "types": ["chrome"],
     "rootDir": ".",
-    "outDir": "../../build/shared"
+    "outDir": "../../build/shared-v2"
   },
   "include": ["scripts/socket.ts", "types/globals.d.ts"]
 }

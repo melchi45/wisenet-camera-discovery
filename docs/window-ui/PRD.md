@@ -38,14 +38,8 @@ surfaced real dead controls no prior partial documentation pass had found (see [
 
 - **Not a visual redesign.** Same CSS, same classes; the goal is behavioral equivalence, not new
   styling.
-- **Not an in-place replacement of `src/shared/`.** `src/shared/`'s own source is untouched — this
-  is still a parallel, independently tested source tree, not a rewrite of the original. Its
-  *build output*, however, is no longer isolated: per explicit user instruction, `npm run
-  build:shared-v2` (run after `npm run build`) now overwrites `dist/chrome-extension/`'s and
-  `dist/nodejs/examples/public/`'s shared web assets (`window.html`/`window.js`/`scripts/socket.js`,
-  plus `css/calendar.css`) with the `src/shared-v2/` build — see [MRD.md](MRD.md)'s History and
-  `scripts/build.js`'s `buildSharedV2()`. This happened once (and only once) the Playwright suite
-  was green, matching the original conditional here.
+- **Not a rewrite of the original page's source.** It was written next to `src/shared/`, compared with it by
+  tests, shipped in its place, and `src/shared/` was removed on 2026-12-26 (ROADMAP M1).
 - **Not a reimplementation of SUNAPI wire parsing, RTSP transport/demuxing, or the discovery UDP
   protocol.** `src/sunapi/`, `socket.ts`, `nativeSunapiClient.ts`/`nativeWebSocketTransport.ts`, and
   the vendored `@melchi45/rtsp-over-websocket` package are reused unmodified — see [MRD.md](MRD.md)'s

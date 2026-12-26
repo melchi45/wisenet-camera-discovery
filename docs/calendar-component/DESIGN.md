@@ -81,7 +81,5 @@ Guarded by a `data-calendar-mounted` attribute on the container, matching
   href="css/calendar.css">` tag.
 - `src/shared-v2/modules/playbackCalendar.ts` — the one `mountCalendar()` call, with
   `onMonthChange`/`onDayClick` wired to `docs/window-ui/SRS.md`'s FR-7.8.4/FR-7.8.5.
-- `scripts/build.js` — `buildSharedV2()` copies `calendar.css` into `dist/shared-v2-preview/css/`,
-  same pattern `switch.css`/`disclosure.css` already use there. **Not** copied by
-  `copySharedWebAssets()` (the real product's own asset copy) — `src/shared/` never references this
-  component, matching `PRD.md`'s Non-Goals.
+- `scripts/build.js` — `COMPONENT_CSS` lists `calendar`, so `buildWebPage()` copies `calendar.css` into the page's
+  `css/` for both `dist/` outputs.

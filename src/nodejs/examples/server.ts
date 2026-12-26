@@ -2,8 +2,8 @@
 // Example server exposing ../udpDiscovery.js's UDPDiscovery over HTTP
 // (one-shot), WebSocket (live stream), and a small persistent background
 // discovery loop — plus the same window.html/window.ts UI the Chrome
-// extension uses (src/shared/, copied in at build time — see
-// scripts/build.js's copySharedWebAssets and window.ts's IS_EXTENSION
+// extension uses (src/shared-v2/, copied in at build time — see
+// scripts/build.js's buildWebPage and window.ts's IS_EXTENSION
 // check in scripts/socket.ts). This is a reference example for wiring
 // UDPDiscovery into a service — still no auth/rate-limiting, but
 // discovery state (the known-devices cache and the auto-discovery loop

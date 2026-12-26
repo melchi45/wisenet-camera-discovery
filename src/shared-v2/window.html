@@ -1,7 +1,6 @@
 <!DOCTYPE html>
-<!-- src/shared-v2/window.html -- authored from docs/window-ui/SRS.md (not
-     copied from src/shared/window.html), reusing src/shared/'s CSS files
-     and the same element ids/classes wherever an FR names them as part of
+<!-- src/shared-v2/window.html -- authored from docs/window-ui/SRS.md, with
+     src/common/'s CSS files and the same element ids/classes wherever an FR names them as part of
      a reused library's contract (socket.ts, switch/disclosure components,
      the vendored rtsp-over-websocket element) -- see docs/window-ui/DESIGN.md. -->
 <html data-theme="dark">
@@ -14,7 +13,7 @@
     <!-- Reuses src/chrome-extension/icons/ (the extension's own manifest icons,
          see manifest.json's "icons"/"default_icon") as this page's favicon
          instead of a separate asset -- copied alongside window.html into every
-         dist/ target by scripts/build.js's buildSharedV2() (icons/ was
+         dist/ target by scripts/build.js's buildWebPage() (icons/ was
          previously copied into dist/chrome-extension/ only, since window.html
          didn't reference it before). See docs/window-ui/DESIGN.md's History. -->
     <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">

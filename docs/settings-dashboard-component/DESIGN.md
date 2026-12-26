@@ -99,6 +99,5 @@ elsewhere.
 - `src/shared-v2/modules/debugPanels.ts` — the `mountSettingsDashboardTrigger()`/
   `mountSettingsForm()` calls, at the end of `setupDebugPanels()` (which already owns everything
   about the four log panels this settings group configures).
-- `scripts/build.js` — `buildSharedV2()` copies `settings-dashboard.css` into
-  `dist/shared-v2-preview/css/`, and its final overwrite loop propagates it into
-  `dist/chrome-extension/`/`dist/nodejs/examples/public/`'s `css/`.
+- `scripts/build.js` — `COMPONENT_CSS` lists `settings-dashboard`, so `buildWebPage()` copies `settings-dashboard.css` into the page's
+  `css/` for both `dist/` outputs.

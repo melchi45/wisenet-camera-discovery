@@ -1,14 +1,3 @@
-// vis@4.20.1-SNAPSHOT (window.ts's `import * as vis from 'vis'`) has no
-// .d.ts of its own and no @types/vis package for this old a version —
-// deliberately `any`-typed rather than hand-typing its API surface, same
-// "first TypeScript pass" scope note as this file's other entries (see
-// tsconfig.base.json). moment/moment-timezone ship their own real .d.ts
-// files and need no shim here.
-declare module 'vis' {
-  const vis: any;
-  export = vis;
-}
-
 // scripts/socket.ts's own `var socket = {...}` (see its declaration there)
 // — loaded as a separate classic <script> tag in window.html, before
 // window.js. Under the old single `tsc -p tsconfig.extension.json`

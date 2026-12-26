@@ -252,6 +252,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.4.0 (on `main`)
+
+- **The old page is gone** (ROADMAP M1, M4, [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)): `src/shared/` and the `vis`, `moment` and `moment-timezone`
+  packages are removed, and `npm run build` builds the web page once. The page people see is the same.
+
 ### v1.4.0 (next release, on `main` after v1.3.5)
 
 **New in the window**
@@ -386,10 +391,10 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Sending side; retries | Proposed |
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
-| [M1](ROADMAP.md#m1-retire-srcshared) | Maintenance | Foundation | Retire `src/shared/` (the legacy page kept as the test baseline) | When to remove it (after a release) | 🔶 Steps 1 and 2 done ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74)) |
+| M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, after v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | `CLAUDE.md`: what can move | 🔶 `MEMORY.md` done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)) |
-| [M4](ROADMAP.md#m4-replace-dated-libraries) | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | Goes with M1 | 🔶 Shipped page done, v1.4.0 ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); package removal proposed |
+| M4 | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | — | ✅ Done, v1.4.0 ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); packages removed after it ([PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | [M5](ROADMAP.md#m5-stricter-type-checking-and-a-linter) | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | Linter and rules | 🔶 `strict` done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)); linter proposed |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
@@ -470,11 +475,10 @@ npm run build
 
 | script | does |
 | --- | --- |
-| `npm run build` | compiles both TypeScript targets, assembles `dist/chrome-extension/` + `dist/nodejs/`, then overlays both with the `src/shared-v2/` UI (chains `build:shared-v2` below) — a single `npm run build` now produces the actual shipped output |
-| `npm run build:no-shared-v2` | same as `npm run build`, minus the `build:shared-v2` overlay step — `src/shared/`'s own output, unmasked; useful for verifying a `src/shared/`-only change in isolation |
-| `npm run build:extension` | just the chrome-extension compile steps — `tsc` for `background.ts`/`socket.ts`, a separate `tsc --noEmit` type-check for `window.ts`, then `vite build` to bundle `window.ts` (+ its `vis`/`moment`/`moment-timezone` imports) into one `window.js` (compile-only, no assembly) |
+| `npm run build` | everything: compiles the TypeScript, builds the web page once and assembles `dist/chrome-extension/` + `dist/nodejs/` |
+| `npm run build:extension` | just the chrome-extension compile steps — `background.ts`, `socket.ts`, and the web page's type check and Vite bundle (compile-only, no assembly) |
 | `npm run build:node` | just `tsc -p tsconfig.node.json` (compile-only, no assembly) |
-| `npm run build:shared-v2` | builds `src/shared-v2/` (see below) to `dist/shared-v2-preview/`, and — if `dist/chrome-extension/`/`dist/nodejs/examples/public/` already exist — overwrites their shared web assets too |
+| `npm run build:shared-v2` | only the web page: rebuilds `dist/shared-v2-preview/` and copies it into the outputs that already exist |
 | `npm run build:shared-v2:dev` | same as `build:shared-v2`, unminified (`vite build --mode development`) for readable browser debugging — sourcemaps are on for both |
 | `npm run clean` | removes `dist/` and the `build/` intermediate |
 | `npm run start` | assembles just `dist/nodejs/` (`node scripts/build.js node`, skipping the chrome-extension side) then runs its [example HTTP(S)/WebSocket server](src/nodejs/README.md#example-server) on `:8080`/`:8443` |
@@ -509,8 +513,8 @@ shared wire-format implementation instead:
 ```
 
 * **Chrome extension** (`src/chrome-extension/` — `manifest.json`,
-  `background.ts`, `native-host/`, `icons/` — plus `src/shared/` —
-  `window.html`/`window.ts`/`scripts/socket.ts`/`css/`, shared with the
+  `background.ts`, `native-host/`, `icons/` — plus the web page in
+  `src/shared-v2/` and `src/common/`, shared with the
   Node.js example server below) — a browser extension you load unpacked;
   discovery runs automatically in the background by default. See "Chrome
   extension" below.
@@ -541,7 +545,8 @@ compiles to under `dist/`):
 * `src/nodejs/`: a standalone Node.js port of the discovery protocol,
   published independently of this extension — see
   [src/nodejs/README.md](src/nodejs/README.md).
-* `src/shared/window.ts`: GUI script for window.html.
+* `src/shared-v2/`: the web page (`window.html`, `window.ts`, `modules/`), written from the spec in
+  [docs/window-ui/](docs/window-ui/). `npm run build:shared-v2:dev` builds it unminified for debugging.
 * `src/component/switch/`: reusable On/Off, Text1/Text2, and N-way switch UI component,
   used for every toggle-looking control in `window.html` (dark mode, HTTP/HTTPS, Live/Playback,
   Playback range, SUNAPI On/Off) — see [docs/switch-component/DESIGN.md](docs/switch-component/DESIGN.md).
@@ -551,20 +556,6 @@ compiles to under `dist/`):
 * `src/component/calendar/`: reusable month-view calendar UI component (day highlighting, day
   click), used by `src/shared-v2/`'s Playback panel when SUNAPI is On — see
   [docs/calendar-component/DESIGN.md](docs/calendar-component/DESIGN.md).
-* `src/shared-v2/`: a from-scratch, independently-written reimplementation of `src/shared/`'s
-  `window.html`/`window.ts`, built directly from a full spec (`docs/window-ui/`). Builds to
-  `dist/shared-v2-preview/` via `npm run build:shared-v2`, and — run after the main build — that
-  same command also overwrites the real `dist/chrome-extension/`/`dist/nodejs/` outputs above with
-  its `window.html`/`window.js`/`scripts/socket.js`/`css/calendar.css`. `npm run build` already
-  chains both in the right order (`node scripts/build.js && node scripts/build.js shared-v2`), so
-  this is normally automatic — `build:shared-v2` only needs running by hand afterward if you're
-  iterating on `src/shared-v2/` alone and don't want to redo the (slower) full build each time. See
-  [docs/window-ui/MRD.md](docs/window-ui/MRD.md) for why the source tree stays parallel even though
-  the build output no longer does, and `CLAUDE.md` for how to build/test it. `npm run
-  build:shared-v2:dev` (same assembly, `vite build --mode development`) skips minification for
-  browser debugging — both scripts always emit a `window.js.map`, so DevTools' Sources panel shows
-  the original `src/shared-v2/modules/*.ts` files either way; see `docs/window-ui/DESIGN.md`'s
-  "Build wiring" section.
 
 ## Discovery result views: table or star topology
 
@@ -601,7 +592,7 @@ certificate warning. The Chrome extension also offers an opt-in "Bypass Untruste
 HTTPS request instead — see [docs/native-https-proxy/PRD.md](docs/native-https-proxy/PRD.md) for
 when to use it and [docs/native-https-proxy/DESIGN.md](docs/native-https-proxy/DESIGN.md) for how
 it works.
-* `src/shared/window.html`: GUI — optional; only needed if you want to
+* `src/shared-v2/window.html`: GUI — optional; only needed if you want to
   see discovery results or run discovery manually (see below).
 
 ## Debugging: verbose per-device discovery logging

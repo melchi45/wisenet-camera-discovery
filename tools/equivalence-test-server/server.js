@@ -1,17 +1,9 @@
 #!/usr/bin/env node
-// Generic static-file + WS /discover server used by the Playwright
-// equivalence suite (tests/window-ui-equivalence/) to serve BOTH the
-// original page (dist/nodejs/examples/public/) and the new one
-// (dist/shared-v2-preview/) on separate ports, with identical fixture
-// discovery data pushed over WS -- see src/common/scripts/socket.ts's
-// WebSocket transport (reused unmodified by both pages) for the exact
-// message shape this replays ({type: "device", device: {...}}).
-//
-// Real UDP broadcast discovery (src/nodejs/examples/server.ts's own
-// UDPDiscovery-backed server) doesn't work from this sandbox (see
-// CLAUDE.md's WSL2 networking note) and would be nondeterministic even if
-// it did -- fixed fixture devices here give both pages the exact same
-// discovery data, which is what an equivalence test actually needs.
+// Static-file + WS /discover server for the page's Playwright suite
+// (tests/window-ui-equivalence/). It pushes fixed fixture devices over WS, in
+// the shape src/common/scripts/socket.ts's WebSocket transport expects
+// ({type: "device", device: {...}}): real UDP broadcast discovery doesn't
+// work in a sandbox (CLAUDE.md's WSL2 networking note) and isn't repeatable.
 //
 // Usage: node tools/equivalence-test-server/server.js <publicDir> <port> <mockSunapiPort>
 

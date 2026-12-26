@@ -100,6 +100,5 @@ exception, same as the live search.
 - `src/shared-v2/modules/helpers.ts`'s `appendLogPanelLine()` — hands the trimmed-off head to
   `appendToArchive()` instead of discarding it (see `../textarea-search-component/DESIGN.md`'s
   matching entry for that file).
-- `scripts/build.js` — `buildSharedV2()` copies `log-archive.css` into `dist/shared-v2-preview/css/`,
-  and its final overwrite loop propagates it into `dist/chrome-extension/`/
-  `dist/nodejs/examples/public/`'s `css/` — same pattern as `textarea-search.css`.
+- `scripts/build.js` — `COMPONENT_CSS` lists `log-archive`, so `buildWebPage()` copies `log-archive.css` into the page's
+  `css/` for both `dist/` outputs.

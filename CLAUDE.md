@@ -8,8 +8,7 @@ WiseNet/Hanwha Chrome IP Installer — a Chrome extension (`dist/chrome-extensio
 unpacked") for discovering and viewing Wisenet cameras/NVRs, plus a standalone Node.js UDP
 discovery package (`dist/nodejs/`, `wisenet-udp-discovery` on npm). Both consumers share the
 same SUNAPI wire-format implementation (`src/sunapi/`) and, since the dual-target UI change, the
-same web front end (`src/shared-v2/`, with `src/common/`; `src/shared/` is the old page, kept only as a
-test baseline) — see
+same web front end (`src/shared-v2/`, with `src/common/`) — see
 [docs/architecture.md](docs/architecture.md) for the full write-up before touching either.
 
 TypeScript sources live under `src/`; `dist/` and `build/` are generated/gitignored — always
@@ -19,33 +18,15 @@ rebuild after pulling.
 
 ```bash
 npm install
-npm run build              # both dist/chrome-extension/ and dist/nodejs/, THEN chains build:shared-v2 below --
-                            # a plain `npm run build` already produces the real shipped output
-npm run build:no-shared-v2 # same as npm run build, minus the build:shared-v2 chain -- src/shared/'s own
-                            # output, unmasked; use this (not plain `npm run build`) to verify a src/shared/-
-                            # only change in isolation, since build:shared-v2 would otherwise immediately
-                            # overwrite it -- see the shared-window skill's own "Caveat"
-npm run build:extension    # just the extension side (background.ts + shared window.ts/socket.ts + Vite bundle)
+npm run build              # everything: dist/chrome-extension/, dist/nodejs/ and dist/shared-v2-preview/ (the web page
+                            # alone, which the Playwright suite serves)
+npm run build:extension    # compile only, no assembly: background.ts, socket.ts and the Vite bundle
 npm run build:node         # just tsc -p tsconfig.node.json
-npm run build:shared-v2    # builds src/shared-v2/ to dist/shared-v2-preview/, and (if dist/chrome-extension/ or
-                            # dist/nodejs/examples/public/ already exist) also overwrites their window.html/
-                            # window.js/scripts/socket.js/css/calendar.css/css/event-timeline.css/
-                            # css/split-layout.css/css/textarea-search.css with it --
-                            # must run AFTER a dist/chrome-extension//dist/nodejs/ assemble to have anything to
-                            # overwrite; `npm run build` already does this automatically (see above) -- run this
-                            # on its own only when iterating on src/shared-v2/ alone, to skip redoing the
-                            # (slower) full build every time. Does NOT re-copy external-lib/ (including the
-                            # vendored @melchi45/rtsp-over-websocket player bundle) or the shared css/switch.css
-                            # /window.css/table.css/disclosure.css/modal.css -- those are only refreshed by a
-                            # full assemble (`npm run build:no-shared-v2` or plain `npm run build`). A
-                            # rtsp-over-websocket-only change needs that full assemble FIRST (to pick up the new
-                            # node_modules/@melchi45/rtsp-over-websocket/dist/player/*.js), THEN build:shared-v2
-                            # again on top of it (to restore src/shared-v2/'s own window.js, which the full
-                            # assemble alone would leave on the old src/shared/ build) -- see MEMORY.md
+npm run build:shared-v2    # only the web page: rebuilds dist/shared-v2-preview/ and copies it into the outputs that
+                            # already exist. Quicker than a full build while working on src/shared-v2/
 npm run build:shared-v2:dev # same as build:shared-v2, unminified (vite build --mode development) --
                             # for browser debugging; sourcemaps are on for both, see below
-npm run start               # builds dist/nodejs/, then dist/shared-v2-preview/ (overwriting dist/nodejs/'s shared
-                             # web assets per the above), then runs the example server (http://localhost:8080/)
+npm run start               # builds dist/nodejs/, then runs the example server (http://localhost:8080/)
 npm run clean               # removes dist/ and build/
 npm run test:unit           # builds dist/nodejs/ + build/node/, then node:test over tests/sunapi/ and tests/unit/
                             # (SUNAPI wire format, SIP call status channel, native-host WS Digest proxy) --
@@ -119,7 +100,7 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   network isn't on the same broadcast domain as your physical LAN, so `dgram`/native UDP either
   finds nothing or fails to bind at all, with no useful error either way. See `README.md`'s
   networking note for the full explanation.
-- **`src/shared/` changes affect both `dist/` outputs** — `npm run build` builds both; don't
+- **Web page changes affect both `dist/` outputs** — `npm run build` builds both; don't
   assume a fix verified only against the extension (or only against the example server) is done.
   See `docs/architecture.md`'s own closing note.
 - **`npm install` fails with `EALLOWREMOTE` on a fresh clone**: `@melchi45/rtsp-over-websocket`
@@ -151,13 +132,13 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
 - See [`MEMORY.md`](MEMORY.md) for non-obvious past decisions and bugs found/fixed in this repo. It is
   the index; the entries are in `docs/memory/<area>.md`. A new entry goes at the end of its area's file
   **and** into the index (`npm run test:unit` checks that they match).
-- **Every `src/shared/` change updates `docs/architecture.md` in the same change, not just the
-  first change of a session.** This applies per-edit, not per-conversation — a session that
-  touches `window.ts`/`window.html`/`window.css` five separate times needs `docs/architecture.md`
-  (and a `MEMORY.md` entry, for anything non-obvious) updated five times, not once at the start
-  and then treated as covered for the rest. Do not report a `src/shared/` change as finished
-  without having done this for that specific change — see the `shared-window` skill for the full
-  checklist.
+- **Every `src/common/` or `examples/server.ts` change updates `docs/architecture.md`, and every
+  `src/shared-v2/` change updates `docs/window-ui/`, in the same change.** This applies per edit, not
+  per conversation, and includes a memory entry for anything non-obvious. The `shared-window` and
+  `window-ui` skills have the checklists.
+- Where a doc, comment or memory entry names `src/shared/`, "the original", "the legacy page" or "the old
+  page", it means the page that `src/shared-v2/` replaced. It was removed on 2026-12-26 (ROADMAP M1); read
+  it with `git show v1.3.5:src/shared/window.ts`.
 - The discovery result panel has a Table/Star Topology toggle with a Group by selector
   (`#discovery_view_type`/`#discovery_topology_group_by` in `window.html`,
   `renderDiscoveryTopology()` in `window.ts`) — read
@@ -239,49 +220,22 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   vendored `vis` package's `vis.Timeline` used here previously. Read
   [`docs/event-timeline-component/`](docs/event-timeline-component/) (MRD/PRD/SRS/DESIGN/TC) before
   changing its zoom/pan/row/coloring behavior. Star Topology uses
-  `vis-network` (`docs/star-topology/`); `vis` and `moment` remain only for `src/shared/`.
-- `src/common/` holds what both pages use: `scripts/` (`socket.ts`, the native host's SUNAPI and WebSocket
-  clients, `legacy-globals-bridge.js`, `player-extension-ids.json`), `css/` (`window`, `table`, `modal`) and
-  `types/`. A change there ships, unlike one in `src/shared/`, and needs `docs/architecture.md` updated too.
-- `src/shared-v2/` is a from-scratch, independently-written reimplementation of `src/shared/`'s
-  `window.html`/`window.ts`, built directly from a full SDD spec — read
-  [`docs/window-ui/`](docs/window-ui/) (MRD/PRD/SRS/DESIGN/TC) before touching it; the
-  [`window-ui`](.claude/skills/window-ui/SKILL.md) skill (mirroring `src/shared/`'s
-  `shared-window` skill) has the full before/after checklist. `src/shared-v2/vite.config.ts` sets
-  `sourcemap: true` unconditionally, so `npm run build:shared-v2`/`build:shared-v2:dev` both emit
-  a `window.js.map` — the browser debugger steps through the original `src/shared-v2/modules/*.ts`
-  either way; `build:shared-v2:dev` additionally skips minification (`--mode development`) for
-  fully readable output, same pattern as `@melchi45/rtsp-over-websocket`'s own
-  `build:player`/`build:player:dev`. `src/shared/`
-  itself is untouched (still a separate source tree — `build:shared-v2` still has its own build
-  target, `src/shared-v2/tsconfig.window.json`/`vite.config.ts`), but its **build output is no
-  longer isolated**: plain `npm run build` now chains `build:shared-v2` as its own last step
-  (`node scripts/build.js && node scripts/build.js shared-v2` — this was requested directly by the
-  user, since forgetting the second command otherwise silently ships the old `src/shared/` UI), so
-  `dist/chrome-extension/`'s and `dist/nodejs/examples/public/`'s `window.html`/`window.js`/
-  `window.js.map`/`scripts/socket.js` (and `css/calendar.css`/`css/event-timeline.css`) end up
-  overwritten with the `src/shared-v2/` build automatically — see `scripts/build.js`'s
-  `buildSharedV2()` and `docs/window-ui/MRD.md`'s History (this reverses that doc's original
-  "parallel, not in-place" call, per explicit user instruction). Running `npm run build:shared-v2`
-  again by hand afterward (e.g. while iterating on `src/shared-v2/` alone, to skip redoing the
-  slower full build each time) still works the same way it always did — it's just no longer
-  *required* as a second manual step after a plain `npm run build`. `npm run start` still chains
-  its own node-only build + `build:shared-v2` independently (`node scripts/build.js node && node
-  scripts/build.js shared-v2`), unaffected by this. A standalone `npm run build:shared-v2` (no prior
-  `npm run build`) still just produces the side, non-shipping `dist/shared-v2-preview/` alone,
-  unharmed. Verified against the original for functional equivalence by `tests/window-ui-equivalence/`
-  (Playwright; run `npx playwright test`, needs `npm run build` first — the old side is
-  `dist/legacy-preview/`, a copy of the untouched `src/shared/` page that `scripts/build.js` keeps aside,
-  because `dist/nodejs/examples/public/` itself holds the `src/shared-v2/` page after `npm run build`), backed by
-  `tools/mock-sunapi-server/`
-  (canned SUNAPI responses) and `tools/equivalence-test-server/` (serves either page + a fixture WS
-  `/discover` feed). A handful of intentional, documented deviations from the original's behavior
-  exist (e.g. two real legacy crash bugs are *not* reproduced) — see `docs/window-ui/DESIGN.md`'s
-  "Deviations from legacy behavior" and the corresponding test cases in
-  `docs/window-ui/TC.md`/`tests/window-ui-equivalence/` before assuming a mismatch is a new bug
-  rather than a known, asserted-on-purpose asymmetry. That suite only drives the nodejs runtime
-  target (`IS_EXTENSION=false`); the extension-only paths (native host, certificate bypass, `chrome.*`
-  APIs, web demo bridge) are covered by `tests/extension/` (`docs/window-ui/TC.md` "Extension target").
+  `vis-network` (`docs/star-topology/`).
+- `src/common/` holds the parts of the web page outside its bundle or shared with other code: `scripts/`
+  (`socket.ts`, the native host's SUNAPI and WebSocket clients, `legacy-globals-bridge.js`,
+  `player-extension-ids.json`), `css/` (`window`, `table`, `modal`) and `types/`.
+- `src/shared-v2/` is the web page (`window.html`, `window.ts`, `modules/`), written from a full SDD spec —
+  read [`docs/window-ui/`](docs/window-ui/) (MRD/PRD/SRS/DESIGN/TC) before touching it; the
+  [`window-ui`](.claude/skills/window-ui/SKILL.md) skill has the full before/after checklist.
+  Sourcemaps are always on, so the browser debugger steps through `src/shared-v2/modules/*.ts`;
+  `build:shared-v2:dev` also skips minification. `scripts/build.js`'s `buildWebPage()` builds it once and
+  copies it into both outputs.
+- `tests/window-ui-equivalence/` (Playwright, `npm run test:equivalence`, needs `npm run build` first)
+  checks the page with fixed expectations, backed by `tools/mock-sunapi-server/` (canned SUNAPI responses)
+  and `tools/equivalence-test-server/` (serves the page + a fixture WS `/discover` feed). It used to
+  compare the page with the original one, hence the name. It drives the nodejs runtime only
+  (`IS_EXTENSION=false`); the extension-only paths (native host, certificate bypass, `chrome.*` APIs, web
+  demo bridge) are covered by `tests/extension/`. See `docs/window-ui/TC.md`.
 - The four log panels (Debug Information/Discovery/RTSP/ONVIF Information) are no longer in
   `#control-panel`: they sit under the video in `#log_dock`, inside a `#stage` wrapper that now carries
   the row-mode split (`src/shared-v2/modules/logDock.ts` + `split-layout.css`, SRS FR-2.8). They are
@@ -333,10 +287,7 @@ see [`src/chrome-extension/native-host/README.md`](src/chrome-extension/native-h
   [`docs/i18n-component/`](docs/i18n-component/) (MRD/PRD/SRS/DESIGN/TC) before changing it.
 - Playback + SUNAPI On shows a Calendar-driven search flow (Language/Rule pickers feeding
   `eventrules.cgi`, a month calendar highlighting days with recordings, day-click → automatic
-  Overlapped Id/Timeline search) instead of the manual date-range flow. This is `src/shared-v2/`-
-  only in *source* (no equivalent code in `src/shared/`), but since `npm run build:shared-v2`
-  overwrites the shipped `dist/` outputs (see above), it's what actually ships in
-  `dist/chrome-extension/`/`dist/nodejs/` once that step has run. Read
+  Overlapped Id/Timeline search) instead of the manual date-range flow. Read
   [`docs/window-ui/SRS.md`](docs/window-ui/SRS.md)'s FR-7.8 and
   [`docs/calendar-component/`](docs/calendar-component/) (MRD/PRD/SRS/DESIGN/TC, the new
   `src/component/calendar/` this uses) before touching `src/shared-v2/modules/playbackCalendar.ts`

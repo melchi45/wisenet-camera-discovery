@@ -110,5 +110,5 @@ duplicate.
   rel="stylesheet" href="css/switch.css">` tag.
 - `src/shared/window.ts` — the 5 `mountSwitch()` calls in the `DOMContentLoaded` setup block, plus
   `search_timeline_by_range()` reading through the timeline-range switch's controller.
-- `scripts/build.js` — `copySharedWebAssets()` copies `switch.css` into both `dist/` outputs' `css/`
-  directory, same as the other shared CSS files.
+- `scripts/build.js` — `COMPONENT_CSS` lists `switch`, so `buildWebPage()` copies `switch.css` into the page's
+  `css/` for both `dist/` outputs.

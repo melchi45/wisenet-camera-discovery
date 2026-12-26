@@ -1,7 +1,7 @@
 'use strict';
 
 // src/shared-v2/modules/fixedOffsetTime.ts replaced `moment` in the shipped
-// page (ROADMAP M4): same results as `moment`, which src/shared/ still uses.
+// page (ROADMAP M4): same results as `moment`.
 
 const test = require('node:test');
 const assert = require('node:assert');

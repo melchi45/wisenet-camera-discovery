@@ -623,7 +623,5 @@ no longer present in the live target at all.
 - `src/component/disclosure/disclosure.css` — unrelated, independent fix bundled into the same
   change: `.disclosure-chevron { order: 1; }` so the chevron always renders rightmost in the
   summary row, regardless of DOM order relative to header controls.
-- `scripts/build.js` — `buildSharedV2()` copies `textarea-search.css` into
-  `dist/shared-v2-preview/css/`, and its final overwrite loop propagates that same file into
-  `dist/chrome-extension/`/`dist/nodejs/examples/public/`'s `css/` — same pattern as
-  `split-layout.css`/`calendar.css`/`event-timeline.css`.
+- `scripts/build.js` — `COMPONENT_CSS` lists `textarea-search`, so `buildWebPage()` copies `textarea-search.css` into the page's
+  `css/` for both `dist/` outputs.

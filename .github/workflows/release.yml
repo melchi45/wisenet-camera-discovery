@@ -128,17 +128,11 @@ jobs:
       # it. The slower Playwright equivalence suite runs in ci.yml on every
       # push/PR instead, so it has already gated whatever commit this tag
       # points at; re-running it here would only duplicate that at release time.
-      # Must stay BEFORE the build: test:unit rebuilds dist/nodejs/ with the old
-      # src/shared/ page, which the npm package would then ship.
+      # Before the build, because test:unit rebuilds dist/nodejs/ itself.
       - name: Unit tests (src/sunapi/ wire format)
         run: npm run test:unit
 
-      # Builds BOTH dist/chrome-extension/ and dist/nodejs/, then overlays
-      # both with the src/shared-v2/ UI rewrite — see CLAUDE.md's
-      # "src/shared-v2/ ... build output is no longer isolated" note.
-      # Without the overlay, both distributables would ship the old
-      # src/shared/ UI.
-      - name: Build dist/chrome-extension/ + dist/nodejs/ (+ src/shared-v2/ UI overlay)
+      - name: Build dist/chrome-extension/ + dist/nodejs/
         run: npm run build
 
       - name: Zip dist/chrome-extension/
