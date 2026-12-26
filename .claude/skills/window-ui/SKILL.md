@@ -16,7 +16,8 @@ some behaviour by comparing with it (`git show v1.3.5:src/shared/window.ts`).
 
 ## Before touching `src/shared-v2/`
 
-Read `docs/window-ui/DESIGN.md` first, in particular:
+Read the part's section in [`docs/page-notes.md`](../../../docs/page-notes.md), then `docs/window-ui/DESIGN.md`,
+in particular:
 
 - "Deviations from legacy behavior" — where the page behaves differently from the original on purpose, and
   why. Don't "fix" one of these back; `tests/window-ui-equivalence/` asserts them.

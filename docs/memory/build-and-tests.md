@@ -519,3 +519,10 @@ reformat would touch every file and hide the history of each line.
   `background.ts`. Do not add it only to silence the rule.
 - The first run found no bugs, only unused code.
 - A new `.ts` file under `src/` that no `tsconfig` includes fails the lint with a parsing error.
+
+## CLAUDE.md keeps the rules, docs/ keeps the explanations (2026-12-27)
+
+ROADMAP M3. `CLAUDE.md` went from 25 KB to about 9 KB. The explanations moved word for word to
+`docs/page-notes.md` and `docs/environment-gotchas.md`. What stays is what does harm when it is not known
+in time: the "Never" list and one line per environment problem. The old memory entries all stay, because
+only the index is read by default.
