@@ -48,6 +48,7 @@
     "@types/chrome": "^0.0.280",
     "@types/node": "^22.0.0",
     "@types/ws": "^8.18.1",
+    "esbuild": "^0.25.12",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "moment": "^2.31.0",

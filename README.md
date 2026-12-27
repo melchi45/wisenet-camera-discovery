@@ -48,7 +48,7 @@ C:\WisenetIPInstaller\1.3.4\
 ├── background.js
 ├── window.html
 ├── window.js
-├── css\  external-lib\  icons\  scripts\  sunapi\
+├── css\  external-lib\  icons\  scripts\
 └── native-host\       ← install-host.ps1 / install-host.sh (step 5)
 ```
 
@@ -252,13 +252,6 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.4.0 (on `main`)
-
-- **The old page is gone** (ROADMAP M1, M4, [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)): `src/shared/` and the `vis`, `moment` and `moment-timezone`
-  packages are removed, and `npm run build` builds the web page once. The page people see is the same.
-- **Linter** (ROADMAP M5, [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)): `npm run lint` (ESLint, bug-finding rules only) runs in CI. No change to the page.
-- **Shorter `CLAUDE.md`** (ROADMAP M3, [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)): the explanations moved to `docs/page-notes.md` and `docs/environment-gotchas.md`.
-
 ### v1.4.0 (next release, on `main` after v1.3.5)
 
 **New in the window**
@@ -284,6 +277,9 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 **Fixes**
 
+- **Fixed: discovery found nothing when the extension was installed from the release zip** ([PR #78](https://github.com/melchi45/wisenet-camera-discovery/pull/78)): the native
+  host needs the `ws` package, which was not in the zip, so it exited at once. Releases up to v1.3.5 have
+  this problem; builds from source did not. Workaround for them: run `npm install ws` in the extracted `native-host` folder.
 - **Message dialogs show text from the camera as plain text** (PR #71), not as HTML.
 - **Fixed: HTTPS cameras on a port other than 443** (extension, PR #70): the connection no longer falls back to HTTP.
 - **Fixed: the npm package shipped the old web page** ([PR #72](https://github.com/melchi45/wisenet-camera-discovery/pull/72)): the release workflow ran the unit tests after the
@@ -311,11 +307,15 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   `GH_PACKAGES_TOKEN` as a *Dependabot* secret too (`.github/dependabot.yml`).
 - **Windows CI** (ROADMAP M6, PR #63): every push also builds and runs the unit tests on Windows, and installs,
   starts and uninstalls the native host there and on Linux.
-- **Stricter type checking** (ROADMAP M5, PR #62, #68): everything except the legacy `src/shared/` compiles with `strict`.
+- **Stricter type checking** (ROADMAP M5, PR #62, #68): everything compiles with `strict`.
 - **Extension tests** (ROADMAP M2, PR #70): the built extension runs in Chromium with its native host on every push.
 - **Dated libraries** (ROADMAP M4, PR #64): Star Topology uses the maintained `vis-network` instead of `vis`, and
   Playback no longer needs `moment`.
 - **Project memory split** (ROADMAP M3, PR #69): `MEMORY.md` is an index of `docs/memory/<area>.md`.
+- **The old page is gone** (ROADMAP M1, M4, [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)): `src/shared/` and the `vis`, `moment` and `moment-timezone`
+  packages are removed, and `npm run build` builds the web page once. The page people see is the same.
+- **Linter** (ROADMAP M5, [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)): `npm run lint` (ESLint, bug-finding rules only) runs in CI. No change to the page.
+- **Shorter `CLAUDE.md`** (ROADMAP M3, [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)): the explanations moved to `docs/page-notes.md` and `docs/environment-gotchas.md`.
 
 ### Released
 
@@ -393,11 +393,11 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Sending side; retries | Proposed |
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
-| M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, after v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
+| M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
-| M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done: `MEMORY.md` in v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)), `CLAUDE.md` on `main` ([PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |
-| M4 | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | — | ✅ Done, v1.4.0 ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); packages removed after it ([PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
-| M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done: `strict` in v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)), linter on `main` ([PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
+| M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69), [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |
+| M4 | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | — | ✅ Done, v1.4.0 ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
+| M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68), [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
@@ -485,11 +485,10 @@ npm run build
 | `npm run clean` | removes `dist/` and the `build/` intermediate |
 | `npm run start` | assembles just `dist/nodejs/` (`node scripts/build.js node`, skipping the chrome-extension side) then runs its [example HTTP(S)/WebSocket server](src/nodejs/README.md#example-server) on `:8080`/`:8443` |
 
-`src/sunapi/` (the shared SUNAPI wire-format implementation) is compiled
-once and copied into **both** `dist/chrome-extension/sunapi/` and
-`dist/nodejs/sunapi/` — each `dist/` output has to be independently
-self-contained (one gets "Load unpacked" or zipped, the other gets
-`npm publish`ed), so neither points outside itself at a shared `sunapi/`.
+Each `dist/` output has to be independently self-contained (one gets "Load
+unpacked" or zipped, the other gets `npm publish`ed). `src/sunapi/` (the shared
+SUNAPI wire-format implementation) is therefore copied into `dist/nodejs/sunapi/`,
+and bundled into the extension's native host together with the `ws` package.
 See [src/sunapi/README.md](src/sunapi/README.md).
 
 ## Two ways to run UDP discovery
