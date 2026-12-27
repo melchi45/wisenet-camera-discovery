@@ -198,12 +198,7 @@ which, and what happens to the extension and the web demo.
 
 ## Maintenance
 
-### M3. Split `MEMORY.md` and `CLAUDE.md`
-
-Done: `MEMORY.md` is an index of `docs/memory/<area>.md`; no entry was removed.
-
-Still open: `CLAUDE.md` (about 320 lines, loaded into every agent session). Undecided: which of its
-rules can move to the component docs, and whether old memory entries can go.
+Nothing open: M1–M7 are done (see the README table).
 
 ## Distribution
 

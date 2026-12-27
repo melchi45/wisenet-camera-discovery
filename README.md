@@ -257,6 +257,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **The old page is gone** (ROADMAP M1, M4, [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)): `src/shared/` and the `vis`, `moment` and `moment-timezone`
   packages are removed, and `npm run build` builds the web page once. The page people see is the same.
 - **Linter** (ROADMAP M5, [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)): `npm run lint` (ESLint, bug-finding rules only) runs in CI. No change to the page.
+- **Shorter `CLAUDE.md`** (ROADMAP M3, [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)): the explanations moved to `docs/page-notes.md` and `docs/environment-gotchas.md`.
 
 ### v1.4.0 (next release, on `main` after v1.3.5)
 
@@ -394,7 +395,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, after v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
-| [M3](ROADMAP.md#m3-split-memorymd-and-claudemd) | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | `CLAUDE.md`: what can move | 🔶 `MEMORY.md` done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)) |
+| M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done: `MEMORY.md` in v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69)), `CLAUDE.md` on `main` ([PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |
 | M4 | Maintenance | Foundation | Replace dated libraries: `vis` → `vis-network`, `moment` → `Intl` | — | ✅ Done, v1.4.0 ([PR #64](https://github.com/melchi45/wisenet-camera-discovery/pull/64)); packages removed after it ([PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done: `strict` in v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68)), linter on `main` ([PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
@@ -467,7 +468,7 @@ and again after pulling any change to `src/`:
 
 ```bash
 # one-time per machine — @melchi45/rtsp-over-websocket is a private
-# GitHub Packages dependency; see CLAUDE.md's "Environment gotchas"
+# GitHub Packages dependency; see docs/environment-gotchas.md
 node scripts/setup-github-packages-auth.js <your GitHub PAT>
 
 npm install
