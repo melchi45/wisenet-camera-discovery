@@ -230,13 +230,16 @@ the package should be public.
 
 ### S1. Vulnerable dependencies of the player package
 
-`npm audit --omit=dev` reports two, both coming through `@melchi45/rtsp-over-websocket`:
+`fast-xml-parser` is done: the published player 1.1.21 already contains a fixed version, and
+`package-lock.json` no longer pins the vulnerable 5.11.1. Open:
 
-- `three@0.84.0` (pinned exactly): **high**, no fixed version in that range. The player uses it
-  for its 3D fisheye views (`src/player/util/FishEye3D.ts`, `FishEye3DMulti.ts`), so it backs the
-  Dewarp menu (window-ui SRS FR-6.14).
-- `fast-xml-parser@5.11.1`: moderate (ReDoS-class), fixed in a newer 5.x.
+- `three@0.84.0` (**high**, GHSA-fq6p-x6j3-cmmq: denial of service in parsing `rgb()`/`hsl()` color
+  strings, fixed in 0.125.0). `npm audit` here **no longer reports it**, because since 1.1.21 it is a
+  devDependency of the player, but its code is still bundled into `rtsp-over-websocket.esm.js` and so
+  ships in the extension. Only `Fisheye3D` and `Fisheye3DMulti` (`src/player/util/`) use it; neither
+  the player nor this page creates them. The Dewarp menu (window-ui SRS FR-6.14) draws with its own
+  `FisheyeDewarpView`, without `three`.
 
-Both are fixed in the player repository, then picked up here by a version bump. Undecided: whether
-to upgrade `three` (a large jump in its API) or replace it, and how the Dewarp views are
-re-verified on a real fisheye camera.
+To be fixed in the player repository, then picked up here by a version bump. Undecided: whether to
+remove the two classes, and `three` with them (they are exported, so another user of the package
+could depend on them), or to upgrade `three` (a large jump in its API).

@@ -662,3 +662,15 @@ where both tracks have data. Fixed in the package (its REQ-PLY-151), nothing in 
 - **A test browser and a real camera**: the camera sends HSTS, so `http://` becomes `https://`; Chromium then
   waits for a login dialog on the Digest 401 (Playwright: `httpCredentials`).
 - 1.1.21 also stops installing `express` and `three` with the player, hence the large `package-lock.json` diff.
+
+## `npm audit` does not show what the player bundles (2026-12-28)
+
+ROADMAP S1. The player's `dist/` is a Vite bundle, so the packages inside it are the ones installed when **it** was
+built. This repo's lock file and `npm audit` say nothing about them, in either direction:
+
+- `fast-xml-parser`: audit reported 5.11.1, but the published 1.1.21 already contained a fixed version. The player
+  repo doesn't track its `package-lock.json`, so its publish workflow installs the newest version in range. The
+  lock file bump here only clears the report; the extension's files don't change.
+- `three@0.84.0`: audit went quiet when it became a devDependency of the player, but it is still in the bundle.
+- To check, search the published `rtsp-over-websocket.esm.js` for code that only one version has. A player built
+  locally (the `node_modules` symlink) can hold older packages than the published one.
