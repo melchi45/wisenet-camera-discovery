@@ -345,4 +345,11 @@ export const id: Record<MessageKey, string> = {
   'network.column': 'Jaringan',
   'network.closed': 'Tertutup',
   'network.oldHost': 'Native host yang terdaftar lebih lama daripada ekstensi ini. Jalankan install-host di folder native-host versi ini, lalu mulai ulang browser.',
+
+  'tour.start': 'Mulai tur',
+  'tour.startTitle': 'Menampilkan video langsung kamera dalam daftar secara bergiliran. Masuk ke setiap kamera dengan pengguna dan kata sandi di kartu koneksi',
+  'tour.stop': 'Hentikan tur',
+  'tour.interval': 'Detik per kamera',
+  'tour.position': 'Tur {position}/{total}: {device}',
+  'tour.refused': 'Dilewati karena login ditolak: {count}',
 };

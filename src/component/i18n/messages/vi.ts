@@ -345,4 +345,11 @@ export const vi: Record<MessageKey, string> = {
   'network.column': 'Mạng',
   'network.closed': 'Đã đóng',
   'network.oldHost': 'Native host đã đăng ký cũ hơn tiện ích này. Hãy chạy install-host trong thư mục native-host của phiên bản này rồi khởi động lại trình duyệt.',
+
+  'tour.start': 'Bắt đầu tuần tra',
+  'tour.startTitle': 'Lần lượt hiển thị video trực tiếp của các camera trong danh sách. Đăng nhập từng camera bằng người dùng và mật khẩu trong thẻ kết nối',
+  'tour.stop': 'Dừng tuần tra',
+  'tour.interval': 'Số giây mỗi camera',
+  'tour.position': 'Tuần tra {position}/{total}: {device}',
+  'tour.refused': 'Bỏ qua do bị từ chối đăng nhập: {count}',
 };

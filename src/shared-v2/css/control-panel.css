@@ -608,3 +608,10 @@
 .dialog-table button + button {
   margin-left: 6px;
 }
+
+/* FR-2.17: the button and its seconds stay together when the toolbar wraps. */
+.tour-controls {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}

@@ -166,11 +166,6 @@ Install a trusted certificate on the camera, which fixes at the source the self-
 problem PR #49 works around on the web demo. Undecided: SUNAPI support (not confirmed yet), and
 where certificates come from.
 
-### F29. Camera tour
-
-Cycle through chosen cameras at an interval; a lighter alternative to F5. Undecided: interval and
-stream profile.
-
 ### F31. Evidence export
 
 Exported video carries a hash and the device/time details, so tampering can be checked. Extends F7.

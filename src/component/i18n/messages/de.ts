@@ -345,4 +345,11 @@ export const de: Record<MessageKey, string> = {
   'network.column': 'Netzwerk',
   'network.closed': 'Geschlossen',
   'network.oldHost': 'Der registrierte Native Host ist älter als diese Erweiterung. Führen Sie install-host im Ordner native-host dieser Version aus und starten Sie den Browser neu.',
+
+  'tour.start': 'Rundgang starten',
+  'tour.startTitle': 'Zeigt nacheinander das Live-Video der Kameras in der Liste. Meldet sich bei jeder mit Benutzer und Passwort der Verbindungskarte an',
+  'tour.stop': 'Rundgang beenden',
+  'tour.interval': 'Sekunden pro Kamera',
+  'tour.position': 'Rundgang {position}/{total}: {device}',
+  'tour.refused': 'Nach abgelehnter Anmeldung ausgelassen: {count}',
 };

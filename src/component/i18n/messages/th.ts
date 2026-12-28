@@ -345,4 +345,11 @@ export const th: Record<MessageKey, string> = {
   'network.column': 'เครือข่าย',
   'network.closed': 'ปิดอยู่',
   'network.oldHost': 'native host ที่ลงทะเบียนไว้เก่ากว่าส่วนขยายนี้ เรียกใช้ install-host ในโฟลเดอร์ native-host ของเวอร์ชันนี้ แล้วเริ่มเบราว์เซอร์ใหม่',
+
+  'tour.start': 'เริ่มวนดูกล้อง',
+  'tour.startTitle': 'แสดงวิดีโอสดของกล้องในรายการทีละตัว โดยเข้าสู่ระบบกล้องแต่ละตัวด้วยผู้ใช้และรหัสผ่านในการ์ดการเชื่อมต่อ',
+  'tour.stop': 'หยุดวนดูกล้อง',
+  'tour.interval': 'วินาทีต่อกล้อง',
+  'tour.position': 'วนดู {position}/{total}: {device}',
+  'tour.refused': 'ข้ามเพราะถูกปฏิเสธการเข้าสู่ระบบ: {count}',
 };

@@ -345,4 +345,11 @@ export const zhTW: Record<MessageKey, string> = {
   'network.column': '網路',
   'network.closed': '已關閉',
   'network.oldHost': '已註冊的 native host 版本比此擴充功能舊。請在此版本的 native-host 資料夾中執行 install-host,然後重新啟動瀏覽器。',
+
+  'tour.start': '開始巡視',
+  'tour.startTitle': '依序顯示清單中攝影機的即時影像。使用連線卡片中的使用者名稱和密碼登入每台攝影機',
+  'tour.stop': '停止巡視',
+  'tour.interval': '每台攝影機的秒數',
+  'tour.position': '巡視 {position}/{total}:{device}',
+  'tour.refused': '因登入被拒而排除:{count}',
 };

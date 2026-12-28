@@ -372,6 +372,14 @@ export const en = {
   'network.column': 'Network',
   'network.closed': 'Closed',
   'network.oldHost': 'The registered native host is older than this extension. Run install-host in this version\'s native-host folder, then restart the browser.',
+
+  // Camera tour
+  'tour.start': 'Start tour',
+  'tour.startTitle': 'Show the live video of the listed cameras one after another. Signs in to each with the user and password of the connection card',
+  'tour.stop': 'Stop tour',
+  'tour.interval': 'Seconds per camera',
+  'tour.position': 'Tour {position}/{total}: {device}',
+  'tour.refused': 'Left out after a refused login: {count}',
 } as const;
 
 export type MessageKey = keyof typeof en;

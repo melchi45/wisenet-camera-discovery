@@ -267,6 +267,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### After v1.5.1 (on `main`)
 
+- **Camera tour** (ROADMAP F29, [PR #94](https://github.com/melchi45/wisenet-camera-discovery/pull/94)): **Start tour** in the discovery list shows the live video of the listed cameras
+  one after another, 5 to 60 seconds each. A camera that refuses the login is left out, so its account isn't locked.
 - **Extension description and toolbar menu in 20 languages** (ROADMAP F9, [PR #93](https://github.com/melchi45/wisenet-camera-discovery/pull/93)), in the browser's language.
 
 ### v1.5.1 (2026-12-29)
@@ -445,7 +447,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, v1.5.1 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed |
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
 | F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
-| [F29](ROADMAP.md#f29-camera-tour) | Feature | Monitoring | Camera tour (cycle cameras) | Interval; stream profile | Proposed |
+| F29 | Feature | Monitoring | Camera tour (cycle cameras) | — | ✅ Done, after v1.5.1 ([PR #94](https://github.com/melchi45/wisenet-camera-discovery/pull/94)) |
 | F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed |

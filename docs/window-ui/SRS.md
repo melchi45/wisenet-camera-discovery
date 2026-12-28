@@ -168,6 +168,7 @@
 | 3.24 | 2026-12-28 | Youngho Kim | Added FR-2.15: "Check devices" reads model, firmware, storage, recording setup and clock of several devices (extension only, ROADMAP F4). FR-2.14 fills in the devices checked there. |
 | 3.25 | 2026-12-29 | Youngho Kim | FR-2.12: "No password". FR-2.14: security checks in the report (ROADMAP F26). |
 | 3.26 | 2026-12-29 | Youngho Kim | Added FR-2.16: "Test network" in the "Check devices" dialog (ROADMAP F25). |
+| 3.27 | 2026-12-29 | Youngho Kim | Added FR-2.17: camera tour (ROADMAP F29). |
 
 ## Conventions
 
@@ -344,6 +345,18 @@
     8 ports. At most 4 devices at a time; **Stop** and closing work as in FR-2.15.
   - A native host registered from an older folder doesn't know the command. The cell then says to run `install-host`.
   - The column is part of **Export CSV**. Bandwidth per stream is not measured (ROADMAP F25).
+- **FR-2.17** (v3.27): **Camera tour.** `#discovery_tour` shows the live video of the visible rows (search, Site filter and
+  sort applied) one after another, and starts again after the last one. The list is taken when the tour starts.
+  - Each camera is connected like its row's Connect button (FR-4.12.4), with the user and password of the connection
+    card. Playback is switched to Live first.
+  - `#tour_interval`: 5, 10 (default), 20, 30 or 60 s per camera, counted from its first video, kept in
+    `localStorage['wisenet-tour-interval']`. A camera without video after 20 s is passed over.
+  - **A camera that answers 401 or 490 is left out for the rest of the tour**, because another attempt in every round
+    would lock its account. `#tour_status` shows how many. Other failures stay on screen for 3 s; those cameras are
+    tried again in the next round. When only one camera is left, it stays on without reconnecting.
+  - The tour ends with the button; when the user takes over (Connect, Disconnect, Play, Stop, Pause, Live/Playback, or another
+    device); when the user name or password is missing; and when every camera refused the login.
+  - It does not add to the recent devices (FR-4.12.4). One player: every change reconnects, so there is a short gap.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

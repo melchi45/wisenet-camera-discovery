@@ -345,4 +345,11 @@ export const zhCN: Record<MessageKey, string> = {
   'network.column': '网络',
   'network.closed': '已关闭',
   'network.oldHost': '已注册的 native host 版本比此扩展程序旧。请在此版本的 native-host 文件夹中运行 install-host,然后重新启动浏览器。',
+
+  'tour.start': '开始巡视',
+  'tour.startTitle': '依次显示列表中摄像机的实时视频。使用连接卡片中的用户名和密码登录每台摄像机',
+  'tour.stop': '停止巡视',
+  'tour.interval': '每台摄像机的秒数',
+  'tour.position': '巡视 {position}/{total}:{device}',
+  'tour.refused': '因登录被拒绝而排除:{count}',
 };

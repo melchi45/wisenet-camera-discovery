@@ -345,4 +345,11 @@ export const uk: Record<MessageKey, string> = {
   'network.column': 'Мережа',
   'network.closed': 'Закрито',
   'network.oldHost': 'Зареєстрований native host старіший за це розширення. Запустіть install-host у папці native-host цієї версії та перезапустіть браузер.',
+
+  'tour.start': 'Почати обхід',
+  'tour.startTitle': 'По черзі показує живе відео камер зі списку. Входить у кожну з іменем користувача та паролем із картки підключення',
+  'tour.stop': 'Зупинити обхід',
+  'tour.interval': 'Секунд на камеру',
+  'tour.position': 'Обхід {position}/{total}: {device}',
+  'tour.refused': 'Виключено через відмову у вході: {count}',
 };
