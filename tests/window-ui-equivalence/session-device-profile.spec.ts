@@ -165,6 +165,53 @@ test.describe('FR-4.5/FR-5 Device SUNAPI bootstrap + Video Profile List (mock SU
     expect(await page.locator('#channel').evaluate((el) => el.tagName)).toBe('INPUT');
   });
 
+  test.describe('TC-120: Play pressed while the SUNAPI bootstrap is running (FR-4.11)', () => {
+    /** Counts the element's play() calls, with the chain in flight or not, and
+     *  presses Play while attributes.cgi (the first request) is held back. */
+    async function playMidChain(page: Page, status?: number): Promise<void> {
+      await page.route('**/stw-cgi/attributes.cgi*', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await (status === undefined ? route.continue() : route.fulfill({ status, body: '' }));
+      });
+      await page.evaluate(() => {
+        const player = document.querySelector('rtsp-over-websocket') as any;
+        (window as any).playCalls = [];
+        player.play = () => (window as any).playCalls.push(Boolean(player.sunapiClient));
+      });
+      await page.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
+      await page.locator('#play_button').evaluate((el: HTMLButtonElement) => { el.disabled = false; el.click(); });
+      await expectState(page, '#play_button', { disabled: true });
+      await expectState(page, '#stop_button', { disabled: false });
+      expect(await playCalls(page)).toEqual([]);
+    }
+    const playCalls = (page: Page) => page.evaluate(() => (window as any).playCalls);
+
+    test('it starts once, after the SUNAPI client is attached', async ({ page }) => {
+      await playMidChain(page);
+      await expect.poll(() => playCalls(page), { timeout: 10000 }).toEqual([true]);
+      await page.waitForTimeout(500);
+      expect(await playCalls(page)).toEqual([true]);
+    });
+
+    test('Stop cancels it', async ({ page }) => {
+      await playMidChain(page);
+      await page.locator('#stop_button').evaluate((el: HTMLButtonElement) => el.click());
+      await expectState(page, '#play_button', { disabled: false });
+      await expectState(page, '#stop_button', { disabled: true });
+      await page.waitForFunction(() => document.getElementById('channel')?.tagName === 'SELECT');
+      await page.waitForTimeout(1000);
+      expect(await playCalls(page)).toEqual([]);
+    });
+
+    test('a failed chain drops it', async ({ page }) => {
+      await playMidChain(page, 500);
+      await expect(page.locator('#use_sunapi_client_checkbox')).not.toBeChecked({ timeout: 10000 });
+      await expectState(page, '#play_button', { disabled: false });
+      await expectState(page, '#stop_button', { disabled: true });
+      expect(await playCalls(page)).toEqual([]);
+    });
+  });
+
   test('TC-13: clicking a profile row sets #profile and applies it to the player', async ({ page }) => {
     await clickCheckbox(page, '#use_sunapi_client_checkbox');
     await page.waitForSelector('.profile-row');

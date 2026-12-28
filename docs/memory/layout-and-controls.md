@@ -732,3 +732,15 @@ device put the switch right afterwards but not `player.https`, so SUNAPI used HT
 not. The player package does the same inside its `port` setter, without a `changeprotocol` event: after
 assigning `.port`, always assign `.https` too. Found by TC-EXT-5 on its first CI run: the local player stub sent no `changeport` event, so it passed
 without the real package.
+
+## Play right after a channel change: frozen picture, Stop did nothing (FR-4.11, 2026-12-28)
+
+Reported: Live on channel 1, change to channel 2, Play, and Stop does not work. A channel change re-runs the
+SUNAPI chain (0.5-2 s on a real multi-channel camera). Play is enabled again as soon as the old session's
+STOPPED arrives, usually earlier than that. The chain's non-null `player.sunapiClient = …` then stops
+and discards the `StreamPlayer` that Play had just built. Depending on the timing, the new stream never
+started, or it stopped after a moment. In between, `element.player` was null while the buttons still showed
+Playing, and Stop threw 0x1000 "player object is not exist". Waiting 1.5 s before Play hid the bug.
+
+Play now waits for the chain (`state.playAfterSunapiInit`). Any new code that starts a stream should go through
+`videoControl.ts`'s `play()`, not `player.play()`, or it brings this back.
