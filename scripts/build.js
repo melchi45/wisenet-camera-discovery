@@ -5,15 +5,14 @@
 //
 // Two `tsc` invocations (tsconfig.extension.json / tsconfig.node.json)
 // compile the TypeScript; this script then copies the compiled output
-// plus untouched static/config files into each dist/ tree. No bundler —
-// files still load as separate <script> tags / separate Node modules,
-// same as before this repo had a build step at all.
+// plus untouched static/config files into each dist/ tree. Two parts are
+// bundled: the web page (Vite) and the native host (esbuild).
 //
-// src/sunapi/ is compiled once (as part of the Node build) but copied
-// into BOTH dist/chrome-extension/sunapi/ and dist/nodejs/sunapi/ — each
-// dist/ output must be independently self-contained (one gets zipped/
+// Each dist/ output must be independently self-contained (one gets zipped/
 // loaded unpacked, the other gets npm-published), so neither can point
-// outside itself at a shared sunapi/. See src/sunapi/README.md.
+// outside itself at a shared sunapi/. dist/nodejs/ has its own copy of the
+// compiled src/sunapi/; in dist/chrome-extension/ it is inside the native
+// host's bundle. See src/sunapi/README.md.
 
 'use strict';
 
@@ -157,16 +156,14 @@ function copyDir(src, dest) {
 
 // tsc copies require('...sunapi/...') strings into compiled output
 // unchanged — it doesn't rewrite module specifiers, so whatever relative
-// depth was correct in src/ (where sunapi/ sits one level up from
-// src/nodejs/ and two levels up from src/chrome-extension/native-host/)
-// gets baked verbatim into the .js. But each dist/ output nests its own
-// copy of compiled sunapi/ *inside* itself (see this file's top comment),
-// one directory level shallower than src/'s layout — so the baked-in
-// require() path is wrong by exactly one `../` once copied into dist/.
-// Fixed up here rather than restructuring src/ (sunapi/ needs to stay a
-// plain top-level sibling there, shared by both dist targets — see
-// sunapi/README.md) or dist/ (each output's sunapi/ needs to stay nested
-// for npm-publish/"Load unpacked" self-containment).
+// depth was correct in src/ (where sunapi/ sits one level up from src/nodejs/)
+// gets baked verbatim into the .js. But dist/nodejs/ nests its own copy of
+// compiled sunapi/ *inside* itself, one directory level shallower than src/'s
+// layout — so the baked-in require() path is wrong by exactly one `../` once
+// copied into dist/. Fixed up here rather than restructuring src/ (sunapi/
+// needs to stay a plain top-level sibling there, shared by both dist targets
+// — see sunapi/README.md) or dist/ (sunapi/ needs to stay nested for
+// npm-publish self-containment).
 function fixSunapiRequirePaths(filePath, fromPrefix, toPrefix) {
   const original = fs.readFileSync(filePath, 'utf8');
   const fixed = original.split(`require('${fromPrefix}`).join(`require('${toPrefix}`);
@@ -176,6 +173,24 @@ function fixSunapiRequirePaths(filePath, fromPrefix, toPrefix) {
   fs.writeFileSync(filePath, fixed);
 }
 
+// The native host with src/sunapi/ and the `ws` package inside. The release
+// zip has no node_modules, so a host that still needs a package exits at once
+// on the user's PC and discovery finds nothing (it did up to v1.3.5).
+// tests/native-host/ starts it from outside the repository to check this.
+function bundleNativeHost(outfile) {
+  const wsLicense = fs.readFileSync(path.join(path.dirname(require.resolve('ws')), 'LICENSE'), 'utf8').trim();
+  require('esbuild').buildSync({
+    entryPoints: [path.join(BUILD_NODE, 'chrome-extension', 'native-host', 'wisenet-udp-host.js')],
+    outfile,
+    bundle: true,
+    platform: 'node',
+    target: 'node22',
+    // Optional native speed-ups of `ws`; it works without them.
+    external: ['bufferutil', 'utf-8-validate'],
+    footer: { js: `/*\nIncludes the "ws" package:\n\n${wsLicense}\n*/` },
+    logLevel: 'warning',
+  });
+}
 
 // Compiles the web page and assembles it in dist/shared-v2-preview/. One page
 // serves both consumers: its chrome.* call sites are feature-detected at
@@ -296,20 +311,9 @@ copyManifestWithPlayerIds(
 );
 copyDir(DIST_WEB, DIST_EXT);
 
-// native-host: compiled wisenet-udp-host.js + the untouched non-TS files
-// that ship alongside it (install scripts, .bat launcher, template, docs).
-copyFile(
-  path.join(BUILD_NODE, 'chrome-extension', 'native-host', 'wisenet-udp-host.js'),
-  path.join(DIST_EXT, 'native-host', 'wisenet-udp-host.js')
-);
-// src/chrome-extension/native-host/ -> src/sunapi/ is '../../sunapi/';
-// dist/chrome-extension/native-host/ -> dist/chrome-extension/sunapi/ is
-// one level shallower, '../sunapi/' — see fixSunapiRequirePaths above.
-fixSunapiRequirePaths(
-  path.join(DIST_EXT, 'native-host', 'wisenet-udp-host.js'),
-  '../../sunapi/',
-  '../sunapi/'
-);
+// native-host: the bundled host + the untouched non-TS files that ship
+// alongside it (install scripts, .bat launcher, template, docs).
+bundleNativeHost(path.join(DIST_EXT, 'native-host', 'wisenet-udp-host.js'));
 for (const file of [
   'wisenet-udp-host.bat',
   'install-host.ps1',
@@ -324,9 +328,6 @@ for (const file of [
     path.join(DIST_EXT, 'native-host', file)
   );
 }
-
-// sunapi/ — compiled once above, copied in as a self-contained duplicate.
-copyDir(path.join(BUILD_NODE, 'sunapi'), path.join(DIST_EXT, 'sunapi'));
 }
 
 if (buildNode) {

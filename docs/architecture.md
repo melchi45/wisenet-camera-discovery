@@ -29,6 +29,7 @@
 | 1.13 | 2026-12-26 | Youngho Kim | The files both pages use moved to `src/common/` (`scripts/`, `types/`, `css/window.css`, `css/table.css`, `css/modal.css`); `src/shared/` keeps only the old page (ROADMAP M1, step 1). `copySharedWebAssets()` copies both. Built JavaScript and HTML are unchanged. |
 | 1.14 | 2026-12-26 | Youngho Kim | `src/shared/` (the original page) and `dist/legacy-preview/` are removed (ROADMAP M1, step 3); the page is built once by `buildWebPage()`. Text below that explains a `window.ts` behaviour was written for the original; `src/shared-v2/modules/` has the same behaviour unless `docs/window-ui/DESIGN.md` says otherwise. |
 | 1.15 | 2026-12-26 | Youngho Kim | ESLint clean-up in `socket.ts`, `background.ts` and `cli.ts` (ROADMAP M5): unused code removed, no change in behavior. |
+| 1.16 | 2026-12-27 | Youngho Kim | The extension's native host is one bundled file (`scripts/build.js`'s `bundleNativeHost()`, esbuild) with `src/sunapi/` and `ws` inside; `dist/chrome-extension/sunapi/` is gone. The release zip had no `ws`, so an installed host exited at once. |
 
 ## Why this exists
 

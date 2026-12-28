@@ -17,7 +17,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
 
-const HOST_DIR = path.join(__dirname, '..', '..', 'dist', 'chrome-extension', 'native-host');
 const HOST_NAME = 'com.wisenet.ipinstaller';
 const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop';
 const WINDOWS = process.platform === 'win32';
@@ -25,6 +24,14 @@ const WINDOWS = process.platform === 'win32';
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'wisenet-home-'));
 const env = { ...process.env, ...(WINDOWS ? {} : { HOME: home }) };
 test.after(() => fs.rmSync(home, { recursive: true, force: true }));
+
+// The extension as a user extracts it: outside the repository, where the host
+// can't find the repository's node_modules. Run from dist/, a package missing
+// from the release zip goes unnoticed (`ws` was missing up to v1.3.5).
+const installed = path.join(home, 'extension');
+fs.cpSync(path.join(__dirname, '..', '..', 'dist', 'chrome-extension'), installed, { recursive: true });
+delete env.NODE_PATH;
+const HOST_DIR = path.join(installed, 'native-host');
 
 function runScript(name, ...args) {
   // Windows PowerShell 5.1, the one README.md's command starts.

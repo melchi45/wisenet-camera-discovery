@@ -527,3 +527,16 @@ ROADMAP F3, F19, F30; window-ui SRS FR-2.12, FR-2.13, FR-7.11.
   to external players and to the web demo page, which have no business knowing them.
 - **An installed extension needs its files updated together**: an old native host simply sends no
   `outsideSubnet`, and no badge appears.
+
+## The release zip had no `ws`: the installed native host never started (2026-12-27)
+
+`wisenet-udp-host.ts` has required `ws` since 2026-08-26, but nothing put it in the zip. Installed from a release,
+the host died with `Cannot find module 'ws'` and discovery found nothing. Checked on the v1.3.5 zip.
+
+- **Why nobody saw it**: `dist/chrome-extension/` is inside the repository, and Node.js looks for
+  `node_modules` in every parent folder. Developer PCs and CI always found the repository's own copy.
+- **Fix**: `bundleNativeHost()` in `scripts/build.js` makes one file with esbuild.
+- **Guard**: `tests/native-host/` copies the built extension to a temporary folder and runs it there. Test
+  anything that ships from outside the repository.
+- The npm package's example server also needs `ws`, on purpose: `src/nodejs/README.md` tells people to
+  install it.
