@@ -195,3 +195,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [ONVIF event popups: pop on edges, not on messages (2026-12-16)](docs/memory/player-and-camera-features.md#onvif-event-popups-pop-on-edges-not-on-messages-2026-12-16)
 - [Stream-stall loader and the player's one-listener-per-type rule (2026-12-16)](docs/memory/player-and-camera-features.md#stream-stall-loader-and-the-players-one-listener-per-type-rule-2026-12-16)
 - [1.4.2: rtsp-over-websocket 1.1.21, video frozen by the camera's audio clock (2026-12-28)](docs/memory/player-and-camera-features.md#142-rtsp-over-websocket-1121-video-frozen-by-the-cameras-audio-clock-2026-12-28)
+- [`npm audit` does not show what the player bundles (2026-12-28)](docs/memory/player-and-camera-features.md#npm-audit-does-not-show-what-the-player-bundles-2026-12-28)
