@@ -76,6 +76,8 @@ These look like bugs of the repo but are not. Details and fixes:
 
 - This codebase has Korean comments throughout `window.ts` and elsewhere — that's expected and
   fine to keep/add to; there's no English-only rule here.
+- A release bumps the **patch** version (1.5.0 → 1.5.1), also with new features. Bump minor or major only when
+  the owner asks for it.
 - `dist/` and `build/` are pure build output — don't hand-edit anything there.
 - Prefer small, targeted edits. If something looks odd, look for a comment nearby or an entry in
   `MEMORY.md` that explains it before "fixing" it.

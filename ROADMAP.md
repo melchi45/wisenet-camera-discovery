@@ -147,13 +147,13 @@ firmware files come from, and recovery when an upgrade fails.
 
 ### F25. Network diagnostics
 
-Done after v1.5.0: **Test network** in the "Check devices" dialog (SRS FR-2.16) shows whether the HTTP, HTTPS and RTSP
+Done in v1.5.1: **Test network** in the "Check devices" dialog (SRS FR-2.16) shows whether the HTTP, HTTPS and RTSP
 ports answer, and the time to connect. Open: bandwidth per stream, from the player's existing statistics
 (Drops, Latency, …), which needs real cameras.
 
 ### F26. Security check report
 
-Done after v1.5.0, in the discovery list and the installation report (SRS FR-2.12, FR-2.14): no password set,
+Done in v1.5.1, in the discovery list and the installation report (SRS FR-2.12, FR-2.14): no password set,
 unencrypted web access, and firmware older than the same model in the list. Open:
 
 - Services that could be off (needs a login, and a list of which ones matter).
