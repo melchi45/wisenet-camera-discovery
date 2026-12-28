@@ -33,6 +33,7 @@
 
 import { state } from './state';
 import { initSunapiManager } from './device';
+import { cancelPendingPlay } from './videoControl';
 
 declare var RTSPOverWebSocketPlayState: any;
 
@@ -65,6 +66,9 @@ export function applyConnectionTargetChange(mutate: () => void, options: { reini
   // Decided before mutate(): the Discovery-selection mutate turns SUNAPI
   // Off itself (with reinitSunapi: false, so this is moot there).
   const reinit = options.reinitSunapi && isSunapiOn();
+
+  // A Play still waiting for the previous target's SUNAPI chain.
+  cancelPendingPlay();
 
   if (isStreamActive(player)) {
     try {

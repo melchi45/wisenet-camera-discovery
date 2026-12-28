@@ -103,7 +103,35 @@ export function onPlayerStateChange(evt: any): void {
   }
 }
 
+/** FR-4.11 (v3.22): forgets a Play waiting for the SUNAPI chain. */
+export function cancelPendingPlay(): void {
+  if (!state.playAfterSunapiInit) return;
+  state.playAfterSunapiInit = false;
+  (document.getElementById('play_button') as HTMLButtonElement).disabled = false;
+  (document.getElementById('stop_button') as HTMLButtonElement).disabled = true;
+}
+
+/** FR-4.11 (v3.22): called by device.ts once the SUNAPI chain has settled. */
+export function settlePendingPlay(succeeded: boolean): void {
+  if (!succeeded) {
+    cancelPendingPlay();
+  } else if (state.playAfterSunapiInit) {
+    state.playAfterSunapiInit = false;
+    play();
+  }
+}
+
 export function play(): void {
+  // FR-4.11 (v3.22): the running chain ends by assigning player.sunapiClient,
+  // and that setter stops and discards the element's StreamPlayer. A stream
+  // started now would be cut off, with Stop enabled but nothing left for it
+  // to stop. Wait for the chain; Stop cancels the wait.
+  if (state.sunapiInitInFlight) {
+    state.playAfterSunapiInit = true;
+    (document.getElementById('play_button') as HTMLButtonElement).disabled = true;
+    (document.getElementById('stop_button') as HTMLButtonElement).disabled = false;
+    return;
+  }
   try {
     const player = state.getSelectedPlayer();
     if (player.device === 'camera') {
@@ -249,6 +277,10 @@ export function restartPlayback(): void {
 }
 
 export function onStopClick(): void {
+  if (state.playAfterSunapiInit) {
+    cancelPendingPlay();
+    if (!isPlayerActive()) return;
+  }
   try {
     state.getSelectedPlayer().stop();
   } catch (error) {
@@ -628,7 +660,11 @@ export function onstatechange(evt: any): void {
       }
 
       if ((document.getElementById('reconnect') as HTMLInputElement).checked === true) {
-        state.getSelectedPlayer().play();
+        if (state.sunapiInitInFlight) {
+          play(); // waits for the chain (FR-4.11 v3.22)
+        } else {
+          state.getSelectedPlayer().play();
+        }
       }
       break;
     }

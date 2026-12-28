@@ -11,7 +11,7 @@
 
 import { state } from './state';
 import { initSunapiManager } from './device';
-import { play, onStopClick } from './videoControl';
+import { cancelPendingPlay, play, onStopClick } from './videoControl';
 import { getFisheyeDewarpState } from './fisheyeDewarp';
 import { subscribePlayerEvent } from './playerEventHub';
 import { setCameraCertificateActionVisible, setupCameraCertificateAction } from './cameraCertificate';
@@ -274,6 +274,7 @@ export function connectCamera(): void {
 
 export function disconnectCamera(): void {
   playAfterConnect = false;
+  cancelPendingPlay();
   const player = state.getSelectedPlayer();
   if (player !== null && (player.isplay === true || player.readyState === RTSPOverWebSocketPlayState?.PAUSED)) {
     onStopClick();

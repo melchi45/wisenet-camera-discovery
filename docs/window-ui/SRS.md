@@ -163,6 +163,7 @@
 | 3.19 | 2026-12-25 | Youngho Kim | Added FR-2.12 (discovery list checks, ROADMAP F3), FR-6.16 (player keyboard shortcuts, ROADMAP F20) and FR-12.13 (event history, ROADMAP F28). All `src/shared-v2/`-only. |
 | 3.20 | 2026-12-25 | Youngho Kim | FR-2.12: "Other subnet". Added FR-2.13 (saved devices and sites, ROADMAP F19) and FR-7.11 (playback bookmarks, ROADMAP F30). |
 | 3.21 | 2026-12-25 | Youngho Kim | FR-4.7 fix (extension): a port other than 80/443 no longer switches the connection to HTTP. |
+| 3.22 | 2026-12-28 | Youngho Kim | FR-4.11: Play pressed while the SUNAPI chain is running waits for it, instead of starting a stream that the end of the chain discards. |
 
 ## Conventions
 
@@ -478,6 +479,11 @@
   silently returns: it sets `state.sunapiInitRerunRequested`, and the running chain's end
   (`settleSunapiInit()`) runs exactly one more chain against the current fields (re-checking SUNAPI On
   if the old-target chain had failed).
+  Play pressed while a chain is in flight (v3.22) MUST NOT start a stream yet: the chain ends by assigning
+  `player.sunapiClient`, which stops and discards the element's `StreamPlayer`. `play()` records it in
+  `state.playAfterSunapiInit`, disables Play and enables Stop; the stream starts once, when the chain
+  succeeds. Stop, Disconnect, another connection-target change, turning SUNAPI Off or a failed chain
+  cancels it. TC-119.
 - **FR-4.12 (`src/shared-v2/`-only, v2.89): Control panel layout.** Requested directly by the user.
   Every existing control keeps its id and behavior; only its place changes.
   - **FR-4.12.1 Connection card** (`#device.connect-card`, top of Control): `#hostname`, `#port`,

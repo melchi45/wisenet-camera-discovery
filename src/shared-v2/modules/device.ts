@@ -16,6 +16,7 @@ import { applySipSupport, resetSipCall } from './sipCall';
 import { startSipCallStatusSocket } from './sipCallStatusSocket';
 import { applyFisheyeSupport, resetFisheyeDewarp } from './fisheyeDewarp';
 import { applyConnectionTargetChange } from './connectionChange';
+import { settlePendingPlay } from './videoControl';
 import { noteSunapiInitStarted, noteSunapiInitSucceeded, noteSunapiInitFailed, noteSunapiOff } from './connectionPanel';
 import { clearSearchCache } from './searchCache';
 
@@ -311,8 +312,9 @@ export function onchangeandroid(): void {
 }
 
 /** FR-4.11: ends an initSunapiManager() chain -- runs the one queued
- *  re-run if a change arrived mid-chain. */
-function settleSunapiInit(): void {
+ *  re-run if a change arrived mid-chain, else a Play pressed mid-chain
+ *  (dropped if the chain failed or was cancelled). */
+function settleSunapiInit(succeeded: boolean): void {
   state.sunapiInitInFlight = false;
   if (state.sunapiInitRerunRequested) {
     state.sunapiInitRerunRequested = false;
@@ -323,6 +325,7 @@ function settleSunapiInit(): void {
     initSunapiManager();
     return;
   }
+  settlePendingPlay(succeeded);
 }
 
 /** FR-4.5: the full SUNAPI bootstrap chain. */
@@ -641,7 +644,7 @@ export function initSunapiManager(): void {
           // The steps above may have rebuilt the channel/profile widgets
           // after the Off branch reset them -- apply the Off state again.
           applySunapiOffState();
-          settleSunapiInit();
+          settleSunapiInit(false);
           return;
         }
         player.sunapiClient = state.getSunapiManager().getSunapiClient();
@@ -666,7 +669,7 @@ export function initSunapiManager(): void {
         if (!state.sunapiInitRerunRequested) {
           noteSunapiInitSucceeded();
         }
-        settleSunapiInit();
+        settleSunapiInit(true);
       })
       .catch((error: any) => {
         console.error('error', error);
@@ -674,7 +677,7 @@ export function initSunapiManager(): void {
           // The user already turned SUNAPI Off; no error popup for a
           // connection they abandoned.
           applySunapiOffState();
-          settleSunapiInit();
+          settleSunapiInit(false);
           return;
         }
         // FR-8.7: init 실패는 아래에서 SUNAPI 체크박스를 Off로 되돌리므로, SIP
@@ -694,11 +697,11 @@ export function initSunapiManager(): void {
         if (!state.sunapiInitRerunRequested) {
           noteSunapiInitFailed(error); // FR-4.12.1
         }
-        settleSunapiInit();
+        settleSunapiInit(false);
       });
   } catch (error: any) {
     noteSunapiInitFailed(error); // FR-4.12.1
-    settleSunapiInit();
+    settleSunapiInit(false);
     changedebug('initSunapiManager: ' + fastJsonStringfy(error));
     if (error instanceof AuthError) {
       (document.querySelector('input[id="use_sunapi_client_checkbox"]') as HTMLInputElement).checked = false;
