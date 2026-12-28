@@ -686,3 +686,16 @@ ROADMAP F29, SRS FR-2.17. The tour connects through the normal Connect path and 
   covered the video until somebody closed it. Found by TC-124.
 - **The user takes over** by any click on the player or connection buttons, or by another Hostname. The tour itself
   calls functions, not these buttons, so it does not end itself.
+
+## Multi-camera view: what several players on one page need (2026-12-29)
+
+ROADMAP F5, SRS FR-2.18. Read in the published player 1.5.2 ships; the video itself was not tested with real cameras.
+
+- **One `SunapiManager` per tile.** The player lets its `sunapiClient` compute the RTSP digest answer, so a shared client
+  would sign with another camera's login. `state.getSunapiManager()` stays with the page's own player.
+- **`loading` must be false on every player.** With the package's own loader, one element collects all `#loader` elements of
+  the document and calls `this.removeChild()` on them, which throws for another element's.
+- **Removing the element is enough to stop it**: its `disconnectedCallback()` calls `stop()`. The `NativeSunapiClient` has to
+  be closed as well, or its native host process stays.
+- **The player reconnects by itself after a lost stream, but not after 0x0206 / 0x020B** (RTSP 401 / 490).
+- **Tiles are not in `#player_list`** and get no handler of `setupPlayerEvents()`: those write into the connection card.

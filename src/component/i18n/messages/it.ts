@@ -352,4 +352,14 @@ export const it: Record<MessageKey, string> = {
   'tour.interval': 'Secondi per telecamera',
   'tour.position': 'Ronda {position}/{total}: {device}',
   'tour.refused': 'Escluse per accesso rifiutato: {count}',
+
+  'multi.button': 'Vista 2×2',
+  'multi.buttonTitle': 'Mostra insieme il video in diretta delle prime quattro telecamere dell\'elenco. Accede a ciascuna con l\'utente e la password della scheda di connessione',
+  'multi.title': 'Vista multi-telecamera',
+  'multi.count': 'Telecamere mostrate: {count} di {listed} nell\'elenco',
+  'multi.connecting': 'Connessione…',
+  'multi.noVideo': 'Nessun video ricevuto',
+  'multi.refused': 'Accesso rifiutato. Non verrà ritentato.',
+  'multi.failed': 'Impossibile connettersi',
+  'multi.again': 'Riprova',
 };

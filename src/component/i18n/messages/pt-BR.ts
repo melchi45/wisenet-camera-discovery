@@ -352,4 +352,14 @@ export const ptBR: Record<MessageKey, string> = {
   'tour.interval': 'Segundos por câmera',
   'tour.position': 'Ronda {position}/{total}: {device}',
   'tour.refused': 'Excluídas por login recusado: {count}',
+
+  'multi.button': 'Visualização 2×2',
+  'multi.buttonTitle': 'Mostra ao mesmo tempo o vídeo ao vivo das quatro primeiras câmeras da lista. Entra em cada uma com o usuário e a senha do cartão de conexão',
+  'multi.title': 'Visualização multicâmera',
+  'multi.count': 'Câmeras exibidas: {count} de {listed} na lista',
+  'multi.connecting': 'Conectando…',
+  'multi.noVideo': 'Nenhum vídeo recebido',
+  'multi.refused': 'Login recusado. Não será tentado novamente.',
+  'multi.failed': 'Não foi possível conectar',
+  'multi.again': 'Tentar novamente',
 };

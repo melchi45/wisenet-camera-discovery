@@ -352,4 +352,14 @@ export const th: Record<MessageKey, string> = {
   'tour.interval': 'วินาทีต่อกล้อง',
   'tour.position': 'วนดู {position}/{total}: {device}',
   'tour.refused': 'ข้ามเพราะถูกปฏิเสธการเข้าสู่ระบบ: {count}',
+
+  'multi.button': 'มุมมอง 2×2',
+  'multi.buttonTitle': 'แสดงวิดีโอสดของกล้องสี่ตัวแรกในรายการพร้อมกัน โดยเข้าสู่ระบบแต่ละตัวด้วยผู้ใช้และรหัสผ่านในการ์ดการเชื่อมต่อ',
+  'multi.title': 'มุมมองหลายกล้อง',
+  'multi.count': 'กล้องที่แสดง: {count} จาก {listed} ตัวในรายการ',
+  'multi.connecting': 'กำลังเชื่อมต่อ…',
+  'multi.noVideo': 'ไม่ได้รับวิดีโอ',
+  'multi.refused': 'การเข้าสู่ระบบถูกปฏิเสธ จะไม่ลองอีก',
+  'multi.failed': 'เชื่อมต่อไม่ได้',
+  'multi.again': 'ลองอีกครั้ง',
 };

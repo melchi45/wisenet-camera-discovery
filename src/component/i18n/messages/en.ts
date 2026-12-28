@@ -380,6 +380,17 @@ export const en = {
   'tour.interval': 'Seconds per camera',
   'tour.position': 'Tour {position}/{total}: {device}',
   'tour.refused': 'Left out after a refused login: {count}',
+
+  // Multi-camera view
+  'multi.button': '2×2 view',
+  'multi.buttonTitle': 'Show the live video of the first four listed cameras at once. Signs in to each with the user and password of the connection card',
+  'multi.title': 'Multi-camera view',
+  'multi.count': 'Cameras shown: {count} of {listed} listed',
+  'multi.connecting': 'Connecting…',
+  'multi.noVideo': 'No video received',
+  'multi.refused': 'Login refused. It is not tried again.',
+  'multi.failed': 'Could not connect',
+  'multi.again': 'Try again',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -86,6 +86,10 @@ export function setupCameraTour(listed: () => Row[], select: (row: Row) => void)
   onLocaleChanged(render);
 }
 
+export function stopCameraTour(): void {
+  if (tour.running) tour.stop();
+}
+
 export function isTourRunning(): boolean {
   return tour.running;
 }

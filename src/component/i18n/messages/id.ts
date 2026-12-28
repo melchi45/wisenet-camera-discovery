@@ -352,4 +352,14 @@ export const id: Record<MessageKey, string> = {
   'tour.interval': 'Detik per kamera',
   'tour.position': 'Tur {position}/{total}: {device}',
   'tour.refused': 'Dilewati karena login ditolak: {count}',
+
+  'multi.button': 'Tampilan 2×2',
+  'multi.buttonTitle': 'Menampilkan video langsung empat kamera pertama di daftar sekaligus. Masuk ke tiap kamera dengan pengguna dan kata sandi pada kartu koneksi',
+  'multi.title': 'Tampilan multikamera',
+  'multi.count': 'Kamera ditampilkan: {count} dari {listed} dalam daftar',
+  'multi.connecting': 'Menghubungkan…',
+  'multi.noVideo': 'Tidak ada video yang diterima',
+  'multi.refused': 'Login ditolak. Tidak akan dicoba lagi.',
+  'multi.failed': 'Tidak dapat terhubung',
+  'multi.again': 'Coba lagi',
 };

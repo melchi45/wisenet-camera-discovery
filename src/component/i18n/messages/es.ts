@@ -352,4 +352,14 @@ export const es: Record<MessageKey, string> = {
   'tour.interval': 'Segundos por cámara',
   'tour.position': 'Ronda {position}/{total}: {device}',
   'tour.refused': 'Excluidas por inicio de sesión rechazado: {count}',
+
+  'multi.button': 'Vista 2×2',
+  'multi.buttonTitle': 'Muestra a la vez el vídeo en directo de las cuatro primeras cámaras de la lista. Inicia sesión en cada una con el usuario y la contraseña de la tarjeta de conexión',
+  'multi.title': 'Vista multicámara',
+  'multi.count': 'Cámaras mostradas: {count} de {listed} en la lista',
+  'multi.connecting': 'Conectando…',
+  'multi.noVideo': 'No se recibió vídeo',
+  'multi.refused': 'Inicio de sesión rechazado. No se volverá a intentar.',
+  'multi.failed': 'No se pudo conectar',
+  'multi.again': 'Reintentar',
 };

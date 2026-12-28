@@ -352,4 +352,14 @@ export const cs: Record<MessageKey, string> = {
   'tour.interval': 'Sekund na kameru',
   'tour.position': 'Obchůzka {position}/{total}: {device}',
   'tour.refused': 'Vynecháno po odmítnutí přihlášení: {count}',
+
+  'multi.button': 'Zobrazení 2×2',
+  'multi.buttonTitle': 'Zobrazí najednou živé video prvních čtyř kamer v seznamu. Ke každé se přihlásí uživatelem a heslem z karty připojení',
+  'multi.title': 'Zobrazení více kamer',
+  'multi.count': 'Zobrazené kamery: {count} z {listed} v seznamu',
+  'multi.connecting': 'Připojování…',
+  'multi.noVideo': 'Nebylo přijato žádné video',
+  'multi.refused': 'Přihlášení odmítnuto. Nebude se opakovat.',
+  'multi.failed': 'Nelze se připojit',
+  'multi.again': 'Zkusit znovu',
 };

@@ -352,4 +352,14 @@ export const de: Record<MessageKey, string> = {
   'tour.interval': 'Sekunden pro Kamera',
   'tour.position': 'Rundgang {position}/{total}: {device}',
   'tour.refused': 'Nach abgelehnter Anmeldung ausgelassen: {count}',
+
+  'multi.button': '2×2-Ansicht',
+  'multi.buttonTitle': 'Zeigt das Live-Video der ersten vier Kameras der Liste gleichzeitig. Meldet sich bei jeder mit Benutzer und Passwort der Verbindungskarte an',
+  'multi.title': 'Mehrkamera-Ansicht',
+  'multi.count': 'Angezeigte Kameras: {count} von {listed} in der Liste',
+  'multi.connecting': 'Verbindung wird hergestellt…',
+  'multi.noVideo': 'Kein Video empfangen',
+  'multi.refused': 'Anmeldung abgelehnt. Es wird nicht erneut versucht.',
+  'multi.failed': 'Verbindung fehlgeschlagen',
+  'multi.again': 'Erneut versuchen',
 };

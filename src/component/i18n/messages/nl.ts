@@ -352,4 +352,14 @@ export const nl: Record<MessageKey, string> = {
   'tour.interval': 'Seconden per camera',
   'tour.position': 'Ronde {position}/{total}: {device}',
   'tour.refused': 'Overgeslagen na geweigerde aanmelding: {count}',
+
+  'multi.button': '2×2-weergave',
+  'multi.buttonTitle': 'Toont tegelijk de livevideo van de eerste vier camera\'s in de lijst. Meldt zich bij elke camera aan met de gebruiker en het wachtwoord van de verbindingskaart',
+  'multi.title': 'Meerdere camera\'s',
+  'multi.count': 'Getoonde camera\'s: {count} van {listed} in de lijst',
+  'multi.connecting': 'Verbinden…',
+  'multi.noVideo': 'Geen video ontvangen',
+  'multi.refused': 'Aanmelding geweigerd. Er wordt niet opnieuw geprobeerd.',
+  'multi.failed': 'Kan geen verbinding maken',
+  'multi.again': 'Opnieuw proberen',
 };

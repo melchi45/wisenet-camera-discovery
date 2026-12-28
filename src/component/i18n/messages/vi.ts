@@ -352,4 +352,14 @@ export const vi: Record<MessageKey, string> = {
   'tour.interval': 'Số giây mỗi camera',
   'tour.position': 'Tuần tra {position}/{total}: {device}',
   'tour.refused': 'Bỏ qua do bị từ chối đăng nhập: {count}',
+
+  'multi.button': 'Chế độ xem 2×2',
+  'multi.buttonTitle': 'Hiển thị cùng lúc video trực tiếp của bốn camera đầu danh sách. Đăng nhập từng camera bằng người dùng và mật khẩu trong thẻ kết nối',
+  'multi.title': 'Xem nhiều camera',
+  'multi.count': 'Camera đang hiển thị: {count} trên {listed} trong danh sách',
+  'multi.connecting': 'Đang kết nối…',
+  'multi.noVideo': 'Không nhận được video',
+  'multi.refused': 'Đăng nhập bị từ chối. Sẽ không thử lại.',
+  'multi.failed': 'Không thể kết nối',
+  'multi.again': 'Thử lại',
 };

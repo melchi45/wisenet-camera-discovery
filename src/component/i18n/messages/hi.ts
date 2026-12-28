@@ -352,4 +352,14 @@ export const hi: Record<MessageKey, string> = {
   'tour.interval': 'प्रति कैमरा सेकंड',
   'tour.position': 'टूर {position}/{total}: {device}',
   'tour.refused': 'लॉगिन अस्वीकार होने पर छोड़े गए: {count}',
+
+  'multi.button': '2×2 दृश्य',
+  'multi.buttonTitle': 'सूची के पहले चार कैमरों का लाइव वीडियो एक साथ दिखाता है। हर कैमरे में कनेक्शन कार्ड के उपयोगकर्ता और पासवर्ड से साइन इन करता है',
+  'multi.title': 'मल्टी-कैमरा दृश्य',
+  'multi.count': 'दिखाए गए कैमरे: सूची के {listed} में से {count}',
+  'multi.connecting': 'कनेक्ट हो रहा है…',
+  'multi.noVideo': 'कोई वीडियो नहीं मिला',
+  'multi.refused': 'लॉगिन अस्वीकृत। दोबारा कोशिश नहीं की जाएगी।',
+  'multi.failed': 'कनेक्ट नहीं हो सका',
+  'multi.again': 'फिर कोशिश करें',
 };
