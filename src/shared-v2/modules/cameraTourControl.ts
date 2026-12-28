@@ -4,6 +4,7 @@
 import { onLocaleChanged, t, translateElement } from '../../component/i18n/i18n';
 import { CameraTour } from './cameraTour';
 import { connectCamera, getConnectionPhase, setRecentDevicesPaused, subscribeConnectionFailure } from './connectionPanel';
+import { setMessagesQuiet } from './modals';
 import { state } from './state';
 
 declare var RTSPOverWebSocketPlayState: any;
@@ -38,6 +39,7 @@ function render(): void {
     clearInterval(timer);
     timer = null;
     setRecentDevicesPaused(false);
+    setMessagesQuiet(false);
   }
   const refused = tour.refusedCount > 0 ? t('tour.refused', { count: tour.refusedCount }) : '';
   const row = tour.current;
@@ -53,6 +55,7 @@ function start(rows: Row[]): void {
   const live = byId<HTMLInputElement>('live_radio');
   if (!live.checked) live.click();
   setRecentDevicesPaused(true); // or the tour would replace the user's own
+  setMessagesQuiet(true); // the connection card still says why a camera failed
   timer = setInterval(() => {
     // Another device was chosen in the list, a chip, or the Hostname field.
     if (byId<HTMLInputElement>('hostname').value.trim() !== tour.current?.[1]) tour.stop();

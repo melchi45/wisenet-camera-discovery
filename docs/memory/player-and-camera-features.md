@@ -682,5 +682,7 @@ ROADMAP F29, SRS FR-2.17. The tour connects through the normal Connect path and 
 - **A refused login takes the camera out of the tour.** One attempt per round would add up to an account lock (490).
 - **`readyState` alone does not tell that the new camera plays**: after a change it is still PLAYING until the old
   stream has stopped. The tour also asks for the `connected` phase, which a selection resets at once.
+- **Dialogs are off during a tour** (`setMessagesQuiet()`): the first refused login opened the error dialog, which
+  covered the video until somebody closed it. Found by TC-124.
 - **The user takes over** by any click on the player or connection buttons, or by another Hostname. The tour itself
   calls functions, not these buttons, so it does not end itself.

@@ -53,6 +53,9 @@ test('TC-124: shows the cameras in turn and leaves out one that refuses the logi
   await expect(statusText(page)).toContainText('Tour 3/3', { timeout: 20000 });
   expect(asked.filter((ip) => ip === '10.0.0.2')).toHaveLength(1);
 
+  // No dialog that somebody would have to close.
+  await expect(page.locator('#myModal')).toBeHidden();
+
   // The user's own recent devices are not replaced.
   expect(await page.evaluate(() => localStorage.getItem('wisenet-recent-devices'))).toBeNull();
 
@@ -68,6 +71,7 @@ test('TC-124: needs a password, and ends when another device is chosen', async (
   await tour.click();
   await expect(tour).toHaveText('Start tour'); // no password typed
   await expect(page.locator('#connection_status')).toHaveAttribute('data-phase', 'attention');
+  await page.locator('#myModal .close-popup').click(); // as after Connect
 
   await page.locator('#password').fill('admin1234');
   await page.locator('#password').dispatchEvent('change');

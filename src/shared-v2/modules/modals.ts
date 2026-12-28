@@ -4,7 +4,18 @@ import { t } from '../../component/i18n/i18n';
 
 /** Opens the message dialog. Text only: a camera's error text must not be read
  *  as markup, so this doesn't go through window.popup()'s innerHTML. */
+/** FR-2.17: nobody may be there to close a dialog during a camera tour. */
+let quiet = false;
+
+export function setMessagesQuiet(value: boolean): void {
+  quiet = value;
+}
+
 export function showMessage(...lines: string[]): void {
+  if (quiet) {
+    console.warn('Not shown during the camera tour:', ...lines);
+    return;
+  }
   const heading = document.createElement('h4');
   lines.forEach((line, i) => {
     if (i > 0) heading.append(document.createElement('br'));

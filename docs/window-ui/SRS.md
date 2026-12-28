@@ -356,6 +356,8 @@
     tried again in the next round. When only one camera is left, it stays on without reconnecting.
   - The tour ends with the button; when the user takes over (Connect, Disconnect, Play, Stop, Pause, Live/Playback, or another
     device); when the user name or password is missing; and when every camera refused the login.
+  - No message dialog opens while the tour runs: nobody may be there to close it. The connection card's status line
+    gives the reason of a failure, and the text goes to the browser console.
   - It does not add to the recent devices (FR-4.12.4). One player: every change reconnects, so there is a short gap.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
