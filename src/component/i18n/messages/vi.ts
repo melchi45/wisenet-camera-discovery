@@ -304,4 +304,13 @@ export const vi: Record<MessageKey, string> = {
   'dialog.noResults': 'Không có kết quả',
   'calendar.previousMonth': 'Tháng trước',
   'calendar.nextMonth': 'Tháng sau',
+
+  'report.button': 'Báo cáo',
+  'report.buttonTitle': 'Lưu các thiết bị trong danh sách thành báo cáo lắp đặt (tệp HTML có thể in hoặc lưu thành PDF)',
+  'report.title': 'Báo cáo lắp đặt',
+  'report.created': 'Tạo lúc: {date}',
+  'report.count': 'Thiết bị: {count}',
+  'report.attention': 'Cần chú ý: {count}',
+  'report.checks': 'Kiểm tra',
+  'report.detailsHint': 'Kiểu máy, firmware và số sê-ri chỉ có ở các thiết bị đã kết nối khi trang đang mở.',
 };

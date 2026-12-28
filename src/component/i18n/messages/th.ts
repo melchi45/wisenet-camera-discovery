@@ -304,4 +304,13 @@ export const th: Record<MessageKey, string> = {
   'dialog.noResults': 'ไม่มีผลลัพธ์',
   'calendar.previousMonth': 'เดือนก่อนหน้า',
   'calendar.nextMonth': 'เดือนถัดไป',
+
+  'report.button': 'รายงาน',
+  'report.buttonTitle': 'บันทึกอุปกรณ์ในรายการเป็นรายงานการติดตั้ง (ไฟล์ HTML ที่พิมพ์หรือบันทึกเป็น PDF ได้)',
+  'report.title': 'รายงานการติดตั้ง',
+  'report.created': 'สร้างเมื่อ: {date}',
+  'report.count': 'อุปกรณ์: {count}',
+  'report.attention': 'ต้องตรวจสอบ: {count}',
+  'report.checks': 'การตรวจสอบ',
+  'report.detailsHint': 'รุ่น เฟิร์มแวร์ และหมายเลขซีเรียลจะแสดงเฉพาะอุปกรณ์ที่เชื่อมต่อขณะเปิดหน้านี้อยู่',
 };

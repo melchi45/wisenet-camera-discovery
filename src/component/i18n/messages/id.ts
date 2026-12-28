@@ -304,4 +304,13 @@ export const id: Record<MessageKey, string> = {
   'dialog.noResults': 'Tidak ada hasil',
   'calendar.previousMonth': 'Bulan sebelumnya',
   'calendar.nextMonth': 'Bulan berikutnya',
+
+  'report.button': 'Laporan',
+  'report.buttonTitle': 'Simpan perangkat dalam daftar sebagai laporan instalasi (berkas HTML yang dapat dicetak atau disimpan sebagai PDF)',
+  'report.title': 'Laporan instalasi',
+  'report.created': 'Dibuat: {date}',
+  'report.count': 'Perangkat: {count}',
+  'report.attention': 'Perlu perhatian: {count}',
+  'report.checks': 'Pemeriksaan',
+  'report.detailsHint': 'Model, firmware, dan nomor seri diisi untuk perangkat yang terhubung saat halaman terbuka.',
 };

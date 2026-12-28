@@ -304,4 +304,13 @@ export const pl: Record<MessageKey, string> = {
   'dialog.noResults': 'Brak wyników',
   'calendar.previousMonth': 'Poprzedni miesiąc',
   'calendar.nextMonth': 'Następny miesiąc',
+
+  'report.button': 'Raport',
+  'report.buttonTitle': 'Zapisz urządzenia z listy jako raport z instalacji (plik HTML do wydruku lub zapisania jako PDF)',
+  'report.title': 'Raport z instalacji',
+  'report.created': 'Utworzono: {date}',
+  'report.count': 'Urządzenia: {count}',
+  'report.attention': 'Wymagają uwagi: {count}',
+  'report.checks': 'Kontrole',
+  'report.detailsHint': 'Model, oprogramowanie i numer seryjny są podane dla urządzeń połączonych, gdy strona była otwarta.',
 };

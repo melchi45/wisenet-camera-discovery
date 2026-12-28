@@ -304,4 +304,13 @@ export const zhTW: Record<MessageKey, string> = {
   'dialog.noResults': '沒有結果',
   'calendar.previousMonth': '上個月',
   'calendar.nextMonth': '下個月',
+
+  'report.button': '報告',
+  'report.buttonTitle': '將清單中的裝置儲存為安裝報告(可列印或另存為 PDF 的 HTML 檔案)',
+  'report.title': '安裝報告',
+  'report.created': '建立時間:{date}',
+  'report.count': '裝置:{count}',
+  'report.attention': '需要注意:{count}',
+  'report.checks': '檢查',
+  'report.detailsHint': '型號、韌體和序號僅針對頁面開啟期間連線過的裝置填寫。',
 };

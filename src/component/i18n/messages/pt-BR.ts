@@ -304,4 +304,13 @@ export const ptBR: Record<MessageKey, string> = {
   'dialog.noResults': 'Nenhum resultado',
   'calendar.previousMonth': 'Mês anterior',
   'calendar.nextMonth': 'Próximo mês',
+
+  'report.button': 'Relatório',
+  'report.buttonTitle': 'Salvar os dispositivos da lista como relatório de instalação (um arquivo HTML que pode ser impresso ou salvo em PDF)',
+  'report.title': 'Relatório de instalação',
+  'report.created': 'Criado: {date}',
+  'report.count': 'Dispositivos: {count}',
+  'report.attention': 'Precisam de atenção: {count}',
+  'report.checks': 'Verificações',
+  'report.detailsHint': 'Modelo, firmware e número de série aparecem nos dispositivos conectados enquanto a página estava aberta.',
 };

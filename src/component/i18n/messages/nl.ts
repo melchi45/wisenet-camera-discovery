@@ -304,4 +304,13 @@ export const nl: Record<MessageKey, string> = {
   'dialog.noResults': 'Geen resultaten',
   'calendar.previousMonth': 'Vorige maand',
   'calendar.nextMonth': 'Volgende maand',
+
+  'report.button': 'Rapport',
+  'report.buttonTitle': 'De apparaten in de lijst opslaan als installatierapport (een HTML-bestand dat u kunt afdrukken of als pdf opslaan)',
+  'report.title': 'Installatierapport',
+  'report.created': 'Gemaakt: {date}',
+  'report.count': 'Apparaten: {count}',
+  'report.attention': 'Aandacht nodig: {count}',
+  'report.checks': 'Controles',
+  'report.detailsHint': 'Model, firmware en serienummer zijn ingevuld voor apparaten die verbonden waren terwijl de pagina open was.',
 };

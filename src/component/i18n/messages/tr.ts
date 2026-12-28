@@ -304,4 +304,13 @@ export const tr: Record<MessageKey, string> = {
   'dialog.noResults': 'Sonuç yok',
   'calendar.previousMonth': 'Önceki ay',
   'calendar.nextMonth': 'Sonraki ay',
+
+  'report.button': 'Rapor',
+  'report.buttonTitle': 'Listedeki cihazları kurulum raporu olarak kaydet (yazdırılabilen veya PDF olarak kaydedilebilen HTML dosyası)',
+  'report.title': 'Kurulum raporu',
+  'report.created': 'Oluşturulma: {date}',
+  'report.count': 'Cihazlar: {count}',
+  'report.attention': 'İlgilenilmesi gereken: {count}',
+  'report.checks': 'Kontroller',
+  'report.detailsHint': 'Model, aygıt yazılımı ve seri numarası, sayfa açıkken bağlanılan cihazlar için doldurulur.',
 };

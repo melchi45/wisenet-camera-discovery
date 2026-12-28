@@ -306,4 +306,13 @@ export const ko: Record<MessageKey, string> = {
   'dialog.noResults': '결과가 없습니다',
   'calendar.previousMonth': '이전 달',
   'calendar.nextMonth': '다음 달',
+
+  'report.button': '보고서',
+  'report.buttonTitle': '목록의 장치를 설치 보고서로 저장 (인쇄하거나 PDF로 저장할 수 있는 HTML 파일)',
+  'report.title': '설치 보고서',
+  'report.created': '작성: {date}',
+  'report.count': '장치: {count}대',
+  'report.attention': '확인 필요: {count}대',
+  'report.checks': '점검',
+  'report.detailsHint': '모델, 펌웨어, 일련번호는 페이지를 열어 둔 동안 연결한 장치만 표시됩니다.',
 };

@@ -304,4 +304,13 @@ export const uk: Record<MessageKey, string> = {
   'dialog.noResults': 'Немає результатів',
   'calendar.previousMonth': 'Попередній місяць',
   'calendar.nextMonth': 'Наступний місяць',
+
+  'report.button': 'Звіт',
+  'report.buttonTitle': 'Зберегти пристрої зі списку як звіт про встановлення (HTML-файл для друку або збереження в PDF)',
+  'report.title': 'Звіт про встановлення',
+  'report.created': 'Створено: {date}',
+  'report.count': 'Пристрої: {count}',
+  'report.attention': 'Потребують уваги: {count}',
+  'report.checks': 'Перевірки',
+  'report.detailsHint': 'Модель, прошивку та серійний номер указано для пристроїв, підключених, поки сторінка була відкрита.',
 };

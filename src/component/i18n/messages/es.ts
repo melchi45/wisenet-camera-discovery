@@ -304,4 +304,13 @@ export const es: Record<MessageKey, string> = {
   'dialog.noResults': 'No hay resultados',
   'calendar.previousMonth': 'Mes anterior',
   'calendar.nextMonth': 'Mes siguiente',
+
+  'report.button': 'Informe',
+  'report.buttonTitle': 'Guardar los dispositivos de la lista como informe de instalación (un archivo HTML que se puede imprimir o guardar como PDF)',
+  'report.title': 'Informe de instalación',
+  'report.created': 'Creado: {date}',
+  'report.count': 'Dispositivos: {count}',
+  'report.attention': 'Requieren atención: {count}',
+  'report.checks': 'Comprobaciones',
+  'report.detailsHint': 'El modelo, el firmware y el número de serie aparecen en los dispositivos que se conectaron mientras la página estaba abierta.',
 };
