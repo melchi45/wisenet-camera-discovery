@@ -9,14 +9,20 @@ param(
 $hostName = 'com.wisenet.ipinstaller'
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-    Write-Warning 'node was not found in PATH; the host needs Node.js to run.'
+# The executable has Node.js inside; it is in the Windows zip of a release.
+# Without it, the .bat starts wisenet-udp-host.js with the installed Node.js.
+$hostPath = Join-Path $dir 'wisenet-udp-host.exe'
+if (-not (Test-Path $hostPath)) {
+    $hostPath = Join-Path $dir 'wisenet-udp-host.bat'
+    if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+        Write-Warning 'node was not found in PATH; the host needs Node.js to run.'
+    }
 }
 
 $manifest = [ordered]@{
     name            = $hostName
     description     = 'Wisenet IP Installer UDP discovery native host'
-    path            = (Join-Path $dir 'wisenet-udp-host.bat')
+    path            = $hostPath
     type            = 'stdio'
     allowed_origins = @("chrome-extension://$ExtensionId/")
 }
@@ -28,7 +34,7 @@ $manifest = [ordered]@{
 # silently break the registry entry below (its (default) value would
 # point at a manifest that no longer exists). $manifest.path above still
 # points *into* dist/ — that's fine, since build.js recreates
-# wisenet-udp-host.bat at that same path every time; only the manifest
+# wisenet-udp-host.bat at that same path every time (but not the .exe); only the manifest
 # registration itself needs to live somewhere stable. Mirrors
 # install-host.sh's use of a stable OS-standard directory
 # (~/.config/google-chrome/NativeMessagingHosts) instead of writing next
@@ -39,6 +45,7 @@ $manifestPath = Join-Path $stableDir "$hostName.json"
 $manifest | ConvertTo-Json | Set-Content -Encoding UTF8 $manifestPath
 
 Write-Host "Installed: $manifestPath"
+Write-Host "Host:      $hostPath"
 
 # Both browsers this extension targets (see repo README's title) read
 # native messaging host registrations from their OWN, separate

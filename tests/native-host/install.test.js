@@ -33,6 +33,18 @@ fs.cpSync(path.join(__dirname, '..', '..', 'dist', 'chrome-extension'), installe
 delete env.NODE_PATH;
 const HOST_DIR = path.join(installed, 'native-host');
 
+// `npm run build:native-host-exe` adds the executable, and the install scripts
+// then prefer it. CI runs this file without it and again with it.
+const EXECUTABLE = path.join(HOST_DIR, WINDOWS ? 'wisenet-udp-host.exe' : 'wisenet-udp-host');
+const WITH_EXECUTABLE = fs.existsSync(EXECUTABLE);
+const LAUNCHER = path.join(HOST_DIR, WINDOWS ? 'wisenet-udp-host.bat' : 'wisenet-udp-host.js');
+
+/** The environment the browser gives the host. The executable must not find a Node.js. */
+function hostEnv() {
+  if (!WITH_EXECUTABLE) return env;
+  return Object.fromEntries(Object.entries(env).filter(([name]) => name.toUpperCase() !== 'PATH'));
+}
+
 function runScript(name, ...args) {
   // Windows PowerShell 5.1, the one README.md's command starts.
   return WINDOWS
@@ -63,11 +75,12 @@ function registeredManifests() {
 /** Starts the registered command as the browser does and exchanges one message. */
 function askHost(command) {
   return new Promise((resolve, reject) => {
-    const args = [`chrome-extension://${EXTENSION_ID}/`];
+    // What Chrome passes on Windows; the host must not take it for a Node.js option.
+    const args = [`chrome-extension://${EXTENSION_ID}/`, '--parent-window=0'];
     // Chrome starts a .bat host through cmd.exe.
-    const child = WINDOWS
-      ? spawn('cmd.exe', ['/d', '/s', '/c', `""${command}" ${args[0]}"`], { env, windowsVerbatimArguments: true })
-      : spawn(command, args, { env });
+    const child = command.endsWith('.bat')
+      ? spawn('cmd.exe', ['/d', '/s', '/c', `""${command}" ${args.join(' ')}"`], { env: hostEnv(), windowsVerbatimArguments: true })
+      : spawn(command, args, { env: hostEnv() });
     let output = Buffer.alloc(0);
     let errors = '';
     const timer = setTimeout(() => finish(new Error(`no answer from the host: ${errors}`)), 15000);
@@ -95,7 +108,7 @@ function askHost(command) {
   });
 }
 
-test('install, start from the manifest, uninstall', { skip: WINDOWS && !process.env.CI && 'changes the real registry; CI only', timeout: 90000 }, async () => {
+test(`install, start from the manifest, uninstall (${WITH_EXECUTABLE ? 'executable, no Node.js in PATH' : 'Node.js launcher'})`, { skip: WINDOWS && !process.env.CI && 'changes the real registry; CI only', timeout: 90000 }, async () => {
   runScript('install-host', EXTENSION_ID);
 
   const manifests = registeredManifests();
@@ -105,6 +118,7 @@ test('install, start from the manifest, uninstall', { skip: WINDOWS && !process.
     const manifest = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
     assert.strictEqual(manifest.name, HOST_NAME);
     assert.strictEqual(manifest.type, 'stdio');
+    assert.strictEqual(fs.realpathSync(manifest.path), fs.realpathSync(WITH_EXECUTABLE ? EXECUTABLE : LAUNCHER));
     assert.deepStrictEqual(manifest.allowed_origins, [`chrome-extension://${EXTENSION_ID}/`]);
     const answer = await askHost(manifest.path);
     assert.strictEqual(answer.type, 'discoveryServerStarted', JSON.stringify(answer));

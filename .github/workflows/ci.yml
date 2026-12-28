@@ -75,6 +75,9 @@ jobs:
       - name: Native host install / start / uninstall
         run: npm run test:native-host
 
+      - name: The same with the native host as one executable
+        run: npm run build:native-host-exe && npm run test:native-host
+
       - name: Install Playwright browser
         if: matrix.node == 22
         run: npx playwright install --with-deps chromium
@@ -112,5 +115,11 @@ jobs:
       - run: npm run build
 
       - run: npm run test:unit
+
+      - run: npm run test:native-host
+
+      # The same again with the executable of the Windows release zip, started
+      # without a Node.js in PATH (ROADMAP D1).
+      - run: npm run build:native-host-exe
 
       - run: npm run test:native-host
