@@ -333,4 +333,10 @@ export const ptBR: Record<MessageKey, string> = {
   'check.off': 'Desligado',
   'check.progress': '{done} de {total} dispositivos verificados',
   'check.again': 'Dispositivos que recusaram o login: {count}. Eles continuam selecionados; digite outra senha e verifique novamente.',
+
+  'list.noPassword': 'Sem senha',
+  'list.noPasswordTitle': 'O dispositivo informa que não há senha definida: qualquer pessoa na rede pode definir uma e assumir o controle',
+  'report.http': 'Acesso web sem criptografia (HTTP)',
+  'report.olderFirmware': 'Firmware mais antigo que o mesmo modelo nesta lista ({newest})',
+  'report.checksHint': 'Verificado: sem senha, acesso web sem criptografia, conflito de IP, IP padrão, outra sub-rede, não encontrado e firmware mais antigo que o mesmo modelo nesta lista. Uma célula vazia significa que nada disso foi encontrado, não que o dispositivo seja seguro.',
 };

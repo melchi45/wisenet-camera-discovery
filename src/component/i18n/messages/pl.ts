@@ -333,4 +333,10 @@ export const pl: Record<MessageKey, string> = {
   'check.off': 'Wyłączone',
   'check.progress': 'Sprawdzono urządzenia: {done} z {total}',
   'check.again': 'Urządzenia, które odrzuciły logowanie: {count}. Pozostają zaznaczone; wpisz inne hasło i sprawdź ponownie.',
+
+  'list.noPassword': 'Brak hasła',
+  'list.noPasswordTitle': 'Urządzenie zgłasza, że nie ustawiono hasła: każdy w sieci może je ustawić i przejąć urządzenie',
+  'report.http': 'Nieszyfrowany dostęp przez WWW (HTTP)',
+  'report.olderFirmware': 'Starsze oprogramowanie niż w tym samym modelu na tej liście ({newest})',
+  'report.checksHint': 'Sprawdzono: brak hasła, nieszyfrowany dostęp przez WWW, konflikt IP, domyślny adres IP, inna podsieć, nie znaleziono oraz starsze oprogramowanie niż w tym samym modelu na tej liście. Pusta komórka oznacza, że nie znaleziono żadnego z tych problemów, a nie że urządzenie jest bezpieczne.',
 };

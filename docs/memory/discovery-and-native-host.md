@@ -582,3 +582,14 @@ ROADMAP F4, SRS FR-2.15.
 - The answer shapes are from one camera (TNM-C2712TDR). Items another model answers differently show "Not available".
 - `device-check.spec.ts` runs the page as the extension with a stand-in `chrome` (`connectNative` makes
   `IS_EXTENSION` true), so such features can be tested on every OS, not only in `tests/extension/`.
+
+## Security checks: only what a device tells (2026-12-29)
+
+ROADMAP F26, SRS FR-2.12 and FR-2.14. The extended discovery reply has `no_password` (1 means none is set) and
+the web page's scheme; nothing used the first one. Not checked on a real factory-new camera yet.
+
+- **No default password is tried.** A failed login counts towards the device's account lock, and signing in with
+  a guessed password is not a check. `no_password` answers the question without a login.
+- `NoPassword`/`UnencryptedWeb` are left out for base replies (nMode 11). `false` would claim something the device
+  never said.
+- They reach the web demo page and every other user of `socket.knownDevices`, like the rest of the result.

@@ -333,4 +333,10 @@ export const tr: Record<MessageKey, string> = {
   'check.off': 'Kapalı',
   'check.progress': '{done} / {total} cihaz denetlendi',
   'check.again': 'Oturum açmayı reddeden cihazlar: {count}. Seçili kalırlar; başka bir parola girip yeniden denetleyin.',
+
+  'list.noPassword': 'Parola yok',
+  'list.noPasswordTitle': 'Cihaz parola ayarlanmadığını bildiriyor: ağdaki herkes bir parola belirleyip cihazı ele geçirebilir',
+  'report.http': 'Şifrelenmemiş web erişimi (HTTP)',
+  'report.olderFirmware': 'Bu listedeki aynı modelden daha eski aygıt yazılımı ({newest})',
+  'report.checksHint': 'Denetlenenler: parola yok, şifrelenmemiş web erişimi, IP çakışması, varsayılan IP, başka alt ağ, bulunamadı ve bu listedeki aynı modelden daha eski aygıt yazılımı. Boş hücre bunların hiçbirinin bulunmadığı anlamına gelir, cihazın güvenli olduğu anlamına gelmez.',
 };

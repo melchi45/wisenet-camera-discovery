@@ -166,6 +166,7 @@
 | 3.22 | 2026-12-28 | Youngho Kim | Added FR-2.14: `#discovery_report` saves the discovery list as a printable installation report (ROADMAP F15). |
 | 3.23 | 2026-12-28 | Youngho Kim | FR-4.11: Play pressed while the SUNAPI chain is running waits for it, instead of starting a stream that the end of the chain discards. |
 | 3.24 | 2026-12-28 | Youngho Kim | Added FR-2.15: "Check devices" reads model, firmware, storage, recording setup and clock of several devices (extension only, ROADMAP F4). FR-2.14 fills in the devices checked there. |
+| 3.25 | 2026-12-29 | Youngho Kim | FR-2.12: "No password". FR-2.14: security checks in the report (ROADMAP F26). |
 
 ## Conventions
 
@@ -285,6 +286,8 @@
   - **Other subnet** (v3.20): the device is in none of the PC's IPv4 subnets. The native host and the
     example server decide it (`src/sunapi/localSubnet.ts`) and send only `outsideSubnet: true` with the
     device; the page never gets the PC's addresses. No badge when it can't be told.
+  - **No password** (v3.25): the device tells in its discovery reply that no password is set. Only an extended
+    reply (nMode 12) has this. A device that sends base replies gets no badge, and a base reply never clears one.
 - **FR-2.13** (`src/shared-v2/`-only, v3.20): **Saved devices.** The ☆ button of a row saves the device
   with an optional site and note; **Add device** adds one by hand (name, IP, port, protocol, site,
   note), for devices discovery can't reach.
@@ -304,6 +307,12 @@
     They are matched by MAC, and by IP only when a MAC is unknown. They are not stored.
   - The file is self-contained, has no script, and its CSP allows none: names come from the network. It prints
     on A4 landscape, so the browser's print dialog makes the PDF.
+  - **Security checks** (v3.25, ROADMAP F26). Besides the badges, Checks lists two problems that the list does not mark:
+    - **Unencrypted web access (HTTP)**: the device's extended reply says that its web page uses HTTP. Not a badge,
+      because many sites use HTTP on purpose. Not shown when the device didn't tell.
+    - **Older firmware than the same model here**: a device of the same model in the same report runs a newer one,
+      compared number by number. Released versions are not known to the page.
+    - No grade. A line under the table names the checks and says that an empty cell does not mean secure.
   - Never credentials. No snapshot yet (ROADMAP F15).
 - **FR-2.15** (v3.24, extension only): **Batch device check.** `#discovery_check` opens a dialog with the visible rows
   (as FR-2.11). The user selects devices, types one user name and password, and gets a table: result, model, firmware,

@@ -358,6 +358,13 @@ export const en = {
   'check.off': 'Off',
   'check.progress': '{done} of {total} devices checked',
   'check.again': 'Devices that refused the login: {count}. They are still selected; enter another password and check again.',
+
+  // Security checks
+  'list.noPassword': 'No password',
+  'list.noPasswordTitle': 'The device reports that no password is set, so anyone on the network can set one and take it over',
+  'report.http': 'Unencrypted web access (HTTP)',
+  'report.olderFirmware': 'Older firmware than the same model here ({newest})',
+  'report.checksHint': 'Checked: no password, unencrypted web access, IP conflict, default IP, other subnet, not found, and older firmware than the same model in this list. An empty cell means that none of these was found, not that the device is secure.',
 } as const;
 
 export type MessageKey = keyof typeof en;

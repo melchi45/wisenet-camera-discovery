@@ -285,6 +285,35 @@ test.describe('FR-2.12/FR-2.13 Other subnet and saved devices (new page only)', 
     await expect(row(page, '10.9.9.8').locator('.discovery-flag')).toHaveCount(0);
   });
 
+  test('TC-122: a device without a password is marked, and the report lists what the device told', async ({ page }) => {
+    await page.goto(NEW_URL);
+    const answer = (over: object) => page.evaluate((data) => (window as any).socket.onDevice(data), {
+      chDeviceName: 'FRESH', chIP: '10.9.9.7', chMac: 'AA:BB:CC:00:00:33', url: 'http://10.9.9.7', nPort: 80, nHttpPort: 80, nHttpsPort: 443, ...over,
+    });
+    const badge = row(page, '10.9.9.7').locator('.discovery-flag-no-password');
+    await answer({ httpType: 0, noPassword: 1 });
+    await expect(badge).toHaveAttribute('data-label', 'No password');
+    // A base reply tells nothing about it, so the warning stays.
+    await answer({});
+    await expect(badge).toHaveCount(1);
+    // Another device that only sends base replies: nothing is claimed.
+    await answer({ chDeviceName: 'SILENT', chIP: '10.9.9.6', chMac: 'AA:BB:CC:00:00:34', url: 'http://10.9.9.6' });
+
+    const save = async (): Promise<string> => {
+      const waiting = page.waitForEvent('download');
+      await page.locator('#discovery_report').click();
+      return readFileSync(await (await waiting).path(), 'utf8');
+    };
+    const report = await save();
+    expect(report).toContain('<td class="issue">No password, Unencrypted web access (HTTP)</td>');
+    expect(report).toContain('Needs attention: 1');
+    expect(report).toContain('not that the device is secure');
+
+    await answer({ httpType: 1, noPassword: 0 });
+    await expect(badge).toHaveCount(0);
+    expect(await save()).not.toContain('class="issue"');
+  });
+
   test('TC-117: save with a site, filter, keep after reload, follow the device, export and import', async ({ page }) => {
     await page.goto(NEW_URL);
     await expect(page.locator('#discovery_site_wrap')).toBeHidden();

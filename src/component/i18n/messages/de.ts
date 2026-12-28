@@ -333,4 +333,10 @@ export const de: Record<MessageKey, string> = {
   'check.off': 'Aus',
   'check.progress': '{done} von {total} Geräten geprüft',
   'check.again': 'Geräte, die die Anmeldung abgelehnt haben: {count}. Sie bleiben ausgewählt; geben Sie ein anderes Passwort ein und prüfen Sie erneut.',
+
+  'list.noPassword': 'Kein Passwort',
+  'list.noPasswordTitle': 'Das Gerät meldet, dass kein Passwort gesetzt ist: Jeder im Netzwerk kann eines setzen und das Gerät übernehmen',
+  'report.http': 'Unverschlüsselter Webzugriff (HTTP)',
+  'report.olderFirmware': 'Ältere Firmware als dasselbe Modell in dieser Liste ({newest})',
+  'report.checksHint': 'Geprüft: kein Passwort, unverschlüsselter Webzugriff, IP-Konflikt, Standard-IP, anderes Subnetz, nicht gefunden und ältere Firmware als dasselbe Modell in dieser Liste. Eine leere Zelle bedeutet, dass nichts davon gefunden wurde, nicht dass das Gerät sicher ist.',
 };

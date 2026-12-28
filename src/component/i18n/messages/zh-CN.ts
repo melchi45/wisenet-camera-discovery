@@ -333,4 +333,10 @@ export const zhCN: Record<MessageKey, string> = {
   'check.off': '关闭',
   'check.progress': '已检查 {done} / {total} 台设备',
   'check.again': '拒绝登录的设备：{count} 台。它们仍处于选中状态，请输入其他密码后重新检查。',
+
+  'list.noPassword': '无密码',
+  'list.noPasswordTitle': '设备报告未设置密码,网络上的任何人都可以设置密码并控制该设备',
+  'report.http': '未加密的网页访问(HTTP)',
+  'report.olderFirmware': '固件比此列表中的同型号旧({newest})',
+  'report.checksHint': '检查项目:无密码、未加密的网页访问、IP 冲突、默认 IP、其他子网、未找到,以及固件比此列表中的同型号旧。空白表示未发现这些问题,并不表示设备安全。',
 };

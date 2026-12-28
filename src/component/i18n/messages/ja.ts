@@ -333,4 +333,10 @@ export const ja: Record<MessageKey, string> = {
   'check.off': 'オフ',
   'check.progress': '{total} 台中 {done} 台を点検済み',
   'check.again': 'ログインを拒否したデバイス: {count} 台。選択されたままなので、別のパスワードを入力して再度点検してください。',
+
+  'list.noPassword': 'パスワードなし',
+  'list.noPasswordTitle': 'パスワードが未設定だと機器が応答しています。ネットワーク上の誰でもパスワードを設定して機器を乗っ取れます',
+  'report.http': '暗号化されていないWebアクセス(HTTP)',
+  'report.olderFirmware': 'この一覧の同じモデルより古いファームウェア({newest})',
+  'report.checksHint': 'チェック項目: パスワードなし、暗号化されていないWebアクセス、IP競合、初期IP、別のサブネット、未検出、この一覧の同じモデルより古いファームウェア。空欄はこれらが見つからなかったことを示し、機器が安全であることを示すものではありません。',
 };

@@ -12,10 +12,10 @@ const file = path.join(__dirname, '..', '..', 'src', 'shared-v2', 'modules', 'in
 const { code } = esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'ts', format: 'cjs', target: 'es2020' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', code)(mod, mod.exports, require);
-const { buildReportHtml, findDeviceDetails, rememberDeviceDetails } = mod.exports;
+const { buildReportHtml, findDeviceDetails, findNewerFirmware, rememberDeviceDetails } = mod.exports;
 
 const texts = {
-  lang: 'en', title: 'Installation report', created: 'Created: now', count: 'Devices: 1', attention: 'Needs attention: 1', detailsHint: 'hint',
+  lang: 'en', title: 'Installation report', created: 'Created: now', count: 'Devices: 1', attention: 'Needs attention: 1', checksHint: 'checked', detailsHint: 'hint',
   headers: { name: 'Name', ip: 'IP', mac: 'MAC', port: 'Port', model: 'Model', firmware: 'Firmware', serial: 'Serial', site: 'Site', checks: 'Checks', note: 'Note' },
 };
 const row = (over) => ({ name: 'CAM', ip: '10.0.0.1', mac: 'AA:BB:CC:00:00:01', port: '80', protocol: 'http', site: '', note: '', issues: [], ...over });
@@ -46,4 +46,14 @@ test('details follow the MAC, not an address another device has now', () => {
   assert.strictEqual(findDeviceDetails('10.0.0.1', 'AA:BB:CC:00:00:01').firmware, 'F2', 'after an upgrade');
   rememberDeviceDetails('10.0.0.3', '', { model: '', firmware: '', serial: '' });
   assert.strictEqual(findDeviceDetails('10.0.0.3', ''), undefined, 'connected, but nothing known yet');
+});
+
+test('older firmware is found by comparing devices of the same model', () => {
+  const device = (model, firmware) => ({ model, firmware, serial: '' });
+  assert.deepStrictEqual(findNewerFirmware([
+    device('A', '2.9.0_20260101'), device('A', '2.10.0_20260201'), device('A', '2.10.0_20260201'),
+    device('B', '1.0.0_20250101'), // the only one of its model
+    undefined, // never connected
+    device('A', ''), // told no version
+  ]), ['2.10.0_20260201', undefined, undefined, undefined, undefined, undefined]);
 });

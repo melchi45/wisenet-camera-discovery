@@ -333,4 +333,10 @@ export const nl: Record<MessageKey, string> = {
   'check.off': 'Uit',
   'check.progress': '{done} van {total} apparaten gecontroleerd',
   'check.again': 'Apparaten die de aanmelding weigerden: {count}. Ze blijven geselecteerd; voer een ander wachtwoord in en controleer opnieuw.',
+
+  'list.noPassword': 'Geen wachtwoord',
+  'list.noPasswordTitle': 'Het apparaat meldt dat er geen wachtwoord is ingesteld: iedereen op het netwerk kan er een instellen en het overnemen',
+  'report.http': 'Onversleutelde webtoegang (HTTP)',
+  'report.olderFirmware': 'Oudere firmware dan hetzelfde model in deze lijst ({newest})',
+  'report.checksHint': 'Gecontroleerd: geen wachtwoord, onversleutelde webtoegang, IP-conflict, standaard-IP, ander subnet, niet gevonden en oudere firmware dan hetzelfde model in deze lijst. Een lege cel betekent dat niets hiervan is gevonden, niet dat het apparaat veilig is.',
 };

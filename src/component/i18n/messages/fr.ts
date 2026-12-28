@@ -333,4 +333,10 @@ export const fr: Record<MessageKey, string> = {
   'check.off': 'Désactivé',
   'check.progress': '{done} appareils vérifiés sur {total}',
   'check.again': 'Appareils ayant refusé la connexion : {count}. Ils restent sélectionnés ; saisissez un autre mot de passe et relancez la vérification.',
+
+  'list.noPassword': 'Sans mot de passe',
+  'list.noPasswordTitle': 'L\'appareil signale qu\'aucun mot de passe n\'est défini : n\'importe qui sur le réseau peut en définir un et en prendre le contrôle',
+  'report.http': 'Accès web non chiffré (HTTP)',
+  'report.olderFirmware': 'Firmware plus ancien que le même modèle de cette liste ({newest})',
+  'report.checksHint': 'Contrôles : sans mot de passe, accès web non chiffré, conflit d\'IP, IP par défaut, autre sous-réseau, introuvable et firmware plus ancien que le même modèle de cette liste. Une cellule vide signifie que rien de tout cela n\'a été trouvé, pas que l\'appareil est sécurisé.',
 };

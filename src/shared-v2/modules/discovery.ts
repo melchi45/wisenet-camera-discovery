@@ -11,7 +11,7 @@ import { appendDiscoveryLogLine } from './helpers';
 import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
 import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExport';
 import { setupDeviceCheck } from './deviceCheckDialog';
-import { buildReportHtml, findDeviceDetails, type ReportRow } from './installationReport';
+import { buildReportHtml, findDeviceDetails, findNewerFirmware, type ReportRow } from './installationReport';
 import { getLocale, onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
 import { DEFAULT_IP, DiscoveryChecks, parseRememberedDevices } from './discoveryChecks';
 import { getSavedDevices, openSavedDeviceDialog, setupSavedDevices } from './savedDevicesDialog';
@@ -104,6 +104,8 @@ export function addDiscoveredDeviceRow(data: any): void {
   reportToChecks(data); // every answer, also of a listed IP: that is how a conflict shows
   if (data.OutsideSubnet === true) outsideSubnetIps.add(data.IPAddress);
   else outsideSubnetIps.delete(data.IPAddress);
+  updateToldFlag(noPasswordIps, data.IPAddress, data.NoPassword);
+  updateToldFlag(unencryptedWebIps, data.IPAddress, data.UnencryptedWeb);
   // FR-2.13: the device's own answer replaces the saved entry shown for it,
   // also when it answers from another address now.
   removeUndiscoveredRows({ ip: data.IPAddress, mac: String(data.MACAddress ?? '') });
@@ -180,6 +182,16 @@ function saveRow(row: string[]): void {
 // ---------------------------------------------------------------------
 /** Told per answer by the native host / example server. */
 const outsideSubnetIps = new Set<string>();
+/** Told by the device itself, in an extended reply only. */
+const noPasswordIps = new Set<string>();
+const unencryptedWebIps = new Set<string>();
+
+/** An answer that doesn't tell keeps what an earlier one told. */
+function updateToldFlag(ips: Set<string>, ip: string, told: unknown): void {
+  if (told === true) ips.add(ip);
+  else if (told === false) ips.delete(ip);
+}
+
 const REMEMBERED_DEVICES_KEY = 'wisenet-discovery-devices';
 /** Answers of one round arrive within a few seconds of the first. */
 const CHECKS_SETTLE_MS = 10000;
@@ -224,7 +236,7 @@ function renderMissingDevices(): void {
 }
 
 interface FlagText {
-  kind: 'conflict' | 'outside' | 'default-ip' | 'new' | 'not-found' | 'site';
+  kind: 'no-password' | 'conflict' | 'outside' | 'default-ip' | 'new' | 'not-found' | 'site';
   label: string;
   title: string;
 }
@@ -238,6 +250,9 @@ function flagTexts(row: string[]): FlagText[] {
   if (undiscoveredIps.has(row[1])) {
     texts.push({ kind: 'not-found', label: t('saved.notFound'), title: t('saved.notFoundTitle') });
     return texts;
+  }
+  if (noPasswordIps.has(row[1])) {
+    texts.push({ kind: 'no-password', label: t('list.noPassword'), title: t('list.noPasswordTitle') });
   }
   if (outsideSubnetIps.has(row[1])) {
     texts.push({ kind: 'outside', label: t('list.outside'), title: t('list.outsideTitle') });
@@ -357,14 +372,21 @@ function exportDiscoveryCsv(): void {
 /** FR-2.14: the visible rows as a printable HTML file. */
 function saveInstallationReport(): void {
   const now = new Date();
-  const rows = visibleRows().map((row): ReportRow => {
+  const listed = visibleRows();
+  const newestFirmware = findNewerFirmware(listed.map((row) => findDeviceDetails(row[1], row[2])));
+  const rows = listed.map((row, index): ReportRow => {
     const saved = savedFor(row);
+    // "New" and the site are no problems.
+    const issues = flagTexts(row).filter((flag) => flag.kind !== 'new' && flag.kind !== 'site').map((flag) => flag.label);
+    // Not badges in the list: many sites use HTTP on purpose.
+    if (unencryptedWebIps.has(row[1]) && !undiscoveredIps.has(row[1])) issues.push(t('report.http'));
+    const newest = newestFirmware[index];
+    if (newest !== undefined) issues.push(t('report.olderFirmware', { newest }));
     return {
       name: String(row[0] ?? ''), ip: row[1], mac: String(row[2] ?? ''), port: String(row[3] ?? ''), protocol: String(row[5] ?? ''),
       site: saved?.site ?? '',
       note: saved?.note ?? '',
-      // "New" and the site are no problems.
-      issues: flagTexts(row).filter((flag) => flag.kind !== 'new' && flag.kind !== 'site').map((flag) => flag.label),
+      issues,
       details: findDeviceDetails(row[1], row[2]),
     };
   });
@@ -374,6 +396,7 @@ function saveInstallationReport(): void {
     created: t('report.created', { date: now.toLocaleString(getLocale()) }),
     count: t('report.count', { count: rows.length }),
     attention: t('report.attention', { count: rows.filter((row) => row.issues.length > 0).length }),
+    checksHint: t('report.checksHint'),
     detailsHint: t('report.detailsHint'),
     headers: {
       name: t('device.name'), ip: t('list.ipAddress'), mac: t('list.macAddress'), port: t('connection.port'),
