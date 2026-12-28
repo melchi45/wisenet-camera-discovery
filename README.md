@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.1\native-host
+cd C:\WisenetIPInstaller\1.5.2\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.1/native-host
+cd ~/WisenetIPInstaller/1.5.2/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.1\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.2\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,7 +265,7 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.1 (on `main`)
+### v1.5.2 (2026-12-29)
 
 - **Camera tour** (ROADMAP F29, [PR #94](https://github.com/melchi45/wisenet-camera-discovery/pull/94)): **Start tour** in the discovery list shows the live video of the listed cameras
   one after another, 5 to 60 seconds each. A camera that refuses the login is left out, so its account isn't locked.
@@ -370,6 +370,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.2 | 2026-12-29 | **Camera tour**: the live video of the listed cameras one after another (PR #94); extension description and toolbar menu in 20 languages (#93). Details above |
 | v1.5.1 | 2026-12-29 | **Test network**: open ports and response time of the listed devices, without a login (PR #91); devices without a password, HTTP access and older firmware are marked (#90). Run `install-host` again after updating. Details above |
 | v1.5.0 | 2026-12-28 | **Check devices**: model, firmware, storage, recording setup and clock of several devices at once, in the extension (PR #88). Details above |
 | v1.4.2 | 2026-12-28 | Live video no longer stands still when a camera's audio clock is far from its video clock (`@melchi45/rtsp-over-websocket` 1.1.21) |
@@ -393,7 +394,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-v1.5.1 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.2 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -447,7 +448,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, v1.5.1 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed |
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
 | F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
-| F29 | Feature | Monitoring | Camera tour (cycle cameras) | — | ✅ Done, after v1.5.1 ([PR #94](https://github.com/melchi45/wisenet-camera-discovery/pull/94)) |
+| F29 | Feature | Monitoring | Camera tour (cycle cameras) | — | ✅ Done, v1.5.2 ([PR #94](https://github.com/melchi45/wisenet-camera-discovery/pull/94)) |
 | F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed |
