@@ -208,8 +208,8 @@ Done for Windows in v1.4.0: a second release zip has the host as one executable 
 executable applications, `scripts/build-native-host-exe.js`). Open:
 
 - **Code signing.** The executable is unsigned; Windows or an antivirus may warn about it or block it. Needs a certificate.
-- **Installer.** The host still needs a per-PC script run, which must be re-run whenever the extension
-  folder moves.
+- **Installer.** Registering is a double-click on Windows after v1.4.0 (`install-host.cmd`), but it must be
+  repeated whenever the extension folder moves, and Load unpacked stays a manual step.
 - **macOS.** Not built: a changed binary has to be signed again to run there. Node.js stays necessary.
 
 ### D2. Store listing

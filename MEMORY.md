@@ -63,6 +63,7 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Other subnet, saved devices, bookmarks (2026-12-25)](docs/memory/discovery-and-native-host.md#other-subnet-saved-devices-bookmarks-2026-12-25)
 - [The release zip had no `ws`: the installed native host never started (2026-12-27)](docs/memory/discovery-and-native-host.md#the-release-zip-had-no-ws-the-installed-native-host-never-started-2026-12-27)
 - [The native host as one executable (2026-12-28)](docs/memory/discovery-and-native-host.md#the-native-host-as-one-executable-2026-12-28)
+- [Install scripts: default ID, .cmd files, errors that stop (2026-12-28)](docs/memory/discovery-and-native-host.md#install-scripts-default-id-cmd-files-errors-that-stop-2026-12-28)
 
 ## [Playback: search, calendar, time, speed, frame steps](docs/memory/playback.md)
 

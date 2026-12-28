@@ -553,3 +553,11 @@ script (single executable application, `postject`).
   and does not depend on it.
 - **Not on macOS**: a changed binary must be signed again to run there.
 - `npm run build` deletes the executable. A PC that registered it needs `install-host` again after that.
+
+## Install scripts: default ID, .cmd files, errors that stop (2026-12-28)
+
+- The extension ID is fixed by `manifest.json`'s `key`, so the scripts have it as their default. The install test
+  computes it from the built manifest, so a changed `key` fails there.
+- `install-host.cmd` exists because Windows opens a double-clicked `.ps1` in an editor. Started from inside a
+  zip, Explorer extracts only that one file, hence its check for the `.ps1`. `.gitattributes` keeps CRLF.
+- PowerShell goes on after most errors and still exits with 0: `$ErrorActionPreference = 'Stop'`.

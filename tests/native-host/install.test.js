@@ -12,6 +12,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -50,6 +51,23 @@ function runScript(name, ...args) {
   return WINDOWS
     ? execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(HOST_DIR, `${name}.ps1`), ...args], { env, encoding: 'utf8' })
     : execFileSync('sh', [path.join(HOST_DIR, `${name}.sh`), ...args], { env, encoding: 'utf8' });
+}
+
+/** What a user double-clicks; `pause` gets its key press from the closed stdin. */
+function doubleClick(name) {
+  return execFileSync('cmd.exe', ['/d', '/s', '/c', `""${path.join(HOST_DIR, `${name}.cmd`)}""`], { env, encoding: 'utf8', input: '', windowsVerbatimArguments: true });
+}
+
+/** The extension ID Chrome derives from the manifest's "key". */
+function builtExtensionId() {
+  const { key } = JSON.parse(fs.readFileSync(path.join(installed, 'manifest.json'), 'utf8'));
+  const hash = crypto.createHash('sha256').update(Buffer.from(key, 'base64')).digest('hex').slice(0, 32);
+  return [...hash].map((digit) => String.fromCharCode(97 + parseInt(digit, 16))).join('');
+}
+
+function readManifest(file) {
+  // Windows PowerShell's UTF8 encoding writes a BOM.
+  return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 }
 
 /** Where Chrome and Edge find the manifest; null for one not registered. */
@@ -114,8 +132,7 @@ test(`install, start from the manifest, uninstall (${WITH_EXECUTABLE ? 'executab
   const manifests = registeredManifests();
   assert.ok(manifests.every((file) => file !== null), `not registered for both browsers: ${manifests}`);
   for (const file of manifests) {
-    // Windows PowerShell's UTF8 encoding writes a BOM.
-    const manifest = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+    const manifest = readManifest(file);
     assert.strictEqual(manifest.name, HOST_NAME);
     assert.strictEqual(manifest.type, 'stdio');
     // .native: the runner's temp folder has a short name (RUNNER~1) and a long one.
@@ -129,4 +146,17 @@ test(`install, start from the manifest, uninstall (${WITH_EXECUTABLE ? 'executab
   assert.deepStrictEqual(registeredManifests(), [null, null]);
   assert.ok(manifests.every((file) => !fs.existsSync(file)));
   assert.match(runScript('uninstall-host'), /Not found/, 'a second run is harmless');
+});
+
+test('install without an extension ID registers this extension', { skip: WINDOWS && !process.env.CI && 'changes the real registry; CI only', timeout: 60000 }, () => {
+  if (WINDOWS) doubleClick('install-host');
+  else runScript('install-host');
+  for (const file of registeredManifests()) {
+    assert.ok(file, 'not registered for both browsers');
+    assert.deepStrictEqual(readManifest(file).allowed_origins, [`chrome-extension://${builtExtensionId()}/`]);
+  }
+
+  if (WINDOWS) doubleClick('uninstall-host');
+  else runScript('uninstall-host');
+  assert.deepStrictEqual(registeredManifests(), [null, null]);
 });

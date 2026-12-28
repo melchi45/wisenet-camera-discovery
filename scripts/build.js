@@ -316,8 +316,10 @@ copyDir(DIST_WEB, DIST_EXT);
 bundleNativeHost(path.join(DIST_EXT, 'native-host', 'wisenet-udp-host.js'));
 for (const file of [
   'wisenet-udp-host.bat',
+  'install-host.cmd',
   'install-host.ps1',
   'install-host.sh',
+  'uninstall-host.cmd',
   'uninstall-host.ps1',
   'uninstall-host.sh',
   'com.wisenet.ipinstaller.json.template',
