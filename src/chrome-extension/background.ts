@@ -359,7 +359,7 @@ chrome.action.onClicked.addListener(function () {
 chrome.runtime.onInstalled.addListener(function () {
   chrome.contextMenus.create({
     id: 'open-installer-window',
-    title: 'Open Wisenet IP Installer window',
+    title: chrome.i18n.getMessage('openWindow'), // _locales/: the browser's language, not the page's
     contexts: ['action']
   });
 });

@@ -310,6 +310,7 @@ copyManifestWithPlayerIds(
   path.join(DIST_EXT, 'manifest.json')
 );
 copyDir(DIST_WEB, DIST_EXT);
+copyDir(path.join(ROOT, 'src', 'chrome-extension', '_locales'), path.join(DIST_EXT, '_locales'));
 
 // native-host: the bundled host + the untouched non-TS files that ship
 // alongside it (install scripts, .bat launcher, template, docs).

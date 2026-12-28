@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Najde kamery a rekordéry Wisenet v síti, přehraje jejich video a pomůže s instalací."
+  },
+  "openWindow": {
+    "message": "Otevřít okno Wisenet IP Installer"
+  }
+}

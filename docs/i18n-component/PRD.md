@@ -50,7 +50,7 @@ page's own message dialogs.
   with a time in them, and the player's own right-click menu. These stay English (the Language hint names
   the main ones). So do product and codec terms (SUNAPI, GMT, FrameDrop, wasm, …).
 - Right-to-left languages (Arabic, Hebrew): they need the page laid out right-to-left first.
-- The extension's name/description in `manifest.json` (`_locales`).
+- The extension's name (its description is translated, SRS FR-13).
 - `src/shared/` (the legacy page).
 - Native-speaker review: the 18 non-English, non-Korean tables were machine-written and are marked
   for review in DESIGN.md.

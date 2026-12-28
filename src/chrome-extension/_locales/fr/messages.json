@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Trouve les caméras et enregistreurs Wisenet du réseau, lit leur vidéo et aide à les installer."
+  },
+  "openWindow": {
+    "message": "Ouvrir la fenêtre de Wisenet IP Installer"
+  }
+}

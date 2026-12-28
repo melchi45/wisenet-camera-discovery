@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "네트워크의 Wisenet 카메라와 녹화기를 찾아 영상을 재생하고 설치를 돕습니다."
+  },
+  "openWindow": {
+    "message": "Wisenet IP Installer 창 열기"
+  }
+}

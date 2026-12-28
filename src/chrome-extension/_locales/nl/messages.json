@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Vindt Wisenet-camera's en -recorders in het netwerk, speelt hun video af en helpt bij de installatie."
+  },
+  "openWindow": {
+    "message": "Venster van Wisenet IP Installer openen"
+  }
+}

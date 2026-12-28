@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Trova telecamere e registratori Wisenet in rete, ne riproduce il video e aiuta a installarli."
+  },
+  "openWindow": {
+    "message": "Apri la finestra di Wisenet IP Installer"
+  }
+}
