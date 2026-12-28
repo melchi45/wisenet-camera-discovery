@@ -335,4 +335,10 @@ export const ko: Record<MessageKey, string> = {
   'check.off': '꺼짐',
   'check.progress': '{total}대 중 {done}대 점검함',
   'check.again': '로그인을 거부한 장치: {count}대. 선택된 상태로 남아 있으니 다른 비밀번호를 입력하고 다시 점검하세요.',
+
+  'list.noPassword': '비밀번호 없음',
+  'list.noPasswordTitle': '장치가 비밀번호가 설정되지 않았다고 알렸습니다. 네트워크의 누구나 비밀번호를 정해 장치를 차지할 수 있습니다',
+  'report.http': '암호화되지 않은 웹 접속(HTTP)',
+  'report.olderFirmware': '이 목록의 같은 모델보다 오래된 펌웨어({newest})',
+  'report.checksHint': '점검 항목: 비밀번호 없음, 암호화되지 않은 웹 접속, IP 충돌, 기본 IP, 다른 서브넷, 탐색 안 됨, 이 목록의 같은 모델보다 오래된 펌웨어. 빈칸은 이 문제들이 발견되지 않았다는 뜻이며, 장치가 안전하다는 뜻은 아닙니다.',
 };

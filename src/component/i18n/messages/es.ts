@@ -333,4 +333,10 @@ export const es: Record<MessageKey, string> = {
   'check.off': 'Desactivado',
   'check.progress': '{done} de {total} dispositivos comprobados',
   'check.again': 'Dispositivos que rechazaron el inicio de sesión: {count}. Siguen seleccionados; introduzca otra contraseña y vuelva a comprobar.',
+
+  'list.noPassword': 'Sin contraseña',
+  'list.noPasswordTitle': 'El dispositivo indica que no tiene contraseña: cualquiera en la red puede definir una y tomar el control',
+  'report.http': 'Acceso web sin cifrar (HTTP)',
+  'report.olderFirmware': 'Firmware más antiguo que el mismo modelo en esta lista ({newest})',
+  'report.checksHint': 'Se comprueba: sin contraseña, acceso web sin cifrar, conflicto de IP, IP predeterminada, otra subred, no encontrado y firmware más antiguo que el mismo modelo en esta lista. Una celda vacía significa que no se encontró nada de esto, no que el dispositivo sea seguro.',
 };

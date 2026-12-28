@@ -333,4 +333,10 @@ export const cs: Record<MessageKey, string> = {
   'check.off': 'Vypnuto',
   'check.progress': 'Zkontrolováno zařízení: {done} z {total}',
   'check.again': 'Zařízení, která odmítla přihlášení: {count}. Zůstávají vybraná; zadejte jiné heslo a zkontrolujte znovu.',
+
+  'list.noPassword': 'Bez hesla',
+  'list.noPasswordTitle': 'Zařízení hlásí, že nemá nastavené heslo: kdokoli v síti je může nastavit a zařízení převzít',
+  'report.http': 'Nešifrovaný webový přístup (HTTP)',
+  'report.olderFirmware': 'Starší firmware než stejný model v tomto seznamu ({newest})',
+  'report.checksHint': 'Kontrolováno: bez hesla, nešifrovaný webový přístup, konflikt IP, výchozí IP, jiná podsíť, nenalezeno a starší firmware než stejný model v tomto seznamu. Prázdná buňka znamená, že nic z toho nebylo nalezeno, ne že je zařízení zabezpečené.',
 };

@@ -15,7 +15,7 @@ export interface ReportRow {
   protocol: string;
   site: string;
   note: string;
-  /** What the list's badges say is wrong; empty when nothing is. */
+  /** The problems found (SRS FR-2.14); empty when none was. */
   issues: string[];
   details?: DeviceDetails;
 }
@@ -27,6 +27,7 @@ export interface ReportTexts {
   created: string;
   count: string;
   attention: string;
+  checksHint: string;
   detailsHint: string;
   headers: {
     name: string; ip: string; mac: string; port: string; model: string;
@@ -55,6 +56,33 @@ export function rememberDeviceDetails(ip: string, macAddress: unknown, details: 
 export function findDeviceDetails(ip: string, macAddress: unknown): DeviceDetails | undefined {
   const wanted = mac(macAddress);
   return known.find((entry) => (entry.mac !== '' && wanted !== '' ? entry.mac === wanted : entry.ip === ip))?.details;
+}
+
+/** `3.09.99_20260828` part by part, as numbers. */
+function compareFirmware(a: string, b: string): number {
+  const parts = (version: string): number[] => (version.match(/\d+/g) ?? []).map(Number);
+  const [left, right] = [parts(a), parts(b)];
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const difference = (left[i] ?? 0) - (right[i] ?? 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
+}
+
+/** For each device the newest firmware another device of its model runs, if
+ *  that is newer. The page has no list of released versions to compare with. */
+export function findNewerFirmware(devices: (DeviceDetails | undefined)[]): (string | undefined)[] {
+  const newest = new Map<string, string>();
+  devices.forEach((device) => {
+    if (device === undefined || !/\d/.test(device.firmware)) return;
+    const known = newest.get(device.model);
+    if (known === undefined || compareFirmware(device.firmware, known) > 0) newest.set(device.model, device.firmware);
+  });
+  return devices.map((device) => {
+    if (device === undefined || !/\d/.test(device.firmware)) return undefined;
+    const best = newest.get(device.model)!;
+    return compareFirmware(device.firmware, best) < 0 ? best : undefined;
+  });
 }
 
 /** Device names come from the network, notes and sites from imported files. */
@@ -118,6 +146,7 @@ ${needsAttention ? `<p class="attention">${escapeHtml(texts.attention)}</p>` : '
 ${body}
 </tbody>
 </table>
+<p class="hint">${escapeHtml(texts.checksHint)}</p>
 <p class="hint">${escapeHtml(texts.detailsHint)}</p>
 </body>
 </html>

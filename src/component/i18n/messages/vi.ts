@@ -333,4 +333,10 @@ export const vi: Record<MessageKey, string> = {
   'check.off': 'Tắt',
   'check.progress': 'Đã kiểm tra {done} / {total} thiết bị',
   'check.again': 'Thiết bị từ chối đăng nhập: {count}. Chúng vẫn được chọn; hãy nhập mật khẩu khác rồi kiểm tra lại.',
+
+  'list.noPassword': 'Chưa có mật khẩu',
+  'list.noPasswordTitle': 'Thiết bị báo chưa đặt mật khẩu: bất kỳ ai trong mạng cũng có thể đặt mật khẩu và chiếm quyền thiết bị',
+  'report.http': 'Truy cập web không mã hóa (HTTP)',
+  'report.olderFirmware': 'Firmware cũ hơn cùng kiểu máy trong danh sách này ({newest})',
+  'report.checksHint': 'Đã kiểm tra: chưa có mật khẩu, truy cập web không mã hóa, xung đột IP, IP mặc định, mạng con khác, không tìm thấy và firmware cũ hơn cùng kiểu máy trong danh sách này. Ô trống nghĩa là không phát hiện vấn đề nào ở trên, không có nghĩa là thiết bị an toàn.',
 };

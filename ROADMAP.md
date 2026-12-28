@@ -153,8 +153,13 @@ which need the native host.
 
 ### F26. Security check report
 
-Per device: default password, HTTP-only access, outdated firmware, services that could be off.
-Undecided: the check list, and how results are graded.
+Done after v1.5.0, in the discovery list and the installation report (SRS FR-2.12, FR-2.14): no password set,
+unencrypted web access, and firmware older than the same model in the list. Open:
+
+- Services that could be off (needs a login, and a list of which ones matter).
+- Outdated firmware against the released versions (needs a source for them).
+
+Default passwords are not tried: failed logins lock the device's account.
 
 ### F27. Camera certificate management
 

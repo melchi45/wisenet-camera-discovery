@@ -333,4 +333,10 @@ export const zhTW: Record<MessageKey, string> = {
   'check.off': '關閉',
   'check.progress': '已檢查 {done} / {total} 台裝置',
   'check.again': '拒絕登入的裝置：{count} 台。它們仍保持選取，請輸入其他密碼後再次檢查。',
+
+  'list.noPassword': '無密碼',
+  'list.noPasswordTitle': '裝置回報未設定密碼,網路上的任何人都可以設定密碼並控制該裝置',
+  'report.http': '未加密的網頁存取(HTTP)',
+  'report.olderFirmware': '韌體比此清單中的同型號舊({newest})',
+  'report.checksHint': '檢查項目:無密碼、未加密的網頁存取、IP 衝突、預設 IP、其他子網路、未找到,以及韌體比此清單中的同型號舊。空白表示未發現這些問題,並不表示裝置安全。',
 };

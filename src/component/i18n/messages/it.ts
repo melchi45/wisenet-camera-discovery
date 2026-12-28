@@ -333,4 +333,10 @@ export const it: Record<MessageKey, string> = {
   'check.off': 'Disattivato',
   'check.progress': '{done} dispositivi controllati su {total}',
   'check.again': "Dispositivi che hanno rifiutato l'accesso: {count}. Restano selezionati; inserire un'altra password e ripetere il controllo.",
+
+  'list.noPassword': 'Nessuna password',
+  'list.noPasswordTitle': 'Il dispositivo segnala che non è impostata alcuna password: chiunque sulla rete può impostarne una e prenderne il controllo',
+  'report.http': 'Accesso web non cifrato (HTTP)',
+  'report.olderFirmware': 'Firmware più vecchio dello stesso modello in questo elenco ({newest})',
+  'report.checksHint': 'Controlli: nessuna password, accesso web non cifrato, conflitto IP, IP predefinito, altra sottorete, non trovato e firmware più vecchio dello stesso modello in questo elenco. Una cella vuota significa che nulla di ciò è stato trovato, non che il dispositivo sia sicuro.',
 };

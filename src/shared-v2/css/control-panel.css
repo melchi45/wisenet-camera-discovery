@@ -469,6 +469,7 @@
   content: attr(data-label);
 }
 
+.discovery-flag-no-password,
 .discovery-flag-conflict {
   color: var(--danger, #dc2626);
 }

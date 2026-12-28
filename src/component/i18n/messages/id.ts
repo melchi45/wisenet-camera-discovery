@@ -333,4 +333,10 @@ export const id: Record<MessageKey, string> = {
   'check.off': 'Nonaktif',
   'check.progress': '{done} dari {total} perangkat diperiksa',
   'check.again': 'Perangkat yang menolak login: {count}. Perangkat itu tetap dipilih; masukkan kata sandi lain lalu periksa lagi.',
+
+  'list.noPassword': 'Tanpa kata sandi',
+  'list.noPasswordTitle': 'Perangkat melaporkan bahwa kata sandi belum diatur: siapa pun di jaringan dapat mengaturnya dan mengambil alih perangkat',
+  'report.http': 'Akses web tanpa enkripsi (HTTP)',
+  'report.olderFirmware': 'Firmware lebih lama daripada model yang sama dalam daftar ini ({newest})',
+  'report.checksHint': 'Diperiksa: tanpa kata sandi, akses web tanpa enkripsi, konflik IP, IP bawaan, subnet lain, tidak ditemukan, dan firmware lebih lama daripada model yang sama dalam daftar ini. Sel kosong berarti tidak satu pun ditemukan, bukan berarti perangkat aman.',
 };

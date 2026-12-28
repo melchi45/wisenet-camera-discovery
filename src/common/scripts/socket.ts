@@ -280,6 +280,15 @@ var socket = {
       result.OutsideSubnet = true;
     }
 
+    // Only an extended reply (nMode 12) tells these. Left out otherwise, so
+    // that "not told" is never taken for "no problem".
+    if (typeof(data.noPassword) !== 'undefined') {
+      result.NoPassword = data.noPassword === 1; // 1: none set (src/sunapi/protocol.ts PASSWORD_STATUS)
+    }
+    if (typeof(data.httpType) !== 'undefined') {
+      result.UnencryptedWeb = data.httpType === 0;
+    }
+
     socket.knownDevices[ipAddress] = result;
 
     // Broadcast within this extension so window.html can show results

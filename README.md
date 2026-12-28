@@ -265,6 +265,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.5.0 (on `main`)
+
+- **Security checks** (ROADMAP F26, [PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)): the discovery list marks devices that say no password is set. The
+  installation report also lists unencrypted web access and firmware older than the same model in the list.
+
 ### v1.5.0 (2026-12-28)
 
 - **Check devices** (ROADMAP F4, [PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)): in the extension, read the model, firmware, serial number, storage,
@@ -430,7 +435,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Which settings; rejected values | Proposed |
 | [F24](ROADMAP.md#f24-firmware-check-and-batch-upgrade) | Feature | Installer | Firmware check and batch upgrade | Firmware source; failure recovery | Proposed |
 | [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Page vs native host checks | Proposed |
-| [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: default password, HTTP only, old firmware | Check list; grading | Proposed |
+| [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, after v1.5.0 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed |
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
 | F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F29](ROADMAP.md#f29-camera-tour) | Feature | Monitoring | Camera tour (cycle cameras) | Interval; stream profile | Proposed |
