@@ -345,4 +345,11 @@ export const hi: Record<MessageKey, string> = {
   'network.column': 'नेटवर्क',
   'network.closed': 'बंद',
   'network.oldHost': 'रजिस्टर किया गया native host इस एक्सटेंशन से पुराना है। इस संस्करण के native-host फ़ोल्डर में install-host चलाएँ, फिर ब्राउज़र को दोबारा शुरू करें।',
+
+  'tour.start': 'टूर शुरू करें',
+  'tour.startTitle': 'सूची के कैमरों का लाइव वीडियो बारी-बारी से दिखाता है। हर कैमरे में कनेक्शन कार्ड के उपयोगकर्ता और पासवर्ड से साइन इन करता है',
+  'tour.stop': 'टूर रोकें',
+  'tour.interval': 'प्रति कैमरा सेकंड',
+  'tour.position': 'टूर {position}/{total}: {device}',
+  'tour.refused': 'लॉगिन अस्वीकार होने पर छोड़े गए: {count}',
 };

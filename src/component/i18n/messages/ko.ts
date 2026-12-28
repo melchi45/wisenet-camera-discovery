@@ -347,4 +347,11 @@ export const ko: Record<MessageKey, string> = {
   'network.column': '네트워크',
   'network.closed': '닫힘',
   'network.oldHost': '등록된 native host가 이 확장 프로그램보다 오래된 버전입니다. 이 버전의 native-host 폴더에서 install-host를 실행한 뒤 브라우저를 다시 시작하세요.',
+
+  'tour.start': '순회 시작',
+  'tour.startTitle': '목록의 카메라 라이브 영상을 차례로 보여 줍니다. 연결 카드의 사용자와 비밀번호로 각 카메라에 로그인합니다',
+  'tour.stop': '순회 중지',
+  'tour.interval': '카메라당 시간(초)',
+  'tour.position': '순회 {position}/{total}: {device}',
+  'tour.refused': '로그인이 거부되어 제외: {count}대',
 };

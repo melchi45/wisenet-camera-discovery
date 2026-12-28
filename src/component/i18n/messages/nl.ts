@@ -345,4 +345,11 @@ export const nl: Record<MessageKey, string> = {
   'network.column': 'Netwerk',
   'network.closed': 'Gesloten',
   'network.oldHost': 'De geregistreerde native host is ouder dan deze extensie. Voer install-host uit in de map native-host van deze versie en start de browser opnieuw.',
+
+  'tour.start': 'Ronde starten',
+  'tour.startTitle': 'Toont om de beurt de livevideo van de camera\'s in de lijst. Meldt zich bij elke camera aan met de gebruiker en het wachtwoord van de verbindingskaart',
+  'tour.stop': 'Ronde stoppen',
+  'tour.interval': 'Seconden per camera',
+  'tour.position': 'Ronde {position}/{total}: {device}',
+  'tour.refused': 'Overgeslagen na geweigerde aanmelding: {count}',
 };

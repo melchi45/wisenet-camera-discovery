@@ -345,4 +345,11 @@ export const es: Record<MessageKey, string> = {
   'network.column': 'Red',
   'network.closed': 'Cerrado',
   'network.oldHost': 'El native host registrado es más antiguo que esta extensión. Ejecute install-host en la carpeta native-host de esta versión y reinicie el navegador.',
+
+  'tour.start': 'Iniciar ronda',
+  'tour.startTitle': 'Muestra el vídeo en directo de las cámaras de la lista, una tras otra. Inicia sesión en cada una con el usuario y la contraseña de la tarjeta de conexión',
+  'tour.stop': 'Detener ronda',
+  'tour.interval': 'Segundos por cámara',
+  'tour.position': 'Ronda {position}/{total}: {device}',
+  'tour.refused': 'Excluidas por inicio de sesión rechazado: {count}',
 };

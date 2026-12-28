@@ -345,4 +345,11 @@ export const tr: Record<MessageKey, string> = {
   'network.column': 'Ağ',
   'network.closed': 'Kapalı',
   'network.oldHost': 'Kayıtlı native host bu uzantıdan daha eski. Bu sürümün native-host klasöründe install-host dosyasını çalıştırın, ardından tarayıcıyı yeniden başlatın.',
+
+  'tour.start': 'Turu başlat',
+  'tour.startTitle': 'Listedeki kameraların canlı görüntüsünü sırayla gösterir. Her birine bağlantı kartındaki kullanıcı ve parolayla oturum açar',
+  'tour.stop': 'Turu durdur',
+  'tour.interval': 'Kamera başına saniye',
+  'tour.position': 'Tur {position}/{total}: {device}',
+  'tour.refused': 'Oturum açma reddedildiği için çıkarılan: {count}',
 };

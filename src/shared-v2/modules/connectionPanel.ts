@@ -98,6 +98,14 @@ function renderStatusText(): void {
   }
 }
 
+/** FR-2.17: told when Connect could not connect. `errorCode` is NaN when the
+ *  user name, password or address is missing. */
+let failureListener: (errorCode: number) => void = () => {};
+
+export function subscribeConnectionFailure(listener: typeof failureListener): void {
+  failureListener = listener;
+}
+
 function setStatus(next: ConnectionPhase, text: () => string, hint: () => string = () => '', missingFieldId = ''): void {
   phase = next;
   statusText = text;
@@ -228,6 +236,7 @@ export function noteSunapiInitFailed(error: unknown): void {
   );
   setCameraCertificateActionVisible(certificate === true);
   renderDeviceSummary();
+  failureListener(isMissingInput ? NaN : Number((error as { errorCode?: unknown } | null)?.errorCode ?? 0));
 }
 
 /** SUNAPI turned Off (by the user, Disconnect, a Discovery selection, or a
@@ -464,7 +473,15 @@ function discoveredName(ip: string): string {
   return row ? String(row[0]) : '';
 }
 
+/** FR-2.17: a tour connects to devices the user did not choose one by one. */
+let recentDevicesPaused = false;
+
+export function setRecentDevicesPaused(paused: boolean): void {
+  recentDevicesPaused = paused;
+}
+
 function rememberRecentDevice(): void {
+  if (recentDevicesPaused) return;
   const { host, port, protocol } = currentTarget();
   if (host === '') return;
   const list = loadRecentDevices().filter((d) => d.ip !== host);

@@ -345,4 +345,11 @@ export const pl: Record<MessageKey, string> = {
   'network.column': 'Sieć',
   'network.closed': 'Zamknięty',
   'network.oldHost': 'Zarejestrowany native host jest starszy niż to rozszerzenie. Uruchom install-host w folderze native-host tej wersji, a następnie uruchom ponownie przeglądarkę.',
+
+  'tour.start': 'Rozpocznij obchód',
+  'tour.startTitle': 'Pokazuje po kolei obraz na żywo z kamer na liście. Loguje się do każdej użytkownikiem i hasłem z karty połączenia',
+  'tour.stop': 'Zatrzymaj obchód',
+  'tour.interval': 'Sekundy na kamerę',
+  'tour.position': 'Obchód {position}/{total}: {device}',
+  'tour.refused': 'Pominięte po odrzuceniu logowania: {count}',
 };

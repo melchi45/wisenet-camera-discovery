@@ -345,4 +345,11 @@ export const cs: Record<MessageKey, string> = {
   'network.column': 'Síť',
   'network.closed': 'Zavřeno',
   'network.oldHost': 'Registrovaný native host je starší než toto rozšíření. Spusťte install-host ve složce native-host této verze a restartujte prohlížeč.',
+
+  'tour.start': 'Spustit obchůzku',
+  'tour.startTitle': 'Postupně zobrazuje živé video kamer v seznamu. Ke každé se přihlásí uživatelem a heslem z karty připojení',
+  'tour.stop': 'Zastavit obchůzku',
+  'tour.interval': 'Sekund na kameru',
+  'tour.position': 'Obchůzka {position}/{total}: {device}',
+  'tour.refused': 'Vynecháno po odmítnutí přihlášení: {count}',
 };

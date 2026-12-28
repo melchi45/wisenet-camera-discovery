@@ -345,4 +345,11 @@ export const ru: Record<MessageKey, string> = {
   'network.column': 'Сеть',
   'network.closed': 'Закрыт',
   'network.oldHost': 'Зарегистрированный native host старее этого расширения. Запустите install-host в папке native-host этой версии и перезапустите браузер.',
+
+  'tour.start': 'Начать обход',
+  'tour.startTitle': 'Поочерёдно показывает живое видео камер из списка. Входит в каждую с именем пользователя и паролем из карточки подключения',
+  'tour.stop': 'Остановить обход',
+  'tour.interval': 'Секунд на камеру',
+  'tour.position': 'Обход {position}/{total}: {device}',
+  'tour.refused': 'Исключено из-за отказа во входе: {count}',
 };

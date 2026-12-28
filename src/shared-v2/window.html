@@ -228,6 +228,17 @@
                 <button type="button" id="discovery_report" title="Save the listed devices as an installation report (an HTML file you can print or save as PDF)" data-i18n="report.button" data-i18n-title="report.buttonTitle" disabled>Report</button>
                 <!-- FR-2.15: extension only (modules/deviceCheckDialog.ts shows it). -->
                 <button type="button" id="discovery_check" aria-haspopup="dialog" title="Read model, firmware, storage, recording setup and clock of several devices at once" data-i18n="check.button" data-i18n-title="check.buttonTitle" hidden disabled>Check devices</button>
+                <!-- FR-2.17: camera tour (modules/cameraTourControl.ts). -->
+                <span class="tour-controls">
+                  <button type="button" id="discovery_tour" aria-pressed="false" title="Show the live video of the listed cameras one after another. Signs in to each with the user and password of the connection card" data-i18n="tour.start" data-i18n-title="tour.startTitle" disabled>Start tour</button>
+                  <select id="tour_interval" title="Seconds per camera" aria-label="Seconds per camera" data-i18n-title="tour.interval" data-i18n-aria-label="tour.interval">
+                    <option value="5">5 s</option>
+                    <option value="10" selected>10 s</option>
+                    <option value="20">20 s</option>
+                    <option value="30">30 s</option>
+                    <option value="60">60 s</option>
+                  </select>
+                </span>
               </div>
               <div class="datatable-scroll">
                 <table id="datatable" class="dataTable" width="100%">
@@ -248,6 +259,7 @@
               <div id="datatable_topology" style="display:none"></div>
               <div id="datatable_info" class="datatable-info"></div>
               <!-- FR-2.12: devices of the previous list that did not answer this time. -->
+              <div id="tour_status" class="discovery-missing" role="status" hidden></div>
               <div id="discovery_missing" class="discovery-missing" role="status" hidden></div>
             </div>
           </div>

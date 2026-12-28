@@ -345,4 +345,11 @@ export const ptBR: Record<MessageKey, string> = {
   'network.column': 'Rede',
   'network.closed': 'Fechada',
   'network.oldHost': 'O native host registrado é mais antigo que esta extensão. Execute install-host na pasta native-host desta versão e reinicie o navegador.',
+
+  'tour.start': 'Iniciar ronda',
+  'tour.startTitle': 'Mostra o vídeo ao vivo das câmeras da lista, uma após a outra. Entra em cada uma com o usuário e a senha do cartão de conexão',
+  'tour.stop': 'Parar ronda',
+  'tour.interval': 'Segundos por câmera',
+  'tour.position': 'Ronda {position}/{total}: {device}',
+  'tour.refused': 'Excluídas por login recusado: {count}',
 };

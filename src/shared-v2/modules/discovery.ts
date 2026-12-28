@@ -11,6 +11,7 @@ import { appendDiscoveryLogLine } from './helpers';
 import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
 import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExport';
 import { setupDeviceCheck } from './deviceCheckDialog';
+import { isTourRunning, setupCameraTour } from './cameraTourControl';
 import { buildReportHtml, findDeviceDetails, findNewerFirmware, type ReportRow } from './installationReport';
 import { getLocale, onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
 import { DEFAULT_IP, DiscoveryChecks, parseRememberedDevices } from './discoveryChecks';
@@ -342,6 +343,7 @@ export function renderDiscoveryTable(): void {
   (document.getElementById('discovery_export_csv') as HTMLButtonElement).disabled = filtered.length === 0;
   (document.getElementById('discovery_report') as HTMLButtonElement).disabled = filtered.length === 0;
   (document.getElementById('discovery_check') as HTMLButtonElement).disabled = filtered.length === 0;
+  (document.getElementById('discovery_tour') as HTMLButtonElement).disabled = filtered.length === 0 && !isTourRunning();
 
   renderDiscoveryInfo(filtered.length);
 }
@@ -672,6 +674,8 @@ export function setupDiscovery(): void {
   setupDeviceCheck(() => visibleRows().map((row) => ({
     name: String(row[0] ?? ''), ip: row[1], mac: String(row[2] ?? ''), port: String(row[3] ?? ''), protocol: String(row[5] ?? ''),
   })));
+
+  setupCameraTour(visibleRows, applyDiscoveredDeviceSelection);
 
   document.getElementById('discovery_view_type')!.addEventListener('change', function (this: HTMLSelectElement) {
     setDiscoveryViewType(this.value);

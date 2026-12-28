@@ -345,4 +345,11 @@ export const ja: Record<MessageKey, string> = {
   'network.column': 'ネットワーク',
   'network.closed': '閉じています',
   'network.oldHost': '登録されているnative hostがこの拡張機能より古いバージョンです。このバージョンのnative-hostフォルダーでinstall-hostを実行し、ブラウザーを再起動してください。',
+
+  'tour.start': '巡回開始',
+  'tour.startTitle': '一覧のカメラのライブ映像を順番に表示します。接続カードのユーザーとパスワードで各カメラにログインします',
+  'tour.stop': '巡回停止',
+  'tour.interval': 'カメラごとの秒数',
+  'tour.position': '巡回 {position}/{total}: {device}',
+  'tour.refused': 'ログインを拒否されたため除外: {count}台',
 };
