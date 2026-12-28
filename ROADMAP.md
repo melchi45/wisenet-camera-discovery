@@ -112,7 +112,7 @@ Undecided: show only, or also set time/NTP (a settings change, so it needs F1's 
 
 ### F15. Installation report
 
-Done after v1.4.0: a printable HTML report of the discovery list (SRS FR-2.14), with model, firmware and serial
+Done in v1.4.1: a printable HTML report of the discovery list (SRS FR-2.14), with model, firmware and serial
 number for devices connected while the page was open. Open: one snapshot per device (needs real cameras),
 and those details without connecting to each device by hand (F4).
 
@@ -209,7 +209,7 @@ Done for Windows in v1.4.0: a second release zip has the host as one executable 
 executable applications, `scripts/build-native-host-exe.js`). Open:
 
 - **Code signing.** The executable is unsigned; Windows or an antivirus may warn about it or block it. Needs a certificate.
-- **Installer.** Registering is a double-click on Windows after v1.4.0 (`install-host.cmd`), but it must be
+- **Installer.** Registering is a double-click on Windows from v1.4.1 (`install-host.cmd`), but it must be
   repeated whenever the extension folder moves, and Load unpacked stays a manual step.
 - **macOS.** Not built: a changed binary has to be signed again to run there. Node.js stays necessary.
 

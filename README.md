@@ -104,10 +104,10 @@ cd C:\WisenetIPInstaller\1.4.0\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
-**macOS / Linux** (the ID can be left out in releases after v1.4.0)
+**macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.4.0/native-host
+cd ~/WisenetIPInstaller/1.4.1/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.4.0\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.4.1\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,12 +265,14 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.4.0 (on `main`)
+### v1.4.1 (2026-12-28)
 
 - **Installation report** (ROADMAP F15, [PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)): **Report** next to Export CSV saves the listed devices as a printable
   page (or PDF) with site, note, problems found, and the model and firmware of the cameras you connected to.
 - **Register the native host with a double-click** (ROADMAP D1, [PR #82](https://github.com/melchi45/wisenet-camera-discovery/pull/82)): `install-host.cmd` and
   `uninstall-host.cmd` on Windows. The install scripts no longer need the extension ID.
+- **Fixed: Play right after a channel change** ([PR #84](https://github.com/melchi45/wisenet-camera-discovery/pull/84)): the new channel did not keep playing and Stop did nothing.
+  Play now waits until the camera connection is ready.
 
 ### v1.4.0 (2026-12-28)
 
@@ -343,6 +345,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.4.1 | 2026-12-28 | Play and Stop work right after a channel change (PR #84); installation report from the discovery list (#83); the native host is registered with a double-click on Windows (#82). Details above |
 | v1.4.0 | 2026-12-28 | First release whose zip finds devices without the source tree (PR #78); Windows zip without Node.js (#79); 20 languages, saved devices, bookmarks, event history, discovery checks and CSV export, shortcuts; the old page is gone. Details above |
 | v1.3.5 | 2026-12-24 | Help for an https camera whose certificate is rejected (PR #49); double-click an event-list entry to play it (#50); README install and usage guides (#51); roadmap (#52–#54) |
 | v1.3.4 | 2026-12-24 | Web demo falls back to the native host's local WebSocket discovery server (PR #44); option to open the window when the browser starts (#45); event-timeline CI fix on UTC runners (#46); README screenshots recaptured in Edge Canary (#47) |
@@ -362,7 +365,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-v1.4.0 is released; no version is planned after it yet. A release is cut by bumping
+v1.4.1 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -402,7 +405,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |
 | [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls (unconfirmed); refresh interval | Proposed |
 | [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Show only or also set | Proposed |
-| [F15](ROADMAP.md#f15-installation-report) | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | Snapshot; details of devices not connected (F4) | 🔶 Report done, after v1.4.0 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)); snapshot proposed |
+| [F15](ROADMAP.md#f15-installation-report) | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | Snapshot; details of devices not connected (F4) | 🔶 Report done, v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)); snapshot proposed |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |
