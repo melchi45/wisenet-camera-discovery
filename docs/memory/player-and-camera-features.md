@@ -649,3 +649,16 @@ stopped (window-ui SRS FR-6.15). Non-obvious points:
   indicator never worked. Subscribe through `playerEventHub.ts`'s `subscribePlayerEvent()` (fed by
   `playerEvents.ts`'s `fanOut()`), and identify the player via `event.target`.
 - **`#use_waiting_icon` is no longer a dead control** on the new page; TC-25's list dropped it.
+
+## 1.4.2: rtsp-over-websocket 1.1.21, video frozen by the camera's audio clock (2026-12-28)
+
+Reported: on a TNM-C2712TDR, channel 1, the RTP counters rise but the picture stands still, and the player buttons
+seem broken. The camera stamps the audio 30 s behind the video, and the player dropped all of it; MSE plays only
+where both tracks have data. Fixed in the package (its REQ-PLY-151), nothing in this repo changed.
+
+- **PLAYING, the button states and the RTP statistics do not show that the picture moves.** When checking
+  playback on a camera, compare `video.currentTime` and `getVideoPlaybackQuality().totalVideoFrames` twice. The
+  FR-4.11 fix of the same day was "verified" on channel 2 while channel 1 already showed `currentTime` 0.
+- **A test browser and a real camera**: the camera sends HSTS, so `http://` becomes `https://`; Chromium then
+  waits for a login dialog on the Digest 401 (Playwright: `httpCredentials`).
+- 1.1.21 also stops installing `express` and `three` with the player, hence the large `package-lock.json` diff.
