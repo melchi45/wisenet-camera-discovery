@@ -339,4 +339,10 @@ export const nl: Record<MessageKey, string> = {
   'report.http': 'Onversleutelde webtoegang (HTTP)',
   'report.olderFirmware': 'Oudere firmware dan hetzelfde model in deze lijst ({newest})',
   'report.checksHint': 'Gecontroleerd: geen wachtwoord, onversleutelde webtoegang, IP-conflict, standaard-IP, ander subnet, niet gevonden en oudere firmware dan hetzelfde model in deze lijst. Een lege cel betekent dat niets hiervan is gevonden, niet dat het apparaat veilig is.',
+
+  'network.button': 'Netwerk testen',
+  'network.buttonTitle': 'Zonder aanmelden: of de HTTP-, HTTPS- en RTSP-poorten van de geselecteerde apparaten antwoorden en hoe snel',
+  'network.column': 'Netwerk',
+  'network.closed': 'Gesloten',
+  'network.oldHost': 'De geregistreerde native host is ouder dan deze extensie. Voer install-host uit in de map native-host van deze versie en start de browser opnieuw.',
 };

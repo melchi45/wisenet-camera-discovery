@@ -339,4 +339,10 @@ export const zhTW: Record<MessageKey, string> = {
   'report.http': '未加密的網頁存取(HTTP)',
   'report.olderFirmware': '韌體比此清單中的同型號舊({newest})',
   'report.checksHint': '檢查項目:無密碼、未加密的網頁存取、IP 衝突、預設 IP、其他子網路、未找到,以及韌體比此清單中的同型號舊。空白表示未發現這些問題,並不表示裝置安全。',
+
+  'network.button': '測試網路',
+  'network.buttonTitle': '無需登入:所選裝置的 HTTP、HTTPS 和 RTSP 連接埠是否回應以及回應速度',
+  'network.column': '網路',
+  'network.closed': '已關閉',
+  'network.oldHost': '已註冊的 native host 版本比此擴充功能舊。請在此版本的 native-host 資料夾中執行 install-host,然後重新啟動瀏覽器。',
 };

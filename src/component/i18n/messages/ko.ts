@@ -341,4 +341,10 @@ export const ko: Record<MessageKey, string> = {
   'report.http': '암호화되지 않은 웹 접속(HTTP)',
   'report.olderFirmware': '이 목록의 같은 모델보다 오래된 펌웨어({newest})',
   'report.checksHint': '점검 항목: 비밀번호 없음, 암호화되지 않은 웹 접속, IP 충돌, 기본 IP, 다른 서브넷, 탐색 안 됨, 이 목록의 같은 모델보다 오래된 펌웨어. 빈칸은 이 문제들이 발견되지 않았다는 뜻이며, 장치가 안전하다는 뜻은 아닙니다.',
+
+  'network.button': '네트워크 테스트',
+  'network.buttonTitle': '로그인 없이 확인: 선택한 장치의 HTTP, HTTPS, RTSP 포트가 응답하는지와 응답 시간',
+  'network.column': '네트워크',
+  'network.closed': '닫힘',
+  'network.oldHost': '등록된 native host가 이 확장 프로그램보다 오래된 버전입니다. 이 버전의 native-host 폴더에서 install-host를 실행한 뒤 브라우저를 다시 시작하세요.',
 };

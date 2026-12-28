@@ -304,3 +304,30 @@ test('TC-EXT-6: "open at browser startup" opens the window in the next session',
   await browser.launch();
   await expect.poll(() => browser.context.pages().map((p) => p.url()), { timeout: 15000 }).toContain(windowUrl);
 });
+
+test('TC-EXT-9: "Test network" asks the native host, without a login', async () => {
+  let requests = 0;
+  const server = http.createServer((_req, res) => { requests++; res.end(); });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.3', resolve));
+  const { port } = server.address() as AddressInfo;
+  try {
+    const page = await browser.openWindow();
+    await page.evaluate((listed) => {
+      localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: [
+        { name: 'NET-1', ip: '127.0.0.3', mac: '', port: String(listed), url: '', protocol: 'http', site: '', note: '' },
+      ] }));
+    }, port);
+    await page.reload();
+    await page.locator('#discovery_check').click();
+    const row = page.locator('#device_check_table tbody tr', { hasText: 'NET-1' });
+    await row.locator('input').check();
+    await page.locator('#device_check_network').click();
+    await expect(row.locator('td').nth(10)).toHaveText(new RegExp(`HTTP ${port}: <?\\d+ ms`));
+    expect(requests).toBe(0);
+    await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));
+    await page.close();
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+});

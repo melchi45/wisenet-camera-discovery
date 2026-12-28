@@ -339,4 +339,10 @@ export const tr: Record<MessageKey, string> = {
   'report.http': 'Şifrelenmemiş web erişimi (HTTP)',
   'report.olderFirmware': 'Bu listedeki aynı modelden daha eski aygıt yazılımı ({newest})',
   'report.checksHint': 'Denetlenenler: parola yok, şifrelenmemiş web erişimi, IP çakışması, varsayılan IP, başka alt ağ, bulunamadı ve bu listedeki aynı modelden daha eski aygıt yazılımı. Boş hücre bunların hiçbirinin bulunmadığı anlamına gelir, cihazın güvenli olduğu anlamına gelmez.',
+
+  'network.button': 'Ağı test et',
+  'network.buttonTitle': 'Oturum açmadan: seçili cihazların HTTP, HTTPS ve RTSP bağlantı noktaları yanıt veriyor mu ve ne kadar hızlı',
+  'network.column': 'Ağ',
+  'network.closed': 'Kapalı',
+  'network.oldHost': 'Kayıtlı native host bu uzantıdan daha eski. Bu sürümün native-host klasöründe install-host dosyasını çalıştırın, ardından tarayıcıyı yeniden başlatın.',
 };

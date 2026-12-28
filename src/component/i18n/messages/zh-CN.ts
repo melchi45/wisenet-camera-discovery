@@ -339,4 +339,10 @@ export const zhCN: Record<MessageKey, string> = {
   'report.http': '未加密的网页访问(HTTP)',
   'report.olderFirmware': '固件比此列表中的同型号旧({newest})',
   'report.checksHint': '检查项目:无密码、未加密的网页访问、IP 冲突、默认 IP、其他子网、未找到,以及固件比此列表中的同型号旧。空白表示未发现这些问题,并不表示设备安全。',
+
+  'network.button': '测试网络',
+  'network.buttonTitle': '无需登录:所选设备的 HTTP、HTTPS 和 RTSP 端口是否响应以及响应速度',
+  'network.column': '网络',
+  'network.closed': '已关闭',
+  'network.oldHost': '已注册的 native host 版本比此扩展程序旧。请在此版本的 native-host 文件夹中运行 install-host,然后重新启动浏览器。',
 };

@@ -1,5 +1,5 @@
-// The "Check devices" dialog -- SRS FR-2.15 (ROADMAP F4). The rules are in
-// deviceCheck.ts. Extension only: a web page can't reach the cameras.
+// The "Check devices" dialog -- SRS FR-2.15 (ROADMAP F4) and its network test
+// (FR-2.16, F25). The rules are in deviceCheck.ts and networkTest.ts. Extension only: a web page can't reach the cameras.
 
 import { onLocaleChanged, t } from '../../component/i18n/i18n';
 import { toCsv } from '../../nodejs/csv';
@@ -10,6 +10,7 @@ import { setupDialog, type DialogController } from './dialog';
 import { csvFileName, downloadCsv } from './discoveryExport';
 import { rememberDeviceDetails } from './installationReport';
 import { NativeHttp } from './nativeHttp';
+import { portsText, testNetwork, type NetworkResult } from './networkTest';
 import { isIpv4 } from './savedDevices';
 
 declare var IS_EXTENSION: boolean;
@@ -19,7 +20,10 @@ interface Entry {
   checkbox: HTMLInputElement;
   row: HTMLTableRowElement;
   result?: CheckResult;
+  network?: NetworkResult;
 }
+
+const NETWORK_CELL = 10;
 
 let dialog: DialogController;
 let entries: Entry[] = [];
@@ -67,11 +71,26 @@ function resultCells(result: CheckResult | undefined): string[] {
   return [text, model, firmware, serial, itemText(storage, storageText), itemText(recording, recordingText), itemText(clock, clockText)];
 }
 
+function networkText({ target, network }: Entry): { text: string; title: string } {
+  switch (network?.state) {
+    case undefined: return { text: '', title: '' };
+    case 'done': return { text: portsText(target, network.ports, { closed: t('network.closed'), noAnswer: t('check.unreachable') }), title: '' };
+    case 'oldHost': return { text: t('network.oldHost'), title: '' };
+    case 'failed': return { text: t('check.unavailable'), title: network.detail };
+    default: return { text: t(`check.${network!.state}` as 'check.waiting'), title: '' };
+  }
+}
+
 function renderEntry(entry: Entry): void {
   resultCells(entry.result).forEach((text, index) => { entry.row.cells[index + 3].textContent = text; });
   entry.row.cells[3].title = resultText(entry.result).title;
   entry.row.dataset.state = entry.result?.state ?? '';
+  const network = networkText(entry);
+  entry.row.cells[NETWORK_CELL].textContent = network.text;
+  entry.row.cells[NETWORK_CELL].title = network.title;
 }
+
+const hasResult = (entry: Entry): boolean => entry.result !== undefined || entry.network !== undefined;
 
 function renderControls(): void {
   const selected = entries.filter((entry) => entry.checkbox.checked).length;
@@ -81,8 +100,9 @@ function renderControls(): void {
   [all, input('device_check_user'), input('device_check_password'), ...entries.map((entry) => entry.checkbox)]
     .forEach((control) => { control.disabled = run !== null; });
   button('device_check_start').disabled = run !== null || selected === 0;
+  button('device_check_network').disabled = run !== null || selected === 0;
   button('device_check_stop').disabled = run === null;
-  button('device_check_export').disabled = run !== null || entries.every((entry) => entry.result === undefined);
+  button('device_check_export').disabled = run !== null || !entries.some(hasResult);
 }
 
 function renderMessage(): void {
@@ -139,6 +159,34 @@ async function start(): Promise<void> {
   }
 }
 
+/** FR-2.16: no login, so the devices stay selected for the check. */
+async function startNetworkTest(): Promise<void> {
+  const chosen = entries.filter((entry) => entry.checkbox.checked);
+  if (run !== null || chosen.length === 0) return;
+  const current = { controller: new AbortController(), http: new NativeHttp(), total: chosen.length, done: 0 };
+  run = current;
+  renderControls();
+  renderMessage();
+  await testNetwork(
+    chosen.map((entry) => entry.target),
+    (ip, ports) => current.http.probe(ip, ports),
+    current.controller.signal,
+    (target, result) => {
+      if (run !== current) return; // the dialog was closed
+      const entry = chosen.find((candidate) => candidate.target === target)!;
+      entry.network = result;
+      renderEntry(entry);
+      if (result.state !== 'waiting' && result.state !== 'running') current.done++;
+      renderMessage();
+    },
+  );
+  current.http.close();
+  if (run !== current) return;
+  run = null;
+  renderControls();
+  renderMessage();
+}
+
 function stop(): void {
   run?.controller.abort();
   run?.http.close(); // ends the requests that are still waiting
@@ -163,7 +211,7 @@ function createEntry(target: CheckTarget): Entry {
   row.insertCell().append(checkbox);
   row.insertCell().textContent = target.name;
   row.insertCell().textContent = target.ip;
-  for (let i = 0; i < 7; i++) row.insertCell();
+  for (let i = 0; i < 8; i++) row.insertCell();
   return { target, checkbox, row };
 }
 
@@ -178,8 +226,8 @@ function open(targets: CheckTarget[]): void {
 
 function exportCsv(): void {
   const headers = Array.from(document.querySelectorAll('#device_check_table thead th'), (th) => th.textContent!).slice(1);
-  const rows = entries.filter((entry) => entry.result !== undefined).map(({ target, result }) =>
-    [target.name, target.ip, target.mac, ...resultCells(result)]);
+  const rows = entries.filter(hasResult).map((entry) =>
+    [entry.target.name, entry.target.ip, entry.target.mac, ...resultCells(entry.result), networkText(entry).text]);
   downloadCsv(csvFileName('wisenet-device-check', new Date()), toCsv([...headers.slice(0, 2), t('list.macAddress'), ...headers.slice(2)], rows));
 }
 
@@ -198,6 +246,7 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
     event.preventDefault();
     void start();
   });
+  button('device_check_network').addEventListener('click', () => void startNetworkTest());
   button('device_check_stop').addEventListener('click', stop);
   button('device_check_export').addEventListener('click', exportCsv);
   onLocaleChanged(() => {

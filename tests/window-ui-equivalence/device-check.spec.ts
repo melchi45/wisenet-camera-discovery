@@ -45,6 +45,15 @@ async function openAsExtension(page: Page): Promise<void> {
             onDisconnect: event(),
             disconnect() { w.openPorts--; },
             postMessage(message: any) {
+              if (message.command === 'tcpProbe') {
+                const reply = w.oldHost ? { type: 'error', message: 'unknown command: tcpProbe' } : {
+                  type: 'tcpProbeResult', requestId: message.requestId,
+                  ports: message.ports.map((port: number) => (message.host === '10.0.0.4' ? { port, state: 'noAnswer' }
+                    : port === 443 ? { port, state: 'closed' } : { port, state: 'open', ms: 2.6 })),
+                };
+                setTimeout(() => listener(reply), 5);
+                return;
+              }
               if (message.command !== 'httpRequest') return;
               w.hostRequests.push({ url: message.url, username: message.username, password: message.password });
               const reply = answer(message.url, message.password);
@@ -151,6 +160,34 @@ test('TC-121: Stop and closing end a running check', async ({ page }) => {
   await expect(page.locator('#device_check_all')).toBeEnabled();
   const box = (await page.locator('#device_check_modal .modal-content-popup').boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(390);
+});
+
+test('TC-123: network test without a login; the devices stay selected', async ({ page }) => {
+  await openAsExtension(page);
+  await page.locator('#discovery_check').click();
+  const button = page.locator('#device_check_network');
+  await expect(button).toBeDisabled();
+  await row(page, '10.0.0.1').locator('input').check();
+  await row(page, '10.0.0.4').locator('input').check();
+  await button.click(); // no password was typed
+  await expect(row(page, '10.0.0.1').locator('td').nth(10)).toHaveText('HTTP 80: 3 ms · HTTPS 443: Closed · RTSP 554: 3 ms');
+  await expect(row(page, '10.0.0.4').locator('td').nth(10)).toHaveText('No answer');
+  await expect(row(page, '10.0.0.2').locator('td').nth(10)).toHaveText('');
+  await expect(page.locator('#device_check_table tbody input:checked')).toHaveCount(2);
+  await expect(button).toBeEnabled();
+  expect(await page.evaluate(() => (window as any).hostRequests.length)).toBe(0);
+  expect(await page.evaluate(() => (window as any).openPorts)).toBe(0);
+
+  const waiting = page.waitForEvent('download');
+  await page.locator('#device_check_export').click();
+  const lines = readFileSync(await (await waiting).path(), 'utf8').trim().split('\r\n');
+  expect(lines).toHaveLength(3);
+  expect(lines[0]).toMatch(/,Network$/);
+  expect(lines[1]).toMatch(/,HTTP 80: 3 ms · HTTPS 443: Closed · RTSP 554: 3 ms$/);
+
+  await page.evaluate(() => { (window as any).oldHost = true; });
+  await button.click();
+  await expect(row(page, '10.0.0.1').locator('td').nth(10)).toContainText('Run install-host');
 });
 
 test('TC-121: not offered on a web page, which has no native host', async ({ page }) => {

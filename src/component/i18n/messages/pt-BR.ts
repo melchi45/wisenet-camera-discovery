@@ -339,4 +339,10 @@ export const ptBR: Record<MessageKey, string> = {
   'report.http': 'Acesso web sem criptografia (HTTP)',
   'report.olderFirmware': 'Firmware mais antigo que o mesmo modelo nesta lista ({newest})',
   'report.checksHint': 'Verificado: sem senha, acesso web sem criptografia, conflito de IP, IP padrão, outra sub-rede, não encontrado e firmware mais antigo que o mesmo modelo nesta lista. Uma célula vazia significa que nada disso foi encontrado, não que o dispositivo seja seguro.',
+
+  'network.button': 'Testar rede',
+  'network.buttonTitle': 'Sem login: se as portas HTTP, HTTPS e RTSP dos dispositivos selecionados respondem e com que rapidez',
+  'network.column': 'Rede',
+  'network.closed': 'Fechada',
+  'network.oldHost': 'O native host registrado é mais antigo que esta extensão. Execute install-host na pasta native-host desta versão e reinicie o navegador.',
 };

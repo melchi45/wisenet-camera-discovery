@@ -365,6 +365,13 @@ export const en = {
   'report.http': 'Unencrypted web access (HTTP)',
   'report.olderFirmware': 'Older firmware than the same model here ({newest})',
   'report.checksHint': 'Checked: no password, unencrypted web access, IP conflict, default IP, other subnet, not found, and older firmware than the same model in this list. An empty cell means that none of these was found, not that the device is secure.',
+
+  // Network test
+  'network.button': 'Test network',
+  'network.buttonTitle': 'Without a login: do the HTTP, HTTPS and RTSP ports of the selected devices answer, and how fast',
+  'network.column': 'Network',
+  'network.closed': 'Closed',
+  'network.oldHost': 'The registered native host is older than this extension. Run install-host in this version\'s native-host folder, then restart the browser.',
 } as const;
 
 export type MessageKey = keyof typeof en;

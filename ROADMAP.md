@@ -147,9 +147,9 @@ firmware files come from, and recovery when an upgrade fails.
 
 ### F25. Network diagnostics
 
-Per device: response time, reachability of HTTP/HTTPS/RTSP ports, and bandwidth per stream, using
-the player's existing statistics (Drops, Latency, …). Undecided: which checks run from the page and
-which need the native host.
+Done after v1.5.0: **Test network** in the "Check devices" dialog (SRS FR-2.16) shows whether the HTTP, HTTPS and RTSP
+ports answer, and the time to connect. Open: bandwidth per stream, from the player's existing statistics
+(Drops, Latency, …), which needs real cameras.
 
 ### F26. Security check report
 

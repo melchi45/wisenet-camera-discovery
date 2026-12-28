@@ -339,4 +339,10 @@ export const cs: Record<MessageKey, string> = {
   'report.http': 'Nešifrovaný webový přístup (HTTP)',
   'report.olderFirmware': 'Starší firmware než stejný model v tomto seznamu ({newest})',
   'report.checksHint': 'Kontrolováno: bez hesla, nešifrovaný webový přístup, konflikt IP, výchozí IP, jiná podsíť, nenalezeno a starší firmware než stejný model v tomto seznamu. Prázdná buňka znamená, že nic z toho nebylo nalezeno, ne že je zařízení zabezpečené.',
+
+  'network.button': 'Otestovat síť',
+  'network.buttonTitle': 'Bez přihlášení: zda porty HTTP, HTTPS a RTSP vybraných zařízení odpovídají a jak rychle',
+  'network.column': 'Síť',
+  'network.closed': 'Zavřeno',
+  'network.oldHost': 'Registrovaný native host je starší než toto rozšíření. Spusťte install-host ve složce native-host této verze a restartujte prohlížeč.',
 };

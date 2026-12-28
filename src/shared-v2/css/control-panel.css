@@ -573,7 +573,13 @@
 }
 
 #device_check_table {
-  min-width: 900px;
+  min-width: 1050px;
+}
+
+/* Eleven columns: headings may wrap, but not inside a word. */
+#device_check_table th {
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 #device_check_table tr:is([data-state="login"], [data-state="locked"], [data-state="unreachable"], [data-state="failed"]) td:nth-child(4) {

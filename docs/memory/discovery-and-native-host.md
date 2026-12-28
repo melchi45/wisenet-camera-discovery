@@ -593,3 +593,15 @@ the web page's scheme; nothing used the first one. Not checked on a real factory
 - `NoPassword`/`UnencryptedWeb` are left out for base replies (nMode 11). `false` would claim something the device
   never said.
 - They reach the web demo page and every other user of `socket.knownDevices`, like the rest of the result.
+
+## Network test: TCP connect in the native host (2026-12-29)
+
+ROADMAP F25, SRS FR-2.16.
+
+- **In the host, not the page**: a page can't tell a closed port from a silent one, and `fetch` can't try RTSP.
+- **TCP connect instead of ping**: ICMP needs administrator rights or parsing the output of `ping`, and many
+  networks block it. The ports are what the installer needs to know anyway.
+- **Middle of three connection times**: the first one includes ARP.
+- **Windows** repeats a refused connection for about 2 s before it reports it, so the timeout is 3 s.
+- **Old host**: its answer to a new command is `error: unknown command` without a `requestId`. `NativeHttp` then
+  fails everything that waits. Any further new command gets the same handling through `OldHostError`.

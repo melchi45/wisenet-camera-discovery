@@ -167,6 +167,7 @@
 | 3.23 | 2026-12-28 | Youngho Kim | FR-4.11: Play pressed while the SUNAPI chain is running waits for it, instead of starting a stream that the end of the chain discards. |
 | 3.24 | 2026-12-28 | Youngho Kim | Added FR-2.15: "Check devices" reads model, firmware, storage, recording setup and clock of several devices (extension only, ROADMAP F4). FR-2.14 fills in the devices checked there. |
 | 3.25 | 2026-12-29 | Youngho Kim | FR-2.12: "No password". FR-2.14: security checks in the report (ROADMAP F26). |
+| 3.26 | 2026-12-29 | Youngho Kim | Added FR-2.16: "Test network" in the "Check devices" dialog (ROADMAP F25). |
 
 ## Conventions
 
@@ -334,6 +335,15 @@
   - The password is kept only in its field while the dialog is open. The answer to `storageinfo` has a network
     storage's account in it: only the fields above are read, and no answer is logged.
   - **Export CSV**: `wisenet-device-check-YYYYMMDD-HHmmss.csv`, the checked devices with their MAC; cell rules of FR-2.11.
+- **FR-2.16** (v3.26, extension only): **Network test.** `#device_check_network` in the FR-2.15 dialog tests the selected
+  devices without a login, so no password is needed and they stay selected.
+  - Ports: HTTP 80, HTTPS 443, RTSP 554, and the port the device is listed with when it is another one.
+  - Per port: the time to connect (middle of three), **Closed** (refused), or **No answer** (3 s). One "No answer" when
+    all ports are silent: the device is off, in another network, or behind a firewall.
+  - The native host connects and closes; it sends nothing. Its `tcpProbe` command takes private addresses only, at most
+    8 ports. At most 4 devices at a time; **Stop** and closing work as in FR-2.15.
+  - A native host registered from an older folder doesn't know the command. The cell then says to run `install-host`.
+  - The column is part of **Export CSV**. Bandwidth per stream is not measured (ROADMAP F25).
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.
