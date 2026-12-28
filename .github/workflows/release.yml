@@ -156,7 +156,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-ZIP="wisenet-camera-ip-installer-extension-${{ steps.version.outputs.version }}.zip"
+          ZIP="wisenet-camera-ip-installer-extension-${{ steps.version.outputs.version }}.zip"
           # Publishing a release on github.com creates the tag that started this
           # run, so the release can already be there.
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
