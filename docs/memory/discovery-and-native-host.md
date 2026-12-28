@@ -540,3 +540,16 @@ the host died with `Cannot find module 'ws'` and discovery found nothing. Checke
   anything that ships from outside the repository.
 - The npm package's example server also needs `ws`, on purpose: `src/nodejs/README.md` tells people to
   install it.
+
+## The native host as one executable (2026-12-28)
+
+ROADMAP D1. `scripts/build-native-host-exe.js` puts the bundled host into a copy of the Node.js that runs the
+script (single executable application, `postject`).
+
+- **node.exe's signature is removed first.** Injecting breaks it, and a broken signature looks like tampering.
+- **`--parent-window=0`**: Chrome passes it on Windows. A single executable takes no Node.js options from its
+  arguments, so it reaches the host as an ordinary argument. The install test passes it.
+- **A separate zip**, because the executable adds about 40 MB to a 3 MB download. The release job runs before it
+  and does not depend on it.
+- **Not on macOS**: a changed binary must be signed again to run there.
+- `npm run build` deletes the executable. A PC that registered it needs `install-host` again after that.

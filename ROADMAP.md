@@ -204,9 +204,13 @@ Nothing open: M1–M7 are done (see the README table).
 
 ### D1. Native host without a separate Node.js install
 
-The host needs Node.js in `PATH` and a per-PC script run, which must be re-run whenever the
-extension folder moves. Candidates: a single executable (Node.js single executable applications)
-or an installer. Undecided: which, and code signing.
+Done for Windows after v1.4.0: a second release zip has the host as one executable (Node.js single
+executable applications, `scripts/build-native-host-exe.js`). Open:
+
+- **Code signing.** The executable is unsigned; Windows or an antivirus may warn about it or block it. Needs a certificate.
+- **Installer.** The host still needs a per-PC script run, which must be re-run whenever the extension
+  folder moves.
+- **macOS.** Not built: a changed binary has to be signed again to run there. Node.js stays necessary.
 
 ### D2. Store listing
 

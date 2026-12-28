@@ -50,6 +50,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -157,3 +159,57 @@ jobs:
             "wisenet-camera-ip-installer-extension-${{ steps.version.outputs.version }}.zip" \
             --title "${{ github.ref_name }}" \
             --generate-notes
+
+  # A second zip for Windows: the same extension plus wisenet-udp-host.exe, so
+  # that PC needs no Node.js (ROADMAP D1). Its own job, after the release: the
+  # .exe has to be built on Windows, and a failure here leaves the release
+  # above complete. Not code-signed.
+  windows-zip:
+    needs: release
+    runs-on: windows-latest
+    env:
+      ZIP: wisenet-camera-ip-installer-extension-${{ needs.release.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configure npm auth for @melchi45 GitHub Packages
+        run: |
+          echo "@melchi45:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GH_PACKAGES_TOKEN }}" >> .npmrc
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.ZIP }}
+
+      # The released files themselves, not a second build of them.
+      - name: Add the native host executable to the released extension
+        run: |
+          7z x "$ZIP.zip" -odist/chrome-extension
+          npm run build:native-host-exe
+          test -f dist/chrome-extension/native-host/NODE-LICENSE.txt
+
+      - run: npm run test:native-host
+
+      - name: Zip
+        run: cd dist/chrome-extension && 7z a "../../$ZIP-windows.zip" .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ZIP }}-windows
+          path: ${{ env.ZIP }}-windows.zip
+
+      - name: Attach the Windows zip to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" "$ZIP-windows.zip"

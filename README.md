@@ -22,14 +22,23 @@ zip of it, which you load in the browser's developer mode. No build, no Node.js 
 
 * Chrome or Microsoft Edge (desktop, Windows/macOS/Linux).
 * [Node.js](https://nodejs.org/) 22 or later in `PATH`, for the native messaging host that sends the UDP
-  discovery broadcast (step 5). Without it the window opens, but discovery finds nothing.
+  discovery broadcast (step 5). Without it the window opens, but discovery finds nothing. **Not needed on
+  Windows with the `-windows.zip`** (releases after v1.4.0), which has Node.js inside.
 * A PC on the same LAN segment as the cameras/NVRs (UDP broadcast does not cross routers).
 
 ### 1. Download the zip
 
 Open the [latest release](https://github.com/melchi45/wisenet-camera-discovery/releases/latest) and,
-under **Assets**, download `wisenet-camera-ip-installer-extension-<version>.zip`. The two
-"Source code" archives are the repository sources, not the extension.
+under **Assets**, download one of these. The two "Source code" archives are the repository sources, not
+the extension.
+
+| File | For |
+|---|---|
+| `wisenet-camera-ip-installer-extension-<version>-windows.zip` | Windows, without installing Node.js. Larger (about 45 MB). In releases after v1.4.0 |
+| `wisenet-camera-ip-installer-extension-<version>.zip` | Windows, macOS and Linux with Node.js installed |
+
+The Windows zip's `wisenet-udp-host.exe` is not code-signed, so Windows or an antivirus may warn about it or
+block it. In that case use the other zip.
 
 ![Release v1.3.4 with the extension zip under Assets](docs/images/install-1-release-assets.png)
 
@@ -81,7 +90,7 @@ Pin the extension from the toolbar's puzzle-piece (Extensions) menu so its icon 
 
 ### 5. Register the native messaging host (once per PC)
 
-Manifest V3 extensions can't send UDP themselves, so discovery runs in a small Node.js program that
+Manifest V3 extensions can't send UDP themselves, so discovery runs in a small program that
 the browser starts on the extension's behalf. Register it once from the `native-host` folder inside
 the folder from step 2:
 
@@ -99,8 +108,9 @@ cd ~/WisenetIPInstaller/1.3.4/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
-The script registers the host for **both** Chrome and Edge. It prints a warning if `node` isn't in
-`PATH`. Install Node.js and run it again.
+The script registers the host for **both** Chrome and Edge. With the
+`-windows.zip` it registers the `.exe`; otherwise it prints a warning if `node` isn't in `PATH`: install
+Node.js and run it again.
 
 ### 6. Restart the browser and open the window
 
@@ -111,7 +121,7 @@ toolbar icon: the installer window opens and the discovery list fills as devices
 
 If the list stays empty:
 
-* Check that `node -v` works in a new terminal.
+* Check that `node -v` works in a new terminal (not needed with the `-windows.zip`).
 * Re-run step 5, then restart the browser fully again. In Edge, `Get-Process msedge` in PowerShell
   should come back empty before you start it again.
 * Check that the PC and the cameras are on the same subnet, and that a firewall isn't blocking UDP
@@ -251,6 +261,11 @@ Notes:
 
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
+
+### After v1.4.0 (on `main`)
+
+- **Windows zip without Node.js** (ROADMAP D1, [PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79)): releases get a second zip whose native host is one
+  executable with Node.js inside. The install scripts use it when it is there. Not code-signed yet.
 
 ### v1.4.0 (next release, on `main` after v1.3.5)
 
@@ -400,7 +415,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68), [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Which; code signing | Proposed |
+| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, after v1.4.0 ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79)); signing and installer proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
 | D4 | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
@@ -480,6 +495,7 @@ npm run build
 | `npm run build` | everything: compiles the TypeScript, builds the web page once and assembles `dist/chrome-extension/` + `dist/nodejs/` |
 | `npm run build:extension` | just the chrome-extension compile steps — `background.ts`, `socket.ts`, and the web page's type check and Vite bundle (compile-only, no assembly) |
 | `npm run build:node` | just `tsc -p tsconfig.node.json` (compile-only, no assembly) |
+| `npm run build:native-host-exe` | after `npm run build`: the native host as one executable with Node.js inside, for the platform it runs on (Windows, Linux) |
 | `npm run build:shared-v2` | only the web page: rebuilds `dist/shared-v2-preview/` and copies it into the outputs that already exist |
 | `npm run build:shared-v2:dev` | same as `build:shared-v2`, unminified (`vite build --mode development`) for readable browser debugging — sourcemaps are on for both |
 | `npm run clean` | removes `dist/` and the `build/` intermediate |

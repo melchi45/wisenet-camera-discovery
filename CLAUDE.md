@@ -22,6 +22,7 @@ npm run build              # everything: dist/chrome-extension/, dist/nodejs/ an
                             # alone, which the Playwright suite serves)
 npm run build:extension    # compile only, no assembly: background.ts, socket.ts and the Vite bundle
 npm run build:node         # just tsc -p tsconfig.node.json
+npm run build:native-host-exe # after `npm run build`: the native host as one executable with Node.js inside (this OS)
 npm run build:shared-v2    # only the web page: rebuilds dist/shared-v2-preview/ and copies it into the outputs that
                             # already exist. Quicker than a full build while working on src/shared-v2/
 npm run build:shared-v2:dev # same as build:shared-v2, unminified (vite build --mode development) --

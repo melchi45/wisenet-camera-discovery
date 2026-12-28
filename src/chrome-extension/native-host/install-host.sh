@@ -12,10 +12,15 @@ fi
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 HOST_NAME="com.wisenet.ipinstaller"
-HOST_PATH="$DIR/wisenet-udp-host.js"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "warning: node was not found in PATH; the host needs Node.js to run." >&2
+# The executable has Node.js inside (`npm run build:native-host-exe`).
+# Without it, the installed Node.js runs the script.
+HOST_PATH="$DIR/wisenet-udp-host"
+if [ ! -f "$HOST_PATH" ]; then
+  HOST_PATH="$DIR/wisenet-udp-host.js"
+  if ! command -v node >/dev/null 2>&1; then
+    echo "warning: node was not found in PATH; the host needs Node.js to run." >&2
+  fi
 fi
 
 chmod +x "$HOST_PATH"
@@ -46,4 +51,5 @@ echo "$TARGET_DIRS" | while IFS= read -r TARGET_DIR; do
   echo "Installed: $TARGET_DIR/$HOST_NAME.json"
 done
 
+echo "Host:      $HOST_PATH"
 echo "Restart Chrome/Edge (fully quit, not just close the window), then click 'Start Discovery' in the extension window."
