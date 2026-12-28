@@ -1,7 +1,8 @@
 {
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvZTkruLgh9tEsqIkBJ8eWzoWZTD/2F6pD4kNOAiCWTASkEIsdIQSDgxJhZl4dIqkJzcEXc9TNZI8qGxVqVEFWAb/xHGNW3oIW8OykdNf39z3OMsTY3cB/Dw2ft6ycPO0EMHLgaW9Zu5gY2z1F43klArnb1PYeQwMWjMLgYttXRExyEXSbAlmkE3UsR/z9Hb2EOxc8T8lem1obxXYD9dnOsx777RjaEKP5FK3Kh9PMPX/899A5D9avW+BTg+tOaV0vFqwjLxjn1p4oSLNK1VuvBu5SvjSq6PaKmdFeJ+L54RZOtFVRAkz",
   "name": "Wisenet Camera/NVR Player Extension with IP Installer",
-  "description": "Wisenet Camera/NVR Player Extension with IP Installer",
+  "description": "__MSG_description__",
+  "default_locale": "en",
   "version": "0.4",
   "manifest_version": 3,
   "minimum_chrome_version": "116",

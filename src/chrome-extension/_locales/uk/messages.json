@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Знаходить камери та реєстратори Wisenet у мережі, відтворює відео та допомагає з установленням."
+  },
+  "openWindow": {
+    "message": "Відкрити вікно Wisenet IP Installer"
+  }
+}

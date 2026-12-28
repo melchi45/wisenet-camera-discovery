@@ -17,6 +17,7 @@
 | 1.1 | 2026-12-25 | Youngho Kim | FR-10: what phase 2 translates so far. |
 | 1.2 | 2026-12-25 | Youngho Kim | FR-11. |
 | 1.3 | 2026-12-25 | Youngho Kim | FR-12. |
+| 1.4 | 2026-12-29 | Youngho Kim | FR-13. |
 
 ## Functional requirements
 
@@ -60,3 +61,7 @@
 - **FR-12 (phase 2)**: the log panels' controls (`textarea-search`, `log-archive`), the message dialog
   (`modals.ts` `showMessage()`/`showError()`, which write text and never markup), and the calendar. Month
   and weekday names come from `Intl`, always in the Gregorian calendar, not from the tables.
+- **FR-13 (phase 2, extension only)**: the texts the browser itself shows are in
+  `src/chrome-extension/_locales/<language>/messages.json`: the extension's description and the toolbar icon's
+  "Open window" menu entry. Same 20 languages as the page, but always the **browser's** language: the ⚙️ setting has
+  no effect on them. The extension's name stays English, because the install guide tells people to look for it.

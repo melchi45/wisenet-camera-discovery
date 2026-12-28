@@ -176,6 +176,7 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [UI translation: page-side tables, English pinned in tests (2026-12-24)](docs/memory/layout-and-controls.md#ui-translation-page-side-tables-english-pinned-in-tests-2026-12-24)
 - [HTTPS on a port other than 443 fell back to HTTP in the extension (2026-12-25)](docs/memory/layout-and-controls.md#https-on-a-port-other-than-443-fell-back-to-http-in-the-extension-2026-12-25)
 - [Play right after a channel change: frozen picture, Stop did nothing (FR-4.11, 2026-12-28)](docs/memory/layout-and-controls.md#play-right-after-a-channel-change-frozen-picture-stop-did-nothing-fr-411-2026-12-28)
+- [`_locales` only for what the browser shows (2026-12-29)](docs/memory/layout-and-controls.md#_locales-only-for-what-the-browser-shows-2026-12-29)
 
 ## [Audio, SIP, thermal, motion, fisheye, events, stream state](docs/memory/player-and-camera-features.md)
 

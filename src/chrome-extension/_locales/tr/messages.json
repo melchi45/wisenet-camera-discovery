@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Ağdaki Wisenet kameraları ve kayıt cihazlarını bulur, görüntülerini oynatır ve kuruluma yardımcı olur."
+  },
+  "openWindow": {
+    "message": "Wisenet IP Installer penceresini aç"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "नेटवर्क पर Wisenet कैमरे और रिकॉर्डर ढूँढता है, उनका वीडियो चलाता है और इंस्टॉल करने में मदद करता है।"
+  },
+  "openWindow": {
+    "message": "Wisenet IP Installer विंडो खोलें"
+  }
+}

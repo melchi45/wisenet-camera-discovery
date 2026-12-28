@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "ネットワーク上のWisenetカメラとレコーダーを検出し、映像を再生して設置を支援します。"
+  },
+  "openWindow": {
+    "message": "Wisenet IP Installerのウィンドウを開く"
+  }
+}

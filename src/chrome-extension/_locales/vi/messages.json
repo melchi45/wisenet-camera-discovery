@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Tìm camera và đầu ghi Wisenet trong mạng, phát video và hỗ trợ lắp đặt."
+  },
+  "openWindow": {
+    "message": "Mở cửa sổ Wisenet IP Installer"
+  }
+}

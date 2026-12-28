@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Menemukan kamera dan perekam Wisenet di jaringan, memutar videonya, dan membantu pemasangan."
+  },
+  "openWindow": {
+    "message": "Buka jendela Wisenet IP Installer"
+  }
+}

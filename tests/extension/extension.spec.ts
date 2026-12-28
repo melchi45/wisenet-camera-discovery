@@ -331,3 +331,13 @@ test('TC-EXT-9: "Test network" asks the native host, without a login', async () 
     server.closeAllConnections();
   }
 });
+
+test('TC-EXT-10: the browser gets the translated description and menu text', async () => {
+  const texts = await browser.worker.evaluate(() => {
+    const { chrome } = globalThis as any;
+    return { description: chrome.runtime.getManifest().description, menu: chrome.i18n.getMessage('openWindow') };
+  });
+  expect(texts.description).toMatch(/Wisenet/);
+  expect(texts.description).not.toContain('__MSG_');
+  expect(texts.menu).toContain('Wisenet IP Installer');
+});

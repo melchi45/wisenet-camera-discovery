@@ -64,7 +64,6 @@ the message dialogs. Still open:
 
 - Event names and event toasts, which show what the camera sends.
 - Right-to-left languages (Arabic, Hebrew): the split layout would need mirroring first.
-- The extension's name and description (`manifest.json` `_locales`).
 
 Undecided: whether log panel lines and device messages are ever translated; native-speaker review of
 the 18 machine-written tables; and which RTL languages are worth the layout work.

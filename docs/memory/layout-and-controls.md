@@ -744,3 +744,9 @@ Playing, and Stop threw 0x1000 "player object is not exist". Waiting 1.5 s befor
 
 Play now waits for the chain (`state.playAfterSunapiInit`). Any new code that starts a stream should go through
 `videoControl.ts`'s `play()`, not `player.play()`, or it brings this back.
+
+## `_locales` only for what the browser shows (2026-12-29)
+
+ROADMAP F9. `src/chrome-extension/_locales/` has two texts: the description and the toolbar menu entry. The page keeps
+its own tables. The context menu text is set once, in `onInstalled`, so it follows a changed browser language only
+after the extension is reloaded or updated. Folder names use `_` (`pt_BR`), the page's files `-` (`pt-BR`).

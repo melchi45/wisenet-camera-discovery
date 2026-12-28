@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "查找网络中的 Wisenet 摄像机和录像机,播放视频并协助安装。"
+  },
+  "openWindow": {
+    "message": "打开 Wisenet IP Installer 窗口"
+  }
+}

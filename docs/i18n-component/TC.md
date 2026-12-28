@@ -34,3 +34,4 @@ Page tests: `tests/window-ui-equivalence/i18n.spec.ts` (new page only), run with
 | TC-I18N-8 | Log panels, dialog | Browser `en-US` | Select 한국어; let the player report a 503 whose text has markup | Korean titles, buttons, search bar and "Save to file"; the checkbox stays in the Use label; the dialog is Korean and shows the markup as text (FR-12). The calendar is in window-ui TC-31. |
 | TC-I18N-U1 | Tables complete | — | Unit test | 16–25 languages; every table has en's keys, non-empty, same placeholders (FR-1). |
 | TC-I18N-U2 | Resolution | — | Unit test | `resolveLocale`/`matchLocale`/`normalizeLanguageSetting` cases, `t()` placeholders (FR-3, FR-6). |
+| TC-I18N-U3 | Browser texts | — | Unit test (`manifest-locales.test.js`); TC-EXT-10 in the extension | Same languages as the page, every text present, description within 132 characters; Chrome resolves both texts (FR-13). |
