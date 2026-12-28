@@ -146,6 +146,56 @@ test.describe('FR-2.11 Export CSV (new page only)', () => {
   });
 });
 
+test.describe('FR-2.14 Installation report', () => {
+  test('TC-119: saves the visible rows as a printable page', async ({ page, context }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: [
+        { name: 'GATE', ip: '10.0.0.8', mac: '', port: '80', url: '', protocol: 'http', site: 'North', note: 'Pole <b>3</b>' },
+      ] }));
+    });
+    await openPage(page);
+    const button = page.locator('#discovery_report');
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('discover', {
+      detail: { data: { DeviceName: '<img src=x>정문', IPAddress: '192.168.1.100', MACAddress: 'AA:BB:CC:00:00:09', Port: 443, URL: '', Protocol: 'https' } },
+    })));
+
+    const save = async (): Promise<{ name: string; report: Page }> => {
+      const waiting = page.waitForEvent('download');
+      await button.click();
+      const download = await waiting;
+      const report = await context.newPage();
+      await report.setContent(readFileSync(await download.path(), 'utf8'));
+      return { name: download.suggestedFilename(), report };
+    };
+
+    const { name, report } = await save();
+    expect(name).toMatch(/^wisenet-report-\d{8}-\d{6}\.html$/);
+    await expect(report.locator('h1')).toHaveText('Installation report');
+    const rows = report.locator('tbody tr');
+    await expect(rows).toHaveCount(2);
+    await expect(report.locator('img, b')).toHaveCount(0);
+    const found = rows.filter({ hasText: '192.168.1.100' });
+    await expect(found.locator('td').nth(1)).toHaveText('<img src=x>정문');
+    await expect(found.locator('td').nth(9)).toHaveText('Default IP');
+    const saved = rows.filter({ hasText: '10.0.0.8' });
+    await expect(saved.locator('td').nth(8)).toHaveText('North');
+    await expect(saved.locator('td').nth(9)).toHaveText('Not found');
+    await expect(saved.locator('td').nth(10)).toHaveText('Pole <b>3</b>');
+    await expect(report.locator('.attention')).toHaveText('Needs attention: 2');
+
+    await page.locator('#datatable_search').fill('north');
+    const filtered = await save();
+    await expect(filtered.report.locator('tbody tr')).toHaveCount(1);
+
+    await page.locator('#datatable_search').fill('no such device');
+    await expect(button).toBeDisabled();
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    const box = (await button.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  });
+});
+
 test.describe('FR-2.12 Discovery list checks (new page only)', () => {
   test('TC-112: new, conflicting, default-IP and missing devices are marked', async ({ page }) => {
     await page.addInitScript(() => {

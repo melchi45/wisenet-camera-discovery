@@ -304,4 +304,13 @@ export const ja: Record<MessageKey, string> = {
   'dialog.noResults': '結果がありません',
   'calendar.previousMonth': '前の月',
   'calendar.nextMonth': '次の月',
+
+  'report.button': 'レポート',
+  'report.buttonTitle': '一覧の機器を設置レポートとして保存(印刷やPDF保存ができるHTMLファイル)',
+  'report.title': '設置レポート',
+  'report.created': '作成: {date}',
+  'report.count': '機器: {count}台',
+  'report.attention': '要確認: {count}台',
+  'report.checks': 'チェック',
+  'report.detailsHint': 'モデル、ファームウェア、シリアル番号は、ページを開いている間に接続した機器のみ表示されます。',
 };

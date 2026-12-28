@@ -304,4 +304,13 @@ export const hi: Record<MessageKey, string> = {
   'dialog.noResults': 'कोई परिणाम नहीं',
   'calendar.previousMonth': 'पिछला महीना',
   'calendar.nextMonth': 'अगला महीना',
+
+  'report.button': 'रिपोर्ट',
+  'report.buttonTitle': 'सूची के डिवाइस इंस्टॉलेशन रिपोर्ट के रूप में सहेजें (HTML फ़ाइल, जिसे प्रिंट या PDF में सहेजा जा सकता है)',
+  'report.title': 'इंस्टॉलेशन रिपोर्ट',
+  'report.created': 'बनाई गई: {date}',
+  'report.count': 'डिवाइस: {count}',
+  'report.attention': 'ध्यान देना ज़रूरी: {count}',
+  'report.checks': 'जाँच',
+  'report.detailsHint': 'मॉडल, फ़र्मवेयर और सीरियल नंबर उन डिवाइस के लिए भरे जाते हैं जो पेज खुला रहने के दौरान कनेक्ट हुए थे।',
 };

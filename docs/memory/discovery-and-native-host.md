@@ -561,3 +561,10 @@ script (single executable application, `postject`).
 - `install-host.cmd` exists because Windows opens a double-clicked `.ps1` in an editor. Started from inside a
   zip, Explorer extracts only that one file, hence its check for the `.ps1`. `.gitattributes` keeps CRLF.
 - PowerShell goes on after most errors and still exits with 0: `$ErrorActionPreference = 'Stop'`.
+
+## Installation report: what it leaves out (2026-12-28)
+
+ROADMAP F15, SRS FR-2.14. The discovery reply has no model or firmware, so the report has them only for devices
+connected in this page (`rememberDeviceDetails()`), matched by MAC: after a DHCP change the IP may be another
+device. HTML rather than a PDF library: the browser prints it to PDF, and every language's font works. A
+snapshot per device waits for a test on real cameras.

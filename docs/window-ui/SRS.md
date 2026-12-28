@@ -163,6 +163,7 @@
 | 3.19 | 2026-12-25 | Youngho Kim | Added FR-2.12 (discovery list checks, ROADMAP F3), FR-6.16 (player keyboard shortcuts, ROADMAP F20) and FR-12.13 (event history, ROADMAP F28). All `src/shared-v2/`-only. |
 | 3.20 | 2026-12-25 | Youngho Kim | FR-2.12: "Other subnet". Added FR-2.13 (saved devices and sites, ROADMAP F19) and FR-7.11 (playback bookmarks, ROADMAP F30). |
 | 3.21 | 2026-12-25 | Youngho Kim | FR-4.7 fix (extension): a port other than 80/443 no longer switches the connection to HTTP. |
+| 3.22 | 2026-12-28 | Youngho Kim | Added FR-2.14: `#discovery_report` saves the discovery list as a printable installation report (ROADMAP F15). |
 
 ## Conventions
 
@@ -292,6 +293,15 @@
   - Stored in `localStorage['wisenet-saved-devices']`, at most 5,000, never with credentials. **Export
     list** / **Import list** move them between PCs as JSON; importing adds to the list and replaces
     entries for the same device (MAC, or IP when a MAC is unknown).
+- **FR-2.14** (v3.22): **Installation report.** `#discovery_report` saves the visible rows (search, Site filter
+  and sort applied, like FR-2.11) as `wisenet-report-YYYYMMDD-HHmmss.html`, in the page's language.
+  - Per device: name, IP, MAC, protocol and port, model, firmware, serial number, site, checks, note. Checks
+    are the FR-2.12/FR-2.13 badges except "New" and the site; a line above the table counts the devices with one.
+  - Model, firmware and serial number are there only for devices that were connected while the page was open.
+    They are matched by MAC, and by IP only when a MAC is unknown. They are not stored.
+  - The file is self-contained, has no script, and its CSP allows none: names come from the network. It prints
+    on A4 landscape, so the browser's print dialog makes the PDF.
+  - Never credentials. No snapshot yet (ROADMAP F15).
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

@@ -304,4 +304,13 @@ export const de: Record<MessageKey, string> = {
   'dialog.noResults': 'Keine Ergebnisse',
   'calendar.previousMonth': 'Vorheriger Monat',
   'calendar.nextMonth': 'Nächster Monat',
+
+  'report.button': 'Bericht',
+  'report.buttonTitle': 'Geräte der Liste als Installationsbericht speichern (HTML-Datei zum Drucken oder Speichern als PDF)',
+  'report.title': 'Installationsbericht',
+  'report.created': 'Erstellt: {date}',
+  'report.count': 'Geräte: {count}',
+  'report.attention': 'Zu prüfen: {count}',
+  'report.checks': 'Prüfungen',
+  'report.detailsHint': 'Modell, Firmware und Seriennummer stehen bei Geräten, die verbunden waren, während die Seite geöffnet war.',
 };

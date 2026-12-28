@@ -304,4 +304,13 @@ export const cs: Record<MessageKey, string> = {
   'dialog.noResults': 'Žádné výsledky',
   'calendar.previousMonth': 'Předchozí měsíc',
   'calendar.nextMonth': 'Další měsíc',
+
+  'report.button': 'Zpráva',
+  'report.buttonTitle': 'Uložit zařízení ze seznamu jako zprávu o instalaci (soubor HTML k tisku nebo uložení do PDF)',
+  'report.title': 'Zpráva o instalaci',
+  'report.created': 'Vytvořeno: {date}',
+  'report.count': 'Zařízení: {count}',
+  'report.attention': 'Vyžaduje pozornost: {count}',
+  'report.checks': 'Kontroly',
+  'report.detailsHint': 'Model, firmware a sériové číslo jsou uvedeny u zařízení, která byla připojena, když byla stránka otevřená.',
 };

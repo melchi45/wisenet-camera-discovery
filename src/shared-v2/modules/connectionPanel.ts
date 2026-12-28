@@ -16,6 +16,7 @@ import { getFisheyeDewarpState } from './fisheyeDewarp';
 import { subscribePlayerEvent } from './playerEventHub';
 import { setCameraCertificateActionVisible, setupCameraCertificateAction } from './cameraCertificate';
 import { onLocaleChanged, t, translateElement, type MessageKey } from '../../component/i18n/i18n';
+import { rememberDeviceDetails } from './installationReport';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
@@ -343,6 +344,9 @@ export function renderDeviceSummary(): void {
   }
   const info = state.deviceInformation.deviceInfo ?? {};
   const player = state.getSelectedPlayer();
+  rememberDeviceDetails(currentTarget().host, info.ConnectedMACAddress, {
+    model: String(info.Model ?? ''), firmware: String(info.FirmwareVersion ?? ''), serial: String(info.SerialNumber ?? ''),
+  }); // FR-2.14
   addItem(list, 'device.model', info.Model);
   addItem(list, 'device.name', info.DeviceName);
   addItem(list, 'device.firmware', info.FirmwareVersion);

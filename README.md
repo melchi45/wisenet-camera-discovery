@@ -267,7 +267,9 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### After v1.4.0 (on `main`)
 
-- **Register the native host with a double-click** (ROADMAP D1, [PR #81](https://github.com/melchi45/wisenet-camera-discovery/pull/81)): `install-host.cmd` and
+- **Installation report** (ROADMAP F15, [PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)): **Report** next to Export CSV saves the listed devices as a printable
+  page (or PDF) with site, note, problems found, and the model and firmware of the cameras you connected to.
+- **Register the native host with a double-click** (ROADMAP D1, [PR #82](https://github.com/melchi45/wisenet-camera-discovery/pull/82)): `install-host.cmd` and
   `uninstall-host.cmd` on Windows. The install scripts no longer need the extension ID.
 
 ### v1.4.0 (2026-12-28)
@@ -400,7 +402,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |
 | [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls (unconfirmed); refresh interval | Proposed |
 | [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Show only or also set | Proposed |
-| [F15](ROADMAP.md#f15-installation-report) | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | Format; template | Proposed |
+| [F15](ROADMAP.md#f15-installation-report) | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | Snapshot; details of devices not connected (F4) | 🔶 Report done, after v1.4.0 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)); snapshot proposed |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |
@@ -428,7 +430,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68), [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, v1.4.0; double-click registration after it ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79), [PR #81](https://github.com/melchi45/wisenet-camera-discovery/pull/81)); signing and installer proposed |
+| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, v1.4.0; double-click registration after it ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79), [PR #82](https://github.com/melchi45/wisenet-camera-discovery/pull/82)); signing and installer proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
 | D4 | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |

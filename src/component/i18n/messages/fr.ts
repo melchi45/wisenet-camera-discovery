@@ -304,4 +304,13 @@ export const fr: Record<MessageKey, string> = {
   'dialog.noResults': 'Aucun résultat',
   'calendar.previousMonth': 'Mois précédent',
   'calendar.nextMonth': 'Mois suivant',
+
+  'report.button': 'Rapport',
+  'report.buttonTitle': 'Enregistrer les appareils de la liste dans un rapport d\'installation (fichier HTML à imprimer ou à enregistrer en PDF)',
+  'report.title': 'Rapport d\'installation',
+  'report.created': 'Créé : {date}',
+  'report.count': 'Appareils : {count}',
+  'report.attention': 'À vérifier : {count}',
+  'report.checks': 'Contrôles',
+  'report.detailsHint': 'Le modèle, le firmware et le numéro de série sont indiqués pour les appareils connectés pendant que la page était ouverte.',
 };

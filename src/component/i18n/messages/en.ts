@@ -327,6 +327,16 @@ export const en = {
   'dialog.noResults': 'Result is empty',
   'calendar.previousMonth': 'Previous month',
   'calendar.nextMonth': 'Next month',
+
+  // Installation report
+  'report.button': 'Report',
+  'report.buttonTitle': 'Save the listed devices as an installation report (an HTML file you can print or save as PDF)',
+  'report.title': 'Installation report',
+  'report.created': 'Created: {date}',
+  'report.count': 'Devices: {count}',
+  'report.attention': 'Needs attention: {count}',
+  'report.checks': 'Checks',
+  'report.detailsHint': 'Model, firmware and serial number are filled in for devices that were connected while the page was open.',
 } as const;
 
 export type MessageKey = keyof typeof en;

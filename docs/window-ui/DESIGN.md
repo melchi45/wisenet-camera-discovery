@@ -164,6 +164,7 @@
 | 2.47 | 2026-12-26 | Youngho Kim | The files used by both pages moved from `src/shared/` to `src/common/` (ROADMAP M1, step 1); the built page is unchanged. Rows above keep the old paths. |
 | 2.48 | 2026-12-26 | Youngho Kim | The original page (`src/shared/`) is removed (ROADMAP M1, step 3); this page is the only one. `buildSharedV2()`, `copySharedWebAssets()` and the overlay of one build over another are replaced by `buildWebPage()`. Text below that says `src/shared/` "keeps" or "is untouched" describes the original as it was: `git show v1.3.5:src/shared/window.ts`. |
 | 2.49 | 2026-12-26 | Youngho Kim | ESLint clean-up in `src/shared-v2/modules/` and `event-timeline.ts` (ROADMAP M5): unused code removed, no change in behavior. |
+| 2.50 | 2026-12-28 | Youngho Kim | SRS.md v3.22: new `modules/installationReport.ts` (DOM-free HTML builder and the details of connected devices, fed by `renderDeviceSummary()`); `discovery.ts` collects the rows. |
 
 ## `src/shared-v2/` module structure
 
@@ -187,6 +188,7 @@ src/shared-v2/
                                 checkAIEventSubGroup, scrollbottom/scrollbottomrtsp)
     toolbar.ts                  (FR-1)
     discoveryExport.ts           (FR-2.11 — CSV file name and download)
+    installationReport.ts        (FR-2.14 — printable HTML report of the list)
     discovery.ts                 (FR-2.1-FR-2.5 — table + topology; satisfies docs/star-topology/'s
                                 SRS too, reimplemented fresh, not copied)
     dynamicLayout.ts              (FR-2.6, src/shared-v2/-only — see "FR-2.6: Dynamic split layout"

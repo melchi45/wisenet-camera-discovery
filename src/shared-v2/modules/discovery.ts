@@ -9,8 +9,9 @@ import { applyConnectionTargetChange } from './connectionChange';
 import { on_change_use_sunapi_client } from './device';
 import { appendDiscoveryLogLine } from './helpers';
 import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
-import { csvFileName, downloadCsv } from './discoveryExport';
-import { onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
+import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExport';
+import { buildReportHtml, findDeviceDetails, type ReportRow } from './installationReport';
+import { getLocale, onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
 import { DEFAULT_IP, DiscoveryChecks, parseRememberedDevices } from './discoveryChecks';
 import { getSavedDevices, openSavedDeviceDialog, setupSavedDevices } from './savedDevicesDialog';
 import { findSaved, isSameDevice, sitesOf, type SavedDevice } from './savedDevices';
@@ -323,6 +324,7 @@ export function renderDiscoveryTable(): void {
   });
 
   (document.getElementById('discovery_export_csv') as HTMLButtonElement).disabled = filtered.length === 0;
+  (document.getElementById('discovery_report') as HTMLButtonElement).disabled = filtered.length === 0;
 
   renderDiscoveryInfo(filtered.length);
 }
@@ -348,6 +350,36 @@ function onDiscoveryLocaleChanged(): void {
 function exportDiscoveryCsv(): void {
   const header = Array.from(document.querySelectorAll('#datatable thead th[data-column]'), (th) => th.textContent!);
   downloadCsv(csvFileName('wisenet-discovery', new Date()), toCsv(header, visibleRows()));
+}
+
+/** FR-2.14: the visible rows as a printable HTML file. */
+function saveInstallationReport(): void {
+  const now = new Date();
+  const rows = visibleRows().map((row): ReportRow => {
+    const saved = savedFor(row);
+    return {
+      name: String(row[0] ?? ''), ip: row[1], mac: String(row[2] ?? ''), port: String(row[3] ?? ''), protocol: String(row[5] ?? ''),
+      site: saved?.site ?? '',
+      note: saved?.note ?? '',
+      // "New" and the site are no problems.
+      issues: flagTexts(row).filter((flag) => flag.kind !== 'new' && flag.kind !== 'site').map((flag) => flag.label),
+      details: findDeviceDetails(row[1], row[2]),
+    };
+  });
+  const html = buildReportHtml(rows, {
+    lang: getLocale(),
+    title: t('report.title'),
+    created: t('report.created', { date: now.toLocaleString(getLocale()) }),
+    count: t('report.count', { count: rows.length }),
+    attention: t('report.attention', { count: rows.filter((row) => row.issues.length > 0).length }),
+    detailsHint: t('report.detailsHint'),
+    headers: {
+      name: t('device.name'), ip: t('list.ipAddress'), mac: t('list.macAddress'), port: t('connection.port'),
+      model: t('device.model'), firmware: t('device.firmware'), serial: t('device.serial'),
+      site: t('saved.site'), checks: t('report.checks'), note: t('saved.note'),
+    },
+  });
+  downloadText(fileName('wisenet-report', 'html', now), html, 'text/html');
 }
 
 /** FR-4.12.4: per-row Connect / Open web page buttons (after the six data
@@ -611,6 +643,7 @@ export function setupDiscovery(): void {
   });
 
   document.getElementById('discovery_export_csv')!.addEventListener('click', exportDiscoveryCsv);
+  document.getElementById('discovery_report')!.addEventListener('click', saveInstallationReport);
 
   document.getElementById('discovery_view_type')!.addEventListener('change', function (this: HTMLSelectElement) {
     setDiscoveryViewType(this.value);
