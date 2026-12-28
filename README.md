@@ -265,6 +265,12 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### v1.4.2 (2026-12-28)
+
+- **Fixed: Live video stood still on some cameras with audio** ([rtsp-over-websocket PR #10](https://github.com/melchi45/rtsp-over-websocket/pull/10)): when a
+  camera's audio clock is far from its video clock, the picture stopped after a few frames although data kept
+  arriving, and Pause, Resume and Play seemed to do nothing. Comes with `@melchi45/rtsp-over-websocket` 1.1.21.
+
 ### v1.4.1 (2026-12-28)
 
 - **Installation report** (ROADMAP F15, [PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)): **Report** next to Export CSV saves the listed devices as a printable
@@ -345,6 +351,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.4.2 | 2026-12-28 | Live video no longer stands still when a camera's audio clock is far from its video clock (`@melchi45/rtsp-over-websocket` 1.1.21) |
 | v1.4.1 | 2026-12-28 | Play and Stop work right after a channel change (PR #84); installation report from the discovery list (#83); the native host is registered with a double-click on Windows (#82). Details above |
 | v1.4.0 | 2026-12-28 | First release whose zip finds devices without the source tree (PR #78); Windows zip without Node.js (#79); 20 languages, saved devices, bookmarks, event history, discovery checks and CSV export, shortcuts; the old page is gone. Details above |
 | v1.3.5 | 2026-12-24 | Help for an https camera whose certificate is rejected (PR #49); double-click an event-list entry to play it (#50); README install and usage guides (#51); roadmap (#52–#54) |
@@ -365,7 +372,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-v1.4.1 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.4.2 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
