@@ -30,13 +30,6 @@ it too or only the extension's native host; the confirmation flow against miscon
 device; and which real devices it is verified on (it changes device settings, so it needs a test
 camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN/TC) first.
 
-### F4. Batch device check
-
-Connect to several selected devices over SUNAPI and collect firmware version, model and
-recording state into one table, reusing `src/shared-v2/modules/device.ts`. Undecided: how
-credentials are given for many devices (one shared password or per device), and how many
-connections run at once.
-
 ### F5. Multi-camera view
 
 Play 2×2 / 3×3 cameras at once; today one player plays one camera. Undecided: the stream profile
@@ -86,7 +79,7 @@ host install scripts to register with Firefox.
 ### F11. Optional saved device credentials
 
 Credentials are never stored today by design: the recent devices list keeps only name, IP, port
-and protocol (window-ui SRS FR-4.12.4). With many devices, and for F4, typing passwords every time
+and protocol (window-ui SRS FR-4.12.4). With many devices, also in the batch check, typing passwords every time
 gets slow. Undecided: whether to add it at all, and if so the security design (encryption, where
 it is kept, how it is cleared).
 
@@ -100,21 +93,20 @@ is not confirmed yet), and a limit on the number of devices.
 
 ### F13. Device status dashboard
 
-Storage (SD/HDD) state, recording state and uptime per device. Only `system.cgi?msubmenu=deviceinfo`
-is read today. Overlaps F4; design them together. Undecided: the SUNAPI calls (not confirmed yet),
-and the refresh interval.
+Storage state, recording state and uptime per device, refreshed. The batch check (window-ui SRS FR-2.15) already reads
+storage and the recording setup, once. Undecided: the SUNAPI calls for uptime and for whether a device is recording now
+(not confirmed yet), and the refresh interval.
 
 ### F14. Time synchronization check
 
-Show each device's clock offset from the PC and whether NTP is set. Playback already works in the
-device's wall clock, so reading device time exists. A wrong clock breaks recording search on site.
-Undecided: show only, or also set time/NTP (a settings change, so it needs F1's confirmation flow).
+The batch check (window-ui SRS FR-2.15) shows each device's clock offset from the PC and its sync type. Open: setting the
+time or NTP (a settings change, so it needs F1's confirmation flow).
 
 ### F15. Installation report
 
 Done in v1.4.1: a printable HTML report of the discovery list (SRS FR-2.14), with model, firmware and serial
-number for devices connected while the page was open. Open: one snapshot per device (needs real cameras),
-and those details without connecting to each device by hand (F4).
+number for devices connected while the page was open. The batch check (FR-2.15) fills in
+those details for many devices at once. Open: one snapshot per device (needs real cameras).
 
 ### F16. NVR channels in the discovery views
 

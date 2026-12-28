@@ -1,0 +1,207 @@
+// The "Check devices" dialog -- SRS FR-2.15 (ROADMAP F4). The rules are in
+// deviceCheck.ts. Extension only: a web page can't reach the cameras.
+
+import { onLocaleChanged, t } from '../../component/i18n/i18n';
+import { toCsv } from '../../nodejs/csv';
+import {
+  checkDevices, formatOffset, type CheckResult, type CheckTarget, type ClockState, type Item, type RecordingSetup, type StorageState,
+} from './deviceCheck';
+import { setupDialog, type DialogController } from './dialog';
+import { csvFileName, downloadCsv } from './discoveryExport';
+import { rememberDeviceDetails } from './installationReport';
+import { NativeHttp } from './nativeHttp';
+import { isIpv4 } from './savedDevices';
+
+declare var IS_EXTENSION: boolean;
+
+interface Entry {
+  target: CheckTarget;
+  checkbox: HTMLInputElement;
+  row: HTMLTableRowElement;
+  result?: CheckResult;
+}
+
+let dialog: DialogController;
+let entries: Entry[] = [];
+/** The run in progress. */
+let run: { controller: AbortController; http: NativeHttp; total: number; done: number } | null = null;
+
+const input = (id: string): HTMLInputElement => document.getElementById(id) as HTMLInputElement;
+const button = (id: string): HTMLButtonElement => document.getElementById(id) as HTMLButtonElement;
+
+function itemText<T>(item: Item<T>, format: (value: T) => string): string {
+  if (item.state === 'ok') return format(item.value);
+  return t(item.state === 'noAnswer' ? 'check.unreachable' : 'check.unavailable');
+}
+
+function storageText(storages: StorageState[]): string {
+  if (storages.length === 0) return t('check.off');
+  return storages.map(({ type, status, used }) =>
+    [type, used === undefined ? '' : `${used}%`, status].filter((part) => part !== '').join(' ')).join(', ');
+}
+
+function recordingText(groups: RecordingSetup[]): string {
+  return groups.map(({ channels, normal, event }) => `${groups.length > 1 ? channels.join(',') + ': ' : ''}${normal} / ${event}`).join('; ');
+}
+
+function clockText({ offsetSeconds, sync }: ClockState): string {
+  return formatOffset(offsetSeconds) + (sync === '' ? '' : ` (${sync})`);
+}
+
+function resultText(result: CheckResult | undefined): { text: string; title: string } {
+  switch (result?.state) {
+    case undefined: return { text: '', title: '' };
+    case 'login': return { text: t('status.auth401'), title: t('status.auth401Hint') };
+    case 'locked': return { text: t('status.locked490'), title: t('status.locked490Hint') };
+    case 'unreachable': return { text: t('check.unreachable'), title: result.detail };
+    case 'failed': return { text: t('check.failed', { code: result.code }), title: '' };
+    default: return { text: t(`check.${result!.state}` as 'check.waiting'), title: '' };
+  }
+}
+
+/** Result, model, firmware, serial number, storage, recording, clock. */
+function resultCells(result: CheckResult | undefined): string[] {
+  const { text } = resultText(result);
+  if (result?.state !== 'ok') return [text, '', '', '', '', '', ''];
+  const { model, firmware, serial, storage, recording, clock } = result.readings;
+  return [text, model, firmware, serial, itemText(storage, storageText), itemText(recording, recordingText), itemText(clock, clockText)];
+}
+
+function renderEntry(entry: Entry): void {
+  resultCells(entry.result).forEach((text, index) => { entry.row.cells[index + 3].textContent = text; });
+  entry.row.cells[3].title = resultText(entry.result).title;
+  entry.row.dataset.state = entry.result?.state ?? '';
+}
+
+function renderControls(): void {
+  const selected = entries.filter((entry) => entry.checkbox.checked).length;
+  const all = input('device_check_all');
+  all.checked = selected > 0 && selected === entries.length;
+  all.indeterminate = selected > 0 && selected < entries.length;
+  [all, input('device_check_user'), input('device_check_password'), ...entries.map((entry) => entry.checkbox)]
+    .forEach((control) => { control.disabled = run !== null; });
+  button('device_check_start').disabled = run !== null || selected === 0;
+  button('device_check_stop').disabled = run === null;
+  button('device_check_export').disabled = run !== null || entries.every((entry) => entry.result === undefined);
+}
+
+function renderMessage(): void {
+  const refused = entries.filter((entry) => entry.result?.state === 'login').length;
+  document.getElementById('device_check_message')!.textContent = run !== null
+    ? t('check.progress', { done: run.done, total: run.total })
+    : refused > 0 ? t('check.again', { count: refused }) : '';
+}
+
+function deviceUrl(target: CheckTarget, uri: string): string {
+  const port = Number(target.port);
+  return `${target.protocol === 'https' ? 'https' : 'http'}://${target.ip}${port > 0 && port <= 65535 ? ':' + port : ''}${uri}`;
+}
+
+async function start(): Promise<void> {
+  const chosen = entries.filter((entry) => entry.checkbox.checked);
+  if (run !== null || chosen.length === 0) return;
+  const username = input('device_check_user').value;
+  const password = input('device_check_password').value;
+  const current = { controller: new AbortController(), http: new NativeHttp(), total: chosen.length, done: 0 };
+  run = current;
+  renderControls();
+  renderMessage();
+
+  await checkDevices(
+    chosen.map((entry) => entry.target),
+    (target, uri) => current.http.get(deviceUrl(target, uri), username, password),
+    current.controller.signal,
+    (target, result) => {
+      if (run !== current) return; // the dialog was closed
+      const entry = chosen.find((candidate) => candidate.target === target)!;
+      entry.result = result;
+      if (result.state === 'ok') {
+        rememberDeviceDetails(target.ip, target.mac, result.readings); // FR-2.14
+      }
+      renderEntry(entry);
+      if (result.state !== 'waiting' && result.state !== 'running') current.done++;
+      renderMessage();
+    },
+  );
+  current.http.close();
+  if (run !== current) return;
+  run = null;
+
+  // Only refused devices stay selected, for another password. Locked ones
+  // don't: every further attempt keeps them locked.
+  const refused = chosen.filter((entry) => entry.result?.state === 'login');
+  chosen.forEach((entry) => { entry.checkbox.checked = refused.includes(entry); });
+  renderControls();
+  renderMessage();
+  if (refused.length > 0) {
+    input('device_check_password').value = '';
+    input('device_check_password').focus();
+  }
+}
+
+function stop(): void {
+  run?.controller.abort();
+  run?.http.close(); // ends the requests that are still waiting
+}
+
+function onClosed(): void {
+  const stopped = run;
+  run = null;
+  stopped?.controller.abort();
+  stopped?.http.close();
+  input('device_check_password').value = '';
+  entries = [];
+  document.querySelector('#device_check_table tbody')!.replaceChildren();
+}
+
+function createEntry(target: CheckTarget): Entry {
+  const row = document.createElement('tr');
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.setAttribute('aria-label', `${target.name} ${target.ip}`);
+  checkbox.addEventListener('change', renderControls);
+  row.insertCell().append(checkbox);
+  row.insertCell().textContent = target.name;
+  row.insertCell().textContent = target.ip;
+  for (let i = 0; i < 7; i++) row.insertCell();
+  return { target, checkbox, row };
+}
+
+function open(targets: CheckTarget[]): void {
+  // Nothing is selected at first: a check signs in to every selected device.
+  entries = targets.filter((target) => isIpv4(target.ip)).map(createEntry);
+  document.querySelector('#device_check_table tbody')!.replaceChildren(...entries.map((entry) => entry.row));
+  renderControls();
+  renderMessage();
+  dialog.open(input('device_check_all'));
+}
+
+function exportCsv(): void {
+  const headers = Array.from(document.querySelectorAll('#device_check_table thead th'), (th) => th.textContent!).slice(1);
+  const rows = entries.filter((entry) => entry.result !== undefined).map(({ target, result }) =>
+    [target.name, target.ip, target.mac, ...resultCells(result)]);
+  downloadCsv(csvFileName('wisenet-device-check', new Date()), toCsv([...headers.slice(0, 2), t('list.macAddress'), ...headers.slice(2)], rows));
+}
+
+/** `listed`: the rows the discovery list shows now. */
+export function setupDeviceCheck(listed: () => CheckTarget[]): void {
+  if (!IS_EXTENSION) return; // the button stays hidden
+  dialog = setupDialog('device_check_modal', onClosed);
+  const opener = button('discovery_check');
+  opener.hidden = false;
+  opener.addEventListener('click', () => open(listed()));
+  input('device_check_all').addEventListener('change', function (this: HTMLInputElement) {
+    entries.forEach((entry) => { entry.checkbox.checked = this.checked; });
+    renderControls();
+  });
+  document.getElementById('device_check_form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void start();
+  });
+  button('device_check_stop').addEventListener('click', stop);
+  button('device_check_export').addEventListener('click', exportCsv);
+  onLocaleChanged(() => {
+    entries.forEach(renderEntry);
+    renderMessage();
+  });
+}

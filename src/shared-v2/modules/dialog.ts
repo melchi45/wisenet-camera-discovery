@@ -7,7 +7,7 @@ export interface DialogController {
   isOpen(): boolean;
 }
 
-export function setupDialog(id: string): DialogController {
+export function setupDialog(id: string, onClosed: () => void = () => {}): DialogController {
   const modal = document.getElementById(id) as HTMLElement;
   let opener: HTMLElement | null = null;
   const isOpen = (): boolean => modal.style.display === 'block';
@@ -15,6 +15,7 @@ export function setupDialog(id: string): DialogController {
     modal.style.display = 'none';
     if (opener !== null && opener.isConnected) opener.focus();
     opener = null;
+    onClosed();
   };
   modal.querySelector('.close-popup')!.addEventListener('click', close);
   modal.addEventListener('click', (event) => {

@@ -568,3 +568,17 @@ ROADMAP F15, SRS FR-2.14. The discovery reply has no model or firmware, so the r
 connected in this page (`rememberDeviceDetails()`), matched by MAC: after a DHCP change the IP may be another
 device. HTML rather than a PDF library: the browser prints it to PDF, and every language's font works. A
 snapshot per device waits for a test on real cameras.
+
+## Batch device check: why it has its own host client (2026-12-28)
+
+ROADMAP F4, SRS FR-2.15.
+
+- `NativeSunapiClient` logs every answer, starts one host process per client and is bound to one device. The answer to
+  `system.cgi?msubmenu=storageinfo` has `NASConfig` with `NASUserID` and `NASPassword`, so it must not be logged.
+- Devices lock an account after failed logins (490). So the first request goes alone, nothing is retried, and locked
+  devices are not kept selected.
+- `recording.cgi?msubmenu=storage` has only the switches (overwrite, auto delete); free space is in `storageinfo`.
+  `general` is the recording **setup**: no call read here says that a device is recording now.
+- The answer shapes are from one camera (TNM-C2712TDR). Items another model answers differently show "Not available".
+- `device-check.spec.ts` runs the page as the extension with a stand-in `chrome` (`connectNative` makes
+  `IS_EXTENSION` true), so such features can be tested on every OS, not only in `tests/extension/`.

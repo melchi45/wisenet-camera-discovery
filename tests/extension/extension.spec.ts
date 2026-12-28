@@ -4,6 +4,7 @@
 import { test, expect, Page, Worker } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import fs from 'fs';
+import http from 'http';
 import https from 'https';
 import { AddressInfo } from 'net';
 import path from 'path';
@@ -233,6 +234,60 @@ test('TC-EXT-7: a discovered camera on another HTTPS port stays on HTTPS', async
   }
   camera.httpsPort = 0;
   await page.close();
+});
+
+test('TC-EXT-8: "Check devices" reads several devices through the native host', async () => {
+  const logins: string[] = [];
+  const server = http.createServer((req, res) => {
+    const authorization = req.headers.authorization || '';
+    if (authorization === '') {
+      res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' });
+      res.end();
+      return;
+    }
+    logins.push(req.url!);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    if (req.url!.includes('deviceinfo')) res.end(JSON.stringify({ Model: 'XNV-CHECK', FirmwareVersion: '1.2.3', SerialNumber: 'SN1' }));
+    else if (req.url!.includes('storageinfo')) res.end(JSON.stringify({ Storages: [{ Type: 'NAS', Enable: true, Status: 'Active', NASConfig: { NASUserID: 'nas-user' } }] }));
+    else res.end('{}');
+  });
+  const refusing = http.createServer((req, res) => {
+    if (req.headers.authorization) logins.push('refused');
+    res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' });
+    res.end();
+  });
+  // Two loopback addresses: the list has one row per IP.
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => refusing.listen(0, '127.0.0.2', resolve));
+
+  try {
+    const page = await browser.openWindow();
+    const log: string[] = [];
+    page.on('console', (message) => log.push(message.text()));
+    await page.evaluate((ports) => {
+      localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: ports.map((port, i) => ({
+        name: `CHECK-${i + 1}`, ip: `127.0.0.${i + 1}`, mac: '', port: String(port), url: '', protocol: 'http', site: '', note: '',
+      })) }));
+    }, [server, refusing].map((s) => (s.address() as AddressInfo).port));
+    await page.reload();
+    await page.locator('#discovery_check').click();
+    const row = (name: string) => page.locator('#device_check_table tbody tr', { hasText: name });
+    await row('CHECK-1').locator('input').check();
+    await row('CHECK-2').locator('input').check();
+    await page.locator('#device_check_password').fill('test-password');
+    await page.locator('#device_check_start').click();
+    await expect(row('CHECK-1')).toContainText('XNV-CHECK');
+    await expect(row('CHECK-1')).toContainText('NAS Active');
+    await expect(row('CHECK-1').locator('td').nth(8)).toHaveText('Not available');
+    await expect(row('CHECK-2').locator('td').nth(3)).toHaveText('Authentication failed (401)');
+    expect(logins).toHaveLength(5);
+    expect(logins.filter((url) => url === 'refused')).toHaveLength(1); // one attempt: devices lock the account
+    expect(log.join('\n')).not.toMatch(/nas-user|test-password/);
+    await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));
+    await page.close();
+  } finally {
+    [server, refusing].forEach((s) => { s.close(); s.closeAllConnections(); });
+  }
 });
 
 test('TC-EXT-6: "open at browser startup" opens the window in the next session', async () => {

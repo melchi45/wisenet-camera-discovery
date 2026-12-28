@@ -1,0 +1,160 @@
+// docs/window-ui/TC.md TC-121 (FR-2.15). The page runs as in the extension:
+// `chrome` is a stand-in whose native host answers for four devices.
+// tests/extension/ has the same with the real host.
+
+import { test, expect, Page } from '@playwright/test';
+import { readFileSync } from 'fs';
+import { openPage } from './support';
+
+const DEVICES = ['10.0.0.1', '10.0.0.2', '10.0.0.3', '10.0.0.4'];
+
+async function openAsExtension(page: Page): Promise<void> {
+  await page.addInitScript((ips) => {
+    localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: ips.map((ip, i) => ({
+      name: i === 0 ? '<img src=x>GATE' : `CAM-${i + 1}`, ip, mac: `AA:BB:CC:00:00:0${i + 1}`, port: '80', url: '', protocol: 'http', site: '', note: '',
+    })) }));
+    const w = window as any;
+    w.hostRequests = [];
+    w.openPorts = 0;
+    const event = () => ({ addListener() {}, removeListener() {} });
+    const area = { get: (_keys: unknown, done?: (items: object) => void) => (done ? done({}) : Promise.resolve({})), set: (_items: unknown, done?: () => void) => (done ? done() : Promise.resolve()) };
+    const utc = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const answer = (url: string, password: string): [number, unknown] | null => {
+      const { hostname, search } = new URL(url);
+      if (hostname === '10.0.0.4') return null; // never answers
+      if (hostname === '10.0.0.3') return [490, ''];
+      if (hostname === '10.0.0.2' && password !== 'second') return [401, ''];
+      if (search.includes('deviceinfo')) return [200, { Model: 'XNV-' + hostname, FirmwareVersion: '1.2.3', SerialNumber: 'SN' + hostname }];
+      if (search.includes('storageinfo')) {
+        return [200, { Storages: [{ Type: 'DAS', Enable: true, Status: 'Active', TotalSpace: '200', UsedSpace: '50', NASConfig: { NASUserID: 'nas-user' } }] }];
+      }
+      if (search.includes('general')) return [200, { RecordSetup: [{ Channel: 0, NormalMode: 'Full', EventMode: 'None' }] }];
+      return [200, { UTCTime: utc(), SyncType: 'NTP' }];
+    };
+    w.chrome = {
+      storage: { local: area, sync: area, onChanged: event() },
+      runtime: {
+        id: 'test', onMessage: event(), onConnect: event(), sendMessage: (_message: unknown, done?: (reply: unknown) => void) => done?.({}),
+        getURL: (name: string) => name, getManifest: () => ({ version: '0' }),
+        connect: () => ({ onMessage: event(), onDisconnect: event(), postMessage() {}, disconnect() {} }),
+        connectNative: () => {
+          let listener: (message: unknown) => void = () => {};
+          w.openPorts++;
+          return {
+            onMessage: { addListener: (fn: typeof listener) => { listener = fn; } },
+            onDisconnect: event(),
+            disconnect() { w.openPorts--; },
+            postMessage(message: any) {
+              if (message.command !== 'httpRequest') return;
+              w.hostRequests.push({ url: message.url, username: message.username, password: message.password });
+              const reply = answer(message.url, message.password);
+              if (reply === null) return;
+              const body = typeof reply[1] === 'string' ? reply[1] : JSON.stringify(reply[1]);
+              setTimeout(() => listener({ type: 'httpResponse', requestId: message.requestId, status: reply[0], body }), 5);
+            },
+          };
+        },
+      },
+    };
+  }, DEVICES);
+  await openPage(page);
+}
+
+const row = (page: Page, ip: string) => page.locator('#device_check_table tbody tr', { hasText: ip });
+
+test('TC-121: checks the selected devices and keeps refused ones for another password', async ({ page }) => {
+  const logged: string[] = [];
+  page.on('console', (message) => logged.push(message.text()));
+  await openAsExtension(page);
+  await page.locator('#discovery_check').click();
+  const start = page.locator('#device_check_start');
+  await expect(page.locator('#device_check_table tbody tr')).toHaveCount(4);
+  await expect(page.locator('#device_check_table img')).toHaveCount(0);
+  await expect(start).toBeDisabled(); // nothing is selected at first
+  await page.locator('#device_check_all').check();
+  await row(page, '10.0.0.4').locator('input').uncheck();
+
+  await page.locator('#device_check_password').fill('first');
+  await start.click();
+  await expect(page.locator('#device_check_message')).toHaveText(
+    'Devices that refused the login: 1. They are still selected; enter another password and check again.');
+  await expect(row(page, '10.0.0.1').locator('td').nth(3)).toHaveText('OK');
+  await expect(row(page, '10.0.0.1').locator('td').nth(4)).toHaveText('XNV-10.0.0.1');
+  await expect(row(page, '10.0.0.1').locator('td').nth(7)).toHaveText('DAS 25% Active');
+  await expect(row(page, '10.0.0.1').locator('td').nth(8)).toHaveText('Full / None');
+  await expect(row(page, '10.0.0.1').locator('td').nth(9)).toHaveText(/^[+-]?0:00:0\d \(NTP\)$/);
+  await expect(row(page, '10.0.0.2').locator('td').nth(3)).toHaveText('Authentication failed (401)');
+  await expect(row(page, '10.0.0.3').locator('td').nth(3)).toHaveText('Account locked (490)');
+
+  // One login per device, and none to the device that was not selected.
+  const requests = await page.evaluate(() => (window as any).hostRequests as { url: string }[]);
+  const count = (ip: string) => requests.filter(({ url }) => url.startsWith(`http://${ip}:80/`)).length;
+  expect(DEVICES.map(count)).toEqual([4, 1, 1, 0]);
+
+  // Only the refused one is asked again; a locked account is left alone.
+  await expect(page.locator('#device_check_password')).toHaveValue('');
+  await expect(page.locator('#device_check_table tbody input:checked')).toHaveCount(1);
+  await page.locator('#device_check_password').fill('second');
+  await page.locator('#device_check_password').press('Enter');
+  await expect(row(page, '10.0.0.2').locator('td').nth(4)).toHaveText('XNV-10.0.0.2');
+  expect(await page.evaluate(() => (window as any).hostRequests.length)).toBe(10);
+  expect(await page.evaluate(() => (window as any).openPorts)).toBe(0);
+
+  const waiting = page.waitForEvent('download');
+  await page.locator('#device_check_export').click();
+  const download = await waiting;
+  expect(download.suggestedFilename()).toMatch(/^wisenet-device-check-\d{8}-\d{6}\.csv$/);
+  const csv = readFileSync(await download.path(), 'utf8');
+  expect(csv.trim().split('\r\n')).toHaveLength(4); // the header and the three checked devices
+  expect(csv).toContain('CAM-2,10.0.0.2,AA:BB:CC:00:00:02,OK,XNV-10.0.0.2,1.2.3,SN10.0.0.2,DAS 25% Active,Full / None,');
+
+  // Closing forgets the password; the installation report has the details.
+  await page.locator('#device_check_password').fill('second');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#device_check_modal')).toBeHidden();
+  await expect(page.locator('#device_check_password')).toHaveValue('');
+  const reportWaiting = page.waitForEvent('download');
+  await page.locator('#discovery_report').click();
+  const report = readFileSync(await (await reportWaiting).path(), 'utf8');
+  expect(report).toContain('XNV-10.0.0.2');
+  expect(report).toContain('SN10.0.0.1');
+
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
+  for (const text of [stored, csv, report, logged.join('\n')]) {
+    expect(text).not.toContain('second');
+    expect(text).not.toContain('nas-user');
+  }
+});
+
+test('TC-121: Stop and closing end a running check', async ({ page }) => {
+  await openAsExtension(page);
+  await page.locator('#discovery_check').click();
+  await row(page, '10.0.0.4').locator('input').check();
+  await page.locator('#device_check_password').fill('first');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.4').locator('td').nth(3)).toHaveText('Checking…');
+  await expect(page.locator('#device_check_message')).toHaveText('0 of 1 devices checked');
+  await expect(page.locator('#device_check_start')).toBeDisabled();
+  await page.locator('#device_check_stop').click();
+  await expect(row(page, '10.0.0.4').locator('td').nth(3)).toHaveText('Stopped');
+
+  await row(page, '10.0.0.4').locator('input').check();
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.4').locator('td').nth(3)).toHaveText('Checking…');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => (window as any).openPorts)).toBe(0);
+
+  // Opened again: a fresh list that can be used at once, on a phone too.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('#discovery_check').click();
+  await expect(row(page, '10.0.0.4').locator('td').nth(3)).toHaveText('');
+  await expect(page.locator('#device_check_all')).toBeEnabled();
+  const box = (await page.locator('#device_check_modal .modal-content-popup').boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+});
+
+test('TC-121: not offered on a web page, which has no native host', async ({ page }) => {
+  await openPage(page);
+  await expect(page.locator('#discovery_report')).toBeVisible();
+  await expect(page.locator('#discovery_check')).toBeHidden();
+});

@@ -166,6 +166,7 @@
 | 2.49 | 2026-12-26 | Youngho Kim | ESLint clean-up in `src/shared-v2/modules/` and `event-timeline.ts` (ROADMAP M5): unused code removed, no change in behavior. |
 | 2.50 | 2026-12-28 | Youngho Kim | SRS.md v3.22: new `modules/installationReport.ts` (DOM-free HTML builder and the details of connected devices, fed by `renderDeviceSummary()`); `discovery.ts` collects the rows. |
 | 2.51 | 2026-12-28 | Youngho Kim | SRS.md v3.23 (FR-4.11): Play waits for a running SUNAPI chain (`state.playAfterSunapiInit`). |
+| 2.52 | 2026-12-28 | Youngho Kim | SRS.md v3.24 (FR-2.15): new `modules/deviceCheck.ts` (DOM-free: requests, parsing, parallel runs), `deviceCheckDialog.ts` and `nativeHttp.ts` (one host connection per run, logs nothing, unlike `NativeSunapiClient`). `setupDialog()` takes an optional `onClosed`. |
 
 ## `src/shared-v2/` module structure
 
@@ -190,6 +191,9 @@ src/shared-v2/
     toolbar.ts                  (FR-1)
     discoveryExport.ts           (FR-2.11 — CSV file name and download)
     installationReport.ts        (FR-2.14 — printable HTML report of the list)
+    deviceCheck.ts               (FR-2.15 — batch device check: requests, parsing, parallel runs)
+    deviceCheckDialog.ts         (FR-2.15 — its dialog)
+    nativeHttp.ts                (FR-2.15 — requests through the native host, for many devices)
     discovery.ts                 (FR-2.1-FR-2.5 — table + topology; satisfies docs/star-topology/'s
                                 SRS too, reimplemented fresh, not copied)
     dynamicLayout.ts              (FR-2.6, src/shared-v2/-only — see "FR-2.6: Dynamic split layout"
