@@ -94,17 +94,20 @@ Manifest V3 extensions can't send UDP themselves, so discovery runs in a small p
 the browser starts on the extension's behalf. Register it once from the `native-host` folder inside
 the folder from step 2:
 
-**Windows** (PowerShell, no administrator rights needed: it writes to the current user's registry)
+**Windows** (no administrator rights needed: it writes to the current user's registry): double-click
+**`install-host.cmd`**. A window shows what was registered; press any key to close it. If Windows shows a
+security warning because the file came from the internet, check that it is the one you extracted from this
+project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.3.4\native-host
+cd C:\WisenetIPInstaller\1.4.0\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
-**macOS / Linux**
+**macOS / Linux** (the ID can be left out in releases after v1.4.0)
 
 ```sh
-cd ~/WisenetIPInstaller/1.3.4/native-host
+cd ~/WisenetIPInstaller/1.4.0/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -146,7 +149,7 @@ Bookmarks can be exported as CSV but not imported.
 1. On the extensions page, click **Remove** on the extension's card.
 2. Remove the native host registration from the `native-host` folder used in step 5:
 
-   **Windows**
+   **Windows**: double-click `uninstall-host.cmd`, or in PowerShell:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File uninstall-host.ps1
@@ -262,7 +265,12 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### v1.4.0 (next release, on `main` after v1.3.5)
+### After v1.4.0 (on `main`)
+
+- **Register the native host with a double-click** (ROADMAP D1, [PR #81](https://github.com/melchi45/wisenet-camera-discovery/pull/81)): `install-host.cmd` and
+  `uninstall-host.cmd` on Windows. The install scripts no longer need the extension ID.
+
+### v1.4.0 (2026-12-28)
 
 **New in the window**
 
@@ -333,6 +341,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.4.0 | 2026-12-28 | First release whose zip finds devices without the source tree (PR #78); Windows zip without Node.js (#79); 20 languages, saved devices, bookmarks, event history, discovery checks and CSV export, shortcuts; the old page is gone. Details above |
 | v1.3.5 | 2026-12-24 | Help for an https camera whose certificate is rejected (PR #49); double-click an event-list entry to play it (#50); README install and usage guides (#51); roadmap (#52–#54) |
 | v1.3.4 | 2026-12-24 | Web demo falls back to the native host's local WebSocket discovery server (PR #44); option to open the window when the browser starts (#45); event-timeline CI fix on UTC runners (#46); README screenshots recaptured in Edge Canary (#47) |
 | v1.3.3 | 2026-12-23 | Playback times in the device's wall clock whatever the browser's zone, timeline double-click plays what was double-clicked (PR #40); timeline matched to the approved design on a real camera (#41); dependency security bumps: vite, ws, moment, the express chain, source-map-js (#42) |
@@ -351,7 +360,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-`package.json` is `1.4.0`, and v1.4.0 is released once its tag exists. A release is cut by bumping
+v1.4.0 is released; no version is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -419,7 +428,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68), [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, v1.4.0 ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79)); signing and installer proposed |
+| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, v1.4.0; double-click registration after it ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79), [PR #81](https://github.com/melchi45/wisenet-camera-discovery/pull/81)); signing and installer proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
 | D4 | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |

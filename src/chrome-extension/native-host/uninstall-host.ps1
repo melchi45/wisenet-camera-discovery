@@ -1,6 +1,7 @@
 # Removes what install-host.ps1 registered for the Wisenet UDP native
 # messaging host (current user, HKCU). Usage:
 #   powershell -ExecutionPolicy Bypass -File uninstall-host.ps1
+# or double-click uninstall-host.cmd.
 #
 # Undoes exactly the two things install-host.ps1 writes, for both Chrome
 # and Edge, and nothing else:
@@ -9,6 +10,8 @@
 # The extension itself is removed from chrome://extensions / edge://extensions,
 # and the folder this script sits in is yours to delete afterwards. Safe to
 # run more than once: anything already gone is reported and skipped.
+
+$ErrorActionPreference = 'Stop'
 
 $hostName = 'com.wisenet.ipinstaller'
 

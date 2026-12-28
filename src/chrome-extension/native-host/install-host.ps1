@@ -1,10 +1,14 @@
 # Registers the Wisenet UDP native messaging host for Google Chrome
 # (current user, HKCU). Usage:
-#   powershell -ExecutionPolicy Bypass -File install-host.ps1 <extension-id>
+#   powershell -ExecutionPolicy Bypass -File install-host.ps1 [extension-id]
+# or double-click install-host.cmd.
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$ExtensionId
+    # The ID that the "key" in manifest.json gives this extension on every PC.
+    [string]$ExtensionId = 'ihcdpceodailngfjicepeliafblopphg'
 )
+
+# Without this a failed step is only printed, and the script reports success.
+$ErrorActionPreference = 'Stop'
 
 $hostName = 'com.wisenet.ipinstaller'
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path

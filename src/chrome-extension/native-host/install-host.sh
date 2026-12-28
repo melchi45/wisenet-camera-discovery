@@ -1,14 +1,10 @@
 #!/bin/sh
 # Registers the Wisenet UDP native messaging host for Google Chrome
-# (current user). Usage: ./install-host.sh <extension-id>
+# (current user). Usage: ./install-host.sh [extension-id]
 set -e
 
-EXT_ID="$1"
-if [ -z "$EXT_ID" ]; then
-  echo "Usage: $0 <extension-id>" >&2
-  echo "The extension ID is shown on chrome://extensions after loading the extension." >&2
-  exit 1
-fi
+# The ID that the "key" in manifest.json gives this extension on every PC.
+EXT_ID="${1:-ihcdpceodailngfjicepeliafblopphg}"
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 HOST_NAME="com.wisenet.ipinstaller"
