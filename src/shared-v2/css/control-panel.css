@@ -484,14 +484,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -556,13 +556,27 @@
 }
 
 #saved_device_form,
-#bookmark_form {
+#bookmark_form,
+#device_check_form {
   border: 0;
   padding: 0;
 }
 
 .modal-popup[role="dialog"]#saved_device_modal .modal-content-popup {
   max-width: 460px;
+}
+
+/* FR-2.15: batch device check. */
+.modal-popup[role="dialog"]#device_check_modal .modal-content-popup {
+  max-width: 1300px;
+}
+
+#device_check_table {
+  min-width: 900px;
+}
+
+#device_check_table tr:is([data-state="login"], [data-state="locked"], [data-state="unreachable"], [data-state="failed"]) td:nth-child(4) {
+  font-weight: 600;
 }
 
 .saved-device-form {

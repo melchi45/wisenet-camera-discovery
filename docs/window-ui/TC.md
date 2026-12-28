@@ -106,6 +106,7 @@
 | 2.73 | 2026-12-26 | Youngho Kim | No case compares with the original page any more; TC-1..TC-26 have fixed expected values (ROADMAP M1, step 2). Stronger than before: TC-8 checks the password too, TC-13 clicks the second profile, TC-19 uses a volume the list has, TC-21 selects a player and checks the values written to it. |
 | 2.74 | 2026-12-28 | Youngho Kim | Added TC-119 (FR-2.14); TC-79c also checks the report of a connected device. |
 | 2.75 | 2026-12-28 | Youngho Kim | Added TC-120 (FR-4.11, SRS v3.23). |
+| 2.76 | 2026-12-28 | Youngho Kim | Added TC-121 and TC-EXT-8 (FR-2.15, SRS v3.24). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -203,6 +204,7 @@ the old page is history. "Data source" says which of the two backing fakes a cas
 | TC-118 | FR-7.11 (v3.20) | New page; synthetic `timestamp` events | Open without a position; add with a note while the position moves on; export; reload; open on another device, then on the same one; Go to; Delete | Add is disabled without a position; the bookmark keeps the position from opening the dialog; Go to is disabled on another device and sets the start time on the same one. `playback-bookmarks.spec.ts`. |
 | TC-119 | FR-2.14 (v3.22) | New page; one dispatched device named `<img src=x>정문` on the default IP; one saved device that has not answered | Report; search the site and report again; search for nothing | File name; both rows with checks, site and note; no markup from names or notes; "Needs attention: 2"; the filter applies; the button is disabled for an empty list and fits a 390 px screen |
 | TC-120 | FR-4.11 (v3.23) | Mock SUNAPI (`attributes.cgi` held 1.5s) | Turn SUNAPI On and press Play while the chain is running; then (a) wait, (b) press Stop, (c) let `attributes.cgi` fail | Play is disabled and Stop enabled while waiting, with no `play()` on the player. (a) One `play()`, with the SUNAPI client attached. (b), (c) No `play()`; Play enabled, Stop disabled |
+| TC-121 | FR-2.15 (v3.24) | `device-check.spec.ts`: the page with a stand-in `chrome` whose native host answers for four devices: fine, wrong password, locked, silent | Check three with one password; check again with another; export; close; report. Stop and close during a run. Open the page without `chrome` | Results per device; requests per device 4, 1, 1, 0; only the refused one is asked again; the report has the details; no password or storage account in the CSV, report, storage or console; the host connection is closed; no button on a web page |
 | TC-115 | FR-2.3, FR-2.5 | New page; one dispatched device | Star Topology view; click the device node (found by its color on the canvas) | Its IP is in Hostname / IP. `toolbar-discovery.spec.ts`. |
 | TC-105 | event-timeline FR-24.6, FR-26.5 (v2.31) | New page; routed Timeline, 2400×1000 | Read the list's scroll width; set `#timeline` to 940 px | List `scrollWidth ≤ clientWidth`; Selected time, Rule, nav, presets and zoom share one row at 940 px. |
 | TC-106 | FR-7.9.13 (v3.12), event-timeline FR-27 | New page; routed Timeline (Normal 09:00–20:00, Rule1 10:00, Rule2 12:00), 1736×1000 | Read ticks; click the Rule2 bar; read the toolbar | "Day overview"; overview ticks `00:00 06:00 12:00 18:00 24:00`; axis ticks `HH:mm`; list visible; playhead label `12:00:00`; zoom-in is an icon; toolbar on one row. |
@@ -266,6 +268,7 @@ throwaway profile, and a fake camera on this PC (UDP 7701 -> 7711). Linux only.
 | TC-EXT-5 | Bypass Untrusted Certificate | HTTPS camera with a self-signed certificate and Digest; tick the box; Connect | The browser's own request is refused; `attributes.cgi` arrives with a Digest answer |
 | TC-EXT-6 | FR-12.12 open at browser startup | Turn on; restart the browser with the same profile | The window opens by itself |
 | TC-EXT-7 | FR-4.7 HTTPS on another port | Select a discovered HTTPS camera on 8443; then type 80, 8080, 443, 8443 | Switch, port, player `.https` and `.port` agree; only 80 and 443 change the scheme |
+| TC-EXT-8 | FR-2.15 batch device check | Two saved devices on loopback addresses, one refusing the login; check both | Model and storage of the first; 401 for the second after one login; nothing secret in the console |
 
 ## Not verifiable in this environment (documented boundary, not a silent gap)
 

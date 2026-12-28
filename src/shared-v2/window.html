@@ -226,6 +226,8 @@
                 <button type="button" id="discovery_export_csv" title="Save the listed devices as a CSV file" data-i18n="list.exportCsv" data-i18n-title="list.exportCsvTitle" disabled>Export CSV</button>
                 <!-- FR-2.14: the same rows as a printable report. -->
                 <button type="button" id="discovery_report" title="Save the listed devices as an installation report (an HTML file you can print or save as PDF)" data-i18n="report.button" data-i18n-title="report.buttonTitle" disabled>Report</button>
+                <!-- FR-2.15: extension only (modules/deviceCheckDialog.ts shows it). -->
+                <button type="button" id="discovery_check" aria-haspopup="dialog" title="Read model, firmware, storage, recording setup and clock of several devices at once" data-i18n="check.button" data-i18n-title="check.buttonTitle" hidden disabled>Check devices</button>
               </div>
               <div class="datatable-scroll">
                 <table id="datatable" class="dataTable" width="100%">
@@ -798,6 +800,29 @@
           <button type="button" id="saved_device_export" data-i18n="saved.export">Export list</button>
           <button type="button" id="saved_device_import" data-i18n="saved.import">Import list</button>
           <input type="file" id="saved_device_file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+
+    <!-- FR-2.15: batch device check (modules/deviceCheckDialog.ts). -->
+    <div id="device_check_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="device_check_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="device_check_title" data-i18n="check.button">Check devices</h2>
+        <p id="device_check_hint" data-i18n="check.hint">Signs in to every selected device with this account. The password is not saved, and no device setting is changed.</p>
+        <form id="device_check_form" class="event-history-toolbar" autocomplete="off">
+          <input type="text" id="device_check_user" value="admin" maxlength="100" required placeholder="User" aria-label="User" data-i18n-placeholder="connection.user" data-i18n-aria-label="connection.user">
+          <input type="password" id="device_check_password" maxlength="100" required autocomplete="new-password" placeholder="Password" aria-label="Password" data-i18n-placeholder="connection.password" data-i18n-aria-label="connection.password">
+          <button type="submit" id="device_check_start" data-i18n="check.start">Check</button>
+          <button type="button" id="device_check_stop" data-i18n="player.stop">Stop</button>
+          <button type="button" id="device_check_export" data-i18n="list.exportCsv">Export CSV</button>
+        </form>
+        <div id="device_check_message" class="dialog-message" role="status"></div>
+        <div class="event-history-scroll">
+          <table id="device_check_table" class="dialog-table">
+            <thead><tr><th><input type="checkbox" id="device_check_all" aria-label="Select all" data-i18n-aria-label="check.selectAll"></th><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="check.result">Result</th><th data-i18n="device.model">Model</th><th data-i18n="device.firmware">Firmware</th><th data-i18n="device.serial">Serial</th><th data-i18n="check.storage">Storage</th><th data-i18n="check.recording">Recording setup (normal / event)</th><th data-i18n="check.clock">Clock difference from this PC</th></tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
     </div>

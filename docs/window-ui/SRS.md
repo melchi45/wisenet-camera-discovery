@@ -165,6 +165,7 @@
 | 3.21 | 2026-12-25 | Youngho Kim | FR-4.7 fix (extension): a port other than 80/443 no longer switches the connection to HTTP. |
 | 3.22 | 2026-12-28 | Youngho Kim | Added FR-2.14: `#discovery_report` saves the discovery list as a printable installation report (ROADMAP F15). |
 | 3.23 | 2026-12-28 | Youngho Kim | FR-4.11: Play pressed while the SUNAPI chain is running waits for it, instead of starting a stream that the end of the chain discards. |
+| 3.24 | 2026-12-28 | Youngho Kim | Added FR-2.15: "Check devices" reads model, firmware, storage, recording setup and clock of several devices (extension only, ROADMAP F4). FR-2.14 fills in the devices checked there. |
 
 ## Conventions
 
@@ -265,7 +266,7 @@
   - The toolbar wraps on a narrow page, so the button stays inside the panel.
   - The columns are the table's six, with its header text. The model is the Name column (devices
     answer with the model as their name). Firmware is not in a discovery reply; it needs a SUNAPI
-    connection (ROADMAP F4).
+    connection (FR-2.15).
   - UTF-8 with a BOM, CRLF line ends, RFC 4180 quoting. A cell starting with `=`, `+`, `-`, `@`, tab or
     CR gets a leading `'`, because device names come from the network and a spreadsheet would run
     them as formulas.
@@ -298,11 +299,32 @@
   and sort applied, like FR-2.11) as `wisenet-report-YYYYMMDD-HHmmss.html`, in the page's language.
   - Per device: name, IP, MAC, protocol and port, model, firmware, serial number, site, checks, note. Checks
     are the FR-2.12/FR-2.13 badges except "New" and the site; a line above the table counts the devices with one.
-  - Model, firmware and serial number are there only for devices that were connected while the page was open.
+  - Model, firmware and serial number are there only for devices that were connected or checked (FR-2.15) while the
+    page was open.
     They are matched by MAC, and by IP only when a MAC is unknown. They are not stored.
   - The file is self-contained, has no script, and its CSP allows none: names come from the network. It prints
     on A4 landscape, so the browser's print dialog makes the PDF.
   - Never credentials. No snapshot yet (ROADMAP F15).
+- **FR-2.15** (v3.24, extension only): **Batch device check.** `#discovery_check` opens a dialog with the visible rows
+  (as FR-2.11). The user selects devices, types one user name and password, and gets a table: result, model, firmware,
+  serial number, storage, recording setup, clock.
+  - Hidden on a web page: a browser can't reach the cameras from there. All requests go through the native host, which
+    talks only to private addresses.
+  - Read only: `system.cgi` `deviceinfo`, `storageinfo` and `date`, `recording.cgi` `general`, all `action=view`.
+  - Nothing is selected at first, because a check signs in to every selected device.
+  - **One login per device and run.** `deviceinfo` goes first and alone; after 401 or 490 nothing else is asked. Nothing is
+    retried. Afterwards only devices that answered 401 stay selected and the password field is emptied, so another
+    password can be tried for them. Locked devices (490) are not kept selected.
+  - At most 4 devices at a time, and 10 s per device for all its requests together. **Stop** and closing the dialog end
+    the run; no other device is asked.
+  - Results: OK, Authentication failed (401), Account locked (490), No answer (tooltip: the host's reason), Failed (HTTP
+    status), Stopped. An item the device doesn't have is "Not available"; the others are still shown.
+  - Storage: type, percent used and the device's own status, for enabled storages. Recording: the **setup** per channel
+    (normal / event); it does not say that the device is recording now. Clock: device minus PC, from UTC, and the
+    device's sync type.
+  - The password is kept only in its field while the dialog is open. The answer to `storageinfo` has a network
+    storage's account in it: only the fields above are read, and no answer is logged.
+  - **Export CSV**: `wisenet-device-check-YYYYMMDD-HHmmss.csv`, the checked devices with their MAC; cell rules of FR-2.11.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

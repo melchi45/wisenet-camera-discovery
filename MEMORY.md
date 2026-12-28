@@ -65,6 +65,7 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [The native host as one executable (2026-12-28)](docs/memory/discovery-and-native-host.md#the-native-host-as-one-executable-2026-12-28)
 - [Install scripts: default ID, .cmd files, errors that stop (2026-12-28)](docs/memory/discovery-and-native-host.md#install-scripts-default-id-cmd-files-errors-that-stop-2026-12-28)
 - [Installation report: what it leaves out (2026-12-28)](docs/memory/discovery-and-native-host.md#installation-report-what-it-leaves-out-2026-12-28)
+- [Batch device check: why it has its own host client (2026-12-28)](docs/memory/discovery-and-native-host.md#batch-device-check-why-it-has-its-own-host-client-2026-12-28)
 
 ## [Playback: search, calendar, time, speed, frame steps](docs/memory/playback.md)
 

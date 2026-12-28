@@ -337,6 +337,27 @@ export const en = {
   'report.attention': 'Needs attention: {count}',
   'report.checks': 'Checks',
   'report.detailsHint': 'Model, firmware and serial number are filled in for devices that were connected while the page was open.',
+
+  // Batch device check
+  'check.button': 'Check devices',
+  'check.buttonTitle': 'Read model, firmware, storage, recording setup and clock of several devices at once',
+  'check.hint': 'Signs in to every selected device with this account. The password is not saved, and no device setting is changed.',
+  'check.start': 'Check',
+  'check.selectAll': 'Select all',
+  'check.result': 'Result',
+  'check.storage': 'Storage',
+  'check.recording': 'Recording setup (normal / event)',
+  'check.clock': 'Clock difference from this PC',
+  'check.waiting': 'Waiting',
+  'check.running': 'Checking…',
+  'check.ok': 'OK',
+  'check.unreachable': 'No answer',
+  'check.stopped': 'Stopped',
+  'check.failed': 'Failed ({code})',
+  'check.unavailable': 'Not available',
+  'check.off': 'Off',
+  'check.progress': '{done} of {total} devices checked',
+  'check.again': 'Devices that refused the login: {count}. They are still selected; enter another password and check again.',
 } as const;
 
 export type MessageKey = keyof typeof en;
