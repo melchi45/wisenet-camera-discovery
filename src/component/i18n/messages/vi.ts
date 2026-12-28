@@ -339,4 +339,10 @@ export const vi: Record<MessageKey, string> = {
   'report.http': 'Truy cập web không mã hóa (HTTP)',
   'report.olderFirmware': 'Firmware cũ hơn cùng kiểu máy trong danh sách này ({newest})',
   'report.checksHint': 'Đã kiểm tra: chưa có mật khẩu, truy cập web không mã hóa, xung đột IP, IP mặc định, mạng con khác, không tìm thấy và firmware cũ hơn cùng kiểu máy trong danh sách này. Ô trống nghĩa là không phát hiện vấn đề nào ở trên, không có nghĩa là thiết bị an toàn.',
+
+  'network.button': 'Kiểm tra mạng',
+  'network.buttonTitle': 'Không cần đăng nhập: các cổng HTTP, HTTPS và RTSP của thiết bị đã chọn có phản hồi không và nhanh thế nào',
+  'network.column': 'Mạng',
+  'network.closed': 'Đã đóng',
+  'network.oldHost': 'Native host đã đăng ký cũ hơn tiện ích này. Hãy chạy install-host trong thư mục native-host của phiên bản này rồi khởi động lại trình duyệt.',
 };

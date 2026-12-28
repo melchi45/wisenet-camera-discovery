@@ -339,4 +339,10 @@ export const it: Record<MessageKey, string> = {
   'report.http': 'Accesso web non cifrato (HTTP)',
   'report.olderFirmware': 'Firmware più vecchio dello stesso modello in questo elenco ({newest})',
   'report.checksHint': 'Controlli: nessuna password, accesso web non cifrato, conflitto IP, IP predefinito, altra sottorete, non trovato e firmware più vecchio dello stesso modello in questo elenco. Una cella vuota significa che nulla di ciò è stato trovato, non che il dispositivo sia sicuro.',
+
+  'network.button': 'Prova rete',
+  'network.buttonTitle': 'Senza accesso: se le porte HTTP, HTTPS e RTSP dei dispositivi selezionati rispondono e in quanto tempo',
+  'network.column': 'Rete',
+  'network.closed': 'Chiusa',
+  'network.oldHost': 'Il native host registrato è più vecchio di questa estensione. Eseguire install-host nella cartella native-host di questa versione e riavviare il browser.',
 };

@@ -339,4 +339,10 @@ export const id: Record<MessageKey, string> = {
   'report.http': 'Akses web tanpa enkripsi (HTTP)',
   'report.olderFirmware': 'Firmware lebih lama daripada model yang sama dalam daftar ini ({newest})',
   'report.checksHint': 'Diperiksa: tanpa kata sandi, akses web tanpa enkripsi, konflik IP, IP bawaan, subnet lain, tidak ditemukan, dan firmware lebih lama daripada model yang sama dalam daftar ini. Sel kosong berarti tidak satu pun ditemukan, bukan berarti perangkat aman.',
+
+  'network.button': 'Uji jaringan',
+  'network.buttonTitle': 'Tanpa login: apakah port HTTP, HTTPS, dan RTSP perangkat yang dipilih merespons, dan seberapa cepat',
+  'network.column': 'Jaringan',
+  'network.closed': 'Tertutup',
+  'network.oldHost': 'Native host yang terdaftar lebih lama daripada ekstensi ini. Jalankan install-host di folder native-host versi ini, lalu mulai ulang browser.',
 };

@@ -339,4 +339,10 @@ export const de: Record<MessageKey, string> = {
   'report.http': 'Unverschlüsselter Webzugriff (HTTP)',
   'report.olderFirmware': 'Ältere Firmware als dasselbe Modell in dieser Liste ({newest})',
   'report.checksHint': 'Geprüft: kein Passwort, unverschlüsselter Webzugriff, IP-Konflikt, Standard-IP, anderes Subnetz, nicht gefunden und ältere Firmware als dasselbe Modell in dieser Liste. Eine leere Zelle bedeutet, dass nichts davon gefunden wurde, nicht dass das Gerät sicher ist.',
+
+  'network.button': 'Netzwerk testen',
+  'network.buttonTitle': 'Ohne Anmeldung: ob die HTTP-, HTTPS- und RTSP-Ports der ausgewählten Geräte antworten und wie schnell',
+  'network.column': 'Netzwerk',
+  'network.closed': 'Geschlossen',
+  'network.oldHost': 'Der registrierte Native Host ist älter als diese Erweiterung. Führen Sie install-host im Ordner native-host dieser Version aus und starten Sie den Browser neu.',
 };

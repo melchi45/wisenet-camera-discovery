@@ -168,6 +168,7 @@
 | 2.51 | 2026-12-28 | Youngho Kim | SRS.md v3.23 (FR-4.11): Play waits for a running SUNAPI chain (`state.playAfterSunapiInit`). |
 | 2.52 | 2026-12-28 | Youngho Kim | SRS.md v3.24 (FR-2.15): new `modules/deviceCheck.ts` (DOM-free: requests, parsing, parallel runs), `deviceCheckDialog.ts` and `nativeHttp.ts` (one host connection per run, logs nothing, unlike `NativeSunapiClient`). `setupDialog()` takes an optional `onClosed`. |
 | 2.53 | 2026-12-29 | Youngho Kim | SRS.md v3.25: `installationReport.ts` gains `findNewerFirmware()`; `discovery.ts` keeps what devices tell about password and HTTP mode (`updateToldFlag()`). |
+| 2.54 | 2026-12-29 | Youngho Kim | SRS.md v3.26 (FR-2.16): new `modules/networkTest.ts` (DOM-free); `nativeHttp.ts` sends both commands through one `send()`. |
 
 ## `src/shared-v2/` module structure
 

@@ -339,4 +339,10 @@ export const pl: Record<MessageKey, string> = {
   'report.http': 'Nieszyfrowany dostęp przez WWW (HTTP)',
   'report.olderFirmware': 'Starsze oprogramowanie niż w tym samym modelu na tej liście ({newest})',
   'report.checksHint': 'Sprawdzono: brak hasła, nieszyfrowany dostęp przez WWW, konflikt IP, domyślny adres IP, inna podsieć, nie znaleziono oraz starsze oprogramowanie niż w tym samym modelu na tej liście. Pusta komórka oznacza, że nie znaleziono żadnego z tych problemów, a nie że urządzenie jest bezpieczne.',
+
+  'network.button': 'Testuj sieć',
+  'network.buttonTitle': 'Bez logowania: czy porty HTTP, HTTPS i RTSP wybranych urządzeń odpowiadają i jak szybko',
+  'network.column': 'Sieć',
+  'network.closed': 'Zamknięty',
+  'network.oldHost': 'Zarejestrowany native host jest starszy niż to rozszerzenie. Uruchom install-host w folderze native-host tej wersji, a następnie uruchom ponownie przeglądarkę.',
 };

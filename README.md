@@ -267,6 +267,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### After v1.5.0 (on `main`)
 
+- **Network test** (ROADMAP F25, [PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)): **Check devices → Test network** shows, without a login, whether the HTTP,
+  HTTPS and RTSP ports of the selected devices answer, and how fast. After updating, run `install-host` again.
 - **Security checks** (ROADMAP F26, [PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)): the discovery list marks devices that say no password is set. The
   installation report also lists unencrypted web access and firmware older than the same model in the list.
 
@@ -434,7 +436,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Which settings; rejected values | Proposed |
 | [F24](ROADMAP.md#f24-firmware-check-and-batch-upgrade) | Feature | Installer | Firmware check and batch upgrade | Firmware source; failure recovery | Proposed |
-| [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Page vs native host checks | Proposed |
+| [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Bandwidth per stream needs real cameras | 🔶 Ports and response time done, after v1.5.0 ([PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)); bandwidth proposed |
 | [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, after v1.5.0 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed |
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
 | F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |

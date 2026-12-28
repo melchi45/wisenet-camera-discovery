@@ -1,17 +1,19 @@
-// HTTP requests to devices through the native host's `httpRequest` command,
-// for the batch device check (SRS FR-2.15). Extension only.
+// HTTP requests and port tests of devices through the native host's
+// `httpRequest` and `tcpProbe` commands, for the "Check devices" dialog (SRS
+// FR-2.15, FR-2.16). Extension only.
 //
 // Not NativeSunapiClient: that one is bound to one device, starts one host
 // process per client, and logs every answer -- a storage answer has the
 // account of a network storage in it. Nothing is logged here.
 
 import type { HttpAnswer } from './deviceCheck';
+import { OldHostError, type PortAnswer } from './networkTest';
 
 declare var chrome: any;
 declare var socket: any;
 
 interface Pending {
-  resolve(answer: HttpAnswer): void;
+  receive(message: any): void;
   reject(error: Error): void;
 }
 
@@ -23,13 +25,29 @@ export class NativeHttp {
 
   /** GET with Digest; the host answers the challenge, once. */
   get(url: string, username: string, password: string): Promise<HttpAnswer> {
+    return this.send(
+      { command: 'httpRequest', method: 'GET', url, headers: { Accept: 'application/json' }, username, password },
+      'httpResponse', (message) => ({ status: Number(message.status), body: String(message.body ?? '') }),
+    );
+  }
+
+  /** Whether the TCP ports accept a connection. */
+  probe(host: string, ports: number[]): Promise<PortAnswer[]> {
+    return this.send({ command: 'tcpProbe', host, ports }, 'tcpProbeResult', (message) => (Array.isArray(message.ports) ? message.ports : []));
+  }
+
+  private send<T>(command: object, answerType: string, read: (message: any) => T): Promise<T> {
     return new Promise((resolve, reject) => {
       const requestId = `deviceCheck-${++counter}`;
-      this.pending.set(requestId, { resolve, reject });
+      this.pending.set(requestId, {
+        receive: (message) => {
+          if (message.type === answerType) resolve(read(message));
+          else reject(new Error(String(message.message ?? '')));
+        },
+        reject,
+      });
       try {
-        this.connect().postMessage({
-          command: 'httpRequest', requestId, method: 'GET', url, headers: { Accept: 'application/json' }, username, password,
-        });
+        this.connect().postMessage({ ...command, requestId });
       } catch (error) {
         this.pending.delete(requestId);
         reject(error instanceof Error ? error : new Error(String(error)));
@@ -40,31 +58,35 @@ export class NativeHttp {
   close(): void {
     this.port?.disconnect();
     this.port = null;
-    this.rejectAll('closed');
+    this.rejectAll(new Error('closed'));
   }
 
   private connect(): any {
     if (this.port !== null) return this.port;
     const port = chrome.runtime.connectNative(socket.HOST_NAME);
     port.onMessage.addListener((message: any) => {
+      // Without a requestId, so it can't be told whose it is.
+      if (message?.type === 'error' && /^unknown command/.test(String(message.message))) {
+        this.rejectAll(new OldHostError(String(message.message)));
+        return;
+      }
       const pending = this.pending.get(message?.requestId);
       if (pending === undefined) return;
       this.pending.delete(message.requestId);
-      if (message.type === 'httpResponse') pending.resolve({ status: Number(message.status), body: String(message.body ?? '') });
-      else pending.reject(new Error(String(message.message ?? '')));
+      pending.receive(message);
     });
     port.onDisconnect.addListener(() => {
       const reason = chrome.runtime.lastError?.message ?? 'native host disconnected';
       if (this.port === port) this.port = null;
-      this.rejectAll(reason);
+      this.rejectAll(new Error(reason));
     });
     this.port = port;
     return port;
   }
 
-  private rejectAll(reason: string): void {
+  private rejectAll(error: Error): void {
     const all = [...this.pending.values()];
     this.pending.clear();
-    all.forEach((pending) => pending.reject(new Error(reason)));
+    all.forEach((pending) => pending.reject(error));
   }
 }

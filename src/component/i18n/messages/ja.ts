@@ -339,4 +339,10 @@ export const ja: Record<MessageKey, string> = {
   'report.http': '暗号化されていないWebアクセス(HTTP)',
   'report.olderFirmware': 'この一覧の同じモデルより古いファームウェア({newest})',
   'report.checksHint': 'チェック項目: パスワードなし、暗号化されていないWebアクセス、IP競合、初期IP、別のサブネット、未検出、この一覧の同じモデルより古いファームウェア。空欄はこれらが見つからなかったことを示し、機器が安全であることを示すものではありません。',
+
+  'network.button': 'ネットワークテスト',
+  'network.buttonTitle': 'ログイン不要: 選択した機器のHTTP、HTTPS、RTSPポートが応答するか、応答時間はどれくらいか',
+  'network.column': 'ネットワーク',
+  'network.closed': '閉じています',
+  'network.oldHost': '登録されているnative hostがこの拡張機能より古いバージョンです。このバージョンのnative-hostフォルダーでinstall-hostを実行し、ブラウザーを再起動してください。',
 };

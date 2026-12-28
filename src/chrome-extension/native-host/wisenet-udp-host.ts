@@ -27,6 +27,8 @@
 //     performs a SUNAPI HTTP(S) request on the extension's behalf, bypassing
 //     browser TLS certificate validation — see below and
 //     docs/native-https-proxy/ at the repo root for the full design/spec.
+//   { command: "tcpProbe", requestId, host, ports }
+//     tells which TCP ports of a device accept a connection, and how fast.
 //   { command: "wsOpen", connectionId, url }
 //     opens a WebSocket (ws:// or wss://) to the RTSP-over-WebSocket
 //     streaming server on the extension's behalf, also bypassing browser
@@ -50,6 +52,9 @@
 //   { type: "error", message }
 //   { type: "httpResponse", requestId, status, statusText, headers, body }
 //   { type: "httpError", requestId, message }
+//   { type: "tcpProbeResult", requestId, ports: [{ port, state, ms? }] }
+//                                                    state: open, closed or noAnswer
+//   { type: "tcpProbeError", requestId, message }
 //   { type: "wsOpen", connectionId }               the connection is open
 //   { type: "wsMessage", connectionId, data }       one binary frame (base64)
 //   { type: "wsError", connectionId, message }      the connection failed
@@ -379,6 +384,55 @@ function handleHttpRequest(message: HostMessage) {
 const wsConnections = new Map<string, WsConnection>(); // connectionId -> ws.WebSocket
 
 const WS_CONNECT_TIMEOUT_MS = 15000;
+
+// --- Port test ("tcpProbe" command) ---
+//
+// Connects and closes at once; nothing is sent. Same rail as the proxies
+// (private addresses only), and a few ports per request: it answers "is this
+// camera's web server up", and is no port scanner.
+const TCP_PROBE_TIMEOUT_MS = 3000;
+const TCP_PROBE_MAX_PORTS = 8;
+const TCP_PROBE_TRIES = 3;
+
+function connectOnce(host: string, port: number): Promise<{ state: 'open' | 'closed' | 'noAnswer', ms?: number }> {
+  return new Promise((resolve) => {
+    const started = process.hrtime.bigint();
+    const probe = net.connect({ host, port });
+    const finish = (state: 'open' | 'closed' | 'noAnswer') => {
+      clearTimeout(timer);
+      probe.destroy();
+      resolve(state === 'open' ? { state, ms: Number(process.hrtime.bigint() - started) / 1e6 } : { state });
+    };
+    const timer = setTimeout(() => finish('noAnswer'), TCP_PROBE_TIMEOUT_MS);
+    probe.once('connect', () => finish('open'));
+    probe.once('error', (err: NodeJS.ErrnoException) => finish(err.code === 'ECONNREFUSED' ? 'closed' : 'noAnswer'));
+  });
+}
+
+/** An open port is tried again: the first connection includes finding the
+ *  device's MAC address (ARP), so the middle time is reported. */
+async function probePort(host: string, port: number) {
+  const first = await connectOnce(host, port);
+  if (first.state !== 'open') return { port, state: first.state };
+  const times = [first.ms!];
+  for (let i = 1; i < TCP_PROBE_TRIES; i++) {
+    const next = await connectOnce(host, port);
+    if (next.ms !== undefined) times.push(next.ms);
+  }
+  times.sort((a, b) => a - b);
+  return { port, state: 'open', ms: Math.round(times[Math.floor(times.length / 2)] * 10) / 10 };
+}
+
+async function handleTcpProbe({ requestId, host, ports }: HostMessage) {
+  const valid = typeof host === 'string' && isAllowedProxyHost(host) && Array.isArray(ports)
+    && ports.length > 0 && ports.length <= TCP_PROBE_MAX_PORTS
+    && ports.every((port: unknown) => typeof port === 'number' && Number.isInteger(port) && port > 0 && port <= 65535);
+  if (!requestId || !valid) {
+    sendMessage({ type: 'tcpProbeError', requestId, message: 'tcpProbe requires "requestId", a private/loopback/link-local IP address and 1 to ' + TCP_PROBE_MAX_PORTS + ' ports' });
+    return;
+  }
+  sendMessage({ type: 'tcpProbeResult', requestId, ports: await Promise.all(ports.map((port: number) => probePort(host, port))) });
+}
 
 function handleWsOpen(message: HostMessage) {
   // `username`/`password` are optional (added for the SUNAPI WebSocket
@@ -828,6 +882,9 @@ function handleMessage(message: HostMessage) {
       break;
     case 'httpRequest':
       handleHttpRequest(message);
+      break;
+    case 'tcpProbe':
+      void handleTcpProbe(message);
       break;
     case 'wsOpen':
       handleWsOpen(message);
