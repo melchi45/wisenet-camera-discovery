@@ -118,7 +118,8 @@ test(`install, start from the manifest, uninstall (${WITH_EXECUTABLE ? 'executab
     const manifest = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
     assert.strictEqual(manifest.name, HOST_NAME);
     assert.strictEqual(manifest.type, 'stdio');
-    assert.strictEqual(fs.realpathSync(manifest.path), fs.realpathSync(WITH_EXECUTABLE ? EXECUTABLE : LAUNCHER));
+    // .native: the runner's temp folder has a short name (RUNNER~1) and a long one.
+    assert.strictEqual(fs.realpathSync.native(manifest.path), fs.realpathSync.native(WITH_EXECUTABLE ? EXECUTABLE : LAUNCHER));
     assert.deepStrictEqual(manifest.allowed_origins, [`chrome-extension://${EXTENSION_ID}/`]);
     const answer = await askHost(manifest.path);
     assert.strictEqual(answer.type, 'discoveryServerStarted', JSON.stringify(answer));
