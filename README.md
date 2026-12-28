@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.0\native-host
+cd C:\WisenetIPInstaller\1.6.0\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.0/native-host
+cd ~/WisenetIPInstaller/1.6.0/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.0\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.6.0\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,7 +265,7 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.0 (on `main`)
+### v1.6.0 (2026-12-29)
 
 - **Network test** (ROADMAP F25, [PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)): **Check devices → Test network** shows, without a login, whether the HTTP,
   HTTPS and RTSP ports of the selected devices answer, and how fast. After updating, run `install-host` again.
@@ -364,6 +364,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.6.0 | 2026-12-29 | **Test network**: open ports and response time of the listed devices, without a login (PR #91); devices without a password, HTTP access and older firmware are marked (#90). Run `install-host` again after updating. Details above |
 | v1.5.0 | 2026-12-28 | **Check devices**: model, firmware, storage, recording setup and clock of several devices at once, in the extension (PR #88). Details above |
 | v1.4.2 | 2026-12-28 | Live video no longer stands still when a camera's audio clock is far from its video clock (`@melchi45/rtsp-over-websocket` 1.1.21) |
 | v1.4.1 | 2026-12-28 | Play and Stop work right after a channel change (PR #84); installation report from the discovery list (#83); the native host is registered with a double-click on Windows (#82). Details above |
@@ -386,7 +387,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-v1.5.0 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.6.0 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -436,8 +437,8 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Which settings; rejected values | Proposed |
 | [F24](ROADMAP.md#f24-firmware-check-and-batch-upgrade) | Feature | Installer | Firmware check and batch upgrade | Firmware source; failure recovery | Proposed |
-| [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Bandwidth per stream needs real cameras | 🔶 Ports and response time done, after v1.5.0 ([PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)); bandwidth proposed |
-| [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, after v1.5.0 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed |
+| [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Bandwidth per stream needs real cameras | 🔶 Ports and response time done, v1.6.0 ([PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)); bandwidth proposed |
+| [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, v1.6.0 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed |
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed |
 | F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F29](ROADMAP.md#f29-camera-tour) | Feature | Monitoring | Camera tour (cycle cameras) | Interval; stream profile | Proposed |
