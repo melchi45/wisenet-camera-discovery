@@ -1,0 +1,49 @@
+'use strict';
+
+// SRS FR-2.14 (src/shared-v2/modules/installationReport.ts).
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const esbuild = require('esbuild');
+
+const file = path.join(__dirname, '..', '..', 'src', 'shared-v2', 'modules', 'installationReport.ts');
+const { code } = esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'ts', format: 'cjs', target: 'es2020' });
+const mod = { exports: {} };
+new Function('module', 'exports', 'require', code)(mod, mod.exports, require);
+const { buildReportHtml, findDeviceDetails, rememberDeviceDetails } = mod.exports;
+
+const texts = {
+  lang: 'en', title: 'Installation report', created: 'Created: now', count: 'Devices: 1', attention: 'Needs attention: 1', detailsHint: 'hint',
+  headers: { name: 'Name', ip: 'IP', mac: 'MAC', port: 'Port', model: 'Model', firmware: 'Firmware', serial: 'Serial', site: 'Site', checks: 'Checks', note: 'Note' },
+};
+const row = (over) => ({ name: 'CAM', ip: '10.0.0.1', mac: 'AA:BB:CC:00:00:01', port: '80', protocol: 'http', site: '', note: '', issues: [], ...over });
+
+test('text from the network and from files is never markup', () => {
+  const html = buildReportHtml([row({ name: '<img src=x onerror=alert(1)>', note: '"</td><script>1</script>', site: "a'b&c" })], texts);
+  assert.ok(!/<img|<script/i.test(html));
+  assert.ok(html.includes('&#60;img src=x onerror=alert(1)&#62;'));
+  assert.ok(html.includes('a&#39;b&#38;c'));
+  assert.ok(html.includes("default-src 'none'"));
+});
+
+test('the attention line is only there when a device has an issue', () => {
+  assert.ok(!buildReportHtml([row()], texts).includes('Needs attention'));
+  const html = buildReportHtml([row({ issues: ['IP conflict', 'Default IP'] })], texts);
+  assert.ok(html.includes('Needs attention: 1'));
+  assert.ok(html.includes('<td class="issue">IP conflict, Default IP</td>'));
+});
+
+test('details follow the MAC, not an address another device has now', () => {
+  const details = { model: 'M1', firmware: 'F1', serial: 'S1' };
+  rememberDeviceDetails('10.0.0.1', 'aa-bb-cc-00-00-01', details);
+  assert.deepStrictEqual(findDeviceDetails('10.0.0.7', 'AA:BB:CC:00:00:01'), details);
+  assert.strictEqual(findDeviceDetails('10.0.0.1', 'AA:BB:CC:00:00:02'), undefined);
+  assert.deepStrictEqual(findDeviceDetails('10.0.0.1', ''), details, 'added by hand, MAC unknown');
+
+  rememberDeviceDetails('10.0.0.1', 'AA:BB:CC:00:00:01', { ...details, firmware: 'F2' });
+  assert.strictEqual(findDeviceDetails('10.0.0.1', 'AA:BB:CC:00:00:01').firmware, 'F2', 'after an upgrade');
+  rememberDeviceDetails('10.0.0.3', '', { model: '', firmware: '', serial: '' });
+  assert.strictEqual(findDeviceDetails('10.0.0.3', ''), undefined, 'connected, but nothing known yet');
+});

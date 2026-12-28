@@ -165,7 +165,7 @@ test.describe('FR-4.5/FR-5 Device SUNAPI bootstrap + Video Profile List (mock SU
     expect(await page.locator('#channel').evaluate((el) => el.tagName)).toBe('INPUT');
   });
 
-  test.describe('TC-119: Play pressed while the SUNAPI bootstrap is running (FR-4.11)', () => {
+  test.describe('TC-120: Play pressed while the SUNAPI bootstrap is running (FR-4.11)', () => {
     /** Counts the element's play() calls, with the chain in flight or not, and
      *  presses Play while attributes.cgi (the first request) is held back. */
     async function playMidChain(page: Page, status?: number): Promise<void> {

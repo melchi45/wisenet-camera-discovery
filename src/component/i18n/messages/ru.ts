@@ -304,4 +304,13 @@ export const ru: Record<MessageKey, string> = {
   'dialog.noResults': 'Нет результатов',
   'calendar.previousMonth': 'Предыдущий месяц',
   'calendar.nextMonth': 'Следующий месяц',
+
+  'report.button': 'Отчёт',
+  'report.buttonTitle': 'Сохранить устройства из списка как отчёт об установке (HTML-файл для печати или сохранения в PDF)',
+  'report.title': 'Отчёт об установке',
+  'report.created': 'Создан: {date}',
+  'report.count': 'Устройства: {count}',
+  'report.attention': 'Требуют внимания: {count}',
+  'report.checks': 'Проверки',
+  'report.detailsHint': 'Модель, прошивка и серийный номер указаны для устройств, подключённых, пока страница была открыта.',
 };

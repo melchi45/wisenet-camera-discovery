@@ -1,0 +1,125 @@
+// Installation report -- SRS FR-2.14 (ROADMAP F15). DOM-free: builds one
+// self-contained HTML document; discovery.ts collects the rows and saves it.
+
+export interface DeviceDetails {
+  model: string;
+  firmware: string;
+  serial: string;
+}
+
+export interface ReportRow {
+  name: string;
+  ip: string;
+  mac: string;
+  port: string;
+  protocol: string;
+  site: string;
+  note: string;
+  /** What the list's badges say is wrong; empty when nothing is. */
+  issues: string[];
+  details?: DeviceDetails;
+}
+
+/** Already translated texts: the file has no script to do it later. */
+export interface ReportTexts {
+  lang: string;
+  title: string;
+  created: string;
+  count: string;
+  attention: string;
+  detailsHint: string;
+  headers: {
+    name: string; ip: string; mac: string; port: string; model: string;
+    firmware: string; serial: string; site: string; checks: string; note: string;
+  };
+}
+
+/** Model, firmware and serial number are only known once a device was
+ *  connected, so they are kept while the page is open. */
+const known: { ip: string; mac: string; details: DeviceDetails }[] = [];
+
+function mac(text: unknown): string {
+  return String(text ?? '').trim().toUpperCase().replace(/-/g, ':');
+}
+
+export function rememberDeviceDetails(ip: string, macAddress: unknown, details: DeviceDetails): void {
+  if (ip === '' || details.model === '') return;
+  const entry = { ip, mac: mac(macAddress), details };
+  const index = known.findIndex((other) => (entry.mac !== '' && other.mac !== '' ? other.mac === entry.mac : other.ip === ip));
+  if (index === -1) known.push(entry);
+  else known[index] = entry;
+}
+
+/** By MAC. By IP only when the connected device told no MAC: the address may
+ *  belong to another device by now. */
+export function findDeviceDetails(ip: string, macAddress: unknown): DeviceDetails | undefined {
+  const wanted = mac(macAddress);
+  return known.find((entry) => (entry.mac !== '' && wanted !== '' ? entry.mac === wanted : entry.ip === ip))?.details;
+}
+
+/** Device names come from the network, notes and sites from imported files. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
+const STYLE = `
+@page { size: A4 landscape; margin: 12mm; }
+body { font: 13px/1.45 system-ui, "Malgun Gothic", sans-serif; color: #1a1a1a; background: #fff; margin: 24px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+p { margin: 2px 0; }
+.attention { color: #a32100; font-weight: 600; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0 8px; }
+th, td { border: 1px solid #b5b5b5; padding: 5px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eee; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+td.issue { color: #a32100; }
+.nowrap { white-space: nowrap; }
+.hint { color: #555; font-size: 12px; }
+@media print { body { margin: 0; font-size: 11px; } th { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+`;
+
+export function buildReportHtml(rows: ReportRow[], texts: ReportTexts): string {
+  const { headers } = texts;
+  const cell = (text: string, className = '') => `<td${className === '' ? '' : ` class="${className}"`}>${escapeHtml(text)}</td>`;
+  const body = rows.map((row, index) => '<tr>' + [
+    cell(String(index + 1)),
+    cell(row.name),
+    cell(row.ip, 'nowrap'),
+    cell(row.mac, 'nowrap'),
+    cell([row.protocol, row.port].filter((part) => part !== '').join(' '), 'nowrap'),
+    cell(row.details?.model ?? ''),
+    cell(row.details?.firmware ?? ''),
+    cell(row.details?.serial ?? ''),
+    cell(row.site),
+    cell(row.issues.join(', '), row.issues.length > 0 ? 'issue' : ''),
+    cell(row.note),
+  ].join('') + '</tr>').join('\n');
+  const head = ['#', headers.name, headers.ip, headers.mac, headers.port, headers.model, headers.firmware,
+    headers.serial, headers.site, headers.checks, headers.note];
+  const needsAttention = rows.some((row) => row.issues.length > 0);
+  return `<!DOCTYPE html>
+<html lang="${escapeHtml(texts.lang)}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(texts.title)}</title>
+<style>${STYLE}</style>
+</head>
+<body>
+<h1>${escapeHtml(texts.title)}</h1>
+<p>${escapeHtml(texts.created)}</p>
+<p>${escapeHtml(texts.count)}</p>
+${needsAttention ? `<p class="attention">${escapeHtml(texts.attention)}</p>` : ''}
+<table>
+<thead><tr>${head.map((text) => `<th>${escapeHtml(text)}</th>`).join('')}</tr></thead>
+<tbody>
+${body}
+</tbody>
+</table>
+<p class="hint">${escapeHtml(texts.detailsHint)}</p>
+</body>
+</html>
+`;
+}

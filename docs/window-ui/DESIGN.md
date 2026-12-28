@@ -164,7 +164,8 @@
 | 2.47 | 2026-12-26 | Youngho Kim | The files used by both pages moved from `src/shared/` to `src/common/` (ROADMAP M1, step 1); the built page is unchanged. Rows above keep the old paths. |
 | 2.48 | 2026-12-26 | Youngho Kim | The original page (`src/shared/`) is removed (ROADMAP M1, step 3); this page is the only one. `buildSharedV2()`, `copySharedWebAssets()` and the overlay of one build over another are replaced by `buildWebPage()`. Text below that says `src/shared/` "keeps" or "is untouched" describes the original as it was: `git show v1.3.5:src/shared/window.ts`. |
 | 2.49 | 2026-12-26 | Youngho Kim | ESLint clean-up in `src/shared-v2/modules/` and `event-timeline.ts` (ROADMAP M5): unused code removed, no change in behavior. |
-| 2.50 | 2026-12-28 | Youngho Kim | SRS.md v3.22 (FR-4.11): Play waits for a running SUNAPI chain (`state.playAfterSunapiInit`). |
+| 2.50 | 2026-12-28 | Youngho Kim | SRS.md v3.22: new `modules/installationReport.ts` (DOM-free HTML builder and the details of connected devices, fed by `renderDeviceSummary()`); `discovery.ts` collects the rows. |
+| 2.51 | 2026-12-28 | Youngho Kim | SRS.md v3.23 (FR-4.11): Play waits for a running SUNAPI chain (`state.playAfterSunapiInit`). |
 
 ## `src/shared-v2/` module structure
 
@@ -188,6 +189,7 @@ src/shared-v2/
                                 checkAIEventSubGroup, scrollbottom/scrollbottomrtsp)
     toolbar.ts                  (FR-1)
     discoveryExport.ts           (FR-2.11 — CSV file name and download)
+    installationReport.ts        (FR-2.14 — printable HTML report of the list)
     discovery.ts                 (FR-2.1-FR-2.5 — table + topology; satisfies docs/star-topology/'s
                                 SRS too, reimplemented fresh, not copied)
     dynamicLayout.ts              (FR-2.6, src/shared-v2/-only — see "FR-2.6: Dynamic split layout"
@@ -1541,12 +1543,12 @@ The mechanism is [`docs/i18n-component/DESIGN.md`](../i18n-component/DESIGN.md).
   `applySunapiOffState()` (its later steps may have rebuilt the channel/profile widgets after the Off
   branch reset them) instead of re-checking the switch. TC-57 (manual; the equivalence harness has only one
   fixture WS endpoint).
-- **Play waits for a running SUNAPI chain (FR-4.11, SRS v3.22).** The original starts the stream at once. The
+- **Play waits for a running SUNAPI chain (FR-4.11, SRS v3.23).** The original starts the stream at once. The
   chain's `player.sunapiClient = …` then stops that stream and nulls `element.player`, so after a channel
   change the picture froze, and until the old session's STOPPED arrived Stop was enabled but `stop()` threw
   "player object is not exist". `videoControl.ts`'s `play()` sets `state.playAfterSunapiInit` instead, and
   `device.ts`'s `settleSunapiInit()` calls `settlePendingPlay()`. Connect's own Play goes the same way: it is
-  requested just before the chain settles. TC-119.
+  requested just before the chain settles. TC-120.
 - **Dead controls stay dead, not `ReferenceError`-throwing.** SRS's "Known dead controls" table is
   reproduced as *no listener at all* rather than literal `onclick="undefinedFn()"` attributes — from
   a user's perspective both are indistinguishable ("nothing happens"), and intentionally shipping

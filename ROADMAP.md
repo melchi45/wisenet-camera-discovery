@@ -112,8 +112,9 @@ Undecided: show only, or also set time/NTP (a settings change, so it needs F1's 
 
 ### F15. Installation report
 
-One HTML/PDF report with each device's model, IP, MAC, firmware and one snapshot, built from the
-existing Capture, the discovery list CSV export and F4. Undecided: format, snapshot size, and the report template.
+Done after v1.4.0: a printable HTML report of the discovery list (SRS FR-2.14), with model, firmware and serial
+number for devices connected while the page was open. Open: one snapshot per device (needs real cameras),
+and those details without connecting to each device by hand (F4).
 
 ### F16. NVR channels in the discovery views
 

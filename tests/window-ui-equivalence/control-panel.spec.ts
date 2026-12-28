@@ -2,6 +2,7 @@
 // modules/connectionPanel.ts): connection card, device summary, Control
 // tabs, discovery row actions and recent devices. New-page only (NEW_URL).
 
+import { readFileSync } from 'fs';
 import { test, expect, type Page } from '@playwright/test';
 import { NEW_URL, MOCK_SUNAPI_PORT } from '../../playwright.config';
 
@@ -88,6 +89,15 @@ test.describe('FR-4.12 Control panel layout', () => {
     expect(summary).toContain(`http://127.0.0.1:${MOCK_SUNAPI_PORT}`);
     await expect(page.locator('#device_capabilities')).toContainText('SIP call');
     await expect(page.locator('#camera_disconnect')).toBeEnabled();
+
+    // FR-2.14: the installation report has the connected device's details.
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('discover', {
+      detail: { data: { DeviceName: 'CONNECTED', IPAddress: '10.0.0.5', MACAddress: '00:09:18:EC:07:F0', Port: 80, URL: '', Protocol: 'http' } },
+    })));
+    const download = page.waitForEvent('download');
+    await page.locator('#discovery_report').click();
+    const report = readFileSync(await (await download).path(), 'utf8');
+    expect(report).toContain('<td>TNM-C2712TDR</td><td>3.09.99_20260828</td><td>ZV0970GW90018CD</td>');
 
     await page.locator('#camera_disconnect').click();
     await expect(statusText(page)).toHaveText('Not connected');

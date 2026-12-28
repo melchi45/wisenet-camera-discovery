@@ -126,7 +126,7 @@ class State {
   // under an older value was cancelled mid-flight: when it settles it must
   // not re-check the switch or re-attach player.sunapiClient.
   sunapiInitGeneration = 0;
-  // FR-4.11 (v3.22): Play was pressed while a chain was in flight; it runs
+  // FR-4.11 (v3.23): Play was pressed while a chain was in flight; it runs
   // when the chain succeeds (videoControl.ts's play()).
   playAfterSunapiInit = false;
 

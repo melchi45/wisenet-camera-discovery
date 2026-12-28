@@ -304,4 +304,13 @@ export const zhCN: Record<MessageKey, string> = {
   'dialog.noResults': '没有结果',
   'calendar.previousMonth': '上个月',
   'calendar.nextMonth': '下个月',
+
+  'report.button': '报告',
+  'report.buttonTitle': '将列表中的设备保存为安装报告(可打印或另存为 PDF 的 HTML 文件)',
+  'report.title': '安装报告',
+  'report.created': '创建时间:{date}',
+  'report.count': '设备:{count}',
+  'report.attention': '需要注意:{count}',
+  'report.checks': '检查',
+  'report.detailsHint': '型号、固件和序列号仅针对页面打开期间连接过的设备填写。',
 };
