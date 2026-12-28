@@ -18,7 +18,8 @@ name: Release
 #     zip is uploaded as a downloadable workflow artifact only — no GitHub
 #     Release is created, so a beta run never collides with a real tagged
 #     release.
-#   - push a tag like "v1.2.5" -> a real release, on the default "latest"
+#   - push a tag like "v1.2.5", or publish a release with a new tag on
+#     github.com (which creates the tag) -> a real release, on the default "latest"
 #     npm dist-tag plus a GitHub Release with the zip attached. The tag
 #     name IS the version here (the "v" prefix stripped, e.g. "v1.2.5" ->
 #     "1.2.5"): this workflow sets package.json's version to that value,
@@ -155,10 +156,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" \
-            "wisenet-camera-ip-installer-extension-${{ steps.version.outputs.version }}.zip" \
-            --title "${{ github.ref_name }}" \
-            --generate-notes
+ZIP="wisenet-camera-ip-installer-extension-${{ steps.version.outputs.version }}.zip"
+          # Publishing a release on github.com creates the tag that started this
+          # run, so the release can already be there.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
 
   # A second zip for Windows: the same extension plus wisenet-udp-host.exe, so
   # that PC needs no Node.js (ROADMAP D1). Its own job, after the release: the
@@ -212,4 +217,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.ref_name }}" "$ZIP-windows.zip"
+        run: gh release upload "$GITHUB_REF_NAME" "$ZIP-windows.zip" --clobber

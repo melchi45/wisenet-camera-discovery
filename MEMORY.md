@@ -40,6 +40,7 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [The original page was removed; the page is built once (2026-12-26)](docs/memory/build-and-tests.md#the-original-page-was-removed-the-page-is-built-once-2026-12-26)
 - [ESLint: which rules, and why these are off (2026-12-26)](docs/memory/build-and-tests.md#eslint-which-rules-and-why-these-are-off-2026-12-26)
 - [CLAUDE.md keeps the rules, docs/ keeps the explanations (2026-12-27)](docs/memory/build-and-tests.md#claudemd-keeps-the-rules-docs-keeps-the-explanations-2026-12-27)
+- [A release can be published on github.com (2026-12-28)](docs/memory/build-and-tests.md#a-release-can-be-published-on-githubcom-2026-12-28)
 
 ## [Discovery, native host, extension window, web demo](docs/memory/discovery-and-native-host.md)
 

@@ -204,7 +204,7 @@ Nothing open: M1–M7 are done (see the README table).
 
 ### D1. Native host without a separate Node.js install
 
-Done for Windows after v1.4.0: a second release zip has the host as one executable (Node.js single
+Done for Windows in v1.4.0: a second release zip has the host as one executable (Node.js single
 executable applications, `scripts/build-native-host-exe.js`). Open:
 
 - **Code signing.** The executable is unsigned; Windows or an antivirus may warn about it or block it. Needs a certificate.

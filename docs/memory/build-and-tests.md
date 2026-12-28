@@ -526,3 +526,9 @@ ROADMAP M3. `CLAUDE.md` went from 25 KB to about 9 KB. The explanations moved wo
 `docs/page-notes.md` and `docs/environment-gotchas.md`. What stays is what does harm when it is not known
 in time: the "Never" list and one line per environment problem. The old memory entries all stay, because
 only the index is read by default.
+
+## A release can be published on github.com (2026-12-28)
+
+Publishing a release there creates the tag, and the tag starts `release.yml`. Its last step ran
+`gh release create`, which fails when the release exists, after the npm package was already published. It now
+uploads to an existing release and creates one only when there is none.
