@@ -23,7 +23,7 @@ zip of it, which you load in the browser's developer mode. No build, no Node.js 
 * Chrome or Microsoft Edge (desktop, Windows/macOS/Linux).
 * [Node.js](https://nodejs.org/) 22 or later in `PATH`, for the native messaging host that sends the UDP
   discovery broadcast (step 5). Without it the window opens, but discovery finds nothing. **Not needed on
-  Windows with the `-windows.zip`** (releases after v1.4.0), which has Node.js inside.
+  Windows with the `-windows.zip`** (from v1.4.0), which has Node.js inside.
 * A PC on the same LAN segment as the cameras/NVRs (UDP broadcast does not cross routers).
 
 ### 1. Download the zip
@@ -34,7 +34,7 @@ the extension.
 
 | File | For |
 |---|---|
-| `wisenet-camera-ip-installer-extension-<version>-windows.zip` | Windows, without installing Node.js. Larger (about 45 MB). In releases after v1.4.0 |
+| `wisenet-camera-ip-installer-extension-<version>-windows.zip` | Windows, without installing Node.js. Larger (about 40 MB). From v1.4.0 |
 | `wisenet-camera-ip-installer-extension-<version>.zip` | Windows, macOS and Linux with Node.js installed |
 
 The Windows zip's `wisenet-udp-host.exe` is not code-signed, so Windows or an antivirus may warn about it or
@@ -262,11 +262,6 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.4.0 (on `main`)
-
-- **Windows zip without Node.js** (ROADMAP D1, [PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79)): releases get a second zip whose native host is one
-  executable with Node.js inside. The install scripts use it when it is there. Not code-signed yet.
-
 ### v1.4.0 (next release, on `main` after v1.3.5)
 
 **New in the window**
@@ -302,6 +297,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 **Install, npm package and guides**
 
+- **Windows zip without Node.js** (ROADMAP D1, [PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79)): releases get a second zip whose native host is one
+  executable with Node.js inside. The install scripts use it when it is there. Not code-signed yet.
 - **Fisheye dewarp guide** (PR #56): [docs/fisheye-dewarp.md](docs/fisheye-dewarp.md) with a capture of every
   Dewarp layout from a real fisheye camera.
 - **Native host uninstall script** (ROADMAP D5, PR #57): `uninstall-host.ps1`/`uninstall-host.sh` remove the
@@ -354,8 +351,15 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-`package.json` is `1.4.0`; v1.4.0 is released by pushing the `v1.4.0` tag once that bump is merged. A release is cut by bumping `package.json` in a PR and pushing a `v<version>` tag on the merge commit:
-`release.yml` runs on the tag push, not on the merge.
+`package.json` is `1.4.0`, and v1.4.0 is released once its tag exists. A release is cut by bumping
+`package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
+
+- **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
+  target `main`, **Generate release notes**, **Publish release**.
+- **With git**: `git tag -a v<version> origin/main -m "v<version>"` and `git push origin v<version>`.
+
+`release.yml` runs on the new tag, not on the merge. It attaches the zips to the release after some
+minutes: first the normal one, then the Windows one.
 
 ### Planned (roadmap)
 
@@ -415,7 +419,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68), [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, after v1.4.0 ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79)); signing and installer proposed |
+| [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, v1.4.0 ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79)); signing and installer proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
 | D4 | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
