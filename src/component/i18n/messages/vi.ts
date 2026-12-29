@@ -370,4 +370,9 @@ export const vi: Record<MessageKey, string> = {
   'multi.channels': 'Nhiều kênh',
   'multi.channelsTitle': 'Hiển thị cùng lúc nhiều kênh của camera này',
   'multi.channelCount': 'Kênh đang hiển thị: {count} trên {listed} đã chọn',
+
+  'settings.lds.mcp': 'Cài đặt MCP cho ứng dụng AI',
+  'settings.lds.mcpOff': 'Hãy bật máy chủ trước. Sau đó ứng dụng AI có thể đọc danh sách camera đã tìm thấy (MCP).',
+  'settings.lds.mcpHint': 'Sao chép đường dẫn chương trình và mã token dưới dạng JSON. Dán vào cài đặt MCP của ứng dụng AI. Hãy sao chép lại sau khi tạo token mới hoặc cập nhật sang thư mục mới.',
+  'settings.lds.mcpCopied': 'Đã sao chép. Có chứa token: chỉ dán vào ứng dụng AI của bạn.',
 };

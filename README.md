@@ -265,6 +265,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.5.3 (on `main`)
+
+- **MCP settings to copy** (ROADMAP F37, [PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)): ⚙️ → **Local WebSocket discovery server** copies ready settings for an AI
+  app, with the program path and the token. When you update to a new folder, run `install-host` there and copy again.
+
 ### v1.5.3 (2026-12-29)
 
 - **Multi-camera view, 2×2** (ROADMAP F5, [PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)): **2×2 view** in the discovery list shows the live video of four
@@ -470,7 +475,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | F36 | Feature | Monitoring | Several channels of one multi-sensor camera at once, from `attributes.cgi`'s `MaxChannel` | — | ✅ Done, v1.5.3 ([PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)); not tested with a multi-sensor camera |
-| [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | Model and firmware from the batch check; HTTP | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)); rest proposed |
+| [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | Model and firmware from the batch check; HTTP | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy after it ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)); rest proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69), [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |

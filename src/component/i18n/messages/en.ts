@@ -401,6 +401,12 @@ export const en = {
   'multi.channels': 'Several channels',
   'multi.channelsTitle': 'Show several channels of this camera at once',
   'multi.channelCount': 'Channels shown: {count} of {listed} selected',
+
+  // Settings: MCP configuration (extension only)
+  'settings.lds.mcp': 'MCP settings for AI apps',
+  'settings.lds.mcpOff': 'Turn the server on first. An AI app can then read the list of discovered cameras (MCP).',
+  'settings.lds.mcpHint': 'Copies the program path and the token as JSON. Paste it into the MCP settings of your AI app. After Regenerate or an update to a new folder, copy it again.',
+  'settings.lds.mcpCopied': 'Copied. It contains the token: paste it only into your AI app.',
 } as const;
 
 export type MessageKey = keyof typeof en;

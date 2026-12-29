@@ -370,4 +370,9 @@ export const pl: Record<MessageKey, string> = {
   'multi.channels': 'Kilka kanałów',
   'multi.channelsTitle': 'Pokazuje jednocześnie kilka kanałów tej kamery',
   'multi.channelCount': 'Wyświetlane kanały: {count} z {listed} wybranych',
+
+  'settings.lds.mcp': 'Ustawienia MCP dla aplikacji AI',
+  'settings.lds.mcpOff': 'Najpierw włącz serwer. Aplikacja AI będzie wtedy mogła odczytać listę znalezionych kamer (MCP).',
+  'settings.lds.mcpHint': 'Kopiuje ścieżkę programu i token jako JSON. Wklej to w ustawieniach MCP swojej aplikacji AI. Skopiuj ponownie po wygenerowaniu nowego tokenu lub aktualizacji do innego folderu.',
+  'settings.lds.mcpCopied': 'Skopiowano. Zawiera token: wklej tylko do swojej aplikacji AI.',
 };

@@ -127,7 +127,7 @@ function applyLocalDiscoveryServerSetting(): void {
 
 function onLocalDiscoveryServerHostMessage(message: any): void {
   if (message.type === 'discoveryServerStarted') {
-    setLocalDiscoveryServerStatus({ state: 'running', port: message.port });
+    setLocalDiscoveryServerStatus({ state: 'running', port: message.port, mcp: message.mcp });
   } else if (message.type === 'discoveryServerStopped') {
     setLocalDiscoveryServerStatus({ state: 'off' });
   } else if (message.type === 'discoveryServerError') {

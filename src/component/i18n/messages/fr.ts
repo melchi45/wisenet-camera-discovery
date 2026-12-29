@@ -370,4 +370,9 @@ export const fr: Record<MessageKey, string> = {
   'multi.channels': 'Plusieurs canaux',
   'multi.channelsTitle': 'Affiche en même temps plusieurs canaux de cette caméra',
   'multi.channelCount': 'Canaux affichés : {count} sur {listed} sélectionnés',
+
+  'settings.lds.mcp': 'Réglages MCP pour applis d\'IA',
+  'settings.lds.mcpOff': 'Activez d\'abord le serveur. Une appli d\'IA pourra ensuite lire la liste des caméras trouvées (MCP).',
+  'settings.lds.mcpHint': 'Copie le chemin du programme et le jeton en JSON. Collez-le dans les réglages MCP de votre appli d\'IA. Recopiez-le après avoir régénéré le jeton ou mis à jour vers un autre dossier.',
+  'settings.lds.mcpCopied': 'Copié. Il contient le jeton : ne le collez que dans votre appli d\'IA.',
 };

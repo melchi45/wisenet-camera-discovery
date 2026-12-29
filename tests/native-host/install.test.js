@@ -140,6 +140,11 @@ test(`install, start from the manifest, uninstall (${WITH_EXECUTABLE ? 'executab
     assert.deepStrictEqual(manifest.allowed_origins, [`chrome-extension://${EXTENSION_ID}/`]);
     const answer = await askHost(manifest.path);
     assert.strictEqual(answer.type, 'discoveryServerStarted', JSON.stringify(answer));
+    // How an AI app starts it (⚙️ Settings copies this).
+    assert.deepStrictEqual(answer.mcp.args.slice(-1), ['--mcp']);
+    const program = WITH_EXECUTABLE ? answer.mcp.command : answer.mcp.args[0];
+    assert.strictEqual(fs.realpathSync.native(program), fs.realpathSync.native(WITH_EXECUTABLE ? EXECUTABLE : path.join(HOST_DIR, 'wisenet-udp-host.js')));
+    assert.strictEqual(answer.mcp.args.length, WITH_EXECUTABLE ? 1 : 2);
   }
 
   runScript('uninstall-host');

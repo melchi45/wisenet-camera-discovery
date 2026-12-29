@@ -372,4 +372,9 @@ export const ko: Record<MessageKey, string> = {
   'multi.channels': '여러 채널 보기',
   'multi.channelsTitle': '이 카메라의 여러 채널을 한 번에 보여 줍니다',
   'multi.channelCount': '표시 중인 채널: {count} / {listed}',
+
+  'settings.lds.mcp': 'AI 앱용 MCP 설정',
+  'settings.lds.mcpOff': '먼저 서버를 켜세요. 그러면 AI 앱이 검색된 카메라 목록을 읽을 수 있습니다(MCP).',
+  'settings.lds.mcpHint': '프로그램 경로와 토큰을 JSON으로 복사합니다. 사용하는 AI 앱의 MCP 설정에 붙여 넣으세요. 토큰을 다시 만들거나 새 폴더로 업데이트한 뒤에는 다시 복사하세요.',
+  'settings.lds.mcpCopied': '복사했습니다. 토큰이 들어 있으니 사용하는 AI 앱에만 붙여 넣으세요.',
 };

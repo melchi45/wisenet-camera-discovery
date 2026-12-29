@@ -59,7 +59,8 @@
 //   { type: "wsMessage", connectionId, data }       one binary frame (base64)
 //   { type: "wsError", connectionId, message }      the connection failed
 //   { type: "wsClose", connectionId, code, reason } the connection closed
-//   { type: "discoveryServerStarted", port }         listening (actual port)
+//   { type: "discoveryServerStarted", port, mcp }    listening (actual port); mcp: { command, args }
+//                                                    starts this program as an MCP server
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
 //                                                    (e.g. code "EADDRINUSE")
@@ -813,6 +814,14 @@ function stopDiscoveryServer(notify: boolean) {
   }
 }
 
+/** How an AI app starts this program (`--mcp`), for ⚙️ Settings: the extension
+ *  cannot know where it is installed. Sent over stdio only. */
+function mcpCommand() {
+  return require('node:sea').isSea()
+    ? { command: process.execPath, args: ['--mcp'] }
+    : { command: process.execPath, args: [__filename, '--mcp'] };
+}
+
 function startDiscoveryServer(message: HostMessage) {
   stopDiscoveryServer(false);
 
@@ -868,7 +877,7 @@ function startDiscoveryServer(message: HostMessage) {
       });
     }, DISCOVERY_SERVER_PING_INTERVAL_MS);
     state.pingTimer.unref();
-    sendMessage({ type: 'discoveryServerStarted', port: (state.httpServer.address() as AddressInfo).port });
+    sendMessage({ type: 'discoveryServerStarted', port: (state.httpServer.address() as AddressInfo).port, mcp: mcpCommand() });
   });
 }
 

@@ -370,4 +370,9 @@ export const th: Record<MessageKey, string> = {
   'multi.channels': 'หลายช่อง',
   'multi.channelsTitle': 'แสดงหลายช่องของกล้องนี้พร้อมกัน',
   'multi.channelCount': 'ช่องที่แสดง: {count} จาก {listed} ที่เลือก',
+
+  'settings.lds.mcp': 'การตั้งค่า MCP สำหรับแอป AI',
+  'settings.lds.mcpOff': 'เปิดเซิร์ฟเวอร์ก่อน จากนั้นแอป AI จะอ่านรายการกล้องที่พบได้ (MCP)',
+  'settings.lds.mcpHint': 'คัดลอกเส้นทางโปรแกรมและโทเค็นเป็น JSON แล้ววางในการตั้งค่า MCP ของแอป AI หลังสร้างโทเค็นใหม่หรืออัปเดตไปยังโฟลเดอร์ใหม่ ให้คัดลอกอีกครั้ง',
+  'settings.lds.mcpCopied': 'คัดลอกแล้ว มีโทเค็นอยู่ภายใน วางในแอป AI ของคุณเท่านั้น',
 };
