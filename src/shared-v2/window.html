@@ -358,6 +358,8 @@
                   <label for="remember_account_checkbox" data-i18n="account.remember">Remember the account</label>
                   <span id="remember_account_message" role="status"></span>
                 </div>
+                <!-- Shown by CSS: remembering is on and the protocol is HTTP. -->
+                <div id="remember_account_warning" class="account-warning" role="status"><span data-i18n="account.httpWarning">Without HTTPS the login is not encrypted: others on the network can record it and try to guess the password.</span></div>
                 <div class="connect-footer">
                   <div id="connection_status" class="connection-status" data-phase="idle" role="status" aria-live="polite">
                     <span class="connection-dot" aria-hidden="true"></span>
@@ -870,6 +872,7 @@
           <button type="button" id="device_check_stop" data-i18n="player.stop">Stop</button>
           <button type="button" id="device_check_export" data-i18n="list.exportCsv">Export CSV</button>
         </form>
+        <div id="device_check_warning" class="dialog-message account-warning" role="status"></div>
         <div id="device_check_accounts" class="event-history-toolbar" hidden>
           <span id="device_check_account_count"></span>
           <button type="button" id="device_check_forget" data-i18n="account.forget">Forget for selected</button>

@@ -434,6 +434,8 @@ export const en = {
   'account.none': 'No account: enter user and password in the connection card',
   'account.noMac': 'without a MAC address no account is saved',
   'account.saveFailed': 'Accounts not saved: {count} ({message})',
+  'account.withoutHttps': 'Without HTTPS: {count}',
+  'account.httpWarning': 'Without HTTPS the login is not encrypted: others on the network can record it and try to guess the password.',
   'accountCheck.heading': 'Saved accounts',
   'accountCheck.enabled': 'Check saved accounts at the start',
   'accountCheck.hint': 'When this window is first opened after the browser starts, signs in once to every listed device that has a saved account, and tells which logins no longer work.',

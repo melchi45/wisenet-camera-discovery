@@ -401,6 +401,8 @@ export const nl: Record<MessageKey, string> = {
   'account.none': 'Geen account: vul gebruiker en wachtwoord in op de verbindingskaart',
   'account.noMac': 'zonder MAC-adres wordt geen account bewaard',
   'account.saveFailed': 'Niet bewaarde accounts: {count} ({message})',
+  'account.withoutHttps': 'Zonder HTTPS: {count}',
+  'account.httpWarning': 'Zonder HTTPS is de aanmelding niet versleuteld: anderen op het netwerk kunnen die opnemen en proberen het wachtwoord te raden.',
   'accountCheck.heading': 'Bewaarde accounts',
   'accountCheck.enabled': 'Bewaarde accounts bij het starten controleren',
   'accountCheck.hint': 'Wanneer dit venster na het starten van de browser voor het eerst wordt geopend, meldt het zich één keer aan bij elk apparaat in de lijst met een bewaard account en meldt het welke aanmeldingen niet meer werken.',

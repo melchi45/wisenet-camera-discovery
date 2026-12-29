@@ -403,6 +403,8 @@ export const ko: Record<MessageKey, string> = {
   'account.none': '계정이 없습니다. 연결 카드에 사용자 이름과 비밀번호를 입력하세요',
   'account.noMac': 'MAC 주소가 없으면 계정을 저장하지 않습니다',
   'account.saveFailed': '저장하지 못한 계정: {count} ({message})',
+  'account.withoutHttps': 'HTTPS가 아닌 장치: {count}',
+  'account.httpWarning': 'HTTPS가 아니면 로그인이 암호화되지 않습니다. 같은 네트워크의 다른 사람이 로그인을 기록해 비밀번호를 추측할 수 있습니다.',
   'accountCheck.heading': '저장된 계정',
   'accountCheck.enabled': '시작할 때 저장된 계정 점검',
   'accountCheck.hint': '브라우저를 시작한 뒤 이 창을 처음 열면, 목록에서 계정이 저장된 장치마다 한 번씩 로그인해 더 이상 맞지 않는 계정을 알려 줍니다.',

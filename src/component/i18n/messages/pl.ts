@@ -401,6 +401,8 @@ export const pl: Record<MessageKey, string> = {
   'account.none': 'Brak konta: wpisz użytkownika i hasło w karcie połączenia',
   'account.noMac': 'bez adresu MAC konto nie jest zapisywane',
   'account.saveFailed': 'Niezapisane konta: {count} ({message})',
+  'account.withoutHttps': 'Bez HTTPS: {count}',
+  'account.httpWarning': 'Bez HTTPS logowanie nie jest szyfrowane: inne osoby w sieci mogą je zapisać i próbować odgadnąć hasło.',
   'accountCheck.heading': 'Zapisane konta',
   'accountCheck.enabled': 'Sprawdzaj zapisane konta przy uruchomieniu',
   'accountCheck.hint': 'Gdy to okno zostanie otwarte po raz pierwszy po uruchomieniu przeglądarki, loguje się raz do każdego urządzenia z listy z zapisanym kontem i informuje, które logowania już nie działają.',

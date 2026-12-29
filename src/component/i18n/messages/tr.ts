@@ -401,6 +401,8 @@ export const tr: Record<MessageKey, string> = {
   'account.none': 'Hesap yok: bağlantı kartına kullanıcı ve parola girin',
   'account.noMac': 'MAC adresi olmadan hesap kaydedilmez',
   'account.saveFailed': 'Kaydedilemeyen hesaplar: {count} ({message})',
+  'account.withoutHttps': 'HTTPS olmadan: {count}',
+  'account.httpWarning': 'HTTPS olmadan oturum açma şifrelenmez: ağdaki başkaları bunu kaydedip parolayı tahmin etmeye çalışabilir.',
   'accountCheck.heading': 'Kayıtlı hesaplar',
   'accountCheck.enabled': 'Başlangıçta kayıtlı hesapları denetle',
   'accountCheck.hint': 'Tarayıcı başladıktan sonra bu pencere ilk kez açıldığında, listedeki kayıtlı hesabı olan her cihazda bir kez oturum açar ve artık çalışmayan oturumları bildirir.',

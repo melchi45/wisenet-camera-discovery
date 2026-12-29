@@ -184,6 +184,7 @@
 | 2.67 | 2026-12-29 | Youngho Kim | SRS.md v3.39: `connectionPanel.ts` `subscribeLogin()`; `fetchDeviceLanguage()` and `noteDeviceInfo()` take the login; `bindRememberCheckbox()` in `savedAccounts.ts`. |
 | 2.68 | 2026-12-29 | Youngho Kim | SRS.md v3.40: new `modules/accountCheck.ts` and `accountCheckControl.ts`; `openDeviceCheck()`; `savedAccounts.loginFailed()` tells a locked device from a wrong password. |
 | 2.69 | 2026-12-29 | Youngho Kim | SRS.md v3.41: `sortBy()` in `deviceCheckDialog.ts`; the headings of `#device_check_table` are buttons. |
+| 2.70 | 2026-12-29 | Youngho Kim | SRS.md v3.42: `#remember_account_warning` (CSS only) and `renderHttpWarning()` in `deviceCheckDialog.ts`; see [`docs/saved-accounts/DESIGN.md`](../saved-accounts/DESIGN.md). |
 
 ## `src/shared-v2/` module structure
 

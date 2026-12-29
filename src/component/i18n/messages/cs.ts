@@ -401,6 +401,8 @@ export const cs: Record<MessageKey, string> = {
   'account.none': 'Žádný účet: zadejte uživatele a heslo v kartě připojení',
   'account.noMac': 'bez adresy MAC se účet neukládá',
   'account.saveFailed': 'Neuložené účty: {count} ({message})',
+  'account.withoutHttps': 'Bez HTTPS: {count}',
+  'account.httpWarning': 'Bez HTTPS není přihlášení šifrované: ostatní v síti ho mohou zaznamenat a pokusit se uhodnout heslo.',
   'accountCheck.heading': 'Uložené účty',
   'accountCheck.enabled': 'Při spuštění zkontrolovat uložené účty',
   'accountCheck.hint': 'Při prvním otevření tohoto okna po spuštění prohlížeče se jednou přihlásí ke každému zařízení v seznamu s uloženým účtem a oznámí, která přihlášení už nefungují.',

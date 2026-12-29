@@ -401,6 +401,8 @@ export const es: Record<MessageKey, string> = {
   'account.none': 'Sin cuenta: escriba usuario y contraseña en la tarjeta de conexión',
   'account.noMac': 'sin dirección MAC no se guarda ninguna cuenta',
   'account.saveFailed': 'Cuentas no guardadas: {count} ({message})',
+  'account.withoutHttps': 'Sin HTTPS: {count}',
+  'account.httpWarning': 'Sin HTTPS el inicio de sesión no está cifrado: otros en la red pueden grabarlo e intentar adivinar la contraseña.',
   'accountCheck.heading': 'Cuentas guardadas',
   'accountCheck.enabled': 'Comprobar las cuentas guardadas al iniciar',
   'accountCheck.hint': 'Al abrir esta ventana por primera vez tras iniciar el navegador, inicia sesión una vez en cada dispositivo de la lista con cuenta guardada e indica cuáles ya no funcionan.',

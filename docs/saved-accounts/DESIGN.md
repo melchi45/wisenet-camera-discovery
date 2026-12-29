@@ -5,6 +5,7 @@
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
 | 1.1 | 2026-12-29 | Youngho Kim | "Saving after Connect". The setting is `localStorage['wisenet-remember-account']`. |
 | 1.2 | 2026-12-29 | Youngho Kim | "Check at the start". Locked devices are in `chrome.storage.session['lockedAccounts']`. |
+| 1.3 | 2026-12-29 | Youngho Kim | "Warning without HTTPS". |
 
 ## Parts
 
@@ -43,6 +44,14 @@ handler already sees the typed account. A `turn` counter drops an account that w
 
 The device information is the trigger, not the end of the chain: the later steps can fail on a device where the login was right.
 `macOf()` looks for the address the device tells in the list first, so that two devices with one IP address are not mixed up.
+
+## Warning without HTTPS
+
+A line of text and not a question: most cameras are listed with HTTP and the setting stays on, so a question would come at every check.
+
+- Connection card: `#remember_account_warning` is shown and hidden by CSS (`:has()`) from the checkbox and `#http_radio`. Choosing a device
+  and the player's `changeprotocol` set the radios without an event, so a listener would miss them.
+- Check devices: `renderHttpWarning()` in `deviceCheckDialog.ts`. A protocol other than `https` counts, as in `deviceUrl()`.
 
 ## Check at the start
 

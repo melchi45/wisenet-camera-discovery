@@ -5,6 +5,7 @@
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
 | 1.1 | 2026-12-29 | Youngho Kim | Added TC-SA-8 and TC-SA-9. |
 | 1.2 | 2026-12-29 | Youngho Kim | Added TC-SA-10 to TC-SA-13. |
+| 1.3 | 2026-12-29 | Youngho Kim | Added TC-SA-14. |
 
 | ID | Covers | Where | Checks |
 |---|---|---|---|
@@ -21,6 +22,7 @@
 | TC-SA-11 | FR-7 | same | Off at first; not twice in a session; Check devices ends it |
 | TC-SA-12 | FR-7 | `tests/unit/account-check.test.js` | One login each, second try after silence, stop after refusals in a row, unreadable accounts, ended by the user |
 | TC-SA-13 | FR-5 | same | 490 keeps the account for the next session; 401 does not |
+| TC-SA-14 | FR-1 | `tests/window-ui-equivalence/saved-accounts.spec.ts` | Warning without HTTPS: card with the setting, the switch and a selected device; dialog with the number of devices, without a password, with an HTTPS device only; the account is still saved |
 | TC-EXT-11 | FR-1 to FR-6 | `tests/extension/extension.spec.ts` | The built extension, the real native host and a camera with Digest login |
 
 Not tested automatically: the key file on Windows and macOS, and real devices.

@@ -401,6 +401,8 @@ export const ja: Record<MessageKey, string> = {
   'account.none': 'アカウントがありません。接続カードにユーザー名とパスワードを入力してください',
   'account.noMac': 'MAC アドレスがないためアカウントは保存されません',
   'account.saveFailed': '保存できなかったアカウント: {count} ({message})',
+  'account.withoutHttps': 'HTTPS でないデバイス: {count}',
+  'account.httpWarning': 'HTTPS でない場合、ログインは暗号化されません。ネットワーク上の他の人がログインを記録し、パスワードを推測しようとする可能性があります。',
   'accountCheck.heading': '保存されたアカウント',
   'accountCheck.enabled': '起動時に保存されたアカウントを確認する',
   'accountCheck.hint': 'ブラウザーの起動後にこのウィンドウを初めて開いたとき、一覧にあるアカウント保存済みの各デバイスに 1 回ずつログインし、使えなくなったログインを知らせます。',

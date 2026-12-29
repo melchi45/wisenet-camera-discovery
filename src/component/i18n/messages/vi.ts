@@ -401,6 +401,8 @@ export const vi: Record<MessageKey, string> = {
   'account.none': 'Không có tài khoản: nhập người dùng và mật khẩu trong thẻ kết nối',
   'account.noMac': 'không có địa chỉ MAC thì không lưu tài khoản',
   'account.saveFailed': 'Tài khoản chưa lưu được: {count} ({message})',
+  'account.withoutHttps': 'Không có HTTPS: {count}',
+  'account.httpWarning': 'Không có HTTPS, việc đăng nhập không được mã hóa: người khác trong mạng có thể ghi lại và thử đoán mật khẩu.',
   'accountCheck.heading': 'Tài khoản đã lưu',
   'accountCheck.enabled': 'Kiểm tra tài khoản đã lưu khi khởi động',
   'accountCheck.hint': 'Khi cửa sổ này được mở lần đầu sau khi khởi động trình duyệt, đăng nhập một lần vào mỗi thiết bị trong danh sách có tài khoản đã lưu và cho biết tài khoản nào không còn dùng được.',

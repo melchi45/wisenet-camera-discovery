@@ -401,6 +401,8 @@ export const de: Record<MessageKey, string> = {
   'account.none': 'Kein Konto: Benutzer und Passwort in der Verbindungskarte eingeben',
   'account.noMac': 'ohne MAC-Adresse wird kein Konto gespeichert',
   'account.saveFailed': 'Nicht gespeicherte Konten: {count} ({message})',
+  'account.withoutHttps': 'Ohne HTTPS: {count}',
+  'account.httpWarning': 'Ohne HTTPS ist die Anmeldung nicht verschlüsselt: Andere im Netzwerk können sie aufzeichnen und versuchen, das Passwort zu erraten.',
   'accountCheck.heading': 'Gespeicherte Konten',
   'accountCheck.enabled': 'Gespeicherte Konten beim Start prüfen',
   'accountCheck.hint': 'Wenn dieses Fenster nach dem Start des Browsers zum ersten Mal geöffnet wird, erfolgt bei jedem aufgeführten Gerät mit gespeichertem Konto eine Anmeldung. Angezeigt wird, welche Konten nicht mehr funktionieren.',

@@ -760,6 +760,8 @@ next device when that answer comes, as in the camera tour.
 The check at the start stops after 5 refusals in a row and leaves out saved devices that did not answer the discovery: another device
 can have that address, and would get the password. A locked device (490) keeps its account, a refused one (401) does not.
 
+The warning without HTTPS is a line, not a question, and CSS shows it in the card: the page sets the HTTP/HTTPS radios without an event.
+
 An installed Chrome may start through a launcher that sets its own home, so TC-EXT-11 looks for the key file only with
 Playwright's Chromium (as in CI).
 
