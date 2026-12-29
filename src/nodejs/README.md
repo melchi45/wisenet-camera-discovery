@@ -177,6 +177,30 @@ const ws = new (require('ws'))('ws://localhost:8080/discover');
 ws.on('message', (data) => console.log(JSON.parse(data)));
 ```
 
+### Webhook: devices added and gone
+
+Set `WEBHOOK_URL` (environment or `.env`) and the server sends a `POST` with JSON to that address when a device
+appears, disappears or gets another IP address, for example to Home Assistant, Node-RED or n8n:
+
+```json
+{
+  "type": "device.gone",
+  "time": "2026-12-29T01:20:00.000Z",
+  "device": { "name": "XNV-8080R", "ip": "192.168.1.64", "mac": "00:09:18:AA:BB:CC", "url": "http://192.168.1.64:80", "...": "..." }
+}
+```
+
+- `type` is `device.added`, `device.gone` or `device.addressChanged` (with `previousIp`). `device` has the fields of
+  `wisenet-discover --json`; the packet's password field is not sent.
+- The first three rounds after the start (about a minute) only learn which devices are there. A device is reported as
+  gone after three rounds in a row without an answer (about 1.5 minutes). Rounds that fail, for example without a
+  network, don't count.
+- It follows the background loop: with automatic discovery turned off, nothing is reported as gone.
+- One message at a time, in order. No answer, a 5xx or a 429 is tried again after 1, 5 and 30 seconds. Redirects are not followed.
+  Up to 1000 messages wait in memory; they are lost when the server stops.
+- The address can only be set here, not over `/settings`. The log shows its host only, as the path often has a secret token.
+- Camera events (motion, …) are not sent.
+
 `ws` is a `devDependency` of this package specifically for this example —
 consumers who only `require('./udpDiscovery')` (or `require('./index')`)
 never need it.

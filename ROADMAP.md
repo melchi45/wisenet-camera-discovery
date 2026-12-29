@@ -180,8 +180,11 @@ origin/token checks).
 
 ### F33. Forward events and discovery changes
 
-Send events and device added/gone to a webhook or MQTT, for home automation and IoT systems.
-Undecided: which side sends (native host or Node.js server), and retries.
+Done: the Node.js example server POSTs added, gone and re-addressed devices to `WEBHOOK_URL`
+([src/nodejs/README.md](src/nodejs/README.md#webhook-devices-added-and-gone)). Open:
+
+- Camera events (needs F12's background reception).
+- The same from the extension's native host, and MQTT. Undecided: whether there is demand.
 
 ### F35. Desktop app
 

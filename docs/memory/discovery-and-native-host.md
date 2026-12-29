@@ -605,3 +605,16 @@ ROADMAP F25, SRS FR-2.16.
 - **Windows** repeats a refused connection for about 2 s before it reports it, so the timeout is 3 s.
 - **Old host**: its answer to a new command is `error: unknown command` without a `requestId`. `NativeHttp` then
   fails everything that waits. Any further new command gets the same handling through `OldHostError`.
+
+## Webhook for added and gone devices (2026-12-29)
+
+ROADMAP F33, `src/nodejs/deviceChanges.ts` and `webhook.ts`, used by `examples/server.ts`.
+
+- **`WEBHOOK_URL` comes from the environment only.** `/settings` has no login; an address set there would let anyone on the
+  network make the server send requests to any host it can reach.
+- **One silent round means nothing**: answers are single UDP packets. Three rounds in a row mean "gone", and the first three
+  after a start report nothing; with one, a lost packet at the start became "added" in the next round.
+- **Answers to every round count**, also those of a page's WebSocket round. Several sockets share port 7711 and a unicast
+  answer reaches only one, so the background round can miss a device because a page asked at the same time.
+- **A failed round doesn't count as silent**, or unplugging the server's own cable would report every camera as gone.
+- Logs name the receiver's origin only: webhook paths often are the secret.

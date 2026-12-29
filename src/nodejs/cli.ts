@@ -2,9 +2,9 @@
 'use strict';
 
 import type { WisenetDevice } from './types/udpDiscovery';
+import type { DeviceSummary as Summary } from './deviceSummary';
 
 type OptionValues = Partial<Record<'timeout' | 'send-port' | 'receive-port', string>>;
-type Summary = Record<string, string | number | null | undefined>;
 
 // `wisenet-discover` -- the package's command-line tool (package.json "bin",
 // ROADMAP F34). One discovery round; results go to stdout, everything else to
@@ -13,6 +13,7 @@ type Summary = Record<string, string | number | null | undefined>;
 const { parseArgs } = require('util');
 const { UDPDiscovery } = require('./udpDiscovery');
 const { toCsv } = require('./csv');
+const { summarize } = require('./deviceSummary');
 
 const USAGE = `Usage: wisenet-discover [--json | --csv] [options]
 
@@ -35,25 +36,6 @@ const COLUMNS = [
   'name', 'ip', 'mac', 'subnetMask', 'gateway', 'protocol', 'httpPort', 'httpsPort', 'url', 'rtspUrl',
 ];
 const TABLE_COLUMNS = ['name', 'ip', 'mac', 'url'];
-
-/** The fields the tool prints. A fixed list, not the raw device object: that
- *  one also carries the packet's password field, which must not end up in a
- *  file or a CI log. */
-function summarize(device: WisenetDevice): Summary {
-  return {
-    name: device.chDeviceNameNew || device.chDeviceName || '',
-    ip: device.chIP,
-    mac: device.chMac,
-    subnetMask: device.chSubnetMask,
-    gateway: device.chGateway,
-    protocol: new URL(device.url).protocol.replace(':', ''),
-    httpPort: device.nHttpPort,
-    // Only an extended scan reply carries it.
-    httpsPort: device.nHttpsPort === undefined ? null : device.nHttpsPort,
-    url: device.url,
-    rtspUrl: device.rtspUrl,
-  };
-}
 
 /** Device text in a terminal: control characters (escape sequences) out. */
 function printable(value: unknown) {

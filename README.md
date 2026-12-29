@@ -269,6 +269,9 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 - **Multi-camera view, 2×2** (ROADMAP F5, [PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)): **2×2 view** in the discovery list shows the live video of four
   listed cameras at once, page by page, each with a low-resolution stream. Not tested with real cameras yet.
+- **Webhook for discovery changes** (ROADMAP F33, [PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)): with `WEBHOOK_URL` set, the Node.js example server sends a JSON message when a
+  device appears, disappears or gets another address, for home automation. See
+  [src/nodejs/README.md](src/nodejs/README.md#webhook-devices-added-and-gone).
 
 ### v1.5.2 (2026-12-29)
 
@@ -457,7 +460,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed |
-| [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Sending side; retries | Proposed |
+| [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Camera events; from the extension's native host; MQTT | 🔶 Discovery changes to a webhook, Node.js server, done ([PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)); rest proposed |
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
