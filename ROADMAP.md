@@ -32,16 +32,18 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 
 ### F5. Multi-camera view
 
-Done: 2×2, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18). Not tested with real cameras yet.
+Done: 2×2, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18). Checked with five real
+cameras on 2026-12-29. Four 640×480 streams (15 fps profiles) beside the page's own player took about 40% of one CPU core and
+950 MB for the whole headless browser.
 
-Left: how much CPU and memory four real streams take, then 3×3; choosing single cameras;
+Left: dropped frames (up to 38% in that headless browser; to be measured in a normal window), then 3×3; choosing single cameras;
 whether Playback joins it.
 
 ### F6. PTZ control
 
 Pan/tilt/zoom and presets for PTZ cameras over SUNAPI; nothing in `src/shared-v2/` handles PTZ
 today. Undecided: the control surface (overlay on the video or a Control panel tab), and which
-PTZ models it is verified on.
+PTZ models it is verified on. None of the cameras checked on 2026-12-29 has PTZ, so a PTZ camera is needed.
 
 ### F7. Export a playback range
 
@@ -118,7 +120,8 @@ is not confirmed yet), and a limit on the number of devices.
 
 Storage state, recording state and uptime per device, refreshed. The batch check (window-ui SRS FR-2.15) already reads
 storage and the recording setup, once. Undecided: the SUNAPI calls for uptime and for whether a device is recording now
-(not confirmed yet), and the refresh interval.
+(not confirmed yet; `system.cgi` `systemlog` works on the TID-A800 and PNM-C32083RVQ, `sdcardstatus` on the same two),
+and the refresh interval.
 
 ### F14. Time synchronization check
 
@@ -129,7 +132,8 @@ time or NTP (a settings change, so it needs F1's confirmation flow).
 
 Done in v1.4.1: a printable HTML report of the discovery list (SRS FR-2.14), with model, firmware and serial
 number for devices connected while the page was open. The batch check (FR-2.15) fills in
-those details for many devices at once. Open: one snapshot per device (needs real cameras).
+those details for many devices at once. Open: one snapshot per device. `video.cgi?msubmenu=snapshot&action=view`
+returns a JPEG on the PNM-C20000QB, PNM-C32083RVQ (both about 2.5 s) and TID-600R (0.2 s).
 
 ### F16. NVR channels in the discovery views
 
@@ -146,7 +150,8 @@ SUNAPI search calls (not confirmed yet), and how results show on the timeline.
 ### F18. Device configuration backup and restore
 
 Export a device's settings to a file and apply it again after a replacement or factory reset.
-Undecided: SUNAPI support (not confirmed yet), and restoring to a different model.
+The PNM-C20000QB, PNM-C32083RVQ and TID-600R list `configbackup` and `configrestore` (not run). Undecided: which other models,
+and restoring to a different model.
 
 ### F21. New device setup wizard
 
@@ -156,7 +161,8 @@ Builds on F1 and F14. Undecided: which steps are required, and skipping steps.
 ### F22. Focus and zoom assist
 
 Remote focus/zoom for motorized-lens cameras, with a focus indicator, for installers aligning a
-camera. Undecided: supported models and SUNAPI calls (not confirmed yet).
+camera. `image.cgi` `focus` has view, set and control on the PNM-C32083RVQ (`SimpleFocus` in `attributes.cgi`); the TID-600R and
+TID-A800 answer "not supported". Undecided: other models, and the focus indicator.
 
 ### F23. Batch video settings
 
@@ -187,8 +193,8 @@ Default passwords are not tried: failed logins lock the device's account.
 ### F27. Camera certificate management
 
 Install a trusted certificate on the camera, which fixes at the source the self-signed certificate
-problem PR #49 works around on the web demo. Undecided: SUNAPI support (not confirmed yet), and
-where certificates come from.
+problem PR #49 works around on the web demo. `security.cgi` `ssl` can be read on the TID-600R, TID-A800 and PNM-C32083RVQ, and the
+last one lists `install` (not run). Undecided: other models, and where certificates come from.
 
 ### F31. Evidence export
 

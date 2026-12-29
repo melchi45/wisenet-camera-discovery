@@ -6,7 +6,6 @@
 import { showError, showMessage } from './modals';
 import { t } from '../../component/i18n/i18n';
 import { mountSwitch } from '../../component/switch/switch';
-import { NativeSunapiClient } from '../../common/scripts/nativeSunapiClient';
 import { createNativeTransportFactory } from '../../common/scripts/nativeWebSocketTransport';
 import { state } from './state';
 import { changedebug, checkUserAccount, applySearchByUTCTimeCapability, fastJsonStringfy } from './helpers';
@@ -19,6 +18,7 @@ import { applyConnectionTargetChange } from './connectionChange';
 import { settlePendingPlay } from './videoControl';
 import { noteSunapiInitStarted, noteSunapiInitSucceeded, noteSunapiInitFailed, noteSunapiOff } from './connectionPanel';
 import { clearSearchCache } from './searchCache';
+import { loginToDevice } from './sunapiLogin';
 
 declare var IS_EXTENSION: boolean;
 declare var SunapiError: any;
@@ -403,14 +403,10 @@ export function initSunapiManager(): void {
     }
     const useNativeTlsProxyEl = document.getElementById('use_native_tls_proxy_checkbox') as HTMLInputElement | null;
     const useNativeTlsProxy = IS_EXTENSION && useNativeTlsProxyEl !== null && useNativeTlsProxyEl.checked;
-    let initPromise: Promise<any>;
-    if (useNativeTlsProxy) {
-      state.nativeSunapiClient = new NativeSunapiClient(state.device as any);
-      state.getSunapiManager().attach(state.nativeSunapiClient);
-      initPromise = state.nativeSunapiClient.initDevice(state.device as any);
-    } else {
-      initPromise = state.getSunapiManager().init(state.device);
-    }
+    const initPromise: Promise<any> = loginToDevice(state.getSunapiManager(), state.device as any, useNativeTlsProxy, {
+      get: () => state.nativeSunapiClient,
+      set: (client) => { state.nativeSunapiClient = client; },
+    });
 
     player.transportFactory = useNativeTlsProxy ? createNativeTransportFactory() : undefined;
 

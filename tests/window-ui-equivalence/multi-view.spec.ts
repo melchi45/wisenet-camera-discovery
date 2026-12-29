@@ -42,6 +42,7 @@ async function openWithCameras(page: Page, count: number): Promise<{ asked: stri
     proto.play = function () {
       w.streams.push([this.id, this.hostname, this.getAttribute('profile'), this.sunapiClient !== document.querySelector<any>('#rtsp-over-websocket1').sunapiClient]);
       this.dispatch('statechange', { readyState: w.RTSPOverWebSocketPlayState.PLAYING });
+      if (this.hostname !== w.withoutPicture) this.dispatch('timestamp', {});
     };
   });
   return { asked, up: () => { down = false; }, hold: (ms) => { refuseAfter = ms; } };
@@ -105,6 +106,20 @@ test('TC-125: four cameras at once, each on its own', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#multi_view_modal')).toBeHidden();
   await expect(page.locator('rtsp-over-websocket')).toHaveCount(1);
+});
+
+test('TC-125: a stream without a picture is not shown as playing', async ({ page }) => {
+  await openWithCameras(page, 1);
+  await page.evaluate(() => { (window as any).withoutPicture = '10.0.0.1'; });
+  await page.clock.install();
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#discovery_multi').click();
+  await expect.poll(() => page.evaluate(() => (window as any).streams.length)).toBe(1);
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'connecting');
+  await page.clock.runFor(21000);
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'failed');
+  await expect(tile(page, 1).getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(page.locator('#multi_view_player1')).toHaveCount(0);
 });
 
 test('TC-125: needs a password, and fits a phone screen', async ({ page }) => {

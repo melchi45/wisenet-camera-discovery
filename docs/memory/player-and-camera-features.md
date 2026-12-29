@@ -689,7 +689,7 @@ ROADMAP F29, SRS FR-2.17. The tour connects through the normal Connect path and 
 
 ## Multi-camera view: what several players on one page need (2026-12-29)
 
-ROADMAP F5, SRS FR-2.18. Read in the published player 1.5.2 ships; the video itself was not tested with real cameras.
+ROADMAP F5, SRS FR-2.18. Read in the published player 1.5.2 ships; the video itself was first checked on real cameras after the release (last entry of this file).
 
 - **One `SunapiManager` per tile.** The player lets its `sunapiClient` compute the RTSP digest answer, so a shared client
   would sign with another camera's login. `state.getSunapiManager()` stays with the page's own player.
@@ -713,3 +713,16 @@ ROADMAP F36, SRS FR-5.4, in `multiViewDialog.ts`.
   challenge that the package keeps per camera, so its login normally needs no 401 at all.
 - **But their logins are queued per camera**: in parallel, a password changed after Connect would count as four failed logins.
 - `MaxChannel` can be missing from `deviceInformation.attributes`: through the native host the answer may stay XML text.
+
+## First check of 1.5.3 on real devices: HTTP login and black tiles (2026-12-29)
+
+PNM-C20000QB, PNM-C32083RVQ (4 channels each), TID-600R, TID-A800, TID-A801, NHP-P400 (`DeviceType` ACS) and SPM-4210 (I/O box).
+
+- **HTTP devices failed with "Could not connect" after 5 s**, headless and headed. The player's `SunapiClient` sends `XClient` only
+  with `serverType: 'camera'`; this page uses `grunt`, so the camera answers `Digest` instead of `XDigest`, and the browser opens
+  its own login window. Sending `XClient` is not enough: the PNM-C20000QB answers `Digest` with it too. Hence the native host
+  (`sunapiLogin.ts`, SRS FR-4.13). The earlier note about `httpCredentials` in 1.4.2 is the same window.
+- **`PLAYING` is only the answer to RTSP PLAY.** The I/O box gives it and never sends a picture. `timestamp` comes with each
+  picture; the tiles use it now.
+- **Some devices answer an unknown SUNAPI call with 200**: `{"Response":"Fail"}`, or just `NG`. Check the content, not the status.
+- **`dist/` can be in use while testing**: Edge with the extension loaded holds `native-host/`, and a build then stops half-way.

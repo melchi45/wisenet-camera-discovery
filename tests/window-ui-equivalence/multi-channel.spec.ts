@@ -44,6 +44,7 @@ async function connect(page: Page, channels: number): Promise<{ logins: string[]
       if (this.id === 'rtsp-over-websocket1') return;
       w.streams.push([Number(this.channel), this.getAttribute('profile')]);
       this.dispatch('statechange', { readyState: w.RTSPOverWebSocketPlayState.PLAYING });
+      this.dispatch('timestamp', {});
     };
   });
   await startDiscovery(page);

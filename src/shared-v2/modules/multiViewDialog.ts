@@ -4,7 +4,7 @@
 // state.ts's shared ones stay with the page's own player.
 
 import { createNativeTransportFactory } from '../../common/scripts/nativeWebSocketTransport';
-import { NativeSunapiClient } from '../../common/scripts/nativeSunapiClient';
+import type { NativeSunapiClient } from '../../common/scripts/nativeSunapiClient';
 import { onLocaleChanged, t, translateElement } from '../../component/i18n/i18n';
 import type { MessageKey } from '../../component/i18n/i18n';
 import { stopCameraTour } from './cameraTourControl';
@@ -14,6 +14,7 @@ import { checkUserAccount, createEl } from './helpers';
 import { channelCount, isLoginRefused, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS, type StreamProfile } from './multiView';
 import { setupTilePlayer } from './playerEvents';
 import { state } from './state';
+import { loginToDevice } from './sunapiLogin';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
@@ -135,12 +136,10 @@ class Tile {
     };
     try {
       const manager = new SunapiManager();
-      const attributes: any = await this.inTurn(host, run, () => {
-        if (!viaHost) return manager.init(target);
-        this.native = new NativeSunapiClient(target);
-        manager.attach(this.native);
-        return this.native.initDevice(target);
-      });
+      const attributes: any = await this.inTurn(host, run, () => loginToDevice(manager, target, viaHost, {
+        get: () => this.native,
+        set: (client) => { this.native = client; },
+      }));
       if (run !== this.run) return;
       // Not every user may read the profiles; the player's usual one is tried then.
       const profiles = this.source.profiles
@@ -155,15 +154,20 @@ class Tile {
         username, password, https: String(https), width: '100%', height: '100%', [byNumber ? 'profile_number' : 'profile']: profile,
       }).forEach(([name, value]) => player.setAttribute(name, value));
       this.video.replaceChildren(player);
+      let streaming = false;
       setupTilePlayer(player, {
         statechange: (event) => {
           if (run !== this.run) return;
-          if (event.detail?.readyState === RTSPOverWebSocketPlayState.PLAYING) {
-            clearTimeout(this.timer);
-            this.show('playing');
-          } else if (this.element.dataset.phase === 'playing') {
-            this.waitForVideo(run); // the player connects again by itself
-          }
+          streaming = event.detail?.readyState === RTSPOverWebSocketPlayState.PLAYING;
+          // The player connects again by itself.
+          if (!streaming && this.element.dataset.phase === 'playing') this.waitForVideo(run);
+        },
+        // Comes with each picture. PLAYING alone is only the answer to RTSP PLAY,
+        // which a device without video (an I/O box) gives too.
+        timestamp: () => {
+          if (run !== this.run || !streaming || this.element.dataset.phase === 'playing') return;
+          clearTimeout(this.timer);
+          this.show('playing');
         },
         error: (event) => {
           if (run === this.run && isLoginRefused(event.detail?.error)) this.fail('multi.refused', true);
