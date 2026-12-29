@@ -173,6 +173,7 @@
 | 3.29 | 2026-12-29 | Youngho Kim | FR-2.18: pages of four cameras. |
 | 3.30 | 2026-12-29 | Youngho Kim | Added FR-5.4: several channels of the connected camera at once (ROADMAP F36). |
 | 3.31 | 2026-12-29 | Youngho Kim | FR-12.11: the section can copy the MCP settings (ROADMAP F37), see `docs/local-ws-discovery-server/SRS.md` FR-4.5. |
+| 3.32 | 2026-12-29 | Youngho Kim | Added FR-4.13: in the extension an HTTP device logs in through the native host. FR-2.18: a tile counts as playing from its first picture. Both found on real devices. |
 
 ## Conventions
 
@@ -370,12 +371,14 @@
     comes back; closing the dialog forgets that.
   - Each tile has its own `<rtsp-over-websocket>` and its own SUNAPI login, with the user, password and Device Type of the
     connection card, and the address, port and scheme that the row's Connect button would use. An HTTPS camera goes through
-    the native host in the extension. Channel 1.
+    the native host in the extension; an HTTP one logs in as in FR-4.13. Channel 1.
   - Stream profile: the largest picture up to 800 px wide, otherwise the smallest; for the same size H.264, then H.265,
     then MJPEG. The camera's settings are not changed. `H.264` when the profiles cannot be read.
   - **A camera that refuses the login (SUNAPI 401 or 490, or the same two from the stream) is not asked again**: its tile
     says so and has no button. Unreachable, or no video for 20 s (also after a lost stream, which the player reconnects by
     itself until then): the tile closes its connection and shows **Try again**.
+  - v3.32: a tile counts as playing from its first picture (`timestamp` event), not from the answer to RTSP PLAY. A device
+    without video, such as an I/O box, therefore ends as "No video received" and not as a black playing tile.
   - Without a user name or password it does not open; the connection card names the field (FR-4.12.5).
   - Opening it ends a camera tour. The page's own player, connection card and recent devices are not touched: a stream that
     plays there goes on. Closing the dialog closes every tile's stream and login.
@@ -654,6 +657,14 @@
       disabled while the field holds no usable host. Nothing is stored.
     - The legacy error popup (FR-13) still opens on the same failure and must be closed before the
       button can be clicked.
+
+- **FR-4.13** (v3.32, extension only): **An HTTP device logs in through the native host**, on Connect and in the tiles of FR-2.18.
+  The browser answers a camera's `Digest` challenge with its own login window and holds the request; the player gave up after
+  5 s with "Camera not reachable".
+  - No answer through the host (not installed, an address it refuses, device out of reach): the browser's client is used, as before.
+  - **A refused login (401, 490) is not tried again in the browser**: devices lock the account.
+  - No answer within 5 s: the connection fails with 408, as in the browser.
+  - The stream stays a browser WebSocket (`ws://`). HTTPS and web pages are unchanged.
 
 ## FR-5: Video Source / Profile List
 

@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-08-26 | Youngho Kim | Initial SRS for the native-host HTTPS proxy feature. |
 | 1.1 | 2026-08-28 | Youngho Kim | Added Title/Abstract/Author/Milestone/History metadata. |
+| 1.2 | 2026-12-29 | Youngho Kim | FR-4, NFR-1: HTTP devices log in through the host too, with the checkbox off (window-ui SRS FR-4.13). |
 
 ## Functional requirements
 
@@ -33,6 +34,9 @@
 - **FR-4**: When the checkbox is unchecked, behavior is unchanged from before this feature:
   `SunapiManager.init(device)` runs as it always did, using the vendored library's own
   browser-XHR client.
+  - v1.2: for HTTPS only. An **HTTP** device uses the host's `httpRequest` for SUNAPI also with the checkbox off, and falls
+    back to the browser when the host gives no answer: window-ui [SRS.md](../window-ui/SRS.md) FR-4.13. There is no
+    certificate to bypass there, and the stream does not use the host.
 - **FR-5**: The native host performs the HTTP Digest authentication challenge/response round
   (RFC 7616) itself when a request receives a `401` with a `WWW-Authenticate: Digest` challenge,
   using the `username`/`password` supplied in the request message, and returns a single final
@@ -170,7 +174,8 @@ SunapiError` / `error instanceof RTSPOverWebSocketBaseError` branches (its big `
 ## Non-functional requirements
 
 - **NFR-1 (default path unaffected)**: no change to the request path when the checkbox is
-  unchecked — `SunapiManager.init()`/`request()` and the browser XHR client are untouched.
+  unchecked — `SunapiManager.init()`/`request()` and the browser XHR client are untouched. Since
+  v1.2 this holds for HTTPS; for HTTP see FR-4.
 - **NFR-2 (no general TLS-bypass primitive)**: the native host must refuse to proxy to any
   hostname that is not a literal IP address in a private/loopback/link-local range (10.0.0.0/8,
   172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, `::1`, `fe80::/10`, `fc00::/7`). A

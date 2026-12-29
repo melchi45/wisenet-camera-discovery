@@ -174,6 +174,7 @@
 | 2.57 | 2026-12-29 | Youngho Kim | SRS.md v3.29 (FR-2.18): `multiViewDialog.ts` shows its rows page by page (`showPage()`) and keeps the refused cameras while it is open. |
 | 2.58 | 2026-12-29 | Youngho Kim | SRS.md v3.30 (FR-5.4): `multiViewDialog.ts` shows `TileSource`s (a camera or a channel); `showPage()` keeps the tiles that stay and orders them with CSS `order`, because moving a player in the DOM stops it; `inTurn()` queues the logins per camera. `connectionPanel.ts` gains `subscribeConnectionPhase()`. |
 | 2.59 | 2026-12-29 | Youngho Kim | SRS.md v3.31 (FR-12.11): `localDiscoveryServerSettings.ts` gains `buildMcpConfig()` and a copy button. |
+| 2.60 | 2026-12-29 | Youngho Kim | SRS.md v3.32: new `modules/sunapiLogin.ts` (`loginToDevice()`, FR-4.13) chooses the SUNAPI client for `device.ts` and `multiViewDialog.ts`; the caller keeps the native client in a slot, so that it can close it. `setupTilePlayer()` also takes a `timestamp` handler (FR-2.18). |
 
 ## `src/shared-v2/` module structure
 

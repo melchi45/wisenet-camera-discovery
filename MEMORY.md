@@ -205,3 +205,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Camera tour: one login attempt per camera (2026-12-29)](docs/memory/player-and-camera-features.md#camera-tour-one-login-attempt-per-camera-2026-12-29)
 - [Multi-camera view: what several players on one page need (2026-12-29)](docs/memory/player-and-camera-features.md#multi-camera-view-what-several-players-on-one-page-need-2026-12-29)
 - [Several channels of one camera: keep the players where they are (2026-12-29)](docs/memory/player-and-camera-features.md#several-channels-of-one-camera-keep-the-players-where-they-are-2026-12-29)
+- [First check of 1.5.3 on real devices: HTTP login and black tiles (2026-12-29)](docs/memory/player-and-camera-features.md#first-check-of-153-on-real-devices-http-login-and-black-tiles-2026-12-29)

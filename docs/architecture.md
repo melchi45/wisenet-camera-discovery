@@ -171,7 +171,8 @@ outside the extension and abort the rest of `window.ts`'s module-level setup (se
 `#broadcast`/`#usegmttime` entry for the same failure class found earlier in this codebase).
 
 There's a 5th, opt-in `chrome.*` call site: `src/common/scripts/nativeSunapiClient.ts`, its own
-`chrome.runtime.connectNative()` port (separate from `socket.hostPort` above), used only when the
+`chrome.runtime.connectNative()` port (separate from `socket.hostPort` above), used for the login to
+HTTP devices (window-ui SRS FR-4.13, `src/shared-v2/modules/sunapiLogin.ts`) and when the
 "Bypass Untrusted Certificate (Native Host)" checkbox is checked — a way to complete SUNAPI
 requests against a camera/NVR with a self-signed HTTPS certificate without the manual
 per-device/per-machine browser certificate-exception step, by having the native host (which sits

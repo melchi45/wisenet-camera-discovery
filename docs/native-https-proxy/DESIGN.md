@@ -16,6 +16,7 @@
 | 1.0 | 2026-08-26 | Youngho Kim | Initial DESIGN for the native-host HTTPS proxy feature. |
 | 1.1 | 2026-08-28 | Youngho Kim | Added Title/Abstract/Author/Milestone/History metadata. |
 | 1.2 | 2026-12-14 | Youngho Kim | `wsOpen` optional `username`/`password` (one Digest retry on a 401 upgrade) and `wsSend` optional `binary: false` (text frame), for window-ui SRS FR-8.15's SIP call status DataStream. Defaults unchanged for the RTSP stream. |
+| 1.3 | 2026-12-29 | Youngho Kim | The client is chosen in `src/shared-v2/modules/sunapiLogin.ts`, which also sends HTTP logins through the host (window-ui SRS FR-4.13). |
 
 ## Feasibility finding: `SunapiManager.attach()` is a supported extension point
 
@@ -224,7 +225,7 @@ with a **plain object**, not a `SunapiError`, in the real library — easy to ge
 
 - **Opt-in only, per-session**: the checkbox defaults off; nothing about this feature is active
   unless explicitly enabled for the device currently being configured. See [MRD.md](MRD.md) for why
-  this isn't automatic.
+  this isn't automatic. HTTP logins use the host without it (v1.3): no certificate is ignored there.
 - **IP-literal allowlist** (NFR-2): the single largest risk of "a local process that will make
   HTTPS requests while ignoring certificate errors" is it becoming a general SSRF-with-TLS-bypass
   primitive. Restricting it to RFC1918/loopback/link-local literal IPs means it can only ever reach

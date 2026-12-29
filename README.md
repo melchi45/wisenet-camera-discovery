@@ -269,19 +269,23 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 - **MCP settings to copy** (ROADMAP F37, [PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)): ⚙️ → **Local WebSocket discovery server** copies ready settings for an AI
   app, with the program path and the token. When you update to a new folder, run `install-host` there and copy again.
+- **Fixed: HTTP cameras failed with "Camera not reachable" or "Could not connect"** in the extension, on Connect and in the 2×2 view:
+  the browser's own login window held the request. The native host logs in to them now.
+- **Fixed: a device without video looked like a black playing tile** in the 2×2 view. It now says "No video received".
 
 ### v1.5.3 (2026-12-29)
 
 - **Multi-camera view, 2×2** (ROADMAP F5, [PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)): **2×2 view** in the discovery list shows the live video of four
-  listed cameras at once, page by page, each with a low-resolution stream. Not tested with real cameras yet.
+  listed cameras at once, page by page, each with a low-resolution stream.
 - **Webhook for discovery changes** (ROADMAP F33, [PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)): with `WEBHOOK_URL` set, the Node.js example server sends a JSON message when a
   device appears, disappears or gets another address, for home automation. See
-  [src/nodejs/README.md](src/nodejs/README.md#webhook-devices-added-and-gone). Not tested with real cameras yet.
+  [src/nodejs/README.md](src/nodejs/README.md#webhook-devices-added-and-gone). Not yet tested by
+  switching a real camera off and on.
 - **MCP server for AI apps** (ROADMAP F37, [PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)): started with `--mcp`, the native host lets an AI app list the
   discovered cameras, look one up by IP or MAC, and search again. Read-only. Setup:
-  [native-host/README.md](src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps). Not tested with real cameras yet.
+  [native-host/README.md](src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps).
 - **Several channels of one camera at once** (ROADMAP F36, [PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)): when the connected camera has more than one channel, **Several channels**
-  beside Channel opens them together; check the ones to see. Not tested with a real multi-sensor camera yet.
+  beside Channel opens them together; check the ones to see.
 
 ### v1.5.2 (2026-12-29)
 
@@ -443,7 +447,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F4 | Feature | Installer | Batch device check: firmware, model, storage, recording setup and clock of selected devices | — | ✅ Done, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)) |
-| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Check with real cameras; 3×3 after measuring the browser's limits; Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); rest proposed |
+| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | 3×3 after measuring dropped frames; Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); rest proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
@@ -474,7 +478,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Camera events; from the extension's native host; MQTT | 🔶 Discovery changes to a webhook, Node.js server, done, v1.5.3 ([PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)); rest proposed |
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
-| F36 | Feature | Monitoring | Several channels of one multi-sensor camera at once, from `attributes.cgi`'s `MaxChannel` | — | ✅ Done, v1.5.3 ([PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)); not tested with a multi-sensor camera |
+| F36 | Feature | Monitoring | Several channels of one multi-sensor camera at once, from `attributes.cgi`'s `MaxChannel` | — | ✅ Done, v1.5.3 ([PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)) |
 | [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | Model and firmware from the batch check; HTTP | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy after it ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)); rest proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
