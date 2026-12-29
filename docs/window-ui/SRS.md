@@ -180,6 +180,7 @@
 | 3.36 | 2026-12-29 | Youngho Kim | FR-2.18: 3×3 in the multi-camera view (ROADMAP F5); its dialog follows the window height. |
 | 3.37 | 2026-12-29 | Youngho Kim | FR-12.11: the section can also copy the settings for MCP over HTTP (ROADMAP F37, MCP-1), see `docs/local-ws-discovery-server/SRS.md` FR-4.6. |
 | 3.38 | 2026-12-29 | Youngho Kim | FR-12.11: the copied MCP settings have no token when the native host keeps it in a file, see `docs/local-ws-discovery-server/SRS.md` FR-4.5. |
+| 3.39 | 2026-12-29 | Youngho Kim | FR-4.12.1, FR-2.15: **Remember the account** is also in the connection card and stays as it was left ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-1). |
 
 ## Conventions
 

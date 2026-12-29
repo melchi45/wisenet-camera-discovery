@@ -468,7 +468,7 @@ test('TC-EXT-11: "Remember the account" saves it encrypted and uses it again', a
     await expect(page.locator('#device_check_accounts')).toBeHidden();
     expect(await browser.worker.evaluate(async () => (await chrome.storage.local.get('savedAccounts')).savedAccounts)).toEqual({});
     expect(log.join('\n')).not.toContain('secret-of-camera');
-    await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));
+    await page.evaluate(() => ['wisenet-saved-devices', 'wisenet-remember-account'].forEach((key) => localStorage.removeItem(key)));
     await page.close();
   } finally {
     server.close();

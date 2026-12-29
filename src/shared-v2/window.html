@@ -346,6 +346,12 @@
                   <input id="use_native_tls_proxy_checkbox" type="checkbox">
                   <label for="use_native_tls_proxy_checkbox" data-i18n="connection.nativeTlsProxy">Bypass Untrusted Certificate (Native Host)</label>
                 </div>
+                <!-- docs/saved-accounts/ FR-1; extension only -->
+                <div id="remember_account_field" class="field connect-option" hidden title="After a successful login, saves this account encrypted for the device. The key stays on this computer." data-i18n-title="account.connectHint">
+                  <input id="remember_account_checkbox" type="checkbox">
+                  <label for="remember_account_checkbox" data-i18n="account.remember">Remember the account</label>
+                  <span id="remember_account_message" role="status"></span>
+                </div>
                 <div class="connect-footer">
                   <div id="connection_status" class="connection-status" data-phase="idle" role="status" aria-live="polite">
                     <span class="connection-dot" aria-hidden="true"></span>

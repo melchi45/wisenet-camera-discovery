@@ -286,6 +286,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **MCP address for AI apps** (ROADMAP F37, MCP-1, [PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)): AI apps can also connect to `http://127.0.0.1:47711/mcp`, served by the extension while the
   browser runs, instead of starting a program. ⚙️ → **Local WebSocket discovery server** copies the settings, with the token. Off until that
   server is turned on. Run `install-host` once after updating. See [docs/mcp-server.md](docs/mcp-server.md#use-the-address-http).
+- **Remember the account when connecting** (ROADMAP F11): **Remember the account** is also in the connection card, and stays on until you turn
+  it off. After a successful login the account is saved, encrypted, for that camera.
 
 ### v1.5.4 (2026-12-29)
 

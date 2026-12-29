@@ -395,6 +395,7 @@ export const ko: Record<MessageKey, string> = {
 
   'account.remember': '계정 기억',
   'account.hint': '이 계정으로 선택한 모든 장치에 로그인하고, 로그인된 장치마다 계정을 암호화해 저장합니다. 키는 이 컴퓨터에만 있습니다. 장치 설정은 바꾸지 않습니다.',
+  'account.connectHint': '로그인에 성공하면 이 계정을 암호화해 해당 장치용으로 저장합니다. 키는 이 컴퓨터에만 있습니다.',
   'account.count': '저장된 계정: {count}',
   'account.forget': '선택한 장치의 계정 삭제',
   'account.forgetAll': '모두 삭제',

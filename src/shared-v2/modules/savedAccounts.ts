@@ -150,6 +150,26 @@ export const savedAccounts = new SavedAccounts(
   () => listeners.forEach((listener) => listener()),
 );
 
+const REMEMBER_KEY = 'wisenet-remember-account';
+const rememberBoxes: HTMLInputElement[] = [];
+
+/** FR-1: whether an account is saved after a login. Off until turned on. */
+export function rememberAccount(): boolean {
+  return localStorage.getItem(REMEMBER_KEY) === '1';
+}
+
+/** The same setting is in the connection card and the Check devices dialog. */
+export function bindRememberCheckbox(box: HTMLInputElement): void {
+  const show = (): void => rememberBoxes.forEach((one) => { one.checked = rememberAccount(); });
+  if (rememberBoxes.length === 0) window.addEventListener('storage', show); // another window
+  rememberBoxes.push(box);
+  box.addEventListener('change', () => {
+    localStorage.setItem(REMEMBER_KEY, box.checked ? '1' : '0');
+    show();
+  });
+  show();
+}
+
 export function onSavedAccountsChanged(listener: () => void): void {
   listeners.push(listener);
 }

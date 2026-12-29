@@ -81,13 +81,12 @@ host install scripts to register with Firefox.
 
 ### F11. Optional saved device credentials
 
-Done: **Remember the account** in Check devices, encrypted with a key file, used by the batch check, Connect, the camera tour and
+Done: **Remember the account** in Check devices and the connection card, encrypted with a key file, used by the batch check, Connect, the camera tour and
 the 2×2 view ([`docs/saved-accounts/`](docs/saved-accounts/SRS.md)). A typed account goes first in the batch check; elsewhere the device's own does.
 
 Open, each needs a decision:
 
 - Windows' own protection (DPAPI) in place of the key file, or a master password against programs that run as the same user.
-- Saving from Connect, not only from the batch check.
 - A warning before saving for a device without HTTPS.
 
 ### F12. Background event alerts

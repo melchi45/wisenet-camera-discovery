@@ -393,6 +393,7 @@ export const tr: Record<MessageKey, string> = {
 
   'account.remember': 'Hesabı hatırla',
   'account.hint': 'Seçilen tüm cihazlarda bu hesapla oturum açar ve oturumun açıldığı her cihaz için hesabı şifreleyerek kaydeder. Anahtar bu bilgisayarda kalır. Hiçbir cihaz ayarı değiştirilmez.',
+  'account.connectHint': 'Başarılı bir oturum açmadan sonra bu hesabı cihaz için şifreleyerek kaydeder. Anahtar bu bilgisayarda kalır.',
   'account.count': 'Kayıtlı hesaplar: {count}',
   'account.forget': 'Seçilenler için unut',
   'account.forgetAll': 'Tümünü unut',

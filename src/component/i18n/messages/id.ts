@@ -393,6 +393,7 @@ export const id: Record<MessageKey, string> = {
 
   'account.remember': 'Ingat akun',
   'account.hint': 'Masuk ke semua perangkat yang dipilih dengan akun ini dan menyimpannya terenkripsi untuk tiap perangkat yang berhasil. Kuncinya tetap di komputer ini. Tidak ada pengaturan perangkat yang diubah.',
+  'account.connectHint': 'Setelah berhasil masuk, menyimpan akun ini terenkripsi untuk perangkat tersebut. Kuncinya tetap di komputer ini.',
   'account.count': 'Akun tersimpan: {count}',
   'account.forget': 'Lupakan untuk yang dipilih',
   'account.forgetAll': 'Lupakan semua',

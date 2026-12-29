@@ -426,6 +426,7 @@ export const en = {
   // Saved device accounts (extension only)
   'account.remember': 'Remember the account',
   'account.hint': 'Signs in to every selected device with this account, and saves it encrypted for each device where the login works. The key stays on this computer. No device setting is changed.',
+  'account.connectHint': 'After a successful login, saves this account encrypted for the device. The key stays on this computer.',
   'account.count': 'Saved accounts: {count}',
   'account.forget': 'Forget for selected',
   'account.forgetAll': 'Forget all',

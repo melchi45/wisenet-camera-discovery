@@ -12,7 +12,7 @@ import { csvFileName, downloadCsv } from './discoveryExport';
 import { rememberDeviceDetails } from './installationReport';
 import { NativeHttp } from './nativeHttp';
 import { OldHostError, portsText, testNetwork, type NetworkResult } from './networkTest';
-import { onSavedAccountsChanged, savedAccounts, type Account } from './savedAccounts';
+import { bindRememberCheckbox, onSavedAccountsChanged, savedAccounts, type Account } from './savedAccounts';
 import { isIpv4 } from './savedDevices';
 import { shrinkPicture } from './snapshot';
 
@@ -273,7 +273,6 @@ function onClosed(): void {
   stopped?.controller.abort();
   stopped?.http.close();
   input('device_check_password').value = '';
-  input('device_check_remember').checked = false;
   saveProblem = '';
   entries = [];
   document.querySelector('#device_check_table tbody')!.replaceChildren();
@@ -329,6 +328,7 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
     event.preventDefault();
     void start();
   });
+  bindRememberCheckbox(input('device_check_remember'));
   input('device_check_remember').addEventListener('change', renderAccounts);
   button('device_check_forget').addEventListener('click', () => {
     void savedAccounts.forget(entries.filter((entry) => entry.checkbox.checked).map((entry) => entry.target.mac));

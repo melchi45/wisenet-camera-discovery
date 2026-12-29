@@ -3,6 +3,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
+| 1.1 | 2026-12-29 | Youngho Kim | Added TC-SA-8 and TC-SA-9. |
 
 | ID | Covers | Where | Checks |
 |---|---|---|---|
@@ -13,6 +14,8 @@
 | TC-SA-5 | FR-4, FR-5 | same | Connect with an empty password; a refused account is asked once |
 | TC-SA-6 | FR-2 | same | No password in the CSV, `localStorage`, log panels or console |
 | TC-SA-7 | FR-4 | same | 2×2 view with two accounts and a camera without one |
+| TC-SA-8 | FR-1 | same | The setting in the card and the dialog, after a reload, turned off again |
+| TC-SA-9 | FR-1, FR-4 | same | Connect with the setting off, a wrong password, the right one, a device with its own account, one without a MAC address |
 | TC-EXT-11 | FR-1 to FR-6 | `tests/extension/extension.spec.ts` | The built extension, the real native host and a camera with Digest login |
 
 Not tested automatically: the key file on Windows and macOS, and real devices.

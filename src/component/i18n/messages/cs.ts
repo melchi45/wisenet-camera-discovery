@@ -393,6 +393,7 @@ export const cs: Record<MessageKey, string> = {
 
   'account.remember': 'Zapamatovat účet',
   'account.hint': 'Přihlásí se tímto účtem ke všem vybraným zařízením a uloží jej zašifrovaný pro každé, kde se přihlášení podaří. Klíč zůstává v tomto počítači. Žádné nastavení se nemění.',
+  'account.connectHint': 'Po úspěšném přihlášení uloží tento účet zašifrovaný pro dané zařízení. Klíč zůstává v tomto počítači.',
   'account.count': 'Uložené účty: {count}',
   'account.forget': 'Zapomenout u vybraných',
   'account.forgetAll': 'Zapomenout vše',

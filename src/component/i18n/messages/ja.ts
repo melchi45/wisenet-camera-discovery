@@ -393,6 +393,7 @@ export const ja: Record<MessageKey, string> = {
 
   'account.remember': 'アカウントを記憶',
   'account.hint': '選択したすべてのデバイスにこのアカウントでログインし、ログインできたデバイスごとに暗号化して保存します。キーはこのコンピューターにだけ残ります。デバイスの設定は変更しません。',
+  'account.connectHint': 'ログインに成功すると、このアカウントをデバイスごとに暗号化して保存します。キーはこのコンピューターにだけ残ります。',
   'account.count': '保存済みアカウント: {count}',
   'account.forget': '選択分を削除',
   'account.forgetAll': 'すべて削除',

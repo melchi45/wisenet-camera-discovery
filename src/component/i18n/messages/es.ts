@@ -393,6 +393,7 @@ export const es: Record<MessageKey, string> = {
 
   'account.remember': 'Recordar la cuenta',
   'account.hint': 'Inicia sesión en todos los dispositivos seleccionados con esta cuenta y la guarda cifrada para cada uno en que funcione. La clave se queda en este equipo. No se cambia ningún ajuste.',
+  'account.connectHint': 'Tras iniciar sesión correctamente, guarda esta cuenta cifrada para el dispositivo. La clave se queda en este equipo.',
   'account.count': 'Cuentas guardadas: {count}',
   'account.forget': 'Olvidar en los seleccionados',
   'account.forgetAll': 'Olvidar todas',

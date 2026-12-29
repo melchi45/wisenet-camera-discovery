@@ -261,8 +261,21 @@ export function noteSunapiOff(): void {
   renderDeviceSummary();
 }
 
+/** What a SUNAPI chain signed in with. The card may show another device by the
+ *  time an answer comes. */
+export interface Login { host: string; port: string; username: string; password: string }
+
+/** docs/saved-accounts/ FR-1: told when a device gave its information, which it
+ *  does only after a login. */
+let loginListener: (login: Login, info: any) => void = () => {};
+
+export function subscribeLogin(listener: (login: Login, info: any) => void): void {
+  loginListener = listener;
+}
+
 /** playbackCalendar.ts's fetchDeviceLanguage() got system.cgi deviceinfo. */
-export function noteDeviceInfo(info: any): void {
+export function noteDeviceInfo(info: any, login: Login | null): void {
+  if (login !== null && info) loginListener(login, info);
   state.deviceInformation.deviceInfo = info;
   if (phase === 'connected') {
     setStatus('connected', connectedText);

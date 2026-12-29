@@ -393,6 +393,7 @@ export const ptBR: Record<MessageKey, string> = {
 
   'account.remember': 'Lembrar a conta',
   'account.hint': 'Entra em todos os dispositivos selecionados com esta conta e a salva criptografada para cada um em que o login funcionar. A chave fica neste computador. Nenhuma configuração é alterada.',
+  'account.connectHint': 'Após um login bem-sucedido, salva esta conta criptografada para o dispositivo. A chave fica neste computador.',
   'account.count': 'Contas salvas: {count}',
   'account.forget': 'Esquecer dos selecionados',
   'account.forgetAll': 'Esquecer todas',

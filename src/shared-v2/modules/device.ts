@@ -495,6 +495,7 @@ export function initSunapiManager(): void {
     const checkedHttpType = document.querySelector('input[type="radio"][name="http_type"]:checked') as HTMLInputElement | null;
     const httptype = checkedHttpType ? checkedHttpType.value : undefined;
     state.device.protocol = httptype === 'https' ? 'https' : 'http';
+    const login = { host: player.hostname, port: String(state.device.port), username: state.device.username, password: state.device.password };
 
     if (state.nativeSunapiClient !== null) {
       state.nativeSunapiClient.close();
@@ -562,7 +563,7 @@ export function initSunapiManager(): void {
           // processed second gives up instead of retrying with credentials),
           // reported against a real device as both attributes.cgi and
           // system.cgi?msubmenu=deviceinfo coming back 401 together.
-          fetchDeviceLanguage();
+          fetchDeviceLanguage(initialized === false ? null : login);
           return state.getSunapiManager().getVideoSource();
         } else {
           showMessage(t('dialog.attributesNotReady'));

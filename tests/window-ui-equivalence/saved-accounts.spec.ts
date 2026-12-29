@@ -167,3 +167,63 @@ test('TC-SA-7: the 2x2 view signs in to each camera with its own account', async
   await expect(page.locator('#multi_view_modal')).toContainText('No account: enter user and password'); // CAM-3, and nothing typed
   expect(await usersAt(page, 3)).toEqual([]);
 });
+
+const saved = (page: Page) => page.evaluate(() => Object.fromEntries(Object.entries((window as any).stored.savedAccounts as Record<string, { data: string }>)
+  .map(([mac, { data }]) => [mac.at(-1), JSON.parse([...data].reverse().join('').slice(mac.length)).password])));
+
+test('TC-SA-8: "Remember the account" stays as it was left, the same in the card and the dialog', async ({ page }) => {
+  await open(page, []);
+  const card = page.locator('#remember_account_checkbox');
+  const dialog = page.locator('#device_check_remember');
+  await expect(card).not.toBeChecked();
+  await page.locator('#discovery_check').click();
+  await dialog.check();
+  await expect(page.locator('#device_check_hint')).toContainText('saves it encrypted');
+  await page.keyboard.press('Escape');
+  await expect(card).toBeChecked();
+  await page.reload();
+  await expect(card).toBeChecked();
+  await page.locator('#discovery_check').click();
+  await expect(dialog).toBeChecked();
+  await expect(page.locator('#device_check_hint')).toContainText('saves it encrypted');
+  await page.keyboard.press('Escape');
+  await card.uncheck();
+  await page.locator('#discovery_check').click();
+  await expect(dialog).not.toBeChecked();
+});
+
+test('TC-SA-9: Connect saves the typed account after a login, only when asked', async ({ page }) => {
+  await open(page, [2]);
+  const message = page.locator('#remember_account_message');
+  const type = async (password: string) => {
+    await page.locator('#password').fill(password);
+    await page.locator('#password').dispatchEvent('change');
+  };
+  await type('pw-1');
+  await connect(page, 1);
+  await expect(page.locator('#device_summary')).toContainText('XNV-10.0.0.1');
+  expect(await saved(page)).toEqual({ 2: 'pw-2' }); // off
+
+  await page.locator('#remember_account_checkbox').check();
+  await type('wrong');
+  await connect(page, 1);
+  await expect(page.locator('#connection_status_text')).toContainText('401');
+  expect(await saved(page)).toEqual({ 2: 'pw-2' });
+
+  await type('pw-1');
+  await connect(page, 1);
+  await expect(message).toHaveText('An account is saved for this device');
+  expect(await saved(page)).toEqual({ 1: 'pw-1', 2: 'pw-2' });
+
+  // Another device's own account goes first, and the typed one is not saved for it.
+  await connect(page, 2);
+  await expect.poll(() => usersAt(page, 2)).toEqual(['user2/pw-2']);
+  await expect(message).toBeEmpty();
+
+  // Without a MAC address, neither in the list nor from the device.
+  await page.locator('#datatable tbody tr', { hasText: 'CAM-3' }).locator('td').first().click();
+  await type('pw-3');
+  await connect(page, 3);
+  await expect(message).toHaveText('Accounts not saved: 1 (without a MAC address no account is saved)');
+  expect(await saved(page)).toEqual({ 1: 'pw-1', 2: 'pw-2' });
+});
