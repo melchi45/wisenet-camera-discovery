@@ -126,12 +126,7 @@ directories when left empty); on macOS/Linux the `com.wisenet.ipinstaller.json` 
 Started with `--mcp`, the same program is a [Model Context Protocol](https://modelcontextprotocol.io/) server on
 stdin/stdout, so an AI app can ask which cameras are on the network. It only reads; it cannot change a camera.
 
-| Tool | Result |
-| --- | --- |
-| `list_devices` (optional `search`) | name, IP, MAC, subnet mask, gateway, ports, URLs, and whether a password is set (`null`: the device did not tell) |
-| `get_device` (`address`: IP or MAC) | the same for one device |
-| `discover_devices` | sends a new broadcast and returns the list after about 5 seconds |
-| `list_changes` (optional `since`, `types`) | which devices were added, disappeared or changed: see [below](#changes-of-the-cameras) |
+Tools, changes of the cameras, setup for Claude Code, privacy and troubleshooting: **[docs/mcp-server.md](https://github.com/melchi45/wisenet-camera-discovery/blob/main/docs/mcp-server.md)**.
 
 **Setup:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside
 **MCP settings for AI apps**, and paste it into the AI app's MCP settings. (From v1.5.4. With an older host the button
@@ -153,38 +148,8 @@ By hand, with the full path of your own folder. Many apps use this form; the fil
 
 Without the `.exe` (the zip without `-windows`, macOS, Linux): `"command": "node"`, `"args": ["<full path>/wisenet-udp-host.js", "--mcp"]`.
 
-- **While the browser runs**, turn on ⚙️ → **Local WebSocket discovery server** → **Enable server** and copy its token into
-  `WISENET_DISCOVERY_TOKEN` (and `WISENET_DISCOVERY_PORT` if you changed the port). The list is then the extension's own.
-  Without the token both programs wait for answers on UDP port 7711 and take them from each other, so either list can miss devices.
-- **With the browser closed** it sends its own broadcast. Each result says where it comes from (`source`, `note`).
-- What the AI app reads goes to its AI provider: names, IP and MAC addresses. The packet's password field is never given.
-- Model, firmware and recording state are not included; reading them needs a login.
-- After moving the folder or updating to a new one, change the path in the AI app too. `install-host` is not needed for this.
-
-### Changes of the cameras
-
-`list_changes` gives each change with its time, the device, and the old and new values:
-
-| `type` | When |
-| --- | --- |
-| `device.added` | a new MAC address answers |
-| `device.gone` | no answer in three rounds, about 3 minutes |
-| `device.addressChanged` | the same MAC address with another IP address (`previousIp`) |
-| `device.changed` | another name, port, protocol, subnet mask, gateway, or password set or not (`changes`) |
-
-- **Watching begins with the first call** (or subscription) and goes on until the AI app closes this program: one broadcast a
-  minute. The first 15 seconds only learn which devices are there. Up to 500 changes are kept, in memory only.
-- **Devices are told apart by MAC address.** No discovery answer has a serial number, model or firmware version, so a device with
-  a new MAC address is one `device.gone` and one `device.added`.
-- Without the token while the browser runs, answers can get lost to the extension, and a device can be reported as gone by mistake.
-
-**Notifications:** apps with the [MCP events extension](https://modelcontextprotocol.io/extensions/events/overview) (beta) can
-subscribe to `device.change`, optionally for some `types` or one `mac`, and are told without asking (`push` or `poll`; no webhooks).
-In Claude Code this is a beta feature that has to be turned on: see
-[its documentation](https://code.claude.com/docs/en/mcp). Anyone on the network can choose a device's name, so be careful with
-letting an AI act on an event by itself.
-
-The npm package has the same server: `wisenet-discover --mcp`. Code: [`../../nodejs/mcpServer.ts`](../../nodejs/mcpServer.ts).
+Without the token the server and the browser take answers from each other, so either list can miss devices. After moving the folder or
+updating to a new one, change the path in the AI app too.
 
 ## Files
 
