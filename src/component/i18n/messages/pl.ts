@@ -386,6 +386,8 @@ export const pl: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Najpierw włącz serwer. Aplikacja AI będzie wtedy mogła odczytać listę znalezionych kamer (MCP).',
   'settings.lds.mcpHint': 'Kopiuje ścieżkę programu i token jako JSON. Wklej to w ustawieniach MCP swojej aplikacji AI. Skopiuj ponownie po wygenerowaniu nowego tokenu lub aktualizacji do innego folderu.',
   'settings.lds.mcpCopied': 'Skopiowano. Zawiera token: wklej tylko do swojej aplikacji AI.',
+  'settings.lds.mcpHintNoToken': 'Kopiuje ścieżkę programu jako JSON. Wklej to w ustawieniach MCP swojej aplikacji AI. Ten serwer zostanie znaleziony automatycznie, także po wygenerowaniu nowego tokenu. Skopiuj ponownie po aktualizacji do innego folderu.',
+  'settings.lds.mcpCopiedNoToken': 'Skopiowano. Wklej to w ustawieniach MCP swojej aplikacji AI.',
   'settings.lds.mcpHttp': 'Adres MCP dla aplikacji AI',
   'settings.lds.mcpHttpHint': 'Dla aplikacji AI, które używają adresu (HTTP) zamiast programu. Działa tylko wtedy, gdy przeglądarka jest uruchomiona, a ten serwer włączony. Aplikacje internetowe w chmurze nie mają do niego dostępu.',
 

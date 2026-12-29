@@ -689,4 +689,5 @@ ROADMAP F37, local-ws-discovery-server SRS FR-6, `src/nodejs/localServerFile.ts`
 - **Removed only by the host that wrote it.** Chrome and Edge each have a host, and the second one must not take away the first one's file.
 - **Tests that start the local server or an MCP server need `tests/unit/temp-home.js`.** Otherwise they replace the developer's own
   file, or find the developer's running extension and its cameras.
-- ⚙️ **Copy** still puts the token into the settings: the page cannot tell whether the MCP program that will run is new enough.
+- ⚙️ **Copy** leaves the token out only when the host says that it wrote the file (`mcp.tokenFile`). The copied command starts that same
+  program, so it is new enough to read it.

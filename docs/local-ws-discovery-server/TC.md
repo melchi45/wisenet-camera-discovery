@@ -17,6 +17,7 @@
 | 1.1 | 2026-12-23 | Youngho Kim | Added TC-LDS-16 (Pages client, `tools/static-demo-ws-check/check.js`) and TC-LDS-17 (manual, real Pages site). |
 | 1.2 | 2026-12-29 | Youngho Kim | Added TC-LDS-18..21 (file for MCP servers). |
 | 1.3 | 2026-12-29 | Youngho Kim | Added TC-LDS-22..31 (`tests/unit/mcp-http.test.js`, SRS FR-7); FR-4.5 and FR-4.6 are in window-ui TC-EXT-4. |
+| 1.4 | 2026-12-29 | Youngho Kim | TC-LDS-18, TC-LDS-19: `mcp.tokenFile`. Added TC-LDS-32. |
 
 ## Automated — `tests/unit/native-host-discovery-server.test.js`
 
@@ -46,6 +47,7 @@ These tests and the one above run with a user folder of their own (`tests/unit/t
 |---|---|---|---|
 | TC-LDS-20 | FR-6.1, FR-6.2, FR-6.4, FR-6.5 | Write, replace, remove; unusable contents; token in the settings and in the file | No draft left, mode 0600 (not on Windows); read as none; the settings win |
 | TC-LDS-21 | FR-6.4, FR-6.5 | MCP server without `WISENET_DISCOVERY_TOKEN`: server on, new token and port, off, on again | `browser extension`, `browser extension`, `own broadcast` with a note, `browser extension`; no restart |
+| TC-LDS-32 | FR-1.2, FR-4.5 | `buildMcpConfig()` with `tokenFile` true, false and absent; host path unknown; server not running | No `env`; `env` with token and port, twice; nothing to copy, twice |
 
 ## Automated — `tests/unit/mcp-http.test.js` (v1.3)
 

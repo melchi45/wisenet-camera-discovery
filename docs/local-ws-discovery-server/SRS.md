@@ -18,6 +18,7 @@
 | 1.2 | 2026-12-29 | Youngho Kim | FR-1.2: the host tells how to start it as an MCP server. Added FR-4.5: copy the MCP settings (ROADMAP F37). |
 | 1.3 | 2026-12-29 | Youngho Kim | Added FR-6: a file with the port and token, for MCP servers on this computer. |
 | 1.4 | 2026-12-29 | Youngho Kim | Added FR-7 (MCP over HTTP at `/mcp`, ROADMAP F37 MCP-1) and FR-4.6 (copy its settings). FR-1.2: `mcp.path`. FR-2.7 names the exception. |
+| 1.5 | 2026-12-29 | Youngho Kim | FR-1.2: `mcp.tokenFile`. FR-4.5: the copied settings have no token when the host wrote the file of FR-6. |
 
 ## FR-1: Native host server
 
@@ -26,7 +27,7 @@
   `port: 0` picks a free port (tests). A start while running restarts with the new config.
 - **FR-1.2**: On listening the host sends `{type:'discoveryServerStarted', port}` with the actual
   port. **v1.2**: also `mcp: {command, args}`, how an AI app starts this program as an MCP server; over stdio only, never
-  to a WebSocket client. **v1.3**: and `path`, where this server answers MCP over HTTP; an older host has none. A listen failure sends `{type:'discoveryServerError', code, message}` (e.g. `EADDRINUSE`)
+  to a WebSocket client. **v1.3**: and `path`, where this server answers MCP over HTTP; an older host has none. **v1.5**: `tokenFile` is true when the file of FR-6 was written. A listen failure sends `{type:'discoveryServerError', code, message}` (e.g. `EADDRINUSE`)
   and leaves no server running.
 - **FR-1.3**: `{command:'discoveryServerStop'}` closes every client with code 1001, stops
   listening and sends `{type:'discoveryServerStopped'}`.
@@ -82,8 +83,9 @@ Checked in this order; the first failure answers the HTTP status and closes the 
   `#settings_lds_allowed_origins` (one per line), `#settings_lds_token` (read-only) with
   `#settings_lds_token_copy` and `#settings_lds_token_regenerate`, status `#settings_lds_status`.
 - **FR-4.3**: An out-of-range port is ignored (not saved), like the rest of the dashboard.
-- **FR-4.5** (v1.2): `#settings_lds_mcp_copy` copies `{"mcpServers": {"wisenet": {command, args, env}}}` with the token in
-  `WISENET_DISCOVERY_TOKEN`, and `WISENET_DISCOVERY_PORT` for a port other than 47711. Enabled only while the server runs and the
+- **FR-4.5** (v1.2, v1.5): `#settings_lds_mcp_copy` copies `{"mcpServers": {"wisenet": {command, args}}}`. Only when `mcp.tokenFile` is
+  not true (an older host, or the file could not be written), it adds `env` with the token in `WISENET_DISCOVERY_TOKEN`, and
+  `WISENET_DISCOVERY_PORT` for a port other than 47711; the hint then says that the text contains the token. Enabled only while the server runs and the
   host told its path; `#settings_lds_mcp_hint` says what to do otherwise (turn the server on, or update an older host).
 - **FR-4.6** (v1.3): `#settings_lds_mcp_http_copy` copies `{"mcpServers": {"wisenet": {type: "http", url, headers}}}` with the actual port and
   the token as `Authorization: Bearer`. Enabled only while the server runs and the host told `mcp.path`; otherwise

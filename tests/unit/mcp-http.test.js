@@ -82,7 +82,7 @@ async function startHost(t, { token = TOKEN } = {}) {
   };
   const serve = async (port, newToken) => {
     send({ command: 'discoveryServerStart', port, allowedOrigins: [ORIGIN], token: newToken });
-    return Number((await next(/"discoveryServerStarted","port":(\d+),"mcp":\{[^}]*"path":"\/mcp"\}/))[1]);
+    return Number((await next(/"discoveryServerStarted","port":(\d+),"mcp":\{[^}]*"path":"\/mcp"/))[1]);
   };
   send({ command: 'start', receivePort, sendPort: camera.address().port, broadcastAddress: '127.0.0.1' });
   await next(/"type":"device"/);

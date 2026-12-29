@@ -386,6 +386,8 @@ export const fr: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Activez d\'abord le serveur. Une appli d\'IA pourra ensuite lire la liste des caméras trouvées (MCP).',
   'settings.lds.mcpHint': 'Copie le chemin du programme et le jeton en JSON. Collez-le dans les réglages MCP de votre appli d\'IA. Recopiez-le après avoir régénéré le jeton ou mis à jour vers un autre dossier.',
   'settings.lds.mcpCopied': 'Copié. Il contient le jeton : ne le collez que dans votre appli d\'IA.',
+  'settings.lds.mcpHintNoToken': 'Copie le chemin du programme en JSON. Collez-le dans les réglages MCP de votre appli d\'IA. Ce serveur est trouvé automatiquement, même après avoir régénéré le jeton. Recopiez-le après une mise à jour vers un autre dossier.',
+  'settings.lds.mcpCopiedNoToken': 'Copié. Collez-le dans les réglages MCP de votre appli d\'IA.',
   'settings.lds.mcpHttp': 'Adresse MCP pour applis d\'IA',
   'settings.lds.mcpHttpHint': 'Pour les applis d\'IA qui utilisent une adresse (HTTP) au lieu d\'un programme. Fonctionne uniquement lorsque le navigateur est ouvert et que ce serveur est activé. Les applis web dans le cloud ne peuvent pas y accéder.',
 

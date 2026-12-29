@@ -139,7 +139,7 @@ function askLocalServer(query: string, headers: Record<string, string> = {}): Pr
 /** Starts an MCP server from the copied settings, as an AI app does. */
 function askMcpServer(settings: string): Promise<any> {
   const { command, args, env } = JSON.parse(settings).mcpServers.wisenet;
-  const child = spawn(command, args, { env: { ...process.env, ...env } });
+  const child = spawn(command, args, { env: { ...process.env, XDG_DATA_HOME: browser.dataHome, ...env } });
   return new Promise((resolve, reject) => {
     child.on('error', reject);
     child.on('exit', (code) => reject(new Error(`exited with ${code}`)));
@@ -186,13 +186,15 @@ test('TC-EXT-4: the local WebSocket server follows its setting', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { (window as any).copied = text; } } });
   });
   await mcp.click();
-  await expect(page.locator('#settings_lds_mcp_hint')).toContainText('Copied');
-  const answer = await askMcpServer(await page.evaluate(() => (window as any).copied));
+  await expect(page.locator('#settings_lds_mcp_hint')).toContainText('Copied. Paste it into the MCP settings');
+  const copied = await page.evaluate(() => (window as any).copied);
+  expect(copied).not.toContain(token); // it finds the server by itself
+  const answer = await askMcpServer(copied);
   expect(answer.source).toBe('browser extension');
   expect(answer.devices[0].name).toBe('XNV-TEST');
   const mcpHttp = page.locator('#settings_lds_mcp_http_copy');
   await mcpHttp.click();
-  await expect(page.locator('#settings_lds_mcp_http_hint')).toContainText('Copied');
+  await expect(page.locator('#settings_lds_mcp_http_hint')).toContainText('It contains the token');
   const overHttp = await askMcpAddress(await page.evaluate(() => (window as any).copied));
   expect(overHttp.source).toBe('browser extension');
   expect(overHttp.devices[0].name).toBe('XNV-TEST');

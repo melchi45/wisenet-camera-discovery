@@ -386,6 +386,8 @@ export const de: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Schalten Sie zuerst den Server ein. Eine KI-App kann dann die Liste der gefundenen Kameras lesen (MCP).',
   'settings.lds.mcpHint': 'Kopiert den Programmpfad und das Token als JSON. Fügen Sie es in die MCP-Einstellungen Ihrer KI-App ein. Kopieren Sie es erneut, wenn das Token neu erzeugt oder in einen neuen Ordner aktualisiert wurde.',
   'settings.lds.mcpCopied': 'Kopiert. Es enthält das Token: Fügen Sie es nur in Ihre KI-App ein.',
+  'settings.lds.mcpHintNoToken': 'Kopiert den Programmpfad als JSON. Fügen Sie es in die MCP-Einstellungen Ihrer KI-App ein. Dieser Server wird automatisch gefunden, auch wenn das Token neu erzeugt wurde. Kopieren Sie es nach einem Update in einen neuen Ordner erneut.',
+  'settings.lds.mcpCopiedNoToken': 'Kopiert. Fügen Sie es in die MCP-Einstellungen Ihrer KI-App ein.',
   'settings.lds.mcpHttp': 'MCP-Adresse für KI-Apps',
   'settings.lds.mcpHttpHint': 'Für KI-Apps, die statt eines Programms eine Adresse (HTTP) verwenden. Funktioniert nur, solange der Browser läuft und dieser Server eingeschaltet ist. Web-Apps in der Cloud können sie nicht erreichen.',
 

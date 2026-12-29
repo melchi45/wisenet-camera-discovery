@@ -69,7 +69,8 @@
 //   { type: "wsClose", connectionId, code, reason } the connection closed
 //   { type: "discoveryServerStarted", port, mcp }    listening (actual port); mcp: { command, args }
 //                                                    starts this program as an MCP server, and its
-//                                                    `path` is that of the MCP server over HTTP
+//                                                    `path` is that of the MCP server over HTTP;
+//                                                    `tokenFile`: the program finds the token itself
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
 //                                                    (e.g. code "EADDRINUSE")
@@ -996,7 +997,7 @@ function startDiscoveryServer(message: HostMessage) {
         console.error('The file for MCP servers could not be written: ' + err.message);
       }
     }
-    sendMessage({ type: 'discoveryServerStarted', port: actualPort, mcp: mcpSetup() });
+    sendMessage({ type: 'discoveryServerStarted', port: actualPort, mcp: { ...mcpSetup(), tokenFile: state.written !== null } });
   });
 }
 

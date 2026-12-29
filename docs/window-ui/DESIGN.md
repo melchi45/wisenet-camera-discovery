@@ -180,6 +180,7 @@
 | 2.63 | 2026-12-29 | Youngho Kim | SRS.md v3.35: new `modules/savedAccounts.ts` and `savedAccountLogin.ts`; see [`docs/saved-accounts/DESIGN.md`](../saved-accounts/DESIGN.md). `subscribeConnectionFailure()` takes several listeners. |
 | 2.64 | 2026-12-29 | Youngho Kim | SRS.md v3.36: `multiViewDialog.ts` has `perPage` (4 or 9) instead of `TILE_COUNT`, which the channel grid keeps; `pageStart()` in `multiView.ts`. The dialog's size rule in `control-panel.css` is as specific as the one for all dialogs, whose 900px won before. |
 | 2.65 | 2026-12-29 | Youngho Kim | SRS.md v3.37 (FR-12.11): `localDiscoveryServerSettings.ts` gains `buildMcpHttpConfig()`; both copy buttons come from `makeMcpCopy()`. New keys `settings.lds.mcpHttp` and `mcpHttpHint`. |
+| 2.66 | 2026-12-29 | Youngho Kim | SRS.md v3.38 (FR-12.11): `buildMcpConfig()` leaves out the token when `status.mcp.tokenFile` is true; the hint texts follow. |
 
 ## `src/shared-v2/` module structure
 

@@ -289,6 +289,8 @@ test('the file for MCP servers: there while the server listens, with its port an
   try {
     const port = await startServer(host);
     assert.deepStrictEqual(readLocalServer(), { port, token: TOKEN });
+    const started = () => host.messages.find((m) => m.type === 'discoveryServerStarted');
+    assert.strictEqual(started().mcp.tokenFile, true);
 
     host.messages.length = 0;
     await startServer(host, { port, token: 'another-token' });
@@ -309,6 +311,7 @@ test('the file for MCP servers: there while the server listens, with its port an
     host.messages.length = 0;
     await startServer(host, { token: '' });
     assert.strictEqual(fs.existsSync(localServerFile()), false);
+    assert.strictEqual(started().mcp.tokenFile, false);
 
     host.messages.length = 0;
     await startServer(host);
@@ -327,6 +330,8 @@ test('a file that cannot be written does not keep the server from starting', asy
   try {
     const port = await startServer(host);
     assert.strictEqual(await upgradeStatus(port, `/discover?token=${TOKEN}`, {}), 101);
+    // Settings then copies the token.
+    assert.strictEqual(host.messages.find((m) => m.type === 'discoveryServerStarted').mcp.tokenFile, false);
   } finally {
     await host.stop();
     fs.rmSync(folder);

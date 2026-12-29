@@ -41,6 +41,7 @@
 | 1.25 | 2026-12-29 | Youngho Kim | MCP tool `find_problems` (`src/nodejs/listProblems.ts`; the web page takes `DEFAULT_IP` from there). |
 | 1.26 | 2026-12-29 | Youngho Kim | The native host writes the port and token of its local server to a file of the user (`src/nodejs/localServerFile.ts`), which the MCP server reads: no token in the AI app's settings. |
 | 1.27 | 2026-12-29 | Youngho Kim | MCP over HTTP (ROADMAP F37, MCP-1): `native-host/mcpHttp.ts` answers `POST /mcp` on the local discovery server; `discoveryServerStarted` has `mcp.path`. See "Local programs". |
+| 1.28 | 2026-12-29 | Youngho Kim | `discoveryServerStarted`'s `mcp` has `tokenFile`: ⚙️ Settings copies MCP settings without the token when the host wrote it to the file. |
 
 ## Why this exists
 

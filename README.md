@@ -281,8 +281,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   port, protocol, subnet mask, gateway or password state. AI apps with MCP events can subscribe and are told by themselves. The Node.js server's
   webhook also reports changed settings (`device.changed`).
 - **Nine cameras at once** (ROADMAP F5, [PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)): the 2×2 view can switch to **3×3**, and its window is now as large as the screen height allows.
-- **No token to copy for AI apps** (ROADMAP F37, [PR #117](https://github.com/melchi45/wisenet-camera-discovery/pull/117)): the MCP server finds the extension's local server by itself, also after **Regenerate** or with another
-  port. Existing registrations with a token keep working. Run `install-host` again if you registered it from another folder.
+- **No token to copy for AI apps** (ROADMAP F37, [PR #117](https://github.com/melchi45/wisenet-camera-discovery/pull/117), [PR #119](https://github.com/melchi45/wisenet-camera-discovery/pull/119)): the MCP server finds the extension's local server by itself, also after **Regenerate** or with another
+  port. The settings that ⚙️ copies have no token any more; existing registrations with one keep working. Run `install-host` again if you registered it from another folder.
 - **MCP address for AI apps** (ROADMAP F37, MCP-1, [PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)): AI apps can also connect to `http://127.0.0.1:47711/mcp`, served by the extension while the
   browser runs, instead of starting a program. ⚙️ → **Local WebSocket discovery server** copies the settings, with the token. Off until that
   server is turned on. Run `install-host` once after updating. See [docs/mcp-server.md](docs/mcp-server.md#use-the-address-http).
