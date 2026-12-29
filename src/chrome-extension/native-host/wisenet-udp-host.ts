@@ -64,6 +64,9 @@
 //   { type: "discoveryServerError", code, message }  failed to listen
 //                                                    (e.g. code "EADDRINUSE")
 //
+// With the argument `--mcp` it is an MCP server for AI apps instead, and none
+// of these messages exist: see ../../nodejs/mcpServer.ts.
+//
 // Replies that aren't a scan response (RSA key exchange, password-apply,
 // etc. — see protocol.js's NON_SCAN_RESPONSE_MODES) are parsed and
 // silently dropped rather than relayed, since UdpResponse.parse() already
@@ -907,32 +910,43 @@ function handleMessage(message: HostMessage) {
   }
 }
 
-let inputBuffer = Buffer.alloc(0);
+function runNativeMessaging() {
+  let inputBuffer = Buffer.alloc(0);
 
-process.stdin.on('data', (chunk) => {
-  inputBuffer = Buffer.concat([inputBuffer, chunk]);
-  while (inputBuffer.length >= 4) {
-    const length = inputBuffer.readUInt32LE(0);
-    if (inputBuffer.length < 4 + length) {
-      break;
+  process.stdin.on('data', (chunk) => {
+    inputBuffer = Buffer.concat([inputBuffer, chunk]);
+    while (inputBuffer.length >= 4) {
+      const length = inputBuffer.readUInt32LE(0);
+      if (inputBuffer.length < 4 + length) {
+        break;
+      }
+      const body = inputBuffer.slice(4, 4 + length).toString('utf8');
+      inputBuffer = inputBuffer.slice(4 + length);
+      try {
+        handleMessage(JSON.parse(body));
+      } catch (err: any) {
+        sendError(err);
+      }
     }
-    const body = inputBuffer.slice(4, 4 + length).toString('utf8');
-    inputBuffer = inputBuffer.slice(4 + length);
-    try {
-      handleMessage(JSON.parse(body));
-    } catch (err: any) {
-      sendError(err);
-    }
-  }
-});
-
-// Chrome closes stdin when the extension disconnects the port.
-process.stdin.on('end', () => {
-  stopDiscovery();
-  stopDiscoveryServer(false);
-  wsConnections.forEach((ws) => {
-    try { ws.terminate(); } catch (err: any) { /* already gone */ }
   });
-  wsConnections.clear();
-  process.exit(0);
-});
+
+  // Chrome closes stdin when the extension disconnects the port.
+  process.stdin.on('end', () => {
+    stopDiscovery();
+    stopDiscoveryServer(false);
+    wsConnections.forEach((ws) => {
+      try { ws.terminate(); } catch (err: any) { /* already gone */ }
+    });
+    wsConnections.clear();
+    process.exit(0);
+  });
+}
+
+// `--mcp`: started by an AI app instead of the browser (ROADMAP F37). None of
+// the commands above can be reached then.
+if (process.argv.includes('--mcp')) {
+  // scripts/build.js fills in the version.
+  require('../../nodejs/mcpServer').runMcpServer(process.env.WISENET_HOST_VERSION ?? 'dev');
+} else {
+  runNativeMessaging();
+}

@@ -212,29 +212,14 @@ verified on. F16 is the same for NVRs, in the discovery views.
 
 ### F37. MCP server for the discovered cameras
 
-Let an AI app that speaks MCP (Model Context Protocol) ask for the cameras that the extension's UDP broadcast found, and
-for details of one.
+Done: a read-only MCP server on stdio with `list_devices`, `get_device` and `discover_devices`, in the native host (`--mcp`) and
+the npm package (`wisenet-discover --mcp`). Setup and limits:
+[native-host/README.md](src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps). Open:
 
-Feasible, but not in the extension alone: MCP servers are reached over stdio (the AI app starts them) or over HTTP, and a
-service worker can neither be started that way nor listen. The native host can do both parts:
-
-- **Suggested first version: stdio.** The host program gets an `--mcp` mode, which the AI app starts. It reads the devices from
-  the local WebSocket discovery server (`docs/local-ws-discovery-server/`) with its token. Without that server (browser
-  closed, or the setting off) it runs its own discovery round, as `wisenet-discover` does. Not both at once: two
-  programs on UDP port 7711 take answers from each other.
-- **Later, if wanted: HTTP** on the local server's port, with its existing checks (loopback only, `Host`, `Origin`, token), which
-  is what the MCP specification asks of local servers.
-- **Tools, read-only**: `list_devices`, `get_device` (by IP or MAC) and `discover_devices` (new broadcast, rate-limited). Discovery
-  gives name, IP, MAC, network settings, ports, URL and whether a password is set. The packet's password field must not be sent: use
-  `summarize()` (`src/nodejs/deviceSummary.ts`), not the raw device object.
-- Model, firmware, storage and recording setup need a login (the batch check, SRS FR-2.15). Passwords are not stored
-  (F11) and should not pass through an AI chat, so the first version leaves them out; giving the results of the last batch check
-  is a possible second step.
-- Device names come from the network and end up in front of an AI model: return them as data fields, without control characters,
-  and offer no tool that changes a device.
-
-Undecided: whether it is off until turned on in ⚙️ Settings; the MCP SDK or a small implementation of our own (the host
-is one bundled file); how people register it in their AI app; and whether the npm package gets the same command.
+- Model, firmware, storage and recording setup. They need a login; passwords are not stored (F11) and should not pass through
+  an AI chat. Possible: give the results of the last batch check (SRS FR-2.15).
+- HTTP on the local server's port, for apps that can't start a program. Undecided: whether there is demand.
+- An easier setup: today the path and the token are copied by hand.
 
 ## Maintenance
 

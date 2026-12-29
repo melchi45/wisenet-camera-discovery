@@ -618,3 +618,21 @@ ROADMAP F33, `src/nodejs/deviceChanges.ts` and `webhook.ts`, used by `examples/s
   answer reaches only one, so the background round can miss a device because a page asked at the same time.
 - **A failed round doesn't count as silent**, or unplugging the server's own cable would report every camera as gone.
 - Logs name the receiver's origin only: webhook paths often are the secret.
+
+## MCP server: a second process, and two protocol generations (2026-12-29)
+
+ROADMAP F37, `src/nodejs/mcpServer.ts` and `mcpDevices.ts`; the native host starts it with `--mcp`.
+
+- **The extension's host cannot be the MCP server itself**: the browser owns its stdin/stdout. The AI app starts a second
+  process, which asks the first one over the local WebSocket server.
+- **Never both on UDP port 7711 when it can be avoided**: with `reuseAddr` a unicast answer reaches only one socket. That is why
+  the local server is asked first, and why a result from an own broadcast has a `note`.
+- **Written without the MCP SDK**: three tools need about 200 lines, the npm package stays without dependencies and the host
+  stays one small file. Checked by hand against the official clients `@modelcontextprotocol/sdk` 1.32.3 and
+  `@modelcontextprotocol/client` 2.6.0 (default, `auto` and pinned 2026-07-28).
+- **MCP 2026-07-28 has no `initialize`**: each request carries its version in `_meta`. Most apps still use the handshake of
+  2025-11-25 and earlier, so both are answered, told apart per request by that `_meta` key.
+- **The local server does not say when its replay of known devices is done.** It answers an unknown request with an error after
+  the replay, so the client sends `{"type":"end-of-list"}` and takes the error as the end.
+- **Device names are untrusted text in front of an AI model**: control characters out, 200 characters at most, only in data
+  fields, and no tool that changes anything.
