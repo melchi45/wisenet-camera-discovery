@@ -182,6 +182,7 @@
 | 3.38 | 2026-12-29 | Youngho Kim | FR-12.11: the copied MCP settings have no token when the native host keeps it in a file, see `docs/local-ws-discovery-server/SRS.md` FR-4.5. |
 | 3.39 | 2026-12-29 | Youngho Kim | FR-4.12.1, FR-2.15: **Remember the account** is also in the connection card and stays as it was left ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-1). |
 | 3.40 | 2026-12-29 | Youngho Kim | Check of the saved accounts at the start: a line under the discovery list and a section in ⚙️ Settings, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-7). |
+| 3.41 | 2026-12-29 | Youngho Kim | FR-2.15: a click on a heading sorts the table. |
 
 ## Conventions
 
@@ -358,7 +359,10 @@
     - The last column shows it, or "Not available" / "No answer". A native host registered from an older folder can't pass pictures
       on: the cell says to run `install-host`. A multi-channel camera gives the picture it chooses; no channel is asked for.
     - Not in the CSV.
-  - **Export CSV**: `wisenet-device-check-YYYYMMDD-HHmmss.csv`, the checked devices with their MAC; cell rules of FR-2.11.
+  - **Sorting** (v3.41): a click on a heading, except Snapshot, sorts by that column, a second one the other way round. IP addresses go by
+    number, clocks by time. Devices without a value there are last both ways. Results that come in later do not move the rows. The
+    dialog opens in the list's order.
+  - **Export CSV**: `wisenet-device-check-YYYYMMDD-HHmmss.csv`, the checked devices with their MAC, in the table's order; cell rules of FR-2.11.
 - **FR-2.16** (v3.26, extension only): **Network test.** `#device_check_network` in the FR-2.15 dialog tests the selected
   devices without a login, so no password is needed and they stay selected.
   - Ports: HTTP 80, HTTPS 443, RTSP 554, and the port the device is listed with when it is another one.

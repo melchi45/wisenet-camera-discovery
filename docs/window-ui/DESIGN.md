@@ -183,6 +183,7 @@
 | 2.66 | 2026-12-29 | Youngho Kim | SRS.md v3.38 (FR-12.11): `buildMcpConfig()` leaves out the token when `status.mcp.tokenFile` is true; the hint texts follow. |
 | 2.67 | 2026-12-29 | Youngho Kim | SRS.md v3.39: `connectionPanel.ts` `subscribeLogin()`; `fetchDeviceLanguage()` and `noteDeviceInfo()` take the login; `bindRememberCheckbox()` in `savedAccounts.ts`. |
 | 2.68 | 2026-12-29 | Youngho Kim | SRS.md v3.40: new `modules/accountCheck.ts` and `accountCheckControl.ts`; `openDeviceCheck()`; `savedAccounts.loginFailed()` tells a locked device from a wrong password. |
+| 2.69 | 2026-12-29 | Youngho Kim | SRS.md v3.41: `sortBy()` in `deviceCheckDialog.ts`; the headings of `#device_check_table` are buttons. |
 
 ## `src/shared-v2/` module structure
 
