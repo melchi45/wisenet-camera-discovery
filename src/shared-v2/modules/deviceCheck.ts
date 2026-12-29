@@ -41,6 +41,12 @@ export interface ClockState {
   sync: string;
 }
 
+/** `value`: a JPEG as data URL. `oldHost`: the native host can't pass pictures on. */
+export type Snapshot = Item<string> | { state: 'oldHost' };
+
+/** Never rejects. */
+export type TakeSnapshot = (target: CheckTarget) => Promise<Snapshot>;
+
 export interface DeviceReadings {
   model: string;
   firmware: string;
@@ -48,6 +54,8 @@ export interface DeviceReadings {
   storage: Item<StorageState[]>;
   recording: Item<RecordingSetup[]>;
   clock: Item<ClockState>;
+  /** Only when asked for. */
+  snapshot?: Snapshot;
 }
 
 /** `noAccount`: not asked, no password was typed and none is saved. */
@@ -58,13 +66,16 @@ export type CheckResult =
   | { state: 'ok'; readings: DeviceReadings };
 
 export const MAX_PARALLEL = 4;
-/** For all requests to one device together. */
+/** For all requests to one device together, without the snapshot. */
 export const DEVICE_TIMEOUT_MS = 10000;
+/** Of its own: some cameras need 2.5 s for a picture. */
+export const SNAPSHOT_TIMEOUT_MS = 10000;
 
 export const DEVICE_INFO_URI = '/stw-cgi/system.cgi?msubmenu=deviceinfo&action=view';
 export const STORAGE_URI = '/stw-cgi/system.cgi?msubmenu=storageinfo&action=view';
 export const RECORDING_URI = '/stw-cgi/recording.cgi?msubmenu=general&action=view';
 export const DATE_URI = '/stw-cgi/system.cgi?msubmenu=date&action=view';
+export const SNAPSHOT_URI = '/stw-cgi/video.cgi?msubmenu=snapshot&action=view';
 
 type Json = Record<string, unknown>;
 
@@ -135,9 +146,23 @@ export function formatOffset(seconds: number): string {
 
 class TimeoutError extends Error {}
 
+async function snapshotInTime(target: CheckTarget, takeSnapshot: TakeSnapshot): Promise<Snapshot> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLate = new Promise<Snapshot>((resolve) => {
+    timer = setTimeout(() => resolve({ state: 'noAnswer' }), SNAPSHOT_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([takeSnapshot(target), tooLate]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** The device information first, alone: a wrong password is then tried once
  *  per device, not once per request, because devices lock the account. */
-export async function checkDevice(target: CheckTarget, request: DeviceRequest, timeoutMs = DEVICE_TIMEOUT_MS): Promise<CheckResult> {
+export async function checkDevice(
+  target: CheckTarget, request: DeviceRequest, timeoutMs = DEVICE_TIMEOUT_MS, takeSnapshot?: TakeSnapshot,
+): Promise<CheckResult> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => reject(new TimeoutError('timeout')), timeoutMs);
@@ -165,10 +190,11 @@ export async function checkDevice(target: CheckTarget, request: DeviceRequest, t
     const [storage, recording, clock] = await Promise.all([
       item(STORAGE_URI, parseStorage), item(RECORDING_URI, parseRecording), item(DATE_URI, parseClock),
     ]);
-    return {
-      state: 'ok',
-      readings: { model: text(info.Model), firmware: text(info.FirmwareVersion), serial: text(info.SerialNumber), storage, recording, clock },
+    const readings: DeviceReadings = {
+      model: text(info.Model), firmware: text(info.FirmwareVersion), serial: text(info.SerialNumber), storage, recording, clock,
     };
+    if (takeSnapshot !== undefined) readings.snapshot = await snapshotInTime(target, takeSnapshot);
+    return { state: 'ok', readings };
   } catch (error) {
     return { state: 'unreachable', detail: error instanceof Error && !(error instanceof TimeoutError) ? error.message : '' };
   } finally {
@@ -180,7 +206,7 @@ export async function checkDevice(target: CheckTarget, request: DeviceRequest, t
  *  other device is asked, and what was not finished is `stopped`. */
 export async function checkDevices(
   targets: CheckTarget[], request: DeviceRequest, signal: AbortSignal,
-  onResult: (target: CheckTarget, result: CheckResult) => void,
+  onResult: (target: CheckTarget, result: CheckResult) => void, takeSnapshot?: TakeSnapshot,
 ): Promise<void> {
   const queue = targets.slice();
   targets.forEach((target) => onResult(target, { state: 'waiting' }));
@@ -191,7 +217,7 @@ export async function checkDevices(
         continue;
       }
       onResult(target, { state: 'running' });
-      const result = await checkDevice(target, request);
+      const result = await checkDevice(target, request, DEVICE_TIMEOUT_MS, takeSnapshot);
       onResult(target, signal.aborted && result.state !== 'ok' ? { state: 'stopped' } : result);
     }
   };

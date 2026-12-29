@@ -849,6 +849,7 @@
         <form id="device_check_form" class="event-history-toolbar" autocomplete="off">
           <input type="text" id="device_check_user" value="admin" maxlength="100" required placeholder="User" aria-label="User" data-i18n-placeholder="connection.user" data-i18n-aria-label="connection.user">
           <input type="password" id="device_check_password" maxlength="100" required autocomplete="new-password" placeholder="Password" aria-label="Password" data-i18n-placeholder="connection.password" data-i18n-aria-label="connection.password">
+          <label title="Also take a picture from every selected device. The installation report then shows it." data-i18n-title="check.snapshotTitle"><input type="checkbox" id="device_check_snapshot"> <span data-i18n="check.snapshot">Snapshot</span></label>
           <button type="submit" id="device_check_start" data-i18n="check.start">Check</button>
           <!-- docs/saved-accounts/ -->
           <label class="account-remember"><input type="checkbox" id="device_check_remember"><span data-i18n="account.remember">Remember the account</span></label>
@@ -865,7 +866,7 @@
         <div id="device_check_message" class="dialog-message" role="status"></div>
         <div class="event-history-scroll">
           <table id="device_check_table" class="dialog-table">
-            <thead><tr><th><input type="checkbox" id="device_check_all" aria-label="Select all" data-i18n-aria-label="check.selectAll"></th><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="check.result">Result</th><th data-i18n="device.model">Model</th><th data-i18n="device.firmware">Firmware</th><th data-i18n="device.serial">Serial</th><th data-i18n="check.storage">Storage</th><th data-i18n="check.recording">Recording setup (normal / event)</th><th data-i18n="check.clock">Clock difference from this PC</th><th data-i18n="network.column">Network</th></tr></thead>
+            <thead><tr><th><input type="checkbox" id="device_check_all" aria-label="Select all" data-i18n-aria-label="check.selectAll"></th><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="check.result">Result</th><th data-i18n="device.model">Model</th><th data-i18n="device.firmware">Firmware</th><th data-i18n="device.serial">Serial</th><th data-i18n="check.storage">Storage</th><th data-i18n="check.recording">Recording setup (normal / event)</th><th data-i18n="check.clock">Clock difference from this PC</th><th data-i18n="network.column">Network</th><th data-i18n="check.snapshot">Snapshot</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>

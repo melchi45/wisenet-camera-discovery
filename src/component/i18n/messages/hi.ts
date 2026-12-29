@@ -319,6 +319,8 @@ export const hi: Record<MessageKey, string> = {
   'check.hint': 'इस खाते से चुने गए सभी डिवाइस में लॉगिन करता है। पासवर्ड सहेजा नहीं जाता और डिवाइस की कोई सेटिंग नहीं बदली जाती।',
   'check.start': 'जाँचें',
   'check.selectAll': 'सभी चुनें',
+  'check.snapshot': 'स्नैपशॉट',
+  'check.snapshotTitle': 'चुने गए हर डिवाइस से एक तस्वीर भी लेता है। यह इंस्टॉलेशन रिपोर्ट में दिखती है।',
   'check.result': 'परिणाम',
   'check.storage': 'स्टोरेज',
   'check.recording': 'रिकॉर्डिंग सेटिंग (सामान्य / इवेंट)',

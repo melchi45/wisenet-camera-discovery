@@ -319,6 +319,8 @@ export const cs: Record<MessageKey, string> = {
   'check.hint': 'Přihlásí se tímto účtem ke všem vybraným zařízením. Heslo se neukládá a nastavení zařízení se nemění.',
   'check.start': 'Zkontrolovat',
   'check.selectAll': 'Vybrat vše',
+  'check.snapshot': 'Snímek',
+  'check.snapshotTitle': 'Pořídí také snímek z každého vybraného zařízení. Zobrazí se v instalační zprávě.',
   'check.result': 'Výsledek',
   'check.storage': 'Úložiště',
   'check.recording': 'Nastavení záznamu (běžný / událost)',

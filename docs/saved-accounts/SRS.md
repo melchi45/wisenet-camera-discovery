@@ -9,7 +9,7 @@ Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 
 ## FR-1: Saving
 
-- The **Check devices** dialog (window-ui SRS FR-2.15) has a checkbox **Remember the account**, off each time the page is loaded.
+- The **Check devices** dialog (window-ui SRS FR-2.15) has a checkbox **Remember the account**, off each time the dialog opens.
   The text above it says what is saved and where.
 - With it on, the typed account is saved for every device that answered **OK**; never for one that answered 401, 490 or not at all.
 - One account per device, by **MAC address**, not by IP address: another device at that address must not get the login. Without
@@ -30,7 +30,7 @@ Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 ## FR-3: Check devices
 
 - A typed password goes first, for all selected devices. With an empty password each device is checked with its saved account;
-  one without gets **No saved account** and is not asked.
+  one without gets **No saved account** and is not asked. The same account takes the optional snapshot.
 - 🔑 beside the name: this device has a usable saved account.
 
 ## FR-4: Connect, camera tour, 2×2 view

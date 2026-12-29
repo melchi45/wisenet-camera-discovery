@@ -5,6 +5,8 @@ export interface DeviceDetails {
   model: string;
   firmware: string;
   serial: string;
+  /** JPEG as data URL, only after "Check devices" with Snapshot (FR-2.15). */
+  snapshot?: string;
 }
 
 export interface ReportRow {
@@ -31,7 +33,7 @@ export interface ReportTexts {
   detailsHint: string;
   headers: {
     name: string; ip: string; mac: string; port: string; model: string;
-    firmware: string; serial: string; site: string; checks: string; note: string;
+    firmware: string; serial: string; site: string; checks: string; note: string; snapshot: string;
   };
 }
 
@@ -47,8 +49,15 @@ export function rememberDeviceDetails(ip: string, macAddress: unknown, details: 
   if (ip === '' || details.model === '') return;
   const entry = { ip, mac: mac(macAddress), details };
   const index = known.findIndex((other) => (entry.mac !== '' && other.mac !== '' ? other.mac === entry.mac : other.ip === ip));
-  if (index === -1) known.push(entry);
-  else known[index] = entry;
+  if (index === -1) {
+    known.push(entry);
+    return;
+  }
+  // Connecting tells no picture. The serial number, because without a MAC
+  // the address may belong to another device by now.
+  const { snapshot, serial } = known[index].details;
+  if (details.snapshot === undefined && snapshot !== undefined && serial === details.serial) entry.details = { ...details, snapshot };
+  known[index] = entry;
 }
 
 /** By MAC. By IP only when the connected device told no MAC: the address may
@@ -102,6 +111,7 @@ th { background: #eee; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
 td.issue { color: #a32100; }
+td img { display: block; width: 180px; }
 .nowrap { white-space: nowrap; }
 .hint { color: #555; font-size: 12px; }
 @media print { body { margin: 0; font-size: 11px; } th { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
@@ -110,6 +120,9 @@ td.issue { color: #a32100; }
 export function buildReportHtml(rows: ReportRow[], texts: ReportTexts): string {
   const { headers } = texts;
   const cell = (text: string, className = '') => `<td${className === '' ? '' : ` class="${className}"`}>${escapeHtml(text)}</td>`;
+  const withSnapshots = rows.some((row) => row.details?.snapshot !== undefined);
+  const picture = (row: ReportRow) => (row.details?.snapshot === undefined ? '<td></td>'
+    : `<td><img src="${escapeHtml(row.details.snapshot)}" alt="${escapeHtml(row.name)}"></td>`);
   const body = rows.map((row, index) => '<tr>' + [
     cell(String(index + 1)),
     cell(row.name),
@@ -122,15 +135,16 @@ export function buildReportHtml(rows: ReportRow[], texts: ReportTexts): string {
     cell(row.site),
     cell(row.issues.join(', '), row.issues.length > 0 ? 'issue' : ''),
     cell(row.note),
+    withSnapshots ? picture(row) : '',
   ].join('') + '</tr>').join('\n');
   const head = ['#', headers.name, headers.ip, headers.mac, headers.port, headers.model, headers.firmware,
-    headers.serial, headers.site, headers.checks, headers.note];
+    headers.serial, headers.site, headers.checks, headers.note, ...(withSnapshots ? [headers.snapshot] : [])];
   const needsAttention = rows.some((row) => row.issues.length > 0);
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(texts.lang)}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(texts.title)}</title>
 <style>${STYLE}</style>

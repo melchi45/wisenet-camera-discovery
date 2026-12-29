@@ -319,6 +319,8 @@ export const ptBR: Record<MessageKey, string> = {
   'check.hint': 'Entra em todos os dispositivos selecionados com esta conta. A senha não é salva e nenhuma configuração dos dispositivos é alterada.',
   'check.start': 'Verificar',
   'check.selectAll': 'Selecionar tudo',
+  'check.snapshot': 'Instantâneo',
+  'check.snapshotTitle': 'Também captura uma imagem de cada dispositivo selecionado. O relatório de instalação a mostra.',
   'check.result': 'Resultado',
   'check.storage': 'Armazenamento',
   'check.recording': 'Configuração de gravação (normal / evento)',

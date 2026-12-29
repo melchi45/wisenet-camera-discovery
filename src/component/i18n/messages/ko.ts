@@ -321,6 +321,8 @@ export const ko: Record<MessageKey, string> = {
   'check.hint': '선택한 모든 장치에 이 계정으로 로그인합니다. 비밀번호는 저장하지 않으며 장치 설정은 바꾸지 않습니다.',
   'check.start': '점검',
   'check.selectAll': '모두 선택',
+  'check.snapshot': '스냅샷',
+  'check.snapshotTitle': '선택한 모든 장치에서 사진도 한 장씩 가져옵니다. 설치 보고서에 표시됩니다.',
   'check.result': '결과',
   'check.storage': '저장장치',
   'check.recording': '녹화 설정 (일반 / 이벤트)',

@@ -270,6 +270,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **The channels of one camera in the video panel** (ROADMAP F38, [PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)): **Several channels** beside Channel now shows them there, four on a page,
   instead of in a dialog. Click a channel to use the controls on it; double-click to enlarge it, Esc to go back. Play, Stop, Pause and
   Resume work on the selected channel or on all shown. Connect opens the channels again when they were open the last time. Live only.
+- **Snapshots in the installation report** (ROADMAP F15, [PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)): tick **Snapshot** in **Check devices**, and **Report** shows a small picture of every
+  device that was checked. Needs the native host of this version: run `install-host` again if you registered it from another folder.
 - **Saved device accounts** (ROADMAP F11, [PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), extension only): **Check devices** → **Remember the account** saves the account of
   every device where the login worked, encrypted, with the key in a file on this computer. Check devices with an empty password, Connect,
   the camera tour and the 2×2 view then use each camera's own account. A refused one is not tried again. Run `install-host` once after updating.
@@ -467,7 +469,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |
 | [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls (unconfirmed); refresh interval | Proposed |
 | [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Setting it (needs F1's confirmation flow) | 🔶 Shown by the device check, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)); setting proposed |
-| [F15](ROADMAP.md#f15-installation-report) | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | Snapshot | 🔶 Report done, v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)); snapshot proposed |
+| F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.5 ([PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)) |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |

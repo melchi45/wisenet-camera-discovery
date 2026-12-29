@@ -13,6 +13,8 @@ declare var chrome: any;
 declare var socket: any;
 
 interface Pending {
+  /** Base64 text that came before the answer itself. */
+  parts: string[];
   receive(message: any): void;
   reject(error: Error): void;
 }
@@ -31,6 +33,15 @@ export class NativeHttp {
     );
   }
 
+  /** Like get(), with the body in base64. */
+  getBinary(url: string, username: string, password: string): Promise<HttpAnswer> {
+    return this.send({ command: 'httpRequest', method: 'GET', url, username, password, responseType: 'base64' }, 'httpResponse', (message, parts) => {
+      // An older host sends the picture as broken UTF-8 text.
+      if (message.bodyEncoding !== 'base64') throw new OldHostError('no base64 body');
+      return { status: Number(message.status), body: parts.join('') + String(message.body ?? '') };
+    });
+  }
+
   /** Whether the TCP ports accept a connection. */
   probe(host: string, ports: number[]): Promise<PortAnswer[]> {
     return this.send({ command: 'tcpProbe', host, ports }, 'tcpProbeResult', (message) => (Array.isArray(message.ports) ? message.ports : []));
@@ -46,13 +57,22 @@ export class NativeHttp {
       { username: String(message.username), password: String(message.password) }));
   }
 
-  private send<T>(command: object, answerType: string, read: (message: any) => T): Promise<T> {
+  private send<T>(command: object, answerType: string, read: (message: any, parts: string[]) => T): Promise<T> {
     return new Promise((resolve, reject) => {
       const requestId = `deviceCheck-${++counter}`;
+      const parts: string[] = [];
       this.pending.set(requestId, {
+        parts,
         receive: (message) => {
-          if (message.type === answerType) resolve(read(message));
-          else reject(new Error(String(message.message ?? '')));
+          if (message.type !== answerType) {
+            reject(new Error(String(message.message ?? '')));
+            return;
+          }
+          try {
+            resolve(read(message, parts));
+          } catch (error) {
+            reject(error);
+          }
         },
         reject,
       });
@@ -82,6 +102,10 @@ export class NativeHttp {
       }
       const pending = this.pending.get(message?.requestId);
       if (pending === undefined) return;
+      if (message.type === 'httpResponsePart') {
+        pending.parts.push(String(message.data));
+        return;
+      }
       this.pending.delete(message.requestId);
       pending.receive(message);
     });

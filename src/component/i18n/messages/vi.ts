@@ -319,6 +319,8 @@ export const vi: Record<MessageKey, string> = {
   'check.hint': 'Đăng nhập vào mọi thiết bị đã chọn bằng tài khoản này. Mật khẩu không được lưu và không có cài đặt nào của thiết bị bị thay đổi.',
   'check.start': 'Kiểm tra',
   'check.selectAll': 'Chọn tất cả',
+  'check.snapshot': 'Ảnh chụp',
+  'check.snapshotTitle': 'Đồng thời lấy một ảnh từ mỗi thiết bị đã chọn. Báo cáo lắp đặt sẽ hiển thị ảnh đó.',
   'check.result': 'Kết quả',
   'check.storage': 'Bộ nhớ',
   'check.recording': 'Cài đặt ghi hình (thường / sự kiện)',

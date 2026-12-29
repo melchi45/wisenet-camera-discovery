@@ -70,9 +70,11 @@ test('TC-SA-3: the check uses each device\'s own account; without one it is not 
   await row(page, 2).locator('input').check();
   await expect(page.locator('#device_check_password')).toHaveAttribute('required', '');
   await page.locator('#device_check_all').check();
+  await page.locator('#device_check_snapshot').check(); // with the same account
   await page.locator('#device_check_start').click();
   await expect(row(page, 1).locator('td').nth(4)).toHaveText('XNV-10.0.0.1');
   await expect(row(page, 2).locator('td').nth(3)).toHaveText('No saved account');
+  expect((await login(page)).some(({ url }) => url.includes('msubmenu=snapshot'))).toBe(true);
   expect(await usersAt(page, 1)).toEqual(['user1/pw-1']);
   expect(await usersAt(page, 2)).toEqual([]);
 

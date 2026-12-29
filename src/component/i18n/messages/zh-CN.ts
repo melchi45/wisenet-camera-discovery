@@ -319,6 +319,8 @@ export const zhCN: Record<MessageKey, string> = {
   'check.hint': '使用此账户登录所有选中的设备。不会保存密码，也不会更改设备设置。',
   'check.start': '检查',
   'check.selectAll': '全选',
+  'check.snapshot': '快照',
+  'check.snapshotTitle': '同时从每台选中的设备获取一张图片，并显示在安装报告中。',
   'check.result': '结果',
   'check.storage': '存储',
   'check.recording': '录像设置（普通 / 事件）',

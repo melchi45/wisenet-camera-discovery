@@ -4,7 +4,8 @@
 import { onLocaleChanged, t, translateElement } from '../../component/i18n/i18n';
 import { toCsv } from '../../nodejs/csv';
 import {
-  checkDevices, formatOffset, type CheckResult, type CheckTarget, type ClockState, type Item, type RecordingSetup, type StorageState,
+  checkDevices, formatOffset, SNAPSHOT_URI,
+  type CheckResult, type CheckTarget, type ClockState, type Item, type RecordingSetup, type Snapshot, type StorageState,
 } from './deviceCheck';
 import { setupDialog, type DialogController } from './dialog';
 import { csvFileName, downloadCsv } from './discoveryExport';
@@ -13,6 +14,7 @@ import { NativeHttp } from './nativeHttp';
 import { OldHostError, portsText, testNetwork, type NetworkResult } from './networkTest';
 import { onSavedAccountsChanged, savedAccounts, type Account } from './savedAccounts';
 import { isIpv4 } from './savedDevices';
+import { shrinkPicture } from './snapshot';
 
 declare var IS_EXTENSION: boolean;
 
@@ -27,6 +29,7 @@ interface Entry {
 }
 
 const NETWORK_CELL = 10;
+const SNAPSHOT_CELL = 11;
 
 let dialog: DialogController;
 let entries: Entry[] = [];
@@ -84,6 +87,19 @@ function networkText({ target, network }: Entry): { text: string; title: string 
   }
 }
 
+function renderSnapshot({ target, result, row }: Entry): void {
+  const cell = row.cells[SNAPSHOT_CELL];
+  const snapshot = result?.state === 'ok' ? result.readings.snapshot : undefined;
+  if (snapshot?.state === 'ok') {
+    const picture = document.createElement('img');
+    picture.src = snapshot.value;
+    picture.alt = `${target.name} ${target.ip}`;
+    cell.replaceChildren(picture);
+  } else {
+    cell.textContent = snapshot === undefined ? '' : snapshot.state === 'oldHost' ? t('network.oldHost') : itemText(snapshot, String);
+  }
+}
+
 function renderEntry(entry: Entry): void {
   resultCells(entry.result).forEach((text, index) => { entry.row.cells[index + 3].textContent = text; });
   entry.row.cells[3].title = resultText(entry.result).title;
@@ -91,6 +107,7 @@ function renderEntry(entry: Entry): void {
   const network = networkText(entry);
   entry.row.cells[NETWORK_CELL].textContent = network.text;
   entry.row.cells[NETWORK_CELL].title = network.title;
+  renderSnapshot(entry);
 }
 
 /** Why an account could not be saved; '' when nothing failed. */
@@ -103,7 +120,7 @@ function renderControls(): void {
   const all = input('device_check_all');
   all.checked = selected > 0 && selected === entries.length;
   all.indeterminate = selected > 0 && selected < entries.length;
-  [all, input('device_check_user'), input('device_check_password'), ...entries.map((entry) => entry.checkbox)]
+  [all, input('device_check_user'), input('device_check_password'), input('device_check_snapshot'), ...entries.map((entry) => entry.checkbox)]
     .forEach((control) => { control.disabled = run !== null; });
   input('device_check_password').required = !entries.some((entry) => entry.checkbox.checked && savedAccounts.has(entry.target.mac));
   input('device_check_remember').disabled = run !== null;
@@ -133,6 +150,16 @@ function renderMessage(): void {
 function deviceUrl(target: CheckTarget, uri: string): string {
   const port = Number(target.port);
   return `${target.protocol === 'https' ? 'https' : 'http'}://${target.ip}${port > 0 && port <= 65535 ? ':' + port : ''}${uri}`;
+}
+
+async function takeSnapshot(http: NativeHttp, target: CheckTarget, username: string, password: string): Promise<Snapshot> {
+  try {
+    const answer = await http.getBinary(deviceUrl(target, SNAPSHOT_URI), username, password);
+    const value = answer.status === 200 ? await shrinkPicture(answer.body) : undefined;
+    return value === undefined ? { state: 'unavailable' } : { state: 'ok', value };
+  } catch (error) {
+    return { state: error instanceof OldHostError ? 'oldHost' : 'noAnswer' };
+  }
 }
 
 async function start(): Promise<void> {
@@ -175,12 +202,16 @@ async function start(): Promise<void> {
         saving.push(savedAccounts.save(target.mac, { username, password }).then((saved) => { if (!saved) throw new Error(t('account.noMac')); }));
       }
       if (result.state === 'ok') {
-        rememberDeviceDetails(target.ip, target.mac, result.readings); // FR-2.14
+        const { model, firmware, serial, snapshot } = result.readings;
+        rememberDeviceDetails(target.ip, target.mac, {
+          model, firmware, serial, ...(snapshot?.state === 'ok' ? { snapshot: snapshot.value } : {}),
+        }); // FR-2.14
       }
       renderEntry(entry);
       if (result.state !== 'waiting' && result.state !== 'running') current.done++;
       renderMessage();
     },
+    input('device_check_snapshot').checked ? (target) => takeSnapshot(current.http, target, accounts.get(target)!.username, accounts.get(target)!.password) : undefined,
   );
   current.http.close();
   const failed = (await Promise.allSettled(saving)).filter((outcome) => outcome.status === 'rejected');
@@ -262,7 +293,7 @@ function createEntry(target: CheckTarget): Entry {
   key.hidden = true;
   row.insertCell().append(target.name, key);
   row.insertCell().textContent = target.ip;
-  for (let i = 0; i < 8; i++) row.insertCell();
+  for (let i = 0; i < 9; i++) row.insertCell();
   return { target, checkbox, row, key };
 }
 
@@ -277,7 +308,7 @@ function open(targets: CheckTarget[]): void {
 }
 
 function exportCsv(): void {
-  const headers = Array.from(document.querySelectorAll('#device_check_table thead th'), (th) => th.textContent!).slice(1);
+  const headers = Array.from(document.querySelectorAll('#device_check_table thead th'), (th) => th.textContent!).slice(1, SNAPSHOT_CELL); // a picture is no text
   const rows = entries.filter(hasResult).map((entry) =>
     [entry.target.name, entry.target.ip, entry.target.mac, ...resultCells(entry.result), networkText(entry).text]);
   downloadCsv(csvFileName('wisenet-device-check', new Date()), toCsv([...headers.slice(0, 2), t('list.macAddress'), ...headers.slice(2)], rows));
