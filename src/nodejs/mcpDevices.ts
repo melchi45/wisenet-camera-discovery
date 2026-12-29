@@ -3,6 +3,7 @@
 import type { UDPDiscoveryOptions, WisenetDevice } from './types/udpDiscovery';
 import type { DeviceSummary } from './deviceSummary';
 import type { ListProblem } from './listProblems';
+import type { LocalServer } from './localServerFile';
 
 const { UDPDiscovery } = require('./udpDiscovery');
 const { summarize } = require('./deviceSummary');
@@ -23,6 +24,8 @@ export type McpDevicesOptions = {
   /** Of the extension's local WebSocket discovery server (⚙️ Settings). */
   token?: string;
   port?: number;
+  /** Asked before each use when there is no `token`: the browser can start later, or change it. */
+  localServer?: () => LocalServer | null;
   discovery?: UDPDiscoveryOptions;
   /** How long to collect answers to a broadcast. */
   roundMs?: number;
@@ -103,6 +106,11 @@ class McpDevices {
     return devices;
   }
 
+  private server(): LocalServer | null {
+    const { token, port = DEFAULT_PORT, localServer } = this.options;
+    return token ? { token, port } : localServer?.() ?? null;
+  }
+
   private sharedRound(): Promise<WisenetDevice[]> {
     this.running ??= this.round().finally(() => { this.running = null; });
     return this.running;
@@ -112,9 +120,9 @@ class McpDevices {
     if (this.last === null || Date.now() - this.last.at > maxAge) {
       this.last = { devices: await this.sharedRound(), at: Date.now() };
     }
-    const note = this.options.token
+    const note = this.server() !== null
       ? 'The extension\'s local discovery server did not answer (browser closed, server turned off, or wrong token or port), so this program sent its own broadcast.'
-      : 'This program sent its own broadcast. If the browser extension is running, it can take some of the answers: set WISENET_DISCOVERY_TOKEN to use its list instead.';
+      : 'This program sent its own broadcast. If the browser extension is running, it can take some of the answers: turn on its local discovery server (Settings) to use its list instead.';
     return { source: 'own broadcast', note, devices: this.clean(this.last.devices) };
   }
 
@@ -138,13 +146,13 @@ class McpDevices {
    *  the extension knew before the broadcast are left out; it is told whether
    *  there was one. */
   private answersFromExtension(broadcast: boolean, onlyNew?: (sent: boolean) => void): Promise<WisenetDevice[] | null> {
-    const { token } = this.options;
-    if (!token) return Promise.resolve(null);
+    const server = this.server();
+    if (server === null) return Promise.resolve(null);
     return new Promise((resolve) => {
       const devices = new Map<string, WisenetDevice>();
       let sent = false;
       // Node.js' own client: the npm package has no dependency.
-      const socket = new (globalThis as any).WebSocket(`ws://127.0.0.1:${this.options.port ?? DEFAULT_PORT}/discover?token=${encodeURIComponent(token)}`);
+      const socket = new (globalThis as any).WebSocket(`ws://127.0.0.1:${server.port}/discover?token=${encodeURIComponent(server.token)}`);
       const finish = (ok: boolean) => {
         clearTimeout(timer);
         socket.onmessage = socket.onclose = socket.onerror = null;

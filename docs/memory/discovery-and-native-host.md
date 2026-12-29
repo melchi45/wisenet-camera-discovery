@@ -669,7 +669,7 @@ ROADMAP F39, `src/nodejs/deviceChanges.ts`, `mcpWatch.ts` and `mcpEvents.ts`.
 
 ## MCP over HTTP in the browser's host (2026-12-29)
 
-ROADMAP F37 (MCP-1), `src/chrome-extension/native-host/mcpHttp.ts`, spec in `docs/local-ws-discovery-server/SRS.md` FR-6.
+ROADMAP F37 (MCP-1), `src/chrome-extension/native-host/mcpHttp.ts`, spec in `docs/local-ws-discovery-server/SRS.md` FR-7.
 
 - **It has its own device source, not `McpDevices`**: that one would connect to its own process, or open a second socket on UDP port 7711 and
   take answers from the first.
@@ -679,3 +679,14 @@ ROADMAP F37 (MCP-1), `src/chrome-extension/native-host/mcpHttp.ts`, spec in `doc
   still get their 1001.
 - Checked with `@modelcontextprotocol/sdk` 1.32.3, `@modelcontextprotocol/client` 2.6.0 (default, `auto`, pinned 2026-07-28, events by push) and
   Claude Code (`claude mcp get`: Connected).
+
+## Token file: found by the MCP server itself (2026-12-29)
+
+ROADMAP F37, local-ws-discovery-server SRS FR-6, `src/nodejs/localServerFile.ts`.
+
+- **The MCP server cannot make a token**: it is what the extension's server accepts. So the host leaves port and token in a user file.
+- **Read before each use, not at the start**: an AI app starts the MCP server once per session, often before the browser.
+- **Removed only by the host that wrote it.** Chrome and Edge each have a host, and the second one must not take away the first one's file.
+- **Tests that start the local server or an MCP server need `tests/unit/temp-home.js`.** Otherwise they replace the developer's own
+  file, or find the developer's running extension and its cameras.
+- ⚙️ **Copy** still puts the token into the settings: the page cannot tell whether the MCP program that will run is new enough.

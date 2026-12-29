@@ -139,8 +139,7 @@ By hand, with the full path of your own folder. Many apps use this form; the fil
   "mcpServers": {
     "wisenet": {
       "command": "C:\\WisenetIPInstaller\\native-host\\wisenet-udp-host.exe",
-      "args": ["--mcp"],
-      "env": { "WISENET_DISCOVERY_TOKEN": "the token from Settings" }
+      "args": ["--mcp"]
     }
   }
 }
@@ -148,7 +147,9 @@ By hand, with the full path of your own folder. Many apps use this form; the fil
 
 Without the `.exe` (the zip without `-windows`, macOS, Linux): `"command": "node"`, `"args": ["<full path>/wisenet-udp-host.js", "--mcp"]`.
 
-Without the token the server and the browser take answers from each other, so either list can miss devices. After moving the folder or
+The server finds the token by itself after v1.5.4, in `WisenetIPInstaller/local-server.json` in your own data folder; the host writes it
+while **Enable server** is on. With v1.5.4 or older add `"env": { "WISENET_DISCOVERY_TOKEN": "the token from Settings" }`. Without
+**Enable server** the MCP server and the browser take answers from each other, so either list can miss devices. After moving the folder or
 updating to a new one, change the path in the AI app too.
 
 The host that the browser runs also serves MCP over HTTP, at `http://127.0.0.1:47711/mcp` with the token (not in v1.5.4 and older). **Copy** beside

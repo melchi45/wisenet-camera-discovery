@@ -16,7 +16,8 @@
 | 1.0 | 2026-12-23 | Youngho Kim | Initial SRS. |
 | 1.1 | 2026-12-23 | Youngho Kim | Added FR-5 (GitHub Pages client, window-ui FR-1.7). |
 | 1.2 | 2026-12-29 | Youngho Kim | FR-1.2: the host tells how to start it as an MCP server. Added FR-4.5: copy the MCP settings (ROADMAP F37). |
-| 1.3 | 2026-12-29 | Youngho Kim | Added FR-6 (MCP over HTTP at `/mcp`, ROADMAP F37 MCP-1) and FR-4.6 (copy its settings). FR-1.2: `mcp.path`. FR-2.7 names the exception. |
+| 1.3 | 2026-12-29 | Youngho Kim | Added FR-6: a file with the port and token, for MCP servers on this computer. |
+| 1.4 | 2026-12-29 | Youngho Kim | Added FR-7 (MCP over HTTP at `/mcp`, ROADMAP F37 MCP-1) and FR-4.6 (copy its settings). FR-1.2: `mcp.path`. FR-2.7 names the exception. |
 
 ## FR-1: Native host server
 
@@ -54,7 +55,7 @@ Checked in this order; the first failure answers the HTTP status and closes the 
   (constant-time compare) → 401. An empty configured token rejects every such client.
 - **FR-2.5**: 16 clients already connected → 503.
 - **FR-2.6**: Client messages are limited to 4096 bytes.
-- **FR-2.7**: Nothing other than FR-1.5..FR-1.8 and FR-6 is reachable over this server.
+- **FR-2.7**: Nothing other than FR-1.5..FR-1.8 and FR-7 is reachable over this server.
 
 ## FR-3: Extension control (`background.ts`)
 
@@ -96,23 +97,38 @@ Checked in this order; the first failure answers the HTTP status and closes the 
   messages, and sends `start-discovery` for Start Discovery.
 - **FR-5.2**: The server needs no change for it. A different port is reached with `?wsport=`.
 
-## FR-6: MCP over HTTP (v1.3)
+## FR-6: File for MCP servers (v1.3)
+
+So that an AI app's settings need no token (`src/nodejs/localServerFile.ts`).
+
+- **FR-6.1**: When the server listens and its token is not empty, the host writes `{port, token}` (the actual port) to
+  `WisenetIPInstaller/local-server.json` in the user's own data folder: `%LOCALAPPDATA%`, `~/Library/Application Support`, or
+  `$XDG_DATA_HOME`/`~/.local/share`. It replaces the file in one step. macOS/Linux: only the user can read it (0600).
+- **FR-6.2**: The host removes the file when the server stops, restarts or ends with the host, but only if it still has this
+  server's port and token. A host whose port is in use writes nothing.
+- **FR-6.3**: A file that cannot be written does not keep the server from starting; the host says so on stderr, without the token.
+- **FR-6.4**: The MCP server reads the file before each use, so a server that is turned on later, or gets a new token or port, is found
+  without a restart. `WISENET_DISCOVERY_TOKEN` (with `WISENET_DISCOVERY_PORT`) is used instead when it is set.
+- **FR-6.5**: A missing or unusable file, or one left by a host that was killed, means an own broadcast, as without a token.
+- **FR-6.6**: The checks of FR-2 are unchanged.
+
+## FR-7: MCP over HTTP (v1.4)
 
 The tools, events and protocol answers are those of the stdio server (`docs/mcp-server.md`). This is only the transport: "Streamable
 HTTP" of MCP 2026-07-28, and of 2025-03-26 to 2025-11-25 without sessions.
 
-- **FR-6.1**: `POST /mcp` with `Content-Type: application/json` (else 415) and one JSON-RPC message of at most 64 KiB (else 413). Other methods
+- **FR-7.1**: `POST /mcp` with `Content-Type: application/json` (else 415) and one JSON-RPC message of at most 64 KiB (else 413). Other methods
   get 405 with `Allow: POST`: there is no listening stream and no session. No CORS headers.
-- **FR-6.2**: Checked before that, in this order: path (`/discover` 426, any other 404), `Host` as in FR-2.2 and `Origin` as in FR-2.3 (403), then
+- **FR-7.2**: Checked before that, in this order: path (`/discover` 426, any other 404), `Host` as in FR-2.2 and `Origin` as in FR-2.3 (403), then
   the token in `Authorization: Bearer` (401). **The token is needed also with an allowed `Origin`**, and `?token=` is not read. An empty
   configured token refuses everybody.
-- **FR-6.3**: A request is answered with one JSON object, a notification with 202 and no body. `events/stream` is answered with
+- **FR-7.3**: A request is answered with one JSON object, a notification with 202 and no body. `events/stream` is answered with
   `text/event-stream`, which lasts until the client closes the connection; that ends the subscription.
-- **FR-6.4**: With MCP 2026-07-28 the headers `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call`, `Mcp-Name` (also in its Base64 form) have to
+- **FR-7.4**: With MCP 2026-07-28 the headers `MCP-Protocol-Version`, `Mcp-Method` and, for `tools/call`, `Mcp-Name` (also in its Base64 form) have to
   repeat the body, else 400 with error -32020. An unsupported version is 400 with -32022, incomplete `_meta` 400 with -32602, an unknown
   method 404 with -32601 (200 for earlier versions).
-- **FR-6.5**: At most 32 requests are open at once, subscriptions included; one more gets 503.
-- **FR-6.6**: Devices come from this host: the list of FR-1.6 with one entry per MAC address, and new searches through the broadcast of FR-1.7 with
+- **FR-7.5**: At most 32 requests are open at once, subscriptions included; one more gets 503.
+- **FR-7.6**: Devices come from this host: the list of FR-1.6 with one entry per MAC address, and new searches through the broadcast of FR-1.7 with
   its 2-second limit. Searches at the same time share one broadcast. It never opens a second UDP socket.
-- **FR-6.7**: Changes are watched from the first request for them until the server stops, once for all clients.
-- **FR-6.8**: Stopping or restarting the server closes every HTTP connection, so an old token ends at once.
+- **FR-7.7**: Changes are watched from the first request for them until the server stops, once for all clients.
+- **FR-7.8**: Stopping or restarting the server closes every HTTP connection, so an old token ends at once.

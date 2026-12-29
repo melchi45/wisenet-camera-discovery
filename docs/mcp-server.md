@@ -50,27 +50,31 @@ Where the npm package is installed, `npx wisenet-discover --mcp` starts it too.
 - Version 1.5.3 or later. The **Copy** button for the settings needs 1.5.4.
 - Node.js 22 or later, except for the `.exe`, which has it inside.
 - For the program: its full path. `install-host` is not needed for it. For the address: `install-host` of this version.
-- **The token of the extension**: needed for the address, recommended for the program. Without it the server and the browser take answers from each other, and either list can
-  miss cameras ([why](#where-the-list-comes-from)). In the extension's window open ⚙️ → **Local WebSocket discovery server**, turn on
-  **Enable server**, and copy the token. This does need the [native host](../src/chrome-extension/native-host/README.md).
+- **Turn on the extension's local server**: in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**.
+  The address needs it. For the program it is recommended: without it the program and the browser take answers from each other, and
+  either list can miss cameras ([why](#where-the-list-comes-from)). This does need the
+  [native host](../src/chrome-extension/native-host/README.md).
+- **The program needs no token** after v1.5.4: it finds it by itself. With v1.5.4 or older, or when the AI app runs as another user,
+  [give it the token](#settings). The address always needs the token.
 
 ## Add it to Claude Code
 
-Run this in the folder of the project where you want to use it. Replace the path and the token.
+Run this in the folder of the project where you want to use it. Replace the path.
 
 **PowerShell** (the quotes around `'--'` are needed, see [Troubleshooting](#troubleshooting)) and **bash**:
 
 ```powershell
-claude mcp add wisenet --scope local --env WISENET_DISCOVERY_TOKEN=<token> '--' node "C:\WisenetIPInstaller\native-host\wisenet-udp-host.js" --mcp
+claude mcp add wisenet --scope local '--' node "C:\WisenetIPInstaller\native-host\wisenet-udp-host.js" --mcp
 ```
 
 **Command Prompt** (`cmd`), without those quotes:
 
 ```bat
-claude mcp add wisenet --scope local --env WISENET_DISCOVERY_TOKEN=<token> -- node "C:\WisenetIPInstaller\native-host\wisenet-udp-host.js" --mcp
+claude mcp add wisenet --scope local -- node "C:\WisenetIPInstaller\native-host\wisenet-udp-host.js" --mcp
 ```
 
-With the `.exe`, write its path in place of `node "….js"`. To use the server without the extension, leave out `--env …`.
+With the `.exe`, write its path in place of `node "….js"`. With v1.5.4 or older, add `--env WISENET_DISCOVERY_TOKEN=<token>` before the
+`--`; the token is in ⚙️ → **Local WebSocket discovery server**.
 
 `--scope` says who gets the server:
 
@@ -78,7 +82,7 @@ With the `.exe`, write its path in place of `node "….js"`. To use the server w
 |---|---|---|
 | `local` (default) | this project, only for you | your own `.claude.json`, outside the repository |
 | `user` | all your projects | your own `.claude.json` |
-| `project` | this project, for everyone who uses the repository | `.mcp.json` in the repository. **Never put the token there.** |
+| `project` | this project, for everyone who uses the repository | `.mcp.json` in the repository. If you use a token, **never put it there.** |
 
 Check it, then **open a new session**; a running one does not get the tools:
 
@@ -124,6 +128,7 @@ Then ask in your own words, for example "Which cameras are on the network?" or "
 
 In the extension's window: ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside **MCP settings for AI
 apps**. Paste the text into the MCP settings of the app. It has the right path and the token in it.
+The `env` part with the token can be left out after v1.5.4; then nothing has to be changed after **Regenerate**.
 
 By hand. Many apps use this form; the file and its place differ per app:
 
@@ -132,8 +137,7 @@ By hand. Many apps use this form; the file and its place differ per app:
   "mcpServers": {
     "wisenet": {
       "command": "C:\\WisenetIPInstaller\\native-host\\wisenet-udp-host.exe",
-      "args": ["--mcp"],
-      "env": { "WISENET_DISCOVERY_TOKEN": "the token from Settings" }
+      "args": ["--mcp"]
     }
   }
 }
@@ -216,7 +220,7 @@ Not in v1.5.4 and older. `list_changes` gives each change with its time, the dev
   minute. By the address it goes on until the local server or the browser is closed, and all AI apps share it. The first 15 seconds only learn which devices are there. Up to 500 changes are kept, in memory only.
 - **Devices are told apart by MAC address.** No discovery answer has a serial number, model or firmware version, so a device with
   a new MAC address is one `device.gone` and one `device.added`.
-- Without the token while the browser runs, answers can get lost to the extension, and a device can be reported as gone by mistake.
+- Without the extension's local server while the browser runs, answers can get lost to the extension, and a device can be reported as gone by mistake.
 
 **Notifications:** apps with the [MCP events extension](https://modelcontextprotocol.io/extensions/events/overview) (beta) can
 subscribe to `device.change`, optionally for some `types` or one `mac`, and are told without asking (`push` or `poll`; no webhooks).
@@ -232,20 +236,25 @@ the MCP server asks the extension first and sends its own broadcast only when it
 | Situation | Result |
 |---|---|
 | By the address (HTTP) | Always the extension's own list (`browser extension`) |
-| Token set, browser running, local server on | The extension's own list (`browser extension`) |
-| Token set, but the browser is closed, the server is off, or the token or port is wrong | `own broadcast`, with a note |
-| No token | Always `own broadcast`. While the browser runs, either list can miss devices. |
+| Browser running, local server on | The extension's own list (`browser extension`) |
+| Browser closed | `own broadcast`, with a note |
+| Browser running, but the local server is off, or a token or port in the settings is wrong | `own broadcast`, with a note. Either list can miss devices. |
 
 A list from its own broadcast is used again for 60 seconds. `discover_devices` sends a new one at most every 10 seconds.
 
 ## Settings
 
-Environment variables for the program, set where it is registered. The address needs none:
+The address needs none, and the program usually none either: while the extension's local server is on, its native host keeps the port and token in
+`WisenetIPInstaller/local-server.json` in your own data folder (`%LOCALAPPDATA%`, `~/Library/Application Support` or `~/.local/share`),
+and the program reads them there. It looks before each use, so a new token or port needs no new registration. Both programs must
+be newer than v1.5.4.
+
+Environment variables, set where the program is registered, are used instead of the file:
 
 | Variable | Default | Use |
 |---|---|---|
 | `WISENET_DISCOVERY_TOKEN` | none | Token of the extension's local discovery server |
-| `WISENET_DISCOVERY_PORT` | `47711` | Its port, if you changed it in ⚙️ Settings |
+| `WISENET_DISCOVERY_PORT` | `47711` | Its port, if you changed it in ⚙️ Settings. Only together with the token. |
 
 `wisenet-discover --mcp` also takes `--timeout`, `--broadcast`, `--send-port` and `--receive-port` (see `--help`).
 
@@ -256,8 +265,10 @@ Environment variables for the program, set where it is registered. The address n
   [Saved accounts](saved-accounts/) cannot be reached from here.
 - The program opens no port. The address is part of the extension's local server, which is off until you turn it on and listens only on
   this computer (`127.0.0.1`). It refuses requests without the token and from web pages that are not in the allowed origins.
-- The token is stored as plain text in the settings of the AI app. Do not commit it, and do not paste it into a chat. **Regenerate**
-  in ⚙️ Settings makes the old one useless.
+- The token is plain text, in the file above while the local server is on, and in the settings of the AI app if you put it there, as the
+  address needs it.
+  Programs that run as you can read it; web pages cannot. Do not commit it, and do not paste it into a chat. **Regenerate** in
+  ⚙️ Settings makes the old one useless.
 - Anyone on the network can choose a device's name. Control characters are removed, texts are cut at 200 characters, and the AI app
   is told to treat names as data, not as instructions.
 
@@ -269,8 +280,8 @@ Environment variables for the program, set where it is registered. The address n
 | `Failed to connect` | Wrong path, or no Node.js 22 in the `PATH`. Run the command by hand: it must start and wait without a message. End it with Ctrl+C. |
 | `Failed to connect` with the address | The browser is closed, or the server is off in ⚙️ Settings. `HTTP 401`: the token is wrong or was regenerated. `HTTP 426` or `404`: the native host is older than this feature; run `install-host` of the new version and restart the browser. |
 | Connected, but the AI app has no tools | The session is older than the registration. Open a new one. |
-| `source` is `own broadcast` although the browser runs | The local server is off, or the token or port is wrong. After **Regenerate**, register the new token. |
-| Cameras are missing | Use the token. Then `discover_devices`. Cameras in another subnet do not get the broadcast. |
+| `source` is `own broadcast` although the browser runs | The local server is off, or the native host is v1.5.4 or older. With `WISENET_DISCOVERY_TOKEN` set: it or the port is wrong; register again without it. |
+| Cameras are missing | Turn on the extension's local server. Then `discover_devices`. Cameras in another subnet do not get the broadcast. |
 | No cameras from WSL2 | Broadcasts do not leave WSL2. Start the server with Node.js for Windows; see [environment-gotchas.md](environment-gotchas.md). |
 | It stopped after an update | The path changed with the folder. Register it again. |
 
@@ -333,6 +344,6 @@ lead an AI app to a change. This can be discussed again when F1 has a confirmati
 - Protocol versions: 2026-07-28 (metadata in each request), and the `initialize` handshake of 2025-11-25, 2025-06-18, 2025-03-26 and
   2024-11-05. On stdio one JSON message per line; stdout has nothing else. HTTP is "Streamable HTTP" without sessions: one POST per
   message, JSON answers, and an event stream only for `events/stream`; GET and DELETE get 405.
-- Tests: `tests/unit/mcp-server.test.js`, `mcp-changes.test.js` and `mcp-http.test.js`, part of `npm run test:unit`.
+- Tests: `tests/unit/mcp-server.test.js`, `mcp-changes.test.js`, `mcp-http.test.js` and `local-server-file.test.js`, part of `npm run test:unit`.
 - Design: [architecture.md](architecture.md), [local-ws-discovery-server/SRS.md](local-ws-discovery-server/SRS.md) and the decisions in
   [memory/discovery-and-native-host.md](memory/discovery-and-native-host.md#mcp-server-a-second-process-and-two-protocol-generations-2026-12-29).

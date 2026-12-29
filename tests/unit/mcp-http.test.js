@@ -4,6 +4,7 @@
 // (src/chrome-extension/native-host/mcpHttp.ts). First the real host with a UDP
 // socket on loopback as the camera, then the transport alone with short rounds.
 
+require('./temp-home');
 const test = require('node:test');
 const assert = require('node:assert');
 const dgram = require('node:dgram');

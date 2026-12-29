@@ -15,7 +15,8 @@
 |---|---|---|---|
 | 1.0 | 2026-12-23 | Youngho Kim | Initial TC. TC-LDS-1..8 and TC-LDS-15 automated (`npm run test:unit`), TC-LDS-9 automated (Playwright, window-ui TC-102), TC-LDS-10..14 manual. |
 | 1.1 | 2026-12-23 | Youngho Kim | Added TC-LDS-16 (Pages client, `tools/static-demo-ws-check/check.js`) and TC-LDS-17 (manual, real Pages site). |
-| 1.2 | 2026-12-29 | Youngho Kim | Added TC-LDS-18..27 (`tests/unit/mcp-http.test.js`, SRS FR-6); FR-4.5 and FR-4.6 are in window-ui TC-EXT-4. |
+| 1.2 | 2026-12-29 | Youngho Kim | Added TC-LDS-18..21 (file for MCP servers). |
+| 1.3 | 2026-12-29 | Youngho Kim | Added TC-LDS-22..31 (`tests/unit/mcp-http.test.js`, SRS FR-7); FR-4.5 and FR-4.6 are in window-ui TC-EXT-4. |
 
 ## Automated — `tests/unit/native-host-discovery-server.test.js`
 
@@ -34,23 +35,34 @@ Discovery uses `broadcastAddress: 127.0.0.1` and a test UDP socket answering wit
 | TC-LDS-7 | FR-1.2 | Start on a port held by another listener | `discoveryServerError`, `code: EADDRINUSE` |
 | TC-LDS-8 | FR-1.3 | Connected client; `discoveryServerStop` | `discoveryServerStopped`; client closed with 1001; port no longer accepts |
 | TC-LDS-15 | FR-1.1, FR-3.2 | Connected client; `discoveryServerStart` again on the same port with a new token | `discoveryServerStarted` on the same port (no `EADDRINUSE`); client closed with 1001; old token 401, new token 101 |
+| TC-LDS-18 | FR-6.1, FR-6.2 | Start; restart with another token; a second host on the same port; stop; start with `token: ''`; start, then close stdin | File has port and token; the new token; unchanged; gone; none; gone |
+| TC-LDS-19 | FR-6.3 | A file in the place of the `WisenetIPInstaller` folder; start | Server runs and accepts the token |
 
-## Automated — `tests/unit/mcp-http.test.js` (v1.2)
+## Automated — `local-server-file.test.js` and `mcp-server.test.js`
 
-TC-LDS-18..21 use the real host with a fake camera; the others `createMcpHttp()` alone, with short rounds.
+These tests and the one above run with a user folder of their own (`tests/unit/temp-home.js`).
 
 | TC | SRS | Steps | Expected |
 |---|---|---|---|
-| TC-LDS-18 | FR-6.2 | `ping` with the token; other `Host`; other `Origin`; allowed `Origin` with and without the token; wrong token; token in the query; other paths | 200; 403; 403; 200, 401; 401; 401; 404, 426 for `/discover` |
-| TC-LDS-19 | FR-6.2 | Start with `token: ''` | 401 |
-| TC-LDS-20 | FR-6.6 | `list_devices`; two `discover_devices` at once | The host's device without its password field; one more broadcast |
-| TC-LDS-21 | FR-6.8 | `discover_devices` still open; restart with a new token; stop | The open request fails; old token 401, new 200; refused |
-| TC-LDS-22 | FR-6.1, FR-6.3, FR-6.4 | `initialize` 2025-11-25, notification, `tools/list`, unknown method, unknown version; GET, DELETE, OPTIONS | No session id; 202; 5 tools; 200 with -32601; 400; 405 |
-| TC-LDS-23 | FR-6.4 | 2026-07-28 with right, encoded, wrong and missing headers, an unknown version, an unknown method, incomplete `_meta` | 200, 200, 400 (-32020), 400 (-32022), 404, 400 (-32602) |
-| TC-LDS-24 | FR-6.1 | Broken, empty and `null` JSON, a batch, a response; `text/plain`; 70 KB | 400; 415; 413 |
-| TC-LDS-25 | FR-6.6 | Discovery off; broadcast limited | Tool error that says so; the known list |
-| TC-LDS-26 | FR-6.3, FR-6.5 | Two `events/stream` with the same id, closed; then 32 more and a `ping` | Both start; places free again; 503 |
-| TC-LDS-27 | FR-6.6 | Two devices with one IP address: `discover_devices`, `find_problems` | Both listed; one `ipConflict` |
+| TC-LDS-20 | FR-6.1, FR-6.2, FR-6.4, FR-6.5 | Write, replace, remove; unusable contents; token in the settings and in the file | No draft left, mode 0600 (not on Windows); read as none; the settings win |
+| TC-LDS-21 | FR-6.4, FR-6.5 | MCP server without `WISENET_DISCOVERY_TOKEN`: server on, new token and port, off, on again | `browser extension`, `browser extension`, `own broadcast` with a note, `browser extension`; no restart |
+
+## Automated — `tests/unit/mcp-http.test.js` (v1.3)
+
+TC-LDS-22..25 use the real host with a fake camera; the others `createMcpHttp()` alone, with short rounds.
+
+| TC | SRS | Steps | Expected |
+|---|---|---|---|
+| TC-LDS-22 | FR-7.2 | `ping` with the token; other `Host`; other `Origin`; allowed `Origin` with and without the token; wrong token; token in the query; other paths | 200; 403; 403; 200, 401; 401; 401; 404, 426 for `/discover` |
+| TC-LDS-23 | FR-7.2 | Start with `token: ''` | 401 |
+| TC-LDS-24 | FR-7.6 | `list_devices`; two `discover_devices` at once | The host's device without its password field; one more broadcast |
+| TC-LDS-25 | FR-7.8 | `discover_devices` still open; restart with a new token; stop | The open request fails; old token 401, new 200; refused |
+| TC-LDS-26 | FR-7.1, FR-7.3, FR-7.4 | `initialize` 2025-11-25, notification, `tools/list`, unknown method, unknown version; GET, DELETE, OPTIONS | No session id; 202; 5 tools; 200 with -32601; 400; 405 |
+| TC-LDS-27 | FR-7.4 | 2026-07-28 with right, encoded, wrong and missing headers, an unknown version, an unknown method, incomplete `_meta` | 200, 200, 400 (-32020), 400 (-32022), 404, 400 (-32602) |
+| TC-LDS-28 | FR-7.1 | Broken, empty and `null` JSON, a batch, a response; `text/plain`; 70 KB | 400; 415; 413 |
+| TC-LDS-29 | FR-7.6 | Discovery off; broadcast limited | Tool error that says so; the known list |
+| TC-LDS-30 | FR-7.3, FR-7.5 | Two `events/stream` with the same id, closed; then 32 more and a `ping` | Both start; places free again; 503 |
+| TC-LDS-31 | FR-7.6 | Two devices with one IP address: `discover_devices`, `find_problems` | Both listed; one `ipConflict` |
 
 ## Automated — Playwright
 
