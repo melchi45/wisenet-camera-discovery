@@ -8,6 +8,7 @@ Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
 | 1.1 | 2026-12-29 | Youngho Kim | FR-1: **Remember the account** is also in the connection card and stays as it was left. |
 | 1.2 | 2026-12-29 | Youngho Kim | Added FR-7: check at the start. FR-5: a locked device (490) keeps its account. |
+| 1.3 | 2026-12-29 | Youngho Kim | FR-1: a warning before saving for a device without HTTPS. |
 
 ## FR-1: Saving
 
@@ -22,6 +23,10 @@ Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
   The card says whether it was saved. An account that came from the saved ones is not saved again.
 - Connect takes the MAC address the discovery list has for the device; for a device that is not in the list, the one it tells.
 - The 2×2 view does not save an account.
+- **Without HTTPS** (v1.3): before it is saved, a red line says that others on the network can record the login and try to guess the
+  password. It only warns; the account is saved. What counts is the protocol that is used for the login.
+  - Connection card: while **Remember the account** is on and the protocol is HTTP.
+  - Check devices: while it is on, a password is typed and a selected device is listed with HTTP, with the number of these devices.
 
 ## FR-2: Protection
 

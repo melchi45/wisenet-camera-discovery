@@ -401,6 +401,8 @@ export const fr: Record<MessageKey, string> = {
   'account.none': 'Aucun compte : saisissez l\'utilisateur et le mot de passe dans la carte de connexion',
   'account.noMac': 'sans adresse MAC, aucun compte n\'est enregistré',
   'account.saveFailed': 'Comptes non enregistrés : {count} ({message})',
+  'account.withoutHttps': 'Sans HTTPS : {count}',
+  'account.httpWarning': 'Sans HTTPS, la connexion n\'est pas chiffrée : d\'autres personnes sur le réseau peuvent l\'enregistrer et essayer de deviner le mot de passe.',
   'accountCheck.heading': 'Comptes enregistrés',
   'accountCheck.enabled': 'Vérifier les comptes enregistrés au démarrage',
   'accountCheck.hint': 'À la première ouverture de cette fenêtre après le démarrage du navigateur, se connecte une fois à chaque appareil de la liste ayant un compte enregistré et indique les connexions qui ne fonctionnent plus.',

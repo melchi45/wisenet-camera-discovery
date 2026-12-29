@@ -401,6 +401,8 @@ export const it: Record<MessageKey, string> = {
   'account.none': 'Nessun account: inserire utente e password nella scheda di connessione',
   'account.noMac': 'senza indirizzo MAC non viene salvato alcun account',
   'account.saveFailed': 'Account non salvati: {count} ({message})',
+  'account.withoutHttps': 'Senza HTTPS: {count}',
+  'account.httpWarning': 'Senza HTTPS l\'accesso non è cifrato: altri sulla rete possono registrarlo e provare a indovinare la password.',
   'accountCheck.heading': 'Account salvati',
   'accountCheck.enabled': 'Controlla gli account salvati all\'avvio',
   'accountCheck.hint': 'Alla prima apertura di questa finestra dopo l\'avvio del browser, accede una volta a ogni dispositivo dell\'elenco con un account salvato e indica quali accessi non funzionano più.',

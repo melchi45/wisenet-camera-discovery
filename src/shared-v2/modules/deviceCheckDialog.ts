@@ -152,7 +152,17 @@ let saveProblem = '';
 
 const hasResult = (entry: Entry): boolean => entry.result !== undefined || entry.network !== undefined;
 
+/** Before saving: the selected devices whose login anybody on the network can record. */
+function renderHttpWarning(): void {
+  const saves = input('device_check_remember').checked && input('device_check_password').value !== '';
+  const count = saves ? entries.filter((entry) => entry.checkbox.checked && entry.target.protocol !== 'https').length : 0;
+  const text = count > 0 ? `${t('account.withoutHttps', { count })} · ${t('account.httpWarning')}` : '';
+  const warning = document.getElementById('device_check_warning')!;
+  if (warning.textContent !== text) warning.textContent = text; // not announced again for every key
+}
+
 function renderControls(): void {
+  renderHttpWarning();
   const selected = entries.filter((entry) => entry.checkbox.checked).length;
   const all = input('device_check_all');
   all.checked = selected > 0 && selected === entries.length;
@@ -267,6 +277,7 @@ async function start(): Promise<void> {
   renderMessage();
   if (refused.length > 0) {
     input('device_check_password').value = '';
+    renderHttpWarning();
     input('device_check_password').focus();
   }
 }
@@ -379,7 +390,11 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
     void start();
   });
   bindRememberCheckbox(input('device_check_remember'));
-  input('device_check_remember').addEventListener('change', renderAccounts);
+  input('device_check_remember').addEventListener('change', () => {
+    renderAccounts();
+    renderHttpWarning();
+  });
+  input('device_check_password').addEventListener('input', renderHttpWarning);
   button('device_check_forget').addEventListener('click', () => {
     void savedAccounts.forget(entries.filter((entry) => entry.checkbox.checked).map((entry) => entry.target.mac));
   });
@@ -397,6 +412,7 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
   onLocaleChanged(() => {
     entries.forEach(renderEntry);
     renderAccounts();
+    renderHttpWarning();
     renderMessage();
   });
 }

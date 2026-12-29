@@ -401,6 +401,8 @@ export const id: Record<MessageKey, string> = {
   'account.none': 'Tidak ada akun: isi pengguna dan kata sandi pada kartu koneksi',
   'account.noMac': 'tanpa alamat MAC akun tidak disimpan',
   'account.saveFailed': 'Akun tidak tersimpan: {count} ({message})',
+  'account.withoutHttps': 'Tanpa HTTPS: {count}',
+  'account.httpWarning': 'Tanpa HTTPS, proses masuk tidak dienkripsi: orang lain di jaringan dapat merekamnya dan mencoba menebak kata sandi.',
   'accountCheck.heading': 'Akun tersimpan',
   'accountCheck.enabled': 'Periksa akun tersimpan saat mulai',
   'accountCheck.hint': 'Saat jendela ini pertama kali dibuka setelah browser dimulai, masuk satu kali ke setiap perangkat di daftar yang memiliki akun tersimpan dan memberi tahu login mana yang tidak lagi berfungsi.',

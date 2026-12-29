@@ -229,6 +229,49 @@ test('TC-SA-9: Connect saves the typed account after a login, only when asked', 
   expect(await savedPasswords(page)).toEqual({ 1: 'pw-1', 2: 'pw-2' });
 });
 
+test('TC-SA-14: a warning before an account is saved for a device without HTTPS', async ({ page }) => {
+  await open(page, []);
+  const text = 'Without HTTPS the login is not encrypted: others on the network can record it and try to guess the password.';
+  const card = page.locator('#remember_account_warning');
+  await expect(card).toBeHidden();
+  await page.locator('#remember_account_checkbox').check();
+  await expect(card).toHaveText(text);
+  await expect(card).toBeVisible();
+  await page.locator('label[for="https_radio"]').click();
+  await expect(card).toBeHidden();
+  // Selecting an HTTP device in the list sets the protocol without an event.
+  await page.locator('#datatable tbody tr', { hasText: 'CAM-1' }).locator('td').first().click();
+  await expect(card).toBeVisible();
+
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('discover', { detail: { data: {
+    DeviceName: 'CAM-4', IPAddress: '10.0.0.4', MACAddress: 'AA:BB:CC:00:00:04', Port: '443', URL: '', Protocol: 'https',
+  } } })));
+  await expect(page.locator('#datatable tbody tr', { hasText: 'CAM-4' })).toBeVisible();
+  await page.locator('#discovery_check').click();
+  const dialog = page.locator('#device_check_warning');
+  await page.locator('#device_check_all').check();
+  await expect(dialog).toBeEmpty(); // nothing typed, so nothing would be saved
+  await page.locator('#device_check_password').fill('pw-1');
+  await expect(dialog).toHaveText(`Without HTTPS: 3 · ${text}`);
+  await page.locator('#device_check_remember').uncheck();
+  await expect(dialog).toBeEmpty();
+  await page.locator('#device_check_remember').check();
+  for (const n of [2, 3]) await row(page, n).locator('input').uncheck();
+  await expect(dialog).toHaveText(`Without HTTPS: 1 · ${text}`);
+  await row(page, 1).locator('input').uncheck();
+  await expect(row(page, 4).locator('input')).toBeChecked();
+  await expect(dialog).toBeEmpty();
+
+  // It only warns: the account is saved.
+  await row(page, 4).locator('input').uncheck();
+  await row(page, 1).locator('input').check();
+  await page.locator('#device_check_start').click();
+  await expect(page.locator('#device_check_account_count')).toHaveText('Saved accounts: 1');
+  await page.keyboard.press('Escape');
+  await page.locator('#discovery_check').click();
+  await expect(dialog).toBeEmpty();
+});
+
 /** The page with the check at the start turned on, `found` answering the discovery. */
 async function openAtStart(page: Page, saved: number[], stale: number[], found: number[]): Promise<void> {
   await page.clock.install();

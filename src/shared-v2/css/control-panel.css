@@ -862,6 +862,17 @@
   font-size: 12px;
 }
 
+.account-warning {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+/* The page also sets the two radios itself, which fires no event. */
+#device:not(:has(#remember_account_checkbox:checked)) #remember_account_warning,
+#device:not(:has(#http_radio:checked)) #remember_account_warning {
+  display: none;
+}
+
 .account-remember {
   display: inline-flex;
   gap: 4px;

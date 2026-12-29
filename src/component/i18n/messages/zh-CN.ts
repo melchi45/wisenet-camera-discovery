@@ -401,6 +401,8 @@ export const zhCN: Record<MessageKey, string> = {
   'account.none': '没有账户：请在连接卡片中输入用户名和密码',
   'account.noMac': '没有 MAC 地址，不保存账户',
   'account.saveFailed': '未能保存的账户：{count} ({message})',
+  'account.withoutHttps': '未使用 HTTPS：{count}',
+  'account.httpWarning': '未使用 HTTPS 时登录不加密：网络上的其他人可以记录登录过程并尝试猜出密码。',
   'accountCheck.heading': '已保存的账户',
   'accountCheck.enabled': '启动时检查已保存的账户',
   'accountCheck.hint': '浏览器启动后首次打开此窗口时，会对列表中每台保存了账户的设备登录一次，并提示哪些登录已失效。',

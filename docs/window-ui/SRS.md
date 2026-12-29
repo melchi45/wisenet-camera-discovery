@@ -183,6 +183,7 @@
 | 3.39 | 2026-12-29 | Youngho Kim | FR-4.12.1, FR-2.15: **Remember the account** is also in the connection card and stays as it was left ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-1). |
 | 3.40 | 2026-12-29 | Youngho Kim | Check of the saved accounts at the start: a line under the discovery list and a section in ⚙️ Settings, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-7). |
 | 3.41 | 2026-12-29 | Youngho Kim | FR-2.15: a click on a heading sorts the table. |
+| 3.42 | 2026-12-29 | Youngho Kim | FR-4.12.1, FR-2.15: a warning before an account is saved for a device without HTTPS, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-1). |
 
 ## Conventions
 

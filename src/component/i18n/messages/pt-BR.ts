@@ -401,6 +401,8 @@ export const ptBR: Record<MessageKey, string> = {
   'account.none': 'Sem conta: digite usuário e senha no cartão de conexão',
   'account.noMac': 'sem endereço MAC nenhuma conta é salva',
   'account.saveFailed': 'Contas não salvas: {count} ({message})',
+  'account.withoutHttps': 'Sem HTTPS: {count}',
+  'account.httpWarning': 'Sem HTTPS o login não é criptografado: outras pessoas na rede podem gravá-lo e tentar adivinhar a senha.',
   'accountCheck.heading': 'Contas salvas',
   'accountCheck.enabled': 'Verificar as contas salvas ao iniciar',
   'accountCheck.hint': 'Quando esta janela é aberta pela primeira vez após iniciar o navegador, entra uma vez em cada dispositivo da lista com conta salva e informa quais logins não funcionam mais.',

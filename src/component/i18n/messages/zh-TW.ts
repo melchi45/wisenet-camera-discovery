@@ -401,6 +401,8 @@ export const zhTW: Record<MessageKey, string> = {
   'account.none': '沒有帳戶：請在連線卡片中輸入使用者名稱和密碼',
   'account.noMac': '沒有 MAC 位址，不儲存帳戶',
   'account.saveFailed': '未能儲存的帳戶：{count} ({message})',
+  'account.withoutHttps': '未使用 HTTPS：{count}',
+  'account.httpWarning': '未使用 HTTPS 時登入不加密：網路上的其他人可以記錄登入過程並嘗試猜出密碼。',
   'accountCheck.heading': '已儲存的帳戶',
   'accountCheck.enabled': '啟動時檢查已儲存的帳戶',
   'accountCheck.hint': '瀏覽器啟動後首次開啟此視窗時，會對清單中每台儲存了帳戶的裝置登入一次，並提示哪些登入已失效。',

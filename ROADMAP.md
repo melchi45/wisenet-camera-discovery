@@ -83,12 +83,11 @@ host install scripts to register with Firefox.
 
 Done: **Remember the account** in Check devices and the connection card, encrypted with a key file, used by the batch check, Connect, the camera tour and
 the 2×2 view ([`docs/saved-accounts/`](docs/saved-accounts/SRS.md)). A typed account goes first in the batch check; elsewhere the device's own does.
-Optionally, the saved accounts are checked once after the browser starts.
+Optionally, the saved accounts are checked once after the browser starts. A line warns before saving for a device without HTTPS.
 
-Open, each needs a decision:
+Open, needs a decision:
 
 - Windows' own protection (DPAPI) in place of the key file, or a master password against programs that run as the same user.
-- A warning before saving for a device without HTTPS.
 
 ### F12. Background event alerts
 
