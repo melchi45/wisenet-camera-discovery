@@ -178,6 +178,7 @@
 | 3.34 | 2026-12-29 | Youngho Kim | FR-2.15: optional snapshot of every checked device; FR-2.14 shows it in the report (ROADMAP F15). |
 | 3.35 | 2026-12-29 | Youngho Kim | FR-2.15, FR-2.17, FR-2.18, FR-4.12.4: saved accounts, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md), ROADMAP F11). |
 | 3.36 | 2026-12-29 | Youngho Kim | FR-2.18: 3×3 in the multi-camera view (ROADMAP F5); its dialog follows the window height. |
+| 3.37 | 2026-12-29 | Youngho Kim | FR-12.11: the copied MCP settings have no token when the native host keeps it in a file, see `docs/local-ws-discovery-server/SRS.md` FR-4.5. |
 
 ## Conventions
 

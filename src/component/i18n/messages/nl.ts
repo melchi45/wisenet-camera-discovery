@@ -386,6 +386,8 @@ export const nl: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Zet eerst de server aan. Een AI-app kan dan de lijst met gevonden camera\'s lezen (MCP).',
   'settings.lds.mcpHint': 'Kopieert het programmapad en het token als JSON. Plak dit in de MCP-instellingen van uw AI-app. Kopieer het opnieuw na een nieuw token of een update naar een andere map.',
   'settings.lds.mcpCopied': 'Gekopieerd. Het bevat het token: plak het alleen in uw AI-app.',
+  'settings.lds.mcpHintNoToken': 'Kopieert het programmapad als JSON. Plak dit in de MCP-instellingen van uw AI-app. Deze server wordt vanzelf gevonden, ook na een nieuw token. Kopieer het opnieuw na een update naar een andere map.',
+  'settings.lds.mcpCopiedNoToken': 'Gekopieerd. Plak het in de MCP-instellingen van uw AI-app.',
 
   'account.remember': 'Account onthouden',
   'account.hint': 'Meldt zich met dit account aan bij alle geselecteerde apparaten en bewaart het versleuteld voor elk apparaat waar dat lukt. De sleutel blijft op deze computer. Er wordt geen instelling gewijzigd.',

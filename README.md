@@ -282,7 +282,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   webhook also reports changed settings (`device.changed`).
 - **Nine cameras at once** (ROADMAP F5, [PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)): the 2×2 view can switch to **3×3**, and its window is now as large as the screen height allows.
 - **No token to copy for AI apps** (ROADMAP F37, [PR #117](https://github.com/melchi45/wisenet-camera-discovery/pull/117)): the MCP server finds the extension's local server by itself, also after **Regenerate** or with another
-  port. Existing registrations with a token keep working. Run `install-host` again if you registered it from another folder.
+  port. The settings that ⚙️ copies have no token any more; existing registrations with one keep working. Run `install-host` again if you registered it from another folder.
 
 ### v1.5.4 (2026-12-29)
 

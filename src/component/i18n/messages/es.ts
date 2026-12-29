@@ -386,6 +386,8 @@ export const es: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Active primero el servidor. Después, una app de IA podrá leer la lista de cámaras encontradas (MCP).',
   'settings.lds.mcpHint': 'Copia la ruta del programa y el token como JSON. Péguelo en los ajustes MCP de su app de IA. Cópielo de nuevo tras regenerar el token o actualizar a otra carpeta.',
   'settings.lds.mcpCopied': 'Copiado. Contiene el token: péguelo solo en su app de IA.',
+  'settings.lds.mcpHintNoToken': 'Copia la ruta del programa como JSON. Péguelo en los ajustes MCP de su app de IA. Encuentra este servidor por sí solo, también tras regenerar el token. Cópielo de nuevo tras actualizar a otra carpeta.',
+  'settings.lds.mcpCopiedNoToken': 'Copiado. Péguelo en los ajustes MCP de su app de IA.',
 
   'account.remember': 'Recordar la cuenta',
   'account.hint': 'Inicia sesión en todos los dispositivos seleccionados con esta cuenta y la guarda cifrada para cada uno en que funcione. La clave se queda en este equipo. No se cambia ningún ajuste.',

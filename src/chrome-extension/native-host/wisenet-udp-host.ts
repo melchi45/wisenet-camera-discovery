@@ -67,8 +67,9 @@
 //   { type: "wsMessage", connectionId, data }       one binary frame (base64)
 //   { type: "wsError", connectionId, message }      the connection failed
 //   { type: "wsClose", connectionId, code, reason } the connection closed
-//   { type: "discoveryServerStarted", port, mcp }    listening (actual port); mcp: { command, args }
-//                                                    starts this program as an MCP server
+//   { type: "discoveryServerStarted", port, mcp }    listening (actual port); mcp: { command, args, tokenFile }
+//                                                    starts this program as an MCP server; tokenFile: it
+//                                                    finds the token by itself
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
 //                                                    (e.g. code "EADDRINUSE")
@@ -932,7 +933,7 @@ function startDiscoveryServer(message: HostMessage) {
         console.error('The file for MCP servers could not be written: ' + err.message);
       }
     }
-    sendMessage({ type: 'discoveryServerStarted', port: actualPort, mcp: mcpCommand() });
+    sendMessage({ type: 'discoveryServerStarted', port: actualPort, mcp: { ...mcpCommand(), tokenFile: state.written !== null } });
   });
 }
 

@@ -130,7 +130,7 @@ Tools, changes of the cameras, setup for Claude Code, privacy and troubleshootin
 
 **Setup:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside
 **MCP settings for AI apps**, and paste it into the AI app's MCP settings. (From v1.5.4. With an older host the button
-stays off: run this version's `install-host`.) It contains the token, so paste it nowhere else.
+stays off: run this version's `install-host`.) Up to v1.5.4 it contains the token, so paste it nowhere else.
 
 By hand, with the full path of your own folder. Many apps use this form; the file and the place differ per app:
 

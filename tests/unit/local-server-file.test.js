@@ -51,3 +51,23 @@ test('a token in the settings is used instead of the file', () => {
   assert.deepStrictEqual(new McpDevices({ token: '', port: 50000, localServer }).server(), SECOND);
   assert.strictEqual(new McpDevices({}).server(), null);
 });
+
+test('the settings that ⚙️ copies have the token only when the host has not written the file', () => {
+  const { outputFiles } = require('esbuild').buildSync({
+    entryPoints: [path.join(__dirname, '..', '..', 'src', 'shared-v2', 'modules', 'localDiscoveryServerSettings.ts')],
+    bundle: true, write: false, format: 'cjs', target: 'es2020', platform: 'neutral', loader: { '.css': 'empty' },
+  });
+  const mod = { exports: {} };
+  new Function('module', 'exports', outputFiles[0].text)(mod, mod.exports);
+  const copy = (mcp, status = {}) => {
+    const text = mod.exports.buildMcpConfig({ state: 'running', port: 50000, mcp, ...status }, 'the-token');
+    return text && JSON.parse(text).mcpServers.wisenet;
+  };
+  const program = { command: 'node', args: ['host.js', '--mcp'] };
+  const env = { WISENET_DISCOVERY_TOKEN: 'the-token', WISENET_DISCOVERY_PORT: '50000' };
+  assert.deepStrictEqual(copy({ ...program, tokenFile: true }), program);
+  assert.deepStrictEqual(copy({ ...program, tokenFile: false }), { ...program, env });
+  assert.deepStrictEqual(copy(program), { ...program, env }, 'a host of v1.5.4');
+  assert.strictEqual(copy(undefined), null);
+  assert.strictEqual(copy({ ...program, tokenFile: true }, { state: 'starting' }), null);
+});

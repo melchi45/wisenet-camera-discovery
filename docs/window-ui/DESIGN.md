@@ -179,6 +179,7 @@
 | 2.62 | 2026-12-29 | Youngho Kim | SRS.md v3.34: new `modules/snapshot.ts` (`shrinkPicture()`); `nativeHttp.ts` `getBinary()`; `checkDevice()` takes an optional `TakeSnapshot`; `installationReport.ts` keeps the picture with the device details. |
 | 2.63 | 2026-12-29 | Youngho Kim | SRS.md v3.35: new `modules/savedAccounts.ts` and `savedAccountLogin.ts`; see [`docs/saved-accounts/DESIGN.md`](../saved-accounts/DESIGN.md). `subscribeConnectionFailure()` takes several listeners. |
 | 2.64 | 2026-12-29 | Youngho Kim | SRS.md v3.36: `multiViewDialog.ts` has `perPage` (4 or 9) instead of `TILE_COUNT`, which the channel grid keeps; `pageStart()` in `multiView.ts`. The dialog's size rule in `control-panel.css` is as specific as the one for all dialogs, whose 900px won before. |
+| 2.65 | 2026-12-29 | Youngho Kim | SRS.md v3.37 (FR-12.11): `buildMcpConfig()` leaves out the token when `status.mcp.tokenFile` is true; the hint texts follow. |
 
 ## `src/shared-v2/` module structure
 

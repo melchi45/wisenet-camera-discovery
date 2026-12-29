@@ -386,6 +386,8 @@ export const vi: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Hãy bật máy chủ trước. Sau đó ứng dụng AI có thể đọc danh sách camera đã tìm thấy (MCP).',
   'settings.lds.mcpHint': 'Sao chép đường dẫn chương trình và mã token dưới dạng JSON. Dán vào cài đặt MCP của ứng dụng AI. Hãy sao chép lại sau khi tạo token mới hoặc cập nhật sang thư mục mới.',
   'settings.lds.mcpCopied': 'Đã sao chép. Có chứa token: chỉ dán vào ứng dụng AI của bạn.',
+  'settings.lds.mcpHintNoToken': 'Sao chép đường dẫn chương trình dưới dạng JSON. Dán vào cài đặt MCP của ứng dụng AI. Máy chủ này được tự động tìm thấy, kể cả sau khi tạo token mới. Hãy sao chép lại sau khi cập nhật sang thư mục mới.',
+  'settings.lds.mcpCopiedNoToken': 'Đã sao chép. Dán vào cài đặt MCP của ứng dụng AI.',
 
   'account.remember': 'Ghi nhớ tài khoản',
   'account.hint': 'Đăng nhập mọi thiết bị đã chọn bằng tài khoản này và lưu mã hóa cho từng thiết bị đăng nhập được. Khóa chỉ nằm trên máy tính này. Không thay đổi cài đặt nào của thiết bị.',

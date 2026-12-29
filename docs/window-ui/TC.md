@@ -120,6 +120,7 @@
 | 2.87 | 2026-12-29 | Youngho Kim | Saved accounts (SRS v3.35): tests are listed in [`docs/saved-accounts/TC.md`](../saved-accounts/TC.md). |
 | 2.88 | 2026-12-29 | Youngho Kim | Added TC-129 (FR-2.18, SRS v3.36). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
+| 2.42 | 2026-12-29 | Youngho Kim | TC-EXT-4: the copied MCP settings have no token (SRS v3.37). |
 
 ## Method
 

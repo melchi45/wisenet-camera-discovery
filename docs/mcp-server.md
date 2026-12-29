@@ -86,8 +86,8 @@ Then ask in your own words, for example "Which cameras are on the network?" or "
 ## Add it to another AI app
 
 In the extension's window: ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside **MCP settings for AI
-apps**. Paste the text into the MCP settings of the app. It has the right path and the token in it.
-The `env` part with the token can be left out after v1.5.4; then nothing has to be changed after **Regenerate**.
+apps**. Paste the text into the MCP settings of the app. It has the right path in it. Up to v1.5.4 it
+also has the token; copy it again after **Regenerate** then.
 
 By hand. Many apps use this form; the file and its place differ per app:
 

@@ -84,7 +84,7 @@ export class ExtensionBrowser {
       headless: true,
       locale: 'en-US',
       // The native host inherits it: its key file must not land in the real home.
-      env: { ...process.env, XDG_DATA_HOME: path.join(this.home, 'data') } as Record<string, string>,
+      env: { ...process.env, XDG_DATA_HOME: this.dataHome } as Record<string, string>,
       args: [`--disable-extensions-except=${EXTENSION_DIR}`, `--load-extension=${EXTENSION_DIR}`],
     });
     this.worker = this.context.serviceWorkers()[0] ?? (await this.context.waitForEvent('serviceworker'));
@@ -96,9 +96,13 @@ export class ExtensionBrowser {
     return page;
   }
 
+  get dataHome(): string {
+    return path.join(this.home, 'data');
+  }
+
   /** The native host's key for saved accounts (docs/saved-accounts/). */
   get accountKeyFile(): string {
-    return path.join(this.home, 'data', 'WisenetIPInstaller', 'account-key');
+    return path.join(this.dataHome, 'WisenetIPInstaller', 'account-key');
   }
 
   async close(): Promise<void> {

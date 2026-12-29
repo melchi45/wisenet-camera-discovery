@@ -74,11 +74,16 @@ export function describeLocalDiscoveryServerStatus(status: any, enabled: boolean
   }
 }
 
-/** What an AI app's MCP settings need to start the native host with the token
- *  of this server (ROADMAP F37), or null while the host has not said where it is. */
+/** True when the native host keeps the token in a file for MCP servers, so the
+ *  copied settings need none. False for an older host, or if it could not write it. */
+const findsToken = (status: any): boolean => status?.mcp?.tokenFile === true;
+
+/** What an AI app's MCP settings need to start the native host as a client of
+ *  this server (ROADMAP F37), or null while the host has not said where it is. */
 export function buildMcpConfig(status: any, token: string): string | null {
   const { command, args } = status?.mcp ?? {};
   if (status?.state !== 'running' || token === '' || typeof command !== 'string' || !Array.isArray(args)) return null;
+  if (findsToken(status)) return JSON.stringify({ mcpServers: { wisenet: { command, args } } }, null, 2);
   const env: Record<string, string> = { WISENET_DISCOVERY_TOKEN: token };
   if (status.port !== DEFAULT_PORT) env.WISENET_DISCOVERY_PORT = String(status.port);
   return JSON.stringify({ mcpServers: { wisenet: { command, args, env } } }, null, 2);
@@ -184,7 +189,7 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     statusText.textContent = t('settings.lds.status', { status: describeLocalDiscoveryServerStatus(lastStatus, current.enabled) });
     const running = current.enabled && lastStatus?.state === 'running';
     mcpButton.disabled = !running || buildMcpConfig(lastStatus, current.token) === null;
-    mcpHint.textContent = t(!running ? 'settings.lds.mcpOff' : mcpButton.disabled ? 'network.oldHost' : 'settings.lds.mcpHint');
+    mcpHint.textContent = t(!running ? 'settings.lds.mcpOff' : mcpButton.disabled ? 'network.oldHost' : findsToken(lastStatus) ? 'settings.lds.mcpHintNoToken' : 'settings.lds.mcpHint');
   }
 
   function save(next: LocalDiscoveryServerSettings): void {
@@ -222,8 +227,9 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   mcpButton.addEventListener('click', () => {
     const config = buildMcpConfig(lastStatus, current.token);
     if (config === null || !navigator.clipboard) return;
+    const copied = findsToken(lastStatus) ? 'settings.lds.mcpCopiedNoToken' : 'settings.lds.mcpCopied';
     navigator.clipboard.writeText(config).then(() => {
-      mcpHint.textContent = t('settings.lds.mcpCopied');
+      mcpHint.textContent = t(copied);
     }).catch(() => { /* clipboard denied */ });
   });
 

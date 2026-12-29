@@ -386,6 +386,8 @@ export const fr: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Activez d\'abord le serveur. Une appli d\'IA pourra ensuite lire la liste des caméras trouvées (MCP).',
   'settings.lds.mcpHint': 'Copie le chemin du programme et le jeton en JSON. Collez-le dans les réglages MCP de votre appli d\'IA. Recopiez-le après avoir régénéré le jeton ou mis à jour vers un autre dossier.',
   'settings.lds.mcpCopied': 'Copié. Il contient le jeton : ne le collez que dans votre appli d\'IA.',
+  'settings.lds.mcpHintNoToken': 'Copie le chemin du programme en JSON. Collez-le dans les réglages MCP de votre appli d\'IA. Ce serveur est trouvé automatiquement, même après avoir régénéré le jeton. Recopiez-le après une mise à jour vers un autre dossier.',
+  'settings.lds.mcpCopiedNoToken': 'Copié. Collez-le dans les réglages MCP de votre appli d\'IA.',
 
   'account.remember': 'Mémoriser le compte',
   'account.hint': 'Se connecte à tous les appareils sélectionnés avec ce compte et l\'enregistre, chiffré, pour chaque appareil où la connexion réussit. La clé reste sur cet ordinateur. Aucun réglage n\'est modifié.',

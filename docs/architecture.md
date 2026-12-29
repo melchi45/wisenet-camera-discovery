@@ -40,6 +40,7 @@
 | 1.24 | 2026-12-29 | Youngho Kim | The MCP server tells about changed devices (ROADMAP F39): `mcpWatch.ts` (one broadcast a minute, from the first request on), tool `list_changes`, `mcpEvents.ts` (MCP events extension). `deviceChanges.ts` also reports changed settings, so the example server's webhook gets `device.changed`. |
 | 1.25 | 2026-12-29 | Youngho Kim | MCP tool `find_problems` (`src/nodejs/listProblems.ts`; the web page takes `DEFAULT_IP` from there). |
 | 1.26 | 2026-12-29 | Youngho Kim | The native host writes the port and token of its local server to a file of the user (`src/nodejs/localServerFile.ts`), which the MCP server reads: no token in the AI app's settings. |
+| 1.27 | 2026-12-29 | Youngho Kim | `discoveryServerStarted`'s `mcp` has `tokenFile`: ⚙️ Settings copies MCP settings without the token when the host wrote it to the file. |
 
 ## Why this exists
 
