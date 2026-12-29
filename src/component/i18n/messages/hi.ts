@@ -367,6 +367,7 @@ export const hi: Record<MessageKey, string> = {
 
   'multi.previous': 'पिछला',
   'multi.next': 'अगला',
+  'multi.layout': 'लेआउट',
 
   'multi.channel': 'चैनल {channel}',
   'multi.channels': 'कई चैनल',

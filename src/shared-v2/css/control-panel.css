@@ -627,8 +627,9 @@
 }
 
 /* FR-2.18: multi-camera view */
-#multi_view_modal .modal-content-popup {
-  /* Two 16:9 rows and the heading fit the height. */
+#multi_view_modal.modal-popup[role="dialog"] .modal-content-popup {
+  /* The 16:9 rows, two or three, and the heading fit the height. As specific as
+     the rule for all dialogs above, whose 900px won before. */
   max-width: calc((100vh - 170px) * 16 / 9);
   min-width: min(92vw, 320px);
   margin: 2vh auto;
@@ -647,6 +648,14 @@
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   margin-top: 10px;
+}
+
+#multi_view_layout {
+  width: auto;
+}
+
+#multi_view_grid[data-tiles="9"] {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .multi-view-tile {
@@ -702,6 +711,11 @@
 @media (max-width: 600px) {
   #multi_view_grid {
     grid-template-columns: 1fr;
+  }
+
+  /* Always four there (multiViewDialog.ts). */
+  #multi_view_layout {
+    display: none;
   }
 }
 

@@ -12,7 +12,7 @@ const file = path.join(__dirname, '..', '..', 'src', 'shared-v2', 'modules', 'mu
 const { code } = esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'ts', format: 'cjs', target: 'es2020' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', code)(mod, mod.exports, require);
-const { pickTileProfile, pickFullProfile, LoginTurns, isLoginRefused, channelCount } = mod.exports;
+const { pickTileProfile, pickFullProfile, LoginTurns, pageStart, isLoginRefused, channelCount } = mod.exports;
 
 const picked = (...profiles) => pickTileProfile(profiles.map(([Name, EncodingType, Resolution], i) => ({ Profile: i + 1, Name, EncodingType, Resolution })))?.Name;
 
@@ -83,4 +83,9 @@ test('logins take turns, and stop after a refusal', async () => {
   assert.deepStrictEqual(order, ['a starts', 'a ends', 'b starts', 'b ends', 'c starts', 'c ends']);
   assert.deepStrictEqual(results.map((one) => one.value ?? one.reason?.errorCode), ['a', 408, undefined, 401, 401]);
   assert.strictEqual(turns.refused, true);
+});
+
+test('the page that has a camera on it, after a change of layout', () => {
+  assert.deepStrictEqual([0, 3, 4, 9, 18].map((index) => pageStart(index, 4)), [0, 0, 4, 8, 16]);
+  assert.deepStrictEqual([0, 4, 8, 9, 12].map((index) => pageStart(index, 9)), [0, 0, 0, 9, 9]);
 });

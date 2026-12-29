@@ -397,6 +397,7 @@ export const en = {
   // Multi-camera view: pages
   'multi.previous': 'Previous',
   'multi.next': 'Next',
+  'multi.layout': 'Layout',
 
   // Several channels of one camera
   'multi.channel': 'Channel {channel}',

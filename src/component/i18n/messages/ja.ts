@@ -367,6 +367,7 @@ export const ja: Record<MessageKey, string> = {
 
   'multi.previous': '前へ',
   'multi.next': '次へ',
+  'multi.layout': 'レイアウト',
 
   'multi.channel': 'チャンネル {channel}',
   'multi.channels': '複数チャンネル',

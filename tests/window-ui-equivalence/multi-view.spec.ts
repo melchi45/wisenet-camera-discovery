@@ -159,3 +159,62 @@ test('TC-125: a refusal that arrives after the page was changed still counts', a
   await page.locator('#discovery_multi').click();
   await expect.poll(() => asked.filter((ip) => ip === REFUSING).length).toBeGreaterThan(before);
 });
+
+test('TC-129: 3x3 and back, without another login of the cameras that stay', async ({ page }) => {
+  const { asked, up } = await openWithCameras(page, 11);
+  up();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#discovery_multi').click();
+  const layout = page.locator('#multi_view_layout');
+  const count = page.locator('#multi_view_count');
+  const tiles = page.locator('.multi-view-tile');
+  const plays = (ip: string) => page.evaluate((host) => (window as any).streams.filter((stream: string[]) => stream[1] === host).length, ip);
+  const fits = () => page.evaluate(() => {
+    const box = document.getElementById('multi_view_grid')!.getBoundingClientRect();
+    return box.bottom <= window.innerHeight && box.right <= window.innerWidth;
+  });
+  await expect(layout).toHaveValue('4'); // the first time
+  await expect(tiles).toHaveCount(4);
+  await expect(tile(page, 4)).toHaveAttribute('data-phase', 'playing');
+  await expect(tile(page, 2)).toHaveAttribute('data-phase', 'refused');
+  expect(await fits()).toBe(true);
+  const refusals = asked.filter((ip) => ip === REFUSING).length;
+
+  await layout.selectOption('9');
+  await expect(count).toHaveText('Cameras shown: 1–9 of 11 listed');
+  await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(8);
+  expect(await plays('10.0.0.1')).toBe(1); // not started again
+  expect(await plays('10.0.0.4')).toBe(1);
+  expect(asked.filter((ip) => ip === REFUSING)).toHaveLength(refusals);
+  expect(await fits()).toBe(true);
+  const [one, three, four] = await Promise.all([1, 3, 4].map((n) => tile(page, n).boundingBox()));
+  expect(three!.y).toBe(one!.y); // three in a row
+  expect(four!.y).toBeGreaterThan(one!.y);
+
+  await page.locator('#multi_view_next').click();
+  await expect(count).toHaveText('Cameras shown: 10–11 of 11 listed');
+  await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(2);
+  await expect(page.locator('#multi_view_next')).toBeDisabled();
+
+  // Back to 2x2: the page of four that has the first camera shown on it.
+  await layout.selectOption('4');
+  await expect(count).toHaveText('Cameras shown: 9–11 of 11 listed');
+  await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(3);
+  expect(await plays('10.0.0.10')).toBe(1);
+  expect(await page.evaluate(() => new Set([...document.querySelectorAll('.multi-view-player')].map((player) => player.id)).size)).toBe(3);
+
+  // Kept for the next time; a narrow window shows four, in one column.
+  await layout.selectOption('9');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('rtsp-over-websocket')).toHaveCount(1);
+  await page.locator('#discovery_multi').click();
+  await expect(tiles).toHaveCount(9);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(tiles).toHaveCount(4);
+  await expect(layout).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(tiles).toHaveCount(9);
+  await page.reload();
+  await expect(layout).toHaveValue('9');
+});

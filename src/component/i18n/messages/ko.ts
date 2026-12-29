@@ -369,6 +369,7 @@ export const ko: Record<MessageKey, string> = {
 
   'multi.previous': '이전',
   'multi.next': '다음',
+  'multi.layout': '화면 배치',
 
   'multi.channel': '채널 {channel}',
   'multi.channels': '여러 채널 보기',

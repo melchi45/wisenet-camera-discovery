@@ -178,6 +178,7 @@
 | 2.61 | 2026-12-29 | Youngho Kim | SRS.md v3.33 (FR-5.5): new `modules/channelGrid.ts`; see "FR-5.5: Channel grid". `playerEvents.ts`: `registerPlayer()`, and the shared controls follow the selected player only. `multiViewDialog.ts` lost the channels; `LoginTurns` and `pickFullProfile()` in `multiView.ts`. `device.ts`: `applyChannelCapabilities()`. |
 | 2.62 | 2026-12-29 | Youngho Kim | SRS.md v3.34: new `modules/snapshot.ts` (`shrinkPicture()`); `nativeHttp.ts` `getBinary()`; `checkDevice()` takes an optional `TakeSnapshot`; `installationReport.ts` keeps the picture with the device details. |
 | 2.63 | 2026-12-29 | Youngho Kim | SRS.md v3.35: new `modules/savedAccounts.ts` and `savedAccountLogin.ts`; see [`docs/saved-accounts/DESIGN.md`](../saved-accounts/DESIGN.md). `subscribeConnectionFailure()` takes several listeners. |
+| 2.64 | 2026-12-29 | Youngho Kim | SRS.md v3.36: `multiViewDialog.ts` has `perPage` (4 or 9) instead of `TILE_COUNT`, which the channel grid keeps; `pageStart()` in `multiView.ts`. The dialog's size rule in `control-panel.css` is as specific as the one for all dialogs, whose 900px won before. |
 
 ## `src/shared-v2/` module structure
 

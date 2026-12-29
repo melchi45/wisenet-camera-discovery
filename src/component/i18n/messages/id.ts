@@ -367,6 +367,7 @@ export const id: Record<MessageKey, string> = {
 
   'multi.previous': 'Sebelumnya',
   'multi.next': 'Berikutnya',
+  'multi.layout': 'Tata letak',
 
   'multi.channel': 'Kanal {channel}',
   'multi.channels': 'Beberapa kanal',

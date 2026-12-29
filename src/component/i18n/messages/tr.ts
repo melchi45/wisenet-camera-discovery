@@ -367,6 +367,7 @@ export const tr: Record<MessageKey, string> = {
 
   'multi.previous': 'Önceki',
   'multi.next': 'Sonraki',
+  'multi.layout': 'Düzen',
 
   'multi.channel': 'Kanal {channel}',
   'multi.channels': 'Birden çok kanal',

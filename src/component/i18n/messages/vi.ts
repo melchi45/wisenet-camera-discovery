@@ -367,6 +367,7 @@ export const vi: Record<MessageKey, string> = {
 
   'multi.previous': 'Trước',
   'multi.next': 'Tiếp',
+  'multi.layout': 'Bố cục',
 
   'multi.channel': 'Kênh {channel}',
   'multi.channels': 'Nhiều kênh',

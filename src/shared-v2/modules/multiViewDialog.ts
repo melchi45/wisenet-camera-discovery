@@ -1,5 +1,5 @@
-// Multi-camera view -- SRS FR-2.18 (ROADMAP F5): four listed cameras at once,
-// page by page, Live only. Each tile has its own player and SUNAPI login; state.ts's
+// Multi-camera view -- SRS FR-2.18 (ROADMAP F5): four or nine listed cameras at
+// once, page by page, Live only. Each tile has its own player and SUNAPI login; state.ts's
 // shared ones stay with the page's own player. The channels of ONE camera:
 // channelGrid.ts.
 
@@ -11,7 +11,7 @@ import { stopCameraTour } from './cameraTourControl';
 import { noteSunapiInitFailed } from './connectionPanel';
 import { setupDialog, type DialogController } from './dialog';
 import { checkUserAccount, createEl } from './helpers';
-import { isLoginRefused, LoginTurns, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
+import { isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
 import { setupTilePlayer } from './playerEvents';
 import { savedAccounts } from './savedAccounts';
 import { loginToDevice } from './sunapiLogin';
@@ -35,6 +35,11 @@ let sources: TileSource[] = [];
 let login: Login = { username: '', password: '', device: 'camera' };
 /** Index in `sources` of the first tile. */
 let first = 0;
+/** Tiles per page. */
+let perPage = TILE_COUNT;
+const LAYOUT_KEY = 'wisenet-multi-view-tiles';
+/** As in control-panel.css: one column there, and nine would be too much to scroll. */
+const narrow = window.matchMedia('(max-width: 600px)');
 /** The logins since the dialog was opened, by camera address: a tile that comes
  *  back waits for the login that its page started before. */
 let logins = new Map<string, LoginTurns>();
@@ -52,7 +57,7 @@ class Tile {
   /** The login in use is the saved one, not the connection card's. */
   private usesSaved = false;
 
-  /** `slot`: 1 to 4, for the player's id. */
+  /** `slot`: 1 to 9, for the player's id. */
   constructor(readonly source: TileSource, readonly slot: number) {
     const { host } = source.target;
     this.logins = logins.get(host) ?? new LoginTurns();
@@ -177,7 +182,7 @@ function renderCount(): void {
   document.getElementById('multi_view_count')!.textContent = t('multi.count', {
     count: tiles.length > 1 ? `${first + 1}–${last}` : last, listed: sources.length,
   });
-  document.getElementById('multi_view_pages')!.hidden = sources.length <= TILE_COUNT;
+  document.getElementById('multi_view_pages')!.hidden = sources.length <= perPage;
   (document.getElementById('multi_view_previous') as HTMLButtonElement).disabled = first === 0;
   (document.getElementById('multi_view_next') as HTMLButtonElement).disabled = last >= sources.length;
 }
@@ -185,13 +190,14 @@ function renderCount(): void {
 /** Shows the page that starts at `index`. A tile that is on it already goes on. */
 function showPage(index: number): void {
   first = index;
-  const page = sources.slice(first, first + TILE_COUNT);
+  const page = sources.slice(first, first + perPage);
   tiles.filter((tile) => !page.includes(tile.source)).forEach((tile) => {
     tile.stop();
     tile.element.remove();
   });
   const kept = tiles.filter((tile) => page.includes(tile.source));
-  const freeSlots = Array.from({ length: TILE_COUNT }, (_, i) => i + 1).filter((slot) => !kept.some((tile) => tile.slot === slot));
+  // All nine, also in 2x2: a tile that stays keeps the slot that it got in 3x3.
+  const freeSlots = Array.from({ length: LARGE_TILE_COUNT }, (_, i) => i + 1).filter((slot) => !kept.some((tile) => tile.slot === slot));
   const added: Tile[] = [];
   tiles = page.map((source) => {
     const tile = kept.find((one) => one.source === source);
@@ -199,11 +205,23 @@ function showPage(index: number): void {
     added.push(new Tile(source, freeSlots.shift()!));
     return added[added.length - 1];
   });
-  document.getElementById('multi_view_grid')!.append(...added.map((tile) => tile.element));
+  const grid = document.getElementById('multi_view_grid')!;
+  grid.dataset.tiles = String(perPage);
+  grid.append(...added.map((tile) => tile.element));
   // Not by moving the elements: a player that leaves the document stops.
   tiles.forEach((tile, i) => { tile.element.style.order = String(i); });
   renderCount();
   added.forEach((tile) => { void tile.start(); });
+}
+
+const layoutSelect = (): HTMLSelectElement => document.getElementById('multi_view_layout') as HTMLSelectElement;
+
+/** The cameras that are on the new page too go on without another login. */
+function applyLayout(): void {
+  const wanted = narrow.matches ? TILE_COUNT : Number(layoutSelect().value);
+  if (wanted === perPage) return;
+  perPage = wanted;
+  if (sources.length > 0) showPage(pageStart(first, perPage));
 }
 
 function show(all: TileSource[]): void {
@@ -245,7 +263,17 @@ export function setupMultiView(listed: () => Row[], targetOf: (row: Row) => Conn
     const target = targetOf(row);
     return { caption: row[0] ? `${row[0]} (${row[1]})` : row[1], target, mac: row[2] };
   })));
-  document.getElementById('multi_view_previous')!.addEventListener('click', () => showPage(first - TILE_COUNT));
-  document.getElementById('multi_view_next')!.addEventListener('click', () => showPage(first + TILE_COUNT));
+  document.getElementById('multi_view_previous')!.addEventListener('click', () => showPage(first - perPage));
+  document.getElementById('multi_view_next')!.addEventListener('click', () => showPage(first + perPage));
+  const layout = layoutSelect();
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(LAYOUT_KEY); } catch { /* storage blocked */ }
+  if (Array.from(layout.options).some((option) => option.value === stored)) layout.value = stored!;
+  applyLayout();
+  layout.addEventListener('change', () => {
+    try { localStorage.setItem(LAYOUT_KEY, layout.value); } catch { /* storage blocked */ }
+    applyLayout();
+  });
+  narrow.addEventListener('change', applyLayout);
   onLocaleChanged(renderCount);
 }

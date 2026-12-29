@@ -177,6 +177,7 @@
 | 3.33 | 2026-12-29 | Youngho Kim | Added FR-5.5: channel grid in the video panel, several channels of the connected camera at once (ROADMAP F38). It replaces the dialog of FR-5.4. FR-2.10: the wide layout also while the grid shows. |
 | 3.34 | 2026-12-29 | Youngho Kim | FR-2.15: optional snapshot of every checked device; FR-2.14 shows it in the report (ROADMAP F15). |
 | 3.35 | 2026-12-29 | Youngho Kim | FR-2.15, FR-2.17, FR-2.18, FR-4.12.4: saved accounts, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md), ROADMAP F11). |
+| 3.36 | 2026-12-29 | Youngho Kim | FR-2.18: 3×3 in the multi-camera view (ROADMAP F5); its dialog follows the window height. |
 
 ## Conventions
 
@@ -377,11 +378,15 @@
   - No message dialog opens while the tour runs: nobody may be there to close it. The connection card's status line
     gives the reason of a failure, and the text goes to the browser console.
   - It does not add to the recent devices (FR-4.12.4). One player: every change reconnects, so there is a short gap.
-- **FR-2.18** (v3.28): **Multi-camera view, 2×2.** `#discovery_multi` opens the dialog `#multi_view_modal` with the live video of
+- **FR-2.18** (v3.28): **Multi-camera view, 2×2 or 3×3.** `#discovery_multi` opens the dialog `#multi_view_modal` with the live video of
   the first four visible rows (search, Site filter and sort applied). The list is taken when it opens. Live only.
   - v3.29: with more than four rows, `#multi_view_previous` / `#multi_view_next` show the other pages of four. A change of
     page closes the streams of the page that was shown. A camera that refused the login is not asked again when its page
     comes back; closing the dialog forgets that.
+  - **3×3** (v3.36): `#multi_view_layout` in the dialog switches between four and nine cameras per page; 2×2 at first, kept in
+    `localStorage['wisenet-multi-view-tiles']`. A switch shows the page that has the first camera shown on it. Cameras on both pages go
+    on without a new login. A window up to 600 px wide always has four, in one column, and no choice.
+  - The dialog is as large as the window height allows, for both layouts.
   - Each tile has its own `<rtsp-over-websocket>` and its own SUNAPI login, with its saved account (v3.35) or the
     user and password of the connection card, the card's Device Type, and the address, port and scheme that the row's Connect button would use. An HTTPS camera goes through
     the native host in the extension; an HTTP one logs in as in FR-4.13. Channel 1.

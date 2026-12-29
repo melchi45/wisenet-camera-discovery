@@ -275,6 +275,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **Saved device accounts** (ROADMAP F11, [PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), extension only): **Check devices** → **Remember the account** saves the account of
   every device where the login worked, encrypted, with the key in a file on this computer. Check devices with an empty password, Connect,
   the camera tour and the 2×2 view then use each camera's own account. A refused one is not tried again. Run `install-host` once after updating.
+- **Nine cameras at once** (ROADMAP F5): the 2×2 view can switch to **3×3**, and its window is now as large as the screen height allows.
 
 ### v1.5.4 (2026-12-29)
 
