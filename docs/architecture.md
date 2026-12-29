@@ -37,6 +37,7 @@
 | 1.21 | 2026-12-29 | Youngho Kim | The native host is an MCP server with `--mcp` (ROADMAP F37), also `wisenet-discover --mcp`: `src/nodejs/mcpServer.ts` and `mcpDevices.ts`. See "Local programs". |
 | 1.22 | 2026-12-29 | Youngho Kim | `discoveryServerStarted` has `mcp: {command, args}`, kept by `background.ts` in `localDiscoveryServerStatus`, so ⚙️ Settings can copy ready MCP settings. |
 | 1.23 | 2026-12-29 | Youngho Kim | The native host encrypts and decrypts device accounts (`accountVault.ts`, commands `accountEncrypt` and `accountDecrypt`; ROADMAP F11). See [`docs/saved-accounts/`](saved-accounts/DESIGN.md). |
+| 1.24 | 2026-12-29 | Youngho Kim | The MCP server tells about changed devices (ROADMAP F39): `mcpWatch.ts` (one broadcast a minute, from the first request on), tool `list_changes`, `mcpEvents.ts` (MCP events extension). `deviceChanges.ts` also reports changed settings, so the example server's webhook gets `device.changed`. |
 
 ## Why this exists
 
@@ -221,7 +222,7 @@ the native host can also serve discovery results on `ws://127.0.0.1:<port>/disco
   "wrap, don't edit `socket.ts`" approach as the `displayResult` wrap above.
 - AI apps read the same devices over MCP (ROADMAP F37): the app starts the host with `--mcp`, a second process that serves
   stdio and is a client of this server (token in `WISENET_DISCOVERY_TOKEN`). Without the server it runs its own round.
-  `mcpServer.ts` has the protocol, `mcpDevices.ts` the devices; both are in `src/nodejs/`, because the npm package's
+  `mcpServer.ts` has the protocol, `mcpDevices.ts` the devices, `mcpWatch.ts` and `mcpEvents.ts` their changes; all are in `src/nodejs/`, because the npm package's
   `wisenet-discover --mcp` uses them too. Setup: [native-host/README.md](../src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps).
 - The settings UI is `src/shared-v2/` only (window-ui SRS FR-12.11); `src/shared/` has none.
 

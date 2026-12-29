@@ -10,39 +10,75 @@ const { summarize } = require('./deviceSummary');
  *  only learn what is there. */
 const ROUNDS = 3;
 
+/** Told by every answer. */
+const NETWORK_FIELDS = ['subnetMask', 'gateway'];
+/** Complete in an extended answer only: a plain one can have another name and
+ *  no HTTPS port for the same device. */
+const DETAIL_FIELDS = ['name', 'protocol', 'httpPort', 'httpsPort', 'passwordSet'];
+
+export const CHANGE_TYPES = ['device.added', 'device.gone', 'device.addressChanged', 'device.changed'] as const;
+
+export type FieldChange = { field: string; from: unknown; to: unknown };
+
 export type DeviceChange = {
-  type: 'device.added' | 'device.gone' | 'device.addressChanged';
+  type: typeof CHANGE_TYPES[number];
   time: string;
   device: DeviceSummary;
   previousIp?: string;
+  /** Everything but the address. Also when that changed at the same time. */
+  changes?: FieldChange[];
 };
 
-/** Which devices came, went or got another address, from repeated discovery
- *  rounds (ROADMAP F33). examples/server.ts feeds it. */
+type Known = { device: DeviceSummary; extended: boolean; missed: number };
+
+/** Which devices came, went, got another address or other settings, from
+ *  repeated discovery rounds (ROADMAP F33, F39). examples/server.ts and
+ *  mcpWatch.ts feed it. */
 class DeviceChanges {
-  /** By MAC: the address may change. */
-  private readonly known = new Map<string, { device: WisenetDevice; missed: number }>();
+  /** By MAC: the address may change. A serial number is in no answer. */
+  private readonly known = new Map<string, Known>();
   private rounds = 0;
 
+  /** `describe`: what is told about a device; null for one to leave out. */
   constructor(
     private readonly onChange: (change: DeviceChange) => void,
     private readonly now: () => Date = () => new Date(),
+    private readonly describe: (device: WisenetDevice) => DeviceSummary | null = summarize,
   ) {}
 
+  /** Still finding out what is there: nothing is reported as added or changed. */
+  get learning(): boolean {
+    return this.rounds < ROUNDS;
+  }
+
   /** Any answer, also from a round that somebody else started. */
-  seen(device: WisenetDevice): void {
-    const key = /[1-9a-f]/i.test(device.chMac ?? '') ? device.chMac.toUpperCase() : device.chIP;
+  seen(answer: WisenetDevice): void {
+    const key = /[1-9a-f]/i.test(answer.chMac ?? '') ? answer.chMac.toUpperCase() : answer.chIP;
+    let device = this.describe(answer);
+    if (device === null) return;
+    const extended = answer.nHttpsPort !== undefined;
     const before = this.known.get(key);
-    this.known.set(key, { device, missed: -1 });
-    if (this.rounds < ROUNDS) return;
-    if (before === undefined) this.report('device.added', device);
-    else if (before.device.chIP !== device.chIP) this.report('device.addressChanged', device, before.device.chIP);
+    if (before !== undefined && before.extended && !extended) device = withDetails(device, before.device);
+    this.known.set(key, { device, extended: extended || before?.extended === true, missed: -1 });
+    if (this.learning) return;
+    if (before === undefined) {
+      this.report('device.added', device);
+      return;
+    }
+    const fields = before.extended === extended ? [...DETAIL_FIELDS, ...NETWORK_FIELDS] : NETWORK_FIELDS;
+    const old = before.device;
+    const changes = fields
+      .filter((field) => old[field] !== device![field] && (old[field] ?? null) !== null && (device![field] ?? null) !== null)
+      .map((field) => ({ field, from: old[field], to: device![field] }));
+    const more = changes.length === 0 ? {} : { changes };
+    if (old.ip !== device.ip) this.report('device.addressChanged', device, { previousIp: String(old.ip), ...more });
+    else if (changes.length > 0) this.report('device.changed', device, more);
   }
 
   /** After each regular round. Not after one that failed: then this computer's
    *  network is the problem, not the devices. */
   roundFinished(): void {
-    if (this.rounds < ROUNDS) this.rounds += 1;
+    if (this.learning) this.rounds += 1;
     for (const [key, entry] of this.known) {
       entry.missed += 1;
       if (entry.missed < ROUNDS) continue;
@@ -51,9 +87,17 @@ class DeviceChanges {
     }
   }
 
-  private report(type: DeviceChange['type'], device: WisenetDevice, previousIp?: string): void {
-    this.onChange({ type, time: this.now().toISOString(), device: summarize(device), ...(previousIp === undefined ? {} : { previousIp }) });
+  private report(type: DeviceChange['type'], device: DeviceSummary, more: Partial<DeviceChange> = {}): void {
+    this.onChange({ type, time: this.now().toISOString(), device, ...more });
   }
 }
 
-module.exports = { DeviceChanges };
+/** A plain answer, completed with what an extended one told earlier. */
+function withDetails(plain: DeviceSummary, known: DeviceSummary): DeviceSummary {
+  const details = Object.fromEntries(DETAIL_FIELDS.map((field) => [field, known[field]]));
+  return { ...plain, ...details, url: String(known.url).replace(String(known.ip), String(plain.ip)) };
+}
+
+export type Changes = DeviceChanges;
+
+module.exports = { DeviceChanges, CHANGE_TYPES };
