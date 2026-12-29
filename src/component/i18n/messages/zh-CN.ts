@@ -388,6 +388,8 @@ export const zhCN: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': '已复制。其中包含令牌，请只粘贴到您的 AI 应用中。',
   'settings.lds.mcpHintNoToken': '将程序路径复制为 JSON。请粘贴到 AI 应用的 MCP 设置中。即使重新生成令牌，也会自动找到此服务器。更新到新文件夹后，请重新复制。',
   'settings.lds.mcpCopiedNoToken': '已复制。请粘贴到 AI 应用的 MCP 设置中。',
+  'settings.lds.mcpHttp': 'AI 应用的 MCP 地址',
+  'settings.lds.mcpHttpHint': '适用于使用地址 (HTTP) 而不是程序的 AI 应用。仅在浏览器运行且此服务器开启时有效。云端的网页应用无法访问。',
 
   'account.remember': '记住账户',
   'account.hint': '使用此账户登录所有选定的设备，并为每台登录成功的设备加密保存。密钥只保留在这台计算机上。不会更改设备设置。',

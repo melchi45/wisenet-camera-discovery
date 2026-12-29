@@ -420,6 +420,8 @@ export const en = {
   'settings.lds.mcpCopied': 'Copied. It contains the token: paste it only into your AI app.',
   'settings.lds.mcpHintNoToken': 'Copies the program path as JSON. Paste it into the MCP settings of your AI app. It finds this server by itself, also after Regenerate. After an update to a new folder, copy it again.',
   'settings.lds.mcpCopiedNoToken': 'Copied. Paste it into the MCP settings of your AI app.',
+  'settings.lds.mcpHttp': 'MCP address for AI apps',
+  'settings.lds.mcpHttpHint': 'For AI apps that take an address (HTTP) instead of a program. Works only while the browser runs and this server is on. Web apps in the cloud cannot reach it.',
 
   // Saved device accounts (extension only)
   'account.remember': 'Remember the account',

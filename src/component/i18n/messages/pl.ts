@@ -388,6 +388,8 @@ export const pl: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': 'Skopiowano. Zawiera token: wklej tylko do swojej aplikacji AI.',
   'settings.lds.mcpHintNoToken': 'Kopiuje ścieżkę programu jako JSON. Wklej to w ustawieniach MCP swojej aplikacji AI. Ten serwer zostanie znaleziony automatycznie, także po wygenerowaniu nowego tokenu. Skopiuj ponownie po aktualizacji do innego folderu.',
   'settings.lds.mcpCopiedNoToken': 'Skopiowano. Wklej to w ustawieniach MCP swojej aplikacji AI.',
+  'settings.lds.mcpHttp': 'Adres MCP dla aplikacji AI',
+  'settings.lds.mcpHttpHint': 'Dla aplikacji AI, które używają adresu (HTTP) zamiast programu. Działa tylko wtedy, gdy przeglądarka jest uruchomiona, a ten serwer włączony. Aplikacje internetowe w chmurze nie mają do niego dostępu.',
 
   'account.remember': 'Zapamiętaj konto',
   'account.hint': 'Loguje się tym kontem do wszystkich wybranych urządzeń i zapisuje je zaszyfrowane dla każdego, w którym logowanie się powiodło. Klucz pozostaje na tym komputerze. Żadne ustawienie nie jest zmieniane.',

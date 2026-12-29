@@ -388,6 +388,8 @@ export const de: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': 'Kopiert. Es enthält das Token: Fügen Sie es nur in Ihre KI-App ein.',
   'settings.lds.mcpHintNoToken': 'Kopiert den Programmpfad als JSON. Fügen Sie es in die MCP-Einstellungen Ihrer KI-App ein. Dieser Server wird automatisch gefunden, auch wenn das Token neu erzeugt wurde. Kopieren Sie es nach einem Update in einen neuen Ordner erneut.',
   'settings.lds.mcpCopiedNoToken': 'Kopiert. Fügen Sie es in die MCP-Einstellungen Ihrer KI-App ein.',
+  'settings.lds.mcpHttp': 'MCP-Adresse für KI-Apps',
+  'settings.lds.mcpHttpHint': 'Für KI-Apps, die statt eines Programms eine Adresse (HTTP) verwenden. Funktioniert nur, solange der Browser läuft und dieser Server eingeschaltet ist. Web-Apps in der Cloud können sie nicht erreichen.',
 
   'account.remember': 'Konto merken',
   'account.hint': 'Meldet sich mit diesem Konto bei allen ausgewählten Geräten an und speichert es verschlüsselt für jedes Gerät, bei dem die Anmeldung klappt. Der Schlüssel bleibt auf diesem Computer. Es wird keine Einstellung geändert.',

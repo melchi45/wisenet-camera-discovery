@@ -388,6 +388,8 @@ export const nl: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': 'Gekopieerd. Het bevat het token: plak het alleen in uw AI-app.',
   'settings.lds.mcpHintNoToken': 'Kopieert het programmapad als JSON. Plak dit in de MCP-instellingen van uw AI-app. Deze server wordt vanzelf gevonden, ook na een nieuw token. Kopieer het opnieuw na een update naar een andere map.',
   'settings.lds.mcpCopiedNoToken': 'Gekopieerd. Plak het in de MCP-instellingen van uw AI-app.',
+  'settings.lds.mcpHttp': 'MCP-adres voor AI-apps',
+  'settings.lds.mcpHttpHint': 'Voor AI-apps die een adres (HTTP) gebruiken in plaats van een programma. Werkt alleen zolang de browser draait en deze server aan staat. Webapps in de cloud kunnen het niet bereiken.',
 
   'account.remember': 'Account onthouden',
   'account.hint': 'Meldt zich met dit account aan bij alle geselecteerde apparaten en bewaart het versleuteld voor elk apparaat waar dat lukt. De sleutel blijft op deze computer. Er wordt geen instelling gewijzigd.',

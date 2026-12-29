@@ -388,6 +388,8 @@ export const cs: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': 'Zkopírováno. Obsahuje token: vložte jej jen do své aplikace AI.',
   'settings.lds.mcpHintNoToken': 'Zkopíruje cestu k programu jako JSON. Vložte jej do nastavení MCP své aplikace AI. Tento server najde sám, i po novém vygenerování tokenu. Po aktualizaci do jiné složky jej zkopírujte znovu.',
   'settings.lds.mcpCopiedNoToken': 'Zkopírováno. Vložte jej do nastavení MCP své aplikace AI.',
+  'settings.lds.mcpHttp': 'Adresa MCP pro aplikace AI',
+  'settings.lds.mcpHttpHint': 'Pro aplikace AI, které místo programu používají adresu (HTTP). Funguje, jen když běží prohlížeč a tento server je zapnutý. Webové aplikace v cloudu se k ní nepřipojí.',
 
   'account.remember': 'Zapamatovat účet',
   'account.hint': 'Přihlásí se tímto účtem ke všem vybraným zařízením a uloží jej zašifrovaný pro každé, kde se přihlášení podaří. Klíč zůstává v tomto počítači. Žádné nastavení se nemění.',

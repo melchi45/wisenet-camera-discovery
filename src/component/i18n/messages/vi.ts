@@ -388,6 +388,8 @@ export const vi: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': 'Đã sao chép. Có chứa token: chỉ dán vào ứng dụng AI của bạn.',
   'settings.lds.mcpHintNoToken': 'Sao chép đường dẫn chương trình dưới dạng JSON. Dán vào cài đặt MCP của ứng dụng AI. Máy chủ này được tự động tìm thấy, kể cả sau khi tạo token mới. Hãy sao chép lại sau khi cập nhật sang thư mục mới.',
   'settings.lds.mcpCopiedNoToken': 'Đã sao chép. Dán vào cài đặt MCP của ứng dụng AI.',
+  'settings.lds.mcpHttp': 'Địa chỉ MCP cho ứng dụng AI',
+  'settings.lds.mcpHttpHint': 'Dành cho ứng dụng AI dùng địa chỉ (HTTP) thay vì chương trình. Chỉ hoạt động khi trình duyệt đang chạy và máy chủ này đang bật. Ứng dụng web trên đám mây không thể truy cập.',
 
   'account.remember': 'Ghi nhớ tài khoản',
   'account.hint': 'Đăng nhập mọi thiết bị đã chọn bằng tài khoản này và lưu mã hóa cho từng thiết bị đăng nhập được. Khóa chỉ nằm trên máy tính này. Không thay đổi cài đặt nào của thiết bị.',

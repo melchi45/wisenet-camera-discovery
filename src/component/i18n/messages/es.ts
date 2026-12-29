@@ -388,6 +388,8 @@ export const es: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': 'Copiado. Contiene el token: péguelo solo en su app de IA.',
   'settings.lds.mcpHintNoToken': 'Copia la ruta del programa como JSON. Péguelo en los ajustes MCP de su app de IA. Encuentra este servidor por sí solo, también tras regenerar el token. Cópielo de nuevo tras actualizar a otra carpeta.',
   'settings.lds.mcpCopiedNoToken': 'Copiado. Péguelo en los ajustes MCP de su app de IA.',
+  'settings.lds.mcpHttp': 'Dirección MCP para apps de IA',
+  'settings.lds.mcpHttpHint': 'Para apps de IA que usan una dirección (HTTP) en lugar de un programa. Solo funciona mientras el navegador está abierto y este servidor está activado. Las apps web en la nube no pueden acceder a ella.',
 
   'account.remember': 'Recordar la cuenta',
   'account.hint': 'Inicia sesión en todos los dispositivos seleccionados con esta cuenta y la guarda cifrada para cada uno en que funcione. La clave se queda en este equipo. No se cambia ningún ajuste.',

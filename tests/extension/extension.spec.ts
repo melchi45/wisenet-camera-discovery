@@ -148,6 +148,18 @@ function askMcpServer(settings: string): Promise<any> {
   }).finally(() => child.kill());
 }
 
+/** Asks the MCP server at the address in the copied settings. */
+async function askMcpAddress(settings: string): Promise<any> {
+  const { type, url, headers } = JSON.parse(settings).mcpServers.wisenet;
+  expect(type).toBe('http');
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...headers },
+    body: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_devices"}}',
+  });
+  return (await response.json()).result.structuredContent;
+}
+
 test('TC-EXT-4: the local WebSocket server follows its setting', async () => {
   expect(await askLocalServer('')).toBe('ECONNREFUSED'); // off by default
 
@@ -174,15 +186,22 @@ test('TC-EXT-4: the local WebSocket server follows its setting', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { (window as any).copied = text; } } });
   });
   await mcp.click();
-  await expect(page.locator('#settings_lds_mcp_hint')).toContainText('Copied');
+  await expect(page.locator('#settings_lds_mcp_hint')).toContainText('Copied. Paste it into the MCP settings');
   const copied = await page.evaluate(() => (window as any).copied);
   expect(copied).not.toContain(token); // it finds the server by itself
   const answer = await askMcpServer(copied);
   expect(answer.source).toBe('browser extension');
   expect(answer.devices[0].name).toBe('XNV-TEST');
+  const mcpHttp = page.locator('#settings_lds_mcp_http_copy');
+  await mcpHttp.click();
+  await expect(page.locator('#settings_lds_mcp_http_hint')).toContainText('It contains the token');
+  const overHttp = await askMcpAddress(await page.evaluate(() => (window as any).copied));
+  expect(overHttp.source).toBe('browser extension');
+  expect(overHttp.devices[0].name).toBe('XNV-TEST');
 
   await page.locator('#settings_lds_enabled').uncheck();
   await expect(mcp).toBeDisabled();
+  await expect(mcpHttp).toBeDisabled();
   await expect.poll(() => askLocalServer('')).toBe('ECONNREFUSED');
   await page.close();
 });

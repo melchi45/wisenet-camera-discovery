@@ -55,6 +55,15 @@ function newestOnly(devices: WisenetDevice[]): WisenetDevice[] {
   return [...newest.values()];
 }
 
+/** `answers`: to one broadcast. */
+function problemsIn(answers: WisenetDevice[]): FoundProblems {
+  const devices = newestOnly(answers).flatMap((answer) => {
+    const device = forModel(answer);
+    return device === null ? [] : [{ ...device, outsideSubnet: answer.outsideSubnet }];
+  });
+  return { answered: devices.length, problems: listProblems(devices) };
+}
+
 /** Where the MCP server gets its devices (ROADMAP F37). While the browser runs,
  *  its native host owns UDP port 7711 and a second program there would take
  *  answers from it, so the host's local server is asked first. */
@@ -80,13 +89,7 @@ class McpDevices {
    *  earlier. Asked again soon, it gives the same answer. */
   problems(): Promise<FoundProblems> {
     if (this.checked === null || Date.now() - this.checked.at > MIN_INTERVAL_MS) {
-      const found = this.scan().then((answers) => {
-        const devices = newestOnly(answers).flatMap((answer) => {
-          const device = forModel(answer);
-          return device === null ? [] : [{ ...device, outsideSubnet: answer.outsideSubnet }];
-        });
-        return { answered: devices.length, problems: listProblems(devices) };
-      });
+      const found = this.scan().then(problemsIn);
       found.catch(() => { this.checked = null; });
       this.checked = { found, at: Date.now() };
     }
@@ -196,4 +199,4 @@ class McpDevices {
   }
 }
 
-module.exports = { McpDevices, forModel };
+module.exports = { McpDevices, forModel, newestOnly, problemsIn };

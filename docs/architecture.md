@@ -40,7 +40,8 @@
 | 1.24 | 2026-12-29 | Youngho Kim | The MCP server tells about changed devices (ROADMAP F39): `mcpWatch.ts` (one broadcast a minute, from the first request on), tool `list_changes`, `mcpEvents.ts` (MCP events extension). `deviceChanges.ts` also reports changed settings, so the example server's webhook gets `device.changed`. |
 | 1.25 | 2026-12-29 | Youngho Kim | MCP tool `find_problems` (`src/nodejs/listProblems.ts`; the web page takes `DEFAULT_IP` from there). |
 | 1.26 | 2026-12-29 | Youngho Kim | The native host writes the port and token of its local server to a file of the user (`src/nodejs/localServerFile.ts`), which the MCP server reads: no token in the AI app's settings. |
-| 1.27 | 2026-12-29 | Youngho Kim | `discoveryServerStarted`'s `mcp` has `tokenFile`: ⚙️ Settings copies MCP settings without the token when the host wrote it to the file. |
+| 1.27 | 2026-12-29 | Youngho Kim | MCP over HTTP (ROADMAP F37, MCP-1): `native-host/mcpHttp.ts` answers `POST /mcp` on the local discovery server; `discoveryServerStarted` has `mcp.path`. See "Local programs". |
+| 1.28 | 2026-12-29 | Youngho Kim | `discoveryServerStarted`'s `mcp` has `tokenFile`: ⚙️ Settings copies MCP settings without the token when the host wrote it to the file. |
 
 ## Why this exists
 
@@ -228,6 +229,8 @@ the native host can also serve discovery results on `ws://127.0.0.1:<port>/disco
   (`localServerFile.ts`), or in `WISENET_DISCOVERY_TOKEN`. Without the server it runs its own round.
   `mcpServer.ts` has the protocol, `mcpDevices.ts` the devices, `mcpWatch.ts` and `mcpEvents.ts` their changes; all are in
   `src/nodejs/`, because the npm package's `wisenet-discover --mcp` uses them too. Setup, tools and roadmap: [mcp-server.md](mcp-server.md).
+- The same MCP server also answers over HTTP, at `/mcp` on this server's port (`native-host/mcpHttp.ts`): in the browser's host itself, from its
+  own device list, always with the token. Spec: [local-ws-discovery-server/SRS.md](local-ws-discovery-server/SRS.md) FR-7.
 - The settings UI is `src/shared-v2/` only (window-ui SRS FR-12.11); `src/shared/` has none.
 
 ## Opening the window at browser startup

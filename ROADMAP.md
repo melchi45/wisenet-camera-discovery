@@ -200,10 +200,11 @@ which, and what happens to the extension and the web demo.
 
 Done: a read-only MCP server on stdio with `list_devices`, `get_device` and `discover_devices`, in the native host (`--mcp`) and
 the npm package (`wisenet-discover --mcp`); ⚙️ Settings copies the settings for the AI app, and the
-server finds the token of the extension's local server by itself. Setup and limits:
+server finds the token of the extension's local server by itself. The extension's local server has
+the same over HTTP, at `/mcp` (MCP-1). Setup and limits:
 [docs/mcp-server.md](docs/mcp-server.md).
 
-Open: five of the steps MCP-1 to MCP-7 (MCP-4 is done, MCP-5 too, as F39), among them an HTTP address served by the extension and the results of the last device check. They
+Open: four of the steps MCP-1 to MCP-7 (MCP-1 and MCP-4 are done, and MCP-5 as F39), among them the results of the last device check. They
 are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
 [README.md](README.md#mcp-server-roadmap-planned).
 

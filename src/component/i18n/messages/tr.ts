@@ -388,6 +388,8 @@ export const tr: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': 'Kopyalandı. Belirteci içerir: yalnızca kendi yapay zekâ uygulamanıza yapıştırın.',
   'settings.lds.mcpHintNoToken': 'Program yolunu JSON olarak kopyalar. Yapay zekâ uygulamanızın MCP ayarlarına yapıştırın. Bu sunucu, belirteç yeniden oluşturulduktan sonra da kendiliğinden bulunur. Yeni bir klasöre güncelledikten sonra yeniden kopyalayın.',
   'settings.lds.mcpCopiedNoToken': 'Kopyalandı. Yapay zekâ uygulamanızın MCP ayarlarına yapıştırın.',
+  'settings.lds.mcpHttp': 'Yapay zekâ uygulamaları için MCP adresi',
+  'settings.lds.mcpHttpHint': 'Program yerine adres (HTTP) kullanan yapay zekâ uygulamaları içindir. Yalnızca tarayıcı çalışırken ve bu sunucu açıkken çalışır. Buluttaki web uygulamaları bu adrese erişemez.',
 
   'account.remember': 'Hesabı hatırla',
   'account.hint': 'Seçilen tüm cihazlarda bu hesapla oturum açar ve oturumun açıldığı her cihaz için hesabı şifreleyerek kaydeder. Anahtar bu bilgisayarda kalır. Hiçbir cihaz ayarı değiştirilmez.',

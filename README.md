@@ -283,6 +283,9 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **Nine cameras at once** (ROADMAP F5, [PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)): the 2×2 view can switch to **3×3**, and its window is now as large as the screen height allows.
 - **No token to copy for AI apps** (ROADMAP F37, [PR #117](https://github.com/melchi45/wisenet-camera-discovery/pull/117), [PR #119](https://github.com/melchi45/wisenet-camera-discovery/pull/119)): the MCP server finds the extension's local server by itself, also after **Regenerate** or with another
   port. The settings that ⚙️ copies have no token any more; existing registrations with one keep working. Run `install-host` again if you registered it from another folder.
+- **MCP address for AI apps** (ROADMAP F37, MCP-1, [PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)): AI apps can also connect to `http://127.0.0.1:47711/mcp`, served by the extension while the
+  browser runs, instead of starting a program. ⚙️ → **Local WebSocket discovery server** copies the settings, with the token. Off until that
+  server is turned on. Run `install-host` once after updating. See [docs/mcp-server.md](docs/mcp-server.md#use-the-address-http).
 
 ### v1.5.4 (2026-12-29)
 
@@ -499,7 +502,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | F36 | Feature | Monitoring | Several channels of one multi-sensor camera at once, from `attributes.cgi`'s `MaxChannel` | — | ✅ Done, v1.5.3 ([PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)); F38 replaces its dialog |
-| [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)); rest proposed |
+| [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)), HTTP address, after v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)); rest proposed |
 | [F38](ROADMAP.md#f38-multi-channel-playback) | Feature | Monitoring | Multi-channel playback: the channels of one device together, with one set of controls | Playback in sync: needs a multi-channel device with recordings; NVR | 🔶 Live done, after v1.5.4 ([PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)); Playback proposed |
 | [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login; changes while nothing ran; desktop notification | 🔶 Tool `list_changes` and MCP events done ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); rest proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
@@ -523,12 +526,12 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 
 ### MCP server roadmap (planned)
 
-The next steps of F37. Proposed, not scheduled; all stay read-only. Details:
+The steps of F37. The open ones are proposed, not scheduled; all stay read-only. Details:
 [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned).
 
 | ID | Item | Undecided | Status |
 |---|---|---|---|
-| [MCP-1](docs/mcp-server.md#mcp-1-http-address-served-by-the-extension) | HTTP address served by the extension (`http://127.0.0.1:47711/mcp`), for apps that cannot start a program | Demand; protocol versions | Proposed |
+| [MCP-1](docs/mcp-server.md#mcp-1-http-address-served-by-the-extension) | HTTP address served by the extension (`http://127.0.0.1:47711/mcp`), for apps that cannot start a program | — | ✅ Done, after v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)) |
 | [MCP-2](docs/mcp-server.md#mcp-2-register-command-to-copy) | Copy the ready `claude mcp add` command from ⚙️ Settings | Other AI apps | Proposed |
 | [MCP-3](docs/mcp-server.md#mcp-3-results-of-the-last-device-check) | Model, firmware, storage, recording setup and clock from the last device check | Handover to the host; how long they are kept; consent | Proposed |
 | [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
@@ -687,8 +690,8 @@ compiles to under `dist/`):
 
 ## MCP server: use the discovered cameras in an AI app
 
-An AI app such as Claude can list the discovered cameras, look one up, search again and ask what changed, read-only. There is no address to connect to:
-the app starts the server itself, from a command that you register once. For Claude Code, in PowerShell or bash:
+An AI app such as Claude can list the discovered cameras, look one up, search again and ask what changed, read-only.
+The app starts the server itself, from a command that you register once. For Claude Code, in PowerShell or bash:
 
 ```powershell
 claude mcp add wisenet '--' node "<folder>\native-host\wisenet-udp-host.js" --mcp
@@ -696,6 +699,12 @@ claude mcp add wisenet '--' node "<folder>\native-host\wisenet-udp-host.js" --mc
 
 In the extension's window turn on ⚙️ → **Local WebSocket discovery server** → **Enable server**; the MCP server finds it by itself (up to
 v1.5.4 it [needs the token](docs/mcp-server.md#settings)). Open a new Claude session afterwards.
+
+Or connect to the address that the extension serves while the browser runs (not in v1.5.4 and older; the token is required):
+
+```
+claude mcp add wisenet --transport http http://127.0.0.1:47711/mcp --header "Authorization: Bearer <token>"
+```
 
 Other AI apps, all tools, privacy and troubleshooting: **[docs/mcp-server.md](docs/mcp-server.md)**. What comes next:
 [MCP server roadmap](#mcp-server-roadmap-planned).

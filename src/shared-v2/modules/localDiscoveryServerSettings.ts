@@ -89,6 +89,15 @@ export function buildMcpConfig(status: any, token: string): string | null {
   return JSON.stringify({ mcpServers: { wisenet: { command, args, env } } }, null, 2);
 }
 
+/** The same for an app that takes an address (MCP over HTTP), or null while the
+ *  host has not said that it has one. */
+export function buildMcpHttpConfig(status: any, token: string): string | null {
+  const path = status?.mcp?.path;
+  if (status?.state !== 'running' || token === '' || typeof path !== 'string') return null;
+  const url = `http://127.0.0.1:${status.port}${path}`;
+  return JSON.stringify({ mcpServers: { wisenet: { type: 'http', url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2);
+}
+
 function makeRow(labelKey: MessageKey, input: HTMLElement, inputId: string): HTMLDivElement {
   const row = document.createElement('div');
   row.className = 'sd-settings-row';
@@ -107,6 +116,34 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   const container = document.getElementById(containerId);
   if (container === null || container.querySelector('#settings_local_discovery_server') !== null) {
     return;
+  }
+
+  let current: LocalDiscoveryServerSettings = normalizeSettings(null);
+  let lastStatus: any = null;
+
+  /** A button that copies MCP settings, with its hint. */
+  function makeMcpCopy(id: string, build: (status: any, token: string) => string | null, hasToken: (status: any) => boolean) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = `${id}_copy`;
+    translateElement(button, 'settings.lds.copy');
+    const hint = document.createElement('p');
+    hint.id = `${id}_hint`;
+    hint.className = 'sd-settings-hint';
+    hint.setAttribute('role', 'status');
+    button.addEventListener('click', () => {
+      const config = build(lastStatus, current.token);
+      if (config === null || !navigator.clipboard) return;
+      const copied = hasToken(lastStatus) ? 'settings.lds.mcpCopied' : 'settings.lds.mcpCopiedNoToken';
+      navigator.clipboard.writeText(config).then(() => {
+        hint.textContent = t(copied);
+      }).catch(() => { /* clipboard denied */ });
+    });
+    const render = (running: boolean, off: MessageKey, ready: MessageKey) => {
+      button.disabled = !running || build(lastStatus, current.token) === null;
+      hint.textContent = t(!running ? off : button.disabled ? 'network.oldHost' : ready);
+    };
+    return { button, hint, render };
   }
 
   const section = document.createElement('div');
@@ -152,14 +189,8 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   statusText.id = 'settings_lds_status';
   statusText.className = 'sd-settings-status';
 
-  const mcpButton = document.createElement('button');
-  mcpButton.type = 'button';
-  mcpButton.id = 'settings_lds_mcp_copy';
-  translateElement(mcpButton, 'settings.lds.copy');
-  const mcpHint = document.createElement('p');
-  mcpHint.id = 'settings_lds_mcp_hint';
-  mcpHint.className = 'sd-settings-hint';
-  mcpHint.setAttribute('role', 'status');
+  const mcp = makeMcpCopy('settings_lds_mcp', buildMcpConfig, (status) => !findsToken(status));
+  const mcpHttp = makeMcpCopy('settings_lds_mcp_http', buildMcpHttpConfig, () => true);
 
   const hint = document.createElement('p');
   hint.className = 'sd-settings-hint';
@@ -173,13 +204,12 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     makeRow('settings.lds.token', tokenControls, tokenInput.id),
     statusText,
     hint,
-    makeRow('settings.lds.mcp', mcpButton, mcpButton.id),
-    mcpHint,
+    makeRow('settings.lds.mcp', mcp.button, mcp.button.id),
+    mcp.hint,
+    makeRow('settings.lds.mcpHttp', mcpHttp.button, mcpHttp.button.id),
+    mcpHttp.hint,
   );
   container.append(section);
-
-  let current: LocalDiscoveryServerSettings = normalizeSettings(null);
-  let lastStatus: any = null;
 
   function render(): void {
     enabledInput.checked = current.enabled;
@@ -188,8 +218,8 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     tokenInput.value = current.token;
     statusText.textContent = t('settings.lds.status', { status: describeLocalDiscoveryServerStatus(lastStatus, current.enabled) });
     const running = current.enabled && lastStatus?.state === 'running';
-    mcpButton.disabled = !running || buildMcpConfig(lastStatus, current.token) === null;
-    mcpHint.textContent = t(!running ? 'settings.lds.mcpOff' : mcpButton.disabled ? 'network.oldHost' : findsToken(lastStatus) ? 'settings.lds.mcpHintNoToken' : 'settings.lds.mcpHint');
+    mcp.render(running, 'settings.lds.mcpOff', findsToken(lastStatus) ? 'settings.lds.mcpHintNoToken' : 'settings.lds.mcpHint');
+    mcpHttp.render(running, 'settings.lds.mcpHttpHint', 'settings.lds.mcpHttpHint');
   }
 
   function save(next: LocalDiscoveryServerSettings): void {
@@ -222,15 +252,6 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     if (current.token !== '' && navigator.clipboard) {
       navigator.clipboard.writeText(current.token).catch(() => { /* clipboard denied; the field is selectable */ });
     }
-  });
-
-  mcpButton.addEventListener('click', () => {
-    const config = buildMcpConfig(lastStatus, current.token);
-    if (config === null || !navigator.clipboard) return;
-    const copied = findsToken(lastStatus) ? 'settings.lds.mcpCopiedNoToken' : 'settings.lds.mcpCopied';
-    navigator.clipboard.writeText(config).then(() => {
-      mcpHint.textContent = t(copied);
-    }).catch(() => { /* clipboard denied */ });
   });
 
   chrome.storage.local.get({ [SETTING_KEY]: null }, (data: any) => {

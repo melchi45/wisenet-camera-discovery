@@ -22,7 +22,7 @@ export type ChangesSince = { changes: KeptChange[]; start: string; truncated: bo
 export type McpWatchOptions = { intervalMs?: number; freshMs?: number; maxKept?: number };
 
 /** Watches the discovered devices for the MCP server (ROADMAP F39), from the
- *  first time somebody asks for changes until the program ends. */
+ *  first time somebody asks for changes until stop() or the end of the program. */
 class McpWatch {
   /** Changes of another run of this program have another one. */
   private readonly run = randomUUID().slice(0, 8);
@@ -33,6 +33,7 @@ class McpWatch {
   private round: Promise<void> | null = null;
   private roundEnded = 0;
   private startedAt: string | null = null;
+  private stopped = false;
   /** Of the last round, if it failed. */
   private problem: string | null = null;
 
@@ -51,6 +52,10 @@ class McpWatch {
     this.startedAt = new Date().toISOString();
     void this.loop();
     return true;
+  }
+
+  stop(): void {
+    this.stopped = true;
   }
 
   get status(): { since: string | null; learning: boolean; problem: string | null } {
@@ -103,6 +108,7 @@ class McpWatch {
 
   /** The first rounds without a pause: until they are done nothing is reported. */
   private async loop(): Promise<void> {
+    if (this.stopped) return;
     await this.look();
     const pause = this.devices.learning && this.problem === null ? 0 : this.options.intervalMs ?? INTERVAL_MS;
     setTimeout(() => { void this.loop(); }, pause).unref();

@@ -390,6 +390,8 @@ export const ko: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': '복사했습니다. 토큰이 들어 있으니 사용하는 AI 앱에만 붙여 넣으세요.',
   'settings.lds.mcpHintNoToken': '프로그램 경로를 JSON으로 복사합니다. 사용하는 AI 앱의 MCP 설정에 붙여 넣으세요. 토큰을 다시 만들어도 이 서버를 스스로 찾습니다. 새 폴더로 업데이트한 뒤에는 다시 복사하세요.',
   'settings.lds.mcpCopiedNoToken': '복사했습니다. 사용하는 AI 앱의 MCP 설정에 붙여 넣으세요.',
+  'settings.lds.mcpHttp': 'AI 앱용 MCP 주소',
+  'settings.lds.mcpHttpHint': '프로그램 대신 주소(HTTP)를 입력받는 AI 앱용입니다. 브라우저가 실행 중이고 이 서버가 켜져 있을 때만 동작합니다. 클라우드의 웹 앱에서는 접속할 수 없습니다.',
 
   'account.remember': '계정 기억',
   'account.hint': '이 계정으로 선택한 모든 장치에 로그인하고, 로그인된 장치마다 계정을 암호화해 저장합니다. 키는 이 컴퓨터에만 있습니다. 장치 설정은 바꾸지 않습니다.',

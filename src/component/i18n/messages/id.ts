@@ -388,6 +388,8 @@ export const id: Record<MessageKey, string> = {
   'settings.lds.mcpCopied': 'Disalin. Isinya memuat token: tempelkan hanya ke aplikasi AI Anda.',
   'settings.lds.mcpHintNoToken': 'Menyalin lokasi program sebagai JSON. Tempelkan ke pengaturan MCP aplikasi AI Anda. Server ini ditemukan secara otomatis, juga setelah token dibuat ulang. Salin lagi setelah memperbarui ke folder baru.',
   'settings.lds.mcpCopiedNoToken': 'Disalin. Tempelkan ke pengaturan MCP aplikasi AI Anda.',
+  'settings.lds.mcpHttp': 'Alamat MCP untuk aplikasi AI',
+  'settings.lds.mcpHttpHint': 'Untuk aplikasi AI yang memakai alamat (HTTP), bukan program. Hanya berfungsi selama browser berjalan dan server ini menyala. Aplikasi web di cloud tidak dapat menjangkaunya.',
 
   'account.remember': 'Ingat akun',
   'account.hint': 'Masuk ke semua perangkat yang dipilih dengan akun ini dan menyimpannya terenkripsi untuk tiap perangkat yang berhasil. Kuncinya tetap di komputer ini. Tidak ada pengaturan perangkat yang diubah.',

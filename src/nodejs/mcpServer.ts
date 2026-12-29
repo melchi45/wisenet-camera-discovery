@@ -7,7 +7,8 @@ import type { Events } from './mcpEvents';
 
 // MCP (Model Context Protocol) server over stdio: an AI app starts this program
 // and asks for the discovered cameras (ROADMAP F37). Read-only. Used by the
-// native host (`--mcp`) and by `wisenet-discover --mcp`.
+// native host (`--mcp`) and by `wisenet-discover --mcp`. The native host also
+// answers over HTTP with it: ../chrome-extension/native-host/mcpHttp.ts.
 //
 // Both generations of the protocol are answered: per-request metadata
 // (2026-07-28), and the `initialize` handshake of earlier versions.
@@ -271,4 +272,4 @@ function runMcpServer(version: string, options: McpDevicesOptions = {}): void {
   lines.on('close', () => process.exit(0));
 }
 
-module.exports = { createMcpHandler, runMcpServer };
+module.exports = { createMcpHandler, runMcpServer, LEGACY, MODERN };
