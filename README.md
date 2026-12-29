@@ -290,7 +290,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   it off. After a successful login the account is saved, encrypted, for that camera.
 - **Check saved accounts at the start** (ROADMAP F11, [PR #121](https://github.com/melchi45/wisenet-camera-discovery/pull/121)): with ⚙️ → **Saved accounts** turned on, the first window after a browser start signs in once
   to every listed device with a saved account, and tells which logins no longer work. **Enter new password** opens Check devices for those.
-- **Sort the Check devices table** (ROADMAP F4): click a heading, for example Result, and again for the other direction.
+- **Sort the Check devices table** (ROADMAP F4, [PR #122](https://github.com/melchi45/wisenet-camera-discovery/pull/122)): click a heading, for example Result, and again for the other direction.
 
 ### v1.5.4 (2026-12-29)
 
