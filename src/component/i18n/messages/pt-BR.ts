@@ -386,6 +386,8 @@ export const ptBR: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Ative o servidor primeiro. Depois, um app de IA poderá ler a lista de câmeras encontradas (MCP).',
   'settings.lds.mcpHint': 'Copia o caminho do programa e o token como JSON. Cole nas configurações MCP do seu app de IA. Copie de novo depois de gerar outro token ou atualizar para outra pasta.',
   'settings.lds.mcpCopied': 'Copiado. Contém o token: cole somente no seu app de IA.',
+  'settings.lds.mcpHttp': 'Endereço MCP para apps de IA',
+  'settings.lds.mcpHttpHint': 'Para apps de IA que usam um endereço (HTTP) em vez de um programa. Funciona somente enquanto o navegador está aberto e este servidor está ativado. Apps web na nuvem não conseguem acessá-lo.',
 
   'account.remember': 'Lembrar a conta',
   'account.hint': 'Entra em todos os dispositivos selecionados com esta conta e a salva criptografada para cada um em que o login funcionar. A chave fica neste computador. Nenhuma configuração é alterada.',

@@ -68,7 +68,8 @@
 //   { type: "wsError", connectionId, message }      the connection failed
 //   { type: "wsClose", connectionId, code, reason } the connection closed
 //   { type: "discoveryServerStarted", port, mcp }    listening (actual port); mcp: { command, args }
-//                                                    starts this program as an MCP server
+//                                                    starts this program as an MCP server, and its
+//                                                    `path` is that of the MCP server over HTTP
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
 //                                                    (e.g. code "EADDRINUSE")
@@ -87,6 +88,7 @@ import type { Socket as UdpSocket } from 'dgram';
 import type { ClientRequest, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
+import type { BroadcastResult, McpHttp } from './mcpHttp';
 
 // Types only: this file compiles with "strict": true, and none of it is in
 // the output. A message from the extension is JSON from another process, so
@@ -128,6 +130,7 @@ interface DiscoveryServerState {
   pingTimer: NodeJS.Timeout | null;
   allowedOrigins: string[];
   token: string;
+  mcp: McpHttp;
 }
 
 const dgram = require('dgram');
@@ -141,6 +144,7 @@ const { UdpResponse } = require('../../sunapi/response');
 const { isOutsideLocalSubnets } = require('../../sunapi/localSubnet');
 const { UdpRequest, NMODE } = require('../../sunapi/request');
 const { encryptAccount, decryptAccount } = require('./accountVault');
+const { createMcpHttp } = require('./mcpHttp');
 
 // §3.4.1 "Request" — nMode = DEF_REQ_SCAN_EXT (6), the spec-documented
 // IP-Scan broadcast opcode, built fresh (new chPacketID) on every
@@ -671,6 +675,7 @@ function startDiscovery(message: HostMessage) {
     sendMessage({ type: 'device', device });
     rememberDiscoveredDevice(device);
     sendToAllDiscoveryClients({ type: 'device', device });
+    deviceListeners.forEach((listener) => listener(device));
   });
 
   sock!.bind(config.receivePort, () => {
@@ -708,8 +713,13 @@ function startDiscovery(message: HostMessage) {
 //    an empty configured token rejects all of those (fail closed);
 //  - clients can only read the device list and ask for a re-broadcast
 //    (rate limited) -- httpRequest/wsOpen are never reachable from here.
+//
+// The same port also answers POST /mcp, an MCP server for AI apps (ROADMAP F37,
+// mcpHttp.ts). Host and Origin are checked the same way, and the token is
+// always needed there, in the `Authorization: Bearer` header.
 const DISCOVERY_SERVER_HOST = '127.0.0.1';
 const DISCOVERY_SERVER_PATH = '/discover';
+const MCP_PATH = '/mcp';
 const DISCOVERY_SERVER_DEFAULT_PORT = 47711;
 const DISCOVERY_SERVER_MAX_CLIENTS = 16;
 const DISCOVERY_SERVER_MAX_PAYLOAD = 4096;
@@ -723,6 +733,9 @@ const LOOPBACK_HOSTNAMES = ['127.0.0.1', 'localhost', '[::1]'];
 const knownDiscoveredDevices = new Map<string, HostMessage>();
 let discoveryServer: DiscoveryServerState | null = null; // { httpServer, wss, clients, pingTimer, allowedOrigins, token }
 let lastClientBroadcastAt = 0;
+const deviceListeners = new Set<(device: any) => void>(); // of mcpHttp.ts
+// scripts/build.js fills in the version.
+const HOST_VERSION = process.env.WISENET_HOST_VERSION ?? 'dev';
 
 function rememberDiscoveredDevice(device: HostMessage) {
   if (!device || typeof device.chIP !== 'string') {
@@ -748,34 +761,68 @@ function tokensMatch(expected: unknown, actual: unknown) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+function requestUrl(req: IncomingMessage): URL | null {
+  try {
+    return new URL(req.url || '/', 'http://' + DISCOVERY_SERVER_HOST);
+  } catch (err: any) {
+    return null;
+  }
+}
+
+/** The part of the check that WebSocket and MCP requests share. 'no-origin': allowed
+ *  by its Host, and not from a web page. */
+function checkHostAndOrigin(state: DiscoveryServerState, req: IncomingMessage): 'forbidden' | 'allowed-origin' | 'no-origin' {
+  const hostname = String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+  if (LOOPBACK_HOSTNAMES.indexOf(hostname) === -1) {
+    return 'forbidden';
+  }
+  const origin = req.headers.origin;
+  if (typeof origin !== 'string' || origin === '') {
+    return 'no-origin';
+  }
+  return state.allowedOrigins.indexOf(normalizeOrigin(origin)) === -1 ? 'forbidden' : 'allowed-origin';
+}
+
 /** Returns null when the upgrade may proceed, otherwise [status, reason]. */
 function checkDiscoveryClient(state: DiscoveryServerState, req: IncomingMessage): [number, string] | null {
-  let url;
-  try {
-    url = new URL(req.url || '/', 'http://' + DISCOVERY_SERVER_HOST);
-  } catch (err: any) {
+  const url = requestUrl(req);
+  if (url === null) {
     return [400, 'Bad Request'];
   }
   if (url.pathname !== DISCOVERY_SERVER_PATH) {
     return [404, 'Not Found'];
   }
-  const hostHeader = String(req.headers.host || '').toLowerCase();
-  const hostname = hostHeader.replace(/:\d+$/, '');
-  if (LOOPBACK_HOSTNAMES.indexOf(hostname) === -1) {
+  const from = checkHostAndOrigin(state, req);
+  if (from === 'forbidden') {
     return [403, 'Forbidden'];
   }
-  const origin = req.headers.origin;
-  if (typeof origin === 'string' && origin !== '') {
-    if (state.allowedOrigins.indexOf(normalizeOrigin(origin)) === -1) {
-      return [403, 'Forbidden'];
-    }
-  } else if (!tokensMatch(state.token, url.searchParams.get('token'))) {
+  if (from === 'no-origin' && !tokensMatch(state.token, url.searchParams.get('token'))) {
     return [401, 'Unauthorized'];
   }
   if (state.clients.size >= DISCOVERY_SERVER_MAX_CLIENTS) {
     return [503, 'Service Unavailable'];
   }
   return null;
+}
+
+/** A plain HTTP request, not a WebSocket upgrade. */
+function handleLocalHttpRequest(state: DiscoveryServerState, req: IncomingMessage, res: ServerResponse) {
+  const refuse = (status: number, text: string, headers = {}) => {
+    res.writeHead(status, Object.assign({ 'Content-Type': 'text/plain' }, headers));
+    res.end(text + '\n');
+  };
+  const pathname = requestUrl(req)?.pathname;
+  if (pathname === DISCOVERY_SERVER_PATH) {
+    refuse(426, 'WebSocket only: ws://' + DISCOVERY_SERVER_HOST + ':<port>' + DISCOVERY_SERVER_PATH);
+  } else if (pathname !== MCP_PATH) {
+    refuse(404, 'Not Found');
+  } else if (checkHostAndOrigin(state, req) === 'forbidden') {
+    refuse(403, 'Forbidden');
+  } else if (!tokensMatch(state.token, /^Bearer +(\S+)$/i.exec(req.headers.authorization || '')?.[1])) {
+    refuse(401, 'Unauthorized', { 'WWW-Authenticate': 'Bearer' });
+  } else {
+    void state.mcp.handle(req, res);
+  }
 }
 
 function sendToDiscoveryClient(ws: DiscoveryClient, message: HostMessage) {
@@ -789,6 +836,21 @@ function sendToAllDiscoveryClients(message: HostMessage) {
     return;
   }
   discoveryServer.clients.forEach((ws) => sendToDiscoveryClient(ws, message));
+}
+
+/** Rate limited: any page or local program can ask for this, and each one is a
+ *  LAN-wide UDP broadcast. */
+function broadcastForClient(): BroadcastResult {
+  if (sock === null || config === null) {
+    return 'off';
+  }
+  const now = Date.now();
+  if (now - lastClientBroadcastAt < DISCOVERY_SERVER_MIN_BROADCAST_INTERVAL_MS) {
+    return 'limited';
+  }
+  lastClientBroadcastAt = now;
+  broadcast();
+  return 'sent';
 }
 
 function handleDiscoveryClientMessage(ws: DiscoveryClient, data: Buffer, isBinary: boolean) {
@@ -806,20 +868,14 @@ function handleDiscoveryClientMessage(ws: DiscoveryClient, data: Buffer, isBinar
     sendToDiscoveryClient(ws, { type: 'error', message: 'unknown request' });
     return;
   }
-  if (sock === null || config === null) {
+  // 'limited' is dropped silently -- the previous broadcast's replies reach
+  // this client anyway.
+  const result = broadcastForClient();
+  if (result === 'off') {
     sendToDiscoveryClient(ws, { type: 'error', message: 'discovery is not running' });
-    return;
+  } else if (result === 'sent') {
+    sendToDiscoveryClient(ws, { type: 'sent' });
   }
-  // Rate limited: any page or local program can send this, and each one is a
-  // LAN-wide UDP broadcast. A request inside the window is dropped silently --
-  // the previous broadcast's replies reach this client anyway.
-  const now = Date.now();
-  if (now - lastClientBroadcastAt < DISCOVERY_SERVER_MIN_BROADCAST_INTERVAL_MS) {
-    return;
-  }
-  lastClientBroadcastAt = now;
-  broadcast();
-  sendToDiscoveryClient(ws, { type: 'sent' });
 }
 
 function onDiscoveryClient(state: DiscoveryServerState, ws: DiscoveryClient) {
@@ -845,17 +901,20 @@ function stopDiscoveryServer(notify: boolean) {
   state.clients.clear();
   try { state.wss.close(); } catch (err: any) { /* already closed */ }
   try { state.httpServer.close(); } catch (err: any) { /* not listening */ }
+  // MCP: an app with the old token must not go on over an open connection.
+  state.httpServer.closeAllConnections();
+  state.mcp.stop();
   if (notify) {
     sendMessage({ type: 'discoveryServerStopped' });
   }
 }
 
 /** How an AI app starts this program (`--mcp`), for ⚙️ Settings: the extension
- *  cannot know where it is installed. Sent over stdio only. */
-function mcpCommand() {
-  return require('node:sea').isSea()
-    ? { command: process.execPath, args: ['--mcp'] }
-    : { command: process.execPath, args: [__filename, '--mcp'] };
+ *  cannot know where it is installed. `path` tells it that this host also has
+ *  the MCP server over HTTP. Sent over stdio only. */
+function mcpSetup() {
+  const args = require('node:sea').isSea() ? ['--mcp'] : [__filename, '--mcp'];
+  return { command: process.execPath, args, path: MCP_PATH };
 }
 
 function startDiscoveryServer(message: HostMessage) {
@@ -865,10 +924,7 @@ function startDiscoveryServer(message: HostMessage) {
     ? message.port
     : DISCOVERY_SERVER_DEFAULT_PORT;
   const state: DiscoveryServerState = {
-    httpServer: http.createServer((req: IncomingMessage, res: ServerResponse) => {
-      res.writeHead(426, { 'Content-Type': 'text/plain' });
-      res.end('WebSocket only: ws://' + DISCOVERY_SERVER_HOST + ':<port>' + DISCOVERY_SERVER_PATH + '\n');
-    }),
+    httpServer: http.createServer((req: IncomingMessage, res: ServerResponse) => handleLocalHttpRequest(state, req, res)),
     wss: new WebSocket.Server({ noServer: true, maxPayload: DISCOVERY_SERVER_MAX_PAYLOAD }),
     clients: new Set<DiscoveryClient>(),
     pingTimer: null,
@@ -876,6 +932,14 @@ function startDiscoveryServer(message: HostMessage) {
       .filter((origin: string) => typeof origin === 'string' && origin.trim() !== '')
       .map(normalizeOrigin),
     token: typeof message.token === 'string' ? message.token : '',
+    mcp: createMcpHttp({
+      known: () => [...knownDiscoveredDevices.values()],
+      broadcast: broadcastForClient,
+      onDevice: (listener: (device: any) => void) => {
+        deviceListeners.add(listener);
+        return () => { deviceListeners.delete(listener); };
+      },
+    }, HOST_VERSION),
   };
   discoveryServer = state;
 
@@ -913,7 +977,7 @@ function startDiscoveryServer(message: HostMessage) {
       });
     }, DISCOVERY_SERVER_PING_INTERVAL_MS);
     state.pingTimer.unref();
-    sendMessage({ type: 'discoveryServerStarted', port: (state.httpServer.address() as AddressInfo).port, mcp: mcpCommand() });
+    sendMessage({ type: 'discoveryServerStarted', port: (state.httpServer.address() as AddressInfo).port, mcp: mcpSetup() });
   });
 }
 
@@ -1007,8 +1071,7 @@ function runNativeMessaging() {
 // `--mcp`: started by an AI app instead of the browser (ROADMAP F37). None of
 // the commands above can be reached then.
 if (process.argv.includes('--mcp')) {
-  // scripts/build.js fills in the version.
-  require('../../nodejs/mcpServer').runMcpServer(process.env.WISENET_HOST_VERSION ?? 'dev');
+  require('../../nodejs/mcpServer').runMcpServer(HOST_VERSION);
 } else {
   runNativeMessaging();
 }

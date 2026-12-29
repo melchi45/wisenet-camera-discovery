@@ -151,6 +151,9 @@ Without the `.exe` (the zip without `-windows`, macOS, Linux): `"command": "node
 Without the token the server and the browser take answers from each other, so either list can miss devices. After moving the folder or
 updating to a new one, change the path in the AI app too.
 
+The host that the browser runs also serves MCP over HTTP, at `http://127.0.0.1:47711/mcp` with the token (not in v1.5.4 and older). **Copy** beside
+**MCP address for AI apps** gives the settings.
+
 ## Files
 
 | file | purpose |
@@ -246,7 +249,7 @@ Host → extension:
 | `{ "type": "wsMessage", "connectionId", "data" }` | one binary frame (base64) from the streaming connection |
 | `{ "type": "wsError", "connectionId", "message" }` | the streaming connection failed |
 | `{ "type": "wsClose", "connectionId", "code", "reason" }` | the streaming connection closed |
-| `{ "type": "discoveryServerStarted", "port", "mcp" }` | the discovery server is listening (actual port); `mcp` is the `command` and `args` that start this program as an MCP server |
+| `{ "type": "discoveryServerStarted", "port", "mcp" }` | the discovery server is listening (actual port); `mcp` is the `command` and `args` that start this program as an MCP server, and the `path` of MCP over HTTP |
 | `{ "type": "discoveryServerStopped" }` | stopped on request |
 | `{ "type": "discoveryServerError", "code", "message" }` | could not listen, e.g. `code: "EADDRINUSE"` when another browser's host already has the port |
 

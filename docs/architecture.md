@@ -38,6 +38,7 @@
 | 1.22 | 2026-12-29 | Youngho Kim | `discoveryServerStarted` has `mcp: {command, args}`, kept by `background.ts` in `localDiscoveryServerStatus`, so ⚙️ Settings can copy ready MCP settings. |
 | 1.23 | 2026-12-29 | Youngho Kim | The native host encrypts and decrypts device accounts (`accountVault.ts`, commands `accountEncrypt` and `accountDecrypt`; ROADMAP F11). See [`docs/saved-accounts/`](saved-accounts/DESIGN.md). |
 | 1.24 | 2026-12-29 | Youngho Kim | The MCP server tells about changed devices (ROADMAP F39): `mcpWatch.ts` (one broadcast a minute, from the first request on), tool `list_changes`, `mcpEvents.ts` (MCP events extension). `deviceChanges.ts` also reports changed settings, so the example server's webhook gets `device.changed`. |
+| 1.25 | 2026-12-29 | Youngho Kim | MCP over HTTP (ROADMAP F37, MCP-1): `native-host/mcpHttp.ts` answers `POST /mcp` on the local discovery server; `discoveryServerStarted` has `mcp.path`. See "Local programs". |
 
 ## Why this exists
 
@@ -224,6 +225,8 @@ the native host can also serve discovery results on `ws://127.0.0.1:<port>/disco
   stdio and is a client of this server (token in `WISENET_DISCOVERY_TOKEN`). Without the server it runs its own round.
   `mcpServer.ts` has the protocol, `mcpDevices.ts` the devices, `mcpWatch.ts` and `mcpEvents.ts` their changes; all are in
   `src/nodejs/`, because the npm package's `wisenet-discover --mcp` uses them too. Setup, tools and roadmap: [mcp-server.md](mcp-server.md).
+- The same MCP server also answers over HTTP, at `/mcp` on this server's port (`native-host/mcpHttp.ts`): in the browser's host itself, from its
+  own device list, always with the token. Spec: [local-ws-discovery-server/SRS.md](local-ws-discovery-server/SRS.md) FR-6.
 - The settings UI is `src/shared-v2/` only (window-ui SRS FR-12.11); `src/shared/` has none.
 
 ## Opening the window at browser startup

@@ -165,4 +165,4 @@ class McpDevices {
   }
 }
 
-module.exports = { McpDevices, forModel };
+module.exports = { McpDevices, forModel, newestOnly };

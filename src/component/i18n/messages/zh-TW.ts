@@ -386,6 +386,8 @@ export const zhTW: Record<MessageKey, string> = {
   'settings.lds.mcpOff': '請先開啟伺服器。之後 AI 應用程式即可讀取已探索到的攝影機清單 (MCP)。',
   'settings.lds.mcpHint': '將程式路徑和權杖複製為 JSON。請貼到 AI 應用程式的 MCP 設定中。重新產生權杖或更新到新資料夾後，請重新複製。',
   'settings.lds.mcpCopied': '已複製。其中包含權杖，請只貼到您的 AI 應用程式中。',
+  'settings.lds.mcpHttp': 'AI 應用程式的 MCP 位址',
+  'settings.lds.mcpHttpHint': '適用於使用位址 (HTTP) 而非程式的 AI 應用程式。僅在瀏覽器執行中且此伺服器開啟時有效。雲端的網頁應用程式無法連線。',
 
   'account.remember': '記住帳戶',
   'account.hint': '使用此帳戶登入所有選取的裝置，並為每台登入成功的裝置加密儲存。金鑰只保留在這台電腦上。不會變更裝置設定。',

@@ -119,6 +119,7 @@
 | 2.86 | 2026-12-29 | Youngho Kim | Added TC-128 (FR-2.14, FR-2.15, SRS v3.34); TC-EXT-8 also takes a snapshot. |
 | 2.87 | 2026-12-29 | Youngho Kim | Saved accounts (SRS v3.35): tests are listed in [`docs/saved-accounts/TC.md`](../saved-accounts/TC.md). |
 | 2.88 | 2026-12-29 | Youngho Kim | Added TC-129 (FR-2.18, SRS v3.36). |
+| 2.89 | 2026-12-29 | Youngho Kim | TC-EXT-4: the copied settings for MCP over HTTP (FR-12.11, SRS v3.37). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
@@ -284,7 +285,7 @@ throwaway profile, and a fake camera on this PC (UDP 7701 -> 7711). Linux only.
 | TC-EXT-1 | Discovery in the service worker, FR-2 | Start the browser; open the window; announce a second device | The request reaches the camera before any page is open; the window lists the device found earlier and the new one |
 | TC-EXT-2 | Automatic discovery switch | Off, then On | The native host connection closes, then opens and sends a new request |
 | TC-EXT-3 | FR-1.6 web demo bridge | Open the static-demo build at `https://melchi45.github.io/`; connect from `http://my.localhost`; open another site | The demo lists known and new devices; the second is disconnected; the third has no `runtime.connect` |
-| TC-EXT-4 | FR-12.11 local WebSocket server | Turn on in Settings; connect with the token, without it, with a foreign Origin; copy the MCP settings and start what they say; turn off | Off by default; device, 401, 403; the MCP server lists the device from the extension; refused again when off, and nothing to copy |
+| TC-EXT-4 | FR-12.11 local WebSocket server | Turn on in Settings; connect with the token, without it, with a foreign Origin; copy the MCP settings and start what they say; copy the MCP address and ask it; turn off | Off by default; device, 401, 403; both MCP servers list the device from the extension; refused again when off, and nothing to copy |
 | TC-EXT-5 | Bypass Untrusted Certificate | HTTPS camera with a self-signed certificate and Digest; tick the box; Connect | The browser's own request is refused; `attributes.cgi` arrives with a Digest answer |
 | TC-EXT-6 | FR-12.12 open at browser startup | Turn on; restart the browser with the same profile | The window opens by itself |
 | TC-EXT-7 | FR-4.7 HTTPS on another port | Select a discovered HTTPS camera on 8443; then type 80, 8080, 443, 8443 | Switch, port, player `.https` and `.port` agree; only 80 and 443 change the scheme |
