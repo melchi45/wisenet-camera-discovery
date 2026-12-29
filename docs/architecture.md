@@ -33,6 +33,7 @@
 | 1.17 | 2026-12-28 | Youngho Kim | The native host can also be one executable with Node.js inside (`scripts/build-native-host-exe.js`, ROADMAP D1). `release.yml`'s `windows-zip` job adds it to a second zip; the install scripts prefer it when present. |
 | 1.18 | 2026-12-29 | Youngho Kim | `socket.ts`'s discovery result has `NoPassword` and `UnencryptedWeb` when the device sent an extended reply (nMode 12); absent means the device did not tell. |
 | 1.19 | 2026-12-29 | Youngho Kim | Native host: new `tcpProbe` command (which TCP ports of a private address accept a connection), for SRS FR-2.16. |
+| 1.20 | 2026-12-29 | Youngho Kim | `examples/server.ts` can POST added, gone and re-addressed devices to `WEBHOOK_URL` (`src/nodejs/deviceChanges.ts`, `webhook.ts`; ROADMAP F33). Off unless set. The CLI's `summarize()` moved to `src/nodejs/deviceSummary.ts`. |
 
 ## Why this exists
 
@@ -244,6 +245,9 @@ The extension's `background.ts` (MV3 service worker) runs discovery continuously
   equally correct, and needs zero changes to `udpDiscovery.ts` itself.
 - `GET/POST /settings` (`{autoDiscoveryEnabled}`) — the nodejs-side equivalent of
   `chrome.storage.local`'s role for the toggle.
+- `WEBHOOK_URL` (environment only, ROADMAP F33; the extension has no counterpart): every answer goes through
+  `noteDevice()` to `DeviceChanges`, and each background round without an error calls `roundFinished()`. Its changes are
+  sent by `Webhook`. Rules and message format: [`src/nodejs/README.md`](../src/nodejs/README.md#webhook-devices-added-and-gone).
 - `WS /discover`: on connect, replays `knownDevices`, then runs one immediate round (mirrors
   clicking "Start Discovery"). The connection **stays open** after that round's `'done'` — it
   used to `ws.close()` immediately, but now keeps streaming whatever the background loop finds

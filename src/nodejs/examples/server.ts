@@ -48,6 +48,10 @@
 //                                    role for the extension's own toggle
 //                                    (see background.ts there).
 //
+//   POST to WEBHOOK_URL (.env)      Outgoing: a device was added, is gone
+//                                    or has a new address (deviceChanges.ts,
+//                                    webhook.ts, ../README.md "Webhook").
+//
 //   GET  /shared-v2/, /shared-v2/**  Local dev convenience only (see
 //                                    docs/window-ui/): src/shared-v2/'s own
 //                                    preview build (dist/shared-v2-preview/,
@@ -66,6 +70,7 @@
 import type { IncomingMessage, ServerResponse } from 'http';
 import type { WebSocket as WsConnection } from 'ws';
 import type { WisenetDevice } from '../types/udpDiscovery';
+import type { DeviceChange } from '../deviceChanges';
 
 // Loads .env (if present) into process.env before anything below reads
 // HTTP_PORT/HTTPS_PORT — see loadEnv.ts for where it looks and why.
@@ -78,6 +83,8 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { WebSocketServer } = require('ws');
 const { UDPDiscovery } = require('../udpDiscovery');
+const { DeviceChanges } = require('../deviceChanges');
+const { Webhook } = require('../webhook');
 
 const HTTP_PORT = Number(process.env.HTTP_PORT || process.env.PORT) || 8080;
 const HTTPS_PORT = Number(process.env.HTTPS_PORT) || 8443;
@@ -152,6 +159,32 @@ const connectedClients: Set<WsConnection> = new Set();
 let autoDiscoveryEnabled = AUTO_DISCOVERY_DEFAULT;
 let autoDiscoveryTimer: NodeJS.Timeout | null = null;
 
+/** ROADMAP F33: POSTs added and gone devices to WEBHOOK_URL. From the
+ *  environment only, never from /settings: that has no login, and whoever
+ *  reaches it could make this computer send requests anywhere. */
+function createWebhook() {
+  const url = process.env.WEBHOOK_URL;
+  if (!url) return null;
+  try {
+    const webhook = new Webhook(url);
+    console.log(`[server] Webhook    ${webhook.origin} (device added / gone / new address)`);
+    return webhook;
+  } catch (err: any) {
+    console.error(`[server] WEBHOOK_URL is not used: ${err.message}`);
+    return null;
+  }
+}
+
+const webhook = createWebhook();
+const deviceChanges = new DeviceChanges((change: DeviceChange) => webhook?.send(change));
+
+/** Every answer comes through here, whoever asked: of several sockets on the
+ *  receive port, only one gets it. */
+function noteDevice(device: WisenetDevice) {
+  knownDevices[device.chIP] = device;
+  deviceChanges.seen(device);
+}
+
 function broadcastToClients(type: string, payload: object) {
   const message = JSON.stringify(Object.assign({ type }, payload));
   for (const ws of connectedClients) {
@@ -165,11 +198,16 @@ function broadcastToClients(type: string, payload: object) {
 function runBackgroundDiscoveryRound() {
   const discovery = new UDPDiscovery({ timeout: DEFAULT_TIMEOUT_MS });
   discovery.on('device', (device: WisenetDevice) => {
-    knownDevices[device.chIP] = device;
+    noteDevice(device);
     broadcastToClients('device', { device });
   });
+  let failed = false;
   discovery.on('error', (err: Error) => {
+    failed = true;
     console.error('[server] background discovery error:', err.message);
+  });
+  discovery.on('done', () => {
+    if (!failed) deviceChanges.roundFinished();
   });
   discovery.start();
 }
@@ -200,7 +238,10 @@ function runDiscoveryOnce(timeoutMs: number) {
   return new Promise<WisenetDevice[]>((resolve, reject) => {
     const discovery = new UDPDiscovery({ timeout: timeoutMs });
     const devices: WisenetDevice[] = [];
-    discovery.on('device', (device: WisenetDevice) => devices.push(device));
+    discovery.on('device', (device: WisenetDevice) => {
+      deviceChanges.seen(device);
+      devices.push(device);
+    });
     discovery.on('error', reject);
     discovery.on('done', () => resolve(devices));
     discovery.start();
@@ -359,7 +400,7 @@ function handleWsConnection(ws: WsConnection) {
   discovery.on('listening', () => send('listening', {}));
   discovery.on('sent', () => send('sent', {}));
   discovery.on('device', (device: WisenetDevice) => {
-    knownDevices[device.chIP] = device;
+    noteDevice(device);
     send('device', { device });
   });
   discovery.on('parseError', (err: Error) => send('parseError', { message: err.message }));
