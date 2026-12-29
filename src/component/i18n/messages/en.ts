@@ -400,7 +400,15 @@ export const en = {
   'multi.channel': 'Channel {channel}',
   'multi.channels': 'Several channels',
   'multi.channelsTitle': 'Show several channels of this camera at once',
-  'multi.channelCount': 'Channels shown: {count} of {listed} selected',
+  'grid.count': 'Channels {channels} of {total}',
+  'grid.enlarge': 'Enlarge',
+  'grid.shrink': 'Show all channels',
+  'grid.enlargeTitle': 'Or double-click the channel',
+  'grid.scope': 'Play, Stop, Pause and Resume:',
+  'grid.scopeName': 'Play, Stop, Pause and Resume',
+  'grid.scopeSelected': 'Selected channel',
+  'grid.scopeAll': 'All shown',
+  'grid.stopped': 'Stopped',
 
   // Settings: MCP configuration (extension only)
   'settings.lds.mcp': 'MCP settings for AI apps',

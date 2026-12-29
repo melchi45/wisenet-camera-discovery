@@ -632,25 +632,6 @@
   justify-content: space-between;
 }
 
-#multi_view_channels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  max-height: 72px;
-  overflow: auto;
-  margin-top: 8px;
-}
-
-#multi_view_channels[hidden] {
-  display: none;
-}
-
-#multi_view_channels label {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-}
-
 #multi_view_grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -712,4 +693,112 @@
   #multi_view_grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* FR-5.5: the channels of one camera, in #video-panel. */
+#video-panel > .video[hidden],
+#channel_grid[hidden],
+#channel_grid_bar[hidden] {
+  display: none;
+}
+
+#channel_grid {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 100%;
+}
+
+#channel_grid[data-tiles="1"] {
+  grid-template-columns: 1fr;
+}
+
+.channel-tile {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-width: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* Over the picture: a border would change the tile's size. */
+.channel-tile.is-selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 3px solid var(--accent);
+  pointer-events: none;
+}
+
+/* The others play on: only hidden, so that coming back shows them at once. */
+#channel_grid.is-enlarged {
+  aspect-ratio: 16 / 9;
+}
+
+#channel_grid.is-enlarged .channel-tile {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+#channel_grid.is-enlarged .channel-tile.is-enlarged {
+  visibility: visible;
+}
+
+#channel_grid.is-enlarged .channel-tile::after {
+  content: none;
+}
+
+.channel-tile-player {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.channel-tile-status {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: #000;
+  text-align: center;
+}
+
+.channel-tile[data-phase="playing"] .channel-tile-status {
+  display: none;
+}
+
+.channel-tile .multi-view-caption {
+  z-index: 2;
+}
+
+.channel-grid-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  margin: 0 10px 10px;
+}
+
+.channel-grid-scope {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+#multi_channels[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }

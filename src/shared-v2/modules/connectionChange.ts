@@ -34,6 +34,7 @@
 import { state } from './state';
 import { initSunapiManager } from './device';
 import { cancelPendingPlay } from './videoControl';
+import { closeChannelGrid } from './channelGrid';
 
 declare var RTSPOverWebSocketPlayState: any;
 
@@ -54,9 +55,12 @@ function isStreamActive(player: any): boolean {
  * initSunapiManager() afterwards if SUNAPI is On (hostname/port/protocol/
  * channel/credentials); false for changes that don't affect the SUNAPI
  * session (profile, device type) or whose caller turns SUNAPI Off itself
- * (Discovery selection, FR-2.5).
+ * (Discovery selection, FR-2.5). `sameDevice`: the channel grid (FR-5.5) stays
+ * open; any other change closes it, so `mutate` has to ask for the selected
+ * player itself.
  */
-export function applyConnectionTargetChange(mutate: () => void, options: { reinitSunapi: boolean }): void {
+export function applyConnectionTargetChange(mutate: () => void, options: { reinitSunapi: boolean; sameDevice?: boolean }): void {
+  if (options.sameDevice !== true) closeChannelGrid({ leaving: true });
   const player = state.getSelectedPlayer();
   if (player === null) {
     mutate();

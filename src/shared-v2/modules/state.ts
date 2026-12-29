@@ -141,6 +141,8 @@ class State {
   /** FR-2.10: true while #playback_dock shows (Playback + SUNAPI On); row
    *  mode then uses the Playback ratio below instead of rowSplitRatio. */
   playbackLayoutActive = false;
+  /** FR-5.5: true while the channel grid shows; the same wide layout. */
+  channelGridOpen = false;
   /** FR-2.10: the row ratio the user dragged to during Playback, or null
    *  until they do (then max(rowSplitRatio, PLAYBACK_MIN_RATIO) is used). */
   playbackRowSplitRatio: number | null = null;

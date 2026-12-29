@@ -67,6 +67,8 @@
             <rtsp-over-websocket class="rtsp-over-websocket" id="rtsp-over-websocket1" channel="1" profile="H.264" port="80" device="camera"
               width="640px" height="320px" username="admin" statistics></rtsp-over-websocket>
           </div>
+          <!-- FR-5.5: one player per channel instead of the one above (modules/channelGrid.ts). -->
+          <div id="channel_grid" hidden></div>
         </div>
         <!-- FR-2.9 (v2.99): Playback timeline dock. #timeline (FR-7.6, shared by
              #playback_control and #playback_control_calendar, mounted by playback.ts's
@@ -77,6 +79,24 @@
              panels, so neither one's display:none can hide it. -->
         <div id="playback_dock" class="playback-dock" hidden>
           <div class="event-timeline-slot" id="timeline"></div>
+        </div>
+        <!-- FR-5.5. Never at the same time as #playback_dock: the grid is Live only. -->
+        <div id="channel_grid_bar" class="channel-grid-bar" hidden>
+          <span id="channel_grid_count" role="status"></span>
+          <span id="channel_grid_pages" hidden>
+            <button type="button" id="channel_grid_previous" data-i18n="multi.previous">Previous</button>
+            <button type="button" id="channel_grid_next" data-i18n="multi.next">Next</button>
+          </span>
+          <button type="button" id="channel_grid_enlarge" title="Or double-click the channel" data-i18n="grid.enlarge" data-i18n-title="grid.enlargeTitle">Enlarge</button>
+          <span class="channel-grid-scope">
+            <span data-i18n="grid.scope">Play, Stop, Pause and Resume:</span>
+            <span id="channel_grid_scope" role="radiogroup" aria-label="Play, Stop, Pause and Resume" data-i18n-aria-label="grid.scopeName">
+              <input type="radio" name="channel_grid_scope" id="channel_grid_scope_selected" value="selected" checked>
+              <label for="channel_grid_scope_selected" data-i18n="grid.scopeSelected">Selected channel</label>
+              <input type="radio" name="channel_grid_scope" id="channel_grid_scope_all" value="all">
+              <label for="channel_grid_scope_all" data-i18n="grid.scopeAll">All shown</label>
+            </span>
+          </span>
         </div>
         <div id="log_dock_drag" role="separator" aria-orientation="horizontal" aria-label="Resize the log panels" title="Drag to resize the log panels"></div>
         <div id="log_dock" class="log-dock">
@@ -365,8 +385,8 @@
                     <div id="channel_info" class="field">
                       <label for="channel" data-i18n="player.channel">Channel:</label>
                       <input type="text" id="channel" size="4" value="1">
-                      <!-- FR-5.4: connected cameras with more than one channel (modules/multiViewDialog.ts). -->
-                      <button type="button" id="multi_channels" aria-haspopup="dialog" title="Show several channels of this camera at once" data-i18n="multi.channels" data-i18n-title="multi.channelsTitle" hidden>Several channels</button>
+                      <!-- FR-5.5: connected cameras with more than one channel (modules/channelGrid.ts). -->
+                      <button type="button" id="multi_channels" aria-pressed="false" title="Show several channels of this camera at once" data-i18n="multi.channels" data-i18n-title="multi.channelsTitle" hidden>Several channels</button>
                     </div>
                     <div id="profile_info" class="field">
                       <label for="profile" data-i18n="player.profile">Profile:</label>
@@ -899,7 +919,6 @@
             <button type="button" id="multi_view_next" data-i18n="multi.next">Next</button>
           </span>
         </div>
-        <div id="multi_view_channels" hidden></div>
         <div id="multi_view_grid"></div>
       </div>
     </div>

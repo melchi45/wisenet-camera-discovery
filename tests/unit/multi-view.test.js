@@ -1,6 +1,6 @@
 'use strict';
 
-// SRS FR-2.18 (src/shared-v2/modules/multiView.ts).
+// SRS FR-2.18 and FR-5.5 (src/shared-v2/modules/multiView.ts).
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -12,7 +12,7 @@ const file = path.join(__dirname, '..', '..', 'src', 'shared-v2', 'modules', 'mu
 const { code } = esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'ts', format: 'cjs', target: 'es2020' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', code)(mod, mod.exports, require);
-const { pickTileProfile, isLoginRefused, channelCount } = mod.exports;
+const { pickTileProfile, pickFullProfile, LoginTurns, isLoginRefused, channelCount } = mod.exports;
 
 const picked = (...profiles) => pickTileProfile(profiles.map(([Name, EncodingType, Resolution], i) => ({ Profile: i + 1, Name, EncodingType, Resolution })))?.Name;
 
@@ -51,4 +51,36 @@ test('the number of channels, from attributes.cgi in any form, else from the vid
     assert.strictEqual(channelCount(attributes, 2), 2, JSON.stringify(attributes));
   }
   assert.strictEqual(channelCount({ MaxChannel: 100000 }, 1), 64);
+});
+
+test('one channel alone: the chosen profile, else the largest picture', () => {
+  const profiles = [['A', 'MJPEG', '3840x2160'], ['B', 'H264', '3840x2160'], ['C', 'H264', '640x480']]
+    .map(([Name, EncodingType, Resolution], i) => ({ Profile: i + 1, Name, EncodingType, Resolution }));
+  assert.strictEqual(pickFullProfile(profiles, 'C').Name, 'C');
+  assert.strictEqual(pickFullProfile(profiles, 'other').Name, 'B');
+  assert.strictEqual(pickFullProfile([{ Name: 'X' }], '').Name, 'X');
+  assert.strictEqual(pickFullProfile([], 'C'), undefined);
+});
+
+test('logins take turns, and stop after a refusal', async () => {
+  const turns = new LoginTurns();
+  const order = [];
+  const login = (name, errorCode) => async () => {
+    order.push(`${name} starts`);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    order.push(`${name} ends`);
+    if (errorCode) throw Object.assign(new Error(name), { errorCode });
+    return name;
+  };
+  const always = () => true;
+  const results = await Promise.allSettled([
+    turns.run(always, login('a')),
+    turns.run(always, login('b', 408)), // no answer is not a refusal
+    turns.run(() => false, login('not wanted')),
+    turns.run(always, login('c', 401)),
+    turns.run(always, login('d')),
+  ]);
+  assert.deepStrictEqual(order, ['a starts', 'a ends', 'b starts', 'b ends', 'c starts', 'c ends']);
+  assert.deepStrictEqual(results.map((one) => one.value ?? one.reason?.errorCode), ['a', 408, undefined, 401, 401]);
+  assert.strictEqual(turns.refused, true);
 });

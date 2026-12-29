@@ -173,6 +173,18 @@ subscribe via `modules/playerEventHub.ts`'s `subscribePlayerEvent()` and use `ev
 package's own `div#loader` is disabled (`loading = false`); `modules/streamLoader.ts` shows a stall
 overlay only while playing without video — read `docs/window-ui/SRS.md` FR-6.15 before changing it.
 
+With the channel grid several players are connected to the page. `playerEvents.ts`'s `ofSelected()` lets only the selected one
+reach the shared controls; a `subscribePlayerEvent()` handler gets the events of all of them and has to compare `event.target`.
+
+## Channel grid
+
+**Several channels** shows the channels of the connected camera in `#video-panel` (`src/shared-v2/modules/channelGrid.ts`, SRS FR-5.5,
+`docs/window-ui/DESIGN.md` "FR-5.5: Channel grid"). `state.getSelectedPlayer()` is then a player of the grid, and it can go away:
+do not keep it across a change of the connection. A stream starts and stops through `videoControl.ts`'s `play()` / `onStopClick()`,
+never `player.play()`: a refused login must not be repeated. Never move a player in the document; it stops. `player.ismute` throws for a
+stream without audio: use `audio.ts`'s `hasSound()`. The 2×2 view of the discovery list (FR-2.18) is separate: its players are not
+connected to the page's controls.
+
 ## Fisheye dewarp
 
 Fisheye cameras (`attributes.cgi` `Image/Support/FisheyeLens`) get a **Dewarp** group in the player's

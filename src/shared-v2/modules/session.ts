@@ -8,6 +8,7 @@ import { state } from './state';
 import { initSunapiManager } from './device';
 import { applyConnectionTargetChange } from './connectionChange';
 import { createEl } from './helpers';
+import { selectGridPlayer } from './channelGrid';
 import { t, translateAttribute } from '../../component/i18n/i18n';
 
 // FR-3.1: #player_list_div starts empty in window.html -- the original
@@ -34,6 +35,7 @@ export function createPlayerListSelect(): void {
 
 export function onPlayerSelect(): void {
   try {
+    if (selectGridPlayer((document.getElementById('player_list') as HTMLSelectElement).value)) return; // FR-5.5
     state.selectedPlayerId = (document.getElementById('player_list') as HTMLSelectElement).value;
     console.log('Selected Player:', state.selectedPlayerId);
 
@@ -141,7 +143,7 @@ export function setupSession(): void {
           // FR-4.11: stop a Playing/Paused stream, discard the stale
           // session and re-init SUNAPI if On; Play again to reconnect.
           applyConnectionTargetChange(() => {
-            player.username = value;
+            state.getSelectedPlayer().username = value;
           }, { reinitSunapi: true });
         } else {
           player.username = value;
@@ -163,7 +165,7 @@ export function setupSession(): void {
           // FR-4.11: stop a Playing/Paused stream, discard the stale
           // session and re-init SUNAPI if On; Play again to reconnect.
           applyConnectionTargetChange(() => {
-            player.password = value;
+            state.getSelectedPlayer().password = value;
           }, { reinitSunapi: true });
         } else {
           player.password = value;

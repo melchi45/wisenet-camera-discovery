@@ -97,7 +97,9 @@ export function setupLogDock(): void {
   // FR-2.9: the Playback timeline dock sits between the video and the log
   // dock in the same column; its height comes out of what the log dock gets.
   const playbackDock = document.getElementById('playback_dock') as HTMLElement | null;
-  const playbackDockHeight = (): number => (playbackDock === null || playbackDock.hidden ? 0 : playbackDock.getBoundingClientRect().height);
+  // FR-5.5: so does the channel grid's bar. (Hidden: height 0.)
+  const gridBar = document.getElementById('channel_grid_bar') as HTMLElement | null;
+  const playbackDockHeight = (): number => [playbackDock, gridBar].reduce((sum, dock) => sum + (dock?.getBoundingClientRect().height ?? 0), 0);
 
   // null = auto: until the user drags, the dock takes whatever height the
   // video leaves unused. In a narrow row-mode column the video is
@@ -107,7 +109,7 @@ export function setupLogDock(): void {
 
   function autoHeight(): number {
     const panel = document.getElementById('video-panel');
-    const video = panel?.querySelector('.video') as HTMLElement | null;
+    const video = panel?.querySelector('#channel_grid:not([hidden]), .video:not([hidden])') as HTMLElement | null;
     if (isPortrait() || panel === null || video === null) {
       return DEFAULT_HEIGHT_PX;
     }
@@ -184,6 +186,9 @@ export function setupLogDock(): void {
   // and hiding it both fire.
   if (playbackDock !== null) {
     reapply.observe(playbackDock);
+  }
+  if (gridBar !== null) {
+    reapply.observe(gridBar);
   }
 
   handle.addEventListener('pointerdown', (event) => {
