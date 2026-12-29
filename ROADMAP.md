@@ -192,6 +192,50 @@ Ship one installable app (for example Electron) instead of the extension plus na
 Node.js install or host registration. An alternative to D1: one of the two is chosen. Undecided:
 which, and what happens to the extension and the web demo.
 
+### F36. Several channels of one camera at once
+
+Multi-sensor cameras (2, 4 or more lenses) have one address and several channels. Read the number of channels from
+`/stw-cgi/attributes.cgi` (`System/Limit/MaxChannel`), let the user select several of them, and play them together.
+
+- Feasible with what is here: Connect already reads `attributes.cgi`, and the player package turns it into
+  `attributes.MaxChannel` (used today only to tell single-channel cameras in Playback). The 2×2 view (F5) already has
+  tiles with a player each; it plays channel 1 only (`channel: '1'` in `multiViewDialog.ts`).
+- First version: when `MaxChannel` is more than 1, a channel selection with checkboxes; the selected channels open in the
+  2×2 view, each with that channel's own low-resolution profile (`getVideoProfile()` returns the profiles per channel).
+- One SUNAPI login for the camera, not one per channel: a wrong password would otherwise count several times and lock the account.
+- Some devices answer `attributes.cgi` in a form in which `MaxChannel` cannot be read; the channels of `getVideoSource()`
+  are the fallback.
+
+Undecided: where the selection is (connection card, or the camera's row in the discovery list, which needs a login first);
+more than four channels (pages as in F5, or 3×3); the limit on streams at once per camera; and which multi-sensor model it is
+verified on. F16 is the same for NVRs, in the discovery views.
+
+### F37. MCP server for the discovered cameras
+
+Let an AI app that speaks MCP (Model Context Protocol) ask for the cameras that the extension's UDP broadcast found, and
+for details of one.
+
+Feasible, but not in the extension alone: MCP servers are reached over stdio (the AI app starts them) or over HTTP, and a
+service worker can neither be started that way nor listen. The native host can do both parts:
+
+- **Suggested first version: stdio.** The host program gets an `--mcp` mode, which the AI app starts. It reads the devices from
+  the local WebSocket discovery server (`docs/local-ws-discovery-server/`) with its token. Without that server (browser
+  closed, or the setting off) it runs its own discovery round, as `wisenet-discover` does. Not both at once: two
+  programs on UDP port 7711 take answers from each other.
+- **Later, if wanted: HTTP** on the local server's port, with its existing checks (loopback only, `Host`, `Origin`, token), which
+  is what the MCP specification asks of local servers.
+- **Tools, read-only**: `list_devices`, `get_device` (by IP or MAC) and `discover_devices` (new broadcast, rate-limited). Discovery
+  gives name, IP, MAC, network settings, ports, URL and whether a password is set. The packet's password field must not be sent: use
+  `summarize()` (`src/nodejs/deviceSummary.ts`), not the raw device object.
+- Model, firmware, storage and recording setup need a login (the batch check, SRS FR-2.15). Passwords are not stored
+  (F11) and should not pass through an AI chat, so the first version leaves them out; giving the results of the last batch check
+  is a possible second step.
+- Device names come from the network and end up in front of an AI model: return them as data fields, without control characters,
+  and offer no tool that changes a device.
+
+Undecided: whether it is off until turned on in ⚙️ Settings; the MCP SDK or a small implementation of our own (the host
+is one bundled file); how people register it in their AI app; and whether the npm package gets the same command.
+
 ## Maintenance
 
 Nothing open: M1–M7 are done (see the README table).
