@@ -265,6 +265,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### Unreleased
+
+- **Snapshots in the installation report** (ROADMAP F15): tick **Snapshot** in **Check devices**, and **Report** shows a small picture of every
+  device that was checked. Needs the native host of this version: run `install-host` again if you registered it from another folder.
+
 ### v1.5.4 (2026-12-29)
 
 - **MCP settings to copy** (ROADMAP F37, [PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)): ⚙️ → **Local WebSocket discovery server** copies ready settings for an AI
@@ -458,7 +463,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |
 | [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls (unconfirmed); refresh interval | Proposed |
 | [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Setting it (needs F1's confirmation flow) | 🔶 Shown by the device check, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)); setting proposed |
-| [F15](ROADMAP.md#f15-installation-report) | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | Snapshot | 🔶 Report done, v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)); snapshot proposed |
+| F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.5 |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |

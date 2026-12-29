@@ -344,6 +344,8 @@ export const en = {
   'check.hint': 'Signs in to every selected device with this account. The password is not saved, and no device setting is changed.',
   'check.start': 'Check',
   'check.selectAll': 'Select all',
+  'check.snapshot': 'Snapshot',
+  'check.snapshotTitle': 'Also take a picture from every selected device. The installation report then shows it.',
   'check.result': 'Result',
   'check.storage': 'Storage',
   'check.recording': 'Recording setup (normal / event)',

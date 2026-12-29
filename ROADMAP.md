@@ -128,13 +128,6 @@ and the refresh interval.
 The batch check (window-ui SRS FR-2.15) shows each device's clock offset from the PC and its sync type. Open: setting the
 time or NTP (a settings change, so it needs F1's confirmation flow).
 
-### F15. Installation report
-
-Done in v1.4.1: a printable HTML report of the discovery list (SRS FR-2.14), with model, firmware and serial
-number for devices connected while the page was open. The batch check (FR-2.15) fills in
-those details for many devices at once. Open: one snapshot per device. `video.cgi?msubmenu=snapshot&action=view`
-returns a JPEG on the PNM-C20000QB, PNM-C32083RVQ (both about 2.5 s) and TID-600R (0.2 s).
-
 ### F16. NVR channels in the discovery views
 
 Expand an NVR in the table and Star Topology to its channels and play one directly; today the

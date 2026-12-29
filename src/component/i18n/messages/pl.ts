@@ -319,6 +319,8 @@ export const pl: Record<MessageKey, string> = {
   'check.hint': 'Loguje się tym kontem do wszystkich wybranych urządzeń. Hasło nie jest zapisywane, a ustawienia urządzeń nie są zmieniane.',
   'check.start': 'Sprawdź',
   'check.selectAll': 'Zaznacz wszystko',
+  'check.snapshot': 'Migawka',
+  'check.snapshotTitle': 'Pobiera też obraz z każdego wybranego urządzenia. Raport z instalacji go pokaże.',
   'check.result': 'Wynik',
   'check.storage': 'Pamięć',
   'check.recording': 'Ustawienia nagrywania (zwykłe / zdarzenie)',

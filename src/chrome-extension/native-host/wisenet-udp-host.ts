@@ -23,7 +23,7 @@
 //   { command: "start", receivePort, sendPort, broadcastAddress }
 //   { command: "broadcast" }  re-send the discovery payload
 //   { command: "stop" }       close the socket
-//   { command: "httpRequest", requestId, method, url, headers, body, username, password }
+//   { command: "httpRequest", requestId, method, url, headers, body, username, password, responseType }
 //     performs a SUNAPI HTTP(S) request on the extension's behalf, bypassing
 //     browser TLS certificate validation — see below and
 //     docs/native-https-proxy/ at the repo root for the full design/spec.
@@ -50,7 +50,8 @@
 //   { type: "started", receivePort }
 //   { type: "device", device: {...} }  a parsed camera/NVR reply
 //   { type: "error", message }
-//   { type: "httpResponse", requestId, status, statusText, headers, body }
+//   { type: "httpResponse", requestId, status, statusText, headers, body, bodyEncoding? }
+//   { type: "httpResponsePart", requestId, data }   base64 body before its httpResponse
 //   { type: "httpError", requestId, message }
 //   { type: "tcpProbeResult", requestId, ports: [{ port, state, ms? }] }
 //                                                    state: open, closed or noAnswer
@@ -96,6 +97,8 @@ interface ProxyRequest {
   url: string;
   headers?: Record<string, string>;
   body?: string;
+  /** For pictures: `body` of the response in base64 instead of UTF-8 text. */
+  base64?: boolean;
 }
 
 interface ProxyResponse {
@@ -263,12 +266,30 @@ function buildDigestAuthHeader({ method, uri, username, password, challenge }: {
 // nativeSunapiClient.ts's matching client-side REQUEST_TIMEOUT_MS.
 const HTTP_REQUEST_TIMEOUT_MS = 15000;
 
+// Chrome ends the connection to a host that sends a message over 1 MB, and a
+// picture of a 4K camera can be larger. So a base64 body goes out in parts.
+const BINARY_BODY_MAX_BYTES = 16 * 1024 * 1024;
+const BINARY_PART_CHARS = 512 * 1024;
+
+function sendHttpResponse(requestId: string, res: ProxyResponse, base64: boolean) {
+  let { body } = res;
+  if (base64) {
+    for (; body.length > BINARY_PART_CHARS; body = body.slice(BINARY_PART_CHARS)) {
+      sendMessage({ type: 'httpResponsePart', requestId, data: body.slice(0, BINARY_PART_CHARS) });
+    }
+  }
+  sendMessage({
+    type: 'httpResponse', requestId, status: res.status, statusText: res.statusText, headers: res.headers, body,
+    ...(base64 ? { bodyEncoding: 'base64' } : {}),
+  });
+}
+
 // One HTTP(S) round trip. `callback(err, response)` — response is
-// `{status, statusText, headers, body}` (body always a utf8 string).
+// `{status, statusText, headers, body}` (body a utf8 string, or base64 when asked for).
 // `callback` is guaranteed to fire exactly once (guarded against the
 // error/timeout paths racing a response that arrives around the same
 // moment).
-function performHttpRequest({ method, url, headers, body }: ProxyRequest, callback: ProxyCallback) {
+function performHttpRequest({ method, url, headers, body, base64 }: ProxyRequest, callback: ProxyCallback) {
   let parsed;
   try {
     parsed = new URL(url);
@@ -305,14 +326,19 @@ function performHttpRequest({ method, url, headers, body }: ProxyRequest, callba
     rejectUnauthorized: false,
   }, (res: IncomingMessage) => {
     const chunks: Buffer[] = [];
-    res.on('data', (chunk: Buffer) => chunks.push(chunk));
+    let size = 0;
+    res.on('data', (chunk: Buffer) => {
+      chunks.push(chunk);
+      size += chunk.length;
+      if (base64 && size > BINARY_BODY_MAX_BYTES) req.destroy(new Error('response is larger than ' + BINARY_BODY_MAX_BYTES + ' bytes'));
+    });
     res.on('end', () => {
       process.stderr.write('[wisenet-udp-host] httpRequest ' + url + ' -> ' + res.statusCode + '\n');
       settle(null, {
         status: res.statusCode,
         statusText: res.statusMessage,
         headers: res.headers,
-        body: Buffer.concat(chunks).toString('utf8'),
+        body: Buffer.concat(chunks).toString(base64 ? 'base64' : 'utf8'),
       });
     });
   });
@@ -330,15 +356,17 @@ function performHttpRequest({ method, url, headers, body }: ProxyRequest, callba
 // Handles one `{command: "httpRequest", ...}` message end-to-end, including
 // a single Digest-auth challenge/retry round if the device asks for one
 // (SUNAPI devices default to Digest auth) — the extension always gets back
-// exactly one `httpResponse`/`httpError` per `requestId`.
+// exactly one `httpResponse`/`httpError` per `requestId`, after the
+// `httpResponsePart`s of a large base64 body.
 function handleHttpRequest(message: HostMessage) {
   const { requestId, method, url, headers, body, username, password } = message;
+  const base64 = message.responseType === 'base64';
   if (!requestId || !url) {
     sendMessage({ type: 'httpError', requestId, message: 'httpRequest requires "requestId" and "url"' });
     return;
   }
 
-  performHttpRequest({ method, url, headers, body }, (err, res) => {
+  performHttpRequest({ method, url, headers, body, base64 }, (err, res) => {
     if (err) {
       sendMessage({ type: 'httpError', requestId, message: String(err && err.message ? err.message : err) });
       return;
@@ -362,17 +390,17 @@ function handleHttpRequest(message: HostMessage) {
         challenge,
       });
       const retryHeaders = Object.assign({}, headers, { Authorization: authHeader });
-      performHttpRequest({ method, url, headers: retryHeaders, body }, (retryErr, retryRes) => {
+      performHttpRequest({ method, url, headers: retryHeaders, body, base64 }, (retryErr, retryRes) => {
         if (retryErr) {
           sendMessage({ type: 'httpError', requestId, message: String(retryErr && retryErr.message ? retryErr.message : retryErr) });
           return;
         }
-        sendMessage({ type: 'httpResponse', requestId, status: retryRes.status, statusText: retryRes.statusText, headers: retryRes.headers, body: retryRes.body });
+        sendHttpResponse(requestId, retryRes, base64);
       });
       return;
     }
 
-    sendMessage({ type: 'httpResponse', requestId, status: res.status, statusText: res.statusText, headers: res.headers, body: res.body });
+    sendHttpResponse(requestId, res, base64);
   });
 }
 

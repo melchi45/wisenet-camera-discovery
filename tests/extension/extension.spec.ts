@@ -272,6 +272,11 @@ test('TC-EXT-8: "Check devices" reads several devices through the native host', 
       return;
     }
     logins.push(req.url!);
+    if (req.url!.includes('msubmenu=snapshot')) {
+      res.writeHead(200, { 'Content-Type': 'image/png' });
+      res.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' });
     if (req.url!.includes('deviceinfo')) res.end(JSON.stringify({ Model: 'XNV-CHECK', FirmwareVersion: '1.2.3', SerialNumber: 'SN1' }));
     else if (req.url!.includes('storageinfo')) res.end(JSON.stringify({ Storages: [{ Type: 'NAS', Enable: true, Status: 'Active', NASConfig: { NASUserID: 'nas-user' } }] }));
@@ -301,12 +306,14 @@ test('TC-EXT-8: "Check devices" reads several devices through the native host', 
     await row('CHECK-1').locator('input').check();
     await row('CHECK-2').locator('input').check();
     await page.locator('#device_check_password').fill('test-password');
+    await page.locator('#device_check_snapshot').check();
     await page.locator('#device_check_start').click();
     await expect(row('CHECK-1')).toContainText('XNV-CHECK');
     await expect(row('CHECK-1')).toContainText('NAS Active');
     await expect(row('CHECK-1').locator('td').nth(8)).toHaveText('Not available');
     await expect(row('CHECK-2').locator('td').nth(3)).toHaveText('Authentication failed (401)');
-    expect(logins).toHaveLength(5);
+    await expect(row('CHECK-1').locator('td').nth(11).locator('img')).toBeVisible();
+    expect(logins).toHaveLength(6);
     expect(logins.filter((url) => url === 'refused')).toHaveLength(1); // one attempt: devices lock the account
     expect(log.join('\n')).not.toMatch(/nas-user|test-password/);
     await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));

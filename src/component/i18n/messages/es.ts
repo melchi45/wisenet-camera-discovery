@@ -319,6 +319,8 @@ export const es: Record<MessageKey, string> = {
   'check.hint': 'Inicia sesión en todos los dispositivos seleccionados con esta cuenta. La contraseña no se guarda y no se cambia ningún ajuste de los dispositivos.',
   'check.start': 'Comprobar',
   'check.selectAll': 'Seleccionar todo',
+  'check.snapshot': 'Instantánea',
+  'check.snapshotTitle': 'También toma una imagen de cada dispositivo seleccionado. El informe de instalación la muestra.',
   'check.result': 'Resultado',
   'check.storage': 'Almacenamiento',
   'check.recording': 'Configuración de grabación (normal / evento)',
