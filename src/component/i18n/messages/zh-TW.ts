@@ -365,4 +365,9 @@ export const zhTW: Record<MessageKey, string> = {
 
   'multi.previous': '上一頁',
   'multi.next': '下一頁',
+
+  'multi.channel': '頻道 {channel}',
+  'multi.channels': '多個頻道',
+  'multi.channelsTitle': '同時顯示此攝影機的多個頻道',
+  'multi.channelCount': '正在顯示的頻道：{count} / {listed}',
 };

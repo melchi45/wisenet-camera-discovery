@@ -365,4 +365,9 @@ export const fr: Record<MessageKey, string> = {
 
   'multi.previous': 'Précédent',
   'multi.next': 'Suivant',
+
+  'multi.channel': 'Canal {channel}',
+  'multi.channels': 'Plusieurs canaux',
+  'multi.channelsTitle': 'Affiche en même temps plusieurs canaux de cette caméra',
+  'multi.channelCount': 'Canaux affichés : {count} sur {listed} sélectionnés',
 };

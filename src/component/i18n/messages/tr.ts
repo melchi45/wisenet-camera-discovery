@@ -365,4 +365,9 @@ export const tr: Record<MessageKey, string> = {
 
   'multi.previous': 'Önceki',
   'multi.next': 'Sonraki',
+
+  'multi.channel': 'Kanal {channel}',
+  'multi.channels': 'Birden çok kanal',
+  'multi.channelsTitle': 'Bu kameranın birden çok kanalını aynı anda gösterir',
+  'multi.channelCount': 'Gösterilen kanallar: {count} / {listed}',
 };

@@ -12,7 +12,7 @@ const file = path.join(__dirname, '..', '..', 'src', 'shared-v2', 'modules', 'mu
 const { code } = esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'ts', format: 'cjs', target: 'es2020' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', code)(mod, mod.exports, require);
-const { pickTileProfile, isLoginRefused } = mod.exports;
+const { pickTileProfile, isLoginRefused, channelCount } = mod.exports;
 
 const picked = (...profiles) => pickTileProfile(profiles.map(([Name, EncodingType, Resolution], i) => ({ Profile: i + 1, Name, EncodingType, Resolution })))?.Name;
 
@@ -39,4 +39,16 @@ test('unknown sizes and empty lists', () => {
 test('a refused login, from SUNAPI and from the player', () => {
   for (const code of [401, 490, '401', 0x0206, 0x020b]) assert.strictEqual(isLoginRefused(code), true, String(code));
   for (const code of [0, 404, undefined, 0x0203]) assert.strictEqual(isLoginRefused(code), false, String(code));
+});
+
+test('the number of channels, from attributes.cgi in any form, else from the video sources', () => {
+  assert.strictEqual(channelCount({ MaxChannel: '4' }, 1), 4);
+  assert.strictEqual(channelCount({ MaxChannel: 1 }, 4), 1);
+  assert.strictEqual(channelCount('<category name="Limit"><attribute name="MaxChannel" type="int" value="2" accesslevel="guest"/></category>', 0), 2);
+  assert.strictEqual(channelCount('<attribute value="8" name="MaxChannel"/>', 0), 8);
+  assert.strictEqual(channelCount('<attribute name="MaxHDMIOut" value="8"/>', 3), 3);
+  for (const attributes of [undefined, null, {}, { MaxChannel: '' }, { MaxChannel: 'x' }, { MaxChannel: -1 }]) {
+    assert.strictEqual(channelCount(attributes, 2), 2, JSON.stringify(attributes));
+  }
+  assert.strictEqual(channelCount({ MaxChannel: 100000 }, 1), 64);
 });

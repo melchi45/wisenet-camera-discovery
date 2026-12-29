@@ -192,24 +192,6 @@ Ship one installable app (for example Electron) instead of the extension plus na
 Node.js install or host registration. An alternative to D1: one of the two is chosen. Undecided:
 which, and what happens to the extension and the web demo.
 
-### F36. Several channels of one camera at once
-
-Multi-sensor cameras (2, 4 or more lenses) have one address and several channels. Read the number of channels from
-`/stw-cgi/attributes.cgi` (`System/Limit/MaxChannel`), let the user select several of them, and play them together.
-
-- Feasible with what is here: Connect already reads `attributes.cgi`, and the player package turns it into
-  `attributes.MaxChannel` (used today only to tell single-channel cameras in Playback). The 2×2 view (F5) already has
-  tiles with a player each; it plays channel 1 only (`channel: '1'` in `multiViewDialog.ts`).
-- First version: when `MaxChannel` is more than 1, a channel selection with checkboxes; the selected channels open in the
-  2×2 view, each with that channel's own low-resolution profile (`getVideoProfile()` returns the profiles per channel).
-- One SUNAPI login for the camera, not one per channel: a wrong password would otherwise count several times and lock the account.
-- Some devices answer `attributes.cgi` in a form in which `MaxChannel` cannot be read; the channels of `getVideoSource()`
-  are the fallback.
-
-Undecided: where the selection is (connection card, or the camera's row in the discovery list, which needs a login first);
-more than four channels (pages as in F5, or 3×3); the limit on streams at once per camera; and which multi-sensor model it is
-verified on. F16 is the same for NVRs, in the discovery views.
-
 ### F37. MCP server for the discovered cameras
 
 Done: a read-only MCP server on stdio with `list_devices`, `get_device` and `discover_devices`, in the native host (`--mcp`) and

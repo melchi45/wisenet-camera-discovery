@@ -367,4 +367,9 @@ export const ko: Record<MessageKey, string> = {
 
   'multi.previous': '이전',
   'multi.next': '다음',
+
+  'multi.channel': '채널 {channel}',
+  'multi.channels': '여러 채널 보기',
+  'multi.channelsTitle': '이 카메라의 여러 채널을 한 번에 보여 줍니다',
+  'multi.channelCount': '표시 중인 채널: {count} / {listed}',
 };

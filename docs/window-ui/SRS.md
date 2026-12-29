@@ -171,6 +171,7 @@
 | 3.27 | 2026-12-29 | Youngho Kim | Added FR-2.17: camera tour (ROADMAP F29). |
 | 3.28 | 2026-12-29 | Youngho Kim | Added FR-2.18: multi-camera view, 2×2 (ROADMAP F5). |
 | 3.29 | 2026-12-29 | Youngho Kim | FR-2.18: pages of four cameras. |
+| 3.30 | 2026-12-29 | Youngho Kim | Added FR-5.4: several channels of the connected camera at once (ROADMAP F36). |
 
 ## Conventions
 
@@ -694,6 +695,16 @@
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §4 (that doc still
   describes `src/shared/`'s untouched original, where `#profile` also never becomes a `<select>`) —
   see `docs/window-ui/DESIGN.md`'s "Deviations from legacy behavior" (v1.57/v1.58).
+- **FR-5.4** (v3.30): **Several channels at once.** `#multi_channels` (beside Channel) shows while a camera with more than one
+  channel is connected, and opens the dialog of FR-2.18 with channels in place of cameras.
+  - Number of channels: `attributes.cgi`'s `System/Limit/MaxChannel`, also when the answer is kept as XML text; without it the
+    number of video sources. At most 64.
+  - `#multi_view_channels` has a checkbox per channel; the first four are selected. A change adds or closes only that channel's
+    tile, the others play on. More than four selected: pages, as in FR-2.18.
+  - Each channel plays its own profile of about tile size (FR-2.18), from the list read on Connect.
+  - The channels log in one after another. **After a refused SUNAPI login no other channel tries**; a refused stream (the user may
+    not see that channel) concerns that channel only.
+  - Device Type Camera only: an NVR's Live URL has no profile, so four channels would be four full streams (ROADMAP F16).
 
 ## FR-6: Video Control
 

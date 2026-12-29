@@ -395,6 +395,12 @@ export const en = {
   // Multi-camera view: pages
   'multi.previous': 'Previous',
   'multi.next': 'Next',
+
+  // Several channels of one camera
+  'multi.channel': 'Channel {channel}',
+  'multi.channels': 'Several channels',
+  'multi.channelsTitle': 'Show several channels of this camera at once',
+  'multi.channelCount': 'Channels shown: {count} of {listed} selected',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -701,3 +701,15 @@ ROADMAP F5, SRS FR-2.18. Read in the published player 1.5.2 ships; the video its
 - **Tiles are not in `#player_list`** and get no handler of `setupPlayerEvents()`: those write into the connection card.
 - **A refused login is recorded even when its tile is gone.** After a quick change of page the 401 arrives late; dropping
   it with the other stale answers would ask that camera again on the way back.
+
+## Several channels of one camera: keep the players where they are (2026-12-29)
+
+ROADMAP F36, SRS FR-5.4, in `multiViewDialog.ts`.
+
+- **Moving a `<rtsp-over-websocket>` in the DOM stops it** (`disconnectedCallback()`), so `replaceChildren()` with the same tiles
+  in a new order would reconnect all of them. Tiles stay where they are; CSS `order` sorts them.
+- **One `SunapiManager` per channel, not the page's**: the package's `SunapiClient` counts 401 answers in one shared `authCount`,
+  so when a nonce has expired, the second of several parallel requests gives up. A new manager starts with the digest
+  challenge that the package keeps per camera, so its login normally needs no 401 at all.
+- **But their logins are queued per camera**: in parallel, a password changed after Connect would count as four failed logins.
+- `MaxChannel` can be missing from `deviceInformation.attributes`: through the native host the answer may stay XML text.

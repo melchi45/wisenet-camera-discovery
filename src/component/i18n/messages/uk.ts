@@ -365,4 +365,9 @@ export const uk: Record<MessageKey, string> = {
 
   'multi.previous': 'Назад',
   'multi.next': 'Далі',
+
+  'multi.channel': 'Канал {channel}',
+  'multi.channels': 'Кілька каналів',
+  'multi.channelsTitle': 'Показує одночасно кілька каналів цієї камери',
+  'multi.channelCount': 'Показані канали: {count} з {listed} вибраних',
 };

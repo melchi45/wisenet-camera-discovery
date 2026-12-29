@@ -365,6 +365,8 @@
                     <div id="channel_info" class="field">
                       <label for="channel" data-i18n="player.channel">Channel:</label>
                       <input type="text" id="channel" size="4" value="1">
+                      <!-- FR-5.4: connected cameras with more than one channel (modules/multiViewDialog.ts). -->
+                      <button type="button" id="multi_channels" aria-haspopup="dialog" title="Show several channels of this camera at once" data-i18n="multi.channels" data-i18n-title="multi.channelsTitle" hidden>Several channels</button>
                     </div>
                     <div id="profile_info" class="field">
                       <label for="profile" data-i18n="player.profile">Profile:</label>
@@ -897,6 +899,7 @@
             <button type="button" id="multi_view_next" data-i18n="multi.next">Next</button>
           </span>
         </div>
+        <div id="multi_view_channels" hidden></div>
         <div id="multi_view_grid"></div>
       </div>
     </div>

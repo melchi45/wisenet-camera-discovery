@@ -106,6 +106,13 @@ export function subscribeConnectionFailure(listener: typeof failureListener): vo
   failureListener = listener;
 }
 
+/** FR-5.4: told after every change of the phase. */
+let phaseListener: () => void = () => {};
+
+export function subscribeConnectionPhase(listener: () => void): void {
+  phaseListener = listener;
+}
+
 function setStatus(next: ConnectionPhase, text: () => string, hint: () => string = () => '', missingFieldId = ''): void {
   phase = next;
   statusText = text;
@@ -130,6 +137,7 @@ function setStatus(next: ConnectionPhase, text: () => string, hint: () => string
     connect.disabled = next === 'connecting';
   }
   updateDisconnectEnabled();
+  phaseListener();
 }
 
 function updateDisconnectEnabled(): void {

@@ -365,4 +365,9 @@ export const th: Record<MessageKey, string> = {
 
   'multi.previous': 'ก่อนหน้า',
   'multi.next': 'ถัดไป',
+
+  'multi.channel': 'ช่อง {channel}',
+  'multi.channels': 'หลายช่อง',
+  'multi.channelsTitle': 'แสดงหลายช่องของกล้องนี้พร้อมกัน',
+  'multi.channelCount': 'ช่องที่แสดง: {count} จาก {listed} ที่เลือก',
 };

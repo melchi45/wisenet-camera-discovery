@@ -365,4 +365,9 @@ export const ptBR: Record<MessageKey, string> = {
 
   'multi.previous': 'Anterior',
   'multi.next': 'Próxima',
+
+  'multi.channel': 'Canal {channel}',
+  'multi.channels': 'Vários canais',
+  'multi.channelsTitle': 'Mostra ao mesmo tempo vários canais desta câmera',
+  'multi.channelCount': 'Canais exibidos: {count} de {listed} selecionados',
 };
