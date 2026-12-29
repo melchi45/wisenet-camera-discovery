@@ -356,10 +356,13 @@ export const zhTW: Record<MessageKey, string> = {
   'multi.button': '2×2 檢視',
   'multi.buttonTitle': '同時顯示清單中前四台攝影機的即時影像。使用連線卡片中的使用者名稱和密碼分別登入',
   'multi.title': '多攝影機檢視',
-  'multi.count': '正在顯示的攝影機：清單 {listed} 台中的 {count} 台',
+  'multi.count': '正在顯示的攝影機：{count} / {listed}',
   'multi.connecting': '正在連線…',
   'multi.noVideo': '未收到影像',
   'multi.refused': '登入遭拒，不會再次嘗試。',
   'multi.failed': '無法連線',
   'multi.again': '重試',
+
+  'multi.previous': '上一頁',
+  'multi.next': '下一頁',
 };

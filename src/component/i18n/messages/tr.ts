@@ -356,10 +356,13 @@ export const tr: Record<MessageKey, string> = {
   'multi.button': '2×2 görünüm',
   'multi.buttonTitle': 'Listedeki ilk dört kameranın canlı görüntüsünü aynı anda gösterir. Her birinde bağlantı kartındaki kullanıcı ve parolayla oturum açar',
   'multi.title': 'Çoklu kamera görünümü',
-  'multi.count': 'Gösterilen kameralar: listedeki {listed} kameradan {count}',
+  'multi.count': 'Gösterilen kameralar: {count} / {listed}',
   'multi.connecting': 'Bağlanıyor…',
   'multi.noVideo': 'Görüntü alınamadı',
   'multi.refused': 'Oturum açma reddedildi. Yeniden denenmeyecek.',
   'multi.failed': 'Bağlanılamadı',
   'multi.again': 'Yeniden dene',
+
+  'multi.previous': 'Önceki',
+  'multi.next': 'Sonraki',
 };

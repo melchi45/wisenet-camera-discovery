@@ -170,6 +170,7 @@
 | 3.26 | 2026-12-29 | Youngho Kim | Added FR-2.16: "Test network" in the "Check devices" dialog (ROADMAP F25). |
 | 3.27 | 2026-12-29 | Youngho Kim | Added FR-2.17: camera tour (ROADMAP F29). |
 | 3.28 | 2026-12-29 | Youngho Kim | Added FR-2.18: multi-camera view, 2×2 (ROADMAP F5). |
+| 3.29 | 2026-12-29 | Youngho Kim | FR-2.18: pages of four cameras. |
 
 ## Conventions
 
@@ -362,6 +363,9 @@
   - It does not add to the recent devices (FR-4.12.4). One player: every change reconnects, so there is a short gap.
 - **FR-2.18** (v3.28): **Multi-camera view, 2×2.** `#discovery_multi` opens the dialog `#multi_view_modal` with the live video of
   the first four visible rows (search, Site filter and sort applied). The list is taken when it opens. Live only.
+  - v3.29: with more than four rows, `#multi_view_previous` / `#multi_view_next` show the other pages of four. A change of
+    page closes the streams of the page that was shown. A camera that refused the login is not asked again when its page
+    comes back; closing the dialog forgets that.
   - Each tile has its own `<rtsp-over-websocket>` and its own SUNAPI login, with the user, password and Device Type of the
     connection card, and the address, port and scheme that the row's Connect button would use. An HTTPS camera goes through
     the native host in the extension. Channel 1.

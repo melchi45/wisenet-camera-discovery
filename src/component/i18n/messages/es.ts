@@ -362,4 +362,7 @@ export const es: Record<MessageKey, string> = {
   'multi.refused': 'Inicio de sesión rechazado. No se volverá a intentar.',
   'multi.failed': 'No se pudo conectar',
   'multi.again': 'Reintentar',
+
+  'multi.previous': 'Anterior',
+  'multi.next': 'Siguiente',
 };

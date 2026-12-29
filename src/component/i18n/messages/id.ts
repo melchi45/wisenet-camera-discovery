@@ -362,4 +362,7 @@ export const id: Record<MessageKey, string> = {
   'multi.refused': 'Login ditolak. Tidak akan dicoba lagi.',
   'multi.failed': 'Tidak dapat terhubung',
   'multi.again': 'Coba lagi',
+
+  'multi.previous': 'Sebelumnya',
+  'multi.next': 'Berikutnya',
 };

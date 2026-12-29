@@ -32,10 +32,10 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 
 ### F5. Multi-camera view
 
-Done: 2×2, Live only, a low-resolution stream per tile (SRS FR-2.18). Not tested with real cameras yet.
+Done: 2×2, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18). Not tested with real cameras yet.
 
-Left: how much CPU and memory four real streams take, then 3×3; choosing the cameras or going through the list page by
-page; whether Playback joins it.
+Left: how much CPU and memory four real streams take, then 3×3; choosing single cameras;
+whether Playback joins it.
 
 ### F6. PTZ control
 

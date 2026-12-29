@@ -356,10 +356,13 @@ export const uk: Record<MessageKey, string> = {
   'multi.button': 'Вигляд 2×2',
   'multi.buttonTitle': 'Показує одночасно живе відео перших чотирьох камер списку. Входить на кожну з ім\'ям користувача й паролем із картки підключення',
   'multi.title': 'Перегляд кількох камер',
-  'multi.count': 'Показано камер: {count} з {listed} у списку',
+  'multi.count': 'Показані камери: {count} з {listed} у списку',
   'multi.connecting': 'Підключення…',
   'multi.noVideo': 'Відео не отримано',
   'multi.refused': 'Вхід відхилено. Повторних спроб не буде.',
   'multi.failed': 'Не вдалося підключитися',
   'multi.again': 'Спробувати ще раз',
+
+  'multi.previous': 'Назад',
+  'multi.next': 'Далі',
 };

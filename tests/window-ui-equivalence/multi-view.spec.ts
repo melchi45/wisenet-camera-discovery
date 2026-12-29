@@ -9,13 +9,15 @@ const REFUSING = '10.0.0.2';
 const DOWN = '10.0.0.3';
 const tile = (page: Page, n: number) => page.locator('.multi-view-tile').nth(n - 1);
 
-async function openWithCameras(page: Page, count: number): Promise<{ asked: string[]; up: () => void }> {
+async function openWithCameras(page: Page, count: number): Promise<{ asked: string[]; up: () => void; hold: (ms: number) => void }> {
   const asked: string[] = [];
   let down = true;
+  let refuseAfter = 0;
   await page.route(/^http:\/\/10\.0\.0\.\d+(:80)?\/stw-cgi\//, async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('attributes.cgi')) asked.push(url.hostname);
     if (url.hostname === REFUSING) {
+      await new Promise((resolve) => setTimeout(resolve, refuseAfter));
       await route.fulfill({ status: 401, body: '', headers: { 'Access-Control-Allow-Origin': '*' } });
     } else if (url.hostname === DOWN && down) {
       await route.abort();
@@ -39,7 +41,7 @@ async function openWithCameras(page: Page, count: number): Promise<{ asked: stri
       this.dispatch('statechange', { readyState: w.RTSPOverWebSocketPlayState.PLAYING });
     };
   });
-  return { asked, up: () => { down = false; } };
+  return { asked, up: () => { down = false; }, hold: (ms) => { refuseAfter = ms; } };
 }
 
 test('TC-125: four cameras at once, each on its own', async ({ page }) => {
@@ -48,7 +50,7 @@ test('TC-125: four cameras at once, each on its own', async ({ page }) => {
   await page.locator('#password').dispatchEvent('change');
   await page.locator('#discovery_multi').click();
   await expect(page.locator('#multi_view_modal')).toBeVisible();
-  await expect(page.locator('#multi_view_count')).toHaveText('Cameras shown: 4 of 5 listed');
+  await expect(page.locator('#multi_view_count')).toHaveText('Cameras shown: 1–4 of 5 listed');
   await expect(page.locator('.multi-view-caption')).toHaveText(['CAM-1 (10.0.0.1)', 'CAM-2 (10.0.0.2)', 'CAM-3 (10.0.0.3)', 'CAM-4 (10.0.0.4)']);
 
   await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
@@ -81,6 +83,22 @@ test('TC-125: four cameras at once, each on its own', async ({ page }) => {
   await expect(page.locator('#player_list option')).toHaveCount(1);
   await expect(page.locator('#myModal')).toBeHidden();
 
+  // The next page closes this one; a refused camera is not asked on the way back either.
+  await expect(page.locator('#multi_view_previous')).toBeDisabled();
+  await page.locator('#multi_view_next').click();
+  await expect(page.locator('#multi_view_count')).toHaveText('Cameras shown: 5 of 5 listed');
+  await expect(page.locator('.multi-view-caption')).toHaveText(['CAM-5 (10.0.0.5)']);
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+  await expect(page.locator('rtsp-over-websocket')).toHaveCount(2);
+  await expect(page.locator('#multi_view_next')).toBeDisabled();
+  const asked4 = asked.filter((ip) => ip === '10.0.0.4').length;
+  await page.locator('#multi_view_previous').click();
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+  await expect(tile(page, 2)).toHaveAttribute('data-phase', 'refused');
+  await expect(tile(page, 4)).toHaveAttribute('data-phase', 'refused');
+  expect(asked.filter((ip) => ip === REFUSING)).toHaveLength(loginRequests);
+  expect(asked.filter((ip) => ip === '10.0.0.4')).toHaveLength(asked4);
+
   await page.keyboard.press('Escape');
   await expect(page.locator('#multi_view_modal')).toBeHidden();
   await expect(page.locator('rtsp-over-websocket')).toHaveCount(1);
@@ -96,9 +114,30 @@ test('TC-125: needs a password, and fits a phone screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.locator('#discovery_multi').click();
   await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+  await expect(page.locator('#multi_view_pages')).toBeHidden();
   const box = (await tile(page, 1).boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(390);
   await page.locator('#multi_view_modal .close-popup').click();
   await page.locator('#datatable_search').fill('nothing like this');
   await expect(page.locator('#discovery_multi')).toBeDisabled();
+});
+
+test('TC-125: a refusal that arrives after the page was changed still counts', async ({ page }) => {
+  const { asked, hold } = await openWithCameras(page, 5);
+  hold(700);
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#discovery_multi').click();
+  await expect.poll(() => asked.includes(REFUSING)).toBe(true);
+  await page.locator('#multi_view_next').click();
+  await page.waitForTimeout(2500);
+  const before = asked.filter((ip) => ip === REFUSING).length;
+  await page.locator('#multi_view_previous').click();
+  await expect(tile(page, 2)).toHaveAttribute('data-phase', 'refused');
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+  expect(asked.filter((ip) => ip === REFUSING)).toHaveLength(before);
+
+  // Opened again (perhaps with another password), it is asked.
+  await page.locator('#multi_view_modal .close-popup').click();
+  await page.locator('#discovery_multi').click();
+  await expect.poll(() => asked.filter((ip) => ip === REFUSING).length).toBeGreaterThan(before);
 });

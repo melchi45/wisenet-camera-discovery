@@ -362,4 +362,7 @@ export const vi: Record<MessageKey, string> = {
   'multi.refused': 'Đăng nhập bị từ chối. Sẽ không thử lại.',
   'multi.failed': 'Không thể kết nối',
   'multi.again': 'Thử lại',
+
+  'multi.previous': 'Trước',
+  'multi.next': 'Tiếp',
 };

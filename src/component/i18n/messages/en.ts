@@ -391,6 +391,10 @@ export const en = {
   'multi.refused': 'Login refused. It is not tried again.',
   'multi.failed': 'Could not connect',
   'multi.again': 'Try again',
+
+  // Multi-camera view: pages
+  'multi.previous': 'Previous',
+  'multi.next': 'Next',
 } as const;
 
 export type MessageKey = keyof typeof en;

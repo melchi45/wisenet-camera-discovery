@@ -362,4 +362,7 @@ export const fr: Record<MessageKey, string> = {
   'multi.refused': 'Connexion refusée. Aucun nouvel essai ne sera fait.',
   'multi.failed': 'Connexion impossible',
   'multi.again': 'Réessayer',
+
+  'multi.previous': 'Précédent',
+  'multi.next': 'Suivant',
 };

@@ -356,10 +356,13 @@ export const ja: Record<MessageKey, string> = {
   'multi.button': '2×2 表示',
   'multi.buttonTitle': '一覧の先頭 4 台のカメラのライブ映像を同時に表示します。接続カードのユーザー名とパスワードで各カメラにログインします',
   'multi.title': 'マルチカメラ表示',
-  'multi.count': '表示中のカメラ: 一覧 {listed} 台中 {count} 台',
+  'multi.count': '表示中のカメラ: {count} / {listed}',
   'multi.connecting': '接続中…',
   'multi.noVideo': '映像を受信できませんでした',
   'multi.refused': 'ログインが拒否されました。再試行しません。',
   'multi.failed': '接続できませんでした',
   'multi.again': '再試行',
+
+  'multi.previous': '前へ',
+  'multi.next': '次へ',
 };
