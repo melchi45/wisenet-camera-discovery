@@ -8,6 +8,7 @@ An AI app such as Claude can ask which Wisenet cameras are on your network. It d
 - [Add it to Claude Code](#add-it-to-claude-code)
 - [Add it to another AI app](#add-it-to-another-ai-app)
 - [Tools](#tools)
+- [Changes of the cameras](#changes-of-the-cameras)
 - [Where the list comes from](#where-the-list-comes-from)
 - [Settings](#settings)
 - [Security and privacy](#security-and-privacy)
@@ -103,13 +104,14 @@ An app that only accepts an address, such as the connectors of claude.ai on the 
 
 ## Tools
 
-All three are marked as read-only for the AI app.
+All are marked as read-only for the AI app.
 
 | Tool | Input | What it does |
 |---|---|---|
 | `list_devices` | `search` (optional): part of a name, IP or MAC address | Lists the known devices. Searches the network first when none is known. |
 | `get_device` | `address`: the full IP or MAC address, MAC with or without separators | Gives one device. An unknown address is an error that suggests `discover_devices`. |
 | `discover_devices` | none | Sends a new broadcast, collects answers for about 5 seconds and returns the list. For a device that was just connected. |
+| `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
 
@@ -142,6 +144,29 @@ A list looks like this (example values):
 
 **Not included**: model, firmware, storage, recording state and pictures. Reading them needs a login to the camera, and this server
 never logs in.
+
+## Changes of the cameras
+
+Not in v1.5.4 and older. `list_changes` gives each change with its time, the device, and the old and new values:
+
+| `type` | When |
+|---|---|
+| `device.added` | a new MAC address answers |
+| `device.gone` | no answer in three rounds, about 3 minutes |
+| `device.addressChanged` | the same MAC address with another IP address (`previousIp`) |
+| `device.changed` | another name, port, protocol, subnet mask, gateway, or password set or not (`changes`) |
+
+- **Watching begins with the first call** (or subscription) and goes on until the AI app closes this program: one broadcast a
+  minute. The first 15 seconds only learn which devices are there. Up to 500 changes are kept, in memory only.
+- **Devices are told apart by MAC address.** No discovery answer has a serial number, model or firmware version, so a device with
+  a new MAC address is one `device.gone` and one `device.added`.
+- Without the token while the browser runs, answers can get lost to the extension, and a device can be reported as gone by mistake.
+
+**Notifications:** apps with the [MCP events extension](https://modelcontextprotocol.io/extensions/events/overview) (beta) can
+subscribe to `device.change`, optionally for some `types` or one `mac`, and are told without asking (`push` or `poll`; no webhooks).
+In Claude Code this is a beta feature that has to be turned on: see
+[its documentation](https://code.claude.com/docs/en/mcp). Anyone on the network can choose a device's name, so be careful with
+letting an AI act on an event by itself.
 
 ## Where the list comes from
 
@@ -192,8 +217,8 @@ Environment variables, set where the server is registered:
 
 ## Roadmap (planned)
 
-These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). They are proposed, not scheduled: none is started or
-has a release. The order is the suggested priority. IDs are not reused; the table in
+These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). Except for MCP-5, which is done, they are proposed, not scheduled: none is
+started or has a release. The order is the suggested priority. IDs are not reused; the table in
 [README.md](../README.md#mcp-server-roadmap-planned) has the same items, so change both together.
 
 Rules for every step: it stays read-only, no password goes to the AI app, and stdio keeps working.
@@ -203,7 +228,7 @@ Rules for every step: it stays read-only, no password goes to the AI app, and st
 The extension already lets its native host serve `127.0.0.1:47711`. Add the path `/mcp` there, so an app can use a fixed address
 instead of a program path:
 
-- The same three tools, for apps that cannot start a program. No new registration after an update to another folder.
+- The same tools, for apps that cannot start a program. No new registration after an update to another folder.
 - Works only while the browser runs and the local server is on. Stdio stays the way without a browser.
 - The same checks as today: this computer only, `Host`, `Origin`, and the token, here in an `Authorization` header.
 - ⚙️ Settings copies the address form too.
@@ -229,8 +254,8 @@ not have to work them out itself. The rules are in the web page today (`discover
 
 ### MCP-5. New and gone devices
 
-What appeared, disappeared or changed its address since an earlier time. `deviceChanges.ts` has the comparison for the webhook (F33).
-Undecided: where the earlier list is kept, because the server ends with each session.
+**Done** as [F39](../ROADMAP.md#f39-tell-ai-apps-about-changed-cameras): [Changes of the cameras](#changes-of-the-cameras). F39 also has what
+is open, such as changes from while the server did not run.
 
 ### MCP-6. Reachability test
 
@@ -250,11 +275,12 @@ lead an AI app to a change. This can be discussed again when F1 has a confirmati
 
 ## For developers
 
-- Code: [`src/nodejs/mcpServer.ts`](../src/nodejs/mcpServer.ts) (protocol and tools) and
-  [`src/nodejs/mcpDevices.ts`](../src/nodejs/mcpDevices.ts) (where the devices come from). Started from
+- Code: [`src/nodejs/mcpServer.ts`](../src/nodejs/mcpServer.ts) (protocol and tools),
+  [`mcpDevices.ts`](../src/nodejs/mcpDevices.ts) (where the devices come from), [`mcpWatch.ts`](../src/nodejs/mcpWatch.ts) (their
+  changes) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). Started from
   [`wisenet-udp-host.ts`](../src/chrome-extension/native-host/wisenet-udp-host.ts) and [`cli.ts`](../src/nodejs/cli.ts).
 - Protocol versions: 2026-07-28 (metadata in each request), and the `initialize` handshake of 2025-11-25, 2025-06-18, 2025-03-26 and
   2024-11-05. One JSON message per line; stdout has nothing else.
-- Tests: `tests/unit/mcp-server.test.js`, part of `npm run test:unit`.
+- Tests: `tests/unit/mcp-server.test.js` and `mcp-changes.test.js`, part of `npm run test:unit`.
 - Design: [architecture.md](architecture.md), [local-ws-discovery-server/SRS.md](local-ws-discovery-server/SRS.md) and the decisions in
   [memory/discovery-and-native-host.md](memory/discovery-and-native-host.md#mcp-server-a-second-process-and-two-protocol-generations-2026-12-29).

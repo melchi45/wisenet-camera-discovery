@@ -275,6 +275,9 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **Saved device accounts** (ROADMAP F11, [PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), extension only): **Check devices** → **Remember the account** saves the account of
   every device where the login worked, encrypted, with the key in a file on this computer. Check devices with an empty password, Connect,
   the camera tour and the 2×2 view then use each camera's own account. A refused one is not tried again. Run `install-host` once after updating.
+- **AI apps learn about changed cameras** (ROADMAP F39, [PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)): the MCP server has a new tool `list_changes`: added, gone, another IP address, or another name,
+  port, protocol, subnet mask, gateway or password state. AI apps with MCP events can subscribe and are told by themselves. The Node.js server's
+  webhook also reports changed settings (`device.changed`).
 
 ### v1.5.4 (2026-12-29)
 
@@ -493,6 +496,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F36 | Feature | Monitoring | Several channels of one multi-sensor camera at once, from `attributes.cgi`'s `MaxChannel` | — | ✅ Done, v1.5.3 ([PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)); F38 replaces its dialog |
 | [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)); rest proposed |
 | [F38](ROADMAP.md#f38-multi-channel-playback) | Feature | Monitoring | Multi-channel playback: the channels of one device together, with one set of controls | Playback in sync: needs a multi-channel device with recordings; NVR | 🔶 Live done, after v1.5.4 ([PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)); Playback proposed |
+| [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login; changes while nothing ran; desktop notification | 🔶 Tool `list_changes` and MCP events done ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); rest proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69), [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |
@@ -521,7 +525,7 @@ The next steps of F37. Proposed, not scheduled; all stay read-only. Details:
 | [MCP-2](docs/mcp-server.md#mcp-2-register-command-to-copy) | Copy the ready `claude mcp add` command from ⚙️ Settings | Other AI apps | Proposed |
 | [MCP-3](docs/mcp-server.md#mcp-3-results-of-the-last-device-check) | Model, firmware, storage, recording setup and clock from the last device check | Handover to the host; how long they are kept; consent | Proposed |
 | [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | Proposed |
-| [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New and gone devices since an earlier time | Where the earlier list is kept | Proposed |
+| [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | Changes from while nothing ran, see [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | ✅ Done, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
 | [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | Rate limit | Proposed |
 | [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first | Whether it should exist: pictures go to the AI provider | Proposed |
 
@@ -676,7 +680,7 @@ compiles to under `dist/`):
 
 ## MCP server: use the discovered cameras in an AI app
 
-An AI app such as Claude can list the discovered cameras, look one up and search again, read-only. There is no address to connect to:
+An AI app such as Claude can list the discovered cameras, look one up, search again and ask what changed, read-only. There is no address to connect to:
 the app starts the server itself, from a command that you register once. For Claude Code, in PowerShell or bash:
 
 ```powershell

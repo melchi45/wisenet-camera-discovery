@@ -40,6 +40,14 @@ function forModel(device: WisenetDevice): DeviceSummary | null {
   return summary;
 }
 
+/** One entry per MAC address, the newest: the extension's list keeps the old
+ *  address of a device that got another one. */
+function newestOnly(devices: WisenetDevice[]): WisenetDevice[] {
+  const newest = new Map<string, WisenetDevice>();
+  for (const device of devices) newest.set(/[1-9a-f]/i.test(device.chMac ?? '') ? device.chMac.toUpperCase() : device.chIP, device);
+  return [...newest.values()];
+}
+
 /** Where the MCP server gets its devices (ROADMAP F37). While the browser runs,
  *  its native host owns UDP port 7711 and a second program there would take
  *  answers from it, so the host's local server is asked first. */
@@ -60,10 +68,24 @@ class McpDevices {
     return await this.fromExtension(true) ?? this.own(MIN_INTERVAL_MS);
   }
 
+  /** Only the answers to a new broadcast, for McpWatch. Rejects when none could
+   *  be sent, which says nothing about the devices. */
+  async scan(): Promise<WisenetDevice[]> {
+    let sent = true;
+    const devices = await this.answersFromExtension(true, (wasSent) => { sent = wasSent; });
+    if (devices === null) return this.sharedRound();
+    if (!sent) throw new Error('the extension sent no broadcast, because another one was sent just before');
+    return devices;
+  }
+
+  private sharedRound(): Promise<WisenetDevice[]> {
+    this.running ??= this.round().finally(() => { this.running = null; });
+    return this.running;
+  }
+
   private async own(maxAge: number): Promise<FoundDevices> {
     if (this.last === null || Date.now() - this.last.at > maxAge) {
-      this.running ??= this.round().finally(() => { this.running = null; });
-      this.last = { devices: await this.running, at: Date.now() };
+      this.last = { devices: await this.sharedRound(), at: Date.now() };
     }
     const note = this.options.token
       ? 'The extension\'s local discovery server did not answer (browser closed, server turned off, or wrong token or port), so this program sent its own broadcast.'
@@ -82,19 +104,28 @@ class McpDevices {
     });
   }
 
-  /** null: not available, for whatever reason. */
-  private fromExtension(broadcast: boolean): Promise<FoundDevices | null> {
+  private async fromExtension(broadcast: boolean): Promise<FoundDevices | null> {
+    const devices = await this.answersFromExtension(broadcast);
+    return devices === null ? null : { source: 'browser extension', devices: this.clean(newestOnly(devices)) };
+  }
+
+  /** null: not available, for whatever reason. With `onlyNew`, the devices that
+   *  the extension knew before the broadcast are left out; it is told whether
+   *  there was one. */
+  private answersFromExtension(broadcast: boolean, onlyNew?: (sent: boolean) => void): Promise<WisenetDevice[] | null> {
     const { token } = this.options;
     if (!token) return Promise.resolve(null);
     return new Promise((resolve) => {
       const devices = new Map<string, WisenetDevice>();
+      let sent = false;
       // Node.js' own client: the npm package has no dependency.
       const socket = new (globalThis as any).WebSocket(`ws://127.0.0.1:${this.options.port ?? DEFAULT_PORT}/discover?token=${encodeURIComponent(token)}`);
       const finish = (ok: boolean) => {
         clearTimeout(timer);
         socket.onmessage = socket.onclose = socket.onerror = null;
         socket.close();
-        resolve(ok ? { source: 'browser extension', devices: this.clean([...devices.values()]) } : null);
+        if (ok) onlyNew?.(sent);
+        resolve(ok ? [...devices.values()] : null);
       };
       let timer = setTimeout(() => finish(false), CONNECT_TIMEOUT_MS);
       socket.onerror = socket.onclose = () => finish(false);
@@ -112,7 +143,13 @@ class McpDevices {
         } catch {
           return;
         }
-        if (message?.type === 'device' && typeof message.device?.chIP === 'string') devices.set(message.device.chIP, message.device);
+        if (message?.type === 'device' && typeof message.device?.chIP === 'string') {
+          devices.delete(message.device.chIP); // the newest last
+          devices.set(message.device.chIP, message.device);
+        } else if (message?.type === 'sent') {
+          sent = true;
+          if (onlyNew !== undefined) devices.clear();
+        }
         // To a broadcast an error means that it was not sent.
         else if (message?.type === 'error') finish(!broadcast);
       };
@@ -128,4 +165,4 @@ class McpDevices {
   }
 }
 
-module.exports = { McpDevices };
+module.exports = { McpDevices, forModel };

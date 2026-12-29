@@ -650,3 +650,17 @@ ROADMAP F15, window-ui SRS FR-2.14 and FR-2.15, native-https-proxy SRS FR-11.
 - **Drawn again at 480 px instead of passed on**: the report has one picture per device in one file. It also means that only bytes
   the browser accepts as a picture get into the report.
 - Off at first: the report is given to others, and a picture shows the site.
+
+## Changed devices over MCP: which answers count (2026-12-29)
+
+ROADMAP F39, `src/nodejs/deviceChanges.ts`, `mcpWatch.ts` and `mcpEvents.ts`.
+
+- **The extension's local server first repeats every device it ever knew**, also under old addresses. Fed to the comparison, a camera
+  with a new IP address would change back and forth each round and never be gone. `McpDevices.scan()` therefore drops everything
+  before the server's `sent`. Without a `sent` (its 2-second limit) the round counts as failed, not as silence.
+- **A plain answer has another name and no HTTPS port for the same device** than an extended one. Those fields are compared only
+  between answers of the same kind.
+- **The MAC address is the identity**: no discovery answer has a serial number.
+- **The watch is in the MCP process, not in the extension's host**: it needs no new command there, and works with the browser closed.
+- **Events are SEP-3415 only for clients of MCP 2026-07-28.** `events/stream` has no reply until it is cancelled. Checked with the official
+  `@modelcontextprotocol/client` 2.6 (`ext/events`), push and poll.

@@ -126,7 +126,7 @@ directories when left empty); on macOS/Linux the `com.wisenet.ipinstaller.json` 
 Started with `--mcp`, the same program is a [Model Context Protocol](https://modelcontextprotocol.io/) server on
 stdin/stdout, so an AI app can ask which cameras are on the network. It only reads; it cannot change a camera.
 
-Tools, setup for Claude Code, privacy and troubleshooting: **[docs/mcp-server.md](https://github.com/melchi45/wisenet-camera-discovery/blob/main/docs/mcp-server.md)**.
+Tools, changes of the cameras, setup for Claude Code, privacy and troubleshooting: **[docs/mcp-server.md](https://github.com/melchi45/wisenet-camera-discovery/blob/main/docs/mcp-server.md)**.
 
 **Setup:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside
 **MCP settings for AI apps**, and paste it into the AI app's MCP settings. (From v1.5.4. With an older host the button
