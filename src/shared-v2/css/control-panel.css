@@ -485,14 +485,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #multi_view_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #multi_view_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -614,4 +614,75 @@
   display: inline-flex;
   gap: 6px;
   align-items: center;
+}
+
+/* FR-2.18: multi-camera view */
+#multi_view_modal .modal-content-popup {
+  /* Two 16:9 rows and the heading fit the height. */
+  max-width: calc((100vh - 170px) * 16 / 9);
+  min-width: min(92vw, 320px);
+  margin: 2vh auto;
+}
+
+#multi_view_grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.multi-view-tile {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-width: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+
+.multi-view-video {
+  position: absolute;
+  inset: 0;
+}
+
+.multi-view-player {
+  width: 100%;
+  height: 100%;
+}
+
+.multi-view-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+}
+
+.multi-view-tile[data-phase="playing"] .multi-view-status {
+  display: none;
+}
+
+.multi-view-caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  #multi_view_grid {
+    grid-template-columns: 1fr;
+  }
 }

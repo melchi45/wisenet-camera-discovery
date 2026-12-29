@@ -354,4 +354,14 @@ export const ko: Record<MessageKey, string> = {
   'tour.interval': '카메라당 시간(초)',
   'tour.position': '순회 {position}/{total}: {device}',
   'tour.refused': '로그인이 거부되어 제외: {count}대',
+
+  'multi.button': '2×2 보기',
+  'multi.buttonTitle': '목록의 처음 네 카메라의 실시간 영상을 한 번에 보여 줍니다. 연결 카드의 사용자 이름과 비밀번호로 각각 로그인합니다',
+  'multi.title': '다중 카메라 보기',
+  'multi.count': '표시 중인 카메라: 목록 {listed}대 중 {count}대',
+  'multi.connecting': '연결 중…',
+  'multi.noVideo': '영상을 받지 못했습니다',
+  'multi.refused': '로그인이 거부되었습니다. 다시 시도하지 않습니다.',
+  'multi.failed': '연결하지 못했습니다',
+  'multi.again': '다시 시도',
 };

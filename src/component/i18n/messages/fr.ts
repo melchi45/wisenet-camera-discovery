@@ -352,4 +352,14 @@ export const fr: Record<MessageKey, string> = {
   'tour.interval': 'Secondes par caméra',
   'tour.position': 'Ronde {position}/{total} : {device}',
   'tour.refused': 'Exclues après un refus de connexion : {count}',
+
+  'multi.button': 'Vue 2×2',
+  'multi.buttonTitle': 'Affiche en même temps la vidéo en direct des quatre premières caméras de la liste. Se connecte à chacune avec l\'utilisateur et le mot de passe de la carte de connexion',
+  'multi.title': 'Vue multi-caméras',
+  'multi.count': 'Caméras affichées : {count} sur {listed} dans la liste',
+  'multi.connecting': 'Connexion…',
+  'multi.noVideo': 'Aucune vidéo reçue',
+  'multi.refused': 'Connexion refusée. Aucun nouvel essai ne sera fait.',
+  'multi.failed': 'Connexion impossible',
+  'multi.again': 'Réessayer',
 };

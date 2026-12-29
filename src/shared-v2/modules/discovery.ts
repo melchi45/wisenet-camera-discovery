@@ -12,6 +12,7 @@ import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
 import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExport';
 import { setupDeviceCheck } from './deviceCheckDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
+import { setupMultiView, type ConnectionTarget } from './multiViewDialog';
 import { buildReportHtml, findDeviceDetails, findNewerFirmware, type ReportRow } from './installationReport';
 import { getLocale, onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
 import { DEFAULT_IP, DiscoveryChecks, parseRememberedDevices } from './discoveryChecks';
@@ -38,6 +39,24 @@ export function applyDiscoveredDeviceSelection(row_data: string[]): void {
   applyConnectionTargetChange(() => applyDiscoveredDeviceFields(row_data), { reinitSunapi: false });
 }
 
+/** Where a row's camera is connected to. */
+function connectionTargetOf(row_data: string[]): ConnectionTarget {
+  // In the extension, the selected device's own advertised port
+  // (row_data[3]) is the default -- unchanged. Outside it, FR-4.10 locks
+  // the connection scheme to document.location.protocol, so the port
+  // needs the same lock: default to 80/443 for that locked scheme instead
+  // of whatever port the device itself advertises (a device on a
+  // non-standard HTTPS port would otherwise leave `player.port` set to
+  // that port while the scheme is forced to HTTP, or vice versa).
+  // Requested directly by the user.
+  const pageHttps = document.location.protocol === 'https:';
+  return {
+    host: row_data[1],
+    port: IS_EXTENSION ? row_data[3] : (pageHttps ? '443' : '80'),
+    https: IS_EXTENSION ? row_data[5] === 'https' : pageHttps,
+  };
+}
+
 function applyDiscoveredDeviceFields(row_data: string[]): void {
   const player = state.getSelectedPlayer();
 
@@ -59,15 +78,7 @@ function applyDiscoveredDeviceFields(row_data: string[]): void {
 
   (document.getElementById('hostname') as HTMLInputElement).value = row_data[1];
   player.hostname = row_data[1];
-  // In the extension, the selected device's own advertised port
-  // (row_data[3]) is the default -- unchanged. Outside it, FR-4.10 locks
-  // the connection scheme to document.location.protocol, so the port
-  // needs the same lock: default to 80/443 for that locked scheme instead
-  // of whatever port the device itself advertises (a device on a
-  // non-standard HTTPS port would otherwise leave `player.port` set to
-  // that port while the scheme is forced to HTTP, or vice versa).
-  // Requested directly by the user.
-  const lockedPort = !IS_EXTENSION ? (document.location.protocol === 'https:' ? '443' : '80') : row_data[3];
+  const { port: lockedPort } = connectionTargetOf(row_data);
   (document.getElementById('port') as HTMLInputElement).value = lockedPort;
   player.port = lockedPort;
 
@@ -344,6 +355,7 @@ export function renderDiscoveryTable(): void {
   (document.getElementById('discovery_report') as HTMLButtonElement).disabled = filtered.length === 0;
   (document.getElementById('discovery_check') as HTMLButtonElement).disabled = filtered.length === 0;
   (document.getElementById('discovery_tour') as HTMLButtonElement).disabled = filtered.length === 0 && !isTourRunning();
+  (document.getElementById('discovery_multi') as HTMLButtonElement).disabled = filtered.length === 0;
 
   renderDiscoveryInfo(filtered.length);
 }
@@ -676,6 +688,7 @@ export function setupDiscovery(): void {
   })));
 
   setupCameraTour(visibleRows, applyDiscoveredDeviceSelection);
+  setupMultiView(visibleRows, connectionTargetOf);
 
   document.getElementById('discovery_view_type')!.addEventListener('change', function (this: HTMLSelectElement) {
     setDiscoveryViewType(this.value);

@@ -121,6 +121,19 @@ function onrtsp(rtsp: any): void {
   changertsp('RTSP: ' + rtsp.detail.message);
 }
 
+/** FR-2.18: a player of the multi-camera view. It is not in #player_list, and
+ *  none of the page's own handlers or controls follow it. */
+export function setupTilePlayer(element: any, handlers: Record<'statechange' | 'error', (event: any) => void>): void {
+  element.addEventListener('statechange', handlers.statechange);
+  element.addEventListener('error', handlers.error);
+  // Also needed with several players: the package removes every loader of the
+  // document from ONE element, which throws for another element's.
+  element.loading = false;
+  element.framedrop = false;
+  element.GMT = null;
+  element.type = 'video';
+}
+
 export function setupPlayerEvents(): void {
   document.querySelectorAll('rtsp-over-websocket').forEach((element: any) => {
     element.addEventListener('error', onError);

@@ -228,6 +228,8 @@
                 <button type="button" id="discovery_report" title="Save the listed devices as an installation report (an HTML file you can print or save as PDF)" data-i18n="report.button" data-i18n-title="report.buttonTitle" disabled>Report</button>
                 <!-- FR-2.15: extension only (modules/deviceCheckDialog.ts shows it). -->
                 <button type="button" id="discovery_check" aria-haspopup="dialog" title="Read model, firmware, storage, recording setup and clock of several devices at once" data-i18n="check.button" data-i18n-title="check.buttonTitle" hidden disabled>Check devices</button>
+                <!-- FR-2.18: up to four cameras at once (modules/multiViewDialog.ts). -->
+                <button type="button" id="discovery_multi" aria-haspopup="dialog" title="Show the live video of the first four listed cameras at once. Signs in to each with the user and password of the connection card" data-i18n="multi.button" data-i18n-title="multi.buttonTitle" disabled>2×2 view</button>
                 <!-- FR-2.17: camera tour (modules/cameraTourControl.ts). -->
                 <span class="tour-controls">
                   <button type="button" id="discovery_tour" aria-pressed="false" title="Show the live video of the listed cameras one after another. Signs in to each with the user and password of the connection card" data-i18n="tour.start" data-i18n-title="tour.startTitle" disabled>Start tour</button>
@@ -880,6 +882,16 @@
           </table>
         </div>
         <div id="event_history_info" class="datatable-info" role="status"></div>
+      </div>
+    </div>
+
+    <!-- FR-2.18 -->
+    <div id="multi_view_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="multi_view_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="multi_view_title" data-i18n="multi.title">Multi-camera view</h2>
+        <div id="multi_view_count"></div>
+        <div id="multi_view_grid"></div>
       </div>
     </div>
 

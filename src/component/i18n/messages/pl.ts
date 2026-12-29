@@ -352,4 +352,14 @@ export const pl: Record<MessageKey, string> = {
   'tour.interval': 'Sekundy na kamerę',
   'tour.position': 'Obchód {position}/{total}: {device}',
   'tour.refused': 'Pominięte po odrzuceniu logowania: {count}',
+
+  'multi.button': 'Widok 2×2',
+  'multi.buttonTitle': 'Pokazuje jednocześnie obraz na żywo z pierwszych czterech kamer z listy. Loguje się do każdej użytkownikiem i hasłem z karty połączenia',
+  'multi.title': 'Widok wielu kamer',
+  'multi.count': 'Wyświetlane kamery: {count} z {listed} na liście',
+  'multi.connecting': 'Łączenie…',
+  'multi.noVideo': 'Nie odebrano obrazu',
+  'multi.refused': 'Logowanie odrzucone. Nie będzie ponawiane.',
+  'multi.failed': 'Nie można się połączyć',
+  'multi.again': 'Spróbuj ponownie',
 };

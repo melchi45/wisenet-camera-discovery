@@ -32,9 +32,10 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 
 ### F5. Multi-camera view
 
-Play 2×2 / 3×3 cameras at once; today one player plays one camera. Undecided: the stream profile
-per tile (a low-resolution profile by default?), CPU/memory limits in the browser, and whether
-Playback joins it or it stays Live only.
+Done: 2×2, Live only, a low-resolution stream per tile (SRS FR-2.18). Not tested with real cameras yet.
+
+Left: how much CPU and memory four real streams take, then 3×3; choosing the cameras or going through the list page by
+page; whether Playback joins it.
 
 ### F6. PTZ control
 

@@ -170,6 +170,7 @@
 | 2.53 | 2026-12-29 | Youngho Kim | SRS.md v3.25: `installationReport.ts` gains `findNewerFirmware()`; `discovery.ts` keeps what devices tell about password and HTTP mode (`updateToldFlag()`). |
 | 2.54 | 2026-12-29 | Youngho Kim | SRS.md v3.26 (FR-2.16): new `modules/networkTest.ts` (DOM-free); `nativeHttp.ts` sends both commands through one `send()`. |
 | 2.55 | 2026-12-29 | Youngho Kim | SRS.md v3.27 (FR-2.17): new `modules/cameraTour.ts` (DOM-free timing and rules) and `cameraTourControl.ts`; `connectionPanel.ts` gains `subscribeConnectionFailure()` and `setRecentDevicesPaused()`. |
+| 2.56 | 2026-12-29 | Youngho Kim | SRS.md v3.28 (FR-2.18): new `modules/multiView.ts` (DOM-free: profile choice, refused login) and `multiViewDialog.ts` (dialog; one player, `SunapiManager` and, for HTTPS in the extension, `NativeSunapiClient` per tile). `playerEvents.ts` gains `setupTilePlayer()`; `discovery.ts` has the address of a row in `connectionTargetOf()`. |
 
 ## `src/shared-v2/` module structure
 

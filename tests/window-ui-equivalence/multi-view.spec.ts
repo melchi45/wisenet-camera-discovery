@@ -1,0 +1,104 @@
+// docs/window-ui/TC.md TC-125 (FR-2.18). Every camera is the mock SUNAPI
+// server under its own address; the players' video is a stand-in.
+
+import { test, expect, Page } from '@playwright/test';
+import { MOCK_SUNAPI_PORT } from '../../playwright.config';
+import { openPage } from './support';
+
+const REFUSING = '10.0.0.2';
+const DOWN = '10.0.0.3';
+const tile = (page: Page, n: number) => page.locator('.multi-view-tile').nth(n - 1);
+
+async function openWithCameras(page: Page, count: number): Promise<{ asked: string[]; up: () => void }> {
+  const asked: string[] = [];
+  let down = true;
+  await page.route(/^http:\/\/10\.0\.0\.\d+(:80)?\/stw-cgi\//, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('attributes.cgi')) asked.push(url.hostname);
+    if (url.hostname === REFUSING) {
+      await route.fulfill({ status: 401, body: '', headers: { 'Access-Control-Allow-Origin': '*' } });
+    } else if (url.hostname === DOWN && down) {
+      await route.abort();
+    } else {
+      const response = await route.fetch({ url: `http://127.0.0.1:${MOCK_SUNAPI_PORT}${url.pathname}${url.search}` });
+      await route.fulfill({ response });
+    }
+  });
+  await page.addInitScript((n) => {
+    localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: Array.from({ length: n }, (_, i) => ({
+      name: `CAM-${i + 1}`, ip: `10.0.0.${i + 1}`, mac: '', port: '80', url: '', protocol: 'http', site: '', note: '',
+    })) }));
+  }, count);
+  await openPage(page);
+  await page.evaluate(() => {
+    const w = window as any;
+    w.streams = [];
+    const proto = customElements.get('rtsp-over-websocket')!.prototype as any;
+    proto.play = function () {
+      w.streams.push([this.id, this.hostname, this.getAttribute('profile'), this.sunapiClient !== document.querySelector<any>('#rtsp-over-websocket1').sunapiClient]);
+      this.dispatch('statechange', { readyState: w.RTSPOverWebSocketPlayState.PLAYING });
+    };
+  });
+  return { asked, up: () => { down = false; } };
+}
+
+test('TC-125: four cameras at once, each on its own', async ({ page }) => {
+  const { asked, up } = await openWithCameras(page, 5);
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#password').dispatchEvent('change');
+  await page.locator('#discovery_multi').click();
+  await expect(page.locator('#multi_view_modal')).toBeVisible();
+  await expect(page.locator('#multi_view_count')).toHaveText('Cameras shown: 4 of 5 listed');
+  await expect(page.locator('.multi-view-caption')).toHaveText(['CAM-1 (10.0.0.1)', 'CAM-2 (10.0.0.2)', 'CAM-3 (10.0.0.3)', 'CAM-4 (10.0.0.4)']);
+
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+  await expect(tile(page, 4)).toHaveAttribute('data-phase', 'playing');
+  const streams = await page.evaluate(() => (window as any).streams.sort());
+  // Profile2 is the smaller one; every tile has a login of its own.
+  expect(streams).toEqual([['multi_view_player1', '10.0.0.1', 'Profile2', true], ['multi_view_player4', '10.0.0.4', 'Profile2', true]]);
+
+  // Refused: asked once, no way to ask again here.
+  await expect(tile(page, 2)).toHaveAttribute('data-phase', 'refused');
+  await expect(tile(page, 2).getByRole('button')).toBeHidden();
+  const loginRequests = asked.filter((ip) => ip === REFUSING).length; // challenge and answer
+  expect(loginRequests).toBeLessThanOrEqual(2);
+  // Unreachable: can be tried again.
+  await expect(tile(page, 3)).toHaveAttribute('data-phase', 'failed', { timeout: 10000 });
+  up();
+  await tile(page, 3).getByRole('button', { name: 'Try again' }).click();
+  await expect(tile(page, 3)).toHaveAttribute('data-phase', 'playing');
+  expect(asked.filter((ip) => ip === REFUSING)).toHaveLength(loginRequests);
+
+  // The player's own report of a refused stream login closes that tile only.
+  await page.evaluate(() => (document.getElementById('multi_view_player4') as any).dispatch('error', { error: 0x0206 }));
+  await expect(tile(page, 4)).toHaveAttribute('data-phase', 'refused');
+  await expect(page.locator('#multi_view_player4')).toHaveCount(0);
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+
+  // The page's own player and connection card did not follow.
+  await expect(page.locator('#hostname')).toHaveValue('');
+  await expect(page.locator('#connection_status_text')).toHaveText('Not connected');
+  await expect(page.locator('#player_list option')).toHaveCount(1);
+  await expect(page.locator('#myModal')).toBeHidden();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#multi_view_modal')).toBeHidden();
+  await expect(page.locator('rtsp-over-websocket')).toHaveCount(1);
+});
+
+test('TC-125: needs a password, and fits a phone screen', async ({ page }) => {
+  await openWithCameras(page, 1);
+  await page.locator('#discovery_multi').click();
+  await expect(page.locator('#multi_view_modal')).toBeHidden();
+  await expect(page.locator('#connection_status')).toHaveAttribute('data-phase', 'attention');
+
+  await page.locator('#password').fill('admin1234');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('#discovery_multi').click();
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+  const box = (await tile(page, 1).boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await page.locator('#multi_view_modal .close-popup').click();
+  await page.locator('#datatable_search').fill('nothing like this');
+  await expect(page.locator('#discovery_multi')).toBeDisabled();
+});

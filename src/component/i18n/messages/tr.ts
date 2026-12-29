@@ -352,4 +352,14 @@ export const tr: Record<MessageKey, string> = {
   'tour.interval': 'Kamera başına saniye',
   'tour.position': 'Tur {position}/{total}: {device}',
   'tour.refused': 'Oturum açma reddedildiği için çıkarılan: {count}',
+
+  'multi.button': '2×2 görünüm',
+  'multi.buttonTitle': 'Listedeki ilk dört kameranın canlı görüntüsünü aynı anda gösterir. Her birinde bağlantı kartındaki kullanıcı ve parolayla oturum açar',
+  'multi.title': 'Çoklu kamera görünümü',
+  'multi.count': 'Gösterilen kameralar: listedeki {listed} kameradan {count}',
+  'multi.connecting': 'Bağlanıyor…',
+  'multi.noVideo': 'Görüntü alınamadı',
+  'multi.refused': 'Oturum açma reddedildi. Yeniden denenmeyecek.',
+  'multi.failed': 'Bağlanılamadı',
+  'multi.again': 'Yeniden dene',
 };

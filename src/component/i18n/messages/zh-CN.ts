@@ -352,4 +352,14 @@ export const zhCN: Record<MessageKey, string> = {
   'tour.interval': '每台摄像机的秒数',
   'tour.position': '巡视 {position}/{total}:{device}',
   'tour.refused': '因登录被拒绝而排除:{count}',
+
+  'multi.button': '2×2 视图',
+  'multi.buttonTitle': '同时显示列表中前四台摄像机的实时视频。使用连接卡片中的用户名和密码分别登录',
+  'multi.title': '多摄像机视图',
+  'multi.count': '正在显示的摄像机：列表 {listed} 台中的 {count} 台',
+  'multi.connecting': '正在连接…',
+  'multi.noVideo': '未收到视频',
+  'multi.refused': '登录被拒绝，不会再次尝试。',
+  'multi.failed': '无法连接',
+  'multi.again': '重试',
 };

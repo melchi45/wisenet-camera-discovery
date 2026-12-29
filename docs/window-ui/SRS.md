@@ -169,6 +169,7 @@
 | 3.25 | 2026-12-29 | Youngho Kim | FR-2.12: "No password". FR-2.14: security checks in the report (ROADMAP F26). |
 | 3.26 | 2026-12-29 | Youngho Kim | Added FR-2.16: "Test network" in the "Check devices" dialog (ROADMAP F25). |
 | 3.27 | 2026-12-29 | Youngho Kim | Added FR-2.17: camera tour (ROADMAP F29). |
+| 3.28 | 2026-12-29 | Youngho Kim | Added FR-2.18: multi-camera view, 2×2 (ROADMAP F5). |
 
 ## Conventions
 
@@ -359,6 +360,19 @@
   - No message dialog opens while the tour runs: nobody may be there to close it. The connection card's status line
     gives the reason of a failure, and the text goes to the browser console.
   - It does not add to the recent devices (FR-4.12.4). One player: every change reconnects, so there is a short gap.
+- **FR-2.18** (v3.28): **Multi-camera view, 2×2.** `#discovery_multi` opens the dialog `#multi_view_modal` with the live video of
+  the first four visible rows (search, Site filter and sort applied). The list is taken when it opens. Live only.
+  - Each tile has its own `<rtsp-over-websocket>` and its own SUNAPI login, with the user, password and Device Type of the
+    connection card, and the address, port and scheme that the row's Connect button would use. An HTTPS camera goes through
+    the native host in the extension. Channel 1.
+  - Stream profile: the largest picture up to 800 px wide, otherwise the smallest; for the same size H.264, then H.265,
+    then MJPEG. The camera's settings are not changed. `H.264` when the profiles cannot be read.
+  - **A camera that refuses the login (SUNAPI 401 or 490, or the same two from the stream) is not asked again**: its tile
+    says so and has no button. Unreachable, or no video for 20 s (also after a lost stream, which the player reconnects by
+    itself until then): the tile closes its connection and shows **Try again**.
+  - Without a user name or password it does not open; the connection card names the field (FR-4.12.5).
+  - Opening it ends a camera tour. The page's own player, connection card and recent devices are not touched: a stream that
+    plays there goes on. Closing the dialog closes every tile's stream and login.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

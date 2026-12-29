@@ -352,4 +352,14 @@ export const ja: Record<MessageKey, string> = {
   'tour.interval': 'カメラごとの秒数',
   'tour.position': '巡回 {position}/{total}: {device}',
   'tour.refused': 'ログインを拒否されたため除外: {count}台',
+
+  'multi.button': '2×2 表示',
+  'multi.buttonTitle': '一覧の先頭 4 台のカメラのライブ映像を同時に表示します。接続カードのユーザー名とパスワードで各カメラにログインします',
+  'multi.title': 'マルチカメラ表示',
+  'multi.count': '表示中のカメラ: 一覧 {listed} 台中 {count} 台',
+  'multi.connecting': '接続中…',
+  'multi.noVideo': '映像を受信できませんでした',
+  'multi.refused': 'ログインが拒否されました。再試行しません。',
+  'multi.failed': '接続できませんでした',
+  'multi.again': '再試行',
 };
