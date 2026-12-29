@@ -72,7 +72,7 @@ npx wisenet-discover --mcp                 # MCP server for AI apps
 - Results go to stdout, messages to stderr.
 - Exit code: 0 when the round finished (even with no device), 1 on a network error, 2 on a wrong option.
 - Other options (`--broadcast`, `--send-port`, `--receive-port`) are in `--help`.
-- `--mcp` (read-only tools `list_devices`, `get_device`, `discover_devices`): setup and environment variables are in the
+- `--mcp` (read-only tools `list_devices`, `get_device`, `discover_devices`, `list_changes`, and the event `device.change`): setup and environment variables are in the
   [native host's README](https://github.com/melchi45/wisenet-camera-discovery/blob/main/src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps).
 - The output has a fixed set of fields. The device's raw reply also has a password field, which the
   command never prints.
@@ -183,7 +183,7 @@ ws.on('message', (data) => console.log(JSON.parse(data)));
 ### Webhook: devices added and gone
 
 Set `WEBHOOK_URL` (environment or `.env`) and the server sends a `POST` with JSON to that address when a device
-appears, disappears or gets another IP address, for example to Home Assistant, Node-RED or n8n:
+appears, disappears, or gets another IP address or other settings, for example to Home Assistant, Node-RED or n8n:
 
 ```json
 {
@@ -193,7 +193,8 @@ appears, disappears or gets another IP address, for example to Home Assistant, N
 }
 ```
 
-- `type` is `device.added`, `device.gone` or `device.addressChanged` (with `previousIp`). `device` has the fields of
+- `type` is `device.added`, `device.gone`, `device.addressChanged` (with `previousIp`) or `device.changed` (another name, port,
+  protocol, subnet mask or gateway, with `changes`: `[{field, from, to}]`). `device` has the fields of
   `wisenet-discover --json`; the packet's password field is not sent.
 - The first three rounds after the start (about a minute) only learn which devices are there. A device is reported as
   gone after three rounds in a row without an answer (about 1.5 minutes). Rounds that fail, for example without a

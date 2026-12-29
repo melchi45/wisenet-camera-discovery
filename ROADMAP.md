@@ -222,6 +222,21 @@ Left: **Playback of the same moment on several channels.** Plan:
 It needs a multi-channel device with recordings; none of the cameras checked on 2026-12-29 has them. Undecided: whether NVR channels
 join (an NVR's Live URL has no choice of profile, F16), and Dewarp in the grid.
 
+### F39. Tell AI apps about changed cameras
+
+Requested by the owner. Done: the MCP server watches the discovered devices, by MAC address, for added, gone, another IP address, and
+another name, port, protocol, subnet mask, gateway or password state. An AI app asks with the tool `list_changes`, or subscribes to the
+event `device.change` (MCP events extension, SEP-3415, beta). The Node.js server's webhook (F33) gets the same changes. Setup and
+limits: [native-host/README.md](src/chrome-extension/native-host/README.md#changes-of-the-cameras). Open:
+
+- **Same serial number, another MAC address** (a replaced network board), and changed model or firmware. No discovery answer has them;
+  the batch check (SRS FR-2.15) reads them after a login. Until then such a device is one "gone" and one "added".
+- **Changes from while nothing ran.** Would need the last list in a file. Undecided: where, and for how long.
+- **A desktop notification of the extension**, for people without an AI app (with F12).
+- A check with real devices and with Claude Code's beta support for MCP events.
+
+Not planned: `notifications/resources/updated`. The tool and the events cover it, and few apps act on it.
+
 ## Maintenance
 
 Nothing open: M1–M7 are done (see the README table).

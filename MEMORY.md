@@ -209,3 +209,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [First check of 1.5.3 on real devices: HTTP login and black tiles (2026-12-29)](docs/memory/player-and-camera-features.md#first-check-of-153-on-real-devices-http-login-and-black-tiles-2026-12-29)
 - [Channel grid: one selected player among several (2026-12-29)](docs/memory/player-and-camera-features.md#channel-grid-one-selected-player-among-several-2026-12-29)
 - [Saved accounts: whose account is in the connection card (2026-12-29)](docs/memory/player-and-camera-features.md#saved-accounts-whose-account-is-in-the-connection-card-2026-12-29)
+- [Changed devices over MCP: which answers count (2026-12-29)](docs/memory/discovery-and-native-host.md#changed-devices-over-mcp-which-answers-count-2026-12-29)

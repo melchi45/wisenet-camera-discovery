@@ -167,7 +167,7 @@ function createWebhook() {
   if (!url) return null;
   try {
     const webhook = new Webhook(url);
-    console.log(`[server] Webhook    ${webhook.origin} (device added / gone / new address)`);
+    console.log(`[server] Webhook    ${webhook.origin} (device added / gone / changed)`);
     return webhook;
   } catch (err: any) {
     console.error(`[server] WEBHOOK_URL is not used: ${err.message}`);
