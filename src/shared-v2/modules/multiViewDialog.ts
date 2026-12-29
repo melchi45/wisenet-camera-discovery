@@ -1,19 +1,18 @@
 // Multi-camera view -- SRS FR-2.18 (ROADMAP F5): four listed cameras at once,
-// page by page, Live only; and FR-5.4 (ROADMAP F36): the same with the selected
-// channels of the connected camera. Each tile has its own player and SUNAPI login;
-// state.ts's shared ones stay with the page's own player.
+// page by page, Live only. Each tile has its own player and SUNAPI login; state.ts's
+// shared ones stay with the page's own player. The channels of ONE camera:
+// channelGrid.ts.
 
 import { createNativeTransportFactory } from '../../common/scripts/nativeWebSocketTransport';
 import type { NativeSunapiClient } from '../../common/scripts/nativeSunapiClient';
 import { onLocaleChanged, t, translateElement } from '../../component/i18n/i18n';
 import type { MessageKey } from '../../component/i18n/i18n';
 import { stopCameraTour } from './cameraTourControl';
-import { getConnectionPhase, noteSunapiInitFailed, subscribeConnectionPhase } from './connectionPanel';
+import { noteSunapiInitFailed } from './connectionPanel';
 import { setupDialog, type DialogController } from './dialog';
 import { checkUserAccount, createEl } from './helpers';
-import { channelCount, isLoginRefused, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS, type StreamProfile } from './multiView';
+import { isLoginRefused, LoginTurns, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
 import { setupTilePlayer } from './playerEvents';
-import { state } from './state';
 import { loginToDevice } from './sunapiLogin';
 
 declare var IS_EXTENSION: boolean;
@@ -22,30 +21,20 @@ declare var RTSPOverWebSocketPlayState: any;
 type Row = string[];
 export interface ConnectionTarget { host: string; port: string; https: boolean }
 interface TileSource {
-  /** Tells the sources of one opening apart. */
-  key: string;
   caption: string;
   target: ConnectionTarget;
-  /** From 1. */
-  channel: number;
-  /** Read from the camera when not given. */
-  profiles?: StreamProfile[];
 }
 interface Login { username: string; password: string; device: string }
 
 let dialog: DialogController;
 let tiles: Tile[] = [];
 let sources: TileSource[] = [];
-/** The channels of the connected camera, while they are shown; else empty. */
-let channels: TileSource[] = [];
 let login: Login = { username: '', password: '', device: 'camera' };
 /** Index in `sources` of the first tile. */
 let first = 0;
-/** What refused the login since the dialog was opened: a source's key, or a
- *  camera's address when the camera itself did. */
-let refused = new Set<string>();
-/** The last login to each camera that was started since then. */
-let logins = new Map<string, Promise<unknown>>();
+/** The logins since the dialog was opened, by camera address: a tile that comes
+ *  back waits for the login that its page started before. */
+let logins = new Map<string, LoginTurns>();
 
 class Tile {
   readonly element = createEl('div', { class: 'multi-view-tile' });
@@ -56,12 +45,13 @@ class Tile {
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** Raised by every start and stop: an answer to an older one is dropped. */
   private run = 0;
-  /** Of the opening this tile belongs to: a late answer may come after it. */
-  private readonly refused = refused;
-  private readonly logins = logins;
+  private readonly logins: LoginTurns;
 
   /** `slot`: 1 to 4, for the player's id. */
   constructor(readonly source: TileSource, readonly slot: number) {
+    const { host } = source.target;
+    this.logins = logins.get(host) ?? new LoginTurns();
+    logins.set(host, this.logins);
     const caption = createEl('div', { class: 'multi-view-caption', text: source.caption });
     const status = createEl('div', { class: 'multi-view-status', role: 'status' });
     translateElement(this.again, 'multi.again');
@@ -86,28 +76,8 @@ class Tile {
 
   private fail(key: MessageKey, isRefused = false): void {
     this.stop();
-    if (isRefused) this.refused.add(this.source.key);
+    if (isRefused) this.logins.refused = true;
     this.show(isRefused ? 'refused' : 'failed', key);
-  }
-
-  /** The channels of a camera log in one after another, and none after a
-   *  refusal: at the same time, a wrong password would count once for each. */
-  private async inTurn<T>(host: string, run: number, login: () => Promise<T>): Promise<T | undefined> {
-    const before = this.logins.get(host);
-    const mine = (async () => {
-      await before?.catch(() => {});
-      if (run !== this.run) return undefined;
-      if (this.refused.has(host)) throw Object.assign(new Error('refused before'), { errorCode: 401 });
-      try {
-        return await login();
-      } catch (error) {
-        // Before the next one wakes up, and also when another page is shown by now.
-        if (isLoginRefused((error as { errorCode?: unknown } | null)?.errorCode)) this.refused.add(host);
-        throw error;
-      }
-    })();
-    this.logins.set(host, mine);
-    return mine;
   }
 
   stop(): void {
@@ -122,7 +92,7 @@ class Tile {
     this.stop();
     const run = this.run;
     const { host, port, https } = this.source.target;
-    if (this.refused.has(this.source.key) || this.refused.has(host)) { // on an earlier visit to this page
+    if (this.logins.refused) { // on an earlier visit to this page
       this.fail('multi.refused', true);
       return;
     }
@@ -136,21 +106,20 @@ class Tile {
     };
     try {
       const manager = new SunapiManager();
-      const attributes: any = await this.inTurn(host, run, () => loginToDevice(manager, target, viaHost, {
+      const attributes: any = await this.logins.run(() => run === this.run, () => loginToDevice(manager, target, viaHost, {
         get: () => this.native,
         set: (client) => { this.native = client; },
       }));
       if (run !== this.run) return;
       // Not every user may read the profiles; the player's usual one is tried then.
-      const profiles = this.source.profiles
-        ?? (await manager.getVideoProfile().catch(() => []))?.find((entry: any) => Number(entry.Channel) === this.source.channel - 1)?.Profiles ?? [];
+      const profiles = (await manager.getVideoProfile().catch(() => []))?.find((entry: any) => Number(entry.Channel) === 0)?.Profiles ?? [];
       if (run !== this.run) return;
       const profile = String(pickTileProfile(profiles)?.Name ?? 'H.264');
 
       const player: any = document.createElement('rtsp-over-websocket');
       const byNumber = !isNaN(parseInt(profile, 10)); // as changeprofile()
       Object.entries({
-        id: `multi_view_player${this.slot}`, class: 'multi-view-player', device, hostname: host, port, channel: String(this.source.channel),
+        id: `multi_view_player${this.slot}`, class: 'multi-view-player', device, hostname: host, port, channel: '1',
         username, password, https: String(https), width: '100%', height: '100%', [byNumber ? 'profile_number' : 'profile']: profile,
       }).forEach(([name, value]) => player.setAttribute(name, value));
       this.video.replaceChildren(player);
@@ -188,7 +157,7 @@ class Tile {
 
 function renderCount(): void {
   const last = first + tiles.length;
-  document.getElementById('multi_view_count')!.textContent = t(channels.length > 0 ? 'multi.channelCount' : 'multi.count', {
+  document.getElementById('multi_view_count')!.textContent = t('multi.count', {
     count: tiles.length > 1 ? `${first + 1}–${last}` : last, listed: sources.length,
   });
   document.getElementById('multi_view_pages')!.hidden = sources.length <= TILE_COUNT;
@@ -220,15 +189,12 @@ function showPage(index: number): void {
   added.forEach((tile) => { void tile.start(); });
 }
 
-function show(all: TileSource[], ofChannels: boolean): void {
+function show(all: TileSource[]): void {
   stopCameraTour();
   const value = (id: string): string => (document.getElementById(id) as HTMLInputElement).value;
   login = { username: value('username'), password: value('password'), device: value('device_type') === 'nvr' ? 'nvr' : 'camera' };
-  channels = ofChannels ? all : [];
-  sources = ofChannels ? all.slice(0, TILE_COUNT) : all;
-  refused = new Set();
+  sources = all;
   logins = new Map();
-  renderChannelChoice();
   dialog.open(document.querySelector<HTMLElement>('#multi_view_modal .close-popup')!);
   showPage(0);
 }
@@ -243,47 +209,13 @@ function openCameras(all: TileSource[]): void {
       return;
     }
   }
-  show(all, false);
-}
-
-/** FR-5.4: one checkbox per channel, above the tiles. */
-function renderChannelChoice(): void {
-  const choice = document.getElementById('multi_view_channels')!;
-  choice.hidden = channels.length === 0;
-  choice.replaceChildren(...channels.map((source) => {
-    const label = createEl('label', {});
-    const box = createEl('input', { type: 'checkbox', value: String(source.channel) }) as HTMLInputElement;
-    box.checked = sources.includes(source);
-    box.addEventListener('change', () => {
-      sources = channels.filter((one) => (one === source ? box.checked : sources.includes(one)));
-      // The last page can be gone now.
-      showPage(Math.min(first, Math.max(0, Math.ceil(sources.length / TILE_COUNT) - 1) * TILE_COUNT));
-    });
-    label.append(box, source.caption);
-    return label;
-  }));
-}
-
-/** The channels of the connected camera; none when it has only one. */
-function connectedChannels(): TileSource[] {
-  const value = (id: string): string => (document.getElementById(id) as HTMLInputElement).value;
-  // An NVR plays a channel without a choice of stream: ROADMAP F16.
-  if (getConnectionPhase() !== 'connected' || value('device_type') !== 'camera') return [];
-  const listed: any[] = state.deviceInformation.channels ?? [];
-  const count = channelCount(state.deviceInformation.attributes, listed.length);
-  if (count < 2) return [];
-  const target = { host: value('hostname').trim(), port: value('port').trim(), https: (document.getElementById('https_radio') as HTMLInputElement).checked };
-  return Array.from({ length: count }, (_, i) => ({
-    key: String(i + 1), caption: t('multi.channel', { channel: i + 1 }), target, channel: i + 1,
-    profiles: listed.find((entry) => Number(entry?.Channel) === i)?.Profile?.Profiles,
-  }));
+  show(all);
 }
 
 function closed(): void {
   tiles.forEach((tile) => tile.stop());
   tiles = [];
   sources = [];
-  channels = [];
   login = { ...login, password: '' };
   document.getElementById('multi_view_grid')!.replaceChildren();
 }
@@ -294,11 +226,8 @@ export function setupMultiView(listed: () => Row[], targetOf: (row: Row) => Conn
   dialog = setupDialog('multi_view_modal', closed);
   document.getElementById('discovery_multi')!.addEventListener('click', () => openCameras(listed().map((row) => {
     const target = targetOf(row);
-    return { key: target.host, caption: row[0] ? `${row[0]} (${row[1]})` : row[1], target, channel: 1 };
+    return { caption: row[0] ? `${row[0]} (${row[1]})` : row[1], target };
   })));
-  const channelsButton = document.getElementById('multi_channels') as HTMLButtonElement;
-  channelsButton.addEventListener('click', () => show(connectedChannels(), true));
-  subscribeConnectionPhase(() => { channelsButton.hidden = connectedChannels().length === 0; });
   document.getElementById('multi_view_previous')!.addEventListener('click', () => showPage(first - TILE_COUNT));
   document.getElementById('multi_view_next')!.addEventListener('click', () => showPage(first + TILE_COUNT));
   onLocaleChanged(renderCount);

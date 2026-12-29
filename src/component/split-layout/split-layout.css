@@ -125,7 +125,8 @@
    own 1px border (window.css's .sameRow). The player inside keeps its
    `width: 100%` + aspect-ratio, so the box still matches the video exactly
    (no letterbox bars). */
-#container:not(.split-portrait) #video-panel > .video {
+#container:not(.split-portrait) #video-panel > .video,
+#container:not(.split-portrait) #video-panel > #channel_grid {
   flex: 0 0 auto;
   width: min(100%, calc((100cqh - 2px) * var(--video-aspect, 1.7778)));
 }

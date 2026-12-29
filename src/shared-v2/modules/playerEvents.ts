@@ -135,65 +135,80 @@ export function setupTilePlayer(element: any, handlers: Record<'statechange' | '
   element.type = 'video';
 }
 
+/** Only one player feeds the page's shared controls: the selected one. With the
+ *  channel grid (FR-5.5) the others play at the same time. `target`: the package
+ *  never sets `currentTarget`. */
+function ofSelected(handler: (event: any) => void): (event: any) => void {
+  return (event) => {
+    const selected = state.getSelectedPlayer();
+    if (selected !== null && event?.target instanceof HTMLElement && event.target !== selected) return;
+    handler(event);
+  };
+}
+
+/** Connects a player to the page: every event, and the defaults of FR-14.2. */
+export function registerPlayer(element: any): void {
+  element.addEventListener('error', fanOut('error', ofSelected(onError)));
+  element.addEventListener('meta', ofSelected(onmeta));
+  // The element accepts ONE listener per type (see playerEventHub.ts), so
+  // the types other modules also need go through fanOut().
+  element.addEventListener('close', fanOut('close', ofSelected(onClose)));
+  element.addEventListener('resize', onResize);
+  element.addEventListener('statechange', fanOut('statechange', ofSelected(onstatechange)));
+  element.addEventListener('timestamp', fanOut('timestamp', ofSelected(ontimestamp)));
+  element.addEventListener('capture', ofSelected(oncapture));
+  element.addEventListener('statistics', fanOut('statistics', ofSelected(onstatistics)));
+  element.addEventListener('waiting', fanOut('waiting', ofSelected(onWaiting)));
+  element.addEventListener('playerstatechange', ofSelected(onPlayerStateChange));
+  element.addEventListener('rtsp', fanOut('rtsp', ofSelected(onrtsp)));
+
+  element.addEventListener('changedevicetype', ofSelected(onchangedevicetype));
+  element.addEventListener('changeprofilenumber', ofSelected(onchangeprofilenumber));
+  element.addEventListener('changeprofile', ofSelected(onchangeprofile));
+  element.addEventListener('changechannel', ofSelected(onchangechannel));
+  element.addEventListener('changehostname', ofSelected(onchangehostname));
+  element.addEventListener('changemute', ofSelected(onchangemute));
+  element.addEventListener('changevolume', ofSelected(onchangevolume));
+  element.addEventListener('changeport', ofSelected(onchangeport));
+  // FR-11.1 v3.03: mirror only -- no longer re-toggles .fullscreen.
+  element.addEventListener('changefullscreen', onPlayerFullscreenChange);
+  element.addEventListener('changebestshotfilter', ofSelected(onchangeevent));
+  element.addEventListener('changebestshot', ofSelected(onchangeevent));
+  element.addEventListener('changetimezone', ofSelected(onchangetimezone));
+  element.addEventListener('changeprotocol', ofSelected(onchangeprotocol));
+  element.addEventListener('changespeed', ofSelected(onchangespeed));
+
+  // REQ-PLY-124 (rtsp-over-websocket): "Onvif Event" group's "Early Fire
+  // Detection" Show/Hide toggle -- see earlyFireDetection.ts's own header
+  // comment for why the actual SUNAPI REST work lives there instead of on
+  // the player element itself.
+  setupEarlyFireDetection(element);
+  // REQ-PLY-144 (rtsp-over-websocket): "Onvif Event" group's "Motion
+  // Detection" Show/Hide toggle -- re-fetches the ROI catalog every time
+  // it's turned back on, see motionDetection.ts's own header comment.
+  setupMotionDetection(element);
+
+  // FR-14.2 -- `loading` is false since FR-6.15: the package's own loader
+  // div could outlive Stop; streamLoader.ts draws the page's own instead.
+  element.loading = false;
+  element.framedrop = false;
+  element.GMT = null;
+  // Default Renderer Type to "video tag" -- matches #renderer_type's
+  // default-selected <option>; setrenderertype() only runs on that
+  // select's own change event, so without this the element's own
+  // default would apply until the user touched the dropdown.
+  element.type = 'video';
+  // Same reasoning, for #audio_encoder_mode's default-selected <option>
+  // ("auto") -- this actually matches RTSPOverWebSocket.ts's own default
+  // already, so this line is a no-op today, but keeps this element's
+  // property and the select's displayed value from silently drifting
+  // apart if that default ever changes on either side.
+  element.audioEncoderMode = 'auto';
+}
+
 export function setupPlayerEvents(): void {
   document.querySelectorAll('rtsp-over-websocket').forEach((element: any) => {
-    element.addEventListener('error', onError);
-    element.addEventListener('meta', onmeta);
-    // The element accepts ONE listener per type (see playerEventHub.ts), so
-    // the types other modules also need go through fanOut().
-    element.addEventListener('close', fanOut('close', onClose));
-    element.addEventListener('resize', onResize);
-    element.addEventListener('statechange', fanOut('statechange', onstatechange));
-    element.addEventListener('timestamp', fanOut('timestamp', ontimestamp));
-    element.addEventListener('capture', oncapture);
-    element.addEventListener('statistics', fanOut('statistics', onstatistics));
-    element.addEventListener('waiting', fanOut('waiting', onWaiting));
-    element.addEventListener('playerstatechange', onPlayerStateChange);
-    element.addEventListener('rtsp', fanOut('rtsp', onrtsp));
-
-    element.addEventListener('changedevicetype', onchangedevicetype);
-    element.addEventListener('changeprofilenumber', onchangeprofilenumber);
-    element.addEventListener('changeprofile', onchangeprofile);
-    element.addEventListener('changechannel', onchangechannel);
-    element.addEventListener('changehostname', onchangehostname);
-    element.addEventListener('changemute', onchangemute);
-    element.addEventListener('changevolume', onchangevolume);
-    element.addEventListener('changeport', onchangeport);
-    // FR-11.1 v3.03: mirror only -- no longer re-toggles .fullscreen.
-    element.addEventListener('changefullscreen', onPlayerFullscreenChange);
-    element.addEventListener('changebestshotfilter', onchangeevent);
-    element.addEventListener('changebestshot', onchangeevent);
-    element.addEventListener('changetimezone', onchangetimezone);
-    element.addEventListener('changeprotocol', onchangeprotocol);
-    element.addEventListener('changespeed', onchangespeed);
-
-    // REQ-PLY-124 (rtsp-over-websocket): "Onvif Event" group's "Early Fire
-    // Detection" Show/Hide toggle -- see earlyFireDetection.ts's own header
-    // comment for why the actual SUNAPI REST work lives there instead of on
-    // the player element itself.
-    setupEarlyFireDetection(element);
-    // REQ-PLY-144 (rtsp-over-websocket): "Onvif Event" group's "Motion
-    // Detection" Show/Hide toggle -- re-fetches the ROI catalog every time
-    // it's turned back on, see motionDetection.ts's own header comment.
-    setupMotionDetection(element);
-
-    // FR-14.2 -- `loading` is false since FR-6.15: the package's own loader
-    // div could outlive Stop; streamLoader.ts draws the page's own instead.
-    element.loading = false;
-    element.framedrop = false;
-    element.GMT = null;
-    // Default Renderer Type to "video tag" -- matches #renderer_type's
-    // default-selected <option>; setrenderertype() only runs on that
-    // select's own change event, so without this the element's own
-    // default would apply until the user touched the dropdown.
-    element.type = 'video';
-    // Same reasoning, for #audio_encoder_mode's default-selected <option>
-    // ("auto") -- this actually matches RTSPOverWebSocket.ts's own default
-    // already, so this line is a no-op today, but keeps this element's
-    // property and the select's displayed value from silently drifting
-    // apart if that default ever changes on either side.
-    element.audioEncoderMode = 'auto';
-
+    registerPlayer(element);
     (document.getElementById('port') as HTMLInputElement).value = element.port;
     (document.getElementById('framedrop') as HTMLInputElement).value = element.framedrop;
     (document.getElementById('iframe') as HTMLInputElement).value = element.iframe;

@@ -67,6 +67,24 @@ export function setaudioshift(): void {
 
 export function onchangemute(muteEvt: any): void {
   changedebug('onchangemute: ' + fastJsonStringfy(muteEvt.detail));
+  showMute(muteEvt.detail.status);
+}
+
+/** `ismute` throws for a stream without audio. */
+export function hasSound(player: any): boolean {
+  try {
+    return player.isplay === true && player.ismute === false;
+  } catch {
+    return false;
+  }
+}
+
+/** FR-5.5: another player was selected. */
+export function syncAudioControls(): void {
+  showMute(!hasSound(state.getSelectedPlayer()));
+}
+
+function showMute(muted: boolean): void {
   try {
     // #talk's disabled state is NOT touched here -- requested directly by
     // the user: Talk (audioOut) is Live+Playing-only (see videoControl.ts's
@@ -75,7 +93,7 @@ export function onchangemute(muteEvt: any): void {
     // does (RTSPOverWebSocket.ts's open(null, audioOutStatus)) -- so tying
     // Talk's enablement to mute changes was a real mismatch, not just a
     // cosmetic one.
-    if (!muteEvt.detail.status) {
+    if (!muted) {
       (document.getElementById('unmute') as HTMLButtonElement).disabled = true;
       (document.getElementById('mute') as HTMLButtonElement).disabled = false;
       (document.getElementById('volume') as HTMLSelectElement).disabled = false;

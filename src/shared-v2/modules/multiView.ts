@@ -1,5 +1,5 @@
-// Multi-camera view -- SRS FR-2.18 (ROADMAP F5). DOM-free rules;
-// multiViewDialog.ts has the dialog and the players.
+// Several players at once -- SRS FR-2.18 (multi-camera view, multiViewDialog.ts)
+// and FR-5.5 (channel grid, channelGrid.ts). DOM-free rules.
 
 /** 2x2. */
 export const TILE_COUNT = 4;
@@ -15,15 +15,25 @@ export interface StreamProfile {
   Resolution: string;
 }
 
+const size = (profile: StreamProfile): number[] => /^(\d+)x(\d+)$/i.exec(profile.Resolution ?? '')?.slice(1).map(Number) ?? [];
+const area = (profile: StreamProfile): number => size(profile)[0] * size(profile)[1];
+/** H.264, then H.265, then MJPEG. */
+const codec = (profile: StreamProfile): number => {
+  const index = ['H264', 'H265'].indexOf(String(profile.EncodingType).replace('.', '').toUpperCase());
+  return index === -1 ? 2 : index;
+};
+
+/** For one channel that fills the panel (FR-5.5): the profile that the user
+ *  chose, otherwise the largest picture. */
+export function pickFullProfile(profiles: StreamProfile[], preferred: string): StreamProfile | undefined {
+  return profiles.find((profile) => profile.Name === preferred)
+    ?? profiles.filter((profile) => size(profile).length === 2).sort((a, b) => area(b) - area(a) || codec(a) - codec(b))[0]
+    ?? profiles[0];
+}
+
 /** The largest picture that is not wider than a tile, otherwise the smallest
  *  one. For the same size H.264, then H.265, then MJPEG. */
 export function pickTileProfile(profiles: StreamProfile[]): StreamProfile | undefined {
-  const size = (profile: StreamProfile): number[] => /^(\d+)x(\d+)$/i.exec(profile.Resolution ?? '')?.slice(1).map(Number) ?? [];
-  const area = (profile: StreamProfile): number => size(profile)[0] * size(profile)[1];
-  const codec = (profile: StreamProfile): number => {
-    const index = ['H264', 'H265'].indexOf(String(profile.EncodingType).replace('.', '').toUpperCase());
-    return index === -1 ? 2 : index;
-  };
   const known = profiles.filter((profile) => size(profile).length === 2);
   const small = known.filter((profile) => size(profile)[0] <= TILE_PICTURE_WIDTH);
   const larger = small.length > 0 ? -1 : 1;
@@ -36,13 +46,39 @@ export function isLoginRefused(errorCode: unknown): boolean {
   return [401, 490, 0x0206, 0x020b].includes(Number(errorCode));
 }
 
-/** How many channels a camera has (FR-5.4): attributes.cgi's
+/** Logins of several players to ONE camera: one after another, and none after a
+ *  refusal. At the same time, a wrong password would count once for each. */
+export class LoginTurns {
+  refused = false;
+  private last: Promise<unknown> = Promise.resolve();
+
+  /** undefined when it is not `wanted` any more when its turn comes. */
+  run<T>(wanted: () => boolean, login: () => Promise<T>): Promise<T | undefined> {
+    const before = this.last;
+    const mine = (async () => {
+      await before.catch(() => {});
+      if (!wanted()) return undefined;
+      if (this.refused) throw Object.assign(new Error('refused before'), { errorCode: 401 });
+      try {
+        return await login();
+      } catch (error) {
+        // Before the next one wakes up, and also when nobody waits for this one now.
+        if (isLoginRefused((error as { errorCode?: unknown } | null)?.errorCode)) this.refused = true;
+        throw error;
+      }
+    })();
+    this.last = mine;
+    return mine;
+  }
+}
+
+/** How many channels a camera has (FR-5.5): attributes.cgi's
  *  System/Limit/MaxChannel. Some answers arrive as the XML text itself; without
  *  the attribute, the number of video sources counts. */
 export function channelCount(attributes: unknown, videoSources: number): number {
   const tag = typeof attributes === 'string' ? /<attribute\b[^>]*\bname="MaxChannel"[^>]*>/i.exec(attributes)?.[0] : undefined;
   const value = tag === undefined ? (attributes as { MaxChannel?: unknown } | null | undefined)?.MaxChannel : /\bvalue="(\d+)"/i.exec(tag)?.[1];
   const count = Number(value);
-  // Also a limit against a broken answer: each channel becomes a checkbox.
+  // Also a limit against a broken answer.
   return Number.isInteger(count) && count > 0 ? Math.min(count, 64) : videoSources;
 }

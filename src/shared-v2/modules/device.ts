@@ -18,6 +18,7 @@ import { applyConnectionTargetChange } from './connectionChange';
 import { settlePendingPlay } from './videoControl';
 import { noteSunapiInitStarted, noteSunapiInitSucceeded, noteSunapiInitFailed, noteSunapiOff } from './connectionPanel';
 import { clearSearchCache } from './searchCache';
+import { closeChannelGrid, selectGridChannel } from './channelGrid';
 import { loginToDevice } from './sunapiLogin';
 
 declare var IS_EXTENSION: boolean;
@@ -183,6 +184,7 @@ export function changeport(this: HTMLInputElement): void {
  *  Type, panel visibility) rather than this caller checking first. */
 export function changechannel(this: HTMLInputElement): void {
   try {
+    if (selectGridChannel(Number(this.value))) return; // FR-5.5
     // FR-4.11 -- same as changehostname().
     const value = this.value;
     applyConnectionTargetChange(() => {
@@ -210,7 +212,7 @@ export function changeprofile(this: HTMLInputElement): void {
         state.getSelectedPlayer().profile_number = null;
         state.getSelectedPlayer().profile = value;
       }
-    }, { reinitSunapi: false });
+    }, { reinitSunapi: false, sameDevice: true });
   } catch (error) {
     console.error(error);
   }
@@ -328,11 +330,108 @@ function settleSunapiInit(succeeded: boolean): void {
   settlePendingPlay(succeeded);
 }
 
+/** What the player's context menu offers for its own channel. Also for a player
+ *  of the channel grid (FR-5.5), when it is selected first. */
+export function applyChannelCapabilities(player: any, attributes: any): void {
+  // REQ-PLY-119/120: Temperature context-menu group, gated on the
+  // *connected* channel's own capability -- channel is 1-based in
+  // this UI (#channel/`<rtsp-over-websocket channel="1">`), 0-based
+  // in attributes.cgi's own `channel number="N"` -- and, confirmed
+  // live, also 0-based for eventsources.cgi's own `Channel=` query
+  // param below (not the 1-based UI value), so the same
+  // `connectedChannelIndex` serves both.
+  const connectedChannelIndex = Math.max(0, Number(player.channel) - 1);
+  player.temperatureDetection = detectTemperatureDetectionSupport(attributes, connectedChannelIndex);
+  // "Difference" row -- a second, independent capability on the same
+  // Temperature group (see RTSPOverWebSocket.ts's own
+  // `temperatureGroupElement` field comment for why the group and
+  // its two rows are gated separately). Requested directly by the
+  // user. Unlike Coordinate (whose data arrives entirely over the
+  // metadata track), Difference also needs its rule catalog
+  // (`RuleName` -> `ThresholdTemperature`) fetched once via SUNAPI
+  // REST before any live event can be resolved to a threshold value
+  // -- fired here as a background fetch (not awaited/chained into
+  // the rest of this promise chain, same "fire and forget" shape as
+  // fetchDeviceLanguage() below) since the Temperature group's own
+  // visibility and the Coordinate row don't need to wait for it.
+  player.temperatureDifference = detectTemperatureDifferenceSupport(attributes, connectedChannelIndex);
+  if (player.temperatureDifference) {
+    state
+      .getSunapiManager()
+      .getTemperatureDifferenceRules(connectedChannelIndex)
+      .then((rules: any) => {
+        player.temperatureDifferenceRules = rules;
+      })
+      .catch((error: any) => {
+        console.error('getTemperatureDifferenceRules', error);
+      });
+  }
+  // REQ-PLY-134/135: the "Temperature" row's own ROI catalog + live
+  // `Enable` flag, requested directly by the user with a real device
+  // capture as proof -- unlike `temperatureDetection`/
+  // `temperatureDifference` above (both plain `attributes.cgi`
+  // capability flags), `Enable` isn't in `attributes.cgi` at all, so
+  // it needs an actual SUNAPI fetch of its own. Gated on
+  // `player.temperatureDetection` (no point fetching Box Temperature
+  // Detection's own runtime config on a channel that doesn't support
+  // the feature at all), same eager "fire and forget" shape as
+  // Temperature Difference's own rule-catalog fetch just above --
+  // the new "Temperature" row's visibility doesn't need to wait for
+  // this to resolve, `RTSPOverWebSocket.applyTemperatureMenuState()`
+  // just keeps the row hidden until `temperatureRoiEnable` arrives.
+  if (player.temperatureDetection) {
+    state
+      .getSunapiManager()
+      .getBoxTemperatureDetectionConfig(connectedChannelIndex)
+      .then((config: any) => {
+        player.temperatureRoiEnable = config?.enable ?? false;
+        player.temperatureRois = config?.rois ?? [];
+      })
+      .catch((error: any) => {
+        console.error('getBoxTemperatureDetectionConfig', error);
+      });
+  }
+  // REQ-PLY-121: "Onvif Event" context-menu group (Smoke + Early
+  // Fire Detection rows), requested directly by the user -- unlike
+  // Temperature Difference above, the rule catalog itself is only
+  // fetched once the "Early Fire Detection" Show/Hide toggle is
+  // turned on (see earlyFireDetection.ts's own header comment), not
+  // eagerly here; this only sets the capability flag that decides
+  // whether the context menu shows the group at all.
+  player.earlyFireDetection = detectEarlyFireDetectionSupport(attributes, connectedChannelIndex);
+  // REQ-PLY-136: "Motion Detection" row (Onvif Event group),
+  // requested directly by the user with real attributes.cgi/
+  // eventsources.cgi captures as proof. Unlike Temperature's
+  // "Enable" flag (fetched from the ROI endpoint itself), this
+  // endpoint's response carries no such flag -- `attributes.cgi`'s
+  // `VA.MotionDetection` is the row's only gate, so the ROI catalog
+  // fetch below is unconditional once that capability is true (no
+  // separate `motionDetectionEnable`-style property needed).
+  player.motionDetection = detectMotionDetectionSupport(attributes, connectedChannelIndex);
+  // REQ-PLY-138: device-wide, independent of `motionDetection`
+  // itself (the ROI shape convention isn't per-channel) -- set
+  // unconditionally, not just inside the `if` below, so it's already
+  // correct by the time any ROI catalog resolves.
+  player.motionDetectionRoiType = detectRoiType(attributes);
+  if (player.motionDetection) {
+    state
+      .getSunapiManager()
+      .getMotionDetectionConfig(connectedChannelIndex)
+      .then((config: any) => {
+        player.motionDetectionRois = config?.rois ?? [];
+      })
+      .catch((error: any) => {
+        console.error('getMotionDetectionConfig', error);
+      });
+  }
+}
+
 /** FR-4.5: the full SUNAPI bootstrap chain. */
 export function initSunapiManager(): void {
   if (state.getSelectedPlayer() === null) {
     return;
   }
+  closeChannelGrid({ leaving: true }); // FR-5.5
   // DEVIATION (see state.ts's own comment on sunapiInitInFlight): skip if
   // a chain is already running instead of starting a redundant, fully
   // concurrent second one -- the original has no such guard.
@@ -452,97 +551,7 @@ export function initSunapiManager(): void {
           state.deviceInformation.attributes = attributes;
           (document.getElementById('is_android') as HTMLInputElement).checked = state.deviceInformation.attributes.IsAndroid;
           player.android = state.deviceInformation.attributes.IsAndroid;
-          // REQ-PLY-119/120: Temperature context-menu group, gated on the
-          // *connected* channel's own capability -- channel is 1-based in
-          // this UI (#channel/`<rtsp-over-websocket channel="1">`), 0-based
-          // in attributes.cgi's own `channel number="N"` -- and, confirmed
-          // live, also 0-based for eventsources.cgi's own `Channel=` query
-          // param below (not the 1-based UI value), so the same
-          // `connectedChannelIndex` serves both.
-          const connectedChannelIndex = Math.max(0, Number(player.channel) - 1);
-          player.temperatureDetection = detectTemperatureDetectionSupport(attributes, connectedChannelIndex);
-          // "Difference" row -- a second, independent capability on the same
-          // Temperature group (see RTSPOverWebSocket.ts's own
-          // `temperatureGroupElement` field comment for why the group and
-          // its two rows are gated separately). Requested directly by the
-          // user. Unlike Coordinate (whose data arrives entirely over the
-          // metadata track), Difference also needs its rule catalog
-          // (`RuleName` -> `ThresholdTemperature`) fetched once via SUNAPI
-          // REST before any live event can be resolved to a threshold value
-          // -- fired here as a background fetch (not awaited/chained into
-          // the rest of this promise chain, same "fire and forget" shape as
-          // fetchDeviceLanguage() below) since the Temperature group's own
-          // visibility and the Coordinate row don't need to wait for it.
-          player.temperatureDifference = detectTemperatureDifferenceSupport(attributes, connectedChannelIndex);
-          if (player.temperatureDifference) {
-            state
-              .getSunapiManager()
-              .getTemperatureDifferenceRules(connectedChannelIndex)
-              .then((rules: any) => {
-                player.temperatureDifferenceRules = rules;
-              })
-              .catch((error: any) => {
-                console.error('getTemperatureDifferenceRules', error);
-              });
-          }
-          // REQ-PLY-134/135: the "Temperature" row's own ROI catalog + live
-          // `Enable` flag, requested directly by the user with a real device
-          // capture as proof -- unlike `temperatureDetection`/
-          // `temperatureDifference` above (both plain `attributes.cgi`
-          // capability flags), `Enable` isn't in `attributes.cgi` at all, so
-          // it needs an actual SUNAPI fetch of its own. Gated on
-          // `player.temperatureDetection` (no point fetching Box Temperature
-          // Detection's own runtime config on a channel that doesn't support
-          // the feature at all), same eager "fire and forget" shape as
-          // Temperature Difference's own rule-catalog fetch just above --
-          // the new "Temperature" row's visibility doesn't need to wait for
-          // this to resolve, `RTSPOverWebSocket.applyTemperatureMenuState()`
-          // just keeps the row hidden until `temperatureRoiEnable` arrives.
-          if (player.temperatureDetection) {
-            state
-              .getSunapiManager()
-              .getBoxTemperatureDetectionConfig(connectedChannelIndex)
-              .then((config: any) => {
-                player.temperatureRoiEnable = config?.enable ?? false;
-                player.temperatureRois = config?.rois ?? [];
-              })
-              .catch((error: any) => {
-                console.error('getBoxTemperatureDetectionConfig', error);
-              });
-          }
-          // REQ-PLY-121: "Onvif Event" context-menu group (Smoke + Early
-          // Fire Detection rows), requested directly by the user -- unlike
-          // Temperature Difference above, the rule catalog itself is only
-          // fetched once the "Early Fire Detection" Show/Hide toggle is
-          // turned on (see earlyFireDetection.ts's own header comment), not
-          // eagerly here; this only sets the capability flag that decides
-          // whether the context menu shows the group at all.
-          player.earlyFireDetection = detectEarlyFireDetectionSupport(attributes, connectedChannelIndex);
-          // REQ-PLY-136: "Motion Detection" row (Onvif Event group),
-          // requested directly by the user with real attributes.cgi/
-          // eventsources.cgi captures as proof. Unlike Temperature's
-          // "Enable" flag (fetched from the ROI endpoint itself), this
-          // endpoint's response carries no such flag -- `attributes.cgi`'s
-          // `VA.MotionDetection` is the row's only gate, so the ROI catalog
-          // fetch below is unconditional once that capability is true (no
-          // separate `motionDetectionEnable`-style property needed).
-          player.motionDetection = detectMotionDetectionSupport(attributes, connectedChannelIndex);
-          // REQ-PLY-138: device-wide, independent of `motionDetection`
-          // itself (the ROI shape convention isn't per-channel) -- set
-          // unconditionally, not just inside the `if` below, so it's already
-          // correct by the time any ROI catalog resolves.
-          player.motionDetectionRoiType = detectRoiType(attributes);
-          if (player.motionDetection) {
-            state
-              .getSunapiManager()
-              .getMotionDetectionConfig(connectedChannelIndex)
-              .then((config: any) => {
-                player.motionDetectionRois = config?.rois ?? [];
-              })
-              .catch((error: any) => {
-                console.error('getMotionDetectionConfig', error);
-              });
-          }
+          applyChannelCapabilities(player, attributes);
           applySearchByUTCTimeCapability(attributes, changeusegmt);
           // FR-7.8.1 v2: fired here, only once attributes.cgi's 200 OK is in
           // hand, not synchronously alongside init() from
@@ -737,6 +746,7 @@ function applySunapiOffState(): void {
 
 /** FR-4.5: the switch itself (docs/switch-component/) and its Off/On branch. */
 export function on_change_use_sunapi_client(): void {
+  closeChannelGrid({ leaving: true }); // FR-5.5
   const checkbox = document.getElementById('use_sunapi_client_checkbox') as HTMLInputElement;
   if (checkbox.checked === false) {
     // Cancels an initSunapiManager() chain still in flight (and any re-run
