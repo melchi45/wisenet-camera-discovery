@@ -38,6 +38,7 @@
 | 1.22 | 2026-12-29 | Youngho Kim | `discoveryServerStarted` has `mcp: {command, args}`, kept by `background.ts` in `localDiscoveryServerStatus`, so ⚙️ Settings can copy ready MCP settings. |
 | 1.23 | 2026-12-29 | Youngho Kim | The native host encrypts and decrypts device accounts (`accountVault.ts`, commands `accountEncrypt` and `accountDecrypt`; ROADMAP F11). See [`docs/saved-accounts/`](saved-accounts/DESIGN.md). |
 | 1.24 | 2026-12-29 | Youngho Kim | The MCP server tells about changed devices (ROADMAP F39): `mcpWatch.ts` (one broadcast a minute, from the first request on), tool `list_changes`, `mcpEvents.ts` (MCP events extension). `deviceChanges.ts` also reports changed settings, so the example server's webhook gets `device.changed`. |
+| 1.25 | 2026-12-29 | Youngho Kim | MCP tool `find_problems` (`src/nodejs/listProblems.ts`; the web page takes `DEFAULT_IP` from there). |
 
 ## Why this exists
 

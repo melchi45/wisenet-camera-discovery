@@ -15,6 +15,7 @@ const HOST_JS = path.join(ROOT, 'build', 'node', 'chrome-extension', 'native-hos
 const { createMcpHandler } = require(path.join(DIST, 'mcpServer.js'));
 const { McpWatch } = require(path.join(DIST, 'mcpWatch.js'));
 const { McpDevices, forModel } = require(path.join(DIST, 'mcpDevices.js'));
+const { listProblems, DEFAULT_IP } = require(path.join(DIST, 'listProblems.js'));
 const { UdpRequest } = require(path.join(DIST, 'sunapi', 'request.js'));
 
 const META = 'io.modelcontextprotocol/';
@@ -62,7 +63,7 @@ test('per-request metadata: discover, tools, and an unsupported version', async 
 
 test('only read-only tools', async () => {
   const { tools } = (await setup().ask('tools/list')).result;
-  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'list_changes']);
+  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'find_problems', 'list_changes']);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint === true && tool.inputSchema.type === 'object'));
 });
 
@@ -107,12 +108,12 @@ test('a cancelled request gets no reply', async () => {
 /** A camera on loopback; `requests` counts the broadcasts it got. */
 async function fakeCamera(t, overrides = {}) {
   const camera = dgram.createSocket('udp4');
-  const state = { requests: 0, ip: '192.168.123.45' };
+  const state = { requests: 0, ip: '192.168.123.45', others: [] };
   camera.on('message', (message, rinfo) => {
     state.requests += 1;
-    camera.send(new UdpRequest({
+    for (const other of [{}, ...state.others]) camera.send(new UdpRequest({
       nMode: UdpRequest.NMODE.DEF_RES_SCAN_EXT, chMAC: '00:09:18:AA:BB:CC', chIP: state.ip, chSubnetMask: '255.255.255.0',
-      chGateway: '192.168.123.1', chPassword: 'secret-pw', chDeviceName: 'GT\n\x1b[31mX', nHttpPort: 80, ...overrides,
+      chGateway: '192.168.123.1', chPassword: 'secret-pw', chDeviceName: 'GT\n\x1b[31mX', nHttpPort: 80, ...overrides, ...other,
     }).toBuffer(), rinfo.port, rinfo.address);
   });
   await new Promise((resolve) => camera.bind(0, '127.0.0.1', resolve));
@@ -234,3 +235,40 @@ test('a device with a new address: only the new one is listed, and the watch get
   // It sends no second broadcast within 2 seconds: that says nothing about the camera.
   await assert.rejects(devices.scan(), /just before/);
 });
+
+test('find_problems: conflict, other subnet, default address, no password', () => {
+  const devices = [
+    { name: 'A', ip: '10.0.0.5', mac: 'A', passwordSet: true, url: 'x' }, { name: 'B', ip: '10.0.0.5', mac: 'B', passwordSet: false },
+    { name: 'C', ip: DEFAULT_IP, mac: 'C', passwordSet: null, outsideSubnet: true }, { name: 'D', ip: '10.0.0.6', mac: 'D' },
+  ];
+  const short = (name, ip) => ({ name, ip, mac: name });
+  assert.deepStrictEqual(listProblems(devices), [
+    { type: 'ipConflict', devices: [short('A', '10.0.0.5'), short('B', '10.0.0.5')] },
+    { type: 'otherSubnet', devices: [short('C', DEFAULT_IP)] },
+    { type: 'defaultIp', devices: [short('C', DEFAULT_IP)] },
+    { type: 'noPassword', devices: [short('B', '10.0.0.5')] },
+  ]);
+  assert.deepStrictEqual(listProblems(devices.slice(3)), []); // not told
+});
+
+for (const from of ['own broadcast', 'the extension\'s local server']) {
+  test(`find_problems over ${from}: two devices on one address`, async (t) => {
+    const camera = await fakeCamera(t);
+    camera.ip = DEFAULT_IP;
+    camera.others = [{ chMAC: '00:09:18:AA:BB:DD', chDeviceName: 'TWIN' }];
+    const own = from === 'own broadcast';
+    const env = own ? {} : { WISENET_DISCOVERY_TOKEN: 'the-token', WISENET_DISCOVERY_PORT: await startBrowserHost(t, camera, 'the-token') };
+    const mcp = startMcp(t, [path.join(DIST, 'cli.js'), '--mcp', '--timeout', '400', '--broadcast', '127.0.0.1',
+      '--send-port', String(camera.port), '--receive-port', String(await freePort())], env);
+    const { structuredContent: found, content } = await mcp.call('find_problems');
+    assert.strictEqual(found.answered, 2);
+    assert.strictEqual(found.counts.ipConflict, 1);
+    assert.strictEqual(found.counts.defaultIp, 2);
+    assert.deepStrictEqual(found.problems[0].devices.map(({ mac }) => mac).sort(), ['00:09:18:AA:BB:CC', '00:09:18:AA:BB:DD']);
+    assert.doesNotMatch(content[0].text, /secret-pw/);
+    const asked = camera.requests;
+    await mcp.call('find_problems');
+    assert.strictEqual(camera.requests, asked); // not a second broadcast at once
+    await mcp.end();
+  });
+}

@@ -207,7 +207,7 @@ Done: a read-only MCP server on stdio with `list_devices`, `get_device` and `dis
 the npm package (`wisenet-discover --mcp`); ⚙️ Settings copies the settings for the AI app. Setup and limits:
 [docs/mcp-server.md](docs/mcp-server.md).
 
-Open: six of the steps MCP-1 to MCP-7 (MCP-5 is done, as F39), among them an HTTP address served by the extension and the results of the last device check. They
+Open: five of the steps MCP-1 to MCP-7 (MCP-4 is done, MCP-5 too, as F39), among them an HTTP address served by the extension and the results of the last device check. They
 are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
 [README.md](README.md#mcp-server-roadmap-planned).
 
