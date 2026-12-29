@@ -3,6 +3,7 @@
 // ROADMAP F37: src/nodejs/mcpServer.ts and mcpDevices.ts, through the two
 // programs that start them. A UDP socket on loopback plays the cameras.
 
+require('./temp-home');
 const test = require('node:test');
 const assert = require('node:assert');
 const dgram = require('node:dgram');
@@ -194,13 +195,22 @@ async function startBrowserHost(t, camera, token) {
   host.stdout.on('data', (chunk) => { output += chunk.toString('latin1'); });
   send({ command: 'start', receivePort: await freePort(), sendPort: camera.port, broadcastAddress: '127.0.0.1' });
   await has(/"type":"device"/);
-  send({ command: 'discoveryServerStart', port: 0, allowedOrigins: [], token });
-  return (await has(/"discoveryServerStarted","port":(\d+)/))[1];
+  const startServer = async (newToken) => {
+    output = '';
+    send({ command: 'discoveryServerStart', port: 0, allowedOrigins: [], token: newToken });
+    return (await has(/"discoveryServerStarted","port":(\d+)/))[1];
+  };
+  startServer.stop = async () => {
+    output = '';
+    send({ command: 'discoveryServerStop' });
+    await has(/"discoveryServerStopped"/);
+  };
+  return { port: await startServer(token), startServer };
 }
 
 test('native host --mcp: takes the devices from the extension\'s local server', async (t) => {
   const camera = await fakeCamera(t);
-  const port = await startBrowserHost(t, camera, 'the-token');
+  const { port } = await startBrowserHost(t, camera, 'the-token');
   const mcp = startMcp(t, [HOST_JS, '--mcp'], { WISENET_DISCOVERY_TOKEN: 'the-token', WISENET_DISCOVERY_PORT: port });
   const { structuredContent } = await mcp.call('get_device', { address: '192.168.123.45' });
   assert.strictEqual(structuredContent.source, 'browser extension');
@@ -213,9 +223,28 @@ test('native host --mcp: takes the devices from the extension\'s local server', 
   assert.strictEqual(await mcp.end(), 0);
 });
 
+test('without a token in the settings: found by itself, also after a new token and when the server is turned on later', async (t) => {
+  const camera = await fakeCamera(t);
+  const { startServer } = await startBrowserHost(t, camera, 'the-token');
+  const mcp = startMcp(t, [path.join(DIST, 'cli.js'), '--mcp', '--timeout', '300', '--broadcast', '127.0.0.1',
+    '--send-port', String(camera.port), '--receive-port', String(await freePort())]);
+  const source = async () => (await mcp.call('list_devices')).structuredContent;
+  assert.strictEqual((await source()).source, 'browser extension');
+  await startServer('a-new-token'); // Regenerate; port 0 also gives another port
+  assert.strictEqual((await source()).source, 'browser extension');
+  await startServer.stop();
+  const alone = await source();
+  assert.strictEqual(alone.source, 'own broadcast');
+  assert.match(alone.note, /turn on its local discovery server/);
+  await startServer('a-new-token');
+  const { structuredContent, content } = await mcp.call('list_devices');
+  assert.strictEqual(structuredContent.source, 'browser extension');
+  assert.doesNotMatch(content[0].text, /a-new-token/);
+});
+
 test('a wrong token falls back to an own broadcast and says so', async (t) => {
   const camera = await fakeCamera(t);
-  const port = await startBrowserHost(t, camera, 'the-token');
+  const { port } = await startBrowserHost(t, camera, 'the-token');
   const mcp = startMcp(t, [path.join(DIST, 'cli.js'), '--mcp', '--timeout', '300', '--broadcast', '127.0.0.1',
     '--send-port', String(camera.port), '--receive-port', String(await freePort())], { WISENET_DISCOVERY_TOKEN: 'wrong', WISENET_DISCOVERY_PORT: port });
   const { structuredContent } = await mcp.call('list_devices');
@@ -226,7 +255,7 @@ test('a wrong token falls back to an own broadcast and says so', async (t) => {
 
 test('a device with a new address: only the new one is listed, and the watch gets only new answers', async (t) => {
   const camera = await fakeCamera(t);
-  const port = Number(await startBrowserHost(t, camera, 'the-token'));
+  const port = Number((await startBrowserHost(t, camera, 'the-token')).port);
   const devices = new McpDevices({ token: 'the-token', port, roundMs: 300 });
   camera.ip = '192.168.123.46';
   assert.deepStrictEqual((await devices.scan()).map((one) => one.chIP), ['192.168.123.46']);

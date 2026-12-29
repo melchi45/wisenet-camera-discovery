@@ -11,9 +11,11 @@
 // plays the camera, answering the host's request with a real
 // DEF_RES_SCAN_EXT packet built by src/sunapi/request.ts.
 
+require('./temp-home');
 const test = require('node:test');
 const assert = require('node:assert');
 const dgram = require('node:dgram');
+const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
@@ -28,6 +30,7 @@ const { UdpResponse } = require(path.join(BUILD, 'sunapi', 'response.js'));
 
 const ALLOWED_ORIGIN = 'https://melchi45.github.io';
 const TOKEN = 'unit-test-token-0123456789';
+const { readLocalServer, localServerFile } = require(path.join(BUILD, 'nodejs', 'localServerFile.js'));
 
 /** Spawns the host and returns helpers speaking native messaging framing. */
 function startHost() {
@@ -278,5 +281,54 @@ test('restart on the same port with a new token: no EADDRINUSE, old token refuse
     assert.strictEqual(await upgradeStatus(port, '/discover?token=second-token', {}), 101);
   } finally {
     await host.stop();
+  }
+});
+
+test('the file for MCP servers: there while the server listens, with its port and token', async () => {
+  const host = startHost();
+  try {
+    const port = await startServer(host);
+    assert.deepStrictEqual(readLocalServer(), { port, token: TOKEN });
+
+    host.messages.length = 0;
+    await startServer(host, { port, token: 'another-token' });
+    assert.deepStrictEqual(readLocalServer(), { port, token: 'another-token' });
+
+    // A second browser's host that finds the port in use leaves it alone.
+    const second = startHost();
+    second.send({ command: 'discoveryServerStart', port, allowedOrigins: [], token: 'second' });
+    await second.waitFor((m) => m.type === 'discoveryServerError');
+    await second.stop();
+    assert.deepStrictEqual(readLocalServer(), { port, token: 'another-token' });
+
+    host.send({ command: 'discoveryServerStop' });
+    await host.waitFor((m) => m.type === 'discoveryServerStopped');
+    assert.strictEqual(fs.existsSync(localServerFile()), false);
+
+    // Without a token no MCP server gets in.
+    host.messages.length = 0;
+    await startServer(host, { token: '' });
+    assert.strictEqual(fs.existsSync(localServerFile()), false);
+
+    host.messages.length = 0;
+    await startServer(host);
+    assert.ok(fs.existsSync(localServerFile()));
+  } finally {
+    await host.stop();
+  }
+  assert.strictEqual(fs.existsSync(localServerFile()), false, 'removed when the browser ends the host');
+});
+
+test('a file that cannot be written does not keep the server from starting', async () => {
+  const folder = path.dirname(localServerFile());
+  fs.rmSync(folder, { recursive: true, force: true });
+  fs.writeFileSync(folder, 'a file in the place of the folder');
+  const host = startHost();
+  try {
+    const port = await startServer(host);
+    assert.strictEqual(await upgradeStatus(port, `/discover?token=${TOKEN}`, {}), 101);
+  } finally {
+    await host.stop();
+    fs.rmSync(folder);
   }
 });

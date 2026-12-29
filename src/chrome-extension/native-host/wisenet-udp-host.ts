@@ -87,6 +87,7 @@ import type { Socket as UdpSocket } from 'dgram';
 import type { ClientRequest, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
+import type { LocalServer } from '../../nodejs/localServerFile';
 
 // Types only: this file compiles with "strict": true, and none of it is in
 // the output. A message from the extension is JSON from another process, so
@@ -128,6 +129,8 @@ interface DiscoveryServerState {
   pingTimer: NodeJS.Timeout | null;
   allowedOrigins: string[];
   token: string;
+  /** What this server wrote for MCP servers on this computer. */
+  written: LocalServer | null;
 }
 
 const dgram = require('dgram');
@@ -141,6 +144,7 @@ const { UdpResponse } = require('../../sunapi/response');
 const { isOutsideLocalSubnets } = require('../../sunapi/localSubnet');
 const { UdpRequest, NMODE } = require('../../sunapi/request');
 const { encryptAccount, decryptAccount } = require('./accountVault');
+const { writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
 
 // §3.4.1 "Request" — nMode = DEF_REQ_SCAN_EXT (6), the spec-documented
 // IP-Scan broadcast opcode, built fresh (new chPacketID) on every
@@ -845,6 +849,9 @@ function stopDiscoveryServer(notify: boolean) {
   state.clients.clear();
   try { state.wss.close(); } catch (err: any) { /* already closed */ }
   try { state.httpServer.close(); } catch (err: any) { /* not listening */ }
+  if (state.written !== null) {
+    try { removeLocalServer(state.written); } catch (err: any) { /* a reader finds no server there */ }
+  }
   if (notify) {
     sendMessage({ type: 'discoveryServerStopped' });
   }
@@ -876,6 +883,7 @@ function startDiscoveryServer(message: HostMessage) {
       .filter((origin: string) => typeof origin === 'string' && origin.trim() !== '')
       .map(normalizeOrigin),
     token: typeof message.token === 'string' ? message.token : '',
+    written: null,
   };
   discoveryServer = state;
 
@@ -913,7 +921,18 @@ function startDiscoveryServer(message: HostMessage) {
       });
     }, DISCOVERY_SERVER_PING_INTERVAL_MS);
     state.pingTimer.unref();
-    sendMessage({ type: 'discoveryServerStarted', port: (state.httpServer.address() as AddressInfo).port, mcp: mcpCommand() });
+    const { port: actualPort } = state.httpServer.address() as AddressInfo;
+    if (state.token !== '') {
+      const access = { port: actualPort, token: state.token };
+      try {
+        writeLocalServer(access);
+        state.written = access;
+      } catch (err: any) {
+        // The server works without it; an MCP server then needs the token in its settings.
+        console.error('The file for MCP servers could not be written: ' + err.message);
+      }
+    }
+    sendMessage({ type: 'discoveryServerStarted', port: actualPort, mcp: mcpCommand() });
   });
 }
 

@@ -16,6 +16,7 @@
 | 1.0 | 2026-12-23 | Youngho Kim | Initial SRS. |
 | 1.1 | 2026-12-23 | Youngho Kim | Added FR-5 (GitHub Pages client, window-ui FR-1.7). |
 | 1.2 | 2026-12-29 | Youngho Kim | FR-1.2: the host tells how to start it as an MCP server. Added FR-4.5: copy the MCP settings (ROADMAP F37). |
+| 1.3 | 2026-12-29 | Youngho Kim | Added FR-6: a file with the port and token, for MCP servers on this computer. |
 
 ## FR-1: Native host server
 
@@ -91,3 +92,18 @@ Checked in this order; the first failure answers the HTTP status and closes the 
   connects without a token (its `Origin` must be allowed, and is by default), reads `device`
   messages, and sends `start-discovery` for Start Discovery.
 - **FR-5.2**: The server needs no change for it. A different port is reached with `?wsport=`.
+
+## FR-6: File for MCP servers (v1.3)
+
+So that an AI app's settings need no token (`src/nodejs/localServerFile.ts`).
+
+- **FR-6.1**: When the server listens and its token is not empty, the host writes `{port, token}` (the actual port) to
+  `WisenetIPInstaller/local-server.json` in the user's own data folder: `%LOCALAPPDATA%`, `~/Library/Application Support`, or
+  `$XDG_DATA_HOME`/`~/.local/share`. It replaces the file in one step. macOS/Linux: only the user can read it (0600).
+- **FR-6.2**: The host removes the file when the server stops, restarts or ends with the host, but only if it still has this
+  server's port and token. A host whose port is in use writes nothing.
+- **FR-6.3**: A file that cannot be written does not keep the server from starting; the host says so on stderr, without the token.
+- **FR-6.4**: The MCP server reads the file before each use, so a server that is turned on later, or gets a new token or port, is found
+  without a restart. `WISENET_DISCOVERY_TOKEN` (with `WISENET_DISCOVERY_PORT`) is used instead when it is set.
+- **FR-6.5**: A missing or unusable file, or one left by a host that was killed, means an own broadcast, as without a token.
+- **FR-6.6**: The checks of FR-2 are unchanged.

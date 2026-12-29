@@ -31,7 +31,11 @@ function send(child, obj) { const b = Buffer.from(JSON.stringify(obj)); const h 
   cam.on('message', (d, rinfo) => { requests++; cam.send(new UdpRequest({ nMode: UdpResponse.NMODE.DEF_RES_SCAN_EXT, chIP: '192.168.77.10', chMAC: '00:09:18:AA:BB:CC', chDeviceName: 'XNV-PAGES-TEST', nHttpMode: 0, nHttpPort: 80 }).toBuffer(), rinfo.port, '127.0.0.1'); });
   await new Promise(r => cam.bind(0, '127.0.0.1', r));
   const recv = await new Promise(r => { const s = dgram.createSocket('udp4'); s.bind(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
-  const host = spawn(process.execPath, [W + '/build/node/chrome-extension/native-host/wisenet-udp-host.js']);
+  // A user folder of its own: the host writes the port and token of its server there.
+  const home = fs.mkdtempSync(path.join(require('os').tmpdir(), 'wisenet-home-'));
+  process.on('exit', () => fs.rmSync(home, { recursive: true, force: true }));
+  const host = spawn(process.execPath, [W + '/build/node/chrome-extension/native-host/wisenet-udp-host.js'],
+    { env: { ...process.env, XDG_DATA_HOME: home, LOCALAPPDATA: home, HOME: home } });
   let hostOut = ''; host.stdout.on('data', d => hostOut += d.toString('latin1'));
   send(host, { command: 'start', receivePort: recv, sendPort: cam.address().port, broadcastAddress: '127.0.0.1' });
   send(host, { command: 'discoveryServerStart', port: WS_PORT, allowedOrigins: [ORIGIN], token: 't' });

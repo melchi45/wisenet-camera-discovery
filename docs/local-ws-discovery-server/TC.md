@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-12-23 | Youngho Kim | Initial TC. TC-LDS-1..8 and TC-LDS-15 automated (`npm run test:unit`), TC-LDS-9 automated (Playwright, window-ui TC-102), TC-LDS-10..14 manual. |
 | 1.1 | 2026-12-23 | Youngho Kim | Added TC-LDS-16 (Pages client, `tools/static-demo-ws-check/check.js`) and TC-LDS-17 (manual, real Pages site). |
+| 1.2 | 2026-12-29 | Youngho Kim | Added TC-LDS-18..21 (file for MCP servers). |
 
 ## Automated — `tests/unit/native-host-discovery-server.test.js`
 
@@ -33,6 +34,17 @@ Discovery uses `broadcastAddress: 127.0.0.1` and a test UDP socket answering wit
 | TC-LDS-7 | FR-1.2 | Start on a port held by another listener | `discoveryServerError`, `code: EADDRINUSE` |
 | TC-LDS-8 | FR-1.3 | Connected client; `discoveryServerStop` | `discoveryServerStopped`; client closed with 1001; port no longer accepts |
 | TC-LDS-15 | FR-1.1, FR-3.2 | Connected client; `discoveryServerStart` again on the same port with a new token | `discoveryServerStarted` on the same port (no `EADDRINUSE`); client closed with 1001; old token 401, new token 101 |
+| TC-LDS-18 | FR-6.1, FR-6.2 | Start; restart with another token; a second host on the same port; stop; start with `token: ''`; start, then close stdin | File has port and token; the new token; unchanged; gone; none; gone |
+| TC-LDS-19 | FR-6.3 | A file in the place of the `WisenetIPInstaller` folder; start | Server runs and accepts the token |
+
+## Automated — `local-server-file.test.js` and `mcp-server.test.js`
+
+These tests and the one above run with a user folder of their own (`tests/unit/temp-home.js`).
+
+| TC | SRS | Steps | Expected |
+|---|---|---|---|
+| TC-LDS-20 | FR-6.1, FR-6.2, FR-6.4, FR-6.5 | Write, replace, remove; unusable contents; token in the settings and in the file | No draft left, mode 0600 (not on Windows); read as none; the settings win |
+| TC-LDS-21 | FR-6.4, FR-6.5 | MCP server without `WISENET_DISCOVERY_TOKEN`: server on, new token and port, off, on again | `browser extension`, `browser extension`, `own broadcast` with a note, `browser extension`; no restart |
 
 ## Automated — Playwright
 

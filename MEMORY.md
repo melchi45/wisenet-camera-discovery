@@ -211,3 +211,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Saved accounts: whose account is in the connection card (2026-12-29)](docs/memory/player-and-camera-features.md#saved-accounts-whose-account-is-in-the-connection-card-2026-12-29)
 - [Changed devices over MCP: which answers count (2026-12-29)](docs/memory/discovery-and-native-host.md#changed-devices-over-mcp-which-answers-count-2026-12-29)
 - [Dropped frames: what the browser counts (2026-12-29)](docs/memory/player-and-camera-features.md#dropped-frames-what-the-browser-counts-2026-12-29)
+- [Token file: found by the MCP server itself (2026-12-29)](docs/memory/discovery-and-native-host.md#token-file-found-by-the-mcp-server-itself-2026-12-29)
