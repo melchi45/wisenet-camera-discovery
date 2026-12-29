@@ -597,6 +597,26 @@
   word-break: normal;
 }
 
+/* The whole heading sorts the table. */
+#device_check_table th .column-sort {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#device_check_table th[aria-sort="ascending"] .column-sort::after {
+  content: " \25B2" / ""; /* aria-sort tells it */
+}
+
+#device_check_table th[aria-sort="descending"] .column-sort::after {
+  content: " \25BC" / ""; /* aria-sort tells it */
+}
+
 #device_check_table tr:is([data-state="login"], [data-state="locked"], [data-state="unreachable"], [data-state="failed"]) td:nth-child(4) {
   font-weight: 600;
 }

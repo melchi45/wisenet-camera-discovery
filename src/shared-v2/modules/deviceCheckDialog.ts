@@ -28,12 +28,15 @@ interface Entry {
   network?: NetworkResult;
 }
 
+const CLOCK_CELL = 9;
 const NETWORK_CELL = 10;
 const SNAPSHOT_CELL = 11;
 
 let dialog: DialogController;
 let entries: Entry[] = [];
 let listedDevices: () => CheckTarget[] = () => [];
+/** The column the table was last sorted by. */
+let sorted: { cell: number; ascending: boolean } | null = null;
 /** The run in progress. */
 let run: { controller: AbortController; http: NativeHttp; total: number; done: number } | null = null;
 
@@ -109,6 +112,39 @@ function renderEntry(entry: Entry): void {
   entry.row.cells[NETWORK_CELL].textContent = network.text;
   entry.row.cells[NETWORK_CELL].title = network.title;
   renderSnapshot(entry);
+}
+
+/** What a column is sorted by; '' when the device has no value there. */
+function sortValue({ target, result, row }: Entry, cell: number): string | number {
+  if (cell === 1) return target.name; // the cell has the key sign too
+  if (cell > 3 && cell < NETWORK_CELL) {
+    if (result?.state !== 'ok') return '';
+    const { storage, recording, clock } = result.readings;
+    if (cell === CLOCK_CELL) return clock.state === 'ok' ? clock.value.offsetSeconds : '';
+    if ((cell === 7 && storage.state !== 'ok') || (cell === 8 && recording.state !== 'ok')) return '';
+  }
+  return row.cells[cell].textContent!;
+}
+
+function renderSort(): void {
+  document.querySelectorAll<HTMLTableCellElement>('#device_check_table thead th').forEach((th) => {
+    if (th.cellIndex === sorted?.cell) th.setAttribute('aria-sort', sorted.ascending ? 'ascending' : 'descending');
+    else th.removeAttribute('aria-sort');
+  });
+}
+
+/** Only on a click: rows must not move while results are coming in. */
+function sortBy(cell: number): void {
+  sorted = { cell, ascending: sorted?.cell === cell ? !sorted.ascending : true };
+  const direction = sorted.ascending ? 1 : -1;
+  const values = new Map(entries.map((entry) => [entry, sortValue(entry, cell)]));
+  entries.sort((one, other) => {
+    const [a, b] = [values.get(one)!, values.get(other)!];
+    if (a === '' || b === '') return Number(a === '') - Number(b === ''); // without a value last, both ways
+    return direction * (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true }));
+  });
+  document.querySelector('#device_check_table tbody')!.append(...entries.map((entry) => entry.row));
+  renderSort();
 }
 
 /** Why an account could not be saved; '' when nothing failed. */
@@ -301,6 +337,8 @@ function open(targets: CheckTarget[]): void {
   // Nothing is selected at first: a check signs in to every selected device.
   entries = targets.filter((target) => isIpv4(target.ip)).map(createEntry);
   document.querySelector('#device_check_table tbody')!.replaceChildren(...entries.map((entry) => entry.row));
+  sorted = null; // as the discovery list, or the devices to fix first
+  renderSort();
   renderAccounts();
   renderControls();
   renderMessage();
@@ -352,6 +390,9 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
   });
   button('device_check_network').addEventListener('click', () => void startNetworkTest());
   button('device_check_stop').addEventListener('click', stop);
+  document.querySelectorAll('#device_check_table .column-sort').forEach((heading) => {
+    heading.addEventListener('click', () => sortBy((heading.parentElement as HTMLTableCellElement).cellIndex));
+  });
   button('device_check_export').addEventListener('click', exportCsv);
   onLocaleChanged(() => {
     entries.forEach(renderEntry);

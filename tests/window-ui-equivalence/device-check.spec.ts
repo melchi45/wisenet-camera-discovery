@@ -18,7 +18,7 @@ async function openAsExtension(page: Page): Promise<void> {
     w.openPorts = 0;
     const event = () => ({ addListener() {}, removeListener() {} });
     const area = { get: (_keys: unknown, done?: (items: object) => void) => (done ? done({}) : Promise.resolve({})), set: (_items: unknown, done?: () => void) => (done ? done() : Promise.resolve()) };
-    const utc = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const utc = (host: string) => new Date(Date.now() - (w.behind?.[host] ?? 0) * 1000).toISOString().slice(0, 19).replace('T', ' ');
     const answer = (url: string, password: string): [number, unknown] | null => {
       const { hostname, search } = new URL(url);
       if (hostname === '10.0.0.4') return null; // never answers
@@ -29,7 +29,7 @@ async function openAsExtension(page: Page): Promise<void> {
         return [200, { Storages: [{ Type: 'DAS', Enable: true, Status: 'Active', TotalSpace: '200', UsedSpace: '50', NASConfig: { NASUserID: 'nas-user' } }] }];
       }
       if (search.includes('general')) return [200, { RecordSetup: [{ Channel: 0, NormalMode: 'Full', EventMode: 'None' }] }];
-      return [200, { UTCTime: utc(), SyncType: 'NTP' }];
+      return [200, { UTCTime: utc(hostname), SyncType: 'NTP' }];
     };
     w.chrome = {
       storage: { local: area, sync: area, onChanged: event() },
@@ -259,4 +259,48 @@ test('TC-128: snapshots are taken when asked for, made small, and shown in the r
   expect(await report.locator('tbody img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480);
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   expect(stored).not.toContain('data:image');
+});
+
+test('TC-130: a heading sorts the table; devices without a value stay last', async ({ page }) => {
+  await openAsExtension(page);
+  await page.evaluate(() => { (window as any).behind = { '10.0.0.1': 20, '10.0.0.2': 36000 }; });
+  await page.locator('#discovery_check').click();
+  const order = () => page.locator('#device_check_table tbody tr').evaluateAll((rows) => rows.map((tr) => Number((tr as HTMLTableRowElement).cells[2].textContent!.split('.').pop())));
+  const heading = (name: string) => page.locator('#device_check_table thead').getByRole('button', { name, exact: true });
+  const sort = (index: number) => page.locator('#device_check_table thead th').nth(index).getAttribute('aria-sort');
+  const atFirst = await order();
+
+  await heading('IP Address').click();
+  expect(await order()).toEqual([1, 2, 3, 4]);
+  expect(await sort(2)).toBe('ascending');
+  await heading('IP Address').press('Enter');
+  expect(await order()).toEqual([4, 3, 2, 1]);
+  expect(await sort(2)).toBe('descending');
+
+  await page.locator('#device_check_all').check();
+  await row(page, '10.0.0.4').locator('input').uncheck();
+  await page.locator('#device_check_password').fill('second');
+  await page.locator('#device_check_start').click();
+  await expect(page.locator('#device_check_all')).toBeEnabled();
+  expect(await order()).toEqual([4, 3, 2, 1]); // results do not move the rows
+
+  // By the time itself: as text "-0:00:20" would come before "-10:00:00".
+  await heading('Clock difference from this PC').click();
+  expect((await order()).slice(0, 2)).toEqual([2, 1]);
+  expect(await sort(2)).toBeNull();
+  await heading('Clock difference from this PC').click();
+  expect((await order()).slice(0, 2)).toEqual([1, 2]);
+  await heading('Result').click();
+  expect(await order()).toEqual([3, 1, 2, 4]); // Account locked, OK, OK, not checked
+
+  const waiting = page.waitForEvent('download');
+  await page.locator('#device_check_export').click();
+  const csv = readFileSync(await (await waiting).path(), 'utf8').trim().split('\r\n');
+  expect(csv[0]).toMatch(/Name,IP Address,MAC Address,Result,.*,Network$/);
+  expect(csv.slice(1).map((line) => /10\.0\.0\.(\d)/.exec(line)![1])).toEqual(['3', '1', '2']);
+
+  await page.keyboard.press('Escape');
+  await page.locator('#discovery_check').click();
+  expect(await order()).toEqual(atFirst);
+  expect(await sort(3)).toBeNull();
 });
