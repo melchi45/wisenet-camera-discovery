@@ -19,6 +19,7 @@ const { McpWatch } = require('./mcpWatch');
 const { McpEvents, EXTENSION } = require('./mcpEvents');
 const { CHANGE_TYPES } = require('./deviceChanges');
 const { DEFAULT_IP, PROBLEM_TYPES } = require('./listProblems');
+const { testConnection } = require('./portTest');
 const { readLocalServer } = require('./localServerFile');
 
 const MODERN = '2026-07-28';
@@ -81,6 +82,20 @@ const TOOLS = [
     annotations: readOnly,
   },
   {
+    name: 'test_connection',
+    title: 'Test the connection to a camera',
+    description: 'Whether the HTTP, HTTPS and RTSP ports of a discovered device accept a connection from this computer, and the time that takes in '
+      + 'milliseconds. closed: the device refuses that port, for example because HTTPS is off. noAnswer: nothing within 3 seconds. It does not '
+      + 'log in and does not check the video. Asked again within 10 seconds, it gives the same answer.',
+    inputSchema: {
+      type: 'object',
+      properties: { address: { type: 'string', description: 'IP or MAC address of a device in list_devices' } },
+      required: ['address'],
+      additionalProperties: false,
+    },
+    annotations: readOnly,
+  },
+  {
     name: 'list_changes',
     title: 'List changes of the cameras',
     description: 'Which cameras were added, disappeared (no answer for about 3 minutes), got another IP address, or have another name, port, '
@@ -104,6 +119,15 @@ const plainMac = (value: unknown) => text(value).replace(/[^0-9a-f]/g, '');
 function listed(found: FoundDevices, devices: DeviceSummary[]) {
   const { source, note } = found;
   return { source, ...(note === undefined ? {} : { note }), total: devices.length, devices: devices.slice(0, MAX_LISTED) };
+}
+
+async function findDevice(source: Source, wanted: unknown): Promise<Omit<FoundDevices, 'devices'> & { device: DeviceSummary }> {
+  if (typeof wanted !== 'string' || wanted.trim() === '') throw new Error('"address" must be an IP or MAC address');
+  const address = wanted.trim();
+  const { devices, ...from } = await source.list();
+  const device = devices.find((one) => one.ip === address || (plainMac(address).length === 12 && plainMac(one.mac) === plainMac(address)));
+  if (device === undefined) throw new Error('No discovered device has this address. discover_devices searches again.');
+  return { ...from, device };
 }
 
 async function listChanges(watch: Watch, { since, types }: Record<string, unknown>): Promise<object> {
@@ -135,13 +159,12 @@ async function callTool(source: Source, watch: Watch, name: unknown, args: Recor
       const found = await source.list();
       return listed(found, found.devices.filter((device) => [device.name, device.ip, device.mac].some((value) => text(value).includes(search))));
     }
-    case 'get_device': {
-      if (typeof args.address !== 'string' || args.address.trim() === '') throw new Error('"address" must be an IP or MAC address');
-      const address = args.address.trim();
-      const { devices, ...from } = await source.list();
-      const device = devices.find((one) => one.ip === address || (plainMac(address).length === 12 && plainMac(one.mac) === plainMac(address)));
-      if (device === undefined) throw new Error('No discovered device has this address. discover_devices searches again.');
-      return { ...from, device };
+    case 'get_device':
+      return findDevice(source, args.address);
+    case 'test_connection': {
+      const { device } = await findDevice(source, args.address);
+      const { name: deviceName, ip, mac } = device;
+      return { device: { name: deviceName, ip, mac }, ...await testConnection(device) };
     }
     case 'discover_devices': {
       const found = await source.discover();

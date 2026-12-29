@@ -267,6 +267,10 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### After v1.5.4 (on `main`)
 
+- **AI apps test the connection to a camera** (ROADMAP F37, [PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)): the MCP server's new tool `test_connection` tells whether a discovered camera's HTTP, HTTPS
+  and RTSP ports answer, and how fast.
+- **Command for Claude Code** (ROADMAP F37, [PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)): ⚙️ → **Local WebSocket discovery server** copies the ready `claude mcp add` command, the same text for
+  PowerShell, `cmd` and bash.
 - **Warning before an account is saved without HTTPS** (ROADMAP F11, [PR #124](https://github.com/melchi45/wisenet-camera-discovery/pull/124)): with **Remember the account** on, the connection card and Check devices
   say when the login is not encrypted. The account is still saved.
 
@@ -540,11 +544,11 @@ The steps of F37. The open ones are proposed, not scheduled; all stay read-only.
 | ID | Item | Undecided | Status |
 |---|---|---|---|
 | [MCP-1](docs/mcp-server.md#mcp-1-http-address-served-by-the-extension) | HTTP address served by the extension (`http://127.0.0.1:47711/mcp`), for apps that cannot start a program | — | ✅ Done, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)) |
-| [MCP-2](docs/mcp-server.md#mcp-2-register-command-to-copy) | Copy the ready `claude mcp add` command from ⚙️ Settings | Other AI apps | Proposed |
+| [MCP-2](docs/mcp-server.md#mcp-2-register-command-to-copy) | Copy the ready `claude mcp add` command from ⚙️ Settings | — | ✅ Done ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
 | [MCP-3](docs/mcp-server.md#mcp-3-results-of-the-last-device-check) | Model, firmware, storage, recording setup and clock from the last device check | Handover to the host; how long they are kept; consent | Proposed |
 | [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, v1.5.4, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
 | [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | Changes from while nothing ran, see [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | ✅ Done, v1.5.4, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
-| [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | Rate limit | Proposed |
+| [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | — | ✅ Done, tool `test_connection` ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
 | [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first | Whether it should exist: pictures go to the AI provider | Proposed |
 
 # Main GUI

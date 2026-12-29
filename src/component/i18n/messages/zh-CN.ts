@@ -417,4 +417,9 @@ export const zhCN: Record<MessageKey, string> = {
   'accountCheck.unreadable': '无法读取已保存的账户，因此未询问任何设备：{message}',
   'accountCheck.fix': '输入新密码',
   'check.noAccount': '没有已保存的账户',
+
+  'settings.lds.mcpClaude': 'Claude Code 命令',
+  'settings.lds.mcpClaudeHint': '复制用于将此 MCP 设置添加到 Claude Code（适用于您的所有项目）的命令。更新到新文件夹后，请运行“claude mcp remove wisenet”并重新复制。',
+  'settings.lds.mcpClaudeCopied': '已复制。请在终端中运行，然后打开新的 Claude Code 会话。',
+  'settings.lds.mcpClaudeCopiedToken': '已复制。其中包含令牌。请在终端中运行，然后打开新的 Claude Code 会话。',
 };

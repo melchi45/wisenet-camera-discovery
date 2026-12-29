@@ -19,6 +19,7 @@
 | 1.3 | 2026-12-29 | Youngho Kim | Added FR-6: a file with the port and token, for MCP servers on this computer. |
 | 1.4 | 2026-12-29 | Youngho Kim | Added FR-7 (MCP over HTTP at `/mcp`, ROADMAP F37 MCP-1) and FR-4.6 (copy its settings). FR-1.2: `mcp.path`. FR-2.7 names the exception. |
 | 1.5 | 2026-12-29 | Youngho Kim | FR-1.2: `mcp.tokenFile`. FR-4.5: the copied settings have no token when the host wrote the file of FR-6. |
+| 1.6 | 2026-12-30 | Youngho Kim | Added FR-4.7 (copy the command for Claude Code, ROADMAP F37 MCP-2). |
 
 ## FR-1: Native host server
 
@@ -90,6 +91,9 @@ Checked in this order; the first failure answers the HTTP status and closes the 
 - **FR-4.6** (v1.3): `#settings_lds_mcp_http_copy` copies `{"mcpServers": {"wisenet": {type: "http", url, headers}}}` with the actual port and
   the token as `Authorization: Bearer`. Enabled only while the server runs and the host told `mcp.path`; otherwise
   `#settings_lds_mcp_http_hint` says that the host is older.
+- **FR-4.7** (v1.6): `#settings_lds_mcp_claude_copy` copies `claude mcp add wisenet --scope user "--" <program> …` with the program, arguments and, if
+  needed, token of FR-4.5 (`--env`). The text is the same for PowerShell, `cmd` and bash, except that a Windows path with `$` or a backtick gets
+  PowerShell's single quotes, which `cmd` does not know. Enabled like FR-4.5.
 - **FR-4.4**: The section re-renders on changes to either storage key, from any window.
 
 ## FR-5: GitHub Pages client (v1.1)

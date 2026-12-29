@@ -417,4 +417,9 @@ export const ja: Record<MessageKey, string> = {
   'accountCheck.unreadable': '保存されたアカウントを読み取れないため、どのデバイスにもログインしませんでした: {message}',
   'accountCheck.fix': '新しいパスワードを入力',
   'check.noAccount': '保存済みアカウントなし',
+
+  'settings.lds.mcpClaude': 'Claude Code 用コマンド',
+  'settings.lds.mcpClaudeHint': 'この MCP 設定をすべてのプロジェクト用に Claude Code へ追加するコマンドをコピーします。新しいフォルダーに更新した後は「claude mcp remove wisenet」を実行してから、もう一度コピーしてください。',
+  'settings.lds.mcpClaudeCopied': 'コピーしました。ターミナルで実行してから、Claude Code の新しいセッションを開いてください。',
+  'settings.lds.mcpClaudeCopiedToken': 'コピーしました。トークンが含まれています。ターミナルで実行してから、Claude Code の新しいセッションを開いてください。',
 };

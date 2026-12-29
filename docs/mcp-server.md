@@ -10,6 +10,7 @@ An AI app such as Claude can ask which Wisenet cameras are on your network. It d
 - [Add it to another AI app](#add-it-to-another-ai-app)
 - [Tools](#tools)
 - [Problems in the list](#problems-in-the-list)
+- [Test a connection](#test-a-connection)
 - [Changes of the cameras](#changes-of-the-cameras)
 - [Where the list comes from](#where-the-list-comes-from)
 - [Settings](#settings)
@@ -59,7 +60,11 @@ Where the npm package is installed, `npx wisenet-discover --mcp` starts it too.
 
 ## Add it to Claude Code
 
-Run this in the folder of the project where you want to use it. Replace the path.
+**After v1.5.4:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside **Command for
+Claude Code**. Run the text in PowerShell, `cmd` or bash, and open a new session. It has the right path and registers the server for all
+your projects (`--scope user`). When `wisenet` is registered already, run `claude mcp remove wisenet` first.
+
+By hand: run this in the folder of the project where you want to use it. Replace the path.
 
 **PowerShell** (the quotes around `'--'` are needed, see [Troubleshooting](#troubleshooting)) and **bash**:
 
@@ -158,6 +163,7 @@ All are marked as read-only for the AI app.
 | `get_device` | `address`: the full IP or MAC address, MAC with or without separators | Gives one device. An unknown address is an error that suggests `discover_devices`. |
 | `discover_devices` | none | Sends a new broadcast, collects answers for about 5 seconds and returns the list. For a device that was just connected. |
 | `find_problems` | none | Searches again and checks the devices that answer. See [below](#problems-in-the-list). From v1.5.4. |
+| `test_connection` | `address`: the full IP or MAC address | Tests the ports of one discovered device. See [below](#test-a-connection). Not in v1.5.4 and older. |
 | `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
@@ -204,6 +210,21 @@ never logs in.
 | `noPassword` | The device says that no password is set |
 
 Only devices that answer this search are checked (`answered`). Asked again within 10 seconds, it gives the same answer.
+
+## Test a connection
+
+`test_connection` connects to the HTTP, HTTPS and RTSP port of one device, closes at once, and sends nothing:
+
+| `state` | Meaning |
+|---|---|
+| `open` | It accepts connections; `ms` is the time that takes (the middle of three tries) |
+| `closed` | The device answers but refuses this port, for example because HTTPS is off |
+| `noAnswer` | Nothing within 3 seconds |
+
+- The ports are those the device told in its discovery answer, else 80, 443 and 554.
+- Only discovered devices with a private IP address, so that it cannot scan other computers. Asked again within 10 seconds, it gives the
+  same answer (`testedAt`).
+- An open port says nothing about the login or the video.
 
 ## Changes of the cameras
 
@@ -287,7 +308,7 @@ Environment variables, set where the program is registered, are used instead of 
 
 ## Roadmap (planned)
 
-These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). MCP-1, MCP-4 and MCP-5 are done. The others are proposed, not scheduled: none is
+These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). MCP-3 and MCP-7 are open, the others are done. The open ones are proposed, not scheduled: none is
 started or has a release. The order is the suggested priority. IDs are not reused; the table in
 [README.md](../README.md#mcp-server-roadmap-planned) has the same items, so change both together.
 
@@ -300,8 +321,8 @@ the protocol versions 2026-07-28 and 2025-03-26 to 2025-11-25.
 
 ### MCP-2. Register command to copy
 
-⚙️ Settings copies JSON. Add the ready `claude mcp add` command, in the form for the user's shell. Undecided: which other AI apps
-have a command worth copying.
+**Done**: ⚙️ → **Command for Claude Code**, see [Add it to Claude Code](#add-it-to-claude-code). One text for PowerShell, `cmd` and bash. Other AI
+apps are left out until somebody asks for one.
 
 ### MCP-3. Results of the last device check
 
@@ -320,8 +341,7 @@ is open, such as changes from while the server did not run.
 
 ### MCP-6. Reachability test
 
-Whether the HTTP, HTTPS and RTSP ports of a device answer, and how fast, as **Test network** does. Only for discovered devices, so
-that it is no port scanner. Undecided: a limit on how often it runs.
+**Done**: the tool `test_connection`, see [Test a connection](#test-a-connection).
 
 ### MCP-7. Snapshot of a camera
 
@@ -338,7 +358,7 @@ lead an AI app to a change. This can be discussed again when F1 has a confirmati
 
 - Code: [`src/nodejs/mcpServer.ts`](../src/nodejs/mcpServer.ts) (protocol and tools),
   [`mcpDevices.ts`](../src/nodejs/mcpDevices.ts) (where the devices come from), [`mcpWatch.ts`](../src/nodejs/mcpWatch.ts) (their
-  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). HTTP:
+  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`), [`portTest.ts`](../src/nodejs/portTest.ts) (`test_connection`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). HTTP:
   [`mcpHttp.ts`](../src/chrome-extension/native-host/mcpHttp.ts), in the native host only. Started from
   [`wisenet-udp-host.ts`](../src/chrome-extension/native-host/wisenet-udp-host.ts) and [`cli.ts`](../src/nodejs/cli.ts).
 - Protocol versions: 2026-07-28 (metadata in each request), and the `initialize` handshake of 2025-11-25, 2025-06-18, 2025-03-26 and
