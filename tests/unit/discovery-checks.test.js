@@ -1,17 +1,16 @@
 'use strict';
 
 // SRS FR-2.12 (docs/window-ui/SRS.md) -- the DOM-free rules of
-// src/shared-v2/modules/discoveryChecks.ts, transpiled in memory like
+// src/shared-v2/modules/discoveryChecks.ts, bundled in memory like
 // fisheye-dewarp.test.js.
 
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
 
 const file = path.join(__dirname, '..', '..', 'src', 'shared-v2', 'modules', 'discoveryChecks.ts');
-const { code } = esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'ts', format: 'cjs', target: 'es2020' });
+const { outputFiles: [{ text: code }] } = esbuild.buildSync({ entryPoints: [file], bundle: true, write: false, format: 'cjs', target: 'es2020' });
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', code)(mod, mod.exports, require);
 const { DiscoveryChecks, parseRememberedDevices } = mod.exports;
