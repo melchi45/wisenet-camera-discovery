@@ -16,7 +16,7 @@ import { mountEventTimeline } from '../../component/event-timeline/event-timelin
 import { state } from './state';
 import { changedebug, fastJsonStringfy } from './helpers';
 import { parseRecordedDaysFromCalendarSearch, updateTimeline, clearSelectedTime, updateManualPlaybackPanelVisibility } from './playback';
-import { noteDeviceInfo } from './connectionPanel';
+import { noteDeviceInfo, type Login } from './connectionPanel';
 import { cachedSearch, searchCacheKey } from './searchCache';
 import { setPlaybackLayout } from './dynamicLayout';
 import { instantToSearchTime, parsePlaybackTime, wallClockToSearchTime } from './playbackTimeZone';
@@ -176,10 +176,10 @@ let languageFetchPromise: Promise<unknown> | null = null;
  *  *used* by FR-7.8.2's Rule fetch (refreshEventRules(), which reads this
  *  select's value) once the Calendar panel actually shows -- this just
  *  moves *when* the value becomes known, not who reads it. */
-export function fetchDeviceLanguage(): void {
+export function fetchDeviceLanguage(login: Login | null): void {
   languageFetchPromise = state.getSunapiManager().getDeviceInfo()
     .then((info: any) => {
-      noteDeviceInfo(info); // FR-4.12.2 device summary card
+      noteDeviceInfo(info, login); // FR-4.12.2 device summary card
       const languageSelect = document.getElementById('event_rules_language') as HTMLSelectElement;
       if (info && typeof info.Language === 'string' && LANGUAGES.includes(info.Language)) {
         languageSelect.value = info.Language;

@@ -393,6 +393,7 @@ export const zhCN: Record<MessageKey, string> = {
 
   'account.remember': '记住账户',
   'account.hint': '使用此账户登录所有选定的设备，并为每台登录成功的设备加密保存。密钥只保留在这台计算机上。不会更改设备设置。',
+  'account.connectHint': '登录成功后，为该设备加密保存此账户。密钥只保留在这台计算机上。',
   'account.count': '已保存的账户：{count}',
   'account.forget': '删除选定设备的账户',
   'account.forgetAll': '全部删除',

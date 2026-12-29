@@ -393,6 +393,7 @@ export const fr: Record<MessageKey, string> = {
 
   'account.remember': 'Mémoriser le compte',
   'account.hint': 'Se connecte à tous les appareils sélectionnés avec ce compte et l\'enregistre, chiffré, pour chaque appareil où la connexion réussit. La clé reste sur cet ordinateur. Aucun réglage n\'est modifié.',
+  'account.connectHint': 'Après une connexion réussie, enregistre ce compte, chiffré, pour l\'appareil. La clé reste sur cet ordinateur.',
   'account.count': 'Comptes enregistrés : {count}',
   'account.forget': 'Oublier pour la sélection',
   'account.forgetAll': 'Tout oublier',

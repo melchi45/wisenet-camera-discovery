@@ -393,6 +393,7 @@ export const zhTW: Record<MessageKey, string> = {
 
   'account.remember': '記住帳戶',
   'account.hint': '使用此帳戶登入所有選取的裝置，並為每台登入成功的裝置加密儲存。金鑰只保留在這台電腦上。不會變更裝置設定。',
+  'account.connectHint': '登入成功後，為該裝置加密儲存此帳戶。金鑰只保留在這台電腦上。',
   'account.count': '已儲存的帳戶：{count}',
   'account.forget': '刪除選取裝置的帳戶',
   'account.forgetAll': '全部刪除',

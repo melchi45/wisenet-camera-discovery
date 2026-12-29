@@ -393,6 +393,7 @@ export const nl: Record<MessageKey, string> = {
 
   'account.remember': 'Account onthouden',
   'account.hint': 'Meldt zich met dit account aan bij alle geselecteerde apparaten en bewaart het versleuteld voor elk apparaat waar dat lukt. De sleutel blijft op deze computer. Er wordt geen instelling gewijzigd.',
+  'account.connectHint': 'Bewaart dit account na een geslaagde aanmelding versleuteld voor het apparaat. De sleutel blijft op deze computer.',
   'account.count': 'Bewaarde accounts: {count}',
   'account.forget': 'Vergeten voor selectie',
   'account.forgetAll': 'Alles vergeten',

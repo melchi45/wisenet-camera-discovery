@@ -393,6 +393,7 @@ export const de: Record<MessageKey, string> = {
 
   'account.remember': 'Konto merken',
   'account.hint': 'Meldet sich mit diesem Konto bei allen ausgewählten Geräten an und speichert es verschlüsselt für jedes Gerät, bei dem die Anmeldung klappt. Der Schlüssel bleibt auf diesem Computer. Es wird keine Einstellung geändert.',
+  'account.connectHint': 'Speichert dieses Konto nach erfolgreicher Anmeldung verschlüsselt für das Gerät. Der Schlüssel bleibt auf diesem Computer.',
   'account.count': 'Gespeicherte Konten: {count}',
   'account.forget': 'Für ausgewählte vergessen',
   'account.forgetAll': 'Alle vergessen',

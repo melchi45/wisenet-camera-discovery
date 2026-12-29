@@ -393,6 +393,7 @@ export const vi: Record<MessageKey, string> = {
 
   'account.remember': 'Ghi nhớ tài khoản',
   'account.hint': 'Đăng nhập mọi thiết bị đã chọn bằng tài khoản này và lưu mã hóa cho từng thiết bị đăng nhập được. Khóa chỉ nằm trên máy tính này. Không thay đổi cài đặt nào của thiết bị.',
+  'account.connectHint': 'Sau khi đăng nhập thành công, lưu tài khoản này dưới dạng mã hóa cho thiết bị. Khóa chỉ nằm trên máy tính này.',
   'account.count': 'Tài khoản đã lưu: {count}',
   'account.forget': 'Quên cho mục đã chọn',
   'account.forgetAll': 'Quên tất cả',

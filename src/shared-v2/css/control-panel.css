@@ -828,6 +828,15 @@
 }
 
 /* docs/saved-accounts/ */
+#remember_account_field[hidden] {
+  display: none;
+}
+
+#remember_account_message {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .account-remember {
   display: inline-flex;
   gap: 4px;

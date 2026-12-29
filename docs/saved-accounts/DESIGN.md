@@ -3,6 +3,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
+| 1.1 | 2026-12-29 | Youngho Kim | "Saving after Connect". The setting is `localStorage['wisenet-remember-account']`. |
 
 ## Parts
 
@@ -33,6 +34,14 @@ The player and the SUNAPI login both read the card's fields, so a saved account 
 the player **without** their `change` events: those reconnect a camera that is still connected, with the account of the next one.
 `restoreTypedAccount()` runs before any other device is used, in the capture phase for a typed address, so that the field's own
 handler already sees the typed account. A `turn` counter drops an account that was still being read when another device was chosen.
+
+## Saving after Connect
+
+`device.ts` keeps the login of each SUNAPI chain and passes it through `fetchDeviceLanguage()` to `noteDeviceInfo()`, which tells
+`savedAccountLogin.ts`. An answer that comes late, when the card already shows another device, therefore still brings its own account.
+
+The device information is the trigger, not the end of the chain: the later steps can fail on a device where the login was right.
+`macOf()` looks for the address the device tells in the list first, so that two devices with one IP address are not mixed up.
 
 ## Host process
 

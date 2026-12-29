@@ -1,11 +1,16 @@
 // Connecting a row of the discovery list with its saved account --
 // docs/saved-accounts/SRS.md FR-4. The account goes into the connection card's
-// fields for that device only: the next device gets back what was typed.
+// fields for that device only: the next device gets back what was typed. Also
+// saves a typed account after a login (FR-1).
 
-import { connectCamera, subscribeConnectionFailure } from './connectionPanel';
+import { onLocaleChanged, t } from '../../component/i18n/i18n';
+import { connectCamera, subscribeConnectionFailure, subscribeLogin, type Login } from './connectionPanel';
 import { isLoginRefused } from './multiView';
-import { savedAccounts, type Account } from './savedAccounts';
+import { OldHostError } from './networkTest';
+import { accountKey, bindRememberCheckbox, rememberAccount, savedAccounts, type Account } from './savedAccounts';
 import { state } from './state';
+
+declare var IS_EXTENSION: boolean;
 
 type Row = string[];
 
@@ -29,9 +34,43 @@ function fill({ username, password }: Account): void {
   }
 }
 
+/** What happened to the typed account, in the current language. */
+let outcome: () => string = () => '';
+
+function showOutcome(next: () => string): void {
+  outcome = next;
+  document.getElementById('remember_account_message')!.textContent = outcome();
+}
+
+/** The MAC address the discovery list has for the device, because the saved
+ *  account is looked up by it; otherwise the one the device tells. */
+function macOf({ host, port }: Login, info: any): string {
+  const told = accountKey(info.ConnectedMACAddress);
+  if (told !== '' && state.dataSet.some((row: Row) => accountKey(row[2]) === told)) return told;
+  const rows = state.dataSet.filter((row: Row) => row[1] === host);
+  const row = rows.find((one: Row) => String(one[3]) === port) ?? rows[0];
+  return accountKey(row?.[2]) || told;
+}
+
+/** FR-1: the device accepted the login. */
+async function rememberLogin(login: Login, info: any): Promise<void> {
+  if (!rememberAccount() || usedFor !== '') return; // in use: it is saved already
+  const mine = turn;
+  let next: () => string;
+  try {
+    const saved = await savedAccounts.save(macOf(login, info), { username: login.username, password: login.password });
+    next = () => (saved ? t('account.saved') : t('account.saveFailed', { count: 1, message: t('account.noMac') }));
+  } catch (error) {
+    next = () => (error instanceof OldHostError ? t('network.oldHost')
+      : t('account.saveFailed', { count: 1, message: error instanceof Error ? error.message : '' }));
+  }
+  if (mine === turn) showOutcome(next);
+}
+
 /** The card is about to be used for another device. */
 export function restoreTypedAccount(): void {
   turn += 1; // an account that is still being read is not for that device
+  showOutcome(() => '');
   if (usedFor === '') return;
   usedFor = '';
   fill(typed!);
@@ -68,6 +107,12 @@ export function setupSavedAccountLogin(selected: () => Row | null, select: (row:
     void connectRow(row, select);
   }, true);
   subscribeConnectionFailure((errorCode) => {
+    showOutcome(() => '');
     if (usedFor !== '' && isLoginRefused(errorCode)) void savedAccounts.refuse(usedFor);
   });
+  if (!IS_EXTENSION) return; // nothing can be saved: the checkbox stays hidden
+  field('remember_account_field').hidden = false;
+  bindRememberCheckbox(field('remember_account_checkbox'));
+  subscribeLogin((login, info) => void rememberLogin(login, info));
+  onLocaleChanged(() => showOutcome(outcome));
 }

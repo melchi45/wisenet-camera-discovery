@@ -393,6 +393,7 @@ export const pl: Record<MessageKey, string> = {
 
   'account.remember': 'Zapamiętaj konto',
   'account.hint': 'Loguje się tym kontem do wszystkich wybranych urządzeń i zapisuje je zaszyfrowane dla każdego, w którym logowanie się powiodło. Klucz pozostaje na tym komputerze. Żadne ustawienie nie jest zmieniane.',
+  'account.connectHint': 'Po udanym logowaniu zapisuje to konto zaszyfrowane dla urządzenia. Klucz pozostaje na tym komputerze.',
   'account.count': 'Zapisane konta: {count}',
   'account.forget': 'Zapomnij dla wybranych',
   'account.forgetAll': 'Zapomnij wszystkie',

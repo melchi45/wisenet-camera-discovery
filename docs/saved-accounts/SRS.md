@@ -6,15 +6,21 @@ Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
+| 1.1 | 2026-12-29 | Youngho Kim | FR-1: **Remember the account** is also in the connection card and stays as it was left. |
 
 ## FR-1: Saving
 
-- The **Check devices** dialog (window-ui SRS FR-2.15) has a checkbox **Remember the account**, off each time the dialog opens.
-  The text above it says what is saved and where.
-- With it on, the typed account is saved for every device that answered **OK**; never for one that answered 401, 490 or not at all.
+- The **Check devices** dialog (window-ui SRS FR-2.15) and the connection card have a checkbox
+  **Remember the account**. It is one setting for both, off at first, and stays as it was left, also after a restart. The dialog's text
+  and the card's tooltip say what is saved and where.
+- **Check devices**: with it on, the typed account is saved for every device that answered **OK**; never for one that answered 401, 490 or not at all.
 - One account per device, by **MAC address**, not by IP address: another device at that address must not get the login. Without
   a MAC address nothing is saved; the dialog says for how many.
-- Nothing else saves an account. Connect does not.
+- **Connect**, also a row's Connect and the camera tour: with it on, the typed account is saved when the device has given its
+  information (`deviceinfo`), which needs a login. It is the account the login was started with, not what the card shows by then.
+  The card says whether it was saved. An account that came from the saved ones is not saved again.
+- Connect takes the MAC address the discovery list has for the device; for a device that is not in the list, the one it tells.
+- The 2×2 view does not save an account.
 
 ## FR-2: Protection
 

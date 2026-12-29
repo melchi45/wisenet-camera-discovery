@@ -393,6 +393,7 @@ export const it: Record<MessageKey, string> = {
 
   'account.remember': 'Ricorda l\'account',
   'account.hint': 'Accede a tutti i dispositivi selezionati con questo account e lo salva cifrato per ciascuno in cui l\'accesso riesce. La chiave resta su questo computer. Nessuna impostazione viene modificata.',
+  'account.connectHint': 'Dopo un accesso riuscito, salva questo account cifrato per il dispositivo. La chiave resta su questo computer.',
   'account.count': 'Account salvati: {count}',
   'account.forget': 'Dimentica per i selezionati',
   'account.forgetAll': 'Dimentica tutti',

@@ -754,6 +754,9 @@ A saved account has to be in the card's fields, because the player and the SUNAP
 A refused saved account is marked and not tried again: the batch check, tour and 2×2 view together would soon lock the device.
 Do not add a retry. Spec: `docs/saved-accounts/`.
 
+Connect saves the account that its login was started with, passed along to the device information. The card's fields can belong to the
+next device when that answer comes, as in the camera tour.
+
 An installed Chrome may start through a launcher that sets its own home, so TC-EXT-11 looks for the key file only with
 Playwright's Chromium (as in CI).
 
