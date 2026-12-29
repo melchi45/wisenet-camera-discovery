@@ -108,7 +108,7 @@ export function setupSavedAccountLogin(selected: () => Row | null, select: (row:
   }, true);
   subscribeConnectionFailure((errorCode) => {
     showOutcome(() => '');
-    if (usedFor !== '' && isLoginRefused(errorCode)) void savedAccounts.refuse(usedFor);
+    if (usedFor !== '' && isLoginRefused(errorCode)) void savedAccounts.loginFailed(usedFor, errorCode);
   });
   if (!IS_EXTENSION) return; // nothing can be saved: the checkbox stays hidden
   field('remember_account_field').hidden = false;

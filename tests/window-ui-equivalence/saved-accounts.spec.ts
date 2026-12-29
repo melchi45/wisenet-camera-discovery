@@ -45,6 +45,7 @@ async function open(page: Page, saved: number[], stale: number[] = []): Promise<
               if (m.command !== 'httpRequest') return;
               w.hostRequests.push({ url: m.url, username: m.username, password: m.password });
               const { hostname, search } = new URL(m.url);
+              if (hostname === w.silent) return;
               if (m.password !== `pw-${hostname.at(-1)}`) reply({ type: 'httpResponse', status: 401, headers: {}, body: '' });
               else reply({ type: 'httpResponse', status: 200, headers: {}, body: JSON.stringify(search.includes('deviceinfo') ? { Model: `XNV-${hostname}` } : { Initialized: true, MaxChannel: 1 }) });
             },
@@ -168,7 +169,7 @@ test('TC-SA-7: the 2x2 view signs in to each camera with its own account', async
   expect(await usersAt(page, 3)).toEqual([]);
 });
 
-const saved = (page: Page) => page.evaluate(() => Object.fromEntries(Object.entries((window as any).stored.savedAccounts as Record<string, { data: string }>)
+const savedPasswords = (page: Page) => page.evaluate(() => Object.fromEntries(Object.entries((window as any).stored.savedAccounts as Record<string, { data: string }>)
   .map(([mac, { data }]) => [mac.at(-1), JSON.parse([...data].reverse().join('').slice(mac.length)).password])));
 
 test('TC-SA-8: "Remember the account" stays as it was left, the same in the card and the dialog', async ({ page }) => {
@@ -202,18 +203,18 @@ test('TC-SA-9: Connect saves the typed account after a login, only when asked', 
   await type('pw-1');
   await connect(page, 1);
   await expect(page.locator('#device_summary')).toContainText('XNV-10.0.0.1');
-  expect(await saved(page)).toEqual({ 2: 'pw-2' }); // off
+  expect(await savedPasswords(page)).toEqual({ 2: 'pw-2' }); // off
 
   await page.locator('#remember_account_checkbox').check();
   await type('wrong');
   await connect(page, 1);
   await expect(page.locator('#connection_status_text')).toContainText('401');
-  expect(await saved(page)).toEqual({ 2: 'pw-2' });
+  expect(await savedPasswords(page)).toEqual({ 2: 'pw-2' });
 
   await type('pw-1');
   await connect(page, 1);
   await expect(message).toHaveText('An account is saved for this device');
-  expect(await saved(page)).toEqual({ 1: 'pw-1', 2: 'pw-2' });
+  expect(await savedPasswords(page)).toEqual({ 1: 'pw-1', 2: 'pw-2' });
 
   // Another device's own account goes first, and the typed one is not saved for it.
   await connect(page, 2);
@@ -225,5 +226,70 @@ test('TC-SA-9: Connect saves the typed account after a login, only when asked', 
   await type('pw-3');
   await connect(page, 3);
   await expect(message).toHaveText('Accounts not saved: 1 (without a MAC address no account is saved)');
-  expect(await saved(page)).toEqual({ 1: 'pw-1', 2: 'pw-2' });
+  expect(await savedPasswords(page)).toEqual({ 1: 'pw-1', 2: 'pw-2' });
+});
+
+/** The page with the check at the start turned on, `found` answering the discovery. */
+async function openAtStart(page: Page, saved: number[], stale: number[], found: number[]): Promise<void> {
+  await page.clock.install();
+  await page.addInitScript(() => localStorage.setItem('wisenet-check-accounts-at-start', '1'));
+  await open(page, saved, stale);
+  await page.evaluate((ids) => ids.forEach((n) => window.dispatchEvent(new CustomEvent('discover', { detail: { data: {
+    DeviceName: `CAM-${n}`, IPAddress: `10.0.0.${n}`, MACAddress: `AA:BB:CC:00:00:0${n}`, Port: '80', URL: '', Protocol: 'http',
+  } } }))), found);
+}
+
+test('TC-SA-10: the check at the start tells which logins no longer work, and leads to a new password', async ({ page }) => {
+  await openAtStart(page, [1, 2, 3, 4], [2], [1, 2, 5]);
+  const status = page.locator('#account_check_text');
+  await page.clock.fastForward(14000);
+  expect(await login(page)).toEqual([]);
+  await page.clock.fastForward(2000);
+  // CAM-3 is only a saved device: another one can have its address now.
+  await expect(status).toHaveText('Saved accounts OK: 1 · Login refused: 1 · Not in the list: 2');
+  await expect(status).toHaveAttribute('title', 'CAM-2 (10.0.0.2): Authentication failed (401)');
+  expect((await login(page)).map(({ url, username }) => `${new URL(url).hostname} ${username}`).sort()).toEqual(['10.0.0.1 user1', '10.0.0.2 user2']);
+
+  await page.locator('#datatable_search').fill('CAM-1'); // hides the one to fix
+  await page.locator('#account_check_fix').click();
+  await expect(page.locator('#account_check_status')).toBeHidden();
+  await expect(page.locator('#device_check_password')).toBeFocused();
+  await expect(row(page, 2).locator('input')).toBeChecked();
+  await expect(page.locator('#device_check_table tbody input:checked')).toHaveCount(1);
+  await page.locator('#device_check_remember').check();
+  await page.locator('#device_check_password').fill('pw-2');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, 2).locator('.account-key')).toBeVisible();
+  expect(await savedPasswords(page)).toMatchObject({ 2: 'pw-2' });
+});
+
+test('TC-SA-11: the check at the start: off at first, once in a session, and ended by the dialog', async ({ page, context }) => {
+  await page.clock.install();
+  await open(page, [1]);
+  await page.locator('#settings_button').click();
+  const setting = page.locator('#settings_account_check_enabled');
+  await expect(setting).not.toBeChecked();
+  await setting.check();
+  expect(await page.evaluate(() => localStorage.getItem('wisenet-check-accounts-at-start'))).toBe('1');
+
+  const second = await context.newPage();
+  await openAtStart(second, [1], [], [1]);
+  await second.evaluate(() => { (window as any).stored.accountCheckDone = true; });
+  await second.clock.fastForward(20000);
+  await second.waitForTimeout(300);
+  expect(await login(second)).toEqual([]);
+  await expect(second.locator('#account_check_status')).toBeHidden();
+
+  // No answer from CAM-9, so it waits for the second try.
+  const third = await context.newPage();
+  await openAtStart(third, [1, 9], [], [1, 9]);
+  await third.evaluate(() => { (window as any).silent = '10.0.0.9'; });
+  await third.clock.fastForward(16000);
+  await expect(third.locator('#account_check_text')).toHaveText(/^Checking saved accounts: \d of 2$/);
+  await expect.poll(async () => (await login(third)).length).toBe(2);
+  await third.locator('#discovery_check').click();
+  await expect(third.locator('#account_check_status')).toBeHidden();
+  await third.clock.fastForward(60000);
+  await third.waitForTimeout(300);
+  expect((await login(third)).length).toBe(2);
 });

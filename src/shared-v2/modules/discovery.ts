@@ -10,6 +10,8 @@ import { on_change_use_sunapi_client } from './device';
 import { appendDiscoveryLogLine } from './helpers';
 import { setDeviceSelectionHandler } from './connectionPanel';
 import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExport';
+import { setupAccountCheck } from './accountCheckControl';
+import type { CheckTarget } from './deviceCheck';
 import { setupDeviceCheck } from './deviceCheckDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
 import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './savedAccountLogin';
@@ -688,9 +690,11 @@ export function setupDiscovery(): void {
 
   document.getElementById('discovery_export_csv')!.addEventListener('click', exportDiscoveryCsv);
   document.getElementById('discovery_report')!.addEventListener('click', saveInstallationReport);
-  setupDeviceCheck(() => visibleRows().map((row) => ({
+  const checkTargetOf = (row: string[]): CheckTarget => ({
     name: String(row[0] ?? ''), ip: row[1], mac: String(row[2] ?? ''), port: String(row[3] ?? ''), protocol: String(row[5] ?? ''),
-  })));
+  });
+  setupDeviceCheck(() => visibleRows().map(checkTargetOf));
+  setupAccountCheck(() => state.dataSet.filter((row) => !undiscoveredIps.has(row[1])).map(checkTargetOf));
 
   setupCameraTour(visibleRows, (row) => void connectRow(row, applyDiscoveredDeviceSelection));
   setupSavedAccountLogin(() => {

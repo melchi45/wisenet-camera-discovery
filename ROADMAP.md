@@ -83,6 +83,7 @@ host install scripts to register with Firefox.
 
 Done: **Remember the account** in Check devices and the connection card, encrypted with a key file, used by the batch check, Connect, the camera tour and
 the 2×2 view ([`docs/saved-accounts/`](docs/saved-accounts/SRS.md)). A typed account goes first in the batch check; elsewhere the device's own does.
+Optionally, the saved accounts are checked once after the browser starts.
 
 Open, each needs a decision:
 

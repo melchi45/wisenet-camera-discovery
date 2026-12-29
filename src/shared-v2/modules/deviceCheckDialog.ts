@@ -33,6 +33,7 @@ const SNAPSHOT_CELL = 11;
 
 let dialog: DialogController;
 let entries: Entry[] = [];
+let listedDevices: () => CheckTarget[] = () => [];
 /** The run in progress. */
 let run: { controller: AbortController; http: NativeHttp; total: number; done: number } | null = null;
 
@@ -147,7 +148,7 @@ function renderMessage(): void {
     : [refused > 0 ? t('check.again', { count: refused }) : '', saveProblem].filter((text) => text !== '').join(' ');
 }
 
-function deviceUrl(target: CheckTarget, uri: string): string {
+export function deviceUrl(target: CheckTarget, uri: string): string {
   const port = Number(target.port);
   return `${target.protocol === 'https' ? 'https' : 'http'}://${target.ip}${port > 0 && port <= 65535 ? ':' + port : ''}${uri}`;
 }
@@ -181,7 +182,7 @@ async function start(): Promise<void> {
     const account = password !== '' ? { username, password } : await savedAccounts.get(entry.target.mac);
     if (account !== null) accounts.set(entry.target, account);
     else if (run === current) {
-      entry.result = { state: 'noAccount' };
+      entry.result = { state: savedAccounts.isLocked(entry.target.mac) ? 'locked' : 'noAccount' };
       renderEntry(entry);
       current.done++;
     }
@@ -194,7 +195,7 @@ async function start(): Promise<void> {
     current.controller.signal,
     (target, result) => {
       // Also after the dialog was closed: another attempt would count again.
-      if (password === '' && (result.state === 'login' || result.state === 'locked')) saving.push(savedAccounts.refuse(target.mac));
+      if (password === '' && (result.state === 'login' || result.state === 'locked')) saving.push(savedAccounts.loginFailed(target.mac, result.state === 'login' ? 401 : 490));
       if (run !== current) return; // the dialog was closed
       const entry = chosen.find((candidate) => candidate.target === target)!;
       entry.result = result;
@@ -306,6 +307,16 @@ function open(targets: CheckTarget[]): void {
   dialog.open(input('device_check_all'));
 }
 
+/** Ready for a new password for these devices (docs/saved-accounts/ FR-7). */
+export function openDeviceCheck(selected: CheckTarget[]): void {
+  const isSelected = ({ mac }: CheckTarget): boolean => selected.some((one) => one.mac === mac);
+  // The list's filter can hide some of them.
+  open([...selected, ...listedDevices().filter((target) => !isSelected(target))]);
+  entries.forEach((entry) => { entry.checkbox.checked = isSelected(entry.target); });
+  renderControls();
+  input('device_check_password').focus();
+}
+
 function exportCsv(): void {
   const headers = Array.from(document.querySelectorAll('#device_check_table thead th'), (th) => th.textContent!).slice(1, SNAPSHOT_CELL); // a picture is no text
   const rows = entries.filter(hasResult).map((entry) =>
@@ -317,6 +328,7 @@ function exportCsv(): void {
 export function setupDeviceCheck(listed: () => CheckTarget[]): void {
   if (!IS_EXTENSION) return; // the button stays hidden
   dialog = setupDialog('device_check_modal', onClosed);
+  listedDevices = listed;
   const opener = button('discovery_check');
   opener.hidden = false;
   opener.addEventListener('click', () => open(listed()));

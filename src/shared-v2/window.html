@@ -282,6 +282,12 @@
               <div id="datatable_info" class="datatable-info"></div>
               <!-- FR-2.12: devices of the previous list that did not answer this time. -->
               <div id="tour_status" class="discovery-missing" role="status" hidden></div>
+              <!-- docs/saved-accounts/ FR-7; extension only -->
+              <div id="account_check_status" class="discovery-missing" hidden>
+                <span id="account_check_text" role="status"></span>
+                <button type="button" id="account_check_fix" aria-haspopup="dialog" data-i18n="accountCheck.fix" hidden>Enter new password</button>
+                <button type="button" id="account_check_close" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+              </div>
               <div id="discovery_missing" class="discovery-missing" role="status" hidden></div>
             </div>
           </div>

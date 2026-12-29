@@ -484,6 +484,11 @@
   color: var(--text-subtle);
 }
 
+#account_check_status button {
+  margin-left: 6px;
+  padding: 2px 8px;
+}
+
 /* FR-12.13: event history dialog. */
 .modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #multi_view_modal) .modal-content-popup {
   box-sizing: border-box;

@@ -7,6 +7,7 @@ Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 |---|---|---|---|
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
 | 1.1 | 2026-12-29 | Youngho Kim | FR-1: **Remember the account** is also in the connection card and stays as it was left. |
+| 1.2 | 2026-12-29 | Youngho Kim | Added FR-7: check at the start. FR-5: a locked device (490) keeps its account. |
 
 ## FR-1: Saving
 
@@ -50,13 +51,31 @@ Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 
 ## FR-5: Refused accounts
 
-- A saved account that a device refuses (401 or 490) is tried **once**. It is then marked, no longer used and without 🔑, until
+- A saved account that a device refuses (401) is tried **once**. It is then marked, no longer used and without 🔑, until
   a new one is saved for that device. Every attempt counts towards a lock of the device's account.
+- **Locked** (490, v1.2): the account is kept, because the lock can come from somebody else's attempts. It is not used, and without 🔑,
+  until the browser starts again or the extension is reloaded, or until a typed account works. Check devices with an empty password
+  then says **Account locked (490)** without asking the device.
 
 ## FR-6: Removing
 
 - **Forget for selected** and **Forget all** in the dialog, shown while there are saved accounts.
 - Removing the extension deletes the encrypted accounts. The key file stays; alone it holds nothing about any device.
+
+## FR-7: Check at the start (v1.2)
+
+⚙️ → **Saved accounts** → **Check saved accounts at the start**, off at first.
+
+- Runs 15 s after the window is first opened in a browser session (also after a reload of the extension), in one window only.
+- Asks every device that **answered the discovery** and has a usable saved account; 4 at a time, only for `deviceinfo`, **one login
+  per device**. A saved device that has not answered is left out: another device can have its address now.
+- A device without an answer is asked once more after 30 s. Refused and locked ones are not (FR-5).
+- After **5 refusals in a row**, without a login that works between them, no other device is asked. Those keep their accounts.
+- If no account can be read (key file or native host missing), no device is asked, and the reason is shown.
+- The result is one line under the discovery list: how many are OK, refused, locked, without an answer, not checked, and not in the
+  list. Its tooltip names the devices. Listed devices whose account was refused in an earlier session count as refused.
+- **Enter new password** opens Check devices with the refused devices selected; after a stop, also those not asked.
+- **×** takes the line away and ends a check that is running. So does **Check devices**, which would sign in to the same devices.
 
 ## Limits
 

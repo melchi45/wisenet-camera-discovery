@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
 | 1.1 | 2026-12-29 | Youngho Kim | "Saving after Connect". The setting is `localStorage['wisenet-remember-account']`. |
+| 1.2 | 2026-12-29 | Youngho Kim | "Check at the start". Locked devices are in `chrome.storage.session['lockedAccounts']`. |
 
 ## Parts
 
@@ -42,6 +43,17 @@ handler already sees the typed account. A `turn` counter drops an account that w
 
 The device information is the trigger, not the end of the chain: the later steps can fail on a device where the login was right.
 `macOf()` looks for the address the device tells in the list first, so that two devices with one IP address are not mixed up.
+
+## Check at the start
+
+`accountCheck.ts` has the rules, `accountCheckControl.ts` the setting, the line and the timing.
+
+- It uses `checkDevices()` and answers every request but `deviceinfo` itself, so a check costs a device one login.
+- A refusal is noted when the answer comes, not from the result: after a stop `checkDevices()` reports the devices still in progress as
+  stopped, and a refused account would be tried again next time.
+- "Once per session" is `chrome.storage.session['accountCheckDone']`, set inside a Web Lock so that two windows cannot both start. It is
+  set when the check begins: a window that is closed before leaves it to the next one.
+- It is in the page and not in `background.ts`: the result needs a place to be seen, and the check itself is page code.
 
 ## Host process
 

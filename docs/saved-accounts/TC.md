@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-12-29 | Youngho Kim | First version. |
 | 1.1 | 2026-12-29 | Youngho Kim | Added TC-SA-8 and TC-SA-9. |
+| 1.2 | 2026-12-29 | Youngho Kim | Added TC-SA-10 to TC-SA-13. |
 
 | ID | Covers | Where | Checks |
 |---|---|---|---|
@@ -16,6 +17,10 @@
 | TC-SA-7 | FR-4 | same | 2×2 view with two accounts and a camera without one |
 | TC-SA-8 | FR-1 | same | The setting in the card and the dialog, after a reload, turned off again |
 | TC-SA-9 | FR-1, FR-4 | same | Connect with the setting off, a wrong password, the right one, a device with its own account, one without a MAC address |
+| TC-SA-10 | FR-7 | same | Result line and tooltip; a saved device that did not answer is not asked; a new password for the refused one, hidden by the filter |
+| TC-SA-11 | FR-7 | same | Off at first; not twice in a session; Check devices ends it |
+| TC-SA-12 | FR-7 | `tests/unit/account-check.test.js` | One login each, second try after silence, stop after refusals in a row, unreadable accounts, ended by the user |
+| TC-SA-13 | FR-5 | same | 490 keeps the account for the next session; 401 does not |
 | TC-EXT-11 | FR-1 to FR-6 | `tests/extension/extension.spec.ts` | The built extension, the real native host and a camera with Digest login |
 
 Not tested automatically: the key file on Windows and macOS, and real devices.

@@ -182,6 +182,7 @@
 | 2.65 | 2026-12-29 | Youngho Kim | SRS.md v3.37 (FR-12.11): `localDiscoveryServerSettings.ts` gains `buildMcpHttpConfig()`; both copy buttons come from `makeMcpCopy()`. New keys `settings.lds.mcpHttp` and `mcpHttpHint`. |
 | 2.66 | 2026-12-29 | Youngho Kim | SRS.md v3.38 (FR-12.11): `buildMcpConfig()` leaves out the token when `status.mcp.tokenFile` is true; the hint texts follow. |
 | 2.67 | 2026-12-29 | Youngho Kim | SRS.md v3.39: `connectionPanel.ts` `subscribeLogin()`; `fetchDeviceLanguage()` and `noteDeviceInfo()` take the login; `bindRememberCheckbox()` in `savedAccounts.ts`. |
+| 2.68 | 2026-12-29 | Youngho Kim | SRS.md v3.40: new `modules/accountCheck.ts` and `accountCheckControl.ts`; `openDeviceCheck()`; `savedAccounts.loginFailed()` tells a locked device from a wrong password. |
 
 ## `src/shared-v2/` module structure
 
@@ -210,6 +211,8 @@ src/shared-v2/
     deviceCheckDialog.ts         (FR-2.15 — its dialog)
     savedAccounts.ts             (docs/saved-accounts/ — the encrypted accounts per device)
     savedAccountLogin.ts         (docs/saved-accounts/ — a saved account in the connection card)
+    accountCheck.ts              (docs/saved-accounts/ FR-7 — rules of the check at the start)
+    accountCheckControl.ts       (docs/saved-accounts/ FR-7 — its setting and result line)
     nativeHttp.ts                (FR-2.15 — requests through the native host, for many devices)
     snapshot.ts                  (FR-2.15 — makes a device's picture small for the report)
     discovery.ts                 (FR-2.1-FR-2.5 — table + topology; satisfies docs/star-topology/'s

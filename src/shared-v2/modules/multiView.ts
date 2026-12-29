@@ -54,6 +54,11 @@ export function isLoginRefused(errorCode: unknown): boolean {
   return [401, 490, 0x0206, 0x020b].includes(Number(errorCode));
 }
 
+/** Of these, the ones that say "locked", not "wrong password". */
+export function isDeviceLocked(errorCode: unknown): boolean {
+  return [490, 0x020b].includes(Number(errorCode));
+}
+
 /** Logins of several players to ONE camera: one after another, and none after a
  *  refusal. At the same time, a wrong password would count once for each. */
 export class LoginTurns {

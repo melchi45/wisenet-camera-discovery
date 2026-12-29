@@ -122,6 +122,7 @@
 | 2.89 | 2026-12-29 | Youngho Kim | TC-EXT-4: the copied settings for MCP over HTTP (FR-12.11, SRS v3.37). |
 | 2.90 | 2026-12-29 | Youngho Kim | TC-EXT-4: the copied MCP settings have no token (SRS v3.38). |
 | 2.91 | 2026-12-29 | Youngho Kim | SRS v3.39: TC-SA-8 and TC-SA-9 in [`docs/saved-accounts/TC.md`](../saved-accounts/TC.md). |
+| 2.92 | 2026-12-29 | Youngho Kim | SRS v3.40: TC-SA-10 to TC-SA-13 in [`docs/saved-accounts/TC.md`](../saved-accounts/TC.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method
