@@ -205,11 +205,11 @@ which, and what happens to the extension and the web demo.
 
 Done: a read-only MCP server on stdio with `list_devices`, `get_device` and `discover_devices`, in the native host (`--mcp`) and
 the npm package (`wisenet-discover --mcp`); ⚙️ Settings copies the settings for the AI app. Setup and limits:
-[native-host/README.md](src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps). Open:
+[docs/mcp-server.md](docs/mcp-server.md).
 
-- Model, firmware, storage and recording setup. They need a login; saved accounts (F11) can only be read
-  through the extension, and passwords should not pass through an AI chat. Possible: give the results of the last batch check (SRS FR-2.15).
-- HTTP on the local server's port, for apps that can't start a program. Undecided: whether there is demand.
+Open: seven steps, MCP-1 to MCP-7, among them an HTTP address served by the extension and the results of the last device check. They
+are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
+[README.md](README.md#mcp-server-roadmap-planned).
 
 ### F38. Multi-channel playback
 

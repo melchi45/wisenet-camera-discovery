@@ -222,7 +222,7 @@ the native host can also serve discovery results on `ws://127.0.0.1:<port>/disco
 - AI apps read the same devices over MCP (ROADMAP F37): the app starts the host with `--mcp`, a second process that serves
   stdio and is a client of this server (token in `WISENET_DISCOVERY_TOKEN`). Without the server it runs its own round.
   `mcpServer.ts` has the protocol, `mcpDevices.ts` the devices; both are in `src/nodejs/`, because the npm package's
-  `wisenet-discover --mcp` uses them too. Setup: [native-host/README.md](../src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps).
+  `wisenet-discover --mcp` uses them too. Setup, tools and roadmap: [mcp-server.md](mcp-server.md).
 - The settings UI is `src/shared-v2/` only (window-ui SRS FR-12.11); `src/shared/` has none.
 
 ## Opening the window at browser startup

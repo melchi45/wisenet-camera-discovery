@@ -126,11 +126,7 @@ directories when left empty); on macOS/Linux the `com.wisenet.ipinstaller.json` 
 Started with `--mcp`, the same program is a [Model Context Protocol](https://modelcontextprotocol.io/) server on
 stdin/stdout, so an AI app can ask which cameras are on the network. It only reads; it cannot change a camera.
 
-| Tool | Result |
-| --- | --- |
-| `list_devices` (optional `search`) | name, IP, MAC, subnet mask, gateway, ports, URLs, and whether a password is set (`null`: the device did not tell) |
-| `get_device` (`address`: IP or MAC) | the same for one device |
-| `discover_devices` | sends a new broadcast and returns the list after about 5 seconds |
+Tools, setup for Claude Code, privacy and troubleshooting: **[docs/mcp-server.md](https://github.com/melchi45/wisenet-camera-discovery/blob/main/docs/mcp-server.md)**.
 
 **Setup:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside
 **MCP settings for AI apps**, and paste it into the AI app's MCP settings. (From v1.5.4. With an older host the button
@@ -152,15 +148,8 @@ By hand, with the full path of your own folder. Many apps use this form; the fil
 
 Without the `.exe` (the zip without `-windows`, macOS, Linux): `"command": "node"`, `"args": ["<full path>/wisenet-udp-host.js", "--mcp"]`.
 
-- **While the browser runs**, turn on ⚙️ → **Local WebSocket discovery server** → **Enable server** and copy its token into
-  `WISENET_DISCOVERY_TOKEN` (and `WISENET_DISCOVERY_PORT` if you changed the port). The list is then the extension's own.
-  Without the token both programs wait for answers on UDP port 7711 and take them from each other, so either list can miss devices.
-- **With the browser closed** it sends its own broadcast. Each result says where it comes from (`source`, `note`).
-- What the AI app reads goes to its AI provider: names, IP and MAC addresses. The packet's password field is never given.
-- Model, firmware and recording state are not included; reading them needs a login.
-- After moving the folder or updating to a new one, change the path in the AI app too. `install-host` is not needed for this.
-
-The npm package has the same server: `wisenet-discover --mcp`. Code: [`../../nodejs/mcpServer.ts`](../../nodejs/mcpServer.ts).
+Without the token the server and the browser take answers from each other, so either list can miss devices. After moving the folder or
+updating to a new one, change the path in the AI app too.
 
 ## Files
 

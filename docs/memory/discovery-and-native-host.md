@@ -636,6 +636,8 @@ ROADMAP F37, `src/nodejs/mcpServer.ts` and `mcpDevices.ts`; the native host star
   the replay, so the client sends `{"type":"end-of-list"}` and takes the error as the end.
 - **Device names are untrusted text in front of an AI model**: control characters out, 200 characters at most, only in data
   fields, and no tool that changes anything.
+- **`claude mcp add … -- node … --mcp` fails in PowerShell** (`unknown option '--mcp'`): npm's `claude.ps1` never gets a plain `--`.
+  Quoted, `'--'`, it works in PowerShell 7, Windows PowerShell and bash; `cmd` needs it without quotes.
 
 ## Snapshots in the installation report (2026-12-29)
 

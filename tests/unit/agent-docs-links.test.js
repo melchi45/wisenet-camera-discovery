@@ -1,7 +1,7 @@
 'use strict';
 
 // CLAUDE.md only points to the notes that moved out of it (ROADMAP M3), so a
-// renamed file or heading would silently lose them.
+// renamed file or heading would silently lose them. The MCP guide is linked with README's roadmap.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -14,7 +14,7 @@ function anchor(heading) {
   return heading.trim().toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-');
 }
 
-for (const file of ['CLAUDE.md', 'docs/page-notes.md', 'docs/environment-gotchas.md']) {
+for (const file of ['CLAUDE.md', 'docs/page-notes.md', 'docs/environment-gotchas.md', 'docs/mcp-server.md']) {
   test(`${file}: every relative link has a target`, () => {
     const source = path.join(ROOT, file);
     const broken = [];
