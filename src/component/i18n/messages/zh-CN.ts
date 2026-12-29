@@ -356,10 +356,13 @@ export const zhCN: Record<MessageKey, string> = {
   'multi.button': '2×2 视图',
   'multi.buttonTitle': '同时显示列表中前四台摄像机的实时视频。使用连接卡片中的用户名和密码分别登录',
   'multi.title': '多摄像机视图',
-  'multi.count': '正在显示的摄像机：列表 {listed} 台中的 {count} 台',
+  'multi.count': '正在显示的摄像机：{count} / {listed}',
   'multi.connecting': '正在连接…',
   'multi.noVideo': '未收到视频',
   'multi.refused': '登录被拒绝，不会再次尝试。',
   'multi.failed': '无法连接',
   'multi.again': '重试',
+
+  'multi.previous': '上一页',
+  'multi.next': '下一页',
 };

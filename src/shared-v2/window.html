@@ -890,7 +890,13 @@
       <div class="modal-content-popup">
         <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
         <h2 id="multi_view_title" data-i18n="multi.title">Multi-camera view</h2>
-        <div id="multi_view_count"></div>
+        <div class="multi-view-toolbar">
+          <span id="multi_view_count" role="status"></span>
+          <span id="multi_view_pages" hidden>
+            <button type="button" id="multi_view_previous" data-i18n="multi.previous">Previous</button>
+            <button type="button" id="multi_view_next" data-i18n="multi.next">Next</button>
+          </span>
+        </div>
         <div id="multi_view_grid"></div>
       </div>
     </div>

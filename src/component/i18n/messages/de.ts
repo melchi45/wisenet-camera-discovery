@@ -362,4 +362,7 @@ export const de: Record<MessageKey, string> = {
   'multi.refused': 'Anmeldung abgelehnt. Es wird nicht erneut versucht.',
   'multi.failed': 'Verbindung fehlgeschlagen',
   'multi.again': 'Erneut versuchen',
+
+  'multi.previous': 'Zurück',
+  'multi.next': 'Weiter',
 };

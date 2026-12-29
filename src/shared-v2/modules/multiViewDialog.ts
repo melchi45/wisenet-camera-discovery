@@ -1,5 +1,5 @@
-// Multi-camera view -- SRS FR-2.18 (ROADMAP F5): the first four listed
-// cameras at once, Live only. Each tile has its own player and SUNAPI login;
+// Multi-camera view -- SRS FR-2.18 (ROADMAP F5): four listed cameras
+// at once, page by page, Live only. Each tile has its own player and SUNAPI login;
 // state.ts's shared ones stay with the page's own player.
 
 import { createNativeTransportFactory } from '../../common/scripts/nativeWebSocketTransport';
@@ -23,7 +23,12 @@ interface Login { username: string; password: string; device: string }
 let dialog: DialogController;
 let targetOf: (row: Row) => ConnectionTarget;
 let tiles: Tile[] = [];
-let shown = { count: 0, listed: 0 };
+let rows: Row[] = [];
+let login: Login = { username: '', password: '', device: 'camera' };
+/** Index in `rows` of the first tile. */
+let first = 0;
+/** Cameras that refused the login since the dialog was opened. */
+let refusedHosts = new Set<string>();
 
 class Tile {
   readonly element = createEl('div', { class: 'multi-view-tile' });
@@ -34,8 +39,10 @@ class Tile {
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** Raised by every start and stop: an answer to an older one is dropped. */
   private run = 0;
+  /** Of the opening this tile belongs to: a late answer may come after it. */
+  private readonly refusedHosts = refusedHosts;
 
-  constructor(private readonly row: Row, private readonly login: Login, private readonly index: number) {
+  constructor(private readonly row: Row, private readonly index: number) {
     const caption = createEl('div', { class: 'multi-view-caption', text: row[0] ? `${row[0]} (${row[1]})` : row[1] });
     const status = createEl('div', { class: 'multi-view-status', role: 'status' });
     translateElement(this.again, 'multi.again');
@@ -60,6 +67,7 @@ class Tile {
 
   private fail(key: MessageKey, refused = false): void {
     this.stop();
+    if (refused) this.refusedHosts.add(targetOf(this.row).host);
     this.show(refused ? 'refused' : 'failed', key);
   }
 
@@ -74,9 +82,13 @@ class Tile {
   async start(): Promise<void> {
     this.stop();
     const run = this.run;
-    this.waitForVideo(run);
     const { host, port, https } = targetOf(this.row);
-    const { username, password, device } = this.login;
+    if (this.refusedHosts.has(host)) { // on an earlier visit to this page
+      this.fail('multi.refused', true);
+      return;
+    }
+    this.waitForVideo(run);
+    const { username, password, device } = login;
     const viaHost = IS_EXTENSION && https; // as a row's Connect: also a self-signed certificate
     const nvr = device === 'nvr';
     const target = {
@@ -126,19 +138,36 @@ class Tile {
       player.sunapiClient = manager.getSunapiClient();
       player.play();
     } catch (error) {
+      const refused = isLoginRefused((error as { errorCode?: unknown } | null)?.errorCode);
+      if (refused) this.refusedHosts.add(host); // also when another page is shown by now
       if (run !== this.run) return;
       console.error('multi view:', host, error);
-      const refused = isLoginRefused((error as { errorCode?: unknown } | null)?.errorCode);
       this.fail(refused ? 'multi.refused' : 'multi.failed', refused);
     }
   }
 }
 
 function renderCount(): void {
-  document.getElementById('multi_view_count')!.textContent = t('multi.count', shown);
+  const last = first + tiles.length;
+  document.getElementById('multi_view_count')!.textContent = t('multi.count', {
+    count: tiles.length > 1 ? `${first + 1}–${last}` : last, listed: rows.length,
+  });
+  document.getElementById('multi_view_pages')!.hidden = rows.length <= TILE_COUNT;
+  (document.getElementById('multi_view_previous') as HTMLButtonElement).disabled = first === 0;
+  (document.getElementById('multi_view_next') as HTMLButtonElement).disabled = last >= rows.length;
 }
 
-function open(rows: Row[]): void {
+/** Closes the tiles shown now and opens the page that starts at `index`. */
+function showPage(index: number): void {
+  tiles.forEach((tile) => tile.stop());
+  first = index;
+  tiles = rows.slice(first, first + TILE_COUNT).map((row, i) => new Tile(row, i));
+  renderCount();
+  document.getElementById('multi_view_grid')!.replaceChildren(...tiles.map((tile) => tile.element));
+  tiles.forEach((tile) => { void tile.start(); });
+}
+
+function open(listed: Row[]): void {
   try {
     checkUserAccount();
   } catch (error) {
@@ -150,18 +179,17 @@ function open(rows: Row[]): void {
   }
   stopCameraTour();
   const value = (id: string): string => (document.getElementById(id) as HTMLInputElement).value;
-  const login = { username: value('username'), password: value('password'), device: value('device_type') === 'nvr' ? 'nvr' : 'camera' };
-  tiles = rows.slice(0, TILE_COUNT).map((row, index) => new Tile(row, login, index));
-  shown = { count: tiles.length, listed: rows.length };
-  renderCount();
-  document.getElementById('multi_view_grid')!.replaceChildren(...tiles.map((tile) => tile.element));
+  login = { username: value('username'), password: value('password'), device: value('device_type') === 'nvr' ? 'nvr' : 'camera' };
+  rows = listed;
+  refusedHosts = new Set();
   dialog.open(document.querySelector<HTMLElement>('#multi_view_modal .close-popup')!);
-  tiles.forEach((tile) => { void tile.start(); });
+  showPage(0);
 }
 
 function closed(): void {
   tiles.forEach((tile) => tile.stop());
   tiles = [];
+  login = { ...login, password: '' };
   document.getElementById('multi_view_grid')!.replaceChildren();
 }
 
@@ -171,5 +199,7 @@ export function setupMultiView(listed: () => Row[], target: (row: Row) => Connec
   targetOf = target;
   dialog = setupDialog('multi_view_modal', closed);
   document.getElementById('discovery_multi')!.addEventListener('click', () => open(listed()));
+  document.getElementById('multi_view_previous')!.addEventListener('click', () => showPage(first - TILE_COUNT));
+  document.getElementById('multi_view_next')!.addEventListener('click', () => showPage(first + TILE_COUNT));
   onLocaleChanged(renderCount);
 }

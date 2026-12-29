@@ -362,4 +362,7 @@ export const it: Record<MessageKey, string> = {
   'multi.refused': 'Accesso rifiutato. Non verrà ritentato.',
   'multi.failed': 'Impossibile connettersi',
   'multi.again': 'Riprova',
+
+  'multi.previous': 'Precedente',
+  'multi.next': 'Successiva',
 };

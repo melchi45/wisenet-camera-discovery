@@ -356,10 +356,13 @@ export const ru: Record<MessageKey, string> = {
   'multi.button': 'Вид 2×2',
   'multi.buttonTitle': 'Показывает одновременно живое видео первых четырёх камер списка. Входит на каждую с именем пользователя и паролем из карточки подключения',
   'multi.title': 'Просмотр нескольких камер',
-  'multi.count': 'Показано камер: {count} из {listed} в списке',
+  'multi.count': 'Показаны камеры: {count} из {listed} в списке',
   'multi.connecting': 'Подключение…',
   'multi.noVideo': 'Видео не получено',
   'multi.refused': 'Вход отклонён. Повторных попыток не будет.',
   'multi.failed': 'Не удалось подключиться',
   'multi.again': 'Повторить',
+
+  'multi.previous': 'Назад',
+  'multi.next': 'Далее',
 };

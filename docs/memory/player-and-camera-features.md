@@ -699,3 +699,5 @@ ROADMAP F5, SRS FR-2.18. Read in the published player 1.5.2 ships; the video its
   be closed as well, or its native host process stays.
 - **The player reconnects by itself after a lost stream, but not after 0x0206 / 0x020B** (RTSP 401 / 490).
 - **Tiles are not in `#player_list`** and get no handler of `setupPlayerEvents()`: those write into the connection card.
+- **A refused login is recorded even when its tile is gone.** After a quick change of page the 401 arrives late; dropping
+  it with the other stale answers would ask that camera again on the way back.

@@ -362,4 +362,7 @@ export const pl: Record<MessageKey, string> = {
   'multi.refused': 'Logowanie odrzucone. Nie będzie ponawiane.',
   'multi.failed': 'Nie można się połączyć',
   'multi.again': 'Spróbuj ponownie',
+
+  'multi.previous': 'Poprzednie',
+  'multi.next': 'Następne',
 };

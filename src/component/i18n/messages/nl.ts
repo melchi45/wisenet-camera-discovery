@@ -362,4 +362,7 @@ export const nl: Record<MessageKey, string> = {
   'multi.refused': 'Aanmelding geweigerd. Er wordt niet opnieuw geprobeerd.',
   'multi.failed': 'Kan geen verbinding maken',
   'multi.again': 'Opnieuw proberen',
+
+  'multi.previous': 'Vorige',
+  'multi.next': 'Volgende',
 };

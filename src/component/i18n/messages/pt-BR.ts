@@ -362,4 +362,7 @@ export const ptBR: Record<MessageKey, string> = {
   'multi.refused': 'Login recusado. Não será tentado novamente.',
   'multi.failed': 'Não foi possível conectar',
   'multi.again': 'Tentar novamente',
+
+  'multi.previous': 'Anterior',
+  'multi.next': 'Próxima',
 };

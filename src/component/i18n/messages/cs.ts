@@ -362,4 +362,7 @@ export const cs: Record<MessageKey, string> = {
   'multi.refused': 'Přihlášení odmítnuto. Nebude se opakovat.',
   'multi.failed': 'Nelze se připojit',
   'multi.again': 'Zkusit znovu',
+
+  'multi.previous': 'Předchozí',
+  'multi.next': 'Další',
 };
