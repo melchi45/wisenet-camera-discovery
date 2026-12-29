@@ -2,6 +2,7 @@
 // chrome.storage.local has the encrypted text per device; the native host has
 // the key and does the encryption. Nothing here logs an account.
 
+import { isDeviceLocked } from './multiView';
 import { NativeHttp } from './nativeHttp';
 
 declare var chrome: any;
@@ -20,6 +21,8 @@ interface Entry {
 type Entries = Record<string, Entry>;
 
 const STORAGE_KEY = 'savedAccounts';
+const LOCKED_KEY = 'lockedAccounts';
+const noStorage = { get: async (): Promise<any> => ({}), set: async (_items: object): Promise<void> => {} };
 
 /** `AA:BB:CC:DD:EE:FF`, or '' when it can't tell a device from another one. */
 export function accountKey(mac: unknown): string {
@@ -31,13 +34,27 @@ export class SavedAccounts {
   private entries: Entries = {};
   /** Could not be decrypted in this session (another PC, lost key file). */
   private readonly unreadable = new Set<string>();
+  /** The device was locked (490). Left alone until the browser starts again: the
+   *  lock can come from somebody else's attempts, so the account may be right. */
+  private locked: Record<string, true> = {};
   private queue: Promise<unknown> = Promise.resolve();
+  /** Why the last one could not be read. */
+  problem: Error | null = null;
 
-  /** `area`: chrome.storage.local. */
-  constructor(private readonly area: any, private readonly cipher: AccountCipher, private readonly onChange: () => void = () => {}) {}
+  /** `area`: chrome.storage.local; `session`: chrome.storage.session. */
+  constructor(
+    private readonly area: any, private readonly cipher: AccountCipher, private readonly onChange: () => void = () => {},
+    private readonly session: any = noStorage,
+  ) {}
 
   async load(): Promise<void> {
+    this.acceptLocked((await this.session.get(LOCKED_KEY))[LOCKED_KEY]);
     this.accept((await this.area.get(STORAGE_KEY))[STORAGE_KEY]);
+  }
+
+  acceptLocked(value: unknown): void {
+    this.locked = value !== null && typeof value === 'object' ? { ...(value as Record<string, true>) } : {};
+    this.onChange();
   }
 
   /** The stored entries changed, here or in another window. */
@@ -54,7 +71,21 @@ export class SavedAccounts {
   has(mac: unknown): boolean {
     const key = accountKey(mac);
     const entry = key === '' ? undefined : this.entries[key];
-    return entry !== undefined && entry.refused !== true && !this.unreadable.has(key);
+    return entry !== undefined && entry.refused !== true && !this.unreadable.has(key) && !this.isLocked(key);
+  }
+
+  get usableCount(): number {
+    return Object.keys(this.entries).filter((key) => this.has(key)).length;
+  }
+
+  isRefused(mac: unknown): boolean {
+    return this.entries[accountKey(mac)]?.refused === true;
+  }
+
+  /** There is one, but the device was locked in this browser session. */
+  isLocked(mac: unknown): boolean {
+    const key = accountKey(mac);
+    return this.entries[key] !== undefined && this.locked[key] === true;
   }
 
   async get(mac: unknown): Promise<Account | null> {
@@ -65,6 +96,7 @@ export class SavedAccounts {
     } catch (error) {
       console.warn('saved account of', key, 'is not usable:', error instanceof Error ? error.message : '');
       this.unreadable.add(key);
+      this.problem = error instanceof Error ? error : null;
       this.onChange();
       return null;
     }
@@ -77,11 +109,19 @@ export class SavedAccounts {
     const data = await this.cipher.encryptAccount(key, account);
     await this.change((entries) => { entries[key] = { data }; });
     this.unreadable.delete(key);
+    if (this.locked[key]) await this.changeLocked((locked) => { delete locked[key]; });
     this.onChange();
     return true;
   }
 
-  /** The device answered 401 or 490 to it. */
+  /** `errorCode`: SUNAPI's or the player's, see isLoginRefused(). */
+  loginFailed(mac: unknown, errorCode: unknown): Promise<void> {
+    if (!isDeviceLocked(errorCode)) return this.refuse(mac);
+    const key = accountKey(mac);
+    return this.changeLocked((locked) => { if (this.entries[key] !== undefined) locked[key] = true; });
+  }
+
+  /** The device said that it is wrong. */
   refuse(mac: unknown): Promise<void> {
     const key = accountKey(mac);
     return this.change((entries) => { if (entries[key] !== undefined) entries[key].refused = true; });
@@ -92,6 +132,14 @@ export class SavedAccounts {
     return this.change((entries) => {
       (macs === null ? Object.keys(entries) : macs.map(accountKey)).forEach((key) => { delete entries[key]; });
     });
+  }
+
+  private async changeLocked(edit: (locked: Record<string, true>) => void): Promise<void> {
+    edit(this.locked); // at once, before anything else asks
+    const stored = { ...(await this.session.get(LOCKED_KEY))[LOCKED_KEY] };
+    edit(stored);
+    await this.session.set({ [LOCKED_KEY]: stored });
+    this.acceptLocked(stored);
   }
 
   /** One after another, on what is stored now: another window may have written. */
@@ -141,13 +189,14 @@ class HostCipher implements AccountCipher {
 }
 
 const listeners: (() => void)[] = [];
-const noStorage = { get: async () => ({}), set: async () => {} };
+const isExtension = typeof IS_EXTENSION !== 'undefined' && IS_EXTENSION && typeof chrome !== 'undefined';
 
 /** The page's own. On a web page it stays empty. */
 export const savedAccounts = new SavedAccounts(
-  typeof IS_EXTENSION !== 'undefined' && IS_EXTENSION && typeof chrome !== 'undefined' && chrome.storage?.local ? chrome.storage.local : noStorage,
+  isExtension && chrome.storage?.local ? chrome.storage.local : noStorage,
   new HostCipher(),
   () => listeners.forEach((listener) => listener()),
+  isExtension && chrome.storage?.session ? chrome.storage.session : noStorage,
 );
 
 const REMEMBER_KEY = 'wisenet-remember-account';
@@ -179,5 +228,6 @@ export function setupSavedAccounts(): void {
   savedAccounts.load().catch((error) => console.error('saved accounts:', error));
   chrome.storage.onChanged.addListener((changes: any, area: string) => {
     if (area === 'local' && STORAGE_KEY in changes) savedAccounts.accept(changes[STORAGE_KEY].newValue);
+    if (area === 'session' && LOCKED_KEY in changes) savedAccounts.acceptLocked(changes[LOCKED_KEY].newValue);
   });
 }

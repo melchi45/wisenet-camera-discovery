@@ -84,11 +84,13 @@ class Tile {
     }, TILE_TIMEOUT_MS);
   }
 
-  private fail(key: MessageKey, isRefused = false): void {
+  /** `refusal`: the error code, when the login was refused. */
+  private fail(key: MessageKey, refusal?: unknown): void {
+    const isRefused = refusal !== undefined;
     this.stop();
     if (isRefused) {
       this.logins.refused = true;
-      if (this.usesSaved) void savedAccounts.refuse(this.source.mac);
+      if (this.usesSaved) void savedAccounts.loginFailed(this.source.mac, refusal);
     }
     this.show(isRefused ? 'refused' : 'failed', key);
   }
@@ -106,7 +108,7 @@ class Tile {
     const run = this.run;
     const { host, port, https } = this.source.target;
     if (this.logins.refused) { // on an earlier visit to this page
-      this.fail('multi.refused', true);
+      this.fail('multi.refused', 401);
       return;
     }
     this.waitForVideo(run);
@@ -161,7 +163,7 @@ class Tile {
           this.show('playing');
         },
         error: (event) => {
-          if (run === this.run && isLoginRefused(event.detail?.error)) this.fail('multi.refused', true);
+          if (run === this.run && isLoginRefused(event.detail?.error)) this.fail('multi.refused', event.detail.error);
         },
       });
       player.android = attributes?.IsAndroid === true;
@@ -170,9 +172,10 @@ class Tile {
       player.play();
     } catch (error) {
       if (run !== this.run) return;
-      const isRefused = isLoginRefused((error as { errorCode?: unknown } | null)?.errorCode);
+      const errorCode = (error as { errorCode?: unknown } | null)?.errorCode;
       console.error('multi view:', host, error);
-      this.fail(isRefused ? 'multi.refused' : 'multi.failed', isRefused);
+      if (isLoginRefused(errorCode)) this.fail('multi.refused', errorCode);
+      else this.fail('multi.failed');
     }
   }
 }
