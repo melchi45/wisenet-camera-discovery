@@ -2,7 +2,7 @@
 
 import type { IncomingMessage, ServerResponse } from 'http';
 import type { WisenetDevice } from '../../nodejs/types/udpDiscovery';
-import type { FoundDevices } from '../../nodejs/mcpDevices';
+import type { FoundDevices, FoundProblems } from '../../nodejs/mcpDevices';
 
 // MCP over HTTP (ROADMAP F37, MCP-1): POST /mcp on the local discovery server,
 // for AI apps that take an address instead of a program. The tools and the
@@ -13,7 +13,7 @@ import type { FoundDevices } from '../../nodejs/mcpDevices';
 
 const { createMcpHandler, LEGACY, MODERN } = require('../../nodejs/mcpServer');
 const { McpWatch } = require('../../nodejs/mcpWatch');
-const { forModel, newestOnly } = require('../../nodejs/mcpDevices');
+const { forModel, newestOnly, problemsIn } = require('../../nodejs/mcpDevices');
 
 const META = 'io.modelcontextprotocol/';
 const MAX_BODY = 65536;
@@ -45,11 +45,16 @@ class HostDevices {
 
   async discover(): Promise<FoundDevices> {
     // Also after 'limited': the answers to the broadcast just before still come in.
-    if ((await this.round()).result === 'off') throw new Error('Discovery is not running in the browser extension.');
-    return this.found();
+    const { result, answers } = await this.round();
+    if (result === 'off') throw new Error('Discovery is not running in the browser extension.');
+    return this.found(answers);
   }
 
-  /** Only the answers to a new broadcast, for McpWatch. */
+  async problems(): Promise<FoundProblems> {
+    return problemsIn(await this.scan());
+  }
+
+  /** Only the answers to a new broadcast. */
   async scan(): Promise<WisenetDevice[]> {
     const { result, answers } = await this.round();
     if (result === 'off') throw new Error('discovery is not running in the browser extension');
@@ -57,8 +62,9 @@ class HostDevices {
     return answers;
   }
 
-  private found(): FoundDevices {
-    return { source: 'browser extension', devices: newestOnly(this.discovery.known()).map(forModel).filter((device: unknown) => device !== null) };
+  /** The host keeps one device per IP address, `answers` have both of a conflict. */
+  private found(answers: WisenetDevice[] = []): FoundDevices {
+    return { source: 'browser extension', devices: newestOnly([...this.discovery.known(), ...answers]).map(forModel).filter((device: unknown) => device !== null) };
   }
 
   /** Requests at the same time share one. */

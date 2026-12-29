@@ -1,6 +1,8 @@
 // Discovery list checks -- SRS FR-2.12 (ROADMAP F3). DOM-free: discovery.ts
 // draws the result, tests/unit/discovery-checks.test.js covers the rules.
 
+import { DEFAULT_IP } from '../../nodejs/listProblems';
+
 export interface DeviceReport {
   name: string;
   ip: string;
@@ -16,7 +18,7 @@ export interface DeviceFlags {
   isDefaultIp: boolean;
 }
 
-export const DEFAULT_IP = '192.168.1.100';
+export { DEFAULT_IP };
 
 /** Two MACs on one IP count as a conflict only when they answer this close
  *  together. Further apart, the address was simply given to another device. */

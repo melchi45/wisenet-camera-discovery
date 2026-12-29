@@ -2,7 +2,7 @@
 
 import type { WisenetDevice } from './types/udpDiscovery';
 
-export type DeviceSummary = Record<string, string | number | null | undefined>;
+export type DeviceSummary = Record<string, string | number | boolean | null | undefined>;
 
 /** What leaves this package about a device. A fixed list, not the raw device object: that
  *  one also carries the packet's password field, which must not end up in a

@@ -2,9 +2,11 @@
 
 import type { UDPDiscoveryOptions, WisenetDevice } from './types/udpDiscovery';
 import type { DeviceSummary } from './deviceSummary';
+import type { ListProblem } from './listProblems';
 
 const { UDPDiscovery } = require('./udpDiscovery');
 const { summarize } = require('./deviceSummary');
+const { listProblems } = require('./listProblems');
 
 const DEFAULT_PORT = 47711;
 const CONNECT_TIMEOUT_MS = 3000;
@@ -14,6 +16,8 @@ const FRESH_MS = 60000;
 const MIN_INTERVAL_MS = 10000;
 
 export type FoundDevices = { source: 'browser extension' | 'own broadcast'; note?: string; devices: DeviceSummary[] };
+
+export type FoundProblems = { answered: number; problems: ListProblem[] };
 
 export type McpDevicesOptions = {
   /** Of the extension's local WebSocket discovery server (⚙️ Settings). */
@@ -48,11 +52,21 @@ function newestOnly(devices: WisenetDevice[]): WisenetDevice[] {
   return [...newest.values()];
 }
 
+/** `answers`: to one broadcast. */
+function problemsIn(answers: WisenetDevice[]): FoundProblems {
+  const devices = newestOnly(answers).flatMap((answer) => {
+    const device = forModel(answer);
+    return device === null ? [] : [{ ...device, outsideSubnet: answer.outsideSubnet }];
+  });
+  return { answered: devices.length, problems: listProblems(devices) };
+}
+
 /** Where the MCP server gets its devices (ROADMAP F37). While the browser runs,
  *  its native host owns UDP port 7711 and a second program there would take
  *  answers from it, so the host's local server is asked first. */
 class McpDevices {
   private last: { devices: WisenetDevice[]; at: number } | null = null;
+  private checked: { found: Promise<FoundProblems>; at: number } | null = null;
   private running: Promise<WisenetDevice[]> | null = null;
 
   constructor(private readonly options: McpDevicesOptions) {}
@@ -66,6 +80,17 @@ class McpDevices {
 
   async discover(): Promise<FoundDevices> {
     return await this.fromExtension(true) ?? this.own(MIN_INTERVAL_MS);
+  }
+
+  /** Problems among the devices that answer now, not among those known from
+   *  earlier. Asked again soon, it gives the same answer. */
+  problems(): Promise<FoundProblems> {
+    if (this.checked === null || Date.now() - this.checked.at > MIN_INTERVAL_MS) {
+      const found = this.scan().then(problemsIn);
+      found.catch(() => { this.checked = null; });
+      this.checked = { found, at: Date.now() };
+    }
+    return this.checked.found;
   }
 
   /** Only the answers to a new broadcast, for McpWatch. Rejects when none could
@@ -144,8 +169,9 @@ class McpDevices {
           return;
         }
         if (message?.type === 'device' && typeof message.device?.chIP === 'string') {
-          devices.delete(message.device.chIP); // the newest last
-          devices.set(message.device.chIP, message.device);
+          const key = `${message.device.chIP} ${message.device.chMac}`; // two devices can have one address
+          devices.delete(key); // the newest last
+          devices.set(key, message.device);
         } else if (message?.type === 'sent') {
           sent = true;
           if (onlyNew !== undefined) devices.clear();
@@ -165,4 +191,4 @@ class McpDevices {
   }
 }
 
-module.exports = { McpDevices, forModel, newestOnly };
+module.exports = { McpDevices, forModel, newestOnly, problemsIn };

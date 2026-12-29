@@ -203,7 +203,7 @@ the npm package (`wisenet-discover --mcp`); ⚙️ Settings copies the settings 
 local server has the same over HTTP, at `/mcp` (MCP-1). Setup and limits:
 [docs/mcp-server.md](docs/mcp-server.md).
 
-Open: five of the steps MCP-1 to MCP-7 (MCP-1 is done, and MCP-5 as F39), among them the results of the last device check. They
+Open: four of the steps MCP-1 to MCP-7 (MCP-1 and MCP-4 are done, and MCP-5 as F39), among them the results of the last device check. They
 are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
 [README.md](README.md#mcp-server-roadmap-planned).
 

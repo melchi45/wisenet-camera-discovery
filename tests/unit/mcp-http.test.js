@@ -160,7 +160,7 @@ test('earlier versions: handshake without a session, 202 for notifications, no G
   const ready = await request(port, { body: { jsonrpc: '2.0', method: 'notifications/initialized' } });
   assert.deepStrictEqual([ready.status, ready.text], [202, '']);
   const version = { 'MCP-Protocol-Version': '2025-11-25' };
-  assert.strictEqual((await rpc(port, 'tools/list', {}, version)).json.result.tools.length, 4);
+  assert.strictEqual((await rpc(port, 'tools/list', {}, version)).json.result.tools.length, 5);
   const unknown = await rpc(port, 'nothing', {}, version);
   assert.deepStrictEqual([unknown.status, unknown.json.error.code], [200, -32601]);
   assert.strictEqual((await rpc(port, 'tools/list', {}, { 'MCP-Protocol-Version': '1999-01-01' })).status, 400);
@@ -210,6 +210,20 @@ test('discovery that is off, or was asked just before', async (t) => {
   const limited = await startTransport(t, { broadcast: () => 'limited' });
   assert.strictEqual((await rpc(limited.port, 'tools/call', { name: 'discover_devices' })).json.result.structuredContent.total, 1);
   assert.match((await rpc(limited.port, 'tools/call', { name: 'list_changes' })).json.result.structuredContent.note, /learns/);
+});
+
+test('two devices with one IP address: both in a new search, and a problem', async (t) => {
+  const listeners = new Set();
+  const answers = ['AA', 'BB'].map((end) => ({ chIP: '10.0.0.5', chMac: `00:09:18:00:00:${end}`, chDeviceName: end, url: 'http://10.0.0.5', noPassword: 0 }));
+  const { port } = await startTransport(t, {
+    known: () => [answers[1]], // the host keeps one per IP address
+    broadcast: () => { setImmediate(() => answers.forEach((answer) => listeners.forEach((listener) => listener(answer)))); return 'sent'; },
+    onDevice: (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  });
+  const call = async (name) => (await rpc(port, 'tools/call', { name })).json.result.structuredContent;
+  assert.strictEqual((await call('discover_devices')).total, 2);
+  const { answered, counts } = await call('find_problems');
+  assert.deepStrictEqual([answered, counts], [2, { ipConflict: 1, otherSubnet: 0, defaultIp: 0, noPassword: 0 }]);
 });
 
 test('an event subscription is a stream that ends with its connection', async (t) => {

@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-12-23 | Youngho Kim | Initial TC. TC-LDS-1..8 and TC-LDS-15 automated (`npm run test:unit`), TC-LDS-9 automated (Playwright, window-ui TC-102), TC-LDS-10..14 manual. |
 | 1.1 | 2026-12-23 | Youngho Kim | Added TC-LDS-16 (Pages client, `tools/static-demo-ws-check/check.js`) and TC-LDS-17 (manual, real Pages site). |
-| 1.2 | 2026-12-29 | Youngho Kim | Added TC-LDS-18..26 (`tests/unit/mcp-http.test.js`, SRS FR-6); FR-4.5 and FR-4.6 are in window-ui TC-EXT-4. |
+| 1.2 | 2026-12-29 | Youngho Kim | Added TC-LDS-18..27 (`tests/unit/mcp-http.test.js`, SRS FR-6); FR-4.5 and FR-4.6 are in window-ui TC-EXT-4. |
 
 ## Automated — `tests/unit/native-host-discovery-server.test.js`
 
@@ -45,11 +45,12 @@ TC-LDS-18..21 use the real host with a fake camera; the others `createMcpHttp()`
 | TC-LDS-19 | FR-6.2 | Start with `token: ''` | 401 |
 | TC-LDS-20 | FR-6.6 | `list_devices`; two `discover_devices` at once | The host's device without its password field; one more broadcast |
 | TC-LDS-21 | FR-6.8 | `discover_devices` still open; restart with a new token; stop | The open request fails; old token 401, new 200; refused |
-| TC-LDS-22 | FR-6.1, FR-6.3, FR-6.4 | `initialize` 2025-11-25, notification, `tools/list`, unknown method, unknown version; GET, DELETE, OPTIONS | No session id; 202; 4 tools; 200 with -32601; 400; 405 |
+| TC-LDS-22 | FR-6.1, FR-6.3, FR-6.4 | `initialize` 2025-11-25, notification, `tools/list`, unknown method, unknown version; GET, DELETE, OPTIONS | No session id; 202; 5 tools; 200 with -32601; 400; 405 |
 | TC-LDS-23 | FR-6.4 | 2026-07-28 with right, encoded, wrong and missing headers, an unknown version, an unknown method, incomplete `_meta` | 200, 200, 400 (-32020), 400 (-32022), 404, 400 (-32602) |
 | TC-LDS-24 | FR-6.1 | Broken, empty and `null` JSON, a batch, a response; `text/plain`; 70 KB | 400; 415; 413 |
 | TC-LDS-25 | FR-6.6 | Discovery off; broadcast limited | Tool error that says so; the known list |
 | TC-LDS-26 | FR-6.3, FR-6.5 | Two `events/stream` with the same id, closed; then 32 more and a `ping` | Both start; places free again; 503 |
+| TC-LDS-27 | FR-6.6 | Two devices with one IP address: `discover_devices`, `find_problems` | Both listed; one `ipConflict` |
 
 ## Automated — Playwright
 
