@@ -28,7 +28,7 @@ There are two ways to connect an AI app. Both have the same tools.
 | You register | the path of the program | `http://127.0.0.1:47711/mcp` and the token |
 | With the browser closed | works | does not work |
 | After an update to another folder | register the new path | nothing to do |
-| Version | 1.5.3 or later | not in v1.5.4 and older |
+| Version | 1.5.3 or later | 1.5.4 or later |
 
 **If you are not sure, use the program.** Use the address when your app cannot start a program, or when you do not want to register a
 path. You never start either of them yourself.
@@ -54,7 +54,7 @@ Where the npm package is installed, `npx wisenet-discover --mcp` starts it too.
   The address needs it. For the program it is recommended: without it the program and the browser take answers from each other, and
   either list can miss cameras ([why](#where-the-list-comes-from)). This does need the
   [native host](../src/chrome-extension/native-host/README.md).
-- **The program needs no token** after v1.5.4: it finds it by itself. With v1.5.4 or older, or when the AI app runs as another user,
+- **The program needs no token** from v1.5.4: it finds it by itself. With v1.5.3, or when the AI app runs as another user,
   [give it the token](#settings). The address always needs the token.
 
 ## Add it to Claude Code
@@ -73,7 +73,7 @@ claude mcp add wisenet --scope local '--' node "C:\WisenetIPInstaller\native-hos
 claude mcp add wisenet --scope local -- node "C:\WisenetIPInstaller\native-host\wisenet-udp-host.js" --mcp
 ```
 
-With the `.exe`, write its path in place of `node "….js"`. With v1.5.4 or older, add `--env WISENET_DISCOVERY_TOKEN=<token>` before the
+With the `.exe`, write its path in place of `node "….js"`. With v1.5.3, add `--env WISENET_DISCOVERY_TOKEN=<token>` before the
 `--`; the token is in ⚙️ → **Local WebSocket discovery server**.
 
 `--scope` says who gets the server:
@@ -127,8 +127,8 @@ Then ask in your own words, for example "Which cameras are on the network?" or "
 ## Add it to another AI app
 
 In the extension's window: ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside **MCP settings for AI
-apps**. Paste the text into the MCP settings of the app. It has the right path in it. Up to v1.5.4 it
-also has the token; copy it again after **Regenerate** then.
+apps**. Paste the text into the MCP settings of the app. It has the right path in it. It has the
+token only when the native host could not write [its file](#settings); copy it again after **Regenerate** then.
 
 By hand. Many apps use this form; the file and its place differ per app:
 
@@ -157,7 +157,7 @@ All are marked as read-only for the AI app.
 | `list_devices` | `search` (optional): part of a name, IP or MAC address | Lists the known devices. Searches the network first when none is known. |
 | `get_device` | `address`: the full IP or MAC address, MAC with or without separators | Gives one device. An unknown address is an error that suggests `discover_devices`. |
 | `discover_devices` | none | Sends a new broadcast, collects answers for about 5 seconds and returns the list. For a device that was just connected. |
-| `find_problems` | none | Searches again and checks the devices that answer. See [below](#problems-in-the-list). Not in v1.5.4 and older. |
+| `find_problems` | none | Searches again and checks the devices that answer. See [below](#problems-in-the-list). From v1.5.4. |
 | `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
@@ -207,7 +207,7 @@ Only devices that answer this search are checked (`answered`). Asked again withi
 
 ## Changes of the cameras
 
-Not in v1.5.4 and older. `list_changes` gives each change with its time, the device, and the old and new values:
+From v1.5.4. `list_changes` gives each change with its time, the device, and the old and new values:
 
 | `type` | When |
 |---|---|
@@ -247,7 +247,7 @@ A list from its own broadcast is used again for 60 seconds. `discover_devices` s
 The address needs none, and the program usually none either: while the extension's local server is on, its native host keeps the port and token in
 `WisenetIPInstaller/local-server.json` in your own data folder (`%LOCALAPPDATA%`, `~/Library/Application Support` or `~/.local/share`),
 and the program reads them there. It looks before each use, so a new token or port needs no new registration. Both programs must
-be newer than v1.5.4.
+be v1.5.4 or later.
 
 Environment variables, set where the program is registered, are used instead of the file:
 
@@ -280,7 +280,7 @@ Environment variables, set where the program is registered, are used instead of 
 | `Failed to connect` | Wrong path, or no Node.js 22 in the `PATH`. Run the command by hand: it must start and wait without a message. End it with Ctrl+C. |
 | `Failed to connect` with the address | The browser is closed, or the server is off in ⚙️ Settings. `HTTP 401`: the token is wrong or was regenerated. `HTTP 426` or `404`: the native host is older than this feature; run `install-host` of the new version and restart the browser. |
 | Connected, but the AI app has no tools | The session is older than the registration. Open a new one. |
-| `source` is `own broadcast` although the browser runs | The local server is off, or the native host is v1.5.4 or older. With `WISENET_DISCOVERY_TOKEN` set: it or the port is wrong; register again without it. |
+| `source` is `own broadcast` although the browser runs | The local server is off, or the native host is v1.5.3 or older. With `WISENET_DISCOVERY_TOKEN` set: it or the port is wrong; register again without it. |
 | Cameras are missing | Turn on the extension's local server. Then `discover_devices`. Cameras in another subnet do not get the broadcast. |
 | No cameras from WSL2 | Broadcasts do not leave WSL2. Start the server with Node.js for Windows; see [environment-gotchas.md](environment-gotchas.md). |
 | It stopped after an update | The path changed with the folder. Register it again. |

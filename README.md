@@ -265,37 +265,35 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.4 (on `main`)
+### v1.5.4 (2026-12-29)
+
+Run `install-host` again after updating.
 
 - **The channels of one camera in the video panel** (ROADMAP F38, [PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)): **Several channels** beside Channel now shows them there, four on a page,
   instead of in a dialog. Click a channel to use the controls on it; double-click to enlarge it, Esc to go back. Play, Stop, Pause and
   Resume work on the selected channel or on all shown. Connect opens the channels again when they were open the last time. Live only.
 - **Snapshots in the installation report** (ROADMAP F15, [PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)): tick **Snapshot** in **Check devices**, and **Report** shows a small picture of every
-  device that was checked. Needs the native host of this version: run `install-host` again if you registered it from another folder.
+  device that was checked. Needs the native host of this version.
 - **Saved device accounts** (ROADMAP F11, [PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), extension only): **Check devices** → **Remember the account** saves the account of
   every device where the login worked, encrypted, with the key in a file on this computer. Check devices with an empty password, Connect,
-  the camera tour and the 2×2 view then use each camera's own account. A refused one is not tried again. Run `install-host` once after updating.
+  the camera tour and the 2×2 view then use each camera's own account. A refused one is not tried again.
 - **AI apps find problems in the camera list** (ROADMAP F37, [PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)): the MCP server's new tool `find_problems` tells IP conflicts, addresses in another
   subnet, devices still on the default IP, and devices without a password.
 - **AI apps learn about changed cameras** (ROADMAP F39, [PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)): the MCP server has a new tool `list_changes`: added, gone, another IP address, or another name,
   port, protocol, subnet mask, gateway or password state. AI apps with MCP events can subscribe and are told by themselves. The Node.js server's
   webhook also reports changed settings (`device.changed`).
 - **Nine cameras at once** (ROADMAP F5, [PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)): the 2×2 view can switch to **3×3**, and its window is now as large as the screen height allows.
-- **No token to copy for AI apps** (ROADMAP F37, [PR #117](https://github.com/melchi45/wisenet-camera-discovery/pull/117), [PR #119](https://github.com/melchi45/wisenet-camera-discovery/pull/119)): the MCP server finds the extension's local server by itself, also after **Regenerate** or with another
-  port. The settings that ⚙️ copies have no token any more; existing registrations with one keep working. Run `install-host` again if you registered it from another folder.
+- **MCP settings to copy, without a token** (ROADMAP F37, [PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105), [PR #117](https://github.com/melchi45/wisenet-camera-discovery/pull/117), [PR #119](https://github.com/melchi45/wisenet-camera-discovery/pull/119)): ⚙️ → **Local WebSocket discovery server** copies ready settings for an AI
+  app, with the program path. The MCP server finds the extension's local server by itself, also after **Regenerate** or with another port. Existing
+  registrations with a token keep working. When you update to a new folder, copy the settings again.
 - **MCP address for AI apps** (ROADMAP F37, MCP-1, [PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)): AI apps can also connect to `http://127.0.0.1:47711/mcp`, served by the extension while the
   browser runs, instead of starting a program. ⚙️ → **Local WebSocket discovery server** copies the settings, with the token. Off until that
-  server is turned on. Run `install-host` once after updating. See [docs/mcp-server.md](docs/mcp-server.md#use-the-address-http).
+  server is turned on. See [docs/mcp-server.md](docs/mcp-server.md#use-the-address-http).
 - **Remember the account when connecting** (ROADMAP F11, [PR #120](https://github.com/melchi45/wisenet-camera-discovery/pull/120)): **Remember the account** is also in the connection card, and stays on until you turn
   it off. After a successful login the account is saved, encrypted, for that camera.
 - **Check saved accounts at the start** (ROADMAP F11, [PR #121](https://github.com/melchi45/wisenet-camera-discovery/pull/121)): with ⚙️ → **Saved accounts** turned on, the first window after a browser start signs in once
   to every listed device with a saved account, and tells which logins no longer work. **Enter new password** opens Check devices for those.
 - **Sort the Check devices table** (ROADMAP F4, [PR #122](https://github.com/melchi45/wisenet-camera-discovery/pull/122)): click a heading, for example Result, and again for the other direction.
-
-### v1.5.4 (2026-12-29)
-
-- **MCP settings to copy** (ROADMAP F37, [PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)): ⚙️ → **Local WebSocket discovery server** copies ready settings for an AI
-  app, with the program path and the token. When you update to a new folder, run `install-host` there and copy again.
 - **Fixed: HTTP cameras failed with "Camera not reachable" or "Could not connect"** ([PR #107](https://github.com/melchi45/wisenet-camera-discovery/pull/107)) in the extension, on Connect and in the 2×2 view:
   the browser's own login window held the request. The native host logs in to them now.
 - **Fixed: a device without video looked like a black playing tile** ([PR #107](https://github.com/melchi45/wisenet-camera-discovery/pull/107)) in the 2×2 view. It now says "No video received".
@@ -419,7 +417,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 | Version | Date | Highlights |
 |---|---|---|
-| v1.5.4 | 2026-12-29 | **HTTP cameras connect again in the extension**, and a device without video no longer looks like a playing tile (PR #107); the MCP settings for an AI app can be copied from Settings (#105). Details above |
+| v1.5.4 | 2026-12-29 | **HTTP cameras connect again in the extension** (PR #107); **saved device accounts**, encrypted, with an optional check after the browser starts (#111, #120, #121); the channels of one camera in the video panel (#109); 3×3 view (#115); snapshots in the installation report (#110); a sortable Check devices table (#122); for AI apps: settings to copy without a token, an HTTP address, problems and changes in the camera list (#105, #113, #116–#119). Run `install-host` again after updating. Details above |
 | v1.5.3 | 2026-12-29 | **2×2 view**: the live video of four listed cameras at once, page by page (PR #96, #97); a webhook for added and gone devices in the Node.js server (#98); an MCP server for AI apps (#101); several channels of one camera at once (#103). None of them is tested with real cameras yet. Details above |
 | v1.5.2 | 2026-12-29 | **Camera tour**: the live video of the listed cameras one after another (PR #94); extension description and toolbar menu in 20 languages (#93). Details above |
 | v1.5.1 | 2026-12-29 | **Test network**: open ports and response time of the listed devices, without a login (PR #91); devices without a password, HTTP access and older firmware are marked (#90). Run `install-host` again after updating. Details above |
@@ -474,18 +472,18 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Installer | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed |
 | F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
-| F4 | Feature | Installer | Batch device check: firmware, model, storage, recording setup and clock of selected devices | — | ✅ Done, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)) |
-| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Choosing single cameras; Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.5 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); rest proposed |
+| F4 | Feature | Installer | Batch device check: firmware, model, storage, recording setup and clock of selected devices | — | ✅ Done, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)), sorting v1.5.4 ([PR #122](https://github.com/melchi45/wisenet-camera-discovery/pull/122)) |
+| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Choosing single cameras; Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.4 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); rest proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
 | [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: event names, RTL | Log lines and device messages; native review; RTL | 🔶 Page done, v1.4.0 ([PR #58](https://github.com/melchi45/wisenet-camera-discovery/pull/58), [PR #65](https://github.com/melchi45/wisenet-camera-discovery/pull/65), [PR #67](https://github.com/melchi45/wisenet-camera-discovery/pull/67), [PR #71](https://github.com/melchi45/wisenet-camera-discovery/pull/71), [PR #93](https://github.com/melchi45/wisenet-camera-discovery/pull/93)); rest proposed |
 | [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed |
-| [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device accounts, encrypted with a key file, after a successful device check | DPAPI or a master password; saving from Connect; warning without HTTPS | 🔶 Key file, saving from Check devices, done ([PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111)); rest proposed |
+| [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device accounts, encrypted with a key file, after a successful device check | DPAPI or a master password; warning without HTTPS | 🔶 Key file, saving from Check devices and Connect, check at the start done, v1.5.4 ([PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), [PR #120](https://github.com/melchi45/wisenet-camera-discovery/pull/120), [PR #121](https://github.com/melchi45/wisenet-camera-discovery/pull/121)); rest proposed |
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | Background event reception; device limit | Proposed |
 | [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls (unconfirmed); refresh interval | Proposed |
 | [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Setting it (needs F1's confirmation flow) | 🔶 Shown by the device check, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)); setting proposed |
-| F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.5 ([PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)) |
+| F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.4 ([PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)) |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed |
@@ -507,9 +505,9 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | F36 | Feature | Monitoring | Several channels of one multi-sensor camera at once, from `attributes.cgi`'s `MaxChannel` | — | ✅ Done, v1.5.3 ([PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)); F38 replaces its dialog |
-| [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)), HTTP address, after v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)); rest proposed |
-| [F38](ROADMAP.md#f38-multi-channel-playback) | Feature | Monitoring | Multi-channel playback: the channels of one device together, with one set of controls | Playback in sync: needs a multi-channel device with recordings; NVR | 🔶 Live done, after v1.5.4 ([PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)); Playback proposed |
-| [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login; changes while nothing ran; desktop notification | 🔶 Tool `list_changes` and MCP events done ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); rest proposed |
+| [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)), HTTP address, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)); rest proposed |
+| [F38](ROADMAP.md#f38-multi-channel-playback) | Feature | Monitoring | Multi-channel playback: the channels of one device together, with one set of controls | Playback in sync: needs a multi-channel device with recordings; NVR | 🔶 Live done, v1.5.4 ([PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)); Playback proposed |
+| [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login; changes while nothing ran; desktop notification | 🔶 Tool `list_changes` and MCP events done, v1.5.4 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); rest proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69), [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |
@@ -536,11 +534,11 @@ The steps of F37. The open ones are proposed, not scheduled; all stay read-only.
 
 | ID | Item | Undecided | Status |
 |---|---|---|---|
-| [MCP-1](docs/mcp-server.md#mcp-1-http-address-served-by-the-extension) | HTTP address served by the extension (`http://127.0.0.1:47711/mcp`), for apps that cannot start a program | — | ✅ Done, after v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)) |
+| [MCP-1](docs/mcp-server.md#mcp-1-http-address-served-by-the-extension) | HTTP address served by the extension (`http://127.0.0.1:47711/mcp`), for apps that cannot start a program | — | ✅ Done, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)) |
 | [MCP-2](docs/mcp-server.md#mcp-2-register-command-to-copy) | Copy the ready `claude mcp add` command from ⚙️ Settings | Other AI apps | Proposed |
 | [MCP-3](docs/mcp-server.md#mcp-3-results-of-the-last-device-check) | Model, firmware, storage, recording setup and clock from the last device check | Handover to the host; how long they are kept; consent | Proposed |
-| [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
-| [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | Changes from while nothing ran, see [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | ✅ Done, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
+| [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, v1.5.4, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
+| [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | Changes from while nothing ran, see [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | ✅ Done, v1.5.4, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
 | [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | Rate limit | Proposed |
 | [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first | Whether it should exist: pictures go to the AI provider | Proposed |
 
@@ -702,10 +700,10 @@ The app starts the server itself, from a command that you register once. For Cla
 claude mcp add wisenet '--' node "<folder>\native-host\wisenet-udp-host.js" --mcp
 ```
 
-In the extension's window turn on ⚙️ → **Local WebSocket discovery server** → **Enable server**; the MCP server finds it by itself (up to
-v1.5.4 it [needs the token](docs/mcp-server.md#settings)). Open a new Claude session afterwards.
+In the extension's window turn on ⚙️ → **Local WebSocket discovery server** → **Enable server**; the MCP server finds it by itself (v1.5.3
+[needs the token](docs/mcp-server.md#settings)). Open a new Claude session afterwards.
 
-Or connect to the address that the extension serves while the browser runs (not in v1.5.4 and older; the token is required):
+Or connect to the address that the extension serves while the browser runs (from v1.5.4; the token is required):
 
 ```
 claude mcp add wisenet --transport http http://127.0.0.1:47711/mcp --header "Authorization: Bearer <token>"

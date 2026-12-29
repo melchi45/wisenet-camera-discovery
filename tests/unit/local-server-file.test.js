@@ -67,7 +67,7 @@ test('the settings that ⚙️ copies have the token only when the host has not 
   const env = { WISENET_DISCOVERY_TOKEN: 'the-token', WISENET_DISCOVERY_PORT: '50000' };
   assert.deepStrictEqual(copy({ ...program, tokenFile: true }), program);
   assert.deepStrictEqual(copy({ ...program, tokenFile: false }), { ...program, env });
-  assert.deepStrictEqual(copy(program), { ...program, env }, 'a host of v1.5.4');
+  assert.deepStrictEqual(copy(program), { ...program, env }, 'a host that does not tell about the file');
   assert.strictEqual(copy(undefined), null);
   assert.strictEqual(copy({ ...program, tokenFile: true }, { state: 'starting' }), null);
 });

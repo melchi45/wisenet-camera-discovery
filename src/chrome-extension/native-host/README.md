@@ -130,7 +130,8 @@ Tools, changes of the cameras, setup for Claude Code, privacy and troubleshootin
 
 **Setup:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside
 **MCP settings for AI apps**, and paste it into the AI app's MCP settings. (From v1.5.4. With an older host the button
-stays off: run this version's `install-host`.) Up to v1.5.4 it contains the token, so paste it nowhere else.
+stays off: run this version's `install-host`.) It contains the token only when
+the host could not write the file below; paste it nowhere else then.
 
 By hand, with the full path of your own folder. Many apps use this form; the file and the place differ per app:
 
@@ -147,12 +148,12 @@ By hand, with the full path of your own folder. Many apps use this form; the fil
 
 Without the `.exe` (the zip without `-windows`, macOS, Linux): `"command": "node"`, `"args": ["<full path>/wisenet-udp-host.js", "--mcp"]`.
 
-The server finds the token by itself after v1.5.4, in `WisenetIPInstaller/local-server.json` in your own data folder; the host writes it
-while **Enable server** is on. With v1.5.4 or older add `"env": { "WISENET_DISCOVERY_TOKEN": "the token from Settings" }`. Without
+The server finds the token by itself from v1.5.4, in `WisenetIPInstaller/local-server.json` in your own data folder; the host writes it
+while **Enable server** is on. With v1.5.3 add `"env": { "WISENET_DISCOVERY_TOKEN": "the token from Settings" }`. Without
 **Enable server** the MCP server and the browser take answers from each other, so either list can miss devices. After moving the folder or
 updating to a new one, change the path in the AI app too.
 
-The host that the browser runs also serves MCP over HTTP, at `http://127.0.0.1:47711/mcp` with the token (not in v1.5.4 and older). **Copy** beside
+The host that the browser runs also serves MCP over HTTP, at `http://127.0.0.1:47711/mcp` with the token (from v1.5.4). **Copy** beside
 **MCP address for AI apps** gives the settings.
 
 ## Files
