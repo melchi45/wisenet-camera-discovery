@@ -288,7 +288,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   server is turned on. Run `install-host` once after updating. See [docs/mcp-server.md](docs/mcp-server.md#use-the-address-http).
 - **Remember the account when connecting** (ROADMAP F11, [PR #120](https://github.com/melchi45/wisenet-camera-discovery/pull/120)): **Remember the account** is also in the connection card, and stays on until you turn
   it off. After a successful login the account is saved, encrypted, for that camera.
-- **Check saved accounts at the start** (ROADMAP F11): with ⚙️ → **Saved accounts** turned on, the first window after a browser start signs in once
+- **Check saved accounts at the start** (ROADMAP F11, [PR #121](https://github.com/melchi45/wisenet-camera-discovery/pull/121)): with ⚙️ → **Saved accounts** turned on, the first window after a browser start signs in once
   to every listed device with a saved account, and tells which logins no longer work. **Enter new password** opens Check devices for those.
 
 ### v1.5.4 (2026-12-29)
