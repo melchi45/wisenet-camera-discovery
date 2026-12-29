@@ -16,7 +16,7 @@ const { buildReportHtml, findDeviceDetails, findNewerFirmware, rememberDeviceDet
 
 const texts = {
   lang: 'en', title: 'Installation report', created: 'Created: now', count: 'Devices: 1', attention: 'Needs attention: 1', checksHint: 'checked', detailsHint: 'hint',
-  headers: { name: 'Name', ip: 'IP', mac: 'MAC', port: 'Port', model: 'Model', firmware: 'Firmware', serial: 'Serial', site: 'Site', checks: 'Checks', note: 'Note' },
+  headers: { name: 'Name', ip: 'IP', mac: 'MAC', port: 'Port', model: 'Model', firmware: 'Firmware', serial: 'Serial', site: 'Site', checks: 'Checks', note: 'Note', snapshot: 'Snapshot' },
 };
 const row = (over) => ({ name: 'CAM', ip: '10.0.0.1', mac: 'AA:BB:CC:00:00:01', port: '80', protocol: 'http', site: '', note: '', issues: [], ...over });
 
@@ -56,4 +56,23 @@ test('older firmware is found by comparing devices of the same model', () => {
     undefined, // never connected
     device('A', ''), // told no version
   ]), ['2.10.0_20260201', undefined, undefined, undefined, undefined, undefined]);
+});
+
+test('snapshots: a column only when there is one, and the file loads nothing from outside', () => {
+  const plain = { model: 'M', firmware: '1', serial: 'S' };
+  assert.ok(!buildReportHtml([row({ details: plain })], texts).includes('Snapshot'));
+  const html = buildReportHtml([row({ name: '"><b>', details: { ...plain, snapshot: 'data:image/jpeg;base64,AAAA' } }), row({ ip: '10.0.0.2' })], texts);
+  assert.ok(html.includes('<th>Snapshot</th>'));
+  assert.ok(html.includes('<td><img src="data:image/jpeg;base64,AAAA" alt="&#34;&#62;&#60;b&#62;"></td>'));
+  assert.ok(html.includes('img-src data:"'));
+  assert.strictEqual(html.match(/<td/g).length, 24, 'the row without one has an empty cell');
+});
+
+test('a snapshot stays when the same device is connected later, not for another device', () => {
+  const details = { model: 'M', firmware: '1', serial: 'SNAP-1' };
+  rememberDeviceDetails('10.0.9.1', '', { ...details, snapshot: 'data:1' });
+  rememberDeviceDetails('10.0.9.1', '', { ...details, firmware: '2' });
+  assert.deepStrictEqual(findDeviceDetails('10.0.9.1', ''), { ...details, firmware: '2', snapshot: 'data:1' });
+  rememberDeviceDetails('10.0.9.1', '', { ...details, serial: 'SNAP-2' });
+  assert.strictEqual(findDeviceDetails('10.0.9.1', '').snapshot, undefined);
 });

@@ -566,8 +566,8 @@ script (single executable application, `postject`).
 
 ROADMAP F15, SRS FR-2.14. The discovery reply has no model or firmware, so the report has them only for devices
 connected in this page (`rememberDeviceDetails()`), matched by MAC: after a DHCP change the IP may be another
-device. HTML rather than a PDF library: the browser prints it to PDF, and every language's font works. A
-snapshot per device waits for a test on real cameras.
+device. HTML rather than a PDF library: the browser prints it to PDF, and every language's font works.
+The snapshot came later, see "Snapshots in the installation report".
 
 ## Batch device check: why it has its own host client (2026-12-28)
 
@@ -636,3 +636,15 @@ ROADMAP F37, `src/nodejs/mcpServer.ts` and `mcpDevices.ts`; the native host star
   the replay, so the client sends `{"type":"end-of-list"}` and takes the error as the end.
 - **Device names are untrusted text in front of an AI model**: control characters out, 200 characters at most, only in data
   fields, and no tool that changes anything.
+
+## Snapshots in the installation report (2026-12-29)
+
+ROADMAP F15, window-ui SRS FR-2.14 and FR-2.15, native-https-proxy SRS FR-11.
+
+- **The host turned every body into UTF-8 text**, which destroys a JPEG without an error. An older host still does, so the page
+  goes by `bodyEncoding` in the answer, not by the bytes.
+- **Chrome ends a native host connection on a message over 1 MB**, and that would fail every other request on it too. A picture of
+  a 4K camera in base64 can be larger, hence the parts.
+- **Drawn again at 480 px instead of passed on**: the report has one picture per device in one file. It also means that only bytes
+  the browser accepts as a picture get into the report.
+- Off at first: the report is given to others, and a picture shows the site.

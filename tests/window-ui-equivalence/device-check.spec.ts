@@ -56,6 +56,17 @@ async function openAsExtension(page: Page): Promise<void> {
               }
               if (message.command !== 'httpRequest') return;
               w.hostRequests.push({ url: message.url, username: message.username, password: message.password });
+              if (message.url.includes('msubmenu=snapshot')) {
+                if (w.oldHost) {
+                  setTimeout(() => listener({ type: 'httpResponse', requestId: message.requestId, status: 200, body: '\ufffd\ufffd' }), 5);
+                  return;
+                }
+                const picture = w.testPicture as string;
+                const good = message.url.includes('10.0.0.1') && message.responseType === 'base64';
+                if (good) listener({ type: 'httpResponsePart', requestId: message.requestId, data: picture.slice(0, 400) });
+                listener({ type: 'httpResponse', requestId: message.requestId, status: good ? 200 : 404, body: good ? picture.slice(400) : '', bodyEncoding: 'base64' });
+                return;
+              }
               const reply = answer(message.url, message.password);
               if (reply === null) return;
               const body = typeof reply[1] === 'string' ? reply[1] : JSON.stringify(reply[1]);
@@ -194,4 +205,58 @@ test('TC-121: not offered on a web page, which has no native host', async ({ pag
   await openPage(page);
   await expect(page.locator('#discovery_report')).toBeVisible();
   await expect(page.locator('#discovery_check')).toBeHidden();
+});
+
+test('TC-128: snapshots are taken when asked for, made small, and shown in the report', async ({ page, context }) => {
+  await openAsExtension(page);
+  await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1920;
+    canvas.height = 1080;
+    canvas.getContext('2d')!.fillRect(0, 0, 1920, 1080);
+    (window as any).testPicture = canvas.toDataURL('image/jpeg').split(',')[1];
+  });
+  await page.locator('#discovery_check').click();
+  const asked = () => page.evaluate(() => (window as any).hostRequests.filter(({ url }: { url: string }) => url.includes('snapshot')).length);
+  const run = async () => {
+    await row(page, '10.0.0.1').locator('input').check();
+    await row(page, '10.0.0.2').locator('input').check();
+    await page.locator('#device_check_password').fill('second');
+    await page.locator('#device_check_start').click();
+    await expect(page.locator('#device_check_all')).toBeEnabled();
+  };
+
+  await run();
+  await expect(row(page, '10.0.0.1').locator('td').nth(3)).toHaveText('OK');
+  expect(await asked()).toBe(0); // off at first
+
+  await page.locator('#device_check_snapshot').check();
+  await run();
+  const picture = row(page, '10.0.0.1').locator('td').nth(11).locator('img');
+  await expect(picture).toBeVisible();
+  expect(await picture.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([480, 270]);
+  await expect(row(page, '10.0.0.2').locator('td').nth(3)).toHaveText('OK');
+  await expect(row(page, '10.0.0.2').locator('td').nth(11)).toHaveText('Not available');
+  expect(await asked()).toBe(2);
+
+  const csvWaiting = page.waitForEvent('download');
+  await page.locator('#device_check_export').click();
+  expect(readFileSync(await (await csvWaiting).path(), 'utf8').split('\r\n')[0]).toMatch(/,Network$/);
+
+  await page.evaluate(() => { (window as any).oldHost = true; });
+  await run();
+  await expect(row(page, '10.0.0.1').locator('td').nth(11)).toContainText('Run install-host');
+
+  // The picture taken before is still in the report, also under its CSP.
+  await page.keyboard.press('Escape');
+  const reportWaiting = page.waitForEvent('download');
+  await page.locator('#discovery_report').click();
+  const file = await (await reportWaiting).path();
+  const report = await context.newPage();
+  await report.setContent(readFileSync(file, 'utf8'));
+  await expect(report.locator('thead th').last()).toHaveText('Snapshot');
+  await expect(report.locator('tbody img')).toHaveCount(1);
+  expect(await report.locator('tbody img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480);
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
+  expect(stored).not.toContain('data:image');
 });

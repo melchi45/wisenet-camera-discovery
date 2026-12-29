@@ -319,6 +319,8 @@ export const id: Record<MessageKey, string> = {
   'check.hint': 'Masuk ke semua perangkat yang dipilih dengan akun ini. Kata sandi tidak disimpan dan tidak ada pengaturan perangkat yang diubah.',
   'check.start': 'Periksa',
   'check.selectAll': 'Pilih semua',
+  'check.snapshot': 'Snapshot',
+  'check.snapshotTitle': 'Juga mengambil gambar dari setiap perangkat yang dipilih. Gambar itu ditampilkan di laporan instalasi.',
   'check.result': 'Hasil',
   'check.storage': 'Penyimpanan',
   'check.recording': 'Pengaturan perekaman (normal / peristiwa)',

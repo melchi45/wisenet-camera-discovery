@@ -319,6 +319,8 @@ export const nl: Record<MessageKey, string> = {
   'check.hint': 'Meldt zich met dit account aan bij alle geselecteerde apparaten. Het wachtwoord wordt niet opgeslagen en er worden geen apparaatinstellingen gewijzigd.',
   'check.start': 'Controleren',
   'check.selectAll': 'Alles selecteren',
+  'check.snapshot': 'Momentopname',
+  'check.snapshotTitle': 'Maakt ook een foto van elk geselecteerd apparaat. Het installatierapport toont die dan.',
   'check.result': 'Resultaat',
   'check.storage': 'Opslag',
   'check.recording': 'Opname-instelling (normaal / gebeurtenis)',

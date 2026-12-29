@@ -16,6 +16,7 @@
 | 1.0 | 2026-08-26 | Youngho Kim | Initial SRS for the native-host HTTPS proxy feature. |
 | 1.1 | 2026-08-28 | Youngho Kim | Added Title/Abstract/Author/Milestone/History metadata. |
 | 1.2 | 2026-12-29 | Youngho Kim | FR-4, NFR-1: HTTP devices log in through the host too, with the checkbox off (window-ui SRS FR-4.13). |
+| 1.3 | 2026-12-29 | Youngho Kim | Added FR-11: `responseType: "base64"` for pictures (window-ui SRS FR-2.15). |
 
 ## Functional requirements
 
@@ -64,7 +65,8 @@ Extension → host (new command, alongside the existing `start`/`broadcast`/`sto
   "headers": { "Accept": "application/json" },
   "body": "string, optional — request body for POST",
   "username": "string, optional — used only if the device challenges with 401 Digest",
-  "password": "string, optional"
+  "password": "string, optional",
+  "responseType": "\"base64\", optional — the response is a picture (FR-11)"
 }
 ```
 
@@ -75,6 +77,15 @@ Host → extension:
 ```
 ```json
 { "type": "httpError", "requestId": "...", "message": "..." }
+```
+
+- **FR-11** (v1.3): with `responseType: "base64"` the body comes as base64 and the answer has `bodyEncoding: "base64"`. Chrome ends
+  the connection on a message over 1 MB, so a larger body comes first in `httpResponsePart` messages of 512 KB, in order; the
+  `httpResponse` has the rest and the status. Over 16 MB the answer is `httpError`. An older host ignores the field and answers
+  without `bodyEncoding`, which is how the page tells. Without the field nothing changed.
+
+```json
+{ "type": "httpResponsePart", "requestId": "...", "data": "base64" }
 ```
 
 `requestId` is how `src/common/scripts/nativeSunapiClient.ts` matches an async response back to
@@ -215,7 +226,7 @@ SunapiError` / `error instanceof RTSPOverWebSocketBaseError` branches (its big `
   is expected to keep sending frames continuously; a stalled-but-still-open connection is expected
   to eventually surface as a player-level error through the vendored library's own RTSP-level
   keepalive/timeout handling, not this transport layer.
-- Binary frames are base64-encoded end-to-end (both `httpRequest` bodies, which are text, and now
+- Binary frames are base64-encoded end-to-end (both `httpRequest` bodies, which are text unless FR-11 applies, and now
   `wsSend`/`wsMessage`, which are binary RTP/RTSP data) — acceptable overhead (~33%) for SUNAPI
   REST calls and typical camera stream bitrates; not evaluated against very high bitrate/high
   channel-count scenarios.

@@ -319,6 +319,8 @@ export const zhTW: Record<MessageKey, string> = {
   'check.hint': '使用此帳號登入所有選取的裝置。不會儲存密碼，也不會變更裝置設定。',
   'check.start': '檢查',
   'check.selectAll': '全選',
+  'check.snapshot': '快照',
+  'check.snapshotTitle': '同時從每台選取的裝置取得一張圖片，並顯示在安裝報告中。',
   'check.result': '結果',
   'check.storage': '儲存裝置',
   'check.recording': '錄影設定（一般 / 事件）',

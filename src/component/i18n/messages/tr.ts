@@ -319,6 +319,8 @@ export const tr: Record<MessageKey, string> = {
   'check.hint': 'Seçilen tüm cihazlarda bu hesapla oturum açar. Parola kaydedilmez ve hiçbir cihaz ayarı değiştirilmez.',
   'check.start': 'Denetle',
   'check.selectAll': 'Tümünü seç',
+  'check.snapshot': 'Anlık görüntü',
+  'check.snapshotTitle': 'Seçilen her cihazdan bir görüntü de alır. Kurulum raporu bunu gösterir.',
   'check.result': 'Sonuç',
   'check.storage': 'Depolama',
   'check.recording': 'Kayıt ayarı (normal / olay)',

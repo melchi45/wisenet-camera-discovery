@@ -416,6 +416,7 @@ function saveInstallationReport(): void {
       name: t('device.name'), ip: t('list.ipAddress'), mac: t('list.macAddress'), port: t('connection.port'),
       model: t('device.model'), firmware: t('device.firmware'), serial: t('device.serial'),
       site: t('saved.site'), checks: t('report.checks'), note: t('saved.note'),
+      snapshot: t('check.snapshot'),
     },
   });
   downloadText(fileName('wisenet-report', 'html', now), html, 'text/html');

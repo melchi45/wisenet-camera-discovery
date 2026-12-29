@@ -319,6 +319,8 @@ export const de: Record<MessageKey, string> = {
   'check.hint': 'Meldet sich mit diesem Konto an allen ausgewählten Geräten an. Das Passwort wird nicht gespeichert, und es werden keine Geräteeinstellungen geändert.',
   'check.start': 'Prüfen',
   'check.selectAll': 'Alle auswählen',
+  'check.snapshot': 'Schnappschuss',
+  'check.snapshotTitle': 'Nimmt auch ein Bild von jedem ausgewählten Gerät auf. Der Installationsbericht zeigt es dann an.',
   'check.result': 'Ergebnis',
   'check.storage': 'Speicher',
   'check.recording': 'Aufnahmeeinstellung (normal / Ereignis)',

@@ -319,6 +319,8 @@ export const ja: Record<MessageKey, string> = {
   'check.hint': '選択したすべてのデバイスにこのアカウントでログインします。パスワードは保存されず、デバイスの設定も変更されません。',
   'check.start': '点検',
   'check.selectAll': 'すべて選択',
+  'check.snapshot': 'スナップショット',
+  'check.snapshotTitle': '選択したすべてのデバイスから画像も取得します。設置レポートに表示されます。',
   'check.result': '結果',
   'check.storage': 'ストレージ',
   'check.recording': '録画設定（通常 / イベント）',

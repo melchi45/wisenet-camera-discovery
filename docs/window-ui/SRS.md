@@ -175,6 +175,7 @@
 | 3.31 | 2026-12-29 | Youngho Kim | FR-12.11: the section can copy the MCP settings (ROADMAP F37), see `docs/local-ws-discovery-server/SRS.md` FR-4.5. |
 | 3.32 | 2026-12-29 | Youngho Kim | Added FR-4.13: in the extension an HTTP device logs in through the native host. FR-2.18: a tile counts as playing from its first picture. Both found on real devices. |
 | 3.33 | 2026-12-29 | Youngho Kim | Added FR-5.5: channel grid in the video panel, several channels of the connected camera at once (ROADMAP F38). It replaces the dialog of FR-5.4. FR-2.10: the wide layout also while the grid shows. |
+| 3.34 | 2026-12-29 | Youngho Kim | FR-2.15: optional snapshot of every checked device; FR-2.14 shows it in the report (ROADMAP F15). |
 
 ## Conventions
 
@@ -321,7 +322,9 @@
     - **Older firmware than the same model here**: a device of the same model in the same report runs a newer one,
       compared number by number. Released versions are not known to the page.
     - No grade. A line under the table names the checks and says that an empty cell does not mean secure.
-  - Never credentials. No snapshot yet (ROADMAP F15).
+  - **Snapshot** (v3.34): a column with a picture, for devices checked with **Snapshot** (FR-2.15) while the page was open. No
+    column when there is none. The pictures are inside the file; its CSP allows images from `data:` only.
+  - Never credentials.
 - **FR-2.15** (v3.24, extension only): **Batch device check.** `#discovery_check` opens a dialog with the visible rows
   (as FR-2.11). The user selects devices, types one user name and password, and gets a table: result, model, firmware,
   serial number, storage, recording setup, clock.
@@ -341,6 +344,13 @@
     device's sync type.
   - The password is kept only in its field while the dialog is open. The answer to `storageinfo` has a network
     storage's account in it: only the fields above are read, and no answer is logged.
+  - **Snapshot** (v3.34, ROADMAP F15): `#device_check_snapshot`, off at first, because a picture shows the site to everyone who
+    gets the report. `video.cgi?msubmenu=snapshot&action=view` goes last, only to a device whose login worked, with 10 s of its own.
+    - The page draws it again at most 480 px wide (JPEG) and keeps only that, in memory. Never stored. It stays when the same
+      device (serial number) is connected later in the page, and a failed new one does not remove it.
+    - The last column shows it, or "Not available" / "No answer". A native host registered from an older folder can't pass pictures
+      on: the cell says to run `install-host`. A multi-channel camera gives the picture it chooses; no channel is asked for.
+    - Not in the CSV.
   - **Export CSV**: `wisenet-device-check-YYYYMMDD-HHmmss.csv`, the checked devices with their MAC; cell rules of FR-2.11.
 - **FR-2.16** (v3.26, extension only): **Network test.** `#device_check_network` in the FR-2.15 dialog tests the selected
   devices without a login, so no password is needed and they stay selected.

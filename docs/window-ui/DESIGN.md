@@ -176,6 +176,7 @@
 | 2.59 | 2026-12-29 | Youngho Kim | SRS.md v3.31 (FR-12.11): `localDiscoveryServerSettings.ts` gains `buildMcpConfig()` and a copy button. |
 | 2.60 | 2026-12-29 | Youngho Kim | SRS.md v3.32: new `modules/sunapiLogin.ts` (`loginToDevice()`, FR-4.13) chooses the SUNAPI client for `device.ts` and `multiViewDialog.ts`; the caller keeps the native client in a slot, so that it can close it. `setupTilePlayer()` also takes a `timestamp` handler (FR-2.18). |
 | 2.61 | 2026-12-29 | Youngho Kim | SRS.md v3.33 (FR-5.5): new `modules/channelGrid.ts`; see "FR-5.5: Channel grid". `playerEvents.ts`: `registerPlayer()`, and the shared controls follow the selected player only. `multiViewDialog.ts` lost the channels; `LoginTurns` and `pickFullProfile()` in `multiView.ts`. `device.ts`: `applyChannelCapabilities()`. |
+| 2.62 | 2026-12-29 | Youngho Kim | SRS.md v3.34: new `modules/snapshot.ts` (`shrinkPicture()`); `nativeHttp.ts` `getBinary()`; `checkDevice()` takes an optional `TakeSnapshot`; `installationReport.ts` keeps the picture with the device details. |
 
 ## `src/shared-v2/` module structure
 
@@ -203,6 +204,7 @@ src/shared-v2/
     deviceCheck.ts               (FR-2.15 — batch device check: requests, parsing, parallel runs)
     deviceCheckDialog.ts         (FR-2.15 — its dialog)
     nativeHttp.ts                (FR-2.15 — requests through the native host, for many devices)
+    snapshot.ts                  (FR-2.15 — makes a device's picture small for the report)
     discovery.ts                 (FR-2.1-FR-2.5 — table + topology; satisfies docs/star-topology/'s
                                 SRS too, reimplemented fresh, not copied)
     dynamicLayout.ts              (FR-2.6, src/shared-v2/-only — see "FR-2.6: Dynamic split layout"

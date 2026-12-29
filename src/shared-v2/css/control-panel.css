@@ -538,6 +538,16 @@
   background: var(--surface);
 }
 
+/* FR-2.15 */
+#device_check_form label {
+  align-self: center;
+}
+
+#device_check_table td img {
+  display: block;
+  width: 160px;
+}
+
 /* FR-2.13: saved devices. */
 .discovery-flag-site,
 .discovery-flag-not-found {

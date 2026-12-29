@@ -319,6 +319,8 @@ export const it: Record<MessageKey, string> = {
   'check.hint': 'Accede a tutti i dispositivi selezionati con questo account. La password non viene salvata e nessuna impostazione dei dispositivi viene modificata.',
   'check.start': 'Controlla',
   'check.selectAll': 'Seleziona tutto',
+  'check.snapshot': 'Istantanea',
+  'check.snapshotTitle': "Acquisisce anche un'immagine da ogni dispositivo selezionato. Il rapporto di installazione la mostra.",
   'check.result': 'Risultato',
   'check.storage': 'Archiviazione',
   'check.recording': 'Impostazioni di registrazione (normale / evento)',

@@ -123,3 +123,17 @@ test('after Stop no other device is asked', async () => {
   assert.strictEqual(asked, MAX_PARALLEL);
   assert.deepStrictEqual([...results.values()], Array(8).fill('stopped'));
 });
+
+test('snapshot: only when asked for, after a login that worked, and its failure fails nothing else', async () => {
+  const answers = { [DEVICE_INFO_URI]: ok(INFO), [STORAGE_URI]: ok(STORAGE), [RECORDING_URI]: ok(RECORDING), [DATE_URI]: ok('{}') };
+  const request = async (_target, uri) => answers[uri];
+  assert.ok(!('snapshot' in (await checkDevice(target('10.0.0.1'), request)).readings));
+
+  let taken = 0;
+  const take = async () => { taken++; return { state: 'oldHost' }; };
+  const result = await checkDevice(target('10.0.0.1'), request, 1000, take);
+  assert.deepStrictEqual(result.readings.snapshot, { state: 'oldHost' });
+  assert.strictEqual(result.readings.storage.state, 'ok');
+  assert.deepStrictEqual(await checkDevice(target('10.0.0.1'), async () => ({ status: 401, body: '' }), 1000, take), { state: 'login' });
+  assert.strictEqual(taken, 1, 'no second login attempt');
+});

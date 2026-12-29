@@ -319,6 +319,8 @@ export const fr: Record<MessageKey, string> = {
   'check.hint': "Se connecte à tous les appareils sélectionnés avec ce compte. Le mot de passe n'est pas enregistré et aucun réglage des appareils n'est modifié.",
   'check.start': 'Vérifier',
   'check.selectAll': 'Tout sélectionner',
+  'check.snapshot': 'Instantané',
+  'check.snapshotTitle': "Prend aussi une image de chaque appareil sélectionné. Le rapport d'installation l'affiche ensuite.",
   'check.result': 'Résultat',
   'check.storage': 'Stockage',
   'check.recording': "Configuration d'enregistrement (normal / événement)",
