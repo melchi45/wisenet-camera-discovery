@@ -17,6 +17,7 @@ const { McpDevices, forModel } = require('./mcpDevices');
 const { McpWatch } = require('./mcpWatch');
 const { McpEvents, EXTENSION } = require('./mcpEvents');
 const { CHANGE_TYPES } = require('./deviceChanges');
+const { readLocalServer } = require('./localServerFile');
 
 const MODERN = '2026-07-28';
 /** Newest first: offered to a client that asks for an unknown version. */
@@ -247,7 +248,7 @@ function createMcpHandler(source: Source, watch: Watch, version: string, send: (
 /** Serves stdin/stdout until the client closes stdin. */
 function runMcpServer(version: string, options: McpDevicesOptions = {}): void {
   const port = Number(process.env.WISENET_DISCOVERY_PORT);
-  const source = new McpDevices({ token: process.env.WISENET_DISCOVERY_TOKEN, port: Number.isInteger(port) && port > 0 && port < 65536 ? port : undefined, ...options });
+  const source = new McpDevices({ token: process.env.WISENET_DISCOVERY_TOKEN, port: Number.isInteger(port) && port > 0 && port < 65536 ? port : undefined, localServer: readLocalServer, ...options });
   const watch = new McpWatch(() => source.scan(), forModel);
   const handle = createMcpHandler(source, watch, version, (message) => process.stdout.write(JSON.stringify(message) + '\n'));
   const lines = require('readline').createInterface({ input: process.stdin });

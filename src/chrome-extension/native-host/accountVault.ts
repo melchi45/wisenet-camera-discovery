@@ -8,8 +8,8 @@
 
 const crypto = require('crypto');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const { dataFolder } = require('../../nodejs/localServerFile');
 
 const KEY_BYTES = 32;
 const IV_BYTES = 12;
@@ -19,13 +19,8 @@ const VERSION = 'v1.';
 
 export type Account = { username: string; password: string };
 
-/** In the user's own folder, not beside the program: an update replaces that. */
 function keyFile(): string {
-  const home = os.homedir();
-  const base = process.platform === 'win32' ? process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local')
-    : process.platform === 'darwin' ? path.join(home, 'Library', 'Application Support')
-      : process.env.XDG_DATA_HOME || path.join(home, '.local', 'share');
-  return path.join(base, 'WisenetIPInstaller', 'account-key');
+  return path.join(dataFolder(), 'account-key');
 }
 
 function readKey(file: string): Buffer | null {

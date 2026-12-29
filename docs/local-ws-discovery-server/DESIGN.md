@@ -16,6 +16,7 @@
 | 1.0 | 2026-12-23 | Youngho Kim | Initial design. |
 | 1.1 | 2026-12-23 | Youngho Kim | Pages client (window-ui FR-1.7); Windows port-block reservation note under "Port conflicts"; Open item narrowed to the real https page. |
 | 1.2 | 2026-12-29 | Youngho Kim | `mcpCommand()` in the host: the extension cannot find out where the host is installed, so the host says it (SRS FR-1.2, FR-4.5). |
+| 1.3 | 2026-12-29 | Youngho Kim | "File for MCP servers" (SRS FR-6). |
 
 ## Data flow
 
@@ -36,6 +37,7 @@ service worker would add a hop and tie delivery to service-worker suspension.
 | `src/chrome-extension/native-host/wisenet-udp-host.ts` | "Local WebSocket discovery server" section: `startDiscoveryServer()`, `stopDiscoveryServer()`, `checkDiscoveryClient()`, device cache, fan-out from the UDP `message` handler. Kept in the same file so `scripts/build.js`'s single-file host copy needs no change. |
 | `src/chrome-extension/background.ts` | Reads the setting, sends start/stop, records status. Wraps `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop`. |
 | `src/shared-v2/modules/localDiscoveryServerSettings.ts` | Settings section, mounted from `debugPanels.ts` after `mountSettingsForm()`. |
+| `src/nodejs/localServerFile.ts` | Writes, reads and removes the file for MCP servers (SRS FR-6). In `src/nodejs/`, because the npm package's MCP server reads it too. |
 | `src/component/settings-dashboard/settings-dashboard.css` | `.sd-settings-section` and friends. |
 | `tests/unit/native-host-discovery-server.test.js` | Spawns the real host; TC-LDS-1..8, TC-LDS-15. |
 
@@ -85,6 +87,19 @@ server is not an anonymous LAN-recon endpoint.
 
 The token travels in the query string. That is acceptable on loopback (nothing logs it in
 between); it would not be for a remote server.
+
+## File for MCP servers
+
+An AI app starts the MCP server, so the extension cannot hand it the token, and the user had to copy it. The host now leaves port and
+token in a file of the user (SRS FR-6).
+
+- **What it changes in the security model**: nothing for web pages, which cannot read files. A program of the same user can read the
+  token, but such a program is no attacker here (see above), and could already read it in the AI app's settings.
+- **Not a new token made by the MCP server**: the token is what the extension's server accepts, so both sides need the same one.
+- **The environment variable wins over the file**, so existing registrations behave as before. After **Regenerate** they still need the
+  new token, or can drop the variable.
+- **Two browsers with different ports**: the file has the one that started last. When that one stops, the file is gone although the
+  other still runs; the MCP server then sends its own broadcast. Restarting the other's server writes it again.
 
 ## Port conflicts
 

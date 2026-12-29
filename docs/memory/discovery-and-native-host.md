@@ -664,3 +664,14 @@ ROADMAP F39, `src/nodejs/deviceChanges.ts`, `mcpWatch.ts` and `mcpEvents.ts`.
 - **The watch is in the MCP process, not in the extension's host**: it needs no new command there, and works with the browser closed.
 - **Events are SEP-3415 only for clients of MCP 2026-07-28.** `events/stream` has no reply until it is cancelled. Checked with the official
   `@modelcontextprotocol/client` 2.6 (`ext/events`), push and poll.
+
+## Token file: found by the MCP server itself (2026-12-29)
+
+ROADMAP F37, local-ws-discovery-server SRS FR-6, `src/nodejs/localServerFile.ts`.
+
+- **The MCP server cannot make a token**: it is what the extension's server accepts. So the host leaves port and token in a user file.
+- **Read before each use, not at the start**: an AI app starts the MCP server once per session, often before the browser.
+- **Removed only by the host that wrote it.** Chrome and Edge each have a host, and the second one must not take away the first one's file.
+- **Tests that start the local server or an MCP server need `tests/unit/temp-home.js`.** Otherwise they replace the developer's own
+  file, or find the developer's running extension and its cameras.
+- ⚙️ **Copy** still puts the token into the settings: the page cannot tell whether the MCP program that will run is new enough.

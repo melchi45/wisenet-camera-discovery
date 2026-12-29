@@ -279,6 +279,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
   port, protocol, subnet mask, gateway or password state. AI apps with MCP events can subscribe and are told by themselves. The Node.js server's
   webhook also reports changed settings (`device.changed`).
 - **Nine cameras at once** (ROADMAP F5, [PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)): the 2×2 view can switch to **3×3**, and its window is now as large as the screen height allows.
+- **No token to copy for AI apps** (ROADMAP F37): the MCP server finds the extension's local server by itself, also after **Regenerate** or with another
+  port. Existing registrations with a token keep working. Run `install-host` again if you registered it from another folder.
 
 ### v1.5.4 (2026-12-29)
 
@@ -687,10 +689,11 @@ An AI app such as Claude can list the discovered cameras, look one up, search ag
 the app starts the server itself, from a command that you register once. For Claude Code, in PowerShell or bash:
 
 ```powershell
-claude mcp add wisenet --env WISENET_DISCOVERY_TOKEN=<token> '--' node "<folder>\native-host\wisenet-udp-host.js" --mcp
+claude mcp add wisenet '--' node "<folder>\native-host\wisenet-udp-host.js" --mcp
 ```
 
-The token is in the extension's window: ⚙️ → **Local WebSocket discovery server** → **Enable server**. Open a new Claude session afterwards.
+In the extension's window turn on ⚙️ → **Local WebSocket discovery server** → **Enable server**; the MCP server finds it by itself (up to
+v1.5.4 it [needs the token](docs/mcp-server.md#settings)). Open a new Claude session afterwards.
 
 Other AI apps, all tools, privacy and troubleshooting: **[docs/mcp-server.md](docs/mcp-server.md)**. What comes next:
 [MCP server roadmap](#mcp-server-roadmap-planned).
