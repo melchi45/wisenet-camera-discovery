@@ -370,4 +370,9 @@ export const tr: Record<MessageKey, string> = {
   'multi.channels': 'Birden çok kanal',
   'multi.channelsTitle': 'Bu kameranın birden çok kanalını aynı anda gösterir',
   'multi.channelCount': 'Gösterilen kanallar: {count} / {listed}',
+
+  'settings.lds.mcp': 'Yapay zekâ uygulamaları için MCP ayarları',
+  'settings.lds.mcpOff': 'Önce sunucuyu açın. Bir yapay zekâ uygulaması ardından bulunan kameraların listesini okuyabilir (MCP).',
+  'settings.lds.mcpHint': 'Program yolunu ve belirteci JSON olarak kopyalar. Yapay zekâ uygulamanızın MCP ayarlarına yapıştırın. Belirteci yeniden oluşturduktan veya yeni bir klasöre güncelledikten sonra yeniden kopyalayın.',
+  'settings.lds.mcpCopied': 'Kopyalandı. Belirteci içerir: yalnızca kendi yapay zekâ uygulamanıza yapıştırın.',
 };

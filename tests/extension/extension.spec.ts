@@ -2,7 +2,7 @@
 // in order; each leaves discovery running.
 
 import { test, expect, Page, Worker } from '@playwright/test';
-import { execFileSync } from 'child_process';
+import { execFileSync, spawn } from 'child_process';
 import fs from 'fs';
 import http from 'http';
 import https from 'https';
@@ -136,11 +136,26 @@ function askLocalServer(query: string, headers: Record<string, string> = {}): Pr
   });
 }
 
+/** Starts an MCP server from the copied settings, as an AI app does. */
+function askMcpServer(settings: string): Promise<any> {
+  const { command, args, env } = JSON.parse(settings).mcpServers.wisenet;
+  const child = spawn(command, args, { env: { ...process.env, ...env } });
+  return new Promise((resolve, reject) => {
+    child.on('error', reject);
+    child.on('exit', (code) => reject(new Error(`exited with ${code}`)));
+    child.stdout.on('data', (line) => resolve(JSON.parse(line.toString()).result.structuredContent));
+    child.stdin.write('{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_devices"}}\n');
+  }).finally(() => child.kill());
+}
+
 test('TC-EXT-4: the local WebSocket server follows its setting', async () => {
   expect(await askLocalServer('')).toBe('ECONNREFUSED'); // off by default
 
   const page = await browser.openWindow();
   await openSettings(page);
+  const mcp = page.locator('#settings_lds_mcp_copy');
+  await expect(mcp).toBeDisabled();
+  await expect(page.locator('#settings_lds_mcp_hint')).toContainText('Turn the server on first');
   await page.locator('#settings_lds_port').fill(String(WS_PORT));
   await page.locator('#settings_lds_port').dispatchEvent('change');
   await page.locator('#settings_lds_enabled').check();
@@ -154,7 +169,18 @@ test('TC-EXT-4: the local WebSocket server follows its setting', async () => {
   expect(await askLocalServer('')).toBe('HTTP 401');
   expect(await askLocalServer(`?token=${token}`, { Origin: 'https://example.com' })).toBe('HTTP 403');
 
+  // The page's own clipboard call, without the browser's permission question.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { (window as any).copied = text; } } });
+  });
+  await mcp.click();
+  await expect(page.locator('#settings_lds_mcp_hint')).toContainText('Copied');
+  const answer = await askMcpServer(await page.evaluate(() => (window as any).copied));
+  expect(answer.source).toBe('browser extension');
+  expect(answer.devices[0].name).toBe('XNV-TEST');
+
   await page.locator('#settings_lds_enabled').uncheck();
+  await expect(mcp).toBeDisabled();
   await expect.poll(() => askLocalServer('')).toBe('ECONNREFUSED');
   await page.close();
 });

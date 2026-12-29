@@ -370,4 +370,9 @@ export const zhCN: Record<MessageKey, string> = {
   'multi.channels': '多个通道',
   'multi.channelsTitle': '同时显示此摄像机的多个通道',
   'multi.channelCount': '正在显示的通道：{count} / {listed}',
+
+  'settings.lds.mcp': 'AI 应用的 MCP 设置',
+  'settings.lds.mcpOff': '请先开启服务器。之后 AI 应用即可读取已发现的摄像机列表 (MCP)。',
+  'settings.lds.mcpHint': '将程序路径和令牌复制为 JSON。请粘贴到 AI 应用的 MCP 设置中。重新生成令牌或更新到新文件夹后，请重新复制。',
+  'settings.lds.mcpCopied': '已复制。其中包含令牌，请只粘贴到您的 AI 应用中。',
 };

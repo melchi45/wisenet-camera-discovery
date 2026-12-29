@@ -370,4 +370,9 @@ export const hi: Record<MessageKey, string> = {
   'multi.channels': 'कई चैनल',
   'multi.channelsTitle': 'इस कैमरे के कई चैनल एक साथ दिखाता है',
   'multi.channelCount': 'दिखाए गए चैनल: {count} / {listed}',
+
+  'settings.lds.mcp': 'AI ऐप के लिए MCP सेटिंग',
+  'settings.lds.mcpOff': 'पहले सर्वर चालू करें। इसके बाद AI ऐप खोजे गए कैमरों की सूची पढ़ सकता है (MCP)।',
+  'settings.lds.mcpHint': 'प्रोग्राम का पथ और टोकन JSON के रूप में कॉपी करता है। इसे अपने AI ऐप की MCP सेटिंग में पेस्ट करें। नया टोकन बनाने या नए फ़ोल्डर में अपडेट करने के बाद फिर से कॉपी करें।',
+  'settings.lds.mcpCopied': 'कॉपी हो गया। इसमें टोकन है: इसे केवल अपने AI ऐप में पेस्ट करें।',
 };

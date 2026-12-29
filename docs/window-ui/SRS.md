@@ -172,6 +172,7 @@
 | 3.28 | 2026-12-29 | Youngho Kim | Added FR-2.18: multi-camera view, 2×2 (ROADMAP F5). |
 | 3.29 | 2026-12-29 | Youngho Kim | FR-2.18: pages of four cameras. |
 | 3.30 | 2026-12-29 | Youngho Kim | Added FR-5.4: several channels of the connected camera at once (ROADMAP F36). |
+| 3.31 | 2026-12-29 | Youngho Kim | FR-12.11: the section can copy the MCP settings (ROADMAP F37), see `docs/local-ws-discovery-server/SRS.md` FR-4.5. |
 
 ## Conventions
 

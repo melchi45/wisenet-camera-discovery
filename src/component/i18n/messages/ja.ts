@@ -370,4 +370,9 @@ export const ja: Record<MessageKey, string> = {
   'multi.channels': '複数チャンネル',
   'multi.channelsTitle': 'このカメラの複数のチャンネルを同時に表示します',
   'multi.channelCount': '表示中のチャンネル: {count} / {listed}',
+
+  'settings.lds.mcp': 'AI アプリ用の MCP 設定',
+  'settings.lds.mcpOff': '先にサーバーをオンにしてください。AI アプリが検出済みカメラの一覧を読み取れるようになります (MCP)。',
+  'settings.lds.mcpHint': 'プログラムのパスとトークンを JSON でコピーします。AI アプリの MCP 設定に貼り付けてください。トークンの再生成後や新しいフォルダーへの更新後は、もう一度コピーしてください。',
+  'settings.lds.mcpCopied': 'コピーしました。トークンが含まれているため、お使いの AI アプリにだけ貼り付けてください。',
 };

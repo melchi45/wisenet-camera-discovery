@@ -370,4 +370,9 @@ export const de: Record<MessageKey, string> = {
   'multi.channels': 'Mehrere Kanäle',
   'multi.channelsTitle': 'Zeigt mehrere Kanäle dieser Kamera gleichzeitig',
   'multi.channelCount': 'Angezeigte Kanäle: {count} von {listed} ausgewählten',
+
+  'settings.lds.mcp': 'MCP-Einstellungen für KI-Apps',
+  'settings.lds.mcpOff': 'Schalten Sie zuerst den Server ein. Eine KI-App kann dann die Liste der gefundenen Kameras lesen (MCP).',
+  'settings.lds.mcpHint': 'Kopiert den Programmpfad und das Token als JSON. Fügen Sie es in die MCP-Einstellungen Ihrer KI-App ein. Kopieren Sie es erneut, wenn das Token neu erzeugt oder in einen neuen Ordner aktualisiert wurde.',
+  'settings.lds.mcpCopied': 'Kopiert. Es enthält das Token: Fügen Sie es nur in Ihre KI-App ein.',
 };

@@ -74,6 +74,16 @@ export function describeLocalDiscoveryServerStatus(status: any, enabled: boolean
   }
 }
 
+/** What an AI app's MCP settings need to start the native host with the token
+ *  of this server (ROADMAP F37), or null while the host has not said where it is. */
+export function buildMcpConfig(status: any, token: string): string | null {
+  const { command, args } = status?.mcp ?? {};
+  if (status?.state !== 'running' || token === '' || typeof command !== 'string' || !Array.isArray(args)) return null;
+  const env: Record<string, string> = { WISENET_DISCOVERY_TOKEN: token };
+  if (status.port !== DEFAULT_PORT) env.WISENET_DISCOVERY_PORT = String(status.port);
+  return JSON.stringify({ mcpServers: { wisenet: { command, args, env } } }, null, 2);
+}
+
 function makeRow(labelKey: MessageKey, input: HTMLElement, inputId: string): HTMLDivElement {
   const row = document.createElement('div');
   row.className = 'sd-settings-row';
@@ -137,6 +147,15 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   statusText.id = 'settings_lds_status';
   statusText.className = 'sd-settings-status';
 
+  const mcpButton = document.createElement('button');
+  mcpButton.type = 'button';
+  mcpButton.id = 'settings_lds_mcp_copy';
+  translateElement(mcpButton, 'settings.lds.copy');
+  const mcpHint = document.createElement('p');
+  mcpHint.id = 'settings_lds_mcp_hint';
+  mcpHint.className = 'sd-settings-hint';
+  mcpHint.setAttribute('role', 'status');
+
   const hint = document.createElement('p');
   hint.className = 'sd-settings-hint';
   translateElement(hint, 'settings.lds.hint');
@@ -149,6 +168,8 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     makeRow('settings.lds.token', tokenControls, tokenInput.id),
     statusText,
     hint,
+    makeRow('settings.lds.mcp', mcpButton, mcpButton.id),
+    mcpHint,
   );
   container.append(section);
 
@@ -161,6 +182,9 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     originsInput.value = current.allowedOrigins.join('\n');
     tokenInput.value = current.token;
     statusText.textContent = t('settings.lds.status', { status: describeLocalDiscoveryServerStatus(lastStatus, current.enabled) });
+    const running = current.enabled && lastStatus?.state === 'running';
+    mcpButton.disabled = !running || buildMcpConfig(lastStatus, current.token) === null;
+    mcpHint.textContent = t(!running ? 'settings.lds.mcpOff' : mcpButton.disabled ? 'network.oldHost' : 'settings.lds.mcpHint');
   }
 
   function save(next: LocalDiscoveryServerSettings): void {
@@ -193,6 +217,14 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     if (current.token !== '' && navigator.clipboard) {
       navigator.clipboard.writeText(current.token).catch(() => { /* clipboard denied; the field is selectable */ });
     }
+  });
+
+  mcpButton.addEventListener('click', () => {
+    const config = buildMcpConfig(lastStatus, current.token);
+    if (config === null || !navigator.clipboard) return;
+    navigator.clipboard.writeText(config).then(() => {
+      mcpHint.textContent = t('settings.lds.mcpCopied');
+    }).catch(() => { /* clipboard denied */ });
   });
 
   chrome.storage.local.get({ [SETTING_KEY]: null }, (data: any) => {

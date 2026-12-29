@@ -370,4 +370,9 @@ export const ptBR: Record<MessageKey, string> = {
   'multi.channels': 'Vários canais',
   'multi.channelsTitle': 'Mostra ao mesmo tempo vários canais desta câmera',
   'multi.channelCount': 'Canais exibidos: {count} de {listed} selecionados',
+
+  'settings.lds.mcp': 'Configurações MCP para apps de IA',
+  'settings.lds.mcpOff': 'Ative o servidor primeiro. Depois, um app de IA poderá ler a lista de câmeras encontradas (MCP).',
+  'settings.lds.mcpHint': 'Copia o caminho do programa e o token como JSON. Cole nas configurações MCP do seu app de IA. Copie de novo depois de gerar outro token ou atualizar para outra pasta.',
+  'settings.lds.mcpCopied': 'Copiado. Contém o token: cole somente no seu app de IA.',
 };

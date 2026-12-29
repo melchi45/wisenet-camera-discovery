@@ -370,4 +370,9 @@ export const zhTW: Record<MessageKey, string> = {
   'multi.channels': '多個頻道',
   'multi.channelsTitle': '同時顯示此攝影機的多個頻道',
   'multi.channelCount': '正在顯示的頻道：{count} / {listed}',
+
+  'settings.lds.mcp': 'AI 應用程式的 MCP 設定',
+  'settings.lds.mcpOff': '請先開啟伺服器。之後 AI 應用程式即可讀取已探索到的攝影機清單 (MCP)。',
+  'settings.lds.mcpHint': '將程式路徑和權杖複製為 JSON。請貼到 AI 應用程式的 MCP 設定中。重新產生權杖或更新到新資料夾後，請重新複製。',
+  'settings.lds.mcpCopied': '已複製。其中包含權杖，請只貼到您的 AI 應用程式中。',
 };

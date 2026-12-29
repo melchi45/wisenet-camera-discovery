@@ -195,13 +195,12 @@ which, and what happens to the extension and the web demo.
 ### F37. MCP server for the discovered cameras
 
 Done: a read-only MCP server on stdio with `list_devices`, `get_device` and `discover_devices`, in the native host (`--mcp`) and
-the npm package (`wisenet-discover --mcp`). Setup and limits:
+the npm package (`wisenet-discover --mcp`); ⚙️ Settings copies the settings for the AI app. Setup and limits:
 [native-host/README.md](src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps). Open:
 
 - Model, firmware, storage and recording setup. They need a login; passwords are not stored (F11) and should not pass through
   an AI chat. Possible: give the results of the last batch check (SRS FR-2.15).
 - HTTP on the local server's port, for apps that can't start a program. Undecided: whether there is demand.
-- An easier setup: today the path and the token are copied by hand.
 
 ## Maintenance
 

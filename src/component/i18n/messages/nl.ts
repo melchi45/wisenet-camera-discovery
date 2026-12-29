@@ -370,4 +370,9 @@ export const nl: Record<MessageKey, string> = {
   'multi.channels': 'Meerdere kanalen',
   'multi.channelsTitle': 'Toont tegelijk meerdere kanalen van deze camera',
   'multi.channelCount': 'Getoonde kanalen: {count} van {listed} geselecteerd',
+
+  'settings.lds.mcp': 'MCP-instellingen voor AI-apps',
+  'settings.lds.mcpOff': 'Zet eerst de server aan. Een AI-app kan dan de lijst met gevonden camera\'s lezen (MCP).',
+  'settings.lds.mcpHint': 'Kopieert het programmapad en het token als JSON. Plak dit in de MCP-instellingen van uw AI-app. Kopieer het opnieuw na een nieuw token of een update naar een andere map.',
+  'settings.lds.mcpCopied': 'Gekopieerd. Het bevat het token: plak het alleen in uw AI-app.',
 };

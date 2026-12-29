@@ -15,6 +15,7 @@
 |---|---|---|---|
 | 1.0 | 2026-12-23 | Youngho Kim | Initial design. |
 | 1.1 | 2026-12-23 | Youngho Kim | Pages client (window-ui FR-1.7); Windows port-block reservation note under "Port conflicts"; Open item narrowed to the real https page. |
+| 1.2 | 2026-12-29 | Youngho Kim | `mcpCommand()` in the host: the extension cannot find out where the host is installed, so the host says it (SRS FR-1.2, FR-4.5). |
 
 ## Data flow
 

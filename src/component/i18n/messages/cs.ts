@@ -370,4 +370,9 @@ export const cs: Record<MessageKey, string> = {
   'multi.channels': 'Více kanálů',
   'multi.channelsTitle': 'Zobrazí najednou více kanálů této kamery',
   'multi.channelCount': 'Zobrazené kanály: {count} z {listed} vybraných',
+
+  'settings.lds.mcp': 'Nastavení MCP pro aplikace AI',
+  'settings.lds.mcpOff': 'Nejprve zapněte server. Aplikace AI pak může číst seznam nalezených kamer (MCP).',
+  'settings.lds.mcpHint': 'Zkopíruje cestu k programu a token jako JSON. Vložte jej do nastavení MCP své aplikace AI. Po novém vygenerování tokenu nebo aktualizaci do jiné složky jej zkopírujte znovu.',
+  'settings.lds.mcpCopied': 'Zkopírováno. Obsahuje token: vložte jej jen do své aplikace AI.',
 };

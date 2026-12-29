@@ -132,8 +132,11 @@ stdin/stdout, so an AI app can ask which cameras are on the network. It only rea
 | `get_device` (`address`: IP or MAC) | the same for one device |
 | `discover_devices` | sends a new broadcast and returns the list after about 5 seconds |
 
-Add it to the AI app's MCP settings. Many apps use this form; the file and the place differ per app. Use the full path of
-your own folder:
+**Setup:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside
+**MCP settings for AI apps**, and paste it into the AI app's MCP settings. (After v1.5.3. With an older host the button
+stays off: run this version's `install-host`.) It contains the token, so paste it nowhere else.
+
+By hand, with the full path of your own folder. Many apps use this form; the file and the place differ per app:
 
 ```json
 {
@@ -251,7 +254,7 @@ Host → extension:
 | `{ "type": "wsMessage", "connectionId", "data" }` | one binary frame (base64) from the streaming connection |
 | `{ "type": "wsError", "connectionId", "message" }` | the streaming connection failed |
 | `{ "type": "wsClose", "connectionId", "code", "reason" }` | the streaming connection closed |
-| `{ "type": "discoveryServerStarted", "port" }` | the discovery server is listening (actual port) |
+| `{ "type": "discoveryServerStarted", "port", "mcp" }` | the discovery server is listening (actual port); `mcp` is the `command` and `args` that start this program as an MCP server |
 | `{ "type": "discoveryServerStopped" }` | stopped on request |
 | `{ "type": "discoveryServerError", "code", "message" }` | could not listen, e.g. `code: "EADDRINUSE"` when another browser's host already has the port |
 
