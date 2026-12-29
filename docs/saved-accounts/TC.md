@@ -1,0 +1,18 @@
+# Saved device accounts: tests
+
+| Version | Date | Author | Description |
+|---|---|---|---|
+| 1.0 | 2026-12-29 | Youngho Kim | First version. |
+
+| ID | Covers | Where | Checks |
+|---|---|---|---|
+| TC-SA-1 | FR-2 | `tests/unit/saved-accounts.test.js` | There and back; another MAC, another key and changed text refused; damaged key kept; one key for hosts that start together; nothing in the host's log |
+| TC-SA-2 | FR-1, FR-5, FR-6 | `tests/unit/saved-accounts.test.js` | No MAC, refused, unreadable, forgotten; two windows writing at once; a web page has none |
+| TC-SA-3 | FR-1, FR-3, FR-6 | `tests/window-ui-equivalence/saved-accounts.spec.ts` | Check with an empty password; saving after OK; device without a MAC; forget for selected |
+| TC-SA-4 | FR-4 | same | Three devices in turn; the typed account comes back; a typed address does not get a saved account |
+| TC-SA-5 | FR-4, FR-5 | same | Connect with an empty password; a refused account is asked once |
+| TC-SA-6 | FR-2 | same | No password in the CSV, `localStorage`, log panels or console |
+| TC-SA-7 | FR-4 | same | 2×2 view with two accounts and a camera without one |
+| TC-EXT-11 | FR-1 to FR-6 | `tests/extension/extension.spec.ts` | The built extension, the real native host and a camera with Digest login |
+
+Not tested automatically: the key file on Windows and macOS, and real devices.

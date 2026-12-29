@@ -383,4 +383,15 @@ export const id: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Nyalakan server dahulu. Setelah itu aplikasi AI dapat membaca daftar kamera yang ditemukan (MCP).',
   'settings.lds.mcpHint': 'Menyalin lokasi program dan token sebagai JSON. Tempelkan ke pengaturan MCP aplikasi AI Anda. Salin lagi setelah membuat ulang token atau memperbarui ke folder baru.',
   'settings.lds.mcpCopied': 'Disalin. Isinya memuat token: tempelkan hanya ke aplikasi AI Anda.',
+
+  'account.remember': 'Ingat akun',
+  'account.hint': 'Masuk ke semua perangkat yang dipilih dengan akun ini dan menyimpannya terenkripsi untuk tiap perangkat yang berhasil. Kuncinya tetap di komputer ini. Tidak ada pengaturan perangkat yang diubah.',
+  'account.count': 'Akun tersimpan: {count}',
+  'account.forget': 'Lupakan untuk yang dipilih',
+  'account.forgetAll': 'Lupakan semua',
+  'account.saved': 'Akun tersimpan untuk perangkat ini',
+  'account.none': 'Tidak ada akun: isi pengguna dan kata sandi pada kartu koneksi',
+  'account.noMac': 'tanpa alamat MAC akun tidak disimpan',
+  'account.saveFailed': 'Akun tidak tersimpan: {count} ({message})',
+  'check.noAccount': 'Tidak ada akun tersimpan',
 };

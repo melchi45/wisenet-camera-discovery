@@ -13,6 +13,7 @@ import { setupDialog, type DialogController } from './dialog';
 import { checkUserAccount, createEl } from './helpers';
 import { isLoginRefused, LoginTurns, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
 import { setupTilePlayer } from './playerEvents';
+import { savedAccounts } from './savedAccounts';
 import { loginToDevice } from './sunapiLogin';
 
 declare var IS_EXTENSION: boolean;
@@ -23,6 +24,8 @@ export interface ConnectionTarget { host: string; port: string; https: boolean }
 interface TileSource {
   caption: string;
   target: ConnectionTarget;
+  /** For its saved account (docs/saved-accounts/). */
+  mac: string;
 }
 interface Login { username: string; password: string; device: string }
 
@@ -46,6 +49,8 @@ class Tile {
   /** Raised by every start and stop: an answer to an older one is dropped. */
   private run = 0;
   private readonly logins: LoginTurns;
+  /** The login in use is the saved one, not the connection card's. */
+  private usesSaved = false;
 
   /** `slot`: 1 to 4, for the player's id. */
   constructor(readonly source: TileSource, readonly slot: number) {
@@ -76,7 +81,10 @@ class Tile {
 
   private fail(key: MessageKey, isRefused = false): void {
     this.stop();
-    if (isRefused) this.logins.refused = true;
+    if (isRefused) {
+      this.logins.refused = true;
+      if (this.usesSaved) void savedAccounts.refuse(this.source.mac);
+    }
     this.show(isRefused ? 'refused' : 'failed', key);
   }
 
@@ -97,7 +105,16 @@ class Tile {
       return;
     }
     this.waitForVideo(run);
-    const { username, password, device } = login;
+    const typed = login;
+    const saved = await savedAccounts.get(this.source.mac);
+    if (run !== this.run) return;
+    this.usesSaved = saved !== null;
+    const { username, password } = saved ?? typed;
+    const { device } = typed;
+    if (username === '' || password === '') {
+      this.fail('account.none');
+      return;
+    }
     const viaHost = IS_EXTENSION && https; // as a row's Connect: also a self-signed certificate
     const nvr = device === 'nvr';
     const target = {
@@ -201,7 +218,7 @@ function show(all: TileSource[]): void {
 
 function openCameras(all: TileSource[]): void {
   try {
-    checkUserAccount();
+    if (!all.some((source) => savedAccounts.has(source.mac))) checkUserAccount();
   } catch (error) {
     // The address comes from the list; only the login has to be there.
     if (/User (Name|Password)/.test((error as Error).message)) {
@@ -226,7 +243,7 @@ export function setupMultiView(listed: () => Row[], targetOf: (row: Row) => Conn
   dialog = setupDialog('multi_view_modal', closed);
   document.getElementById('discovery_multi')!.addEventListener('click', () => openCameras(listed().map((row) => {
     const target = targetOf(row);
-    return { caption: row[0] ? `${row[0]} (${row[1]})` : row[1], target };
+    return { caption: row[0] ? `${row[0]} (${row[1]})` : row[1], target, mac: row[2] };
   })));
   document.getElementById('multi_view_previous')!.addEventListener('click', () => showPage(first - TILE_COUNT));
   document.getElementById('multi_view_next')!.addEventListener('click', () => showPage(first + TILE_COUNT));

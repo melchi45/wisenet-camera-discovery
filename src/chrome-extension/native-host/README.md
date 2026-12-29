@@ -233,6 +233,7 @@ Extension → host:
 | `{ "command": "stop" }` | close the socket |
 | `{ "command": "httpRequest", "requestId", "method", "url", "headers", "body", "username", "password" }` | performs a SUNAPI HTTP(S) request on the extension's behalf, bypassing browser TLS certificate validation (`rejectUnauthorized: false`), including the Digest-auth challenge/response round if the device asks for one. Used by `src/common/scripts/nativeSunapiClient.ts` for cameras/NVRs with a self-signed certificate — restricted to private/loopback/link-local IP-literal targets only. Full spec: [`../../../docs/native-https-proxy/SRS.md`](../../../docs/native-https-proxy/SRS.md). |
 | `{ "command": "tcpProbe", "requestId", "host", "ports" }` | connects to up to 8 TCP ports of one private/loopback/link-local IP address and closes at once; 3 s per connection |
+| `{ "command": "accountEncrypt", "requestId", "mac", "username", "password" }` / `{ "command": "accountDecrypt", "requestId", "mac", "data" }` | encrypts or decrypts the account of one device, with the key file `WisenetIPInstaller/account-key` in the user's own data folder (`%LOCALAPPDATA%`, `~/Library/Application Support` or `~/.local/share`). Uninstalling the host leaves that file. Full spec: [`../../../docs/saved-accounts/SRS.md`](../../../docs/saved-accounts/SRS.md). |
 | `{ "command": "wsOpen", "connectionId", "url" }` | opens a `ws://`/`wss://` connection to the RTSP-over-WebSocket streaming server on the extension's behalf, also bypassing browser TLS validation — the video-streaming counterpart to `httpRequest`. Same IP-literal restriction. Used by `src/common/scripts/nativeWebSocketTransport.ts`. |
 | `{ "command": "wsSend", "connectionId", "data" }` | sends one binary frame (base64) on an already-open connection |
 | `{ "command": "wsClose", "connectionId" }` | closes the connection |
@@ -249,6 +250,7 @@ Host → extension:
 | `{ "type": "httpResponse", "requestId", "status", "statusText", "headers", "body" }` | the `httpRequest` command's final response (after any Digest retry) |
 | `{ "type": "tcpProbeResult", "requestId", "ports": [{ "port", "state", "ms" }] }` | `state` is `open`, `closed` (refused) or `noAnswer`; `ms` (open only) is the middle of three connection times |
 | `{ "type": "tcpProbeError", "requestId", "message" }` | the `tcpProbe` command was rejected |
+| `{ "type": "accountEncrypted", "requestId", "data" }` / `{ "type": "accountDecrypted", "requestId", "username", "password" }` / `{ "type": "accountError", "requestId", "message" }` | the answers to the two account commands |
 | `{ "type": "httpError", "requestId", "message" }` | the `httpRequest` command failed (rejected non-private-IP target, connection error, etc.) |
 | `{ "type": "wsOpen", "connectionId" }` | the streaming connection is open |
 | `{ "type": "wsMessage", "connectionId", "data" }` | one binary frame (base64) from the streaming connection |

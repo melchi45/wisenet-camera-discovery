@@ -383,4 +383,15 @@ export const zhTW: Record<MessageKey, string> = {
   'settings.lds.mcpOff': '請先開啟伺服器。之後 AI 應用程式即可讀取已探索到的攝影機清單 (MCP)。',
   'settings.lds.mcpHint': '將程式路徑和權杖複製為 JSON。請貼到 AI 應用程式的 MCP 設定中。重新產生權杖或更新到新資料夾後，請重新複製。',
   'settings.lds.mcpCopied': '已複製。其中包含權杖，請只貼到您的 AI 應用程式中。',
+
+  'account.remember': '記住帳戶',
+  'account.hint': '使用此帳戶登入所有選取的裝置，並為每台登入成功的裝置加密儲存。金鑰只保留在這台電腦上。不會變更裝置設定。',
+  'account.count': '已儲存的帳戶：{count}',
+  'account.forget': '刪除選取裝置的帳戶',
+  'account.forgetAll': '全部刪除',
+  'account.saved': '已儲存此裝置的帳戶',
+  'account.none': '沒有帳戶：請在連線卡片中輸入使用者名稱和密碼',
+  'account.noMac': '沒有 MAC 位址，不儲存帳戶',
+  'account.saveFailed': '未能儲存的帳戶：{count} ({message})',
+  'check.noAccount': '沒有已儲存的帳戶',
 };

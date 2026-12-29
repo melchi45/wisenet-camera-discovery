@@ -383,4 +383,15 @@ export const pl: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Najpierw włącz serwer. Aplikacja AI będzie wtedy mogła odczytać listę znalezionych kamer (MCP).',
   'settings.lds.mcpHint': 'Kopiuje ścieżkę programu i token jako JSON. Wklej to w ustawieniach MCP swojej aplikacji AI. Skopiuj ponownie po wygenerowaniu nowego tokenu lub aktualizacji do innego folderu.',
   'settings.lds.mcpCopied': 'Skopiowano. Zawiera token: wklej tylko do swojej aplikacji AI.',
+
+  'account.remember': 'Zapamiętaj konto',
+  'account.hint': 'Loguje się tym kontem do wszystkich wybranych urządzeń i zapisuje je zaszyfrowane dla każdego, w którym logowanie się powiodło. Klucz pozostaje na tym komputerze. Żadne ustawienie nie jest zmieniane.',
+  'account.count': 'Zapisane konta: {count}',
+  'account.forget': 'Zapomnij dla wybranych',
+  'account.forgetAll': 'Zapomnij wszystkie',
+  'account.saved': 'Dla tego urządzenia zapisano konto',
+  'account.none': 'Brak konta: wpisz użytkownika i hasło w karcie połączenia',
+  'account.noMac': 'bez adresu MAC konto nie jest zapisywane',
+  'account.saveFailed': 'Niezapisane konta: {count} ({message})',
+  'check.noAccount': 'Brak zapisanego konta',
 };

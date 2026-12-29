@@ -116,6 +116,7 @@
 | 2.83 | 2026-12-29 | Youngho Kim | TC-EXT-4: the copied MCP settings (FR-12.11, SRS v3.31). |
 | 2.84 | 2026-12-29 | Youngho Kim | TC-125: a stream without a picture (FR-2.18). Added TC-127 (FR-4.13, SRS v3.32). |
 | 2.85 | 2026-12-29 | Youngho Kim | TC-126 rewritten for the channel grid (FR-5.5, SRS v3.33). |
+| 2.86 | 2026-12-29 | Youngho Kim | Saved accounts (SRS v3.34): tests are listed in [`docs/saved-accounts/TC.md`](../saved-accounts/TC.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method

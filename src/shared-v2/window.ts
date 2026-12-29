@@ -24,6 +24,7 @@ import { setupConnectionPanel } from './modules/connectionPanel';
 import { setupStreamLoader } from './modules/streamLoader';
 import { setupChannelGrid } from './modules/channelGrid';
 import { setupDiscovery } from './modules/discovery';
+import { setupSavedAccounts } from './modules/savedAccounts';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
 import { setupStaticDemoBanner } from './modules/staticDemo';
@@ -84,6 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupStreamLoader();
   setupChannelGrid(); // FR-5.5
 
+  setupSavedAccounts(); // docs/saved-accounts/, extension only
   setupDiscovery();
   setupModals();
 

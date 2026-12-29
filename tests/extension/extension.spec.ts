@@ -367,3 +367,83 @@ test('TC-EXT-10: the browser gets the translated description and menu text', asy
   expect(texts.description).not.toContain('__MSG_');
   expect(texts.menu).toContain('Wisenet IP Installer');
 });
+
+test('TC-EXT-11: "Remember the account" saves it encrypted and uses it again', async () => {
+  const MAC = '00:09:18:11:22:33';
+  const attempts: string[] = [];
+  let refusing = false;
+  const server = http.createServer((req, res) => {
+    if (!req.headers.authorization || refusing) {
+      if (req.headers.authorization) attempts.push('refused');
+      res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' });
+      res.end();
+      return;
+    }
+    attempts.push(/username="([^"]*)"/.exec(req.headers.authorization)![1]);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(req.url!.includes('deviceinfo') ? { Model: 'XNV-SAVED', FirmwareVersion: '1', SerialNumber: 'S' } : {}));
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const page = await browser.openWindow();
+    const log: string[] = [];
+    page.on('console', (message) => log.push(message.text()));
+    await page.evaluate(([port, mac]) => {
+      localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: [
+        { name: 'SAVED-1', ip: '127.0.0.1', mac, port, url: '', protocol: 'http', site: '', note: '' },
+      ] }));
+    }, [String((server.address() as AddressInfo).port), MAC]);
+    await page.reload();
+    const row = page.locator('#device_check_table tbody tr', { hasText: 'SAVED-1' });
+    const check = async () => {
+      await page.locator('#discovery_check').click();
+      await row.locator('input').check();
+    };
+    await check();
+    await page.locator('#device_check_user').fill('installer');
+    await page.locator('#device_check_password').fill('secret-of-camera');
+    await page.locator('#device_check_remember').check();
+    await expect(page.locator('#device_check_hint')).toContainText('saves it encrypted');
+    await page.locator('#device_check_start').click();
+    await expect(row).toContainText('XNV-SAVED');
+    await expect(page.locator('#device_check_account_count')).toHaveText('Saved accounts: 1');
+    await expect(row.locator('.account-key')).toBeVisible();
+
+    // The browser has the encrypted text, this computer the key.
+    const stored = await browser.worker.evaluate(async () => JSON.stringify(await chrome.storage.local.get(null)));
+    expect(stored).toContain(MAC);
+    expect(stored).not.toMatch(/secret-of-camera|installer/);
+    // An installed Chrome (WISENET_TEST_CHANNEL) can have a launcher with a home of its own.
+    if (!process.env.WISENET_TEST_CHANNEL) expect(fs.statSync(browser.accountKeyFile).size).toBe(32);
+
+    // Another session of the page: no password typed.
+    await page.reload();
+    attempts.length = 0;
+    await check();
+    await page.locator('#device_check_start').click();
+    await expect(row).toContainText('XNV-SAVED');
+    expect(new Set(attempts)).toEqual(new Set(['installer']));
+    await page.keyboard.press('Escape');
+
+    // Refused once, and then not tried again.
+    refusing = true;
+    attempts.length = 0;
+    await check();
+    await page.locator('#device_check_start').click();
+    await expect(row.locator('td').nth(3)).toHaveText('Authentication failed (401)');
+    await expect(row.locator('.account-key')).toBeHidden();
+    expect(attempts).toEqual(['refused']);
+    await page.keyboard.press('Escape');
+
+    await page.locator('#discovery_check').click();
+    await page.locator('#device_check_forget_all').click();
+    await expect(page.locator('#device_check_accounts')).toBeHidden();
+    expect(await browser.worker.evaluate(async () => (await chrome.storage.local.get('savedAccounts')).savedAccounts)).toEqual({});
+    expect(log.join('\n')).not.toContain('secret-of-camera');
+    await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));
+    await page.close();
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+});

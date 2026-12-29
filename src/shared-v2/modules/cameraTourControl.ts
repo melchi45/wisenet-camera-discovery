@@ -3,7 +3,7 @@
 
 import { onLocaleChanged, t, translateElement } from '../../component/i18n/i18n';
 import { CameraTour } from './cameraTour';
-import { connectCamera, getConnectionPhase, setRecentDevicesPaused, subscribeConnectionFailure } from './connectionPanel';
+import { getConnectionPhase, setRecentDevicesPaused, subscribeConnectionFailure } from './connectionPanel';
 import { setMessagesQuiet } from './modals';
 import { state } from './state';
 
@@ -17,15 +17,14 @@ const TAKES_OVER = '#camera_connect, #camera_disconnect, #play_button, #stop_but
 type Row = string[];
 
 let timer: ReturnType<typeof setInterval> | null = null;
-let selectRow: (row: Row) => void = () => {};
+let connectRow: (row: Row) => void = () => {};
 
 const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const interval = (): number => Number(byId<HTMLSelectElement>('tour_interval').value) * 1000;
 
 const tour = new CameraTour<Row>({
   connect(row) {
-    selectRow(row);
-    connectCamera();
+    connectRow(row);
   },
   // The previous camera's stream still counts as PLAYING until it has stopped.
   isPlaying: () => getConnectionPhase() === 'connected' && state.getSelectedPlayer()?.readyState === RTSPOverWebSocketPlayState?.PLAYING,
@@ -64,9 +63,9 @@ function start(rows: Row[]): void {
   tour.start(rows, interval());
 }
 
-/** `listed`: the rows the discovery list shows now. */
-export function setupCameraTour(listed: () => Row[], select: (row: Row) => void): void {
-  selectRow = select;
+/** `listed`: the rows the discovery list shows now; `connect`: as a row's Connect. */
+export function setupCameraTour(listed: () => Row[], connect: (row: Row) => void): void {
+  connectRow = connect;
   const choice = byId<HTMLSelectElement>('tour_interval');
   let stored: string | null = null;
   try { stored = localStorage.getItem(INTERVAL_KEY); } catch { /* storage blocked */ }

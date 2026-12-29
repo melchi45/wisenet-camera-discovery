@@ -8,10 +8,11 @@ import { onPlayerSelect } from './session';
 import { applyConnectionTargetChange } from './connectionChange';
 import { on_change_use_sunapi_client } from './device';
 import { appendDiscoveryLogLine } from './helpers';
-import { connectCamera, setDeviceSelectionHandler } from './connectionPanel';
+import { setDeviceSelectionHandler } from './connectionPanel';
 import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExport';
 import { setupDeviceCheck } from './deviceCheckDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
+import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './savedAccountLogin';
 import { setupMultiView, type ConnectionTarget } from './multiViewDialog';
 import { buildReportHtml, findDeviceDetails, findNewerFirmware, type ReportRow } from './installationReport';
 import { getLocale, onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
@@ -36,7 +37,10 @@ export function applyDiscoveredDeviceSelection(row_data: string[]): void {
   // stream, discards the stale StreamPlayer and applies the writes below;
   // the user presses Play again to connect to the new device.
   // SUNAPI is still turned Off here (legacy behavior), so no re-init.
-  applyConnectionTargetChange(() => applyDiscoveredDeviceFields(row_data), { reinitSunapi: false });
+  applyConnectionTargetChange(() => {
+    restoreTypedAccount();
+    applyDiscoveredDeviceFields(row_data);
+  }, { reinitSunapi: false });
 }
 
 /** Where a row's camera is connected to. */
@@ -687,7 +691,11 @@ export function setupDiscovery(): void {
     name: String(row[0] ?? ''), ip: row[1], mac: String(row[2] ?? ''), port: String(row[3] ?? ''), protocol: String(row[5] ?? ''),
   })));
 
-  setupCameraTour(visibleRows, applyDiscoveredDeviceSelection);
+  setupCameraTour(visibleRows, (row) => void connectRow(row, applyDiscoveredDeviceSelection));
+  setupSavedAccountLogin(() => {
+    const tr = document.querySelector<HTMLTableRowElement>('#datatable tbody tr.selected');
+    return tr === null ? null : rowData(tr);
+  }, () => {});
   setupMultiView(visibleRows, connectionTargetOf);
 
   document.getElementById('discovery_view_type')!.addEventListener('change', function (this: HTMLSelectElement) {
@@ -720,8 +728,7 @@ export function setupDiscovery(): void {
       } else if (action.dataset.action === 'save') {
         saveRow(rowData(tr));
       } else {
-        selectRow(tr);
-        connectCamera();
+        void connectRow(rowData(tr), () => selectRow(tr));
       }
       return;
     }
@@ -743,8 +750,7 @@ export function setupDiscovery(): void {
   document.querySelector('#datatable tbody')!.addEventListener('dblclick', (event) => {
     const tr = (event.target as HTMLElement).closest('tr');
     if (tr === null || (event.target as HTMLElement).closest('.row-action') !== null) return;
-    selectRow(tr as HTMLTableRowElement);
-    connectCamera();
+    void connectRow(rowData(tr as HTMLTableRowElement), () => selectRow(tr as HTMLTableRowElement));
   });
 
   window.addEventListener(

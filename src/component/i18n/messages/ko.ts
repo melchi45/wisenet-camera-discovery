@@ -385,4 +385,15 @@ export const ko: Record<MessageKey, string> = {
   'settings.lds.mcpOff': '먼저 서버를 켜세요. 그러면 AI 앱이 검색된 카메라 목록을 읽을 수 있습니다(MCP).',
   'settings.lds.mcpHint': '프로그램 경로와 토큰을 JSON으로 복사합니다. 사용하는 AI 앱의 MCP 설정에 붙여 넣으세요. 토큰을 다시 만들거나 새 폴더로 업데이트한 뒤에는 다시 복사하세요.',
   'settings.lds.mcpCopied': '복사했습니다. 토큰이 들어 있으니 사용하는 AI 앱에만 붙여 넣으세요.',
+
+  'account.remember': '계정 기억',
+  'account.hint': '이 계정으로 선택한 모든 장치에 로그인하고, 로그인된 장치마다 계정을 암호화해 저장합니다. 키는 이 컴퓨터에만 있습니다. 장치 설정은 바꾸지 않습니다.',
+  'account.count': '저장된 계정: {count}',
+  'account.forget': '선택한 장치의 계정 삭제',
+  'account.forgetAll': '모두 삭제',
+  'account.saved': '이 장치의 계정이 저장되어 있습니다',
+  'account.none': '계정이 없습니다. 연결 카드에 사용자 이름과 비밀번호를 입력하세요',
+  'account.noMac': 'MAC 주소가 없으면 계정을 저장하지 않습니다',
+  'account.saveFailed': '저장하지 못한 계정: {count} ({message})',
+  'check.noAccount': '저장된 계정 없음',
 };

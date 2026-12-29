@@ -741,3 +741,18 @@ players still holds. Checked on a PNM-C32083RVQ (4 channels, HTTPS).
 - **`player.stop()` sets `readyState` at once, but `STOPPED` arrives later.** To play another profile, wait for the event; until the first
   answer to PLAY, `readyState` is still `STOPPED` although a stream is on its way.
 - **The package enters fullscreen on a double-click** (`ondblclick`), so the grid catches it in the capture phase.
+
+## Saved accounts: whose account is in the connection card (2026-12-29)
+
+A saved account has to be in the card's fields, because the player and the SUNAPI login read them. Two traps:
+
+- Setting them with their `change` events reconnects the camera that is still connected, with the next camera's account.
+  `savedAccountLogin.ts` sets the fields and the player without events.
+- Left there, one camera's password would be sent to the next address the user chooses or types. `restoreTypedAccount()` therefore
+  runs first for every other device; for a typed address in the capture phase, before the field's own handler connects.
+
+A refused saved account is marked and not tried again: the batch check, tour and 2×2 view together would soon lock the device.
+Do not add a retry. Spec: `docs/saved-accounts/`.
+
+An installed Chrome may start through a launcher that sets its own home, so TC-EXT-11 looks for the key file only with
+Playwright's Chromium (as in CI).

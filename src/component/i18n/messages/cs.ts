@@ -383,4 +383,15 @@ export const cs: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Nejprve zapněte server. Aplikace AI pak může číst seznam nalezených kamer (MCP).',
   'settings.lds.mcpHint': 'Zkopíruje cestu k programu a token jako JSON. Vložte jej do nastavení MCP své aplikace AI. Po novém vygenerování tokenu nebo aktualizaci do jiné složky jej zkopírujte znovu.',
   'settings.lds.mcpCopied': 'Zkopírováno. Obsahuje token: vložte jej jen do své aplikace AI.',
+
+  'account.remember': 'Zapamatovat účet',
+  'account.hint': 'Přihlásí se tímto účtem ke všem vybraným zařízením a uloží jej zašifrovaný pro každé, kde se přihlášení podaří. Klíč zůstává v tomto počítači. Žádné nastavení se nemění.',
+  'account.count': 'Uložené účty: {count}',
+  'account.forget': 'Zapomenout u vybraných',
+  'account.forgetAll': 'Zapomenout vše',
+  'account.saved': 'Pro toto zařízení je uložen účet',
+  'account.none': 'Žádný účet: zadejte uživatele a heslo v kartě připojení',
+  'account.noMac': 'bez adresy MAC se účet neukládá',
+  'account.saveFailed': 'Neuložené účty: {count} ({message})',
+  'check.noAccount': 'Žádný uložený účet',
 };

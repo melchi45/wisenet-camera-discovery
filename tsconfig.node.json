@@ -14,6 +14,6 @@
   "include": [
     "src/sunapi/**/*.ts",
     "src/nodejs/**/*.ts",
-    "src/chrome-extension/native-host/wisenet-udp-host.ts"
+    "src/chrome-extension/native-host/**/*.ts"
   ]
 }

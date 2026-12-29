@@ -80,33 +80,14 @@ host install scripts to register with Firefox.
 
 ### F11. Optional saved device credentials
 
-Save the user name and password of a device after **Check devices** (window-ui SRS FR-2.15) logged in to it, encrypted, so that
-they need not be typed again. Requested by the owner. Today nothing is stored, by design (SRS FR-2.13, FR-4.12.4).
+Done: **Remember the account** in Check devices, encrypted with a key file, used by the batch check, Connect, the camera tour and
+the 2×2 view ([`docs/saved-accounts/`](docs/saved-accounts/SRS.md)). A typed account goes first in the batch check; elsewhere the device's own does.
 
-Feasible: the batch check needs the native host anyway, and Node.js has the encryption built in.
+Open, each needs a decision:
 
-- **Encryption, suggested: a key file.** The native host creates a random 256-bit key in the user's own folder (outside the
-  extension folder, so an update keeps it; readable by that user only) and encrypts with AES-256-GCM. The encrypted data is in
-  `chrome.storage.local`, the key is not: a copied browser profile alone is useless. The host encrypts and decrypts;
-  the key itself never goes to the browser.
-- **What it does not protect against:** a program that runs as the same Windows/macOS/Linux user can read both parts. A
-  master password would, but has to be typed once per browser session; possible as an option later. A key kept in the browser
-  (WebCrypto, IndexedDB) is simpler, but lies in the same profile as the data.
-- **Off by default**: a "Remember the account" checkbox in the dialog. Only devices that answered OK are saved, never one that
-  answered 401 or 490.
-- **Per device, by MAC address**, not by IP: another device at that address must not get the login. Without a MAC nothing is saved.
-- **Use**: the batch check, a row's Connect, the camera tour and the 2×2 view take the saved account of each device, so cameras with
-  different passwords work together. A typed account goes first.
-- **A saved account that is refused is tried once**, then marked and not used again until a new one works: repeated
-  attempts lock the device's account.
-- **Removing**: per device and all at once, in Saved devices. Removing the extension deletes the data. When the key file is lost, the
-  accounts have to be typed again.
-- **Never** in the CSV files, the installation report, the exported device list, the logs, the local WebSocket server or the MCP
-  server; the new host commands are reachable from the extension only.
-
-Undecided: whether Windows' own protection (DPAPI) is worth it in place of a file; a warning for devices without HTTPS; and whether
-Connect may save an account too, or only the batch check. Needs a spec under `docs/` first. The web page without the extension
-does not get it.
+- Windows' own protection (DPAPI) in place of the key file, or a master password against programs that run as the same user.
+- Saving from Connect, not only from the batch check.
+- A warning before saving for a device without HTTPS.
 
 ### F12. Background event alerts
 
@@ -227,8 +208,8 @@ Done: a read-only MCP server on stdio with `list_devices`, `get_device` and `dis
 the npm package (`wisenet-discover --mcp`); ⚙️ Settings copies the settings for the AI app. Setup and limits:
 [native-host/README.md](src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps). Open:
 
-- Model, firmware, storage and recording setup. They need a login; passwords are not stored (F11) and should not pass through
-  an AI chat. Possible: give the results of the last batch check (SRS FR-2.15).
+- Model, firmware, storage and recording setup. They need a login; saved accounts (F11) can only be read
+  through the extension, and passwords should not pass through an AI chat. Possible: give the results of the last batch check (SRS FR-2.15).
 - HTTP on the local server's port, for apps that can't start a program. Undecided: whether there is demand.
 
 ### F38. Multi-channel playback

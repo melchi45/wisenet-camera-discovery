@@ -383,4 +383,15 @@ export const de: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Schalten Sie zuerst den Server ein. Eine KI-App kann dann die Liste der gefundenen Kameras lesen (MCP).',
   'settings.lds.mcpHint': 'Kopiert den Programmpfad und das Token als JSON. Fügen Sie es in die MCP-Einstellungen Ihrer KI-App ein. Kopieren Sie es erneut, wenn das Token neu erzeugt oder in einen neuen Ordner aktualisiert wurde.',
   'settings.lds.mcpCopied': 'Kopiert. Es enthält das Token: Fügen Sie es nur in Ihre KI-App ein.',
+
+  'account.remember': 'Konto merken',
+  'account.hint': 'Meldet sich mit diesem Konto bei allen ausgewählten Geräten an und speichert es verschlüsselt für jedes Gerät, bei dem die Anmeldung klappt. Der Schlüssel bleibt auf diesem Computer. Es wird keine Einstellung geändert.',
+  'account.count': 'Gespeicherte Konten: {count}',
+  'account.forget': 'Für ausgewählte vergessen',
+  'account.forgetAll': 'Alle vergessen',
+  'account.saved': 'Für dieses Gerät ist ein Konto gespeichert',
+  'account.none': 'Kein Konto: Benutzer und Passwort in der Verbindungskarte eingeben',
+  'account.noMac': 'ohne MAC-Adresse wird kein Konto gespeichert',
+  'account.saveFailed': 'Nicht gespeicherte Konten: {count} ({message})',
+  'check.noAccount': 'Kein gespeichertes Konto',
 };
