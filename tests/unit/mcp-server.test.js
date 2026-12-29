@@ -1,0 +1,222 @@
+'use strict';
+
+// ROADMAP F37: src/nodejs/mcpServer.ts and mcpDevices.ts, through the two
+// programs that start them. A UDP socket on loopback plays the cameras.
+
+const test = require('node:test');
+const assert = require('node:assert');
+const dgram = require('node:dgram');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..', '..');
+const DIST = path.join(ROOT, 'dist', 'nodejs');
+const HOST_JS = path.join(ROOT, 'build', 'node', 'chrome-extension', 'native-host', 'wisenet-udp-host.js');
+const { createMcpHandler } = require(path.join(DIST, 'mcpServer.js'));
+const { UdpRequest } = require(path.join(DIST, 'sunapi', 'request.js'));
+
+const META = 'io.modelcontextprotocol/';
+const modern = (version = '2026-07-28') => ({ _meta: { [META + 'protocolVersion']: version, [META + 'clientCapabilities']: {} } });
+const DEVICE = { name: 'GATE', ip: '10.0.0.5', mac: '00:09:18:AA:BB:CC' };
+
+function setup(source = {}) {
+  const sent = [];
+  const handle = createMcpHandler({
+    list: async () => ({ source: 'test', devices: [DEVICE, { name: 'YARD', ip: '10.0.0.50', mac: '00:09:18:AA:BB:DD' }] }),
+    discover: async () => ({ source: 'test', devices: [] }),
+    ...source,
+  }, '1.2.3', (message) => sent.push(message));
+  const ask = async (method, params, id = 1) => {
+    await handle(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+    return sent.pop();
+  };
+  const call = async (name, args) => (await ask('tools/call', { name, arguments: args })).result;
+  return { handle, sent, ask, call };
+}
+
+test('initialize: the version asked for, or the newest of the old ones', async () => {
+  const { ask, handle, sent } = setup();
+  assert.strictEqual((await ask('initialize', { protocolVersion: '2025-06-18' })).result.protocolVersion, '2025-06-18');
+  const { result } = await ask('initialize', { protocolVersion: '1999-01-01' });
+  assert.strictEqual(result.protocolVersion, '2025-11-25');
+  assert.deepStrictEqual(result.serverInfo, { name: 'wisenet-camera-discovery', version: '1.2.3' });
+  await handle('{"jsonrpc":"2.0","method":"notifications/initialized"}');
+  assert.deepStrictEqual(sent, []); // a notification gets no reply
+  assert.strictEqual((await ask('tools/list')).result.resultType, undefined);
+});
+
+test('per-request metadata: discover, tools, and an unsupported version', async () => {
+  const { ask } = setup();
+  const { result } = await ask('server/discover', modern());
+  assert.deepStrictEqual(result.supportedVersions, ['2026-07-28']);
+  assert.strictEqual(result.resultType, 'complete');
+  assert.strictEqual(result._meta[META + 'serverInfo'].version, '1.2.3');
+  assert.strictEqual((await ask('tools/call', { ...modern(), name: 'list_devices' })).result.resultType, 'complete');
+  const { error } = await ask('tools/list', modern('2030-01-01'));
+  assert.strictEqual(error.code, -32022);
+  assert.deepStrictEqual(error.data, { supported: ['2026-07-28'], requested: '2030-01-01' });
+  assert.strictEqual((await ask('server/discover', {})).error.code, -32602);
+});
+
+test('only read-only tools', async () => {
+  const { tools } = (await setup().ask('tools/list')).result;
+  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices']);
+  assert.ok(tools.every((tool) => tool.annotations.readOnlyHint === true && tool.inputSchema.type === 'object'));
+});
+
+test('searching and finding a device', async () => {
+  const { call } = setup();
+  assert.strictEqual((await call('list_devices')).structuredContent.total, 2);
+  const found = await call('list_devices', { search: 'yard' });
+  assert.deepStrictEqual(found.structuredContent.devices.map((device) => device.ip), ['10.0.0.50']);
+  assert.deepStrictEqual(JSON.parse(found.content[0].text), found.structuredContent);
+  for (const address of ['10.0.0.5', '00-09-18-aa-bb-cc', '000918AABBCC']) {
+    assert.deepStrictEqual((await call('get_device', { address })).structuredContent.device, DEVICE, address);
+  }
+  for (const args of [{ address: '10.0.0.9' }, { address: '' }, {}]) {
+    assert.strictEqual((await call('get_device', args)).isError, true);
+  }
+  assert.strictEqual((await call('list_devices', { search: 5 })).isError, true);
+});
+
+test('errors: broken JSON, unknown methods and tools, a failing search', async () => {
+  const { handle, sent, ask, call } = setup({ discover: async () => { throw new Error('bind EADDRINUSE'); } });
+  await handle('{nope');
+  assert.strictEqual(sent.pop().error.code, -32700);
+  await handle('[]');
+  assert.strictEqual(sent.pop().error.code, -32600);
+  assert.strictEqual((await ask('resources/list')).error.code, -32601);
+  assert.strictEqual((await ask('tools/call', { name: 'reboot' })).error.code, -32602);
+  const failed = await call('discover_devices');
+  assert.strictEqual(failed.isError, true);
+  assert.match(failed.content[0].text, /EADDRINUSE/);
+});
+
+test('a cancelled request gets no reply', async () => {
+  let done;
+  const { handle, sent } = setup({ discover: () => new Promise((resolve) => { done = resolve; }) });
+  const running = handle('{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"discover_devices"}}');
+  await handle('{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":7}}');
+  done({ source: 'test', devices: [] });
+  await running;
+  assert.deepStrictEqual(sent, []);
+});
+
+/** A camera on loopback; `requests` counts the broadcasts it got. */
+async function fakeCamera(t, overrides = {}) {
+  const camera = dgram.createSocket('udp4');
+  const state = { requests: 0 };
+  camera.on('message', (message, rinfo) => {
+    state.requests += 1;
+    camera.send(new UdpRequest({
+      nMode: UdpRequest.NMODE.DEF_RES_SCAN_EXT, chMAC: '00:09:18:AA:BB:CC', chIP: '192.168.123.45', chSubnetMask: '255.255.255.0',
+      chGateway: '192.168.123.1', chPassword: 'secret-pw', chDeviceName: 'GT\n\x1b[31mX', nHttpPort: 80, ...overrides,
+    }).toBuffer(), rinfo.port, rinfo.address);
+  });
+  await new Promise((resolve) => camera.bind(0, '127.0.0.1', resolve));
+  t.after(() => camera.close());
+  state.port = camera.address().port;
+  return state;
+}
+
+async function freePort() {
+  const socket = dgram.createSocket('udp4');
+  await new Promise((resolve) => socket.bind(0, '127.0.0.1', resolve));
+  const { port } = socket.address();
+  await new Promise((resolve) => socket.close(resolve));
+  return port;
+}
+
+/** Starts an MCP server program as an AI app does. */
+function startMcp(t, args, env = {}) {
+  const child = spawn(process.execPath, args, { env: { ...process.env, WISENET_DISCOVERY_TOKEN: '', ...env } });
+  t.after(() => child.kill());
+  let output = '';
+  const waiting = new Map();
+  child.stdout.on('data', (chunk) => {
+    output += chunk;
+    const lines = output.split('\n');
+    output = lines.pop();
+    for (const line of lines) {
+      const message = JSON.parse(line); // nothing else may be on stdout
+      waiting.get(message.id)?.(message);
+    }
+  });
+  let id = 0;
+  const call = (name, params = {}) => new Promise((resolve, reject) => {
+    id += 1;
+    const timer = setTimeout(() => reject(new Error(`no reply to ${name}`)), 10000);
+    waiting.set(id, (message) => { clearTimeout(timer); resolve(message.result); });
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: params } }) + '\n');
+  });
+  const end = () => new Promise((resolve) => { child.once('exit', resolve); child.stdin.end(); });
+  return { call, end };
+}
+
+test('wisenet-discover --mcp: own broadcast, not repeated at once, no password and no control characters', async (t) => {
+  const camera = await fakeCamera(t);
+  const mcp = startMcp(t, [path.join(DIST, 'cli.js'), '--mcp', '--timeout', '400', '--broadcast', '127.0.0.1',
+    '--send-port', String(camera.port), '--receive-port', String(await freePort())]);
+  const [first, second] = await Promise.all([mcp.call('list_devices'), mcp.call('list_devices')]);
+  assert.strictEqual(first.structuredContent.source, 'own broadcast');
+  assert.strictEqual(first.structuredContent.total, 1);
+  assert.strictEqual(second.structuredContent.total, 1);
+  const again = await mcp.call('discover_devices');
+  assert.strictEqual(again.structuredContent.total, 1);
+  assert.strictEqual(camera.requests, 1);
+  assert.doesNotMatch(first.content[0].text, /secret-pw/);
+  assert.strictEqual(first.structuredContent.devices[0].name, 'GT  [31mX');
+  assert.strictEqual(await mcp.end(), 0);
+});
+
+/** The native host as the browser starts it, with its local server on. */
+async function startBrowserHost(t, camera, token) {
+  const host = spawn(process.execPath, [HOST_JS]);
+  t.after(() => host.kill());
+  const send = (message) => {
+    const body = Buffer.from(JSON.stringify(message));
+    const header = Buffer.alloc(4);
+    header.writeUInt32LE(body.length, 0);
+    host.stdin.write(Buffer.concat([header, body]));
+  };
+  let output = '';
+  const has = async (pattern) => {
+    for (let i = 0; i < 500; i++) {
+      const match = pattern.exec(output);
+      if (match) return match;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    throw new Error(`the host did not say ${pattern}: ${output}`);
+  };
+  host.stdout.on('data', (chunk) => { output += chunk.toString('latin1'); });
+  send({ command: 'start', receivePort: await freePort(), sendPort: camera.port, broadcastAddress: '127.0.0.1' });
+  await has(/"type":"device"/);
+  send({ command: 'discoveryServerStart', port: 0, allowedOrigins: [], token });
+  return (await has(/"discoveryServerStarted","port":(\d+)/))[1];
+}
+
+test('native host --mcp: takes the devices from the extension\'s local server', async (t) => {
+  const camera = await fakeCamera(t);
+  const port = await startBrowserHost(t, camera, 'the-token');
+  const mcp = startMcp(t, [HOST_JS, '--mcp'], { WISENET_DISCOVERY_TOKEN: 'the-token', WISENET_DISCOVERY_PORT: port });
+  const { structuredContent } = await mcp.call('get_device', { address: '192.168.123.45' });
+  assert.strictEqual(structuredContent.source, 'browser extension');
+  assert.strictEqual(structuredContent.device.subnetMask, '255.255.255.0');
+  assert.strictEqual(structuredContent.device.chPassword, undefined);
+  assert.doesNotMatch(JSON.stringify(structuredContent), /secret-pw/);
+  assert.strictEqual(camera.requests, 1);
+  assert.strictEqual((await mcp.call('discover_devices')).structuredContent.total, 1);
+  assert.strictEqual(camera.requests, 2); // sent by the extension's host
+  assert.strictEqual(await mcp.end(), 0);
+});
+
+test('a wrong token falls back to an own broadcast and says so', async (t) => {
+  const camera = await fakeCamera(t);
+  const port = await startBrowserHost(t, camera, 'the-token');
+  const mcp = startMcp(t, [path.join(DIST, 'cli.js'), '--mcp', '--timeout', '300', '--broadcast', '127.0.0.1',
+    '--send-port', String(camera.port), '--receive-port', String(await freePort())], { WISENET_DISCOVERY_TOKEN: 'wrong', WISENET_DISCOVERY_PORT: port });
+  const { structuredContent } = await mcp.call('list_devices');
+  assert.strictEqual(structuredContent.source, 'own broadcast');
+  assert.match(structuredContent.note, /wrong token/);
+  assert.strictEqual(structuredContent.total, 1);
+});

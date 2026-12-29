@@ -160,3 +160,24 @@ test('install without an extension ID registers this extension', { skip: WINDOWS
   else runScript('uninstall-host');
   assert.deepStrictEqual(registeredManifests(), [null, null]);
 });
+
+test(`the same program as an MCP server (${WITH_EXECUTABLE ? 'executable' : 'Node.js'})`, { timeout: 30000 }, async () => {
+  const [command, args] = WITH_EXECUTABLE ? [EXECUTABLE, []] : [process.execPath, [path.join(HOST_DIR, 'wisenet-udp-host.js')]];
+  const child = spawn(command, [...args, '--mcp'], { env: hostEnv() });
+  const line = await new Promise((resolve, reject) => {
+    let output = '';
+    child.on('error', reject);
+    child.on('exit', (code) => reject(new Error(`exited with ${code}`)));
+    child.stdout.on('data', (chunk) => {
+      output += chunk;
+      if (output.includes('\n')) resolve(output.split('\n')[0]);
+    });
+    child.stdin.write('{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}\n');
+  });
+  child.removeAllListeners('exit');
+  const { serverInfo } = JSON.parse(line).result;
+  assert.strictEqual(serverInfo.version, require('../../package.json').version);
+  const exited = new Promise((resolve) => child.once('exit', resolve));
+  child.stdin.end();
+  assert.strictEqual(await exited, 0);
+});

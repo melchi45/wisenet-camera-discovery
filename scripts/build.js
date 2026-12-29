@@ -185,6 +185,7 @@ function bundleNativeHost(outfile) {
     bundle: true,
     platform: 'node',
     target: 'node22',
+    define: { 'process.env.WISENET_HOST_VERSION': JSON.stringify(require('../package.json').version) },
     // Optional native speed-ups of `ws`; it works without them.
     external: ['bufferutil', 'utf-8-validate'],
     footer: { js: `/*\nIncludes the "ws" package:\n\n${wsLicense}\n*/` },

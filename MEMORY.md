@@ -69,6 +69,7 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Security checks: only what a device tells (2026-12-29)](docs/memory/discovery-and-native-host.md#security-checks-only-what-a-device-tells-2026-12-29)
 - [Network test: TCP connect in the native host (2026-12-29)](docs/memory/discovery-and-native-host.md#network-test-tcp-connect-in-the-native-host-2026-12-29)
 - [Webhook for added and gone devices (2026-12-29)](docs/memory/discovery-and-native-host.md#webhook-for-added-and-gone-devices-2026-12-29)
+- [MCP server: a second process, and two protocol generations (2026-12-29)](docs/memory/discovery-and-native-host.md#mcp-server-a-second-process-and-two-protocol-generations-2026-12-29)
 
 ## [Playback: search, calendar, time, speed, frame steps](docs/memory/playback.md)
 

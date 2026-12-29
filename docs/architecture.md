@@ -34,6 +34,7 @@
 | 1.18 | 2026-12-29 | Youngho Kim | `socket.ts`'s discovery result has `NoPassword` and `UnencryptedWeb` when the device sent an extended reply (nMode 12); absent means the device did not tell. |
 | 1.19 | 2026-12-29 | Youngho Kim | Native host: new `tcpProbe` command (which TCP ports of a private address accept a connection), for SRS FR-2.16. |
 | 1.20 | 2026-12-29 | Youngho Kim | `examples/server.ts` can POST added, gone and re-addressed devices to `WEBHOOK_URL` (`src/nodejs/deviceChanges.ts`, `webhook.ts`; ROADMAP F33). Off unless set. The CLI's `summarize()` moved to `src/nodejs/deviceSummary.ts`. |
+| 1.21 | 2026-12-29 | Youngho Kim | The native host is an MCP server with `--mcp` (ROADMAP F37), also `wisenet-discover --mcp`: `src/nodejs/mcpServer.ts` and `mcpDevices.ts`. See "Local programs". |
 
 ## Why this exists
 
@@ -215,6 +216,10 @@ the native host can also serve discovery results on `ws://127.0.0.1:<port>/disco
   host's status in `chrome.storage.session['localDiscoveryServerStatus']`. It does so by wrapping
   `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop` right after `importScripts()`, the same
   "wrap, don't edit `socket.ts`" approach as the `displayResult` wrap above.
+- AI apps read the same devices over MCP (ROADMAP F37): the app starts the host with `--mcp`, a second process that serves
+  stdio and is a client of this server (token in `WISENET_DISCOVERY_TOKEN`). Without the server it runs its own round.
+  `mcpServer.ts` has the protocol, `mcpDevices.ts` the devices; both are in `src/nodejs/`, because the npm package's
+  `wisenet-discover --mcp` uses them too. Setup: [native-host/README.md](../src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps).
 - The settings UI is `src/shared-v2/` only (window-ui SRS FR-12.11); `src/shared/` has none.
 
 ## Opening the window at browser startup

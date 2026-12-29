@@ -63,6 +63,7 @@ for how/when it's published. To install it elsewhere:
 npx wisenet-discover                       # table
 npx wisenet-discover --json > devices.json
 npx wisenet-discover --csv --timeout 10000 > devices.csv
+npx wisenet-discover --mcp                 # MCP server for AI apps
 ```
 
 `npx wisenet-discover` works where the package is installed; elsewhere use
@@ -71,6 +72,8 @@ npx wisenet-discover --csv --timeout 10000 > devices.csv
 - Results go to stdout, messages to stderr.
 - Exit code: 0 when the round finished (even with no device), 1 on a network error, 2 on a wrong option.
 - Other options (`--broadcast`, `--send-port`, `--receive-port`) are in `--help`.
+- `--mcp` (read-only tools `list_devices`, `get_device`, `discover_devices`): setup and environment variables are in the
+  [native host's README](https://github.com/melchi45/wisenet-camera-discovery/blob/main/src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps).
 - The output has a fixed set of fields. The device's raw reply also has a password field, which the
   command never prints.
 

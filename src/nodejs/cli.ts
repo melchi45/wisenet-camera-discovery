@@ -14,13 +14,15 @@ const { parseArgs } = require('util');
 const { UDPDiscovery } = require('./udpDiscovery');
 const { toCsv } = require('./csv');
 const { summarize } = require('./deviceSummary');
+const { runMcpServer } = require('./mcpServer');
 
-const USAGE = `Usage: wisenet-discover [--json | --csv] [options]
+const USAGE = `Usage: wisenet-discover [--json | --csv | --mcp] [options]
 
 Finds Wisenet/Hanwha cameras and NVRs on the local network.
 
   --json                 print a JSON array
   --csv                  print CSV with a header row
+  --mcp                  run as an MCP server on stdin/stdout, for AI apps
   --timeout <ms>         how long to wait for answers (default 5000)
   --broadcast <address>  where to send the request (default 255.255.255.255)
   --send-port <port>     device port the request goes to (default 7701)
@@ -67,6 +69,7 @@ function parseOptions(argv: string[]) {
     options: {
       json: { type: 'boolean' },
       csv: { type: 'boolean' },
+      mcp: { type: 'boolean' },
       timeout: { type: 'string' },
       broadcast: { type: 'string' },
       'send-port': { type: 'string' },
@@ -75,14 +78,14 @@ function parseOptions(argv: string[]) {
       version: { type: 'boolean', short: 'v' },
     },
   });
-  if (values.json && values.csv) throw new Error('--json and --csv cannot be used together');
+  if ([values.json, values.csv, values.mcp].filter(Boolean).length > 1) throw new Error('--json, --csv and --mcp cannot be used together');
   if (values.broadcast !== undefined && !require('net').isIPv4(values.broadcast)) {
     throw new Error('--broadcast must be an IPv4 address');
   }
   return {
     help: values.help,
     version: values.version,
-    format: values.json ? 'json' : values.csv ? 'csv' : 'table',
+    format: values.json ? 'json' : values.csv ? 'csv' : values.mcp ? 'mcp' : 'table',
     discovery: {
       timeout: integerOption(values, 'timeout', 1, 3600000),
       broadcastAddr: values.broadcast,
@@ -107,6 +110,13 @@ function main(argv: string[]) {
   }
   if (options.version) {
     console.log(require('./package.json').version);
+    return;
+  }
+
+  if (options.format === 'mcp') {
+    // Without the ones not given, which would replace the defaults.
+    const discovery = Object.fromEntries(Object.entries(options.discovery).filter(([, value]) => value !== undefined));
+    runMcpServer(require('./package.json').version, { discovery, roundMs: options.discovery.timeout });
     return;
   }
 
