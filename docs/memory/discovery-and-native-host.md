@@ -667,6 +667,19 @@ ROADMAP F39, `src/nodejs/deviceChanges.ts`, `mcpWatch.ts` and `mcpEvents.ts`.
 - **Events are SEP-3415 only for clients of MCP 2026-07-28.** `events/stream` has no reply until it is cancelled. Checked with the official
   `@modelcontextprotocol/client` 2.6 (`ext/events`), push and poll.
 
+## MCP over HTTP in the browser's host (2026-12-29)
+
+ROADMAP F37 (MCP-1), `src/chrome-extension/native-host/mcpHttp.ts`, spec in `docs/local-ws-discovery-server/SRS.md` FR-7.
+
+- **It has its own device source, not `McpDevices`**: that one would connect to its own process, or open a second socket on UDP port 7711 and
+  take answers from the first.
+- **One `createMcpHandler()` per request**: JSON-RPC ids are only unique per client, and HTTP has no client identity without sessions.
+- **The stdio handler ignores an empty line**, which over HTTP would have been a 202 for an empty body. Broken JSON is answered before it.
+- **`httpServer.close()` does not end open requests.** `closeAllConnections()` does, so an old token stops at once. It leaves WebSockets alone; those
+  still get their 1001.
+- Checked with `@modelcontextprotocol/sdk` 1.32.3, `@modelcontextprotocol/client` 2.6.0 (default, `auto`, pinned 2026-07-28, events by push) and
+  Claude Code (`claude mcp get`: Connected).
+
 ## Token file: found by the MCP server itself (2026-12-29)
 
 ROADMAP F37, local-ws-discovery-server SRS FR-6, `src/nodejs/localServerFile.ts`.

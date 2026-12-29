@@ -386,6 +386,8 @@ export const tr: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Önce sunucuyu açın. Bir yapay zekâ uygulaması ardından bulunan kameraların listesini okuyabilir (MCP).',
   'settings.lds.mcpHint': 'Program yolunu ve belirteci JSON olarak kopyalar. Yapay zekâ uygulamanızın MCP ayarlarına yapıştırın. Belirteci yeniden oluşturduktan veya yeni bir klasöre güncelledikten sonra yeniden kopyalayın.',
   'settings.lds.mcpCopied': 'Kopyalandı. Belirteci içerir: yalnızca kendi yapay zekâ uygulamanıza yapıştırın.',
+  'settings.lds.mcpHttp': 'Yapay zekâ uygulamaları için MCP adresi',
+  'settings.lds.mcpHttpHint': 'Program yerine adres (HTTP) kullanan yapay zekâ uygulamaları içindir. Yalnızca tarayıcı çalışırken ve bu sunucu açıkken çalışır. Buluttaki web uygulamaları bu adrese erişemez.',
 
   'account.remember': 'Hesabı hatırla',
   'account.hint': 'Seçilen tüm cihazlarda bu hesapla oturum açar ve oturumun açıldığı her cihaz için hesabı şifreleyerek kaydeder. Anahtar bu bilgisayarda kalır. Hiçbir cihaz ayarı değiştirilmez.',

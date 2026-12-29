@@ -6,6 +6,7 @@ An AI app such as Claude can ask which Wisenet cameras are on your network. It d
 - [How it starts](#how-it-starts)
 - [Before you start](#before-you-start)
 - [Add it to Claude Code](#add-it-to-claude-code)
+- [Use the address (HTTP)](#use-the-address-http)
 - [Add it to another AI app](#add-it-to-another-ai-app)
 - [Tools](#tools)
 - [Problems in the list](#problems-in-the-list)
@@ -19,12 +20,20 @@ An AI app such as Claude can ask which Wisenet cameras are on your network. It d
 
 ## How it starts
 
-**There is no address (URL).** The server talks over stdin/stdout (stdio), so the AI app starts it as a program. You register the
-command once. After that the app starts the server with each session and stops it at the end; you never run it yourself.
+There are two ways to connect an AI app. Both have the same tools.
 
-The extension cannot start it for the AI app: the program that starts a stdio server is the only one that can talk to it. The
-native host that the browser runs is therefore a different process, even though it is the same file. An address that the extension
-serves is planned: [MCP-1](#mcp-1-http-address-served-by-the-extension).
+| | As a program (stdio) | By its address (HTTP) |
+|---|---|---|
+| Who starts it | The AI app, with each session | The extension, with its native host |
+| You register | the path of the program | `http://127.0.0.1:47711/mcp` and the token |
+| With the browser closed | works | does not work |
+| After an update to another folder | register the new path | nothing to do |
+| Version | 1.5.3 or later | not in v1.5.4 and older |
+
+**If you are not sure, use the program.** Use the address when your app cannot start a program, or when you do not want to register a
+path. You never start either of them yourself.
+
+### The program
 
 The same server is in three places. Use the one you already have:
 
@@ -40,12 +49,13 @@ Where the npm package is installed, `npx wisenet-discover --mcp` starts it too.
 
 - Version 1.5.3 or later. The **Copy** button for the settings needs 1.5.4.
 - Node.js 22 or later, except for the `.exe`, which has it inside.
-- The full path of the program. `install-host` is not needed for the MCP server itself.
-- **Recommended: turn on the extension's local server**: in the extension's window, ⚙️ → **Local WebSocket discovery server** →
-  **Enable server**. Without it the MCP server and the browser take answers from each other, and either list can miss cameras
-  ([why](#where-the-list-comes-from)). This does need the [native host](../src/chrome-extension/native-host/README.md).
-- **No token to copy** after v1.5.4: the MCP server finds it by itself. With v1.5.4 or older, or when the AI app runs as another user,
-  [give it the token](#settings).
+- For the program: its full path. `install-host` is not needed for it. For the address: `install-host` of this version.
+- **Turn on the extension's local server**: in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**.
+  The address needs it. For the program it is recommended: without it the program and the browser take answers from each other, and
+  either list can miss cameras ([why](#where-the-list-comes-from)). This does need the
+  [native host](../src/chrome-extension/native-host/README.md).
+- **The program needs no token** after v1.5.4: it finds it by itself. With v1.5.4 or older, or when the AI app runs as another user,
+  [give it the token](#settings). The address always needs the token.
 
 ## Add it to Claude Code
 
@@ -83,6 +93,37 @@ claude mcp remove wisenet     # takes it away again
 
 Then ask in your own words, for example "Which cameras are on the network?" or "Search again and show the ones without a password."
 
+## Use the address (HTTP)
+
+1. In the extension's window open ⚙️ → **Local WebSocket discovery server** and turn on **Enable server**. Automatic discovery has to be on.
+2. Register the address, with the token from there. In PowerShell, bash or `cmd`:
+
+   ```
+   claude mcp add wisenet --transport http http://127.0.0.1:47711/mcp --header "Authorization: Bearer <token>"
+   ```
+
+   For another app, press **Copy** beside **MCP address for AI apps** and paste the text into the MCP settings of the app:
+
+   ```json
+   {
+     "mcpServers": {
+       "wisenet": {
+         "type": "http",
+         "url": "http://127.0.0.1:47711/mcp",
+         "headers": { "Authorization": "Bearer <token>" }
+       }
+     }
+   }
+   ```
+
+3. Open a new session of the AI app.
+
+- It works only while the browser runs and the server is on. When Claude Code starts before the browser, reconnect with `/mcp`.
+- The token is always needed, and only in the `Authorization` header. It is not accepted in the address.
+- **Only programs on this computer can use it.** claude.ai on the web and other apps in the cloud cannot, and it must not be made
+  reachable for them.
+- If you changed the port in ⚙️ Settings, use that one.
+
 ## Add it to another AI app
 
 In the extension's window: ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside **MCP settings for AI
@@ -104,7 +145,8 @@ By hand. Many apps use this form; the file and its place differ per app:
 
 Without the `.exe`: `"command": "node"`, `"args": ["<full path>/wisenet-udp-host.js", "--mcp"]`.
 
-An app that only accepts an address, such as the connectors of claude.ai on the web, cannot use this server.
+An app that takes only an address: see [Use the address (HTTP)](#use-the-address-http). The connectors of claude.ai on the web cannot use
+either way.
 
 ## Tools
 
@@ -175,7 +217,7 @@ Not in v1.5.4 and older. `list_changes` gives each change with its time, the dev
 | `device.changed` | another name, port, protocol, subnet mask, gateway, or password set or not (`changes`) |
 
 - **Watching begins with the first call** (or subscription) and goes on until the AI app closes this program: one broadcast a
-  minute. The first 15 seconds only learn which devices are there. Up to 500 changes are kept, in memory only.
+  minute. By the address it goes on until the local server or the browser is closed, and all AI apps share it. The first 15 seconds only learn which devices are there. Up to 500 changes are kept, in memory only.
 - **Devices are told apart by MAC address.** No discovery answer has a serial number, model or firmware version, so a device with
   a new MAC address is one `device.gone` and one `device.added`.
 - Without the extension's local server while the browser runs, answers can get lost to the extension, and a device can be reported as gone by mistake.
@@ -193,6 +235,7 @@ the MCP server asks the extension first and sends its own broadcast only when it
 
 | Situation | Result |
 |---|---|
+| By the address (HTTP) | Always the extension's own list (`browser extension`) |
 | Browser running, local server on | The extension's own list (`browser extension`) |
 | Browser closed | `own broadcast`, with a note |
 | Browser running, but the local server is off, or a token or port in the settings is wrong | `own broadcast`, with a note. Either list can miss devices. |
@@ -201,12 +244,12 @@ A list from its own broadcast is used again for 60 seconds. `discover_devices` s
 
 ## Settings
 
-Usually none are needed: while the extension's local server is on, its native host keeps the port and token in
+The address needs none, and the program usually none either: while the extension's local server is on, its native host keeps the port and token in
 `WisenetIPInstaller/local-server.json` in your own data folder (`%LOCALAPPDATA%`, `~/Library/Application Support` or `~/.local/share`),
-and the MCP server reads them there. It looks before each use, so a new token or port needs no new registration. Both programs must
+and the program reads them there. It looks before each use, so a new token or port needs no new registration. Both programs must
 be newer than v1.5.4.
 
-Environment variables, set where the server is registered, are used instead of the file:
+Environment variables, set where the program is registered, are used instead of the file:
 
 | Variable | Default | Use |
 |---|---|---|
@@ -220,8 +263,10 @@ Environment variables, set where the server is registered, are used instead of t
 - **What the AI app reads goes to its AI provider**: names, IP and MAC addresses, ports, and whether a password is set.
 - It cannot change a camera, and it never gives out a password. The answers of the cameras have a password field; it is left out.
   [Saved accounts](saved-accounts/) cannot be reached from here.
-- The server opens no port for the AI app. It connects to the extension only on this computer (`127.0.0.1`).
-- The token is plain text, in the file above while the local server is on, and in the settings of the AI app if you put it there.
+- The program opens no port. The address is part of the extension's local server, which is off until you turn it on and listens only on
+  this computer (`127.0.0.1`). It refuses requests without the token and from web pages that are not in the allowed origins.
+- The token is plain text, in the file above while the local server is on, and in the settings of the AI app if you put it there, as the
+  address needs it.
   Programs that run as you can read it; web pages cannot. Do not commit it, and do not paste it into a chat. **Regenerate** in
   ⚙️ Settings makes the old one useless.
 - Anyone on the network can choose a device's name. Control characters are removed, texts are cut at 200 characters, and the AI app
@@ -233,6 +278,7 @@ Environment variables, set where the server is registered, are used instead of t
 |---|---|
 | `error: unknown option '--mcp'` in PowerShell | PowerShell removes a plain `--` before `claude` gets it. Write `'--'`. |
 | `Failed to connect` | Wrong path, or no Node.js 22 in the `PATH`. Run the command by hand: it must start and wait without a message. End it with Ctrl+C. |
+| `Failed to connect` with the address | The browser is closed, or the server is off in ⚙️ Settings. `HTTP 401`: the token is wrong or was regenerated. `HTTP 426` or `404`: the native host is older than this feature; run `install-host` of the new version and restart the browser. |
 | Connected, but the AI app has no tools | The session is older than the registration. Open a new one. |
 | `source` is `own broadcast` although the browser runs | The local server is off, or the native host is v1.5.4 or older. With `WISENET_DISCOVERY_TOKEN` set: it or the port is wrong; register again without it. |
 | Cameras are missing | Turn on the extension's local server. Then `discover_devices`. Cameras in another subnet do not get the broadcast. |
@@ -241,7 +287,7 @@ Environment variables, set where the server is registered, are used instead of t
 
 ## Roadmap (planned)
 
-These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). Except for MCP-4 and MCP-5, which are done, they are proposed, not scheduled: none is
+These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). MCP-1, MCP-4 and MCP-5 are done. The others are proposed, not scheduled: none is
 started or has a release. The order is the suggested priority. IDs are not reused; the table in
 [README.md](../README.md#mcp-server-roadmap-planned) has the same items, so change both together.
 
@@ -249,16 +295,8 @@ Rules for every step: it stays read-only, no password goes to the AI app, and st
 
 ### MCP-1. HTTP address served by the extension
 
-The extension already lets its native host serve `127.0.0.1:47711`. Add the path `/mcp` there, so an app can use a fixed address
-instead of a program path:
-
-- The same tools, for apps that cannot start a program. No new registration after an update to another folder.
-- Works only while the browser runs and the local server is on. Stdio stays the way without a browser.
-- The same checks as today: this computer only, `Host`, `Origin`, and the token, here in an `Authorization` header.
-- ⚙️ Settings copies the address form too.
-
-Undecided: whether there is demand beyond stdio; which protocol versions the HTTP form answers. Apps in the cloud still cannot
-reach it, and it must not be opened to the network for them.
+**Done**: [Use the address (HTTP)](#use-the-address-http). `POST /mcp` on the extension's local server, with the same tools and events, for
+the protocol versions 2026-07-28 and 2025-03-26 to 2025-11-25.
 
 ### MCP-2. Register command to copy
 
@@ -300,10 +338,12 @@ lead an AI app to a change. This can be discussed again when F1 has a confirmati
 
 - Code: [`src/nodejs/mcpServer.ts`](../src/nodejs/mcpServer.ts) (protocol and tools),
   [`mcpDevices.ts`](../src/nodejs/mcpDevices.ts) (where the devices come from), [`mcpWatch.ts`](../src/nodejs/mcpWatch.ts) (their
-  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). Started from
+  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). HTTP:
+  [`mcpHttp.ts`](../src/chrome-extension/native-host/mcpHttp.ts), in the native host only. Started from
   [`wisenet-udp-host.ts`](../src/chrome-extension/native-host/wisenet-udp-host.ts) and [`cli.ts`](../src/nodejs/cli.ts).
 - Protocol versions: 2026-07-28 (metadata in each request), and the `initialize` handshake of 2025-11-25, 2025-06-18, 2025-03-26 and
-  2024-11-05. One JSON message per line; stdout has nothing else.
-- Tests: `tests/unit/mcp-server.test.js`, `mcp-changes.test.js` and `local-server-file.test.js`, part of `npm run test:unit`.
+  2024-11-05. On stdio one JSON message per line; stdout has nothing else. HTTP is "Streamable HTTP" without sessions: one POST per
+  message, JSON answers, and an event stream only for `events/stream`; GET and DELETE get 405.
+- Tests: `tests/unit/mcp-server.test.js`, `mcp-changes.test.js`, `mcp-http.test.js` and `local-server-file.test.js`, part of `npm run test:unit`.
 - Design: [architecture.md](architecture.md), [local-ws-discovery-server/SRS.md](local-ws-discovery-server/SRS.md) and the decisions in
   [memory/discovery-and-native-host.md](memory/discovery-and-native-host.md#mcp-server-a-second-process-and-two-protocol-generations-2026-12-29).

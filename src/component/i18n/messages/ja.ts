@@ -386,6 +386,8 @@ export const ja: Record<MessageKey, string> = {
   'settings.lds.mcpOff': '先にサーバーをオンにしてください。AI アプリが検出済みカメラの一覧を読み取れるようになります (MCP)。',
   'settings.lds.mcpHint': 'プログラムのパスとトークンを JSON でコピーします。AI アプリの MCP 設定に貼り付けてください。トークンの再生成後や新しいフォルダーへの更新後は、もう一度コピーしてください。',
   'settings.lds.mcpCopied': 'コピーしました。トークンが含まれているため、お使いの AI アプリにだけ貼り付けてください。',
+  'settings.lds.mcpHttp': 'AI アプリ用の MCP アドレス',
+  'settings.lds.mcpHttpHint': 'プログラムの代わりにアドレス (HTTP) を使う AI アプリ用です。ブラウザーが起動中で、このサーバーがオンのときだけ動作します。クラウド上の Web アプリからは接続できません。',
 
   'account.remember': 'アカウントを記憶',
   'account.hint': '選択したすべてのデバイスにこのアカウントでログインし、ログインできたデバイスごとに暗号化して保存します。キーはこのコンピューターにだけ残ります。デバイスの設定は変更しません。',

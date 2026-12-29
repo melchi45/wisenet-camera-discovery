@@ -386,6 +386,8 @@ export const id: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Nyalakan server dahulu. Setelah itu aplikasi AI dapat membaca daftar kamera yang ditemukan (MCP).',
   'settings.lds.mcpHint': 'Menyalin lokasi program dan token sebagai JSON. Tempelkan ke pengaturan MCP aplikasi AI Anda. Salin lagi setelah membuat ulang token atau memperbarui ke folder baru.',
   'settings.lds.mcpCopied': 'Disalin. Isinya memuat token: tempelkan hanya ke aplikasi AI Anda.',
+  'settings.lds.mcpHttp': 'Alamat MCP untuk aplikasi AI',
+  'settings.lds.mcpHttpHint': 'Untuk aplikasi AI yang memakai alamat (HTTP), bukan program. Hanya berfungsi selama browser berjalan dan server ini menyala. Aplikasi web di cloud tidak dapat menjangkaunya.',
 
   'account.remember': 'Ingat akun',
   'account.hint': 'Masuk ke semua perangkat yang dipilih dengan akun ini dan menyimpannya terenkripsi untuk tiap perangkat yang berhasil. Kuncinya tetap di komputer ini. Tidak ada pengaturan perangkat yang diubah.',

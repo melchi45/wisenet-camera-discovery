@@ -17,6 +17,7 @@
 | 1.1 | 2026-12-23 | Youngho Kim | Pages client (window-ui FR-1.7); Windows port-block reservation note under "Port conflicts"; Open item narrowed to the real https page. |
 | 1.2 | 2026-12-29 | Youngho Kim | `mcpCommand()` in the host: the extension cannot find out where the host is installed, so the host says it (SRS FR-1.2, FR-4.5). |
 | 1.3 | 2026-12-29 | Youngho Kim | "File for MCP servers" (SRS FR-6). |
+| 1.4 | 2026-12-29 | Youngho Kim | New "MCP over HTTP" section and `mcpHttp.ts` (SRS FR-7). The Host and Origin check is shared (`checkHostAndOrigin()`), the rate-limited broadcast too (`broadcastForClient()`). |
 
 ## Data flow
 
@@ -35,6 +36,7 @@ service worker would add a hop and tie delivery to service-worker suspension.
 | File | Role |
 |---|---|
 | `src/chrome-extension/native-host/wisenet-udp-host.ts` | "Local WebSocket discovery server" section: `startDiscoveryServer()`, `stopDiscoveryServer()`, `checkDiscoveryClient()`, device cache, fan-out from the UDP `message` handler. Kept in the same file so `scripts/build.js`'s single-file host copy needs no change. |
+| `src/chrome-extension/native-host/mcpHttp.ts` | MCP over HTTP: `createMcpHttp()`, its device source `HostDevices`, header checks and status codes. `esbuild` bundles it into the host. |
 | `src/chrome-extension/background.ts` | Reads the setting, sends start/stop, records status. Wraps `socket.onHostMessage`/`onHostDisconnect`/`start`/`stop`. |
 | `src/shared-v2/modules/localDiscoveryServerSettings.ts` | Settings section, mounted from `debugPanels.ts` after `mountSettingsForm()`. |
 | `src/nodejs/localServerFile.ts` | Writes, reads and removes the file for MCP servers (SRS FR-6). In `src/nodejs/`, because the npm package's MCP server reads it too. |
@@ -100,6 +102,18 @@ token in a file of the user (SRS FR-6).
   new token, or can drop the variable.
 - **Two browsers with different ports**: the file has the one that started last. When that one stops, the file is gone although the
   other still runs; the MCP server then sends its own broadcast. Restarting the other's server writes it again.
+
+## MCP over HTTP (v1.4)
+
+`handleLocalHttpRequest()` checks path, `Host`, `Origin` and token, then hands the request to `mcpHttp.ts`. That one creates a
+`createMcpHandler()` (`src/nodejs/mcpServer.ts`, the same as for stdio) **per request**: over HTTP the JSON-RPC ids of two clients can be the
+same, and a subscription belongs to the connection that asked for it. `McpWatch` is shared.
+
+- **Not `McpDevices`.** The stdio server's device source connects to this server, and falls back to a UDP socket of its own on port 7711.
+  In the process that owns both, the first is a detour and the second would take answers away. `HostDevices` reads the host's list directly.
+- **Token also with an allowed `Origin`.** The pages in the allowlist need the device list, not MCP. MCP clients are programs and can send a header.
+- **No session ids.** 2026-07-28 has none, and they are optional in earlier versions. Nothing here belongs to one client between two requests.
+- **`path` in the host's message** tells the page that this host is new enough; it has no other way to know.
 
 ## Port conflicts
 
