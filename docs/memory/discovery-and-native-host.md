@@ -658,6 +658,8 @@ ROADMAP F39, `src/nodejs/deviceChanges.ts`, `mcpWatch.ts` and `mcpEvents.ts`.
 - **The extension's local server first repeats every device it ever knew**, also under old addresses. Fed to the comparison, a camera
   with a new IP address would change back and forth each round and never be gone. `McpDevices.scan()` therefore drops everything
   before the server's `sent`. Without a `sent` (its 2-second limit) the round counts as failed, not as silence.
+- **Answers are kept by IP and MAC address, not by IP alone**: with two cameras on one address, one of them would look gone in every
+  round, and `find_problems` could not see the conflict.
 - **A plain answer has another name and no HTTPS port for the same device** than an extended one. Those fields are compared only
   between answers of the same kind.
 - **The MAC address is the identity**: no discovery answer has a serial number.

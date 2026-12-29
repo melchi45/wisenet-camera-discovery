@@ -8,6 +8,7 @@ An AI app such as Claude can ask which Wisenet cameras are on your network. It d
 - [Add it to Claude Code](#add-it-to-claude-code)
 - [Add it to another AI app](#add-it-to-another-ai-app)
 - [Tools](#tools)
+- [Problems in the list](#problems-in-the-list)
 - [Changes of the cameras](#changes-of-the-cameras)
 - [Where the list comes from](#where-the-list-comes-from)
 - [Settings](#settings)
@@ -114,6 +115,7 @@ All are marked as read-only for the AI app.
 | `list_devices` | `search` (optional): part of a name, IP or MAC address | Lists the known devices. Searches the network first when none is known. |
 | `get_device` | `address`: the full IP or MAC address, MAC with or without separators | Gives one device. An unknown address is an error that suggests `discover_devices`. |
 | `discover_devices` | none | Sends a new broadcast, collects answers for about 5 seconds and returns the list. For a device that was just connected. |
+| `find_problems` | none | Searches again and checks the devices that answer. See [below](#problems-in-the-list). Not in v1.5.4 and older. |
 | `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
@@ -147,6 +149,19 @@ A list looks like this (example values):
 
 **Not included**: model, firmware, storage, recording state and pictures. Reading them needs a login to the camera, and this server
 never logs in.
+
+## Problems in the list
+
+`find_problems` gives what the extension's list marks with badges, each with name, IP and MAC of the devices, and a count per kind:
+
+| `type` | Meaning |
+|---|---|
+| `ipConflict` | Several devices answered with the same IP address |
+| `otherSubnet` | The address is in none of this computer's subnets, so it probably cannot connect |
+| `defaultIp` | Still on `192.168.1.100`, the address a device uses without a DHCP server |
+| `noPassword` | The device says that no password is set |
+
+Only devices that answer this search are checked (`answered`). Asked again within 10 seconds, it gives the same answer.
 
 ## Changes of the cameras
 
@@ -226,7 +241,7 @@ Environment variables, set where the server is registered, are used instead of t
 
 ## Roadmap (planned)
 
-These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). Except for MCP-5, which is done, they are proposed, not scheduled: none is
+These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). Except for MCP-4 and MCP-5, which are done, they are proposed, not scheduled: none is
 started or has a release. The order is the suggested priority. IDs are not reused; the table in
 [README.md](../README.md#mcp-server-roadmap-planned) has the same items, so change both together.
 
@@ -258,8 +273,7 @@ are kept, and whether the user allows it separately.
 
 ### MCP-4. Findings about the list
 
-One tool for what the discovery list already marks: IP conflicts, other subnet, factory default IP, no password. The AI app then does
-not have to work them out itself. The rules are in the web page today (`discoveryChecks.ts`) and have to be shared with Node.js.
+**Done**: the tool `find_problems`, see [Problems in the list](#problems-in-the-list).
 
 ### MCP-5. New and gone devices
 
@@ -286,7 +300,7 @@ lead an AI app to a change. This can be discussed again when F1 has a confirmati
 
 - Code: [`src/nodejs/mcpServer.ts`](../src/nodejs/mcpServer.ts) (protocol and tools),
   [`mcpDevices.ts`](../src/nodejs/mcpDevices.ts) (where the devices come from), [`mcpWatch.ts`](../src/nodejs/mcpWatch.ts) (their
-  changes) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). Started from
+  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). Started from
   [`wisenet-udp-host.ts`](../src/chrome-extension/native-host/wisenet-udp-host.ts) and [`cli.ts`](../src/nodejs/cli.ts).
 - Protocol versions: 2026-07-28 (metadata in each request), and the `initialize` handshake of 2025-11-25, 2025-06-18, 2025-03-26 and
   2024-11-05. One JSON message per line; stdout has nothing else.
