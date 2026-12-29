@@ -367,6 +367,7 @@ export const ru: Record<MessageKey, string> = {
 
   'multi.previous': 'Назад',
   'multi.next': 'Далее',
+  'multi.layout': 'Раскладка',
 
   'multi.channel': 'Канал {channel}',
   'multi.channels': 'Несколько каналов',

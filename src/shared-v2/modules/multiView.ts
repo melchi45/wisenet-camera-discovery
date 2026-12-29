@@ -3,6 +3,14 @@
 
 /** 2x2. */
 export const TILE_COUNT = 4;
+/** 3x3, multi-camera view only. */
+export const LARGE_TILE_COUNT = 9;
+
+/** The start of the page that has `index` on it. */
+export function pageStart(index: number, perPage: number): number {
+  return Math.floor(index / perPage) * perPage;
+}
+
 /** A tile without video after this long is closed; its Try again starts it. */
 export const TILE_TIMEOUT_MS = 20000;
 /** A tile is about this wide, so a larger picture is only more to decode. */

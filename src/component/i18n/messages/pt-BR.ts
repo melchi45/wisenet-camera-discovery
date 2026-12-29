@@ -367,6 +367,7 @@ export const ptBR: Record<MessageKey, string> = {
 
   'multi.previous': 'Anterior',
   'multi.next': 'Próxima',
+  'multi.layout': 'Layout',
 
   'multi.channel': 'Canal {channel}',
   'multi.channels': 'Vários canais',

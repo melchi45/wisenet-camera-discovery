@@ -367,6 +367,7 @@ export const es: Record<MessageKey, string> = {
 
   'multi.previous': 'Anterior',
   'multi.next': 'Siguiente',
+  'multi.layout': 'Diseño',
 
   'multi.channel': 'Canal {channel}',
   'multi.channels': 'Varios canales',

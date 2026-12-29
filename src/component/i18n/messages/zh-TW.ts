@@ -367,6 +367,7 @@ export const zhTW: Record<MessageKey, string> = {
 
   'multi.previous': '上一頁',
   'multi.next': '下一頁',
+  'multi.layout': '版面配置',
 
   'multi.channel': '頻道 {channel}',
   'multi.channels': '多個頻道',

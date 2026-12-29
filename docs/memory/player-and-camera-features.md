@@ -762,9 +762,11 @@ Playwright's Chromium (as in CI).
 ROADMAP F5, measured for the 2×2 view.
 
 - **`droppedVideoFrames` also counts frames that were never drawn**: a playing video in a hidden dialog had 100% "dropped", the
-  same video 0% once it was visible. Measure in a visible window; the 38% of the first headless check was not seen again.
+  same video 0% once it was visible. Measure in a visible window.
 - **Count shown frames with `presentedFrames`** from the `requestVideoFrameCallback()` metadata, not by counting the callbacks: the
   browser may skip callbacks. Counting them gave 41% missing for a 1280×720 stream; `presentedFrames` gave 1% in a later run of what was
   probably the same camera.
 - **Limit such a test to cameras that take the account.** A camera tour over the whole list, started by mistake, signed in everywhere and got
   at least 18 refusals. Starting a tour again forgets which cameras refused.
+- **One run says little**: a PNM-C32083RVQ lost 0.2% or 36% of the same channel, by connection (ROADMAP M8). The first headless check's 38% may
+  have been the same. NHP devices have no video at all.

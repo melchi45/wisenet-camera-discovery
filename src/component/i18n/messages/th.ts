@@ -367,6 +367,7 @@ export const th: Record<MessageKey, string> = {
 
   'multi.previous': 'ก่อนหน้า',
   'multi.next': 'ถัดไป',
+  'multi.layout': 'รูปแบบการจัดวาง',
 
   'multi.channel': 'ช่อง {channel}',
   'multi.channels': 'หลายช่อง',

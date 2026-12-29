@@ -367,6 +367,7 @@ export const cs: Record<MessageKey, string> = {
 
   'multi.previous': 'Předchozí',
   'multi.next': 'Další',
+  'multi.layout': 'Rozložení',
 
   'multi.channel': 'Kanál {channel}',
   'multi.channels': 'Více kanálů',

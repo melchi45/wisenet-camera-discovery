@@ -32,18 +32,13 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 
 ### F5. Multi-camera view
 
-Done: 2×2, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18). Checked with five real
-cameras on 2026-12-29.
+Done: 2×2 and 3×3, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18).
 
-Measured on 2026-12-29 in a normal window (Edge Canary 162, 20 logical cores, 60 s, one run each):
+Measured on 2026-12-29 with real cameras in a normal window (Edge Canary 162, 20 logical cores, 60 s each): nine streams, 10 to 30 fps
+and 320×240 to 1280×720, took 37 to 40% of one core and 870 MB in the browser, and M9's share in the native host. In one of two runs at most 1.5% of
+the frames were not shown; in the other, 35% on three channels of one camera (M8). A slower PC was not measured.
 
-- Four cameras at once (10 to 30 fps, 320×240 to 1280×720): 0 to 4.5% of the decoded frames were not shown. The worst one, a
-  PNM-C32083RVQ, lost 27 frames in a minute, and none when it played alone.
-- CPU: 28% of one core with four streams, 10% with one; memory of the whole browser: 793 MB and 728 MB. By that, nine streams would
-  take about 60% of one core. Nine have not been measured, nor a slower PC.
-
-Left: 3×3, which nothing above speaks against; measure nine real streams before it is released. Choosing single cameras;
-whether Playback joins it.
+Left: choosing single cameras; whether Playback joins it.
 
 ### F6. PTZ control
 
@@ -245,7 +240,24 @@ Not planned: `notifications/resources/updated`. The tool and the events cover it
 
 ## Maintenance
 
-Nothing open: M1–M7 are done (see the README table).
+M1–M7 are done (see the README table).
+
+### M8. Frames not shown on the PNM-C32083RVQ
+
+On some connections up to a third of this camera's frames (640×480, 10 fps) are decoded but never shown, so the picture stutters. It
+changes with every connection: channel 3 lost 36%, 33% and 0.2% in three runs of 60 s. It is not load: 33% came with only its four
+channels playing (15% of one core), 0.2% with nine streams. Other cameras lost at most 1.5%. So it is not a matter of 3×3 and can be seen in 2×2 and
+the channel grid too.
+
+The cause is not known. One idea is that `VideoTagPlayer` in the player package takes the decode time from smoothed intervals and the display time from
+the camera's own timestamps, so that the two drift apart; the recording made for this was incomplete and showed no difference to cameras without the
+problem. Next: record every frame's timestamps in the player repository.
+
+### M9. One native host process for several tiles
+
+Every HTTPS camera in the multi-camera view and every channel in the channel grid has native host processes of its own, for the login and for the
+stream. Nine streams, eight of them HTTPS, ran 18 processes with about 1.1 GB, more than the browser itself. The host's commands already carry a request or connection
+id, so one process could serve all. Undecided: what happens to the other tiles when that process ends.
 
 ## Distribution
 
