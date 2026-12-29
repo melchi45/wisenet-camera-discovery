@@ -32,18 +32,13 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 
 ### F5. Multi-camera view
 
-Done: 2×2, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18). Checked with five real
-cameras on 2026-12-29.
+Done: 2×2 and 3×3, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18).
 
-Measured on 2026-12-29 in a normal window (Edge Canary 162, 20 logical cores, 60 s, one run each):
+Measured on 2026-12-29 with real cameras in a normal window (Edge Canary 162, 20 logical cores, 60 s each): nine streams, 10 to 30 fps
+and 320×240 to 1280×720, took 37 to 40% of one core and 870 MB in the browser, and M9's share in the native host. In one of two runs at most 1.5% of
+the frames were not shown; in the other, 35% on three channels of one camera (M8). A slower PC was not measured.
 
-- Four cameras at once (10 to 30 fps, 320×240 to 1280×720): 0 to 4.5% of the decoded frames were not shown. The worst one, a
-  PNM-C32083RVQ, lost 27 frames in a minute, and none when it played alone.
-- CPU: 28% of one core with four streams, 10% with one; memory of the whole browser: 793 MB and 728 MB. By that, nine streams would
-  take about 60% of one core. Nine have not been measured, nor a slower PC.
-
-Left: 3×3, which nothing above speaks against; measure nine real streams before it is released. Choosing single cameras;
-whether Playback joins it.
+Left: choosing single cameras; whether Playback joins it.
 
 ### F6. PTZ control
 
@@ -205,11 +200,11 @@ which, and what happens to the extension and the web demo.
 
 Done: a read-only MCP server on stdio with `list_devices`, `get_device` and `discover_devices`, in the native host (`--mcp`) and
 the npm package (`wisenet-discover --mcp`); ⚙️ Settings copies the settings for the AI app. Setup and limits:
-[native-host/README.md](src/chrome-extension/native-host/README.md#mcp-server-for-ai-apps). Open:
+[docs/mcp-server.md](docs/mcp-server.md).
 
-- Model, firmware, storage and recording setup. They need a login; saved accounts (F11) can only be read
-  through the extension, and passwords should not pass through an AI chat. Possible: give the results of the last batch check (SRS FR-2.15).
-- HTTP on the local server's port, for apps that can't start a program. Undecided: whether there is demand.
+Open: six of the steps MCP-1 to MCP-7 (MCP-5 is done, as F39), among them an HTTP address served by the extension and the results of the last device check. They
+are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
+[README.md](README.md#mcp-server-roadmap-planned).
 
 ### F38. Multi-channel playback
 
@@ -228,9 +223,41 @@ Left: **Playback of the same moment on several channels.** Plan:
 It needs a multi-channel device with recordings; none of the cameras checked on 2026-12-29 has them. Undecided: whether NVR channels
 join (an NVR's Live URL has no choice of profile, F16), and Dewarp in the grid.
 
+### F39. Tell AI apps about changed cameras
+
+Requested by the owner. Done: the MCP server watches the discovered devices, by MAC address, for added, gone, another IP address, and
+another name, port, protocol, subnet mask, gateway or password state. An AI app asks with the tool `list_changes`, or subscribes to the
+event `device.change` (MCP events extension, SEP-3415, beta). The Node.js server's webhook (F33) gets the same changes. Setup and
+limits: [docs/mcp-server.md](docs/mcp-server.md#changes-of-the-cameras). Open:
+
+- **Same serial number, another MAC address** (a replaced network board), and changed model or firmware. No discovery answer has them;
+  the batch check (SRS FR-2.15) reads them after a login. Until then such a device is one "gone" and one "added".
+- **Changes from while nothing ran.** Would need the last list in a file. Undecided: where, and for how long.
+- **A desktop notification of the extension**, for people without an AI app (with F12).
+- A check with real devices and with Claude Code's beta support for MCP events.
+
+Not planned: `notifications/resources/updated`. The tool and the events cover it, and few apps act on it.
+
 ## Maintenance
 
-Nothing open: M1–M7 are done (see the README table).
+M1–M7 are done (see the README table).
+
+### M8. Frames not shown on the PNM-C32083RVQ
+
+On some connections up to a third of this camera's frames (640×480, 10 fps) are decoded but never shown, so the picture stutters. It
+changes with every connection: channel 3 lost 36%, 33% and 0.2% in three runs of 60 s. It is not load: 33% came with only its four
+channels playing (15% of one core), 0.2% with nine streams. Other cameras lost at most 1.5%. So it is not a matter of 3×3 and can be seen in 2×2 and
+the channel grid too.
+
+The cause is not known. One idea is that `VideoTagPlayer` in the player package takes the decode time from smoothed intervals and the display time from
+the camera's own timestamps, so that the two drift apart; the recording made for this was incomplete and showed no difference to cameras without the
+problem. Next: record every frame's timestamps in the player repository.
+
+### M9. One native host process for several tiles
+
+Every HTTPS camera in the multi-camera view and every channel in the channel grid has native host processes of its own, for the login and for the
+stream. Nine streams, eight of them HTTPS, ran 18 processes with about 1.1 GB, more than the browser itself. The host's commands already carry a request or connection
+id, so one process could serve all. Undecided: what happens to the other tiles when that process ends.
 
 ## Distribution
 

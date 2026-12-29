@@ -13,6 +13,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const DIST = path.join(ROOT, 'dist', 'nodejs');
 const HOST_JS = path.join(ROOT, 'build', 'node', 'chrome-extension', 'native-host', 'wisenet-udp-host.js');
 const { createMcpHandler } = require(path.join(DIST, 'mcpServer.js'));
+const { McpWatch } = require(path.join(DIST, 'mcpWatch.js'));
+const { McpDevices, forModel } = require(path.join(DIST, 'mcpDevices.js'));
 const { UdpRequest } = require(path.join(DIST, 'sunapi', 'request.js'));
 
 const META = 'io.modelcontextprotocol/';
@@ -25,7 +27,7 @@ function setup(source = {}) {
     list: async () => ({ source: 'test', devices: [DEVICE, { name: 'YARD', ip: '10.0.0.50', mac: '00:09:18:AA:BB:DD' }] }),
     discover: async () => ({ source: 'test', devices: [] }),
     ...source,
-  }, '1.2.3', (message) => sent.push(message));
+  }, new McpWatch(async () => [], forModel), '1.2.3', (message) => sent.push(message));
   const ask = async (method, params, id = 1) => {
     await handle(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
     return sent.pop();
@@ -60,7 +62,7 @@ test('per-request metadata: discover, tools, and an unsupported version', async 
 
 test('only read-only tools', async () => {
   const { tools } = (await setup().ask('tools/list')).result;
-  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices']);
+  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'list_changes']);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint === true && tool.inputSchema.type === 'object'));
 });
 
@@ -105,11 +107,11 @@ test('a cancelled request gets no reply', async () => {
 /** A camera on loopback; `requests` counts the broadcasts it got. */
 async function fakeCamera(t, overrides = {}) {
   const camera = dgram.createSocket('udp4');
-  const state = { requests: 0 };
+  const state = { requests: 0, ip: '192.168.123.45' };
   camera.on('message', (message, rinfo) => {
     state.requests += 1;
     camera.send(new UdpRequest({
-      nMode: UdpRequest.NMODE.DEF_RES_SCAN_EXT, chMAC: '00:09:18:AA:BB:CC', chIP: '192.168.123.45', chSubnetMask: '255.255.255.0',
+      nMode: UdpRequest.NMODE.DEF_RES_SCAN_EXT, chMAC: '00:09:18:AA:BB:CC', chIP: state.ip, chSubnetMask: '255.255.255.0',
       chGateway: '192.168.123.1', chPassword: 'secret-pw', chDeviceName: 'GT\n\x1b[31mX', nHttpPort: 80, ...overrides,
     }).toBuffer(), rinfo.port, rinfo.address);
   });
@@ -219,4 +221,16 @@ test('a wrong token falls back to an own broadcast and says so', async (t) => {
   assert.strictEqual(structuredContent.source, 'own broadcast');
   assert.match(structuredContent.note, /wrong token/);
   assert.strictEqual(structuredContent.total, 1);
+});
+
+test('a device with a new address: only the new one is listed, and the watch gets only new answers', async (t) => {
+  const camera = await fakeCamera(t);
+  const port = Number(await startBrowserHost(t, camera, 'the-token'));
+  const devices = new McpDevices({ token: 'the-token', port, roundMs: 300 });
+  camera.ip = '192.168.123.46';
+  assert.deepStrictEqual((await devices.scan()).map((one) => one.chIP), ['192.168.123.46']);
+  // The extension's host still knows both.
+  assert.deepStrictEqual((await devices.list()).devices.map((one) => one.ip), ['192.168.123.46']);
+  // It sends no second broadcast within 2 seconds: that says nothing about the camera.
+  await assert.rejects(devices.scan(), /just before/);
 });
