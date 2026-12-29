@@ -1,7 +1,7 @@
 // The "Check devices" dialog -- SRS FR-2.15 (ROADMAP F4) and its network test
 // (FR-2.16, F25). The rules are in deviceCheck.ts and networkTest.ts. Extension only: a web page can't reach the cameras.
 
-import { onLocaleChanged, t } from '../../component/i18n/i18n';
+import { onLocaleChanged, t, translateElement } from '../../component/i18n/i18n';
 import { toCsv } from '../../nodejs/csv';
 import {
   checkDevices, formatOffset, SNAPSHOT_URI,
@@ -12,6 +12,7 @@ import { csvFileName, downloadCsv } from './discoveryExport';
 import { rememberDeviceDetails } from './installationReport';
 import { NativeHttp } from './nativeHttp';
 import { OldHostError, portsText, testNetwork, type NetworkResult } from './networkTest';
+import { onSavedAccountsChanged, savedAccounts, type Account } from './savedAccounts';
 import { isIpv4 } from './savedDevices';
 import { shrinkPicture } from './snapshot';
 
@@ -21,6 +22,8 @@ interface Entry {
   target: CheckTarget;
   checkbox: HTMLInputElement;
   row: HTMLTableRowElement;
+  /** Shown while the device has a saved account. */
+  key: HTMLElement;
   result?: CheckResult;
   network?: NetworkResult;
 }
@@ -107,6 +110,9 @@ function renderEntry(entry: Entry): void {
   renderSnapshot(entry);
 }
 
+/** Why an account could not be saved; '' when nothing failed. */
+let saveProblem = '';
+
 const hasResult = (entry: Entry): boolean => entry.result !== undefined || entry.network !== undefined;
 
 function renderControls(): void {
@@ -116,17 +122,29 @@ function renderControls(): void {
   all.indeterminate = selected > 0 && selected < entries.length;
   [all, input('device_check_user'), input('device_check_password'), input('device_check_snapshot'), ...entries.map((entry) => entry.checkbox)]
     .forEach((control) => { control.disabled = run !== null; });
+  input('device_check_password').required = !entries.some((entry) => entry.checkbox.checked && savedAccounts.has(entry.target.mac));
+  input('device_check_remember').disabled = run !== null;
+  button('device_check_forget').disabled = run !== null || selected === 0;
+  button('device_check_forget_all').disabled = run !== null;
   button('device_check_start').disabled = run !== null || selected === 0;
   button('device_check_network').disabled = run !== null || selected === 0;
   button('device_check_stop').disabled = run === null;
   button('device_check_export').disabled = run !== null || !entries.some(hasResult);
 }
 
+function renderAccounts(): void {
+  entries.forEach((entry) => { entry.key.hidden = !savedAccounts.has(entry.target.mac); });
+  document.getElementById('device_check_accounts')!.hidden = savedAccounts.count === 0;
+  document.getElementById('device_check_account_count')!.textContent = t('account.count', { count: savedAccounts.count });
+  // The dialog's usual text says that the password is not saved.
+  translateElement(document.getElementById('device_check_hint')!, input('device_check_remember').checked ? 'account.hint' : 'check.hint');
+}
+
 function renderMessage(): void {
   const refused = entries.filter((entry) => entry.result?.state === 'login').length;
   document.getElementById('device_check_message')!.textContent = run !== null
     ? t('check.progress', { done: run.done, total: run.total })
-    : refused > 0 ? t('check.again', { count: refused }) : '';
+    : [refused > 0 ? t('check.again', { count: refused }) : '', saveProblem].filter((text) => text !== '').join(' ');
 }
 
 function deviceUrl(target: CheckTarget, uri: string): string {
@@ -149,19 +167,40 @@ async function start(): Promise<void> {
   if (run !== null || chosen.length === 0) return;
   const username = input('device_check_user').value;
   const password = input('device_check_password').value;
+  const remember = input('device_check_remember').checked && password !== '';
   const current = { controller: new AbortController(), http: new NativeHttp(), total: chosen.length, done: 0 };
   run = current;
+  saveProblem = '';
   renderControls();
   renderMessage();
 
+  // A typed password goes to every selected device; without one, each device
+  // gets its saved account.
+  const accounts = new Map<CheckTarget, Account>();
+  await Promise.all(chosen.map(async (entry) => {
+    const account = password !== '' ? { username, password } : await savedAccounts.get(entry.target.mac);
+    if (account !== null) accounts.set(entry.target, account);
+    else if (run === current) {
+      entry.result = { state: 'noAccount' };
+      renderEntry(entry);
+      current.done++;
+    }
+  }));
+  const saving: Promise<unknown>[] = [];
+
   await checkDevices(
-    chosen.map((entry) => entry.target),
-    (target, uri) => current.http.get(deviceUrl(target, uri), username, password),
+    [...accounts.keys()],
+    (target, uri) => current.http.get(deviceUrl(target, uri), accounts.get(target)!.username, accounts.get(target)!.password),
     current.controller.signal,
     (target, result) => {
+      // Also after the dialog was closed: another attempt would count again.
+      if (password === '' && (result.state === 'login' || result.state === 'locked')) saving.push(savedAccounts.refuse(target.mac));
       if (run !== current) return; // the dialog was closed
       const entry = chosen.find((candidate) => candidate.target === target)!;
       entry.result = result;
+      if (result.state === 'ok' && remember) {
+        saving.push(savedAccounts.save(target.mac, { username, password }).then((saved) => { if (!saved) throw new Error(t('account.noMac')); }));
+      }
       if (result.state === 'ok') {
         const { model, firmware, serial, snapshot } = result.readings;
         rememberDeviceDetails(target.ip, target.mac, {
@@ -172,15 +211,20 @@ async function start(): Promise<void> {
       if (result.state !== 'waiting' && result.state !== 'running') current.done++;
       renderMessage();
     },
-    input('device_check_snapshot').checked ? (target) => takeSnapshot(current.http, target, username, password) : undefined,
+    input('device_check_snapshot').checked ? (target) => takeSnapshot(current.http, target, accounts.get(target)!.username, accounts.get(target)!.password) : undefined,
   );
   current.http.close();
+  const failed = (await Promise.allSettled(saving)).filter((outcome) => outcome.status === 'rejected');
   if (run !== current) return;
   run = null;
+  if (failed.length > 0) {
+    const [{ reason }] = failed;
+    saveProblem = reason instanceof OldHostError ? t('network.oldHost') : t('account.saveFailed', { count: failed.length, message: String(reason?.message ?? '') });
+  }
 
   // Only refused devices stay selected, for another password. Locked ones
   // don't: every further attempt keeps them locked.
-  const refused = chosen.filter((entry) => entry.result?.state === 'login');
+  const refused = chosen.filter((entry) => entry.result?.state === 'login' || entry.result?.state === 'noAccount');
   chosen.forEach((entry) => { entry.checkbox.checked = refused.includes(entry); });
   renderControls();
   renderMessage();
@@ -229,6 +273,8 @@ function onClosed(): void {
   stopped?.controller.abort();
   stopped?.http.close();
   input('device_check_password').value = '';
+  input('device_check_remember').checked = false;
+  saveProblem = '';
   entries = [];
   document.querySelector('#device_check_table tbody')!.replaceChildren();
 }
@@ -240,16 +286,22 @@ function createEntry(target: CheckTarget): Entry {
   checkbox.setAttribute('aria-label', `${target.name} ${target.ip}`);
   checkbox.addEventListener('change', renderControls);
   row.insertCell().append(checkbox);
-  row.insertCell().textContent = target.name;
+  const key = document.createElement('span');
+  key.className = 'account-key';
+  key.textContent = '🔑';
+  key.title = t('account.saved');
+  key.hidden = true;
+  row.insertCell().append(target.name, key);
   row.insertCell().textContent = target.ip;
   for (let i = 0; i < 9; i++) row.insertCell();
-  return { target, checkbox, row };
+  return { target, checkbox, row, key };
 }
 
 function open(targets: CheckTarget[]): void {
   // Nothing is selected at first: a check signs in to every selected device.
   entries = targets.filter((target) => isIpv4(target.ip)).map(createEntry);
   document.querySelector('#device_check_table tbody')!.replaceChildren(...entries.map((entry) => entry.row));
+  renderAccounts();
   renderControls();
   renderMessage();
   dialog.open(input('device_check_all'));
@@ -277,11 +329,21 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
     event.preventDefault();
     void start();
   });
+  input('device_check_remember').addEventListener('change', renderAccounts);
+  button('device_check_forget').addEventListener('click', () => {
+    void savedAccounts.forget(entries.filter((entry) => entry.checkbox.checked).map((entry) => entry.target.mac));
+  });
+  button('device_check_forget_all').addEventListener('click', () => void savedAccounts.forget(null));
+  onSavedAccountsChanged(() => {
+    renderAccounts();
+    renderControls();
+  });
   button('device_check_network').addEventListener('click', () => void startNetworkTest());
   button('device_check_stop').addEventListener('click', stop);
   button('device_check_export').addEventListener('click', exportCsv);
   onLocaleChanged(() => {
     entries.forEach(renderEntry);
+    renderAccounts();
     renderMessage();
   });
 }

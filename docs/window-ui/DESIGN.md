@@ -177,6 +177,7 @@
 | 2.60 | 2026-12-29 | Youngho Kim | SRS.md v3.32: new `modules/sunapiLogin.ts` (`loginToDevice()`, FR-4.13) chooses the SUNAPI client for `device.ts` and `multiViewDialog.ts`; the caller keeps the native client in a slot, so that it can close it. `setupTilePlayer()` also takes a `timestamp` handler (FR-2.18). |
 | 2.61 | 2026-12-29 | Youngho Kim | SRS.md v3.33 (FR-5.5): new `modules/channelGrid.ts`; see "FR-5.5: Channel grid". `playerEvents.ts`: `registerPlayer()`, and the shared controls follow the selected player only. `multiViewDialog.ts` lost the channels; `LoginTurns` and `pickFullProfile()` in `multiView.ts`. `device.ts`: `applyChannelCapabilities()`. |
 | 2.62 | 2026-12-29 | Youngho Kim | SRS.md v3.34: new `modules/snapshot.ts` (`shrinkPicture()`); `nativeHttp.ts` `getBinary()`; `checkDevice()` takes an optional `TakeSnapshot`; `installationReport.ts` keeps the picture with the device details. |
+| 2.63 | 2026-12-29 | Youngho Kim | SRS.md v3.35: new `modules/savedAccounts.ts` and `savedAccountLogin.ts`; see [`docs/saved-accounts/DESIGN.md`](../saved-accounts/DESIGN.md). `subscribeConnectionFailure()` takes several listeners. |
 
 ## `src/shared-v2/` module structure
 
@@ -203,6 +204,8 @@ src/shared-v2/
     installationReport.ts        (FR-2.14 — printable HTML report of the list)
     deviceCheck.ts               (FR-2.15 — batch device check: requests, parsing, parallel runs)
     deviceCheckDialog.ts         (FR-2.15 — its dialog)
+    savedAccounts.ts             (docs/saved-accounts/ — the encrypted accounts per device)
+    savedAccountLogin.ts         (docs/saved-accounts/ — a saved account in the connection card)
     nativeHttp.ts                (FR-2.15 — requests through the native host, for many devices)
     snapshot.ts                  (FR-2.15 — makes a device's picture small for the report)
     discovery.ts                 (FR-2.1-FR-2.5 — table + topology; satisfies docs/star-topology/'s

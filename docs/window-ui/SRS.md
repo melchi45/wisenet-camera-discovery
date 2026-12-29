@@ -176,6 +176,7 @@
 | 3.32 | 2026-12-29 | Youngho Kim | Added FR-4.13: in the extension an HTTP device logs in through the native host. FR-2.18: a tile counts as playing from its first picture. Both found on real devices. |
 | 3.33 | 2026-12-29 | Youngho Kim | Added FR-5.5: channel grid in the video panel, several channels of the connected camera at once (ROADMAP F38). It replaces the dialog of FR-5.4. FR-2.10: the wide layout also while the grid shows. |
 | 3.34 | 2026-12-29 | Youngho Kim | FR-2.15: optional snapshot of every checked device; FR-2.14 shows it in the report (ROADMAP F15). |
+| 3.35 | 2026-12-29 | Youngho Kim | FR-2.15, FR-2.17, FR-2.18, FR-4.12.4: saved accounts, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md), ROADMAP F11). |
 
 ## Conventions
 
@@ -342,7 +343,8 @@
   - Storage: type, percent used and the device's own status, for enabled storages. Recording: the **setup** per channel
     (normal / event); it does not say that the device is recording now. Clock: device minus PC, from UTC, and the
     device's sync type.
-  - The password is kept only in its field while the dialog is open. The answer to `storageinfo` has a network
+  - The password is kept only in its field while the dialog is open, unless **Remember the account** is on (v3.35:
+    [`saved-accounts`](../saved-accounts/SRS.md) FR-1). With an empty password each device's saved account is used. The answer to `storageinfo` has a network
     storage's account in it: only the fields above are read, and no answer is logged.
   - **Snapshot** (v3.34, ROADMAP F15): `#device_check_snapshot`, off at first, because a picture shows the site to everyone who
     gets the report. `video.cgi?msubmenu=snapshot&action=view` goes last, only to a device whose login worked, with 10 s of its own.
@@ -363,8 +365,8 @@
   - The column is part of **Export CSV**. Bandwidth per stream is not measured (ROADMAP F25).
 - **FR-2.17** (v3.27): **Camera tour.** `#discovery_tour` shows the live video of the visible rows (search, Site filter and
   sort applied) one after another, and starts again after the last one. The list is taken when the tour starts.
-  - Each camera is connected like its row's Connect button (FR-4.12.4), with the user and password of the connection
-    card. Playback is switched to Live first.
+  - Each camera is connected like its row's Connect button (FR-4.12.4), with its saved account (v3.35) or the user
+    and password of the connection card. Playback is switched to Live first.
   - `#tour_interval`: 5, 10 (default), 20, 30 or 60 s per camera, counted from its first video, kept in
     `localStorage['wisenet-tour-interval']`. A camera without video after 20 s is passed over.
   - **A camera that answers 401 or 490 is left out for the rest of the tour**, because another attempt in every round
@@ -380,8 +382,8 @@
   - v3.29: with more than four rows, `#multi_view_previous` / `#multi_view_next` show the other pages of four. A change of
     page closes the streams of the page that was shown. A camera that refused the login is not asked again when its page
     comes back; closing the dialog forgets that.
-  - Each tile has its own `<rtsp-over-websocket>` and its own SUNAPI login, with the user, password and Device Type of the
-    connection card, and the address, port and scheme that the row's Connect button would use. An HTTPS camera goes through
+  - Each tile has its own `<rtsp-over-websocket>` and its own SUNAPI login, with its saved account (v3.35) or the
+    user and password of the connection card, the card's Device Type, and the address, port and scheme that the row's Connect button would use. An HTTPS camera goes through
     the native host in the extension; an HTTP one logs in as in FR-4.13. Channel 1.
   - Stream profile: the largest picture up to 800 px wide, otherwise the smallest; for the same size H.264, then H.265,
     then MJPEG. The camera's settings are not changed. `H.264` when the profiles cannot be read.
@@ -390,7 +392,7 @@
     itself until then): the tile closes its connection and shows **Try again**.
   - v3.32: a tile counts as playing from its first picture (`timestamp` event), not from the answer to RTSP PLAY. A device
     without video, such as an I/O box, therefore ends as "No video received" and not as a black playing tile.
-  - Without a user name or password it does not open; the connection card names the field (FR-4.12.5).
+  - Without a user name or password, and without a saved account in the list, it does not open; the connection card names the field (FR-4.12.5).
   - Opening it ends a camera tour. The page's own player, connection card and recent devices are not touched: a stream that
     plays there goes on. Closing the dialog closes every tile's stream and login.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
@@ -622,7 +624,7 @@
   - **FR-4.12.4 Discovery list** (FR-2):
     - Each table row ends with a Connect (▶) and an Open web page (🌐) button, drawn by CSS so the row's
       text is still the six cells. Connect selects the row (FR-2.5) if needed and runs FR-4.12.1's
-      Connect; the web button opens the row's Http URL, or `<protocol>://<ip>:<port>/` when it has
+      Connect, with the device's saved account if there is one (v3.35, [`saved-accounts`](../saved-accounts/SRS.md) FR-4); the web button opens the row's Http URL, or `<protocol>://<ip>:<port>/` when it has
       none, in a new tab, without changing the selection. Double-clicking a row connects too.
     - `#recent_devices`: up to 6 chips for devices connected to successfully, newest first, stored in
       `localStorage` `wisenet-recent-devices` as `{name, ip, port, protocol}` only — never the user

@@ -385,4 +385,15 @@ export const zhCN: Record<MessageKey, string> = {
   'settings.lds.mcpOff': '请先开启服务器。之后 AI 应用即可读取已发现的摄像机列表 (MCP)。',
   'settings.lds.mcpHint': '将程序路径和令牌复制为 JSON。请粘贴到 AI 应用的 MCP 设置中。重新生成令牌或更新到新文件夹后，请重新复制。',
   'settings.lds.mcpCopied': '已复制。其中包含令牌，请只粘贴到您的 AI 应用中。',
+
+  'account.remember': '记住账户',
+  'account.hint': '使用此账户登录所有选定的设备，并为每台登录成功的设备加密保存。密钥只保留在这台计算机上。不会更改设备设置。',
+  'account.count': '已保存的账户：{count}',
+  'account.forget': '删除选定设备的账户',
+  'account.forgetAll': '全部删除',
+  'account.saved': '已保存此设备的账户',
+  'account.none': '没有账户：请在连接卡片中输入用户名和密码',
+  'account.noMac': '没有 MAC 地址，不保存账户',
+  'account.saveFailed': '未能保存的账户：{count} ({message})',
+  'check.noAccount': '没有已保存的账户',
 };

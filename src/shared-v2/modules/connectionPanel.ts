@@ -101,10 +101,10 @@ function renderStatusText(): void {
 
 /** FR-2.17: told when Connect could not connect. `errorCode` is NaN when the
  *  user name, password or address is missing. */
-let failureListener: (errorCode: number) => void = () => {};
+const failureListeners: ((errorCode: number) => void)[] = [];
 
-export function subscribeConnectionFailure(listener: typeof failureListener): void {
-  failureListener = listener;
+export function subscribeConnectionFailure(listener: (errorCode: number) => void): void {
+  failureListeners.push(listener);
 }
 
 /** FR-5.5: told after every change of the phase. */
@@ -246,7 +246,8 @@ export function noteSunapiInitFailed(error: unknown): void {
   );
   setCameraCertificateActionVisible(certificate === true);
   renderDeviceSummary();
-  failureListener(isMissingInput ? NaN : Number((error as { errorCode?: unknown } | null)?.errorCode ?? 0));
+  const errorCode = isMissingInput ? NaN : Number((error as { errorCode?: unknown } | null)?.errorCode ?? 0);
+  failureListeners.forEach((listener) => listener(errorCode));
 }
 
 /** SUNAPI turned Off (by the user, Disconnect, a Discovery selection, or a

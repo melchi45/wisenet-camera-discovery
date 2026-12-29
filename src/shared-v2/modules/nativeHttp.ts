@@ -1,6 +1,6 @@
-// HTTP requests and port tests of devices through the native host's
-// `httpRequest` and `tcpProbe` commands, for the "Check devices" dialog (SRS
-// FR-2.15, FR-2.16). Extension only.
+// HTTP requests, port tests and saved accounts of devices through the native host's
+// `httpRequest`, `tcpProbe` and `account…` commands, for the "Check devices" dialog (SRS
+// FR-2.15, FR-2.16) and savedAccounts.ts. Extension only.
 //
 // Not NativeSunapiClient: that one is bound to one device, starts one host
 // process per client, and logs every answer -- a storage answer has the
@@ -45,6 +45,16 @@ export class NativeHttp {
   /** Whether the TCP ports accept a connection. */
   probe(host: string, ports: number[]): Promise<PortAnswer[]> {
     return this.send({ command: 'tcpProbe', host, ports }, 'tcpProbeResult', (message) => (Array.isArray(message.ports) ? message.ports : []));
+  }
+
+  /** Saved accounts (docs/saved-accounts/): the key stays in the host. */
+  encryptAccount(mac: string, { username, password }: { username: string; password: string }): Promise<string> {
+    return this.send({ command: 'accountEncrypt', mac, username, password }, 'accountEncrypted', (message) => String(message.data));
+  }
+
+  decryptAccount(mac: string, data: string): Promise<{ username: string; password: string }> {
+    return this.send({ command: 'accountDecrypt', mac, data }, 'accountDecrypted', (message) => (
+      { username: String(message.username), password: String(message.password) }));
   }
 
   private send<T>(command: object, answerType: string, read: (message: any, parts: string[]) => T): Promise<T> {

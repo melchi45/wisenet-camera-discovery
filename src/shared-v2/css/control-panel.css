@@ -812,3 +812,26 @@
   border-color: var(--accent);
   background: var(--accent-soft);
 }
+
+/* docs/saved-accounts/ */
+.account-remember {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.event-history-toolbar .account-remember input {
+  flex: none;
+}
+
+.account-key {
+  margin-left: 6px;
+}
+
+#device_check_accounts {
+  align-items: center;
+}
+
+#device_check_accounts[hidden] {
+  display: none;
+}

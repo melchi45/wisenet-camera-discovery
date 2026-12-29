@@ -385,4 +385,15 @@ export const tr: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Önce sunucuyu açın. Bir yapay zekâ uygulaması ardından bulunan kameraların listesini okuyabilir (MCP).',
   'settings.lds.mcpHint': 'Program yolunu ve belirteci JSON olarak kopyalar. Yapay zekâ uygulamanızın MCP ayarlarına yapıştırın. Belirteci yeniden oluşturduktan veya yeni bir klasöre güncelledikten sonra yeniden kopyalayın.',
   'settings.lds.mcpCopied': 'Kopyalandı. Belirteci içerir: yalnızca kendi yapay zekâ uygulamanıza yapıştırın.',
+
+  'account.remember': 'Hesabı hatırla',
+  'account.hint': 'Seçilen tüm cihazlarda bu hesapla oturum açar ve oturumun açıldığı her cihaz için hesabı şifreleyerek kaydeder. Anahtar bu bilgisayarda kalır. Hiçbir cihaz ayarı değiştirilmez.',
+  'account.count': 'Kayıtlı hesaplar: {count}',
+  'account.forget': 'Seçilenler için unut',
+  'account.forgetAll': 'Tümünü unut',
+  'account.saved': 'Bu cihaz için bir hesap kayıtlı',
+  'account.none': 'Hesap yok: bağlantı kartına kullanıcı ve parola girin',
+  'account.noMac': 'MAC adresi olmadan hesap kaydedilmez',
+  'account.saveFailed': 'Kaydedilemeyen hesaplar: {count} ({message})',
+  'check.noAccount': 'Kayıtlı hesap yok',
 };

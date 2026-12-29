@@ -83,6 +83,8 @@ export class ExtensionBrowser {
       channel: process.env.WISENET_TEST_CHANNEL || 'chromium',
       headless: true,
       locale: 'en-US',
+      // The native host inherits it: its key file must not land in the real home.
+      env: { ...process.env, XDG_DATA_HOME: path.join(this.home, 'data') } as Record<string, string>,
       args: [`--disable-extensions-except=${EXTENSION_DIR}`, `--load-extension=${EXTENSION_DIR}`],
     });
     this.worker = this.context.serviceWorkers()[0] ?? (await this.context.waitForEvent('serviceworker'));
@@ -92,6 +94,11 @@ export class ExtensionBrowser {
     const page = await this.context.newPage();
     await page.goto(`chrome-extension://${EXTENSION_ID}/window.html`);
     return page;
+  }
+
+  /** The native host's key for saved accounts (docs/saved-accounts/). */
+  get accountKeyFile(): string {
+    return path.join(this.home, 'data', 'WisenetIPInstaller', 'account-key');
   }
 
   async close(): Promise<void> {

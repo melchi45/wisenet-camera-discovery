@@ -417,6 +417,18 @@ export const en = {
   'settings.lds.mcpOff': 'Turn the server on first. An AI app can then read the list of discovered cameras (MCP).',
   'settings.lds.mcpHint': 'Copies the program path and the token as JSON. Paste it into the MCP settings of your AI app. After Regenerate or an update to a new folder, copy it again.',
   'settings.lds.mcpCopied': 'Copied. It contains the token: paste it only into your AI app.',
+
+  // Saved device accounts (extension only)
+  'account.remember': 'Remember the account',
+  'account.hint': 'Signs in to every selected device with this account, and saves it encrypted for each device where the login works. The key stays on this computer. No device setting is changed.',
+  'account.count': 'Saved accounts: {count}',
+  'account.forget': 'Forget for selected',
+  'account.forgetAll': 'Forget all',
+  'account.saved': 'An account is saved for this device',
+  'account.none': 'No account: enter user and password in the connection card',
+  'account.noMac': 'without a MAC address no account is saved',
+  'account.saveFailed': 'Accounts not saved: {count} ({message})',
+  'check.noAccount': 'No saved account',
 } as const;
 
 export type MessageKey = keyof typeof en;

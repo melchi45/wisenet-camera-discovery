@@ -29,6 +29,10 @@
 //     docs/native-https-proxy/ at the repo root for the full design/spec.
 //   { command: "tcpProbe", requestId, host, ports }
 //     tells which TCP ports of a device accept a connection, and how fast.
+//   { command: "accountEncrypt", requestId, mac, username, password }
+//   { command: "accountDecrypt", requestId, mac, data }
+//     a device's account to encrypted text and back, with a key that stays on
+//     this computer -- see accountVault.ts and docs/saved-accounts/.
 //   { command: "wsOpen", connectionId, url }
 //     opens a WebSocket (ws:// or wss://) to the RTSP-over-WebSocket
 //     streaming server on the extension's behalf, also bypassing browser
@@ -56,6 +60,9 @@
 //   { type: "tcpProbeResult", requestId, ports: [{ port, state, ms? }] }
 //                                                    state: open, closed or noAnswer
 //   { type: "tcpProbeError", requestId, message }
+//   { type: "accountEncrypted", requestId, data }
+//   { type: "accountDecrypted", requestId, username, password }
+//   { type: "accountError", requestId, message }
 //   { type: "wsOpen", connectionId }               the connection is open
 //   { type: "wsMessage", connectionId, data }       one binary frame (base64)
 //   { type: "wsError", connectionId, message }      the connection failed
@@ -133,6 +140,7 @@ const WebSocket = require('ws');
 const { UdpResponse } = require('../../sunapi/response');
 const { isOutsideLocalSubnets } = require('../../sunapi/localSubnet');
 const { UdpRequest, NMODE } = require('../../sunapi/request');
+const { encryptAccount, decryptAccount } = require('./accountVault');
 
 // §3.4.1 "Request" — nMode = DEF_REQ_SCAN_EXT (6), the spec-documented
 // IP-Scan broadcast opcode, built fresh (new chPacketID) on every
@@ -909,6 +917,19 @@ function startDiscoveryServer(message: HostMessage) {
   });
 }
 
+/** Saved device accounts: see accountVault.ts. Never logged. */
+function handleAccount({ command, requestId, mac, username, password, data }: HostMessage) {
+  try {
+    if (command === 'accountEncrypt') {
+      sendMessage({ type: 'accountEncrypted', requestId, data: encryptAccount(mac, { username, password }) });
+    } else {
+      sendMessage({ type: 'accountDecrypted', requestId, ...decryptAccount(mac, data) });
+    }
+  } catch (err: any) {
+    sendMessage({ type: 'accountError', requestId, message: String(err && err.message ? err.message : err) });
+  }
+}
+
 function handleMessage(message: HostMessage) {
   switch (message.command) {
     case 'start':
@@ -940,6 +961,10 @@ function handleMessage(message: HostMessage) {
       break;
     case 'discoveryServerStop':
       stopDiscoveryServer(true);
+      break;
+    case 'accountEncrypt':
+    case 'accountDecrypt':
+      handleAccount(message);
       break;
     default:
       sendError('unknown command: ' + message.command);

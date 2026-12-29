@@ -385,4 +385,15 @@ export const es: Record<MessageKey, string> = {
   'settings.lds.mcpOff': 'Active primero el servidor. Después, una app de IA podrá leer la lista de cámaras encontradas (MCP).',
   'settings.lds.mcpHint': 'Copia la ruta del programa y el token como JSON. Péguelo en los ajustes MCP de su app de IA. Cópielo de nuevo tras regenerar el token o actualizar a otra carpeta.',
   'settings.lds.mcpCopied': 'Copiado. Contiene el token: péguelo solo en su app de IA.',
+
+  'account.remember': 'Recordar la cuenta',
+  'account.hint': 'Inicia sesión en todos los dispositivos seleccionados con esta cuenta y la guarda cifrada para cada uno en que funcione. La clave se queda en este equipo. No se cambia ningún ajuste.',
+  'account.count': 'Cuentas guardadas: {count}',
+  'account.forget': 'Olvidar en los seleccionados',
+  'account.forgetAll': 'Olvidar todas',
+  'account.saved': 'Hay una cuenta guardada para este dispositivo',
+  'account.none': 'Sin cuenta: escriba usuario y contraseña en la tarjeta de conexión',
+  'account.noMac': 'sin dirección MAC no se guarda ninguna cuenta',
+  'account.saveFailed': 'Cuentas no guardadas: {count} ({message})',
+  'check.noAccount': 'Sin cuenta guardada',
 };

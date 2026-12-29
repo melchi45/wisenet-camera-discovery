@@ -58,8 +58,9 @@ export interface DeviceReadings {
   snapshot?: Snapshot;
 }
 
+/** `noAccount`: not asked, no password was typed and none is saved. */
 export type CheckResult =
-  | { state: 'waiting' | 'running' | 'login' | 'locked' | 'stopped' }
+  | { state: 'waiting' | 'running' | 'login' | 'locked' | 'stopped' | 'noAccount' }
   | { state: 'unreachable'; detail: string }
   | { state: 'failed'; code: number }
   | { state: 'ok'; readings: DeviceReadings };

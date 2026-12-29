@@ -36,6 +36,7 @@
 | 1.20 | 2026-12-29 | Youngho Kim | `examples/server.ts` can POST added, gone and re-addressed devices to `WEBHOOK_URL` (`src/nodejs/deviceChanges.ts`, `webhook.ts`; ROADMAP F33). Off unless set. The CLI's `summarize()` moved to `src/nodejs/deviceSummary.ts`. |
 | 1.21 | 2026-12-29 | Youngho Kim | The native host is an MCP server with `--mcp` (ROADMAP F37), also `wisenet-discover --mcp`: `src/nodejs/mcpServer.ts` and `mcpDevices.ts`. See "Local programs". |
 | 1.22 | 2026-12-29 | Youngho Kim | `discoveryServerStarted` has `mcp: {command, args}`, kept by `background.ts` in `localDiscoveryServerStatus`, so ⚙️ Settings can copy ready MCP settings. |
+| 1.23 | 2026-12-29 | Youngho Kim | The native host encrypts and decrypts device accounts (`accountVault.ts`, commands `accountEncrypt` and `accountDecrypt`; ROADMAP F11). See [`docs/saved-accounts/`](saved-accounts/DESIGN.md). |
 
 ## Why this exists
 

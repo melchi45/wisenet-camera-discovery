@@ -851,11 +851,18 @@
           <input type="password" id="device_check_password" maxlength="100" required autocomplete="new-password" placeholder="Password" aria-label="Password" data-i18n-placeholder="connection.password" data-i18n-aria-label="connection.password">
           <label title="Also take a picture from every selected device. The installation report then shows it." data-i18n-title="check.snapshotTitle"><input type="checkbox" id="device_check_snapshot"> <span data-i18n="check.snapshot">Snapshot</span></label>
           <button type="submit" id="device_check_start" data-i18n="check.start">Check</button>
+          <!-- docs/saved-accounts/ -->
+          <label class="account-remember"><input type="checkbox" id="device_check_remember"><span data-i18n="account.remember">Remember the account</span></label>
           <!-- FR-2.16: needs no account. -->
           <button type="button" id="device_check_network" title="Without a login: do the HTTP, HTTPS and RTSP ports of the selected devices answer, and how fast" data-i18n="network.button" data-i18n-title="network.buttonTitle">Test network</button>
           <button type="button" id="device_check_stop" data-i18n="player.stop">Stop</button>
           <button type="button" id="device_check_export" data-i18n="list.exportCsv">Export CSV</button>
         </form>
+        <div id="device_check_accounts" class="event-history-toolbar" hidden>
+          <span id="device_check_account_count"></span>
+          <button type="button" id="device_check_forget" data-i18n="account.forget">Forget for selected</button>
+          <button type="button" id="device_check_forget_all" data-i18n="account.forgetAll">Forget all</button>
+        </div>
         <div id="device_check_message" class="dialog-message" role="status"></div>
         <div class="event-history-scroll">
           <table id="device_check_table" class="dialog-table">
