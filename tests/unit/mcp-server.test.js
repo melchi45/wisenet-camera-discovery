@@ -7,6 +7,7 @@ require('./temp-home');
 const test = require('node:test');
 const assert = require('node:assert');
 const dgram = require('node:dgram');
+const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
@@ -17,6 +18,7 @@ const { createMcpHandler } = require(path.join(DIST, 'mcpServer.js'));
 const { McpWatch } = require(path.join(DIST, 'mcpWatch.js'));
 const { McpDevices, forModel } = require(path.join(DIST, 'mcpDevices.js'));
 const { listProblems, DEFAULT_IP } = require(path.join(DIST, 'listProblems.js'));
+const { testConnection, isPrivateAddress } = require(path.join(DIST, 'portTest.js'));
 const { UdpRequest } = require(path.join(DIST, 'sunapi', 'request.js'));
 
 const META = 'io.modelcontextprotocol/';
@@ -64,7 +66,7 @@ test('per-request metadata: discover, tools, and an unsupported version', async 
 
 test('only read-only tools', async () => {
   const { tools } = (await setup().ask('tools/list')).result;
-  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'find_problems', 'list_changes']);
+  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'find_problems', 'test_connection', 'list_changes']);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint === true && tool.inputSchema.type === 'object'));
 });
 
@@ -301,3 +303,43 @@ for (const from of ['own broadcast', 'the extension\'s local server']) {
     await mcp.end();
   });
 }
+
+test('test_connection: only discovered devices, their own ports, and the same answer again', async (t) => {
+  const camera = await fakeCamera(t);
+  camera.ip = '127.0.0.1';
+  let connections = 0;
+  const web = net.createServer((socket) => { connections += 1; socket.on('error', () => {}); });
+  await new Promise((resolve) => web.listen(0, '127.0.0.1', resolve));
+  t.after(() => web.close());
+  const probe = net.createServer();
+  const closed = await new Promise((resolve) => probe.listen(0, '127.0.0.1', () => resolve(probe.address().port)));
+  await new Promise((resolve) => probe.close(resolve));
+  camera.others = [{ chMAC: '00:09:18:AA:BB:DD', nHttpPort: web.address().port, nHttpsPort: closed }];
+  const mcp = startMcp(t, [path.join(DIST, 'cli.js'), '--mcp', '--timeout', '400', '--broadcast', '127.0.0.1',
+    '--send-port', String(camera.port), '--receive-port', String(await freePort())]);
+  await mcp.call('discover_devices');
+  const other = await mcp.call('test_connection', { address: '127.0.0.2' });
+  assert.strictEqual(other.isError, true);
+  assert.match(other.content[0].text, /No discovered device/);
+  assert.strictEqual((await mcp.call('test_connection')).isError, true);
+
+  const { structuredContent: first } = await mcp.call('test_connection', { address: '00-09-18-aa-bb-dd' });
+  assert.deepStrictEqual(Object.keys(first.device), ['name', 'ip', 'mac']);
+  const [http, https, rtsp] = first.ports;
+  assert.deepStrictEqual([http.name, http.port, http.state], ['HTTP', web.address().port, 'open']);
+  assert.ok(http.ms >= 0);
+  assert.deepStrictEqual(https, { name: 'HTTPS', port: closed, state: 'closed' });
+  assert.deepStrictEqual([rtsp.name, rtsp.port], ['RTSP', 554]);
+  assert.strictEqual(connections, 3);
+  const both = await Promise.all([1, 2].map(() => mcp.call('test_connection', { address: '00:09:18:AA:BB:DD' })));
+  both.forEach(({ structuredContent }) => assert.deepStrictEqual(structuredContent, first));
+  assert.strictEqual(connections, 3);
+  await mcp.end();
+});
+
+test('test_connection: a device that says it has a public address is not connected to', async () => {
+  await assert.rejects(testConnection({ ip: '203.0.113.5', httpPort: 80 }), /private IP address/);
+  await assert.rejects(testConnection({ ip: 'example.com', httpPort: 80 }), /private IP address/);
+  for (const address of ['10.1.2.3', '172.16.0.1', '192.168.1.1', '169.254.1.1', '127.0.0.1', '::1', 'fe80::1', 'fd00::1']) assert.ok(isPrivateAddress(address), address);
+  for (const address of ['172.32.0.1', '8.8.8.8', '::2', '::10', '2001:db8::1', 'localhost', '']) assert.ok(!isPrivateAddress(address), address);
+});

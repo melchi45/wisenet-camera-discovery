@@ -78,15 +78,37 @@ export function describeLocalDiscoveryServerStatus(status: any, enabled: boolean
  *  copied settings need none. False for an older host, or if it could not write it. */
 const findsToken = (status: any): boolean => status?.mcp?.tokenFile === true;
 
-/** What an AI app's MCP settings need to start the native host as a client of
- *  this server (ROADMAP F37), or null while the host has not said where it is. */
-export function buildMcpConfig(status: any, token: string): string | null {
+/** How an AI app starts the native host as a client of this server (ROADMAP
+ *  F37), or null while the host has not said where it is. */
+function mcpProgram(status: any, token: string): { command: string; args: string[]; env?: Record<string, string> } | null {
   const { command, args } = status?.mcp ?? {};
   if (status?.state !== 'running' || token === '' || typeof command !== 'string' || !Array.isArray(args)) return null;
-  if (findsToken(status)) return JSON.stringify({ mcpServers: { wisenet: { command, args } } }, null, 2);
+  if (findsToken(status)) return { command, args };
   const env: Record<string, string> = { WISENET_DISCOVERY_TOKEN: token };
   if (status.port !== DEFAULT_PORT) env.WISENET_DISCOVERY_PORT = String(status.port);
-  return JSON.stringify({ mcpServers: { wisenet: { command, args, env } } }, null, 2);
+  return { command, args, env };
+}
+
+/** The JSON that many AI apps take. */
+export function buildMcpConfig(status: any, token: string): string | null {
+  const program = mcpProgram(status, token);
+  return program === null ? null : JSON.stringify({ mcpServers: { wisenet: program } }, null, 2);
+}
+
+/** The same as a command for Claude Code. One form for PowerShell, cmd and bash:
+ *  PowerShell takes a plain -- away, and cmd knows no single quotes. */
+export function buildClaudeCommand(status: any, token: string): string | null {
+  const program = mcpProgram(status, token);
+  if (program === null) return null;
+  const windows = /^([a-z]:|\\\\)/i.test(program.command);
+  const quote = (text: string) => {
+    if (/^[\w./=:-]+$/.test(text) && text !== '--') return text;
+    // In double quotes $ and ` still mean something to PowerShell and bash.
+    if (!/[$`"]/.test(text) && (windows || !/[\\!]/.test(text))) return `"${text}"`;
+    return windows ? `'${text.replace(/'/g, "''")}'` : `'${text.replace(/'/g, "'\\''")}'`;
+  };
+  const env = Object.entries(program.env ?? {}).flatMap(([name, value]) => ['--env', `${name}=${value}`]);
+  return ['claude', 'mcp', 'add', 'wisenet', '--scope', 'user', ...env, '--', program.command, ...program.args].map(quote).join(' ');
 }
 
 /** The same for an app that takes an address (MCP over HTTP), or null while the
@@ -122,7 +144,7 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   let lastStatus: any = null;
 
   /** A button that copies MCP settings, with its hint. */
-  function makeMcpCopy(id: string, build: (status: any, token: string) => string | null, hasToken: (status: any) => boolean) {
+  function makeMcpCopy(id: string, build: (status: any, token: string) => string | null, copied: (status: any) => MessageKey) {
     const button = document.createElement('button');
     button.type = 'button';
     button.id = `${id}_copy`;
@@ -134,9 +156,9 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     button.addEventListener('click', () => {
       const config = build(lastStatus, current.token);
       if (config === null || !navigator.clipboard) return;
-      const copied = hasToken(lastStatus) ? 'settings.lds.mcpCopied' : 'settings.lds.mcpCopiedNoToken';
+      const message = copied(lastStatus);
       navigator.clipboard.writeText(config).then(() => {
-        hint.textContent = t(copied);
+        hint.textContent = t(message);
       }).catch(() => { /* clipboard denied */ });
     });
     const render = (running: boolean, off: MessageKey, ready: MessageKey) => {
@@ -189,8 +211,10 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
   statusText.id = 'settings_lds_status';
   statusText.className = 'sd-settings-status';
 
-  const mcp = makeMcpCopy('settings_lds_mcp', buildMcpConfig, (status) => !findsToken(status));
-  const mcpHttp = makeMcpCopy('settings_lds_mcp_http', buildMcpHttpConfig, () => true);
+  const mcp = makeMcpCopy('settings_lds_mcp', buildMcpConfig, (status) => (findsToken(status) ? 'settings.lds.mcpCopiedNoToken' : 'settings.lds.mcpCopied'));
+  const claude = makeMcpCopy('settings_lds_mcp_claude', buildClaudeCommand,
+    (status) => (findsToken(status) ? 'settings.lds.mcpClaudeCopied' : 'settings.lds.mcpClaudeCopiedToken'));
+  const mcpHttp = makeMcpCopy('settings_lds_mcp_http', buildMcpHttpConfig, () => 'settings.lds.mcpCopied');
 
   const hint = document.createElement('p');
   hint.className = 'sd-settings-hint';
@@ -206,6 +230,8 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     hint,
     makeRow('settings.lds.mcp', mcp.button, mcp.button.id),
     mcp.hint,
+    makeRow('settings.lds.mcpClaude', claude.button, claude.button.id),
+    claude.hint,
     makeRow('settings.lds.mcpHttp', mcpHttp.button, mcpHttp.button.id),
     mcpHttp.hint,
   );
@@ -219,6 +245,7 @@ export function mountLocalDiscoveryServerSettings(containerId: string): void {
     statusText.textContent = t('settings.lds.status', { status: describeLocalDiscoveryServerStatus(lastStatus, current.enabled) });
     const running = current.enabled && lastStatus?.state === 'running';
     mcp.render(running, 'settings.lds.mcpOff', findsToken(lastStatus) ? 'settings.lds.mcpHintNoToken' : 'settings.lds.mcpHint');
+    claude.render(running, 'settings.lds.mcpOff', 'settings.lds.mcpClaudeHint');
     mcpHttp.render(running, 'settings.lds.mcpHttpHint', 'settings.lds.mcpHttpHint');
   }
 

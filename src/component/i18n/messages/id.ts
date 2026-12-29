@@ -417,4 +417,9 @@ export const id: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'Akun tersimpan tidak dapat dibaca, jadi tidak ada perangkat yang ditanya: {message}',
   'accountCheck.fix': 'Masukkan kata sandi baru',
   'check.noAccount': 'Tidak ada akun tersimpan',
+
+  'settings.lds.mcpClaude': 'Perintah untuk Claude Code',
+  'settings.lds.mcpClaudeHint': 'Menyalin perintah yang menambahkan pengaturan MCP ini ke Claude Code untuk semua proyek Anda. Setelah pembaruan ke folder baru, jalankan "claude mcp remove wisenet" lalu salin lagi.',
+  'settings.lds.mcpClaudeCopied': 'Disalin. Jalankan di terminal, lalu buka sesi Claude Code baru.',
+  'settings.lds.mcpClaudeCopiedToken': 'Disalin. Perintah ini berisi token. Jalankan di terminal, lalu buka sesi Claude Code baru.',
 };

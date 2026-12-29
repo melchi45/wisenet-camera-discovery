@@ -203,7 +203,7 @@ server finds the token of the extension's local server by itself. The extension'
 the same over HTTP, at `/mcp` (MCP-1). Setup and limits:
 [docs/mcp-server.md](docs/mcp-server.md).
 
-Open: four of the steps MCP-1 to MCP-7 (MCP-1 and MCP-4 are done, and MCP-5 as F39), among them the results of the last device check. They
+Open: MCP-3 (the results of the last device check) and MCP-7 (a snapshot of a camera). They
 are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
 [README.md](README.md#mcp-server-roadmap-planned).
 

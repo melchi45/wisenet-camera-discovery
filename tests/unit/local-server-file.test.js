@@ -52,15 +52,20 @@ test('a token in the settings is used instead of the file', () => {
   assert.strictEqual(new McpDevices({}).server(), null);
 });
 
-test('the settings that ⚙️ copies have the token only when the host has not written the file', () => {
+function settingsModule() {
   const { outputFiles } = require('esbuild').buildSync({
     entryPoints: [path.join(__dirname, '..', '..', 'src', 'shared-v2', 'modules', 'localDiscoveryServerSettings.ts')],
     bundle: true, write: false, format: 'cjs', target: 'es2020', platform: 'neutral', loader: { '.css': 'empty' },
   });
   const mod = { exports: {} };
   new Function('module', 'exports', outputFiles[0].text)(mod, mod.exports);
+  return mod.exports;
+}
+
+test('the settings that ⚙️ copies have the token only when the host has not written the file', () => {
+  const { buildMcpConfig } = settingsModule();
   const copy = (mcp, status = {}) => {
-    const text = mod.exports.buildMcpConfig({ state: 'running', port: 50000, mcp, ...status }, 'the-token');
+    const text = buildMcpConfig({ state: 'running', port: 50000, mcp, ...status }, 'the-token');
     return text && JSON.parse(text).mcpServers.wisenet;
   };
   const program = { command: 'node', args: ['host.js', '--mcp'] };
@@ -70,4 +75,28 @@ test('the settings that ⚙️ copies have the token only when the host has not 
   assert.deepStrictEqual(copy(program), { ...program, env }, 'a host that does not tell about the file');
   assert.strictEqual(copy(undefined), null);
   assert.strictEqual(copy({ ...program, tokenFile: true }, { state: 'starting' }), null);
+});
+
+test('the command for Claude Code: one form for all shells, unless the path has a special character', () => {
+  const { buildClaudeCommand } = settingsModule();
+  const command = (program, args, more = {}) => buildClaudeCommand({ state: 'running', port: 50000, mcp: { command: program, args: [...args, '--mcp'], tokenFile: true, ...more } }, 'the-token');
+  const start = 'claude mcp add wisenet --scope user "--" ';
+  const host = 'C:\\Wisenet Installer\\native-host\\wisenet-udp-host';
+  assert.strictEqual(command(`${host}.exe`, []), `${start}"${host}.exe" --mcp`);
+  assert.strictEqual(command('C:\\Program Files\\nodejs\\node.exe', [`${host}.js`]), `${start}"C:\\Program Files\\nodejs\\node.exe" "${host}.js" --mcp`);
+  assert.strictEqual(command("D:\\a$b's\\h.exe", []), `${start}'D:\\a$b''s\\h.exe' --mcp`);
+  assert.strictEqual(command('/usr/bin/node', ['/opt/my host.js']), `${start}/usr/bin/node "/opt/my host.js" --mcp`);
+  assert.strictEqual(command('/opt/a$b\'s/node', []), `${start}'/opt/a$b'\\''s/node' --mcp`);
+  assert.strictEqual(command('/n', [], { tokenFile: false }),
+    'claude mcp add wisenet --scope user --env WISENET_DISCOVERY_TOKEN=the-token --env WISENET_DISCOVERY_PORT=50000 "--" /n --mcp');
+  assert.strictEqual(buildClaudeCommand({ state: 'starting' }, 'the-token'), null);
+});
+
+test('bash gives Claude Code the same words', { skip: process.platform === 'win32' && 'no bash' }, () => {
+  const { buildClaudeCommand } = settingsModule();
+  for (const program of ['/usr/bin/node', "/opt/it's $HOME `x` \\ \"q\"!/node", 'C:\\Users\\a b\\h.exe']) {
+    const text = buildClaudeCommand({ state: 'running', port: 1, mcp: { command: program, args: ['--mcp'], tokenFile: true } }, 't');
+    const words = require('node:child_process').execFileSync('bash', ['-c', `claude() { printf '%s\\0' "$@"; }; ${text}`], { encoding: 'utf8' }).split('\0');
+    assert.deepStrictEqual(words, ['mcp', 'add', 'wisenet', '--scope', 'user', '--', program, '--mcp', '']);
+  }
 });

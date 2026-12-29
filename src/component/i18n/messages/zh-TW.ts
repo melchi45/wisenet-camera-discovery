@@ -417,4 +417,9 @@ export const zhTW: Record<MessageKey, string> = {
   'accountCheck.unreadable': '無法讀取已儲存的帳戶，因此未詢問任何裝置：{message}',
   'accountCheck.fix': '輸入新密碼',
   'check.noAccount': '沒有已儲存的帳戶',
+
+  'settings.lds.mcpClaude': 'Claude Code 指令',
+  'settings.lds.mcpClaudeHint': '複製用於將此 MCP 設定加入 Claude Code（適用於您的所有專案）的指令。更新到新資料夾後，請執行「claude mcp remove wisenet」並重新複製。',
+  'settings.lds.mcpClaudeCopied': '已複製。請在終端機中執行，然後開啟新的 Claude Code 工作階段。',
+  'settings.lds.mcpClaudeCopiedToken': '已複製。其中包含權杖。請在終端機中執行，然後開啟新的 Claude Code 工作階段。',
 };

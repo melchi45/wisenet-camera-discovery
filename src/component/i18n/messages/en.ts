@@ -450,6 +450,12 @@ export const en = {
   'accountCheck.unreadable': 'The saved accounts could not be read, so no device was asked: {message}',
   'accountCheck.fix': 'Enter new password',
   'check.noAccount': 'No saved account',
+
+  // Settings: command for Claude Code (extension only)
+  'settings.lds.mcpClaude': 'Command for Claude Code',
+  'settings.lds.mcpClaudeHint': 'Copies the command that adds these MCP settings to Claude Code, for all your projects. After an update to a new folder, run "claude mcp remove wisenet" and copy it again.',
+  'settings.lds.mcpClaudeCopied': 'Copied. Run it in a terminal, then open a new Claude Code session.',
+  'settings.lds.mcpClaudeCopiedToken': 'Copied. It contains the token. Run it in a terminal, then open a new Claude Code session.',
 } as const;
 
 export type MessageKey = keyof typeof en;

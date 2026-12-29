@@ -18,6 +18,7 @@
 | 1.2 | 2026-12-29 | Youngho Kim | Added TC-LDS-18..21 (file for MCP servers). |
 | 1.3 | 2026-12-29 | Youngho Kim | Added TC-LDS-22..31 (`tests/unit/mcp-http.test.js`, SRS FR-7); FR-4.5 and FR-4.6 are in window-ui TC-EXT-4. |
 | 1.4 | 2026-12-29 | Youngho Kim | TC-LDS-18, TC-LDS-19: `mcp.tokenFile`. Added TC-LDS-32. |
+| 1.5 | 2026-12-30 | Youngho Kim | Added TC-LDS-33. |
 
 ## Automated — `tests/unit/native-host-discovery-server.test.js`
 
@@ -48,6 +49,7 @@ These tests and the one above run with a user folder of their own (`tests/unit/t
 | TC-LDS-20 | FR-6.1, FR-6.2, FR-6.4, FR-6.5 | Write, replace, remove; unusable contents; token in the settings and in the file | No draft left, mode 0600 (not on Windows); read as none; the settings win |
 | TC-LDS-21 | FR-6.4, FR-6.5 | MCP server without `WISENET_DISCOVERY_TOKEN`: server on, new token and port, off, on again | `browser extension`, `browser extension`, `own broadcast` with a note, `browser extension`; no restart |
 | TC-LDS-32 | FR-1.2, FR-4.5 | `buildMcpConfig()` with `tokenFile` true, false and absent; host path unknown; server not running | No `env`; `env` with token and port, twice; nothing to copy, twice |
+| TC-LDS-33 | FR-4.7 | `buildClaudeCommand()` with Windows and POSIX paths, spaces, quotes, `$`; with a token; server not running; the text run by bash | The expected text; token and port as `--env`; nothing to copy; the same words |
 
 ## Automated — `tests/unit/mcp-http.test.js` (v1.3)
 
@@ -59,7 +61,7 @@ TC-LDS-22..25 use the real host with a fake camera; the others `createMcpHttp()`
 | TC-LDS-23 | FR-7.2 | Start with `token: ''` | 401 |
 | TC-LDS-24 | FR-7.6 | `list_devices`; two `discover_devices` at once | The host's device without its password field; one more broadcast |
 | TC-LDS-25 | FR-7.8 | `discover_devices` still open; restart with a new token; stop | The open request fails; old token 401, new 200; refused |
-| TC-LDS-26 | FR-7.1, FR-7.3, FR-7.4 | `initialize` 2025-11-25, notification, `tools/list`, unknown method, unknown version; GET, DELETE, OPTIONS | No session id; 202; 5 tools; 200 with -32601; 400; 405 |
+| TC-LDS-26 | FR-7.1, FR-7.3, FR-7.4 | `initialize` 2025-11-25, notification, `tools/list`, unknown method, unknown version; GET, DELETE, OPTIONS | No session id; 202; all tools; 200 with -32601; 400; 405 |
 | TC-LDS-27 | FR-7.4 | 2026-07-28 with right, encoded, wrong and missing headers, an unknown version, an unknown method, incomplete `_meta` | 200, 200, 400 (-32020), 400 (-32022), 404, 400 (-32602) |
 | TC-LDS-28 | FR-7.1 | Broken, empty and `null` JSON, a batch, a response; `text/plain`; 70 KB | 400; 415; 413 |
 | TC-LDS-29 | FR-7.6 | Discovery off; broadcast limited | Tool error that says so; the known list |

@@ -192,6 +192,9 @@ test('TC-EXT-4: the local WebSocket server follows its setting', async () => {
   const answer = await askMcpServer(copied);
   expect(answer.source).toBe('browser extension');
   expect(answer.devices[0].name).toBe('XNV-TEST');
+  await page.locator('#settings_lds_mcp_claude_copy').click();
+  await expect(page.locator('#settings_lds_mcp_claude_hint')).toContainText('Run it in a terminal');
+  expect(await page.evaluate(() => (window as any).copied)).toMatch(/^claude mcp add wisenet --scope user "--" .*wisenet-udp-host\.js"? --mcp$/);
   const mcpHttp = page.locator('#settings_lds_mcp_http_copy');
   await mcpHttp.click();
   await expect(page.locator('#settings_lds_mcp_http_hint')).toContainText('It contains the token');

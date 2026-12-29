@@ -140,7 +140,6 @@ interface DiscoveryServerState {
 const dgram = require('dgram');
 const https = require('https');
 const http = require('http');
-const net = require('net');
 const crypto = require('crypto');
 const { URL } = require('url');
 const WebSocket = require('ws');
@@ -150,6 +149,7 @@ const { UdpRequest, NMODE } = require('../../sunapi/request');
 const { encryptAccount, decryptAccount } = require('./accountVault');
 const { createMcpHttp } = require('./mcpHttp');
 const { writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
+const { isPrivateAddress, probePort } = require('../../nodejs/portTest');
 
 // §3.4.1 "Request" — nMode = DEF_REQ_SCAN_EXT (6), the spec-documented
 // IP-Scan broadcast opcode, built fresh (new chPacketID) on every
@@ -204,27 +204,7 @@ function sendError(err: any) {
 // "fetch any URL while ignoring TLS errors" primitive for anything able to
 // reach this native host, which is not the intent (see
 // docs/native-https-proxy/SRS.md's non-functional requirements).
-function isAllowedProxyHost(hostname: string) {
-  const version = net.isIP(hostname);
-  if (version === 4) {
-    const parts = hostname.split('.').map(Number);
-    const [a, b] = parts;
-    if (a === 127) return true; // loopback
-    if (a === 10) return true; // 10.0.0.0/8
-    if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12
-    if (a === 192 && b === 168) return true; // 192.168.0.0/16
-    if (a === 169 && b === 254) return true; // link-local
-    return false;
-  }
-  if (version === 6) {
-    const h = hostname.toLowerCase();
-    if (h === '::1') return true; // loopback
-    if (h.startsWith('fe80:')) return true; // link-local
-    if (h.startsWith('fc') || h.startsWith('fd')) return true; // fc00::/7 unique local
-    return false;
-  }
-  return false; // not a literal IP address (a hostname) — reject
-}
+const isAllowedProxyHost: (hostname: string) => boolean = isPrivateAddress;
 
 // Parses an RFC 7616 `WWW-Authenticate: Digest ...` challenge header into
 // its key/value directives (realm, nonce, qop, opaque, algorithm, ...).
@@ -439,38 +419,7 @@ const WS_CONNECT_TIMEOUT_MS = 15000;
 // Connects and closes at once; nothing is sent. Same rail as the proxies
 // (private addresses only), and a few ports per request: it answers "is this
 // camera's web server up", and is no port scanner.
-const TCP_PROBE_TIMEOUT_MS = 3000;
 const TCP_PROBE_MAX_PORTS = 8;
-const TCP_PROBE_TRIES = 3;
-
-function connectOnce(host: string, port: number): Promise<{ state: 'open' | 'closed' | 'noAnswer', ms?: number }> {
-  return new Promise((resolve) => {
-    const started = process.hrtime.bigint();
-    const probe = net.connect({ host, port });
-    const finish = (state: 'open' | 'closed' | 'noAnswer') => {
-      clearTimeout(timer);
-      probe.destroy();
-      resolve(state === 'open' ? { state, ms: Number(process.hrtime.bigint() - started) / 1e6 } : { state });
-    };
-    const timer = setTimeout(() => finish('noAnswer'), TCP_PROBE_TIMEOUT_MS);
-    probe.once('connect', () => finish('open'));
-    probe.once('error', (err: NodeJS.ErrnoException) => finish(err.code === 'ECONNREFUSED' ? 'closed' : 'noAnswer'));
-  });
-}
-
-/** An open port is tried again: the first connection includes finding the
- *  device's MAC address (ARP), so the middle time is reported. */
-async function probePort(host: string, port: number) {
-  const first = await connectOnce(host, port);
-  if (first.state !== 'open') return { port, state: first.state };
-  const times = [first.ms!];
-  for (let i = 1; i < TCP_PROBE_TRIES; i++) {
-    const next = await connectOnce(host, port);
-    if (next.ms !== undefined) times.push(next.ms);
-  }
-  times.sort((a, b) => a - b);
-  return { port, state: 'open', ms: Math.round(times[Math.floor(times.length / 2)] * 10) / 10 };
-}
 
 async function handleTcpProbe({ requestId, host, ports }: HostMessage) {
   const valid = typeof host === 'string' && isAllowedProxyHost(host) && Array.isArray(ports)

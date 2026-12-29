@@ -417,4 +417,9 @@ export const cs: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'Uložené účty nelze přečíst, proto nebylo dotázáno žádné zařízení: {message}',
   'accountCheck.fix': 'Zadat nové heslo',
   'check.noAccount': 'Žádný uložený účet',
+
+  'settings.lds.mcpClaude': 'Příkaz pro Claude Code',
+  'settings.lds.mcpClaudeHint': 'Zkopíruje příkaz, který přidá toto nastavení MCP do Claude Code pro všechny vaše projekty. Po aktualizaci do nové složky spusťte „claude mcp remove wisenet“ a zkopírujte jej znovu.',
+  'settings.lds.mcpClaudeCopied': 'Zkopírováno. Spusťte příkaz v terminálu a potom otevřete novou relaci Claude Code.',
+  'settings.lds.mcpClaudeCopiedToken': 'Zkopírováno. Obsahuje token. Spusťte příkaz v terminálu a potom otevřete novou relaci Claude Code.',
 };

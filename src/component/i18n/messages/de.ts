@@ -417,4 +417,9 @@ export const de: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'Die gespeicherten Konten konnten nicht gelesen werden, daher wurde kein Gerät gefragt: {message}',
   'accountCheck.fix': 'Neues Passwort eingeben',
   'check.noAccount': 'Kein gespeichertes Konto',
+
+  'settings.lds.mcpClaude': 'Befehl für Claude Code',
+  'settings.lds.mcpClaudeHint': 'Kopiert den Befehl, der diese MCP-Einstellungen für alle Ihre Projekte zu Claude Code hinzufügt. Führen Sie nach einem Update in einen neuen Ordner „claude mcp remove wisenet“ aus und kopieren Sie ihn erneut.',
+  'settings.lds.mcpClaudeCopied': 'Kopiert. Führen Sie den Befehl in einem Terminal aus und öffnen Sie dann eine neue Claude-Code-Sitzung.',
+  'settings.lds.mcpClaudeCopiedToken': 'Kopiert. Der Befehl enthält das Token. Führen Sie ihn in einem Terminal aus und öffnen Sie dann eine neue Claude-Code-Sitzung.',
 };

@@ -417,4 +417,9 @@ export const vi: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'Không đọc được tài khoản đã lưu nên không thiết bị nào được hỏi: {message}',
   'accountCheck.fix': 'Nhập mật khẩu mới',
   'check.noAccount': 'Không có tài khoản đã lưu',
+
+  'settings.lds.mcpClaude': 'Lệnh cho Claude Code',
+  'settings.lds.mcpClaudeHint': 'Sao chép lệnh thêm cài đặt MCP này vào Claude Code cho mọi dự án của bạn. Sau khi cập nhật sang thư mục mới, hãy chạy "claude mcp remove wisenet" rồi sao chép lại.',
+  'settings.lds.mcpClaudeCopied': 'Đã sao chép. Chạy lệnh trong terminal, sau đó mở một phiên Claude Code mới.',
+  'settings.lds.mcpClaudeCopiedToken': 'Đã sao chép. Lệnh có chứa token. Chạy lệnh trong terminal, sau đó mở một phiên Claude Code mới.',
 };

@@ -417,4 +417,9 @@ export const nl: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'De bewaarde accounts konden niet worden gelezen, dus is geen apparaat gevraagd: {message}',
   'accountCheck.fix': 'Nieuw wachtwoord invoeren',
   'check.noAccount': 'Geen bewaard account',
+
+  'settings.lds.mcpClaude': 'Opdracht voor Claude Code',
+  'settings.lds.mcpClaudeHint': 'Kopieert de opdracht die deze MCP-instellingen voor al uw projecten aan Claude Code toevoegt. Voer na een update naar een nieuwe map "claude mcp remove wisenet" uit en kopieer de opdracht opnieuw.',
+  'settings.lds.mcpClaudeCopied': 'Gekopieerd. Voer de opdracht uit in een terminal en open daarna een nieuwe Claude Code-sessie.',
+  'settings.lds.mcpClaudeCopiedToken': 'Gekopieerd. De opdracht bevat het token. Voer deze uit in een terminal en open daarna een nieuwe Claude Code-sessie.',
 };

@@ -417,4 +417,9 @@ export const tr: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'Kayıtlı hesaplar okunamadığı için hiçbir cihaza sorulmadı: {message}',
   'accountCheck.fix': 'Yeni parola gir',
   'check.noAccount': 'Kayıtlı hesap yok',
+
+  'settings.lds.mcpClaude': 'Claude Code komutu',
+  'settings.lds.mcpClaudeHint': 'Bu MCP ayarlarını tüm projeleriniz için Claude Code\'a ekleyen komutu kopyalar. Yeni bir klasöre güncelledikten sonra "claude mcp remove wisenet" komutunu çalıştırın ve yeniden kopyalayın.',
+  'settings.lds.mcpClaudeCopied': 'Kopyalandı. Bir terminalde çalıştırın, ardından yeni bir Claude Code oturumu açın.',
+  'settings.lds.mcpClaudeCopiedToken': 'Kopyalandı. Belirteci içerir. Bir terminalde çalıştırın, ardından yeni bir Claude Code oturumu açın.',
 };

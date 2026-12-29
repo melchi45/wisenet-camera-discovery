@@ -417,4 +417,9 @@ export const th: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'อ่านบัญชีที่บันทึกไว้ไม่ได้ จึงไม่ได้ติดต่ออุปกรณ์ใด: {message}',
   'accountCheck.fix': 'ป้อนรหัสผ่านใหม่',
   'check.noAccount': 'ไม่มีบัญชีที่บันทึกไว้',
+
+  'settings.lds.mcpClaude': 'คำสั่งสำหรับ Claude Code',
+  'settings.lds.mcpClaudeHint': 'คัดลอกคำสั่งที่เพิ่มการตั้งค่า MCP นี้ลงใน Claude Code สำหรับทุกโปรเจกต์ของคุณ หลังอัปเดตไปยังโฟลเดอร์ใหม่ ให้เรียกใช้ "claude mcp remove wisenet" แล้วคัดลอกอีกครั้ง',
+  'settings.lds.mcpClaudeCopied': 'คัดลอกแล้ว เรียกใช้ในเทอร์มินัล แล้วเปิดเซสชัน Claude Code ใหม่',
+  'settings.lds.mcpClaudeCopiedToken': 'คัดลอกแล้ว คำสั่งนี้มีโทเค็นอยู่ เรียกใช้ในเทอร์มินัล แล้วเปิดเซสชัน Claude Code ใหม่',
 };

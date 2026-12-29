@@ -419,4 +419,9 @@ export const ko: Record<MessageKey, string> = {
   'accountCheck.unreadable': '저장된 계정을 읽을 수 없어 장치에 로그인하지 않았습니다: {message}',
   'accountCheck.fix': '새 비밀번호 입력',
   'check.noAccount': '저장된 계정 없음',
+
+  'settings.lds.mcpClaude': 'Claude Code용 명령',
+  'settings.lds.mcpClaudeHint': '이 MCP 설정을 모든 프로젝트용으로 Claude Code에 추가하는 명령을 복사합니다. 새 폴더로 업데이트한 뒤에는 "claude mcp remove wisenet"을 실행하고 다시 복사하세요.',
+  'settings.lds.mcpClaudeCopied': '복사했습니다. 터미널에서 실행한 다음 Claude Code 세션을 새로 여세요.',
+  'settings.lds.mcpClaudeCopiedToken': '복사했습니다. 토큰이 들어 있습니다. 터미널에서 실행한 다음 Claude Code 세션을 새로 여세요.',
 };

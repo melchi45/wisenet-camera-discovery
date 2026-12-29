@@ -417,4 +417,9 @@ export const uk: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'Не вдалося прочитати збережені облікові записи, тому жоден пристрій не опитано: {message}',
   'accountCheck.fix': 'Ввести новий пароль',
   'check.noAccount': 'Немає збереженого облікового запису',
+
+  'settings.lds.mcpClaude': 'Команда для Claude Code',
+  'settings.lds.mcpClaudeHint': 'Копіює команду, яка додає ці налаштування MCP до Claude Code для всіх ваших проєктів. Після оновлення в нову папку виконайте «claude mcp remove wisenet» і скопіюйте її знову.',
+  'settings.lds.mcpClaudeCopied': 'Скопійовано. Виконайте команду в терміналі, а потім відкрийте новий сеанс Claude Code.',
+  'settings.lds.mcpClaudeCopiedToken': 'Скопійовано. Команда містить токен. Виконайте її в терміналі, а потім відкрийте новий сеанс Claude Code.',
 };

@@ -417,4 +417,9 @@ export const hi: Record<MessageKey, string> = {
   'accountCheck.unreadable': 'सहेजे गए खाते पढ़े नहीं जा सके, इसलिए किसी डिवाइस से नहीं पूछा गया: {message}',
   'accountCheck.fix': 'नया पासवर्ड दर्ज करें',
   'check.noAccount': 'कोई सहेजा गया खाता नहीं',
+
+  'settings.lds.mcpClaude': 'Claude Code के लिए कमांड',
+  'settings.lds.mcpClaudeHint': 'यह कमांड कॉपी करता है जो आपके सभी प्रोजेक्ट के लिए ये MCP सेटिंग Claude Code में जोड़ता है। नए फ़ोल्डर में अपडेट करने के बाद "claude mcp remove wisenet" चलाएँ और इसे फिर से कॉपी करें।',
+  'settings.lds.mcpClaudeCopied': 'कॉपी हो गया। इसे टर्मिनल में चलाएँ, फिर नया Claude Code सत्र खोलें।',
+  'settings.lds.mcpClaudeCopiedToken': 'कॉपी हो गया। इसमें टोकन है। इसे टर्मिनल में चलाएँ, फिर नया Claude Code सत्र खोलें।',
 };
