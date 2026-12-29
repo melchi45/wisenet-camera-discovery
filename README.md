@@ -267,7 +267,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### After v1.5.4 (on `main`)
 
-- **Warning before an account is saved without HTTPS** (ROADMAP F11): with **Remember the account** on, the connection card and Check devices
+- **Warning before an account is saved without HTTPS** (ROADMAP F11, [PR #124](https://github.com/melchi45/wisenet-camera-discovery/pull/124)): with **Remember the account** on, the connection card and Check devices
   say when the login is not encrypted. The account is still saved.
 
 ### v1.5.4 (2026-12-29)
