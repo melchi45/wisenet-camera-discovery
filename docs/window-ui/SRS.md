@@ -174,6 +174,7 @@
 | 3.30 | 2026-12-29 | Youngho Kim | Added FR-5.4: several channels of the connected camera at once (ROADMAP F36). |
 | 3.31 | 2026-12-29 | Youngho Kim | FR-12.11: the section can copy the MCP settings (ROADMAP F37), see `docs/local-ws-discovery-server/SRS.md` FR-4.5. |
 | 3.32 | 2026-12-29 | Youngho Kim | Added FR-4.13: in the extension an HTTP device logs in through the native host. FR-2.18: a tile counts as playing from its first picture. Both found on real devices. |
+| 3.33 | 2026-12-29 | Youngho Kim | Added FR-5.5: channel grid in the video panel, several channels of the connected camera at once (ROADMAP F38). It replaces the dialog of FR-5.4. FR-2.10: the wide layout also while the grid shows. |
 | 3.34 | 2026-12-29 | Youngho Kim | FR-2.15: optional snapshot of every checked device; FR-2.14 shows it in the report (ROADMAP F15). |
 
 ## Conventions
@@ -469,6 +470,7 @@
      the Live ratio (`wisenet-row-split-ratio`, unchanged by Playback). Leaving Playback restores the Live
      ratio.
   4. Column mode is unaffected (FR-2.6 has no ratio there).
+  5. v3.33: the channel grid (FR-5.5) uses the same ratio while it shows.
 
 - **FR-3.1**: `#player_list_div` (empty in the markup) gets a `<label for="player_list">`
   ("Player List: " — `src/shared/` keeps its "Plyaer" typo; fixed here in v2.89) and a `<select id="player_list">`
@@ -717,16 +719,36 @@
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §4 (that doc still
   describes `src/shared/`'s untouched original, where `#profile` also never becomes a `<select>`) —
   see `docs/window-ui/DESIGN.md`'s "Deviations from legacy behavior" (v1.57/v1.58).
-- **FR-5.4** (v3.30): **Several channels at once.** `#multi_channels` (beside Channel) shows while a camera with more than one
-  channel is connected, and opens the dialog of FR-2.18 with channels in place of cameras.
+- **FR-5.4** (v3.30, withdrawn in v3.33): the dialog with several channels. FR-5.5 took its place and its button.
+- **FR-5.5** (v3.33): **Channel grid.** Several channels of the connected camera at once in `#video-panel`, Live only
+  (`modules/channelGrid.ts`). `#multi_channels` (beside Channel) shows while a camera with more than one channel is connected and
+  Play Type is Live; it opens and closes the grid.
+  - **Opening**: by the button. The choice is remembered (localStorage `wisenet-channel-grid`): when the grid was open the last time,
+    **Connect** opens it instead of playing one channel. Not during a camera tour (FR-2.17).
   - Number of channels: `attributes.cgi`'s `System/Limit/MaxChannel`, also when the answer is kept as XML text; without it the
-    number of video sources. At most 64.
-  - `#multi_view_channels` has a checkbox per channel; the first four are selected. A change adds or closes only that channel's
-    tile, the others play on. More than four selected: pages, as in FR-2.18.
-  - Each channel plays its own profile of about tile size (FR-2.18), from the list read on Connect.
-  - The channels log in one after another. **After a refused SUNAPI login no other channel tries**; a refused stream (the user may
-    not see that channel) concerns that channel only.
-  - Device Type Camera only: an NVR's Live URL has no profile, so four channels would be four full streams (ROADMAP F16).
+    number of video sources. At most 64. Device Type Camera only: an NVR's Live URL has no profile, so four channels would be four
+    full streams (ROADMAP F16).
+  - **Four on a page**, starting with the page of the current channel. `#channel_grid_previous` / `#channel_grid_next` close the
+    streams of one page and open those of the other.
+  - Each channel has its own player (`rtsp-over-websocket2` to `5`, by its place on the page) and plays the small profile of
+    FR-2.18. The page's own player (`rtsp-over-websocket1`) stops and is hidden.
+  - **One channel is selected**, marked with a border: by a click, by `#channel` or by `#player_list`. It is the page's selected
+    player, so every control is about it: profile, Capture, audio, Talk, the right-click menu, time readout, status, ONVIF popups and
+    log panels. Selecting does not reconnect. The other players do not change the controls.
+  - **Play, Stop, Pause and Resume** are for the selected channel, or with `#channel_grid_scope` on "All shown" for every channel on
+    the page. With "All shown" a button is enabled when at least one channel can use it. It starts with "Selected channel" each time.
+  - **Enlarge**: a double-click (also `#channel_grid_enlarge`) lets the channel fill the panel, with the profile that the user had
+    chosen for the page's own player, or the largest picture when the channel does not have that profile. Its stream starts again
+    when the profile differs; the others go on, hidden. A double-click, the button or **Esc** brings the grid back. Selecting
+    another channel meanwhile enlarges that one. The player's own double-click (fullscreen) does not apply in the grid.
+  - **Sound**: only the selected channel. When a channel with sound loses the selection, the newly selected one gets it.
+  - The channels log in one after another. **After a refused SUNAPI login no other channel tries**, and Play stays disabled; a
+    refused stream (the user may not see that channel) concerns that channel only. No picture for 20 s: "No video received" with
+    **Try again**; the channel still shows when a picture comes later.
+  - **Closing** with the button, or a change to Playback: the page's own player takes over the selected channel, and with the button it
+    plays when that channel was playing. A changed address, user, password, port, protocol or Device Type, another device, SUNAPI Off
+    and Disconnect also close it; the page's own player then keeps its own channel.
+  - Not in the grid: Dewarp (FR-6.14).
 
 ## FR-6: Video Control
 

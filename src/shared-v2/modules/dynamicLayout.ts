@@ -79,10 +79,15 @@ function persistRowSplitRatio(ratio: number, key: string = ROW_SPLIT_RATIO_STORA
  *  below it (basis larger than the video needs) or the video overflows into
  *  a second, inner scrollbar (basis smaller than the video needs). Reported
  *  directly by the user, with a screenshot showing exactly that gap. */
+/** FR-2.10: Playback's timeline and the channel grid (FR-5.5) need more width. */
+function isWideLayout(): boolean {
+  return state.playbackLayoutActive || state.channelGridOpen;
+}
+
 /** FR-2.10: the row ratio in effect -- the Playback one while Playback's
  *  timeline dock shows, else the Live one. */
 function activeRowSplitRatio(): number {
-  if (!state.playbackLayoutActive) {
+  if (!isWideLayout()) {
     return state.rowSplitRatio;
   }
   return state.playbackRowSplitRatio ?? Math.max(state.rowSplitRatio, PLAYBACK_MIN_RATIO);
@@ -123,6 +128,12 @@ export function setPlaybackLayout(active: boolean): void {
   if (stage !== null) {
     applyLayout(stage);
   }
+}
+
+/** FR-5.5: channelGrid.ts opened or closed the grid. */
+export function setChannelGridLayout(open: boolean): void {
+  state.channelGridOpen = open;
+  applyLayout(document.getElementById('stage')!);
 }
 
 export function setupSplitLayout(): void {
@@ -166,7 +177,7 @@ export function setupSplitLayout(): void {
     const rect = container.getBoundingClientRect();
     const ratio = clampRatio(((e.clientX - rect.left) / rect.width) * 100);
     // FR-2.10: a drag changes the ratio in effect -- Playback's or Live's.
-    if (state.playbackLayoutActive) {
+    if (isWideLayout()) {
       state.playbackRowSplitRatio = ratio;
     } else {
       state.rowSplitRatio = ratio;
@@ -180,7 +191,7 @@ export function setupSplitLayout(): void {
     // real time; writing to localStorage dozens of times a second while
     // dragging would be pure waste.
     if (state.isResizing) {
-      if (state.playbackLayoutActive && state.playbackRowSplitRatio !== null) {
+      if (isWideLayout() && state.playbackRowSplitRatio !== null) {
         persistRowSplitRatio(state.playbackRowSplitRatio, PLAYBACK_ROW_SPLIT_RATIO_STORAGE_KEY);
       } else {
         persistRowSplitRatio(state.rowSplitRatio);

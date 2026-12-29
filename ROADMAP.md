@@ -224,6 +224,23 @@ the npm package (`wisenet-discover --mcp`); ⚙️ Settings copies the settings 
   an AI chat. Possible: give the results of the last batch check (SRS FR-2.15).
 - HTTP on the local server's port, for apps that can't start a program. Undecided: whether there is demand.
 
+### F38. Multi-channel playback
+
+Show the channels of a multi-channel device together in the video panel, with one set of controls.
+
+Done: Live (SRS FR-5.5). Four channels on a page, one selected for the controls, one enlarged with its large picture. Checked on a
+PNM-C32083RVQ: four 640×480 streams took about a third of one CPU core and 850 MB for the whole headless browser.
+
+Left: **Playback of the same moment on several channels.** Plan:
+
+- One timeline with a row per channel; one Selected Time, and one Play, Pause, speed and step for all of them.
+- A channel without a recording at that time says so and waits for the others.
+- Not exact to the frame: each channel is a stream of its own. How far they drift has to be measured, and corrected by a new seek.
+- How many Playback sessions a device allows at once. One more is refused with RTSP 503.
+
+It needs a multi-channel device with recordings; none of the cameras checked on 2026-12-29 has them. Undecided: whether NVR channels
+join (an NVR's Live URL has no choice of profile, F16), and Dewarp in the grid.
+
 ## Maintenance
 
 Nothing open: M1–M7 are done (see the README table).

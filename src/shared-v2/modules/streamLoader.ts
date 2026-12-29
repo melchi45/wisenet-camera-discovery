@@ -172,7 +172,7 @@ function onStateChange(entry: LoaderState, readyState: unknown): void {
   ensurePolling();
 }
 
-function track(element: HTMLElement): void {
+export function trackStreamLoader(element: HTMLElement): void {
   if (players.has(element)) return;
   const entry: LoaderState = {
     element,
@@ -245,7 +245,7 @@ export function setupStreamLoader(): void {
   subscribe();
   document.querySelectorAll<HTMLElement>('rtsp-over-websocket').forEach((element) => {
     removePackageLoaders(element);
-    track(element);
+    trackStreamLoader(element);
   });
   const checkbox = document.getElementById('use_waiting_icon') as HTMLInputElement | null;
   if (checkbox !== null) {

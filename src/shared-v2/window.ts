@@ -22,6 +22,7 @@ import { setupShortcuts } from './modules/shortcuts';
 import { setupLogDock } from './modules/logDock';
 import { setupConnectionPanel } from './modules/connectionPanel';
 import { setupStreamLoader } from './modules/streamLoader';
+import { setupChannelGrid } from './modules/channelGrid';
 import { setupDiscovery } from './modules/discovery';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
@@ -81,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // FR-6.15: page-owned "waiting for video" loader (after setupPlayerEvents(),
   // which set each element's loading = false).
   setupStreamLoader();
+  setupChannelGrid(); // FR-5.5
 
   setupDiscovery();
   setupModals();

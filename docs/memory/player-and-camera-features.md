@@ -726,3 +726,18 @@ PNM-C20000QB, PNM-C32083RVQ (4 channels each), TID-600R, TID-A800, TID-A801, NHP
   picture; the tiles use it now.
 - **Some devices answer an unknown SUNAPI call with 200**: `{"Response":"Fail"}`, or just `NG`. Check the content, not the status.
 - **`dist/` can be in use while testing**: Edge with the extension loaded holds `native-host/`, and a build then stops half-way.
+
+## Channel grid: one selected player among several (2026-12-29)
+
+ROADMAP F38, SRS FR-5.5, `channelGrid.ts`. It replaced the dialog of the entry "Several channels of one camera"; what that says about
+players still holds. Checked on a PNM-C32083RVQ (4 channels, HTTPS).
+
+- **`player.ismute` throws when the stream has no audio** ("The current profile is not support audio in."). The mock tests passed, but on
+  the camera the exception cut `select()` short: the channel was marked, and enlarging it did not change its profile. Hence
+  `hasSound()`, and a channel in the test that throws the same way.
+- **`profile` and `profile_number` clear each other.** Setting the other one to `null` first throws inside
+  `attributeChangedCallback()`; the browser reports that as a page error, not to the caller.
+- **`player.GMT` can be text**, when it was set through the attribute, and its setter refuses text.
+- **`player.stop()` sets `readyState` at once, but `STOPPED` arrives later.** To play another profile, wait for the event; until the first
+  answer to PLAY, `readyState` is still `STOPPED` although a stream is on its way.
+- **The package enters fullscreen on a double-click** (`ondblclick`), so the grid catches it in the capture phase.

@@ -110,6 +110,7 @@ there, not here: this file is loaded into every session. `npm run test:unit` che
 | Save to file, ⚙️ Settings, page header | [Log archive, settings, header](docs/page-notes.md#log-archive-settings-dashboard-and-page-header) |
 | Connection card, Control tabs | [Control panel](docs/page-notes.md#control-panel) |
 | Playback | [Timeline](docs/page-notes.md#playback-timeline), [Calendar](docs/page-notes.md#playback-calendar) |
+| Several channels at once | [Channel grid](docs/page-notes.md#channel-grid) |
 | Player events, ONVIF toasts, Dewarp | [Player events](docs/page-notes.md#player-events), [Toasts](docs/page-notes.md#onvif-event-toasts), [Fisheye](docs/page-notes.md#fisheye-dewarp) |
 | Local `ws://` discovery server | [Local WebSocket discovery server](docs/page-notes.md#local-websocket-discovery-server) |
 | Any text people see | [Translations](docs/page-notes.md#translations) |

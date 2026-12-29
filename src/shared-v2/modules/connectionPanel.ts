@@ -14,6 +14,7 @@ import { initSunapiManager } from './device';
 import { cancelPendingPlay, play, onStopClick } from './videoControl';
 import { getFisheyeDewarpState } from './fisheyeDewarp';
 import { subscribePlayerEvent } from './playerEventHub';
+import { closeChannelGrid, openRememberedChannelGrid } from './channelGrid';
 import { setCameraCertificateActionVisible, setupCameraCertificateAction } from './cameraCertificate';
 import { onLocaleChanged, t, translateElement, type MessageKey } from '../../component/i18n/i18n';
 import { rememberDeviceDetails } from './installationReport';
@@ -106,7 +107,7 @@ export function subscribeConnectionFailure(listener: typeof failureListener): vo
   failureListener = listener;
 }
 
-/** FR-5.4: told after every change of the phase. */
+/** FR-5.5: told after every change of the phase. */
 let phaseListener: () => void = () => {};
 
 export function subscribeConnectionPhase(listener: () => void): void {
@@ -222,6 +223,7 @@ export function noteSunapiInitSucceeded(): void {
   renderDeviceSummary();
   if (playAfterConnect) {
     playAfterConnect = false;
+    if (openRememberedChannelGrid()) return; // FR-5.5
     const player = state.getSelectedPlayer();
     if (player !== null && player.isplay !== true) {
       play();
@@ -292,6 +294,7 @@ export function connectCamera(): void {
 
 export function disconnectCamera(): void {
   playAfterConnect = false;
+  closeChannelGrid({ leaving: true });
   cancelPendingPlay();
   const player = state.getSelectedPlayer();
   if (player !== null && (player.isplay === true || player.readyState === RTSPOverWebSocketPlayState?.PAUSED)) {
@@ -308,6 +311,11 @@ export function disconnectCamera(): void {
 // ---------------------------------------------------------------------
 // FR-4.12.1: stream indicator.
 // ---------------------------------------------------------------------
+
+/** FR-5.5: another player was selected. */
+export function syncStreamIndicator(): void {
+  onPlayerStateChangeForStatus({ detail: { elementId: state.selectedPlayerId, readyState: state.getSelectedPlayer().readyState } });
+}
 
 function onPlayerStateChangeForStatus(evt: any): void {
   const elementId = evt?.detail?.elementId ?? (evt?.target as HTMLElement | null)?.id;

@@ -175,6 +175,7 @@
 | 2.58 | 2026-12-29 | Youngho Kim | SRS.md v3.30 (FR-5.4): `multiViewDialog.ts` shows `TileSource`s (a camera or a channel); `showPage()` keeps the tiles that stay and orders them with CSS `order`, because moving a player in the DOM stops it; `inTurn()` queues the logins per camera. `connectionPanel.ts` gains `subscribeConnectionPhase()`. |
 | 2.59 | 2026-12-29 | Youngho Kim | SRS.md v3.31 (FR-12.11): `localDiscoveryServerSettings.ts` gains `buildMcpConfig()` and a copy button. |
 | 2.60 | 2026-12-29 | Youngho Kim | SRS.md v3.32: new `modules/sunapiLogin.ts` (`loginToDevice()`, FR-4.13) chooses the SUNAPI client for `device.ts` and `multiViewDialog.ts`; the caller keeps the native client in a slot, so that it can close it. `setupTilePlayer()` also takes a `timestamp` handler (FR-2.18). |
+| 2.61 | 2026-12-29 | Youngho Kim | SRS.md v3.33 (FR-5.5): new `modules/channelGrid.ts`; see "FR-5.5: Channel grid". `playerEvents.ts`: `registerPlayer()`, and the shared controls follow the selected player only. `multiViewDialog.ts` lost the channels; `LoginTurns` and `pickFullProfile()` in `multiView.ts`. `device.ts`: `applyChannelCapabilities()`. |
 | 2.62 | 2026-12-29 | Youngho Kim | SRS.md v3.34: new `modules/snapshot.ts` (`shrinkPicture()`); `nativeHttp.ts` `getBinary()`; `checkDevice()` takes an optional `TakeSnapshot`; `installationReport.ts` keeps the picture with the device details. |
 
 ## `src/shared-v2/` module structure
@@ -217,6 +218,7 @@ src/shared-v2/
     connectionChange.ts            (FR-4.11, src/shared-v2/-only — stop + discard the stale
                                     StreamPlayer on a connection-target change; called from
                                     discovery.ts, device.ts, session.ts)
+    channelGrid.ts                 (FR-5.5 — one player per channel in #video-panel)
     videoProfile.ts                (FR-5 — satisfies docs/control-panel-data-binding.md §4 too)
     videoControl.ts                 (FR-6)
     playback.ts                      (FR-7.1-FR-7.7 — satisfies docs/architecture.md's "Playback
@@ -258,6 +260,24 @@ src/shared-v2/
 Reused unmodified (imported by relative path, never copied): `src/common/scripts/socket.ts`,
 `nativeSunapiClient.ts`, `nativeWebSocketTransport.ts`, `legacy-globals-bridge.js`; `src/component/
 switch/`, `src/component/disclosure/`; `src/sunapi/` (only indirectly, via the vendored player).
+
+## FR-5.5: Channel grid
+
+- **The selected player changes, not the modules.** About 20 modules ask `state.getSelectedPlayer()`. Selecting a channel
+  only sets `state.selectedPlayerId` and shows that player's state (`showPlayer()`: channel, profile, buttons, audio, status),
+  so all of them work on it. `onPlayerSelect()` is not used: it logs in again and resets the buttons.
+- **Events**: `registerPlayer()` connects the grid's players like the page's own. `ofSelected()` drops the events of the other
+  players before they reach the shared controls. The subscribers of `playerEventHub.ts` get the events of every player and have to
+  look at `event.target`; the grid follows its tiles that way. `resize` is not filtered: it only sizes its own element.
+- **The page's own player stays** in the document, stopped and hidden. It keeps the user's profile and settings, and
+  a change of the connection always happens on it: `applyConnectionTargetChange()`, `initSunapiManager()` and the SUNAPI switch close
+  the grid first. A `mutate` callback therefore asks for the selected player itself. Only a change of profile keeps the grid
+  (`sameDevice`).
+- **Play, Stop, Pause, Resume** go through `gridTransport()`: a channel may still have to log in, and one that was refused must not try
+  again. `renderTransport()` sets the four buttons after `onstatechange()`.
+- **Another profile**: stop, wait for `STOPPED` (5 s at most), drop the `StreamPlayer`, set the profile, play.
+- **Layout**: `#channel_grid` is fitted like `.video` (`--video-aspect`, split-layout.css). It is the video itself, not page chrome; its bar
+  is outside `#video-panel`, in `#stage`, and counts for the log dock's height. Enlarging is CSS only (`visibility`).
 
 ## Mobile layout
 

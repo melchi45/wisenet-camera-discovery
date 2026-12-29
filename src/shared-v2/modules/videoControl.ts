@@ -8,6 +8,7 @@ import { state } from './state';
 import { appendLogPanelLine, beautifyXml, changedebug, changeonvif, fastJsonStringfy, scrollbottom } from './helpers';
 import { updatePlaybackSunapiUIVisibility } from './playbackCalendar';
 import { subscribePlayerEvent } from './playerEventHub';
+import { closeChannelGrid, gridTransport } from './channelGrid';
 // Circular with playback.ts (which imports onPlayerFrameRendered): safe, both
 // sides only call the other's functions at run time, never at module load.
 import { flushPendingTimestampReadout, getSelectionVersion } from './playback';
@@ -122,6 +123,7 @@ export function settlePendingPlay(succeeded: boolean): void {
 }
 
 export function play(): void {
+  if (gridTransport('play')) return; // FR-5.5: that channel's own login comes first
   // FR-4.11 (v3.23): the running chain ends by assigning player.sunapiClient,
   // and that setter stops and discards the element's StreamPlayer. A stream
   // started now would be cut off, with Stop enabled but nothing left for it
@@ -213,7 +215,7 @@ function runAfterStop(action: () => void): void {
 }
 
 function onStateChangeForPendingAction(evt: any): void {
-  if (pendingAfterStop !== null && evt?.detail?.readyState === RTSPOverWebSocketPlayState.STOPPED) {
+  if (pendingAfterStop !== null && evt?.target === state.getSelectedPlayer() && evt?.detail?.readyState === RTSPOverWebSocketPlayState.STOPPED) {
     runPendingAfterStop();
   }
 }
@@ -281,6 +283,7 @@ export function onStopClick(): void {
     cancelPendingPlay();
     if (!isPlayerActive()) return;
   }
+  if (gridTransport('stop')) return;
   try {
     state.getSelectedPlayer().stop();
   } catch (error) {
@@ -388,6 +391,7 @@ export function onchangeplaytype(): void {
     const playtype = checkedPlayType ? checkedPlayType.value : undefined;
 
     if (playtype && playtype === 'playback') {
+      closeChannelGrid(); // FR-5.5: the grid is Live only
       const applyPlayback = (): void => {
         // The switch may have been undone while the stop was in flight.
         const stillPlayback = (document.querySelector('input[type="radio"][name="play_type"]:checked') as HTMLInputElement | null)?.value === 'playback';
@@ -517,6 +521,31 @@ export function onchangeusebestshotfilter(): void {
   }
 }
 
+function removeTimestampReadout(): void {
+  ['timestamp_date', 'timestamp_time', 'timestamp_readout'].forEach((id) => document.getElementById(id)?.remove());
+}
+
+/** FR-5.5: another player was selected. Shows that player's state; nothing is
+ *  sent to a player, and what waited for the previous one is dropped. */
+export function syncVideoControls(): void {
+  const player = state.getSelectedPlayer();
+  pendingAfterStop = null;
+  if (afterStopFallbackTimer !== null) clearTimeout(afterStopFallbackTimer);
+  afterStopFallbackTimer = null;
+  playingSession = null;
+  flushPendingTimestampReadout();
+  removeTimestampReadout();
+  const { PLAYING, PAUSED, STOPPED } = RTSPOverWebSocketPlayState;
+  const readyState = player.readyState;
+  const disable = (id: string, disabled: boolean): void => { (document.getElementById(id) as HTMLButtonElement).disabled = disabled; };
+  disable('play_button', readyState !== STOPPED);
+  disable('stop_button', readyState === STOPPED);
+  disable('pause_button', readyState !== PLAYING);
+  disable('resume_button', readyState !== PAUSED);
+  ['capture_button', 'capture2_button', 'minimap'].forEach((id) => disable(id, readyState === STOPPED));
+  disable('talk', readyState !== PLAYING || player.playType !== RTSPOverWebSocketPlayType.LIVE);
+}
+
 /** FR-6.9: the master button-state machine.
  *
  *  Deviation from the original (documented, not reproduced -- see
@@ -587,9 +616,7 @@ export function onstatechange(evt: any): void {
       // pick's own start. Requested directly by the user.
       const lastTimestampDate = (document.getElementById('timestamp_date') as HTMLInputElement | null)?.value;
       const lastTimestampTime = (document.getElementById('timestamp_time') as HTMLInputElement | null)?.value;
-      document.getElementById('timestamp_date')?.remove();
-      document.getElementById('timestamp_time')?.remove();
-      document.getElementById('timestamp_readout')?.remove();
+      removeTimestampReadout();
       // FR-14: ontimestamp() (playback.ts) stops firing once playback
       // isn't PLAYING, so nothing else would ever clear its timeline
       // marker on stop -- without this it stays frozen at the last
@@ -662,7 +689,7 @@ export function onstatechange(evt: any): void {
       if ((document.getElementById('reconnect') as HTMLInputElement).checked === true) {
         if (state.sunapiInitInFlight) {
           play(); // waits for the chain (FR-4.11 v3.23)
-        } else {
+        } else if (!gridTransport('play')) {
           state.getSelectedPlayer().play();
         }
       }
@@ -820,10 +847,10 @@ export function setupVideoControl(): void {
   (document.getElementById('reconnect') as HTMLInputElement).checked = false;
   (document.getElementById('bestshot') as HTMLInputElement).checked = false;
 
-  document.getElementById('play_button')!.addEventListener('click', play);
-  document.getElementById('stop_button')!.addEventListener('click', onStopClick);
-  document.getElementById('pause_button')!.addEventListener('click', pause);
-  document.getElementById('resume_button')!.addEventListener('click', resume);
+  document.getElementById('play_button')!.addEventListener('click', () => { if (!gridTransport('play', true)) play(); });
+  document.getElementById('stop_button')!.addEventListener('click', () => { if (!gridTransport('stop', true)) onStopClick(); });
+  document.getElementById('pause_button')!.addEventListener('click', () => { if (!gridTransport('pause', true)) pause(); });
+  document.getElementById('resume_button')!.addEventListener('click', () => { if (!gridTransport('resume', true)) resume(); });
   document.getElementById('forward')!.addEventListener('click', forward);
   document.getElementById('backward')!.addEventListener('click', backward);
   document.getElementById('go_live')!.addEventListener('click', goLive);
