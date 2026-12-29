@@ -9,6 +9,9 @@ const REFUSING = '10.0.0.2';
 const DOWN = '10.0.0.3';
 const tile = (page: Page, n: number) => page.locator('.multi-view-tile').nth(n - 1);
 
+// A test can end while a camera's answer is still on its way.
+test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
+
 async function openWithCameras(page: Page, count: number): Promise<{ asked: string[]; up: () => void; hold: (ms: number) => void }> {
   const asked: string[] = [];
   let down = true;
