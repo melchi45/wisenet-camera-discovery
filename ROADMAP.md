@@ -33,10 +33,16 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 ### F5. Multi-camera view
 
 Done: 2×2, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18). Checked with five real
-cameras on 2026-12-29. Four 640×480 streams (15 fps profiles) beside the page's own player took about 40% of one CPU core and
-950 MB for the whole headless browser.
+cameras on 2026-12-29.
 
-Left: dropped frames (up to 38% in that headless browser; to be measured in a normal window), then 3×3; choosing single cameras;
+Measured on 2026-12-29 in a normal window (Edge Canary 162, 20 logical cores, 60 s, one run each):
+
+- Four cameras at once (10 to 30 fps, 320×240 to 1280×720): 0 to 4.5% of the decoded frames were not shown. The worst one, a
+  PNM-C32083RVQ, lost 27 frames in a minute, and none when it played alone.
+- CPU: 28% of one core with four streams, 10% with one; memory of the whole browser: 793 MB and 728 MB. By that, nine streams would
+  take about 60% of one core. Nine have not been measured, nor a slower PC.
+
+Left: 3×3, which nothing above speaks against; measure nine real streams before it is released. Choosing single cameras;
 whether Playback joins it.
 
 ### F6. PTZ control
