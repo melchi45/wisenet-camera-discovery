@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.2\native-host
+cd C:\WisenetIPInstaller\1.5.3\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.2/native-host
+cd ~/WisenetIPInstaller/1.5.3/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.2\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.3\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,13 +265,13 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.2 (on `main`)
+### v1.5.3 (2026-12-29)
 
 - **Multi-camera view, 2×2** (ROADMAP F5, [PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)): **2×2 view** in the discovery list shows the live video of four
   listed cameras at once, page by page, each with a low-resolution stream. Not tested with real cameras yet.
 - **Webhook for discovery changes** (ROADMAP F33, [PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)): with `WEBHOOK_URL` set, the Node.js example server sends a JSON message when a
   device appears, disappears or gets another address, for home automation. See
-  [src/nodejs/README.md](src/nodejs/README.md#webhook-devices-added-and-gone).
+  [src/nodejs/README.md](src/nodejs/README.md#webhook-devices-added-and-gone). Not tested with real cameras yet.
 
 ### v1.5.2 (2026-12-29)
 
@@ -378,6 +378,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.3 | 2026-12-29 | **2×2 view**: the live video of four listed cameras at once, page by page (PR #96, #97); a webhook for added and gone devices in the Node.js server (#98). Neither is tested with real cameras yet. Details above |
 | v1.5.2 | 2026-12-29 | **Camera tour**: the live video of the listed cameras one after another (PR #94); extension description and toolbar menu in 20 languages (#93). Details above |
 | v1.5.1 | 2026-12-29 | **Test network**: open ports and response time of the listed devices, without a login (PR #91); devices without a password, HTTP access and older firmware are marked (#90). Run `install-host` again after updating. Details above |
 | v1.5.0 | 2026-12-28 | **Check devices**: model, firmware, storage, recording setup and clock of several devices at once, in the extension (PR #88). Details above |
@@ -402,7 +403,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### Next
 
-v1.5.2 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.3 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -432,7 +433,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F4 | Feature | Installer | Batch device check: firmware, model, storage, recording setup and clock of selected devices | — | ✅ Done, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)) |
-| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Check with real cameras; 3×3 after measuring the browser's limits; Playback | 🔶 2×2 Live view done ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); rest proposed |
+| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Check with real cameras; 3×3 after measuring the browser's limits; Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); rest proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
@@ -460,7 +461,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | [F31](ROADMAP.md#f31-evidence-export) | Feature | Monitoring | Evidence export with hash and device/time details | Hash algorithm; metadata format | Proposed |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed |
-| [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Camera events; from the extension's native host; MQTT | 🔶 Discovery changes to a webhook, Node.js server, done ([PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)); rest proposed |
+| [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Camera events; from the extension's native host; MQTT | 🔶 Discovery changes to a webhook, Node.js server, done, v1.5.3 ([PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)); rest proposed |
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
