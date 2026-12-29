@@ -365,4 +365,9 @@ export const ru: Record<MessageKey, string> = {
 
   'multi.previous': 'Назад',
   'multi.next': 'Далее',
+
+  'multi.channel': 'Канал {channel}',
+  'multi.channels': 'Несколько каналов',
+  'multi.channelsTitle': 'Показывает одновременно несколько каналов этой камеры',
+  'multi.channelCount': 'Показаны каналы: {count} из {listed} выбранных',
 };

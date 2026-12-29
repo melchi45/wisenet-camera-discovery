@@ -632,6 +632,25 @@
   justify-content: space-between;
 }
 
+#multi_view_channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  max-height: 72px;
+  overflow: auto;
+  margin-top: 8px;
+}
+
+#multi_view_channels[hidden] {
+  display: none;
+}
+
+#multi_view_channels label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
 #multi_view_grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

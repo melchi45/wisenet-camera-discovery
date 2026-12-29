@@ -35,3 +35,14 @@ export function pickTileProfile(profiles: StreamProfile[]): StreamProfile | unde
 export function isLoginRefused(errorCode: unknown): boolean {
   return [401, 490, 0x0206, 0x020b].includes(Number(errorCode));
 }
+
+/** How many channels a camera has (FR-5.4): attributes.cgi's
+ *  System/Limit/MaxChannel. Some answers arrive as the XML text itself; without
+ *  the attribute, the number of video sources counts. */
+export function channelCount(attributes: unknown, videoSources: number): number {
+  const tag = typeof attributes === 'string' ? /<attribute\b[^>]*\bname="MaxChannel"[^>]*>/i.exec(attributes)?.[0] : undefined;
+  const value = tag === undefined ? (attributes as { MaxChannel?: unknown } | null | undefined)?.MaxChannel : /\bvalue="(\d+)"/i.exec(tag)?.[1];
+  const count = Number(value);
+  // Also a limit against a broken answer: each channel becomes a checkbox.
+  return Number.isInteger(count) && count > 0 ? Math.min(count, 64) : videoSources;
+}

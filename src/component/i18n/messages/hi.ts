@@ -365,4 +365,9 @@ export const hi: Record<MessageKey, string> = {
 
   'multi.previous': 'पिछला',
   'multi.next': 'अगला',
+
+  'multi.channel': 'चैनल {channel}',
+  'multi.channels': 'कई चैनल',
+  'multi.channelsTitle': 'इस कैमरे के कई चैनल एक साथ दिखाता है',
+  'multi.channelCount': 'दिखाए गए चैनल: {count} / {listed}',
 };

@@ -365,4 +365,9 @@ export const zhCN: Record<MessageKey, string> = {
 
   'multi.previous': '上一页',
   'multi.next': '下一页',
+
+  'multi.channel': '通道 {channel}',
+  'multi.channels': '多个通道',
+  'multi.channelsTitle': '同时显示此摄像机的多个通道',
+  'multi.channelCount': '正在显示的通道：{count} / {listed}',
 };

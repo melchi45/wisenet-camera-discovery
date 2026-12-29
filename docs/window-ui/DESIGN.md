@@ -172,6 +172,7 @@
 | 2.55 | 2026-12-29 | Youngho Kim | SRS.md v3.27 (FR-2.17): new `modules/cameraTour.ts` (DOM-free timing and rules) and `cameraTourControl.ts`; `connectionPanel.ts` gains `subscribeConnectionFailure()` and `setRecentDevicesPaused()`. |
 | 2.56 | 2026-12-29 | Youngho Kim | SRS.md v3.28 (FR-2.18): new `modules/multiView.ts` (DOM-free: profile choice, refused login) and `multiViewDialog.ts` (dialog; one player, `SunapiManager` and, for HTTPS in the extension, `NativeSunapiClient` per tile). `playerEvents.ts` gains `setupTilePlayer()`; `discovery.ts` has the address of a row in `connectionTargetOf()`. |
 | 2.57 | 2026-12-29 | Youngho Kim | SRS.md v3.29 (FR-2.18): `multiViewDialog.ts` shows its rows page by page (`showPage()`) and keeps the refused cameras while it is open. |
+| 2.58 | 2026-12-29 | Youngho Kim | SRS.md v3.30 (FR-5.4): `multiViewDialog.ts` shows `TileSource`s (a camera or a channel); `showPage()` keeps the tiles that stay and orders them with CSS `order`, because moving a player in the DOM stops it; `inTurn()` queues the logins per camera. `connectionPanel.ts` gains `subscribeConnectionPhase()`. |
 
 ## `src/shared-v2/` module structure
 

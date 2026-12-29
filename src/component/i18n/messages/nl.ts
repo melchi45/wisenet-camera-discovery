@@ -365,4 +365,9 @@ export const nl: Record<MessageKey, string> = {
 
   'multi.previous': 'Vorige',
   'multi.next': 'Volgende',
+
+  'multi.channel': 'Kanaal {channel}',
+  'multi.channels': 'Meerdere kanalen',
+  'multi.channelsTitle': 'Toont tegelijk meerdere kanalen van deze camera',
+  'multi.channelCount': 'Getoonde kanalen: {count} van {listed} geselecteerd',
 };

@@ -365,4 +365,9 @@ export const id: Record<MessageKey, string> = {
 
   'multi.previous': 'Sebelumnya',
   'multi.next': 'Berikutnya',
+
+  'multi.channel': 'Kanal {channel}',
+  'multi.channels': 'Beberapa kanal',
+  'multi.channelsTitle': 'Menampilkan beberapa kanal kamera ini sekaligus',
+  'multi.channelCount': 'Kanal ditampilkan: {count} dari {listed} yang dipilih',
 };

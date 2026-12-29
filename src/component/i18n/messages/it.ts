@@ -365,4 +365,9 @@ export const it: Record<MessageKey, string> = {
 
   'multi.previous': 'Precedente',
   'multi.next': 'Successiva',
+
+  'multi.channel': 'Canale {channel}',
+  'multi.channels': 'Più canali',
+  'multi.channelsTitle': 'Mostra insieme più canali di questa telecamera',
+  'multi.channelCount': 'Canali mostrati: {count} di {listed} selezionati',
 };

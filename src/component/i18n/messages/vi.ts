@@ -365,4 +365,9 @@ export const vi: Record<MessageKey, string> = {
 
   'multi.previous': 'Trước',
   'multi.next': 'Tiếp',
+
+  'multi.channel': 'Kênh {channel}',
+  'multi.channels': 'Nhiều kênh',
+  'multi.channelsTitle': 'Hiển thị cùng lúc nhiều kênh của camera này',
+  'multi.channelCount': 'Kênh đang hiển thị: {count} trên {listed} đã chọn',
 };
