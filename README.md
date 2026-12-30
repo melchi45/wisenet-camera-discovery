@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.4\native-host
+cd C:\WisenetIPInstaller\1.5.5\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.4/native-host
+cd ~/WisenetIPInstaller/1.5.5/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.4\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.5\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,7 +265,9 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.4 (on `main`)
+### v1.5.5 (2026-12-30)
+
+Run `install-host` again after updating.
 
 - **Fix: the page could freeze** ([PR #126](https://github.com/melchi45/wisenet-camera-discovery/pull/126)): while the 2×2 or 3×3 view, the channel grid or Connect signed in, each camera stopped the whole page until it answered,
   and a reload at that moment could hang the tab. Also in v1.5.4 and older.
@@ -428,6 +430,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.5 | 2026-12-30 | **Fix: the page could freeze** while cameras signed in, and a reload could hang the tab (PR #126); for AI apps: a connection test and a ready command for Claude Code (#125); a warning before an account is saved without HTTPS (#124). Details above |
 | v1.5.4 | 2026-12-29 | **HTTP cameras connect again in the extension** (PR #107); **saved device accounts**, encrypted, with an optional check after the browser starts (#111, #120, #121); the channels of one camera in the video panel (#109); 3×3 view (#115); snapshots in the installation report (#110); a sortable Check devices table (#122); for AI apps: settings to copy without a token, an HTTP address, problems and changes in the camera list (#105, #113, #116–#119). Run `install-host` again after updating. Details above |
 | v1.5.3 | 2026-12-29 | **2×2 view**: the live video of four listed cameras at once, page by page (PR #96, #97); a webhook for added and gone devices in the Node.js server (#98); an MCP server for AI apps (#101); several channels of one camera at once (#103). None of them is tested with real cameras yet. Details above |
 | v1.5.2 | 2026-12-29 | **Camera tour**: the live video of the listed cameras one after another (PR #94); extension description and toolbar menu in 20 languages (#93). Details above |
@@ -454,7 +457,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.4 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.5 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -546,11 +549,11 @@ The steps of F37. The open ones are proposed, not scheduled; all stay read-only.
 | ID | Item | Undecided | Status |
 |---|---|---|---|
 | [MCP-1](docs/mcp-server.md#mcp-1-http-address-served-by-the-extension) | HTTP address served by the extension (`http://127.0.0.1:47711/mcp`), for apps that cannot start a program | — | ✅ Done, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)) |
-| [MCP-2](docs/mcp-server.md#mcp-2-register-command-to-copy) | Copy the ready `claude mcp add` command from ⚙️ Settings | — | ✅ Done ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
+| [MCP-2](docs/mcp-server.md#mcp-2-register-command-to-copy) | Copy the ready `claude mcp add` command from ⚙️ Settings | — | ✅ Done, v1.5.5 ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
 | [MCP-3](docs/mcp-server.md#mcp-3-results-of-the-last-device-check) | Model, firmware, storage, recording setup and clock from the last device check | Handover to the host; how long they are kept; consent | Proposed |
 | [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, v1.5.4, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
 | [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | Changes from while nothing ran, see [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | ✅ Done, v1.5.4, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
-| [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | — | ✅ Done, tool `test_connection` ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
+| [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | — | ✅ Done, v1.5.5, tool `test_connection` ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
 | [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first | Whether it should exist: pictures go to the AI provider | Proposed |
 
 # Main GUI
