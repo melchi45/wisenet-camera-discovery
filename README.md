@@ -265,6 +265,12 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.5.6 (on `main`)
+
+- **Less memory with several cameras** (ROADMAP M9, [PR #133](https://github.com/melchi45/wisenet-camera-discovery/pull/133), extension only): all cameras of a window share two native host processes, one for logins and one for
+  video, instead of two each. Nine cameras started up to 18, about 1.1 GB. When the video's process ends, the cameras that were playing connect again by themselves.
+  Works with the native host that is already registered. After running `install-host` again, one oversized answer of a camera can not end the others' connections either.
+
 ### v1.5.6 (2026-12-30)
 
 Run `install-host` again after updating.
@@ -545,7 +551,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [M8](ROADMAP.md#m8-frames-not-shown-on-the-pnm-c32083rvq) | Maintenance | Monitoring | Up to a third of the frames of a PNM-C32083RVQ are not shown on some connections | Cause (unknown); probably in the player package | Proposed |
-| [M9](ROADMAP.md#m9-one-native-host-process-for-several-tiles) | Maintenance | Foundation | One native host process for several tiles: nine streams start 18, about 1.1 GB | One connection for logins and streams, or one per page | Proposed |
+| M9 | Maintenance | Foundation | One native host process for several tiles | — | ✅ Done, after v1.5.6 ([PR #133](https://github.com/melchi45/wisenet-camera-discovery/pull/133)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, v1.4.0; double-click registration after it ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79), [PR #82](https://github.com/melchi45/wisenet-camera-discovery/pull/82)); signing and installer proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |

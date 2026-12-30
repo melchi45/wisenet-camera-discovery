@@ -8,7 +8,7 @@ import http from 'http';
 import https from 'https';
 import { AddressInfo } from 'net';
 import path from 'path';
-import WebSocket from 'ws';
+import WebSocket, { WebSocketServer } from 'ws';
 import { EXTENSION_ID, ExtensionBrowser, FakeCamera } from './support';
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -538,5 +538,98 @@ test('TC-EXT-12: a desktop notification about a camera with a new address', asyn
   } finally {
     await setting(false);
     Object.assign(camera, { ip, mac });
+  }
+});
+
+/** The native host processes that run now, oldest first. */
+function hostProcesses(): number[] {
+  return fs.readdirSync('/proc').filter((name) => /^\d+$/.test(name)).map(Number).filter((pid) => {
+    try {
+      const [program, ...args] = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0');
+      return path.basename(program) === 'node' && args.some((arg) => arg.endsWith('wisenet-udp-host.js'));
+    } catch {
+      return false; // ended meanwhile
+    }
+  }).sort((a, b) => a - b);
+}
+
+test('TC-EXT-13: several HTTPS cameras share two native host processes', async ({}, testInfo) => {
+  test.setTimeout(90000);
+  const CAMERAS = ['127.0.0.1', '127.0.0.2', '127.0.0.3', '127.0.0.4'];
+  const key = testInfo.outputPath('key.pem');
+  const cert = testInfo.outputPath('cert.pem');
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=camera', '-keyout', key, '-out', cert], { stdio: 'pipe' });
+  const log: string[] = [];
+  /** Streams that reached PLAY, by camera address. */
+  const playing = new Map<string, number>();
+  const server = https.createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, (req, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(req.url!.includes('attributes.cgi') ? { Initialized: true, MaxChannel: 1 } : {}));
+  });
+  // As much RTSP as the player needs to get to PLAY; there is no picture.
+  const wss = new WebSocketServer({ server });
+  wss.on('connection', (ws, req) => {
+    const ip = req.socket.localAddress!.replace('::ffff:', '');
+    ws.on('close', () => log.push(`${ip} stream closed`));
+    ws.on('message', (data) => {
+      const text = data.toString('latin1');
+      const [, method] = /^([A-Z_]+) /.exec(text) ?? [];
+      if (method === undefined) return;
+      log.push(`${ip} ${method}`);
+      const sdp = ['v=0', `o=- 1 1 IN IP4 ${ip}`, 's=Media', 'c=IN IP4 0.0.0.0', 't=0 0', 'a=control:*', 'm=video 0 RTP/AVP 96', 'a=rtpmap:96 H264/90000',
+        'a=fmtp:96 packetization-mode=1;profile-level-id=42001f;sprop-parameter-sets=Z0IAH5WoFAFuQA==,aM48gA==', 'a=control:trackID=v', ''].join('\r\n');
+      const headers = [`CSeq: ${/CSeq: *(\d+)/i.exec(text)![1]}`];
+      if (method === 'OPTIONS') headers.push('Public: OPTIONS, DESCRIBE, SETUP, PLAY, TEARDOWN, GET_PARAMETER');
+      if (method === 'DESCRIBE') headers.push('Content-Type: application/sdp', `Content-Base: rtsp://${ip}/`, `Content-Length: ${sdp.length}`);
+      else headers.push('Session: 1234;timeout=60');
+      if (method === 'SETUP') headers.push('Transport: RTP/AVP/TCP;unicast;interleaved=0-1');
+      ws.send(Buffer.from(`RTSP/1.0 200 OK\r\n${headers.join('\r\n')}\r\n\r\n${method === 'DESCRIBE' ? sdp : ''}`));
+      if (method === 'PLAY') playing.set(ip, (playing.get(ip) ?? 0) + 1);
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '0.0.0.0', resolve));
+  const port = String((server.address() as AddressInfo).port);
+
+  try {
+    const page = await browser.openWindow();
+    page.on('console', (message) => log.push(`page: ${message.text()}`));
+    await page.evaluate(([ips, https]) => {
+      localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: (ips as string[]).map((ip) => (
+        { name: `TILE-${ip}`, ip, mac: '', port: https, url: '', protocol: 'https', site: '', note: '' })) }));
+    }, [CAMERAS, port]);
+    await page.reload();
+    await page.locator('#username').fill('admin');
+    await page.locator('#username').dispatchEvent('change');
+    await page.locator('#password').fill('test-password');
+    await page.locator('#password').dispatchEvent('change');
+    await page.locator('#datatable_search').fill('TILE-');
+    const before = hostProcesses(); // discovery, held by the service worker
+    const own = () => hostProcesses().filter((pid) => !before.includes(pid));
+
+    await page.locator('#discovery_multi').click();
+    const played = (times: number) => expect.poll(() => CAMERAS.map((ip) => (playing.get(ip) ?? 0) >= times), { timeout: 20000 }).toEqual([true, true, true, true]);
+    await played(1);
+    expect(own()).toHaveLength(2);
+    const [logins, streams] = own();
+
+    // Without the streams' process all four connect again, through one new one.
+    process.kill(streams, 'SIGKILL');
+    await played(2);
+    expect(own()).toHaveLength(2);
+    expect(own()).toContain(logins);
+
+    // Closing the view ends both.
+    await page.keyboard.press('Escape');
+    await expect.poll(() => own().length, { timeout: 10000 }).toBe(0);
+    expect(hostProcesses()).toEqual(before);
+    await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));
+    await page.close();
+  } catch (error) {
+    console.log(log.slice(0, 200).join('\n'));
+    throw error;
+  } finally {
+    wss.clients.forEach((ws) => ws.terminate());
+    server.close();
+    server.closeAllConnections();
   }
 });

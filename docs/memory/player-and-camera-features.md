@@ -696,7 +696,7 @@ ROADMAP F5, SRS FR-2.18. Read in the published player 1.5.2 ships; the video its
 - **`loading` must be false on every player.** With the package's own loader, one element collects all `#loader` elements of
   the document and calls `this.removeChild()` on them, which throws for another element's.
 - **Removing the element is enough to stop it**: its `disconnectedCallback()` calls `stop()`. The `NativeSunapiClient` has to
-  be closed as well, or its native host process stays.
+  be closed as well, or the page's shared native host process stays.
 - **The player reconnects by itself after a lost stream, but not after 0x0206 / 0x020B** (RTSP 401 / 490).
 - **Tiles are not in `#player_list`** and get no handler of `setupPlayerEvents()`: those write into the connection card.
 - **A refused login is recorded even when its tile is gone.** After a quick change of page the 401 arrives late; dropping

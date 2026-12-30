@@ -14,6 +14,8 @@
 // IS_EXTENSION check its other chrome.* call sites already use (see
 // docs/architecture.md); the nodejs example target has no native host.
 
+import { sunapiHost } from './sharedNativeHost';
+
 interface SunapiFailure {
   Code: number;
   message?: string;
@@ -83,30 +85,12 @@ function parseSunapiResponse(body: unknown): unknown {
 let requestCounter = 0;
 
 export class NativeSunapiClient {
-  private port: chrome.runtime.Port | null = null;
   private pending = new Map<string, PendingRequest>();
   private device: NativeSunapiDevice;
+  private closed = false;
 
   constructor(device: NativeSunapiDevice) {
     this.device = device;
-  }
-
-  private ensurePort(): chrome.runtime.Port {
-    if (this.port !== null) {
-      return this.port;
-    }
-    // Its own native-messaging connection, deliberately separate from
-    // socket.hostPort (background.ts's long-lived discovery port): this
-    // one lives and dies with whichever window.html tab has the native
-    // proxy checkbox enabled, not with the service worker's discovery
-    // lifecycle. Reuses socket.HOST_NAME (scripts/socket.ts) rather than
-    // a second registration — same host binary, one new command.
-    console.debug('[nativeSunapiClient] connecting native host', socket.HOST_NAME);
-    const port = chrome.runtime.connectNative(socket.HOST_NAME);
-    port.onMessage.addListener((message: any) => this.onHostMessage(message));
-    port.onDisconnect.addListener(() => this.onHostDisconnect());
-    this.port = port;
-    return port;
   }
 
   private onHostMessage(message: any): void {
@@ -138,18 +122,13 @@ export class NativeSunapiClient {
     }
   }
 
-  private onHostDisconnect(): void {
-    const lastError = chrome.runtime.lastError;
-    const message = lastError && lastError.message ? lastError.message : 'native host disconnected';
-    console.debug('[nativeSunapiClient] onHostDisconnect', message);
-    // Snapshot the ids first — settle() mutates `this.pending` while we'd
-    // otherwise be iterating it.
-    Array.from(this.pending.keys()).forEach((requestId) => {
-      const pending = this.pending.get(requestId);
-      this.settle(requestId);
-      pending!.failFn({ Code: -1, message });
-    });
-    this.port = null;
+  private onHostDisconnect(requestId: string, message: string): void {
+    const pending = this.pending.get(requestId);
+    if (!pending) {
+      return;
+    }
+    this.settle(requestId);
+    pending.failFn({ Code: -1, message });
   }
 
   // Clears both the pending-request entry and its timeout — every path
@@ -163,6 +142,7 @@ export class NativeSunapiClient {
     }
     clearTimeout(pending.timeoutId);
     this.pending.delete(requestId);
+    sunapiHost.forget(requestId);
   }
 
   private deviceUrl(uri: string): string {
@@ -184,7 +164,13 @@ export class NativeSunapiClient {
     this.pending.set(requestId, { successFn, failFn, timeoutId });
     console.debug('[nativeSunapiClient] sending', { requestId, method, url });
     try {
-      this.ensurePort().postMessage({
+      // The process is shared with the page's other clients (ROADMAP M9). It is
+      // held until close(), so that it does not start again for each request. A
+      // late request of a closed client keeps it only until its answer.
+      if (!this.closed) {
+        sunapiHost.hold(this);
+      }
+      sunapiHost.open(requestId, {
         command: 'httpRequest',
         requestId,
         method,
@@ -192,6 +178,9 @@ export class NativeSunapiClient {
         headers: { Accept: 'application/json' },
         username: this.device.username || this.device.user || '',
         password: this.device.password || '',
+      }, {
+        onMessage: (message) => this.onHostMessage(message),
+        onDisconnect: (reason) => this.onHostDisconnect(requestId, reason),
       });
     } catch (error: any) {
       this.settle(requestId);
@@ -260,11 +249,11 @@ export class NativeSunapiClient {
     });
   }
 
+  // Requests in progress are dropped here without an answer to their callers.
+  // The host still finishes them when other clients keep its process.
   close(): void {
-    if (this.port !== null) {
-      this.port.disconnect();
-      this.port = null;
-    }
-    this.pending.clear();
+    this.closed = true;
+    Array.from(this.pending.keys()).forEach((requestId) => this.settle(requestId));
+    sunapiHost.release(this);
   }
 }
