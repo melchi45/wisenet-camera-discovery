@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.12\native-host
+cd C:\WisenetIPInstaller\1.5.13\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.12/native-host
+cd ~/WisenetIPInstaller/1.5.13/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.12\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.13\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,7 +265,9 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.12 (on `main`)
+### v1.5.13 (2026-12-31)
+
+Run `install-host` again after updating.
 
 - **Security: `three@0.84.0` is gone** (ROADMAP S1, [PR #155](https://github.com/melchi45/wisenet-camera-discovery/pull/155), [rtsp-over-websocket PR #12](https://github.com/melchi45/rtsp-over-websocket/pull/12)): the player had this library with a high-severity advisory
   (GHSA-fq6p-x6j3-cmmq) built in, without using it. `@melchi45/rtsp-over-websocket` 1.1.23 is without it, and its main file is 24% smaller. Dewarp is not affected.
@@ -501,6 +503,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.13 | 2026-12-31 | **Security:** the player no longer has `three@0.84.0` built in, which has a high-severity advisory and was not used (PR #155); its main file is 24% smaller. Details above |
 | v1.5.12 | 2026-12-31 | **Search for cameras of other vendors** over ONVIF, off by default, in a list of their own (PR #153). Not tested with real cameras or on Windows yet. Details above |
 | v1.5.11 | 2026-12-30 | **Choose which cameras the 2×2 / 3×3 view shows**; the choice is remembered (PR #151). Not tested with real cameras yet. Details above |
 | v1.5.10 | 2026-12-30 | **Fixes:** Live video of some cameras stuttered on some connections, because frames were shown too late or not at all (PR #149); an AI app that asked often was told too early that a camera is gone (PR #147). Details above |
@@ -535,7 +538,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.12 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.13 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -617,7 +620,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | D4 | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | D5 | Distribution | Foundation | Native host uninstall script | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
 | D6 | Distribution | Foundation | Supported Node.js versions (`engines`, CI matrix) | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
-| S1 | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), bundled but unused; `fast-xml-parser` (moderate) | — | ✅ `fast-xml-parser` done ([PR #87](https://github.com/melchi45/wisenet-camera-discovery/pull/87)); `three` removed, after v1.5.12 ([PR #155](https://github.com/melchi45/wisenet-camera-discovery/pull/155), player 1.1.23, [rtsp-over-websocket PR #12](https://github.com/melchi45/rtsp-over-websocket/pull/12)) |
+| S1 | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), bundled but unused; `fast-xml-parser` (moderate) | — | ✅ `fast-xml-parser` done ([PR #87](https://github.com/melchi45/wisenet-camera-discovery/pull/87)); `three` removed, v1.5.13 ([PR #155](https://github.com/melchi45/wisenet-camera-discovery/pull/155), player 1.1.23, [rtsp-over-websocket PR #12](https://github.com/melchi45/rtsp-over-websocket/pull/12)) |
 | S2 | Security | Foundation | Narrower extension permissions: unused `clipboardRead`/`notifications` removed | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
 | R1 | Release | Foundation | Release v1.3.5 and refresh the README milestones | — | ✅ Done, v1.3.5 ([PR #55](https://github.com/melchi45/wisenet-camera-discovery/pull/55)) |
 
