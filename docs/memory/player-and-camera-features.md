@@ -778,3 +778,18 @@ ROADMAP F5, measured for the 2×2 view.
   at least 18 refusals. Starting a tour again forgets which cameras refused.
 - **One run says little**: a PNM-C32083RVQ lost 0.2% or 36% of the same channel, by connection (ROADMAP M8). The first headless check's 38% may
   have been the same. NHP devices have no video at all.
+
+## The player's synchronous request froze the page (2026-12-30)
+
+First seen as TC-129 failing now and then in CI: `page.reload()` never ended. Not the test's fault. With real HTTP servers instead of
+`page.route()` it happened more often: 27 of 37 runs, each with up to 25 reloads of the 3×3 view.
+
+- **Cause**: `player.sunapiClient = …` makes the player send `getclientip` with a synchronous `XMLHttpRequest` (its own manager has `async: false`;
+  no property changes that). Nine cameras are nine stops of the whole page, each as long as the camera needs. A reload in between can hang
+  Chrome for good. The CPU is idle and the debugger gets no answer.
+- **Fix**: `attachSunapiClient()` instead of assigning `sunapiClient`. After it: 0 of 16 runs.
+- **Do not send the others at the same time as `getclientip`**: the client counts refused logins over all its requests, so two answers with a new
+  nonce look like a wrong password.
+- **Real HTTP servers under the cameras' own addresses**: start Chrome with `--host-resolver-rules=MAP 10.0.0.* 127.0.0.1:<port>`.
+
+A fix in the player itself (`@melchi45/rtsp-over-websocket`, `getClientIp()`) would make the wrapper unnecessary.

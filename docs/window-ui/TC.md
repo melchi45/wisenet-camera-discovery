@@ -126,6 +126,7 @@
 | 2.93 | 2026-12-29 | Youngho Kim | Added TC-130 (FR-2.15, SRS v3.41). |
 | 2.94 | 2026-12-29 | Youngho Kim | SRS v3.42: TC-SA-14 in [`docs/saved-accounts/TC.md`](../saved-accounts/TC.md). |
 | 2.95 | 2026-12-30 | Youngho Kim | TC-EXT-4 also copies the command for Claude Code (SRS FR-12.11). |
+| 2.96 | 2026-12-30 | Youngho Kim | Added TC-131 (FR-5.6, `multi-view.spec.ts`): the 2×2 view and Connect send no synchronous request to a camera; `getclientip` still goes out. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 
 ## Method

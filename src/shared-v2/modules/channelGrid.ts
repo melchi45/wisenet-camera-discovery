@@ -28,6 +28,7 @@ import { trackStreamLoader } from './streamLoader';
 import { loginToDevice } from './sunapiLogin';
 import { play, syncVideoControls } from './videoControl';
 import { renderVideoProfileInfo } from './videoProfile';
+import { attachSunapiClient } from './playerSunapiClient';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
@@ -171,7 +172,7 @@ class Tile {
           set: (client) => { this.native = client; },
         }));
         if (run !== this.run || attributes === undefined) return;
-        this.player.sunapiClient = manager.getSunapiClient();
+        attachSunapiClient(this.player, manager.getSunapiClient());
         this.loggedIn = true;
       }
       this.requested = true;

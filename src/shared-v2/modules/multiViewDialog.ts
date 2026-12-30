@@ -15,6 +15,7 @@ import { isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickTileProfil
 import { setupTilePlayer } from './playerEvents';
 import { savedAccounts } from './savedAccounts';
 import { loginToDevice } from './sunapiLogin';
+import { attachSunapiClient } from './playerSunapiClient';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
@@ -168,7 +169,7 @@ class Tile {
       });
       player.android = attributes?.IsAndroid === true;
       player.transportFactory = viaHost ? createNativeTransportFactory() : undefined;
-      player.sunapiClient = manager.getSunapiClient();
+      attachSunapiClient(player, manager.getSunapiClient());
       player.play();
     } catch (error) {
       if (run !== this.run) return;

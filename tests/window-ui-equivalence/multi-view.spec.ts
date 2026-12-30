@@ -218,3 +218,32 @@ test('TC-129: 3x3 and back, without another login of the cameras that stay', asy
   await page.reload();
   await expect(layout).toHaveValue('9');
 });
+
+test('TC-131: no camera can stop the page', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.blocking = [];
+    w.asked = [];
+    const open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, ...args: any[]) {
+      (args[2] === false ? w.blocking : w.asked).push(args[1]);
+      return (open as any).apply(this, args);
+    };
+  });
+  const { up } = await openWithCameras(page, 4);
+  up();
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#discovery_multi').click();
+  await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(3);
+  // The player asks for it by itself, for every camera.
+  await expect.poll(() => page.evaluate(() => (window as any).asked.filter((url: string) => url.includes('getclientip')).length)).toBeGreaterThanOrEqual(3);
+  await page.keyboard.press('Escape');
+
+  // The same for Connect.
+  await page.locator('#hostname').fill('10.0.0.4');
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#password').dispatchEvent('change');
+  await page.locator('#camera_connect').click();
+  await expect.poll(() => page.evaluate(() => (window as any).asked.filter((url: string) => url.includes('10.0.0.4') && url.includes('getclientip')).length)).toBeGreaterThan(1);
+  expect(await page.evaluate(() => (window as any).blocking)).toEqual([]);
+});
