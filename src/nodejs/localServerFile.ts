@@ -25,19 +25,24 @@ function localServerFile(): string {
   return path.join(dataFolder(), 'local-server.json');
 }
 
-/** Throws when it cannot be written. */
-function writeLocalServer({ port, token }: LocalServer, file = localServerFile()): void {
+/** A file that only this user can read. Throws when it cannot be written. */
+function writePrivate(file: string, text: string): void {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   // Renamed when complete: a reader never sees a part, and the mode is right
   // also when there was a file before.
   const draft = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
   try {
-    fs.writeFileSync(draft, JSON.stringify({ port, token }), { mode: 0o600, flag: 'wx' });
+    fs.writeFileSync(draft, text, { mode: 0o600, flag: 'wx' });
     fs.renameSync(draft, file);
   } catch (error) {
     fs.rmSync(draft, { force: true });
     throw error;
   }
+}
+
+/** Throws when it cannot be written. */
+function writeLocalServer({ port, token }: LocalServer, file = localServerFile()): void {
+  writePrivate(file, JSON.stringify({ port, token }));
 }
 
 /** null: there is none, or it cannot be used. */
@@ -56,4 +61,4 @@ function removeLocalServer({ port, token }: LocalServer, file = localServerFile(
   if (written !== null && written.port === port && written.token === token) fs.rmSync(file, { force: true });
 }
 
-module.exports = { dataFolder, localServerFile, writeLocalServer, readLocalServer, removeLocalServer };
+module.exports = { dataFolder, writePrivate, localServerFile, writeLocalServer, readLocalServer, removeLocalServer };

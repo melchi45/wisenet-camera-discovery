@@ -692,3 +692,13 @@ ROADMAP F37, local-ws-discovery-server SRS FR-6, `src/nodejs/localServerFile.ts`
   file, or find the developer's running extension and its cameras.
 - ⚙️ **Copy** leaves the token out only when the host says that it wrote the file (`mcp.tokenFile`). The copied command starts that same
   program, so it is new enough to read it.
+
+## Devices of the last run: how another network is told (2026-12-30)
+
+ROADMAP F39, `src/nodejs/lastDevices.ts`, `DeviceChanges.restore()`.
+
+- **A laptop in another network would report every camera as gone and every other as new.** The subnet does not tell: many networks are
+  `192.168.1.0/24`, and VPN or Docker adapters come and go. So the devices decide: until one of the last run answers, new ones wait, and when
+  none did in the first three rounds, nothing is told.
+- The price: with a single camera that is gone, nothing is told either.
+- An empty round is never written, or one failed start would lose the list.

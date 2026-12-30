@@ -41,6 +41,7 @@ const EVENT_TYPE = {
       type: { type: 'string', enum: CHANGE_TYPES },
       device: { type: 'object', description: 'As in list_devices, after the change; for "device.gone" as last seen' },
       previousIp: { type: 'string' },
+      after: { type: 'string', format: 'date-time', description: 'It happened after this time, while nothing was watching' },
       changes: { type: 'array', items: { type: 'object', properties: { field: { type: 'string' }, from: {}, to: {} }, required: ['field', 'from', 'to'] } },
     },
     required: ['type', 'device'],

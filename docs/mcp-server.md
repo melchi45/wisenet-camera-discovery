@@ -238,7 +238,11 @@ From v1.5.4. `list_changes` gives each change with its time, the device, and the
 | `device.changed` | another name, port, protocol, subnet mask, gateway, or password set or not (`changes`) |
 
 - **Watching begins with the first call** (or subscription) and goes on until the AI app closes this program: one broadcast a
-  minute. By the address it goes on until the local server or the browser is closed, and all AI apps share it. The first 15 seconds only learn which devices are there. Up to 500 changes are kept, in memory only.
+  minute. By the address it goes on until the local server or the browser is closed, and all AI apps share it. The very first 15 seconds only learn which devices are there. Up to 500 changes are kept, in memory only.
+- **Changes from while nothing was watching** (after v1.5.5): the devices are kept in `WisenetIPInstaller/last-devices.json` in your own data
+  folder (as `list_devices` gives them, no passwords), and the next run compares with them. Such a change has `after`: it happened between
+  `after` and `time`. A list older than 30 days is not used. When none of the devices in it answers, this is another network, and nothing is
+  told. Delete the file to forget them.
 - **Devices are told apart by MAC address.** No discovery answer has a serial number, model or firmware version, so a device with
   a new MAC address is one `device.gone` and one `device.added`.
 - Without the extension's local server while the browser runs, answers can get lost to the extension, and a device can be reported as gone by mistake.

@@ -214,3 +214,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Dropped frames: what the browser counts (2026-12-29)](docs/memory/player-and-camera-features.md#dropped-frames-what-the-browser-counts-2026-12-29)
 - [Token file: found by the MCP server itself (2026-12-29)](docs/memory/discovery-and-native-host.md#token-file-found-by-the-mcp-server-itself-2026-12-29)
 - [The player's synchronous request froze the page (2026-12-30)](docs/memory/player-and-camera-features.md#the-players-synchronous-request-froze-the-page-2026-12-30)
+- [Devices of the last run: how another network is told (2026-12-30)](docs/memory/discovery-and-native-host.md#devices-of-the-last-run-how-another-network-is-told-2026-12-30)
