@@ -86,9 +86,9 @@
 // of these messages exist: see ../../nodejs/mcpServer.ts.
 //
 // Replies that aren't a scan response (RSA key exchange, password-apply,
-// etc. — see protocol.js's NON_SCAN_RESPONSE_MODES) are parsed and
-// silently dropped rather than relayed, since UdpResponse.parse() already
-// knows they're a different exchange with an incompatible struct.
+// etc. — see protocol.js's NON_SCAN_RESPONSE_MODES), or that have no valid
+// addresses, are silently dropped rather than relayed: UdpResponse.parse()
+// returns null for a packet with another struct.
 
 'use strict';
 
@@ -657,7 +657,7 @@ function startDiscovery(message: HostMessage) {
       return;
     }
     if (!response) {
-      return; // not a scan reply (NON_SCAN_RESPONSE_MODES) — nothing to relay
+      return; // not a scan reply — nothing to relay
     }
     const device = response.toLegacyDeviceObject();
     device.outsideSubnet = isOutsideLocalSubnets(device.chIP);

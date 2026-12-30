@@ -39,6 +39,13 @@ const EXTENDED_FIELDS = FIELDS.slice(EXTENDED_START);
 // file only ever reads the DEF_RES_* keys, but the full request+response
 // enum is the shared one, not a response-only subset redefined here.
 
+const MAC_ADDRESS = /^[0-9a-f]{2}([:-]?[0-9a-f]{2}){5}$/i;
+
+function isIPv4(text: string) {
+  const parts = text.split('.');
+  return parts.length === 4 && parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255);
+}
+
 // Truncate at the first null byte (C-style null-terminated fixed-length
 // field), then decode — prevents trailing garbage bytes from becoming junk
 // characters in e.g. chDeviceName/chDDNS.
@@ -192,7 +199,10 @@ class UdpResponse {
 
   /**
    * Parses a raw UDP response buffer per §3.3. Returns `null` for any
-   * nMode belonging to a different exchange (NON_SCAN_RESPONSE_MODES).
+   * nMode belonging to a different exchange (NON_SCAN_RESPONSE_MODES), and
+   * for a packet without an IP address in chIP or with something else than a
+   * MAC address in chMAC (an empty one is fine): another struct, whose bytes
+   * would become a new "device" with every packet (#143).
    * Otherwise returns a `UdpResponse`: the base fields (nMode..chDDNS)
    * are decoded unconditionally (real devices on this network reply with a
    * packet just long enough for these — no bounds gate needed beyond the
@@ -215,6 +225,7 @@ class UdpResponse {
       fields[name] = decodeField(name, size, buf, offset);
       offset += size;
     }
+    if (!isIPv4(fields.chIP) || (fields.chMAC !== '' && !MAC_ADDRESS.test(fields.chMAC))) return null;
 
     let extendedOk = nMode === NMODE.DEF_RES_SCAN_EXT;
     for (const [name, size] of EXTENDED_FIELDS) {

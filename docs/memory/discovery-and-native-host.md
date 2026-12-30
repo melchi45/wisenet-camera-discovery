@@ -732,3 +732,12 @@ broadcast within 2 seconds, and a refused round paused for 60 seconds too, so th
 - **`untilSent()` asks again 2.5 seconds after the round**, more than the limit and not a multiple of a round: asking again at once would meet the
   other watch's next learning round. With both started together, learning took 26 seconds instead of 208.
 - **The answers to the other's broadcast are not used**: they can have come before this one listens, and a missing device counts towards "gone".
+
+## Packets with another layout on the discovery port (2026-12-30)
+
+#143, `UdpResponse.parse()`. Now and then a device sends packets whose fields are 5 bytes later than in a scan reply. Each one became a device
+with the IP address `4A` and a MAC address that differed every time, so the change watch told "added" and "gone" without end. In the
+discovery list it is easy to miss: that has one row per IP address, so all of them are one row.
+
+- **The addresses decide, not the length or the mode.** The packets were not captured, so their mode and length are not known.
+- **An empty or all-zero MAC address stays allowed**: `DeviceChanges` tells such a device by its IP address.

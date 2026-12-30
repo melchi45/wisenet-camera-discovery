@@ -141,3 +141,22 @@ test('parse() of a truncated extended buffer does not throw and stops cleanly', 
   assert.strictEqual(res.nHttpPort, SAMPLE.nHttpPort);
   assert.strictEqual(res.nPasswordStatus, undefined);
 });
+
+test('parse() returns null when the addresses are not where a scan reply has them', () => {
+  // Seen on a real network (#143): 5 bytes more before chMAC, so that chIP
+  // begins with the last byte of the MAC address.
+  const good = new UdpRequest(SAMPLE).toBuffer();
+  const shifted = Buffer.concat([good.subarray(0, 19), Buffer.from('3a8f1'), good.subarray(19, good.length - 5)]);
+  assert.strictEqual(UdpResponse.parse(shifted, {}), null);
+
+  const parse = (fields) => UdpResponse.parse(new UdpRequest({ ...SAMPLE, ...fields }).toBuffer(), {});
+  for (const chIP of ['', '4A', '192.168.1', '192.168.1.256', '192.168.1.1.1']) assert.strictEqual(parse({ chIP }), null, chIP);
+  for (const chMAC of ['3a800:09:18:AA:BB', '00:09:18:AA:BB', 'xyz']) assert.strictEqual(parse({ chMAC }), null, chMAC);
+  assert.strictEqual(UdpResponse.parse(Buffer.from([NMODE.DEF_RES_SCAN_EXT]), {}), null);
+});
+
+test('parse() keeps a device without a MAC address, or with another way to write it', () => {
+  for (const chMAC of ['', '00:00:00:00:00:00', '00-09-18-aa-bb-cc', '000918AABBCC']) {
+    assert.strictEqual(UdpResponse.parse(new UdpRequest({ ...SAMPLE, chMAC }).toBuffer(), {})?.chMAC, chMAC);
+  }
+});
