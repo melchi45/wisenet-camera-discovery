@@ -19,7 +19,7 @@ import { parseRecordedDaysFromCalendarSearch, updateTimeline, clearSelectedTime,
 import { noteDeviceInfo, type Login } from './connectionPanel';
 import { cachedSearch, searchCacheKey } from './searchCache';
 import { setPlaybackLayout } from './dynamicLayout';
-import { instantToSearchTime, parsePlaybackTime, wallClockToSearchTime } from './playbackTimeZone';
+import { dropWaitingSearch, instantToSearchTime, parsePlaybackTime, wallClockToSearchTime, whenDeviceZoneKnown } from './playbackTimeZone';
 
 // SUNAPI's own documented attributes.cgi `Language` parameter enum (FR-7.8.1)
 // -- not server-fetched, since no endpoint returns "which languages does
@@ -414,6 +414,7 @@ export function resetPlaybackSearchStateForChannelChange(): void {
     // FR-7.8.7: drop any old-channel Overlapped Id/Timeline response still in
     // flight (runMonthSearch() below supersedes the month search itself).
     timelineSearchSeq += 1;
+    dropWaitingSearch();
     state.eventTimeline?.setOverlappedIds([]);
     calendarController?.setSelectedDay(null);
     setCalendarCollapsed(false); // FR-7.8.9: no day picked -> full calendar again
@@ -531,13 +532,13 @@ function onCalendarDayClick(year: number, month: number, day: number): void {
     const pickedFromPopup = calendarPopupOpen;
     setCalendarCollapsed(true, dayStr);
     setCalendarPopupOpen(false, pickedFromPopup);
-    runOverlappedAndTimelineSearch(
+    whenDeviceZoneKnown(() => runOverlappedAndTimelineSearch(
       // FR-7.10 (v3.10): the day in the device's zone, converted to UTC
       // when that zone is known (playbackTimeZone.ts).
       wallClockToSearchTime(dayStr + ' 00:00:00'),
       wallClockToSearchTime(dayStr + ' 23:59:59'),
       true,
-    );
+    ));
   } catch (error) {
     console.error(error);
   }
@@ -729,10 +730,10 @@ function runCalendarTimelineSearch(): void {
  *  (same as a day click) for `[fromDate, toDate]` instead of the
  *  previously-clicked day's 00:00:00-23:59:59. */
 function onCalendarRangePresetSelect(fromDate: Date, toDate: Date): void {
-  runOverlappedAndTimelineSearch(
+  whenDeviceZoneKnown(() => runOverlappedAndTimelineSearch(
     instantToSearchTime(fromDate),
     instantToSearchTime(toDate),
-  );
+  ));
 }
 
 // ---------------------------------------------------------------------

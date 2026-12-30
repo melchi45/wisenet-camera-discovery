@@ -15,6 +15,25 @@ async function openNewPage(browser: any): Promise<Page> {
   return page;
 }
 
+/** Connects to the mock camera with Play Type on Playback. */
+async function connectForPlayback(page: Page): Promise<void> {
+  await page.goto(NEW_URL);
+  await page.waitForTimeout(200);
+  await page.locator('#init').click();
+  await page.waitForSelector('#datatable tbody tr:nth-child(1)');
+  await page.locator('#datatable tbody tr').first().click();
+  await page.locator('#port').fill(String(MOCK_SUNAPI_PORT));
+  await page.locator('#port').dispatchEvent('change');
+  await page.locator('#username').fill('admin');
+  await page.locator('#username').dispatchEvent('change');
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#password').dispatchEvent('change');
+  await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+  await page.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
+  await page.waitForFunction(() => ((document.getElementById('event_rules_type') as HTMLSelectElement | null)?.options.length ?? 0) > 0);
+  await page.waitForFunction(() => (document.querySelector('rtsp-over-websocket') as any)?.sunapiClient != null);
+}
+
 /** Same bootstrap as playback-calendar.spec.ts: Playback + SUNAPI On against
  *  the mock server, then a Calendar day click so #timeline is populated. */
 async function openPlaybackWithTimeline(browser: any, overlappedIds?: string[], beforeGoto?: (page: Page) => Promise<void>, contextOptions: Record<string, unknown> = {}): Promise<Page> {
@@ -31,21 +50,7 @@ async function openPlaybackWithTimeline(browser: any, overlappedIds?: string[], 
       body: JSON.stringify({ OverlappedIDList: overlappedIds }),
     }));
   }
-  await page.goto(NEW_URL);
-  await page.waitForTimeout(200);
-  await page.locator('#init').click();
-  await page.waitForSelector('#datatable tbody tr:nth-child(1)');
-  await page.locator('#datatable tbody tr').first().click();
-  await page.locator('#port').fill(String(MOCK_SUNAPI_PORT));
-  await page.locator('#port').dispatchEvent('change');
-  await page.locator('#username').fill('admin');
-  await page.locator('#username').dispatchEvent('change');
-  await page.locator('#password').fill('admin1234');
-  await page.locator('#password').dispatchEvent('change');
-  await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
-  await page.locator('#use_sunapi_client_checkbox').evaluate((el: HTMLInputElement) => el.click());
-  await page.waitForFunction(() => ((document.getElementById('event_rules_type') as HTMLSelectElement | null)?.options.length ?? 0) > 0);
-  await page.waitForFunction(() => (document.querySelector('rtsp-over-websocket') as any)?.sunapiClient != null);
+  await connectForPlayback(page);
   await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
   await page.waitForSelector('#timeline .event-timeline-item', { timeout: 10000 });
   return page;
@@ -1152,6 +1157,41 @@ test.describe('FR-7.10 Playback time zone (new page only)', () => {
     await expect.poll(() => selected(page)).toBe('10:00:00');
     await expect(page.locator('#selected_end_time')).toHaveValue('10:30:00');
     await page.context().close();
+  });
+
+  // The day can be clicked before the camera's `date` answer has set the zone.
+  test('TC-132: a day picked before the time zone is known waits for it', async ({ browser }) => {
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    let timelineRequests = 0;
+    let dateRequests = 0;
+    const context = await browser.newContext({ ignoreHTTPSErrors: true, timezoneId: 'UTC', viewport: { width: 2400, height: 1000 } });
+    const page = await context.newPage();
+    await page.route('https://img.icons8.com/**', (route: any) => route.abort());
+    await page.route(/system\.cgi\?.*msubmenu=date&action=view/, async (route: any) => {
+      dateRequests++;
+      await held;
+      await route.continue();
+    });
+    await page.route(/msubmenu=timeline/, async (route: any) => {
+      timelineRequests++;
+      const day = (new URL(route.request().url()).searchParams.get('FromDate') ?? '').slice(0, 10);
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ TimeLineSearchResults: [{ Channel: 0, Results: [
+        { Result: 1, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+      ] }] }) });
+    });
+    await connectForPlayback(page);
+    await expect.poll(() => dateRequests).toBeGreaterThan(0);
+    await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
+    await page.waitForTimeout(500);
+    expect(timelineRequests).toBe(0);
+    release();
+
+    const entry = page.locator('#timeline .event-timeline-list-item').first();
+    await expect(entry.locator('.event-timeline-list-time')).toHaveText('10:00:00');
+    await entry.click();
+    await expect.poll(() => selected(page)).toBe('10:00:00');
+    await context.close();
   });
 });
 

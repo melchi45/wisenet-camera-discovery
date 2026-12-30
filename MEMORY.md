@@ -105,6 +105,7 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Playback: per-frame timestamp work and superseded search replies (2026-12-16)](docs/memory/playback.md#playback-per-frame-timestamp-work-and-superseded-search-replies-2026-12-16)
 - [Playback cleanup step 2: time text, speed direction, bestshot filter (2026-12-16)](docs/memory/playback.md#playback-cleanup-step-2-time-text-speed-direction-bestshot-filter-2026-12-16)
 - [Playback times: device wall clock, and three bugs that hid each other (2026-12-23)](docs/memory/playback.md#playback-times-device-wall-clock-and-three-bugs-that-hid-each-other-2026-12-23)
+- [Playback times: nine hours off after a quick click (2026-12-30)](docs/memory/playback.md#playback-times-nine-hours-off-after-a-quick-click-2026-12-30)
 
 ## [Event timeline](docs/memory/timeline.md)
 

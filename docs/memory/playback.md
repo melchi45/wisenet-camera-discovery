@@ -1022,3 +1022,14 @@ otherwise stop + play (`restartPlayback()`).
 Event list horizontal scrollbar: `.event-timeline-list-item` is a `<button>` with `width: 100%`; the
 padding (content-box) and the page's 1px button margin overflowed the list. `box-sizing:
 border-box` alone left 2px -- the margin was found only by measuring in TC-105.
+
+## Playback times: nine hours off after a quick click (2026-12-30)
+
+TC-103 failed about once in 25-60 runs: the list said `10:00:00`, the Selected Time it set `19:00:00`.
+Not a slow test. The client is attached after `attributes.cgi`, so the calendar can be used, while the
+camera's `date` answer, which sets `#use_gmt`/`#timezone`, comes several requests later. A day clicked in
+between was parsed at the browser's offset and formatted, on click, at the camera's.
+
+It also failed on the commit before `attachSunapiClient()`, so that change did not cause it. On a KST PC
+with a KST camera both offsets are equal and nothing shows. Searches now wait in `whenDeviceZoneKnown()`
+(FR-7.10 (6)); TC-132 holds the `date` answer back, so that it fails every time without the fix.

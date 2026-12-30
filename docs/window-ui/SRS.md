@@ -188,6 +188,7 @@
 | 3.44 | 2026-12-30 | Youngho Kim | Added FR-5.6: no camera can stop the page. Real bug: a reload could hang while the 3×3 view was signing in. |
 | 3.45 | 2026-12-30 | Youngho Kim | Added FR-12.14: desktop notifications about changed cameras (ROADMAP F39). |
 | 3.46 | 2026-12-30 | Youngho Kim | Added FR-12.15: check results for AI apps (ROADMAP F37, MCP-3). The desktop notifications of v3.45 are FR-12.14: FR-12.13 is the event history. |
+| 3.47 | 2026-12-30 | Youngho Kim | FR-7.10 (6): a recording search made while the device is still connecting waits for its time zone. |
 
 ## Conventions
 
@@ -1584,6 +1585,9 @@
   5. Verified on a real camera (TNM-C2712TDR, KST): the day's timeline runs 00:00:00–23:59:59, a list
      entry and the Selected Time it sets read the same digits, and the video OSD matches the
      readout. `modules/playbackTimeZone.ts`.
+  6. (v3.47) A search made while the device is still connecting waits until the connection has
+     finished, because the device's zone is known only then. The newest search wins; a failed
+     connection or a channel change drops it.
 - **FR-7.11** (`src/shared-v2/`-only, v3.20): **Bookmarks.** `#bookmark_button` (Playback only) opens a
   dialog that adds the current position with a note and lists all bookmarks, newest recording first.
   - The position is the last one the connected device and channel reported, fixed when the dialog

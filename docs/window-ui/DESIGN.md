@@ -188,6 +188,7 @@
 | 2.71 | 2026-12-30 | Youngho Kim | SRS.md v3.44: new `modules/playerSunapiClient.ts`, `attachSunapiClient()`; `device.ts`, `channelGrid.ts` and `multiViewDialog.ts` use it. |
 | 2.72 | 2026-12-30 | Youngho Kim | SRS.md v3.45: new `modules/changeNotificationSettings.ts`. |
 | 2.73 | 2026-12-30 | Youngho Kim | SRS.md v3.46: new `modules/checkSharingSettings.ts`; `deviceCheckDialog.ts` hands it the results after a check. |
+| 2.74 | 2026-12-30 | Youngho Kim | SRS.md v3.47 FR-7.10 (6): `whenDeviceZoneKnown()` in `playbackTimeZone.ts`; `settleSunapiInit()` runs the waiting search. |
 
 ## `src/shared-v2/` module structure
 
@@ -1501,6 +1502,12 @@ disagreed by nine hours. Three bugs, each hidden by the others:
 | `wallClockToSearchTime(raw)` | camera or no device offset: `raw`; NVR: UTC `...THH:mm:ssZ` |
 | `instantToSearchTime(date)` | presets/manual flow: NVR → UTC `Z`; camera → device digits |
 | `wallClockToPlayerTime(d, t)` | Selected Time → ISO UTC with an offset, else `dTt` |
+| `whenDeviceZoneKnown(search)` | runs the search now, or after the connection chain when one is in flight |
+
+**The zone arrives late (v3.47).** `initSunapiManager()` attaches the client after `attributes.cgi`, so
+the calendar works, but `date` is one of the chain's last requests. A search in between was parsed in
+the browser's zone and displayed in the device's. All three search entries (day, calendar preset, manual
+range) go through `whenDeviceZoneKnown()`; the times are converted inside it, not before.
 
 **Double-click (FR-7.6 v3.11).** `onDoubleClick` applies the item (or `applyInstantToSelectedTime`
 for empty track) and then seeks only when `canSeekInSession()` holds (PLAYING and the session was

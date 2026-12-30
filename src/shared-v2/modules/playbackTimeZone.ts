@@ -97,3 +97,33 @@ export function wallClockToPlayerTime(date: string, time: string): string {
   }
   return wallClockToInstant(`${date} ${time}`, offset)?.toISOString() ?? date + 'T' + time;
 }
+
+let waitingSearch: (() => void) | null = null;
+
+/** FR-7.10 (v3.47): runs a recording search once the device's zone is known.
+ *  A connecting camera is usable for a search several requests before its
+ *  `date` answer sets `#use_gmt`/`#timezone`. A search in that gap was read in
+ *  the browser's zone and shown in the device's: every time was off by the
+ *  difference. Only the newest search waits. */
+export function whenDeviceZoneKnown(search: () => void): void {
+  if (state.sunapiInitInFlight) {
+    waitingSearch = search;
+    return;
+  }
+  waitingSearch = null;
+  search();
+}
+
+/** The connection chain ended (device.ts): run the waiting search, or drop it. */
+export function settleWaitingSearch(succeeded: boolean): void {
+  const search = waitingSearch;
+  waitingSearch = null;
+  if (succeeded) {
+    search?.();
+  }
+}
+
+/** For a channel change: the waiting search was for the old channel. */
+export function dropWaitingSearch(): void {
+  waitingSearch = null;
+}
