@@ -16,6 +16,7 @@ import type { Events } from './mcpEvents';
 
 const { McpDevices, forModel } = require('./mcpDevices');
 const { McpWatch } = require('./mcpWatch');
+const { lastDevicesFile } = require('./lastDevices');
 const { McpEvents, EXTENSION } = require('./mcpEvents');
 const { CHANGE_TYPES } = require('./deviceChanges');
 const { DEFAULT_IP, PROBLEM_TYPES } = require('./listProblems');
@@ -100,7 +101,8 @@ const TOOLS = [
     title: 'List changes of the cameras',
     description: 'Which cameras were added, disappeared (no answer for about 3 minutes), got another IP address, or have another name, port, '
       + 'protocol, subnet mask, gateway or password state, oldest first. Devices are told apart by MAC address. Watching begins with the first '
-      + `call and ends with this program, so the first call has no changes. At most the newest ${MAX_LISTED}.`,
+      + 'call and ends with this program. The devices are kept for the next run: a change with "after" happened between that time and "time", while '
+      + `nothing was watching. The very first run has nothing to compare with. At most the newest ${MAX_LISTED}.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -136,15 +138,18 @@ async function listChanges(watch: Watch, { since, types }: Record<string, unknow
   if (types !== undefined && (!Array.isArray(types) || !types.every((type) => CHANGE_TYPES.includes(type)))) {
     throw new Error(`"types" must be a list of ${CHANGE_TYPES.join(', ')}`);
   }
-  if (!watch.start() && !watch.status.learning) await watch.refresh();
-  const { since: watchingSince, learning, problem } = watch.status;
+  watch.start();
+  if (!watch.status.learning) await watch.refresh();
+  const { since: watchingSince, learning, settling, comparedWith, problem } = watch.status;
   const changes = watch.all().filter((change) => Date.parse(change.time) > after && (types === undefined || (types as string[]).includes(change.type)));
   const notes = [
     learning ? 'Watching has just begun and first learns which devices are there (about 15 seconds). Changes from before are not known.' : '',
+    !learning && settling ? 'Compared with the devices of the last run. Ask again in 15 seconds: until then, devices that are gone are not told.' : '',
     problem === null ? '' : `The last search failed: ${problem}`,
   ].filter((note) => note !== '');
   return {
     watchingSince,
+    ...(comparedWith === null ? {} : { comparedWith }),
     ...(notes.length === 0 ? {} : { note: notes.join(' ') }),
     total: changes.length,
     changes: changes.slice(-MAX_LISTED).map(({ id: _id, ...change }) => change),
@@ -288,7 +293,7 @@ function createMcpHandler(source: Source, watch: Watch, version: string, send: (
 function runMcpServer(version: string, options: McpDevicesOptions = {}): void {
   const port = Number(process.env.WISENET_DISCOVERY_PORT);
   const source = new McpDevices({ token: process.env.WISENET_DISCOVERY_TOKEN, port: Number.isInteger(port) && port > 0 && port < 65536 ? port : undefined, localServer: readLocalServer, ...options });
-  const watch = new McpWatch(() => source.scan(), forModel);
+  const watch = new McpWatch(() => source.scan(), forModel, { store: lastDevicesFile() });
   const handle = createMcpHandler(source, watch, version, (message) => process.stdout.write(JSON.stringify(message) + '\n'));
   const lines = require('readline').createInterface({ input: process.stdin });
   lines.on('line', (line: string) => { void handle(line); });

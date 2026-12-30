@@ -13,6 +13,7 @@ import type { FoundDevices, FoundProblems } from '../../nodejs/mcpDevices';
 
 const { createMcpHandler, LEGACY, MODERN } = require('../../nodejs/mcpServer');
 const { McpWatch } = require('../../nodejs/mcpWatch');
+const { lastDevicesFile } = require('../../nodejs/lastDevices');
 const { forModel, newestOnly, problemsIn } = require('../../nodejs/mcpDevices');
 
 const META = 'io.modelcontextprotocol/';
@@ -151,7 +152,7 @@ export type McpHttp = { handle(req: IncomingMessage, res: ServerResponse): Promi
 
 function createMcpHttp(discovery: HostDiscovery, version: string, roundMs = ROUND_MS): McpHttp {
   const devices = new HostDevices(discovery, roundMs);
-  const watch = new McpWatch(() => devices.scan(), forModel); // one for all apps
+  const watch = new McpWatch(() => devices.scan(), forModel, { store: lastDevicesFile() }); // one for all apps
   let open = 0;
 
   async function answer(req: IncomingMessage, res: ServerResponse): Promise<void> {

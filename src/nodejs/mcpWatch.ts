@@ -3,6 +3,7 @@
 import type { WisenetDevice } from './types/udpDiscovery';
 import type { DeviceSummary } from './deviceSummary';
 import type { Changes, DeviceChange } from './deviceChanges';
+import type { LastDevicesStore } from './lastDevices';
 
 const { randomUUID } = require('crypto');
 const { DeviceChanges } = require('./deviceChanges');
@@ -19,7 +20,8 @@ export type KeptChange = DeviceChange & { id: string };
  *  have been older ones that are not known any more. */
 export type ChangesSince = { changes: KeptChange[]; start: string; truncated: boolean };
 
-export type McpWatchOptions = { intervalMs?: number; freshMs?: number; maxKept?: number };
+/** `store`: where the devices are kept for the next run; nowhere without it. */
+export type McpWatchOptions = { intervalMs?: number; freshMs?: number; maxKept?: number; store?: LastDevicesStore };
 
 /** Watches the discovered devices for the MCP server (ROADMAP F39), from the
  *  first time somebody asks for changes until stop() or the end of the program. */
@@ -34,6 +36,8 @@ class McpWatch {
   private roundEnded = 0;
   private startedAt: string | null = null;
   private stopped = false;
+  /** When the last run ended, if its devices are known. */
+  private comparedWith: string | null = null;
   /** Of the last round, if it failed. */
   private problem: string | null = null;
 
@@ -50,6 +54,11 @@ class McpWatch {
   start(): boolean {
     if (this.startedAt !== null) return false;
     this.startedAt = new Date().toISOString();
+    const last = this.options.store?.read() ?? null;
+    if (last !== null) {
+      this.devices.restore(last);
+      this.comparedWith = last.savedAt;
+    }
     void this.loop();
     return true;
   }
@@ -58,8 +67,9 @@ class McpWatch {
     this.stopped = true;
   }
 
-  get status(): { since: string | null; learning: boolean; problem: string | null } {
-    return { since: this.startedAt, learning: this.devices.learning, problem: this.problem };
+  get status(): { since: string | null; learning: boolean; settling: boolean; comparedWith: string | null; problem: string | null } {
+    const { learning, settling } = this.devices;
+    return { since: this.startedAt, learning, settling, comparedWith: this.comparedWith, problem: this.problem };
   }
 
   /** Looks again now, unless that was done just before. */
@@ -106,12 +116,22 @@ class McpWatch {
     this.listeners.forEach((listener) => listener(kept));
   }
 
-  /** The first rounds without a pause: until they are done nothing is reported. */
+  /** The first rounds without a pause: until they are done, not everything is reported. */
   private async loop(): Promise<void> {
     if (this.stopped) return;
     await this.look();
-    const pause = this.devices.learning && this.problem === null ? 0 : this.options.intervalMs ?? INTERVAL_MS;
+    const pause = this.devices.settling && this.problem === null ? 0 : this.options.intervalMs ?? INTERVAL_MS;
     setTimeout(() => { void this.loop(); }, pause).unref();
+  }
+
+  private save(): void {
+    const devices = this.devices.current;
+    if (devices === null || devices.length === 0) return;
+    try {
+      this.options.store?.write({ savedAt: new Date().toISOString(), devices });
+    } catch {
+      // Then the next run learns first, as without a file.
+    }
   }
 
   private look(): Promise<void> {
@@ -119,6 +139,7 @@ class McpWatch {
       answers.forEach((answer) => this.devices.seen(answer));
       this.devices.roundFinished();
       this.problem = null;
+      this.save();
     }, (error) => {
       this.problem = String(error?.message ?? error);
     }).finally(() => {

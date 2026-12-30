@@ -43,6 +43,7 @@
 | 1.27 | 2026-12-29 | Youngho Kim | MCP over HTTP (ROADMAP F37, MCP-1): `native-host/mcpHttp.ts` answers `POST /mcp` on the local discovery server; `discoveryServerStarted` has `mcp.path`. See "Local programs". |
 | 1.28 | 2026-12-29 | Youngho Kim | `discoveryServerStarted`'s `mcp` has `tokenFile`: ⚙️ Settings copies MCP settings without the token when the host wrote it to the file. |
 | 1.29 | 2026-12-30 | Youngho Kim | MCP tool `test_connection` (ROADMAP F37, MCP-6): `src/nodejs/portTest.ts`, which the native host's `tcpProbe` command uses too. |
+| 1.30 | 2026-12-30 | Youngho Kim | The MCP server compares with the devices of its last run (ROADMAP F39): `src/nodejs/lastDevices.ts`, file `last-devices.json` beside `local-server.json`. |
 
 ## Why this exists
 

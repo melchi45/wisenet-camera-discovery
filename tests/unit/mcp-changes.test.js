@@ -4,6 +4,9 @@
 // and as MCP events (SEP-3415). src/nodejs/deviceChanges.ts, mcpWatch.ts,
 // mcpEvents.ts.
 
+require('./temp-home');
+const fs = require('node:fs');
+const os = require('node:os');
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
@@ -12,6 +15,7 @@ const DIST = path.join(__dirname, '..', '..', 'dist', 'nodejs');
 const { createMcpHandler } = require(path.join(DIST, 'mcpServer.js'));
 const { McpWatch } = require(path.join(DIST, 'mcpWatch.js'));
 const { forModel } = require(path.join(DIST, 'mcpDevices.js'));
+const { lastDevicesFile } = require(path.join(DIST, 'lastDevices.js'));
 const { DeviceChanges } = require(path.join(DIST, 'deviceChanges.js'));
 
 const META = 'io.modelcontextprotocol/';
@@ -67,13 +71,13 @@ test('a plain answer after an extended one is no change, and keeps the details',
 });
 
 /** A server whose network is `net.devices`; an Error there fails the round. */
-async function setup({ maxKept } = {}) {
+async function setup({ maxKept, store } = {}) {
   const net = { devices: [device(1), device(2)], rounds: 0 };
   const watch = new McpWatch(async () => {
     net.rounds += 1;
     if (net.devices instanceof Error) throw net.devices;
     return net.devices;
-  }, forModel, { intervalMs: 3600000, freshMs: -1, maxKept });
+  }, forModel, { intervalMs: 3600000, freshMs: -1, maxKept, store });
   const sent = [];
   const handle = createMcpHandler({ list: async () => ({}), discover: async () => ({}) }, watch, '1', (message) => sent.push(message));
   let id = 100;
@@ -204,4 +208,73 @@ test('events: continuing from a cursor', async () => {
   await new Promise((resolve) => setTimeout(resolve, 5));
   const recent = await poll({ cursor: second.cursor, maxAgeMs: 0 });
   assert.deepStrictEqual([recent.events, recent.truncated], [[], true]);
+});
+
+/** One run of the server after another, with the same file. */
+function runs(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wisenet-last-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'sub', 'last-devices.json');
+  const run = async (...devices) => {
+    const { net, changes, watch } = await setup({ store: lastDevicesFile(file) });
+    net.devices = devices;
+    const first = (await changes()).structuredContent;
+    for (let i = 0; i < 100 && watch.status.settling; i++) await new Promise((resolve) => setTimeout(resolve, 2));
+    watch.stop();
+    const all = (await changes()).structuredContent;
+    return { first, all, told: all.changes.map(({ type, device: { name } }) => `${type} ${name}`).sort() };
+  };
+  return { file, run };
+}
+
+test('changes from while no server ran', async (t) => {
+  const { file, run } = runs(t);
+  const one = await run(device(1), device(2), device(3));
+  assert.deepStrictEqual([one.told, one.all.comparedWith], [[], undefined]);
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /secret-pw/);
+  if (process.platform !== 'win32') assert.strictEqual(fs.statSync(file).mode & 0o777, 0o600);
+  const { savedAt } = JSON.parse(fs.readFileSync(file, 'utf8'));
+
+  // The new one answers first: it is told as soon as an old one answers.
+  const two = await run(device(4), device(1, { chIP: '10.0.0.91' }), device(2, { nHttpPort: 8080 }));
+  assert.strictEqual(two.first.comparedWith, savedAt);
+  assert.strictEqual(two.first.total, 3); // at the first call, without waiting for the other rounds
+  assert.match(two.first.note, /gone are not told/);
+  assert.deepStrictEqual(two.told, ['device.added CAM-4', 'device.addressChanged CAM-1', 'device.changed CAM-2', 'device.gone CAM-3']);
+  assert.strictEqual(two.all.note, undefined);
+  two.all.changes.forEach(({ after, time }) => { assert.strictEqual(after, savedAt); assert.ok(after <= time); });
+
+  assert.deepStrictEqual((await run(device(4), device(1, { chIP: '10.0.0.91' }), device(2, { nHttpPort: 8080 }))).told, []);
+});
+
+test('another network than in the last run: nothing is told as added or gone', async (t) => {
+  const { run } = runs(t);
+  await run(device(1), device(2));
+  assert.deepStrictEqual((await run(device(5), device(6))).told, []);
+  assert.deepStrictEqual((await run(device(5))).told, ['device.gone CAM-6']);
+});
+
+test('no answer at all, an old list or a damaged one', async (t) => {
+  const { file, run } = runs(t);
+  await run(device(1));
+  const good = fs.readFileSync(file, 'utf8');
+  assert.deepStrictEqual((await run()).told, []);
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), good); // kept for the next time
+  for (const text of ['{', '{}', JSON.stringify({ ...JSON.parse(good), savedAt: '2020-01-01T00:00:00Z' }), good.replace('"key"', '"kay"')]) {
+    fs.writeFileSync(file, text);
+    const { told, all } = await run(device(1, { chIP: '10.0.0.50' }), device(2));
+    assert.deepStrictEqual([told, all.comparedWith], [[], undefined], text);
+  }
+});
+
+test('after the first rounds a change has no "after"', async (t) => {
+  const { file, run } = runs(t);
+  await run(device(1));
+  const { net, watch, look, changes } = await setup({ store: lastDevicesFile(file) });
+  net.devices = [device(1)];
+  watch.start();
+  for (let i = 0; i < 100 && watch.status.settling; i++) await new Promise((resolve) => setTimeout(resolve, 2));
+  await look(device(1, { chIP: '10.0.0.60' }), device(2));
+  const { structuredContent } = await changes();
+  assert.deepStrictEqual(structuredContent.changes.map(({ type, after }) => [type, after]), [['device.addressChanged', undefined], ['device.added', undefined]]);
 });

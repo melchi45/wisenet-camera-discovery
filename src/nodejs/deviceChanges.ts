@@ -2,6 +2,7 @@
 
 import type { WisenetDevice } from './types/udpDiscovery';
 import type { DeviceSummary } from './deviceSummary';
+import type { LastDevice, LastDevices } from './lastDevices';
 
 const { summarize } = require('./deviceSummary');
 
@@ -22,14 +23,18 @@ export type FieldChange = { field: string; from: unknown; to: unknown };
 
 export type DeviceChange = {
   type: typeof CHANGE_TYPES[number];
+  /** When it was noticed. */
   time: string;
+  /** It happened after this time, while nothing was watching. */
+  after?: string;
   device: DeviceSummary;
   previousIp?: string;
   /** Everything but the address. Also when that changed at the same time. */
   changes?: FieldChange[];
 };
 
-type Known = { device: DeviceSummary; extended: boolean; missed: number };
+/** `restored`: known from the last run, and not seen in this one yet. */
+type Known = { device: DeviceSummary; extended: boolean; missed: number; restored?: boolean };
 
 /** Which devices came, went, got another address or other settings, from
  *  repeated discovery rounds (ROADMAP F33, F39). examples/server.ts and
@@ -38,6 +43,12 @@ class DeviceChanges {
   /** By MAC: the address may change. A serial number is in no answer. */
   private readonly known = new Map<string, Known>();
   private rounds = 0;
+  /** When the last run ended; null without one to compare with. */
+  private lastRun: string | null = null;
+  /** A device of the last run answered, so this is the same network. */
+  private sameNetwork = false;
+  /** New devices, until that is known. */
+  private waiting: DeviceSummary[] = [];
 
   /** `describe`: what is told about a device; null for one to leave out. */
   constructor(
@@ -48,7 +59,24 @@ class DeviceChanges {
 
   /** Still finding out what is there: nothing is reported as added or changed. */
   get learning(): boolean {
+    return this.lastRun === null && this.settling;
+  }
+
+  /** The first rounds, in which a device's answer can still be missing. */
+  get settling(): boolean {
     return this.rounds < ROUNDS;
+  }
+
+  /** Before the first round: compares with these instead of learning first. */
+  restore({ savedAt, devices }: LastDevices): void {
+    this.lastRun = savedAt;
+    for (const { key, device, extended } of devices) this.known.set(key, { device, extended, missed: 0, restored: true });
+  }
+
+  /** For `restore()` in the next run; null while it is not complete. */
+  get current(): LastDevice[] | null {
+    if (this.settling) return null;
+    return [...this.known].map(([key, { device, extended }]) => ({ key, device, extended }));
   }
 
   /** Any answer, also from a round that somebody else started. */
@@ -62,15 +90,22 @@ class DeviceChanges {
     this.known.set(key, { device, extended: extended || before?.extended === true, missed: -1 });
     if (this.learning) return;
     if (before === undefined) {
-      this.report('device.added', device);
+      if (!this.settling) this.report('device.added', device);
+      else if (this.sameNetwork) this.report('device.added', device, this.whileOff());
+      else this.waiting.push(device);
       return;
+    }
+    const since = before.restored ? this.whileOff() : {};
+    if (before.restored && !this.sameNetwork) {
+      this.sameNetwork = true;
+      this.waiting.splice(0).forEach((added) => this.report('device.added', added, since));
     }
     const fields = before.extended === extended ? [...DETAIL_FIELDS, ...NETWORK_FIELDS] : NETWORK_FIELDS;
     const old = before.device;
     const changes = fields
       .filter((field) => old[field] !== device![field] && (old[field] ?? null) !== null && (device![field] ?? null) !== null)
       .map((field) => ({ field, from: old[field], to: device![field] }));
-    const more = changes.length === 0 ? {} : { changes };
+    const more = changes.length === 0 ? since : { ...since, changes };
     if (old.ip !== device.ip) this.report('device.addressChanged', device, { previousIp: String(old.ip), ...more });
     else if (changes.length > 0) this.report('device.changed', device, more);
   }
@@ -78,13 +113,20 @@ class DeviceChanges {
   /** After each regular round. Not after one that failed: then this computer's
    *  network is the problem, not the devices. */
   roundFinished(): void {
-    if (this.learning) this.rounds += 1;
+    if (this.settling) this.rounds += 1;
     for (const [key, entry] of this.known) {
       entry.missed += 1;
       if (entry.missed < ROUNDS) continue;
       this.known.delete(key);
-      this.report('device.gone', entry.device);
+      // None of the last run's devices: another network, where these never were.
+      if (entry.restored && !this.sameNetwork) continue;
+      this.report('device.gone', entry.device, entry.restored ? this.whileOff() : {});
     }
+    if (!this.settling) this.waiting = [];
+  }
+
+  private whileOff(): Partial<DeviceChange> {
+    return this.lastRun === null ? {} : { after: this.lastRun };
   }
 
   private report(type: DeviceChange['type'], device: DeviceSummary, more: Partial<DeviceChange> = {}): void {
