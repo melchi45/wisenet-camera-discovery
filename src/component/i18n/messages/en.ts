@@ -456,6 +456,11 @@ export const en = {
   'settings.lds.mcpClaudeHint': 'Copies the command that adds these MCP settings to Claude Code, for all your projects. After an update to a new folder, run "claude mcp remove wisenet" and copy it again.',
   'settings.lds.mcpClaudeCopied': 'Copied. Run it in a terminal, then open a new Claude Code session.',
   'settings.lds.mcpClaudeCopiedToken': 'Copied. It contains the token. Run it in a terminal, then open a new Claude Code session.',
+
+  // Settings: desktop notifications (extension only)
+  'settings.notify.heading': 'Notifications',
+  'settings.notify.enabled': 'Notify when a camera is added, disappears or changes',
+  'settings.notify.hint': 'Shows a desktop notification while the browser runs and automatic discovery is on, also without this window. Searches once a minute.',
 } as const;
 
 export type MessageKey = keyof typeof en;

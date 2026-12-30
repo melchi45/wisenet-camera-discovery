@@ -422,4 +422,8 @@ export const ptBR: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': 'Copia o comando que adiciona estas configurações MCP ao Claude Code para todos os seus projetos. Após atualizar para uma nova pasta, execute "claude mcp remove wisenet" e copie-o novamente.',
   'settings.lds.mcpClaudeCopied': 'Copiado. Execute-o em um terminal e depois abra uma nova sessão do Claude Code.',
   'settings.lds.mcpClaudeCopiedToken': 'Copiado. Ele contém o token. Execute-o em um terminal e depois abra uma nova sessão do Claude Code.',
+
+  'settings.notify.heading': 'Notificações',
+  'settings.notify.enabled': 'Avisar quando uma câmera for adicionada, sumir ou mudar',
+  'settings.notify.hint': 'Mostra uma notificação na área de trabalho enquanto o navegador está aberto e a busca automática está ligada, mesmo sem esta janela. Busca uma vez por minuto.',
 };

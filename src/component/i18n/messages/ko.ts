@@ -424,4 +424,8 @@ export const ko: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': '이 MCP 설정을 모든 프로젝트용으로 Claude Code에 추가하는 명령을 복사합니다. 새 폴더로 업데이트한 뒤에는 "claude mcp remove wisenet"을 실행하고 다시 복사하세요.',
   'settings.lds.mcpClaudeCopied': '복사했습니다. 터미널에서 실행한 다음 Claude Code 세션을 새로 여세요.',
   'settings.lds.mcpClaudeCopiedToken': '복사했습니다. 토큰이 들어 있습니다. 터미널에서 실행한 다음 Claude Code 세션을 새로 여세요.',
+
+  'settings.notify.heading': '알림',
+  'settings.notify.enabled': '카메라가 추가되거나 사라지거나 바뀌면 알림',
+  'settings.notify.hint': '브라우저가 실행 중이고 자동 탐색이 켜져 있는 동안, 이 창이 없어도 데스크톱 알림을 표시합니다. 1분에 한 번 검색합니다.',
 };

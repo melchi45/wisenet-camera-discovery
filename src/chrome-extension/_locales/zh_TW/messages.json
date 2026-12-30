@@ -4,5 +4,23 @@
   },
   "openWindow": {
     "message": "開啟 Wisenet IP Installer 視窗"
+  },
+  "notifyTitle": {
+    "message": "攝影機有變更"
+  },
+  "notifyAdded": {
+    "message": "新增：$1"
+  },
+  "notifyGone": {
+    "message": "無回應：$1"
+  },
+  "notifyAddress": {
+    "message": "新位址：$1，$2 → $3"
+  },
+  "notifyChanged": {
+    "message": "已變更：$1"
+  },
+  "notifyMore": {
+    "message": "另有 $1 項"
   }
 }

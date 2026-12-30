@@ -478,3 +478,43 @@ test('TC-EXT-11: "Remember the account" saves it encrypted and uses it again', a
     server.closeAllConnections();
   }
 });
+
+test('TC-EXT-12: a desktop notification about a camera with a new address', async () => {
+  test.setTimeout(90000);
+  const { ip, mac } = camera;
+  const setting = (enabled: boolean) => browser.worker.evaluate((value) => (globalThis as any).chrome.storage.local.set({ notifyDeviceChanges: value }), enabled);
+  const shown = () => browser.worker.evaluate(() => (globalThis as any).shown.splice(0));
+  await browser.worker.evaluate(() => {
+    const self = globalThis as any;
+    self.shown = [];
+    const create = self.chrome.notifications.create.bind(self.chrome.notifications);
+    self.chrome.notifications.create = (options: any) => { self.shown.push(options); return create(options); };
+  });
+  try {
+    camera.mac = '00:09:18:12:12:12';
+    const page = await browser.openWindow();
+    await openSettings(page);
+    await expect(page.locator('#settings_notify_changes_enabled')).not.toBeChecked();
+    const before = camera.requests;
+    await page.locator('#settings_notify_changes_enabled').check();
+    // Three searches learn what is there, about 15 seconds.
+    await expect.poll(() => camera.requests, { timeout: 40000 }).toBeGreaterThanOrEqual(before + 3);
+    await page.waitForTimeout(6000);
+    expect(await shown()).toEqual([]);
+
+    // Off, another address, on again: told by the first search.
+    await setting(false);
+    await expect(page.locator('#settings_notify_changes_enabled')).not.toBeChecked();
+    camera.ip = '192.168.77.99';
+    await setting(true);
+    await expect.poll(() => browser.worker.evaluate(() => (globalThis as any).shown.length), { timeout: 20000 }).toBe(1);
+    const [{ title, message }] = await shown();
+    expect(title).toBe(await browser.worker.evaluate(() => (globalThis as any).chrome.i18n.getMessage('notifyTitle')));
+    expect(message).toContain(`XNV-TEST, ${ip} → 192.168.77.99`);
+    expect(Object.keys(await browser.worker.evaluate(() => (globalThis as any).chrome.notifications.getAll()))).toHaveLength(1);
+    await page.close();
+  } finally {
+    await setting(false);
+    Object.assign(camera, { ip, mac });
+  }
+});

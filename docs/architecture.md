@@ -44,6 +44,7 @@
 | 1.28 | 2026-12-29 | Youngho Kim | `discoveryServerStarted`'s `mcp` has `tokenFile`: ⚙️ Settings copies MCP settings without the token when the host wrote it to the file. |
 | 1.29 | 2026-12-30 | Youngho Kim | MCP tool `test_connection` (ROADMAP F37, MCP-6): `src/nodejs/portTest.ts`, which the native host's `tcpProbe` command uses too. |
 | 1.30 | 2026-12-30 | Youngho Kim | The MCP server compares with the devices of its last run (ROADMAP F39): `src/nodejs/lastDevices.ts`, file `last-devices.json` beside `local-server.json`. |
+| 1.31 | 2026-12-30 | Youngho Kim | The native host watches for changed devices for the extension's desktop notifications (ROADMAP F39): commands `changeWatchStart` / `changeWatchStop`, message `deviceChange`; `background.ts` shows them. Permission `notifications`. |
 
 ## Why this exists
 

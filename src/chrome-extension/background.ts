@@ -146,7 +146,14 @@ socket.onHostMessage = function (message: any) {
     onLocalDiscoveryServerHostMessage(message);
     return;
   }
+  if (message && message.type === 'deviceChange') {
+    onDeviceChange(message.change);
+    return;
+  }
   originalSocketOnHostMessage.call(socket, message);
+  if (message && message.type === 'started') {
+    startChangeWatchIfEnabled(); // a new host process, now able to search
+  }
 };
 
 const originalSocketOnHostDisconnect = socket.onHostDisconnect;
@@ -177,6 +184,71 @@ socket.stop = function (...args: any[]) {
 chrome.storage.onChanged.addListener(function (changes, areaName) {
   if (areaName === 'local' && LOCAL_DISCOVERY_SERVER_SETTING_KEY in changes) {
     applyLocalDiscoveryServerSetting();
+  }
+});
+
+// --- Desktop notifications about changed cameras (FR-12.13, opt-in) ---
+//
+// The native host compares the discovery rounds (src/nodejs/mcpWatch.ts) while
+// this service worker holds its port; here they are only shown. Edited in the
+// ⚙️ Settings dashboard (src/shared-v2/modules/changeNotificationSettings.ts).
+const CHANGE_NOTIFICATION_SETTING_KEY = 'notifyDeviceChanges';
+/** Changes of one search arrive together and become one notification. */
+const CHANGE_NOTIFICATION_DELAY_MS = 1000;
+const CHANGE_NOTIFICATION_LINES = 4;
+const changeLines: string[] = [];
+
+function startChangeWatchIfEnabled(): void {
+  chrome.storage.local.get({ [CHANGE_NOTIFICATION_SETTING_KEY]: false }, function (data) {
+    if (data[CHANGE_NOTIFICATION_SETTING_KEY] === true) {
+      postToNativeHost({ command: 'changeWatchStart' });
+    }
+  });
+}
+
+function changeLine(change: any): string {
+  const device = change.device;
+  const name = device.name ? device.name + ' (' + device.ip + ')' : String(device.ip);
+  switch (change.type) {
+    case 'device.added': return chrome.i18n.getMessage('notifyAdded', [name]);
+    case 'device.gone': return chrome.i18n.getMessage('notifyGone', [name]);
+    case 'device.addressChanged': return chrome.i18n.getMessage('notifyAddress', [String(device.name || device.mac), String(change.previousIp), String(device.ip)]);
+    default: return chrome.i18n.getMessage('notifyChanged', [name]);
+  }
+}
+
+function showChangeNotification(): void {
+  const lines = changeLines.splice(0);
+  const shown = lines.slice(0, CHANGE_NOTIFICATION_LINES);
+  if (lines.length > shown.length) {
+    shown.push(chrome.i18n.getMessage('notifyMore', [String(lines.length - shown.length)]));
+  }
+  chrome.notifications.create({
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
+    title: chrome.i18n.getMessage('notifyTitle'),
+    message: shown.join('\n'),
+  });
+}
+
+function onDeviceChange(change: any): void {
+  if (!change || !change.device) {
+    return;
+  }
+  if (changeLines.length === 0) {
+    setTimeout(showChangeNotification, CHANGE_NOTIFICATION_DELAY_MS);
+  }
+  changeLines.push(changeLine(change));
+}
+
+chrome.notifications.onClicked.addListener(function (id) {
+  chrome.notifications.clear(id);
+  openAppWindow();
+});
+
+chrome.storage.onChanged.addListener(function (changes, areaName) {
+  if (areaName === 'local' && CHANGE_NOTIFICATION_SETTING_KEY in changes) {
+    postToNativeHost({ command: changes[CHANGE_NOTIFICATION_SETTING_KEY].newValue === true ? 'changeWatchStart' : 'changeWatchStop' });
   }
 });
 

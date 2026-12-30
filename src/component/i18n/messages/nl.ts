@@ -422,4 +422,8 @@ export const nl: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': 'Kopieert de opdracht die deze MCP-instellingen voor al uw projecten aan Claude Code toevoegt. Voer na een update naar een nieuwe map "claude mcp remove wisenet" uit en kopieer de opdracht opnieuw.',
   'settings.lds.mcpClaudeCopied': 'Gekopieerd. Voer de opdracht uit in een terminal en open daarna een nieuwe Claude Code-sessie.',
   'settings.lds.mcpClaudeCopiedToken': 'Gekopieerd. De opdracht bevat het token. Voer deze uit in een terminal en open daarna een nieuwe Claude Code-sessie.',
+
+  'settings.notify.heading': 'Meldingen',
+  'settings.notify.enabled': 'Melden wanneer een camera wordt toegevoegd, verdwijnt of verandert',
+  'settings.notify.hint': 'Toont een bureaubladmelding zolang de browser draait en automatisch zoeken aan staat, ook zonder dit venster. Zoekt één keer per minuut.',
 };

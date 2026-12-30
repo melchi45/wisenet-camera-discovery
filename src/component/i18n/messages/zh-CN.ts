@@ -422,4 +422,8 @@ export const zhCN: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': '复制用于将此 MCP 设置添加到 Claude Code（适用于您的所有项目）的命令。更新到新文件夹后，请运行“claude mcp remove wisenet”并重新复制。',
   'settings.lds.mcpClaudeCopied': '已复制。请在终端中运行，然后打开新的 Claude Code 会话。',
   'settings.lds.mcpClaudeCopiedToken': '已复制。其中包含令牌。请在终端中运行，然后打开新的 Claude Code 会话。',
+
+  'settings.notify.heading': '通知',
+  'settings.notify.enabled': '摄像机新增、消失或变更时通知',
+  'settings.notify.hint': '在浏览器运行且自动搜索开启期间显示桌面通知，不打开此窗口也可以。每分钟搜索一次。',
 };

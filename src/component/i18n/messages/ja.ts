@@ -422,4 +422,8 @@ export const ja: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': 'この MCP 設定をすべてのプロジェクト用に Claude Code へ追加するコマンドをコピーします。新しいフォルダーに更新した後は「claude mcp remove wisenet」を実行してから、もう一度コピーしてください。',
   'settings.lds.mcpClaudeCopied': 'コピーしました。ターミナルで実行してから、Claude Code の新しいセッションを開いてください。',
   'settings.lds.mcpClaudeCopiedToken': 'コピーしました。トークンが含まれています。ターミナルで実行してから、Claude Code の新しいセッションを開いてください。',
+
+  'settings.notify.heading': '通知',
+  'settings.notify.enabled': 'カメラの追加、消失、変更を通知する',
+  'settings.notify.hint': 'ブラウザーの実行中で自動検索がオンの間、このウィンドウがなくてもデスクトップ通知を表示します。1分に1回検索します。',
 };

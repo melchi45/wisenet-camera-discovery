@@ -4,5 +4,23 @@
   },
   "openWindow": {
     "message": "Mở cửa sổ Wisenet IP Installer"
+  },
+  "notifyTitle": {
+    "message": "Camera đã thay đổi"
+  },
+  "notifyAdded": {
+    "message": "Mới: $1"
+  },
+  "notifyGone": {
+    "message": "Không trả lời: $1"
+  },
+  "notifyAddress": {
+    "message": "Địa chỉ mới: $1, $2 → $3"
+  },
+  "notifyChanged": {
+    "message": "Đã thay đổi: $1"
+  },
+  "notifyMore": {
+    "message": "Và $1 camera khác"
   }
 }

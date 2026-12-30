@@ -4,5 +4,23 @@
   },
   "openWindow": {
     "message": "เปิดหน้าต่าง Wisenet IP Installer"
+  },
+  "notifyTitle": {
+    "message": "กล้องมีการเปลี่ยนแปลง"
+  },
+  "notifyAdded": {
+    "message": "ใหม่: $1"
+  },
+  "notifyGone": {
+    "message": "ไม่ตอบสนอง: $1"
+  },
+  "notifyAddress": {
+    "message": "ที่อยู่ใหม่: $1, $2 → $3"
+  },
+  "notifyChanged": {
+    "message": "เปลี่ยนแปลง: $1"
+  },
+  "notifyMore": {
+    "message": "และอีก $1 รายการ"
   }
 }

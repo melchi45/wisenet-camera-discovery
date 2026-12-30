@@ -422,4 +422,8 @@ export const vi: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': 'Sao chép lệnh thêm cài đặt MCP này vào Claude Code cho mọi dự án của bạn. Sau khi cập nhật sang thư mục mới, hãy chạy "claude mcp remove wisenet" rồi sao chép lại.',
   'settings.lds.mcpClaudeCopied': 'Đã sao chép. Chạy lệnh trong terminal, sau đó mở một phiên Claude Code mới.',
   'settings.lds.mcpClaudeCopiedToken': 'Đã sao chép. Lệnh có chứa token. Chạy lệnh trong terminal, sau đó mở một phiên Claude Code mới.',
+
+  'settings.notify.heading': 'Thông báo',
+  'settings.notify.enabled': 'Thông báo khi có camera được thêm, biến mất hoặc thay đổi',
+  'settings.notify.hint': 'Hiển thị thông báo trên màn hình khi trình duyệt đang chạy và tìm kiếm tự động đang bật, kể cả khi không mở cửa sổ này. Tìm kiếm mỗi phút một lần.',
 };

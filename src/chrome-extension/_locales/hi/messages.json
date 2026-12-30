@@ -4,5 +4,23 @@
   },
   "openWindow": {
     "message": "Wisenet IP Installer विंडो खोलें"
+  },
+  "notifyTitle": {
+    "message": "कैमरे बदले"
+  },
+  "notifyAdded": {
+    "message": "नया: $1"
+  },
+  "notifyGone": {
+    "message": "कोई उत्तर नहीं: $1"
+  },
+  "notifyAddress": {
+    "message": "नया पता: $1, $2 → $3"
+  },
+  "notifyChanged": {
+    "message": "बदला: $1"
+  },
+  "notifyMore": {
+    "message": "और $1 अन्य"
   }
 }

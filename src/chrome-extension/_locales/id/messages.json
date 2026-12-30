@@ -4,5 +4,23 @@
   },
   "openWindow": {
     "message": "Buka jendela Wisenet IP Installer"
+  },
+  "notifyTitle": {
+    "message": "Kamera berubah"
+  },
+  "notifyAdded": {
+    "message": "Baru: $1"
+  },
+  "notifyGone": {
+    "message": "Tidak ada jawaban: $1"
+  },
+  "notifyAddress": {
+    "message": "Alamat baru: $1, $2 → $3"
+  },
+  "notifyChanged": {
+    "message": "Berubah: $1"
+  },
+  "notifyMore": {
+    "message": "Dan $1 lainnya"
   }
 }

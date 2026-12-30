@@ -232,6 +232,7 @@ Extension → host:
 | `{ "command": "wsSend", "connectionId", "data" }` | sends one binary frame (base64) on an already-open connection |
 | `{ "command": "wsClose", "connectionId" }` | closes the connection |
 | `{ "command": "discoveryServerStart", "port": 47711, "allowedOrigins": [...], "token": "..." }` | starts (or restarts) the opt-in local WebSocket discovery server on `ws://127.0.0.1:<port>/discover`. Browser clients need an allowed `Origin`; clients without one need `?token=`. Full spec: [`../../../docs/local-ws-discovery-server/SRS.md`](../../../docs/local-ws-discovery-server/SRS.md). |
+| `{ "command": "changeWatchStart" }` / `{ "command": "changeWatchStop" }` | searches once a minute and tells changed devices, for the extension's desktop notifications |
 | `{ "command": "discoveryServerStop" }` | stops it and closes every client |
 
 Host → extension:
@@ -252,6 +253,7 @@ Host → extension:
 | `{ "type": "wsError", "connectionId", "message" }` | the streaming connection failed |
 | `{ "type": "wsClose", "connectionId", "code", "reason" }` | the streaming connection closed |
 | `{ "type": "discoveryServerStarted", "port", "mcp" }` | the discovery server is listening (actual port); `mcp` is the `command` and `args` that start this program as an MCP server, and the `path` of MCP over HTTP |
+| `{ "type": "deviceChange", "change" }` | one change, as in the MCP tool `list_changes` |
 | `{ "type": "discoveryServerStopped" }` | stopped on request |
 | `{ "type": "discoveryServerError", "code", "message" }` | could not listen, e.g. `code: "EADDRINUSE"` when another browser's host already has the port |
 

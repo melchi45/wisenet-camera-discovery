@@ -4,5 +4,23 @@
   },
   "openWindow": {
     "message": "Wisenet IP Installerのウィンドウを開く"
+  },
+  "notifyTitle": {
+    "message": "カメラの変更"
+  },
+  "notifyAdded": {
+    "message": "新規: $1"
+  },
+  "notifyGone": {
+    "message": "応答なし: $1"
+  },
+  "notifyAddress": {
+    "message": "新しいアドレス: $1、$2 → $3"
+  },
+  "notifyChanged": {
+    "message": "変更: $1"
+  },
+  "notifyMore": {
+    "message": "ほか $1 件"
   }
 }

@@ -30,7 +30,7 @@ export function normalizeStartupWindowSettings(raw: unknown): StartupWindowSetti
   return { enabled: value.enabled === true, minimized: value.minimized === true };
 }
 
-function makeCheckboxRow(labelKey: MessageKey, input: HTMLInputElement): HTMLDivElement {
+export function makeCheckboxRow(labelKey: MessageKey, input: HTMLInputElement): HTMLDivElement {
   const row = document.createElement('div');
   row.className = 'sd-settings-row';
   const label = document.createElement('label');
