@@ -191,6 +191,7 @@
 | 3.47 | 2026-12-30 | Youngho Kim | FR-7.10 (6): a recording search made while the device is still connecting waits for its time zone. |
 | 3.48 | 2026-12-30 | Youngho Kim | Added FR-12.16: snapshots for AI apps (ROADMAP F37, MCP-7). |
 | 3.49 | 2026-12-30 | Youngho Kim | FR-4.12.1: Connect in Playback starts Play only when a start time is picked. FR-4.11: a waiting Play that the player refuses enables Play again (#138). |
+| 3.50 | 2026-12-30 | Youngho Kim | FR-2.18: the cameras of the multi-camera view can be chosen (ROADMAP F5). |
 
 ## Conventions
 
@@ -402,6 +403,11 @@
   - **3×3** (v3.36): `#multi_view_layout` in the dialog switches between four and nine cameras per page; 2×2 at first, kept in
     `localStorage['wisenet-multi-view-tiles']`. A switch shows the page that has the first camera shown on it. Cameras on both pages go
     on without a new login. A window up to 600 px wide always has four, in one column, and no choice.
+  - **Chosen cameras** (v3.50): `#multi_view_choose` opens a list of the listed cameras with a checkbox each and Select all, ticked as shown.
+    **Show chosen cameras** applies it at once: a camera that was on the page already goes on without a new login. With a choice, the pages
+    and the count are of the chosen cameras. Kept in `localStorage['wisenet-multi-view-cameras']` by MAC address (without one, by IP address).
+    All ticked is no choice, so a camera that is found later shows too; so is a choice with none of the listed cameras. A chosen camera
+    that is not listed now stays chosen.
   - The dialog is as large as the window height allows, for both layouts.
   - Each tile has its own `<rtsp-over-websocket>` and its own SUNAPI login, with its saved account (v3.35) or the
     user and password of the connection card, the card's Device Type, and the address, port and scheme that the row's Connect button would use. An HTTPS camera goes through

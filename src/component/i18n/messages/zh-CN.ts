@@ -438,4 +438,8 @@ export const zhCN: Record<MessageKey, string> = {
   'check.snapshotAi': '提供给 AI 应用',
   'check.snapshotAiTitle': 'AI 应用可在 24 小时内查看这些图片。图片会发送给 AI 应用的提供商。',
   'check.snapshotAiFailed': '无法为 AI 应用保留快照：{message}',
+
+  'multi.choose': '选择摄像机',
+  'multi.showChosen': '显示所选摄像机',
+  'multi.countChosen': '正在显示的摄像机：已选 {listed} 台中的 {count}',
 };

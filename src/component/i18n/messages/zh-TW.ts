@@ -438,4 +438,8 @@ export const zhTW: Record<MessageKey, string> = {
   'check.snapshotAi': '提供給 AI 應用程式',
   'check.snapshotAiTitle': 'AI 應用程式可在 24 小時內檢視這些圖片。圖片會傳送給 AI 應用程式的供應商。',
   'check.snapshotAiFailed': '無法為 AI 應用程式保留快照：{message}',
+
+  'multi.choose': '選擇攝影機',
+  'multi.showChosen': '顯示所選攝影機',
+  'multi.countChosen': '正在顯示的攝影機：已選 {listed} 台中的 {count}',
 };

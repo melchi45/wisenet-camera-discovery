@@ -438,4 +438,8 @@ export const th: Record<MessageKey, string> = {
   'check.snapshotAi': 'สำหรับแอป AI',
   'check.snapshotAiTitle': 'แอป AI ดูภาพเหล่านี้ได้เป็นเวลา 24 ชั่วโมง ภาพจะถูกส่งไปยังผู้ให้บริการแอป AI',
   'check.snapshotAiFailed': 'เก็บภาพนิ่งสำหรับแอป AI ไม่ได้: {message}',
+
+  'multi.choose': 'เลือกกล้อง',
+  'multi.showChosen': 'แสดงกล้องที่เลือก',
+  'multi.countChosen': 'กล้องที่แสดง: {count} จาก {listed} ที่เลือก',
 };

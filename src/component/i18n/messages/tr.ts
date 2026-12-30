@@ -438,4 +438,8 @@ export const tr: Record<MessageKey, string> = {
   'check.snapshotAi': 'Yapay zekâ uygulamaları için',
   'check.snapshotAiTitle': 'Yapay zekâ uygulamaları bu görüntüleri 24 saat boyunca görebilir. Görüntüler yapay zekâ uygulamasının sağlayıcısına gider.',
   'check.snapshotAiFailed': 'Anlık görüntüler yapay zekâ uygulamaları için saklanamadı: {message}',
+
+  'multi.choose': 'Kamera seç',
+  'multi.showChosen': 'Seçilen kameraları göster',
+  'multi.countChosen': 'Gösterilen kameralar: seçilen {listed} kameradan {count}',
 };

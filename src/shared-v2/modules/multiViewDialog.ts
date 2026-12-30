@@ -11,7 +11,7 @@ import { stopCameraTour } from './cameraTourControl';
 import { noteSunapiInitFailed } from './connectionPanel';
 import { setupDialog, type DialogController } from './dialog';
 import { checkUserAccount, createEl } from './helpers';
-import { isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
+import { chosenCameras, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickTileProfile, rememberChoice, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
 import { setupTilePlayer } from './playerEvents';
 import { savedAccounts } from './savedAccounts';
 import { loginToDevice } from './sunapiLogin';
@@ -32,6 +32,8 @@ interface Login { username: string; password: string; device: string }
 
 let dialog: DialogController;
 let tiles: Tile[] = [];
+/** The listed cameras, and the chosen ones of them, which are shown. */
+let listedSources: TileSource[] = [];
 let sources: TileSource[] = [];
 let login: Login = { username: '', password: '', device: 'camera' };
 /** Index in `sources` of the first tile. */
@@ -39,6 +41,7 @@ let first = 0;
 /** Tiles per page. */
 let perPage = TILE_COUNT;
 const LAYOUT_KEY = 'wisenet-multi-view-tiles';
+const CHOICE_KEY = 'wisenet-multi-view-cameras';
 /** As in control-panel.css: one column there, and nine would be too much to scroll. */
 const narrow = window.matchMedia('(max-width: 600px)');
 /** The logins since the dialog was opened, by camera address: a tile that comes
@@ -183,7 +186,7 @@ class Tile {
 
 function renderCount(): void {
   const last = first + tiles.length;
-  document.getElementById('multi_view_count')!.textContent = t('multi.count', {
+  document.getElementById('multi_view_count')!.textContent = t(sources.length < listedSources.length ? 'multi.countChosen' : 'multi.count', {
     count: tiles.length > 1 ? `${first + 1}–${last}` : last, listed: sources.length,
   });
   document.getElementById('multi_view_pages')!.hidden = sources.length <= perPage;
@@ -218,6 +221,57 @@ function showPage(index: number): void {
   added.forEach((tile) => { void tile.start(); });
 }
 
+/** By MAC address, so that a camera with a new IP address stays chosen. */
+const choiceKey = ({ mac, target }: TileSource): string => mac.toLowerCase() || target.host;
+
+function storedChoice(): Set<string> {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(CHOICE_KEY) ?? '[]');
+    return new Set(Array.isArray(stored) ? stored.filter((key) => typeof key === 'string') : []);
+  } catch { // storage blocked, or not ours
+    return new Set();
+  }
+}
+
+/** The choice since the page was opened, also when storage is blocked. */
+let choice: Set<string> | null = null;
+const currentChoice = (): Set<string> => (choice ??= storedChoice());
+
+const choices = (): HTMLInputElement[] => Array.from(document.querySelectorAll<HTMLInputElement>('#multi_view_choices input'));
+
+function renderChooser(): void {
+  const ticked = choices().filter((input) => input.checked).length;
+  const all = document.getElementById('multi_view_choose_all') as HTMLInputElement;
+  all.checked = ticked > 0 && ticked === listedSources.length;
+  all.indeterminate = ticked > 0 && !all.checked;
+  (document.getElementById('multi_view_show') as HTMLButtonElement).disabled = ticked === 0;
+}
+
+function openChooser(open: boolean): void {
+  document.getElementById('multi_view_chooser')!.hidden = !open;
+  document.getElementById('multi_view_choose')!.setAttribute('aria-expanded', String(open));
+  document.getElementById('multi_view_choices')!.replaceChildren(...(open ? listedSources : []).map((source) => {
+    const input = createEl('input', { type: 'checkbox' });
+    input.checked = sources.includes(source);
+    const label = createEl('label', {});
+    label.append(input, ` ${source.caption}`);
+    return label;
+  }));
+  renderChooser();
+}
+
+/** All at once and not with each tick, which would close and open streams. */
+function showChosen(): void {
+  const ticked = listedSources.filter((_, i) => choices()[i]?.checked);
+  if (ticked.length === 0) return;
+  choice = new Set(rememberChoice(listedSources.map(choiceKey), ticked.map(choiceKey), currentChoice()));
+  try { localStorage.setItem(CHOICE_KEY, JSON.stringify([...choice])); } catch { /* storage blocked */ }
+  sources = ticked;
+  openChooser(false);
+  document.getElementById('multi_view_choose')!.focus();
+  showPage(0);
+}
+
 const layoutSelect = (): HTMLSelectElement => document.getElementById('multi_view_layout') as HTMLSelectElement;
 
 /** The cameras that are on the new page too go on without another login. */
@@ -232,7 +286,9 @@ function show(all: TileSource[]): void {
   stopCameraTour();
   const value = (id: string): string => (document.getElementById(id) as HTMLInputElement).value;
   login = { username: value('username'), password: value('password'), device: value('device_type') === 'nvr' ? 'nvr' : 'camera' };
-  sources = all;
+  listedSources = all;
+  sources = chosenCameras(all, currentChoice(), choiceKey);
+  openChooser(false);
   logins = new Map();
   dialog.open(document.querySelector<HTMLElement>('#multi_view_modal .close-popup')!);
   showPage(0);
@@ -255,6 +311,8 @@ function closed(): void {
   tiles.forEach((tile) => tile.stop());
   tiles = [];
   sources = [];
+  listedSources = [];
+  openChooser(false);
   login = { ...login, password: '' };
   document.getElementById('multi_view_grid')!.replaceChildren();
 }
@@ -269,6 +327,16 @@ export function setupMultiView(listed: () => Row[], targetOf: (row: Row) => Conn
   })));
   document.getElementById('multi_view_previous')!.addEventListener('click', () => showPage(first - perPage));
   document.getElementById('multi_view_next')!.addEventListener('click', () => showPage(first + perPage));
+  document.getElementById('multi_view_choose')!.addEventListener('click', () => openChooser(document.getElementById('multi_view_chooser')!.hidden));
+  document.getElementById('multi_view_choices')!.addEventListener('change', renderChooser);
+  document.getElementById('multi_view_choose_all')!.addEventListener('change', function (this: HTMLInputElement) {
+    choices().forEach((input) => { input.checked = this.checked; });
+    renderChooser();
+  });
+  document.getElementById('multi_view_chooser')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    showChosen();
+  });
   const layout = layoutSelect();
   let stored: string | null = null;
   try { stored = localStorage.getItem(LAYOUT_KEY); } catch { /* storage blocked */ }

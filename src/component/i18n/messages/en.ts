@@ -475,6 +475,11 @@ export const en = {
   'check.snapshotAi': 'For AI apps',
   'check.snapshotAiTitle': 'AI apps can see these pictures for 24 hours. The pictures go to the provider of the AI app.',
   'check.snapshotAiFailed': 'The snapshots could not be kept for AI apps: {message}',
+
+  // FR-2.18: choosing cameras
+  'multi.choose': 'Choose cameras',
+  'multi.showChosen': 'Show chosen cameras',
+  'multi.countChosen': 'Cameras shown: {count} of {listed} chosen',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -438,4 +438,8 @@ export const ru: Record<MessageKey, string> = {
   'check.snapshotAi': 'Для приложений ИИ',
   'check.snapshotAiTitle': 'Приложения ИИ могут видеть эти снимки 24 часа. Снимки передаются поставщику приложения ИИ.',
   'check.snapshotAiFailed': 'Не удалось сохранить снимки для приложений ИИ: {message}',
+
+  'multi.choose': 'Выбрать камеры',
+  'multi.showChosen': 'Показать выбранные камеры',
+  'multi.countChosen': 'Показаны камеры: {count} из {listed} выбранных',
 };

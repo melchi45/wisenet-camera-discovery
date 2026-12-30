@@ -192,6 +192,7 @@
 | 2.75 | 2026-12-30 | Youngho Kim | The native host clients of all tiles share two processes; see [`docs/native-https-proxy/DESIGN.md`](../native-https-proxy/DESIGN.md#shared-host-processes). No change in `src/shared-v2/` but a comment. |
 | 2.76 | 2026-12-30 | Youngho Kim | SRS.md v3.48: `checkSharingSettings.ts` has two settings, each with its own kept data; `deviceCheckDialog.ts` shares pictures ticked with "For AI apps". |
 | 2.77 | 2026-12-30 | Youngho Kim | SRS.md v3.49: `play()` tells whether a stream was started; `settlePendingPlay()` restores the buttons if not. |
+| 2.78 | 2026-12-30 | Youngho Kim | SRS.md v3.50: `multiViewDialog.ts` keeps `listedSources` and shows `sources`, the chosen ones; `chosenCameras()` and `rememberChoice()` in `multiView.ts` (DOM-free). `#multi_view_chooser` needs its own `[hidden]` rule: `window.css` gives every `form` a `display`. |
 
 ## `src/shared-v2/` module structure
 

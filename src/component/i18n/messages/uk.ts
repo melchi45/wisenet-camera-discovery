@@ -438,4 +438,8 @@ export const uk: Record<MessageKey, string> = {
   'check.snapshotAi': 'Для застосунків ШІ',
   'check.snapshotAiTitle': 'Застосунки ШІ можуть бачити ці знімки 24 години. Знімки передаються постачальнику застосунку ШІ.',
   'check.snapshotAiFailed': 'Не вдалося зберегти знімки для застосунків ШІ: {message}',
+
+  'multi.choose': 'Вибрати камери',
+  'multi.showChosen': 'Показати вибрані камери',
+  'multi.countChosen': 'Показані камери: {count} з {listed} вибраних',
 };

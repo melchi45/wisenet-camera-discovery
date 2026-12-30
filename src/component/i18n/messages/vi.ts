@@ -438,4 +438,8 @@ export const vi: Record<MessageKey, string> = {
   'check.snapshotAi': 'Cho ứng dụng AI',
   'check.snapshotAiTitle': 'Ứng dụng AI có thể xem các ảnh này trong 24 giờ. Ảnh được gửi đến nhà cung cấp ứng dụng AI.',
   'check.snapshotAiFailed': 'Không thể lưu ảnh chụp cho ứng dụng AI: {message}',
+
+  'multi.choose': 'Chọn camera',
+  'multi.showChosen': 'Hiển thị camera đã chọn',
+  'multi.countChosen': 'Camera đang hiển thị: {count} trên {listed} đã chọn',
 };

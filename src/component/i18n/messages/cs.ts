@@ -438,4 +438,8 @@ export const cs: Record<MessageKey, string> = {
   'check.snapshotAi': 'Pro aplikace AI',
   'check.snapshotAiTitle': 'Aplikace AI mohou tyto snímky vidět 24 hodin. Snímky putují k poskytovateli aplikace AI.',
   'check.snapshotAiFailed': 'Snímky se nepodařilo uložit pro aplikace AI: {message}',
+
+  'multi.choose': 'Vybrat kamery',
+  'multi.showChosen': 'Zobrazit vybrané kamery',
+  'multi.countChosen': 'Zobrazené kamery: {count} z {listed} vybraných',
 };
