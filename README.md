@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.10\native-host
+cd C:\WisenetIPInstaller\1.5.11\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.10/native-host
+cd ~/WisenetIPInstaller/1.5.11/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.10\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.11\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,7 +265,9 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.10 (on `main`)
+### v1.5.11 (2026-12-30)
+
+Run `install-host` again after updating.
 
 - **Choose the cameras of the multi-camera view** (ROADMAP F5, [PR #151](https://github.com/melchi45/wisenet-camera-discovery/pull/151)): **Choose cameras** in the 2×2 / 3×3 view shows only the cameras that you tick, and remembers them for the next time.
   Before, it was always the discovery list from the top. Cameras that are already playing go on without another login.
@@ -487,6 +489,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.11 | 2026-12-30 | **Choose which cameras the 2×2 / 3×3 view shows**; the choice is remembered (PR #151). Not tested with real cameras yet. Details above |
 | v1.5.10 | 2026-12-30 | **Fixes:** Live video of some cameras stuttered on some connections, because frames were shown too late or not at all (PR #149); an AI app that asked often was told too early that a camera is gone (PR #147). Details above |
 | v1.5.9 | 2026-12-30 | **Fix:** AI apps and the desktop notifications told about cameras that do not exist, because some packets on the discovery port were read as cameras (PR #144). Details above |
 | v1.5.8 | 2026-12-30 | **Fixes** for two problems found with real cameras (PR #140): an AI app could wait minutes for changed cameras when the desktop notifications began at the same moment; Connect in Playback without a picked time showed an error, and Play stayed disabled. Both tested with real cameras. Details above |
@@ -519,7 +522,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.10 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.11 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -549,7 +552,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F4 | Feature | Installer | Batch device check: firmware, model, storage, recording setup and clock of selected devices | — | ✅ Done, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)), sorting v1.5.4 ([PR #122](https://github.com/melchi45/wisenet-camera-discovery/pull/122)) |
-| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.4 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); choosing the cameras, after v1.5.10 ([PR #151](https://github.com/melchi45/wisenet-camera-discovery/pull/151)); Playback proposed |
+| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.4 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); choosing the cameras, v1.5.11 ([PR #151](https://github.com/melchi45/wisenet-camera-discovery/pull/151)); Playback proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
