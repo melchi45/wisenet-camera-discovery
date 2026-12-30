@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.9\native-host
+cd C:\WisenetIPInstaller\1.5.10\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.9/native-host
+cd ~/WisenetIPInstaller/1.5.10/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.9\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.10\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -264,6 +264,16 @@ Notes:
 
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
+
+### v1.5.10 (2026-12-30)
+
+Run `install-host` again after updating.
+
+- **Fix: Live video that stutters on some connections** ([PR #149](https://github.com/melchi45/wisenet-camera-discovery/pull/149), [rtsp-over-websocket PR #11](https://github.com/melchi45/rtsp-over-websocket/pull/11)): with some H.264 streams that have few
+  frames per second, the browser held frames back until it was too late to show them. A PNM-C32083RVQ lost up to a third of its frames this way, different on
+  every connection. Comes with `@melchi45/rtsp-over-websocket` 1.1.22.
+- **Fix: cameras reported as gone too early** ([#146](https://github.com/melchi45/wisenet-camera-discovery/issues/146), [PR #147](https://github.com/melchi45/wisenet-camera-discovery/pull/147)): when an AI app asked often what has changed, a camera that did not answer
+  for a moment was "gone" after about 45 seconds instead of about 3 minutes, and then added again. A device that misses most searches can still be reported this way.
 
 ### v1.5.9 (2026-12-30)
 
@@ -472,6 +482,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.10 | 2026-12-30 | **Fixes:** Live video of some cameras stuttered on some connections, because frames were shown too late or not at all (PR #149); an AI app that asked often was told too early that a camera is gone (PR #147). Details above |
 | v1.5.9 | 2026-12-30 | **Fix:** AI apps and the desktop notifications told about cameras that do not exist, because some packets on the discovery port were read as cameras (PR #144). Details above |
 | v1.5.8 | 2026-12-30 | **Fixes** for two problems found with real cameras (PR #140): an AI app could wait minutes for changed cameras when the desktop notifications began at the same moment; Connect in Playback without a picked time showed an error, and Play stayed disabled. Both tested with real cameras. Details above |
 | v1.5.7 | 2026-12-30 | **Less memory with several HTTPS cameras**: a window needs two native host processes instead of two for each camera (PR #133); AI apps see the snapshots that you share with them, off by default (#134). Both tested with real cameras. Details above |
@@ -503,7 +514,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.9 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.10 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -575,7 +586,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M5 | Maintenance | Foundation | Stricter type checking (`strict`) and a linter | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #68](https://github.com/melchi45/wisenet-camera-discovery/pull/68), [PR #76](https://github.com/melchi45/wisenet-camera-discovery/pull/76)) |
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
-| M8 | Maintenance | Monitoring | Up to a third of the frames of a PNM-C32083RVQ were not shown on some connections | — | ✅ Done, in the next release (player 1.1.22, [rtsp-over-websocket PR #11](https://github.com/melchi45/rtsp-over-websocket/pull/11)) |
+| M8 | Maintenance | Monitoring | Up to a third of the frames of a PNM-C32083RVQ were not shown on some connections | — | ✅ Done, v1.5.10 ([PR #149](https://github.com/melchi45/wisenet-camera-discovery/pull/149), [rtsp-over-websocket PR #11](https://github.com/melchi45/rtsp-over-websocket/pull/11)) |
 | M9 | Maintenance | Foundation | One native host process for several tiles | — | ✅ Done, v1.5.7 ([PR #133](https://github.com/melchi45/wisenet-camera-discovery/pull/133)) |
 | M10 | Maintenance | Integration | An AI app's change watch stays without a result for minutes when it starts together with the desktop notifications | — | ✅ Done, v1.5.8 ([#137](https://github.com/melchi45/wisenet-camera-discovery/issues/137), [PR #140](https://github.com/melchi45/wisenet-camera-discovery/pull/140)) |
 | M11 | Maintenance | Monitoring | Connect in Playback without a picked time: error popup, then Play stays disabled | — | ✅ Done, v1.5.8 ([#138](https://github.com/melchi45/wisenet-camera-discovery/issues/138), [PR #140](https://github.com/melchi45/wisenet-camera-discovery/pull/140)) |
