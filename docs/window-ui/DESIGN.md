@@ -187,6 +187,7 @@
 | 2.70 | 2026-12-29 | Youngho Kim | SRS.md v3.42: `#remember_account_warning` (CSS only) and `renderHttpWarning()` in `deviceCheckDialog.ts`; see [`docs/saved-accounts/DESIGN.md`](../saved-accounts/DESIGN.md). |
 | 2.71 | 2026-12-30 | Youngho Kim | SRS.md v3.44: new `modules/playerSunapiClient.ts`, `attachSunapiClient()`; `device.ts`, `channelGrid.ts` and `multiViewDialog.ts` use it. |
 | 2.72 | 2026-12-30 | Youngho Kim | SRS.md v3.45: new `modules/changeNotificationSettings.ts`. |
+| 2.73 | 2026-12-30 | Youngho Kim | SRS.md v3.46: new `modules/checkSharingSettings.ts`; `deviceCheckDialog.ts` hands it the results after a check. |
 
 ## `src/shared-v2/` module structure
 

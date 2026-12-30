@@ -426,4 +426,9 @@ export const vi: Record<MessageKey, string> = {
   'settings.notify.heading': 'Thông báo',
   'settings.notify.enabled': 'Thông báo khi có camera được thêm, biến mất hoặc thay đổi',
   'settings.notify.hint': 'Hiển thị thông báo trên màn hình khi trình duyệt đang chạy và tìm kiếm tự động đang bật, kể cả khi không mở cửa sổ này. Tìm kiếm mỗi phút một lần.',
+
+  'settings.checks.heading': 'Kết quả kiểm tra cho ứng dụng AI',
+  'settings.checks.enabled': 'Cho phép ứng dụng AI đọc kết quả kiểm tra thiết bị',
+  'settings.checks.hint': 'Khi đó máy chủ MCP cung cấp cho ứng dụng AI kiểu máy, firmware, số sê-ri, bộ nhớ, thiết lập ghi hình và đồng hồ của các thiết bị bạn kiểm tra. Dữ liệu đến nhà cung cấp ứng dụng AI. Không có tài khoản và hình ảnh. Được giữ 30 ngày trên máy tính này; tắt sẽ xóa chúng.',
+  'settings.checks.notDeleted': 'Không thể xóa kết quả đã lưu: {message}',
 };

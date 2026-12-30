@@ -428,4 +428,9 @@ export const ko: Record<MessageKey, string> = {
   'settings.notify.heading': '알림',
   'settings.notify.enabled': '카메라가 추가되거나 사라지거나 바뀌면 알림',
   'settings.notify.hint': '브라우저가 실행 중이고 자동 탐색이 켜져 있는 동안, 이 창이 없어도 데스크톱 알림을 표시합니다. 1분에 한 번 검색합니다.',
+
+  'settings.checks.heading': 'AI 앱용 점검 결과',
+  'settings.checks.enabled': 'AI 앱이 장치 점검 결과를 읽도록 허용',
+  'settings.checks.hint': 'MCP 서버가 점검한 장치의 모델, 펌웨어, 시리얼 번호, 저장장치, 녹화 설정, 시계를 AI 앱에 제공합니다. 이 정보는 AI 앱 제공 업체로 전달됩니다. 계정과 사진은 들어가지 않습니다. 이 컴퓨터에 30일 동안 보관하며, 끄면 삭제합니다.',
+  'settings.checks.notDeleted': '보관된 결과를 삭제하지 못했습니다: {message}',
 };

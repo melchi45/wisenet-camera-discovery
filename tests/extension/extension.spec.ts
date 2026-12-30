@@ -340,6 +340,28 @@ test('TC-EXT-8: "Check devices" reads several devices through the native host', 
     expect(logins).toHaveLength(6);
     expect(logins.filter((url) => url === 'refused')).toHaveLength(1); // one attempt: devices lock the account
     expect(log.join('\n')).not.toMatch(/nas-user|test-password/);
+
+    // FR-12.15: for AI apps only when allowed. An installed Chrome can have a home of its own.
+    const file = path.join(process.env.WISENET_TEST_DATA_HOME || browser.dataHome, 'WisenetIPInstaller', 'device-checks.json');
+    expect(fs.existsSync(file)).toBe(false);
+    await page.keyboard.press('Escape');
+    await openSettings(page);
+    await page.locator('#settings_share_checks_enabled').check();
+    await page.reload();
+    await page.locator('#discovery_check').click();
+    await row('CHECK-1').locator('input').check();
+    await page.locator('#device_check_password').fill('test-password');
+    await page.locator('#device_check_snapshot').check();
+    await page.locator('#device_check_start').click();
+    await expect.poll(() => fs.existsSync(file)).toBe(true);
+    const shared = fs.readFileSync(file, 'utf8');
+    expect(JSON.parse(shared).checks).toMatchObject([{ name: 'CHECK-1', ip: '127.0.0.1', model: 'XNV-CHECK', firmware: '1.2.3', storage: [{ type: 'NAS', status: 'Active' }], recording: 'not available' }]);
+    expect(shared).not.toMatch(/nas-user|test-password|admin|base64/);
+    await page.keyboard.press('Escape');
+    await openSettings(page);
+    await expect(page.locator('#settings_share_checks_enabled')).toBeChecked();
+    await page.locator('#settings_share_checks_enabled').uncheck();
+    await expect.poll(() => fs.existsSync(file)).toBe(false);
     await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));
     await page.close();
   } finally {

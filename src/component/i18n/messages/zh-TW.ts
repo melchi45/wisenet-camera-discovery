@@ -426,4 +426,9 @@ export const zhTW: Record<MessageKey, string> = {
   'settings.notify.heading': '通知',
   'settings.notify.enabled': '攝影機新增、消失或變更時通知',
   'settings.notify.hint': '在瀏覽器執行且自動搜尋開啟期間顯示桌面通知，不開啟此視窗也可以。每分鐘搜尋一次。',
+
+  'settings.checks.heading': '供 AI 應用程式使用的檢查結果',
+  'settings.checks.enabled': '允許 AI 應用程式讀取裝置檢查結果',
+  'settings.checks.hint': 'MCP 伺服器會向 AI 應用程式提供您檢查過的裝置的型號、韌體、序號、儲存空間、錄影設定和時鐘。這些資料會傳送給 AI 應用程式的提供者。不含帳戶和圖片。在此電腦上保留 30 天；關閉後即刪除。',
+  'settings.checks.notDeleted': '無法刪除保留的結果：{message}',
 };

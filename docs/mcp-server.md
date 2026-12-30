@@ -11,6 +11,7 @@ An AI app such as Claude can ask which Wisenet cameras are on your network. It d
 - [Tools](#tools)
 - [Problems in the list](#problems-in-the-list)
 - [Test a connection](#test-a-connection)
+- [Results of the last device check](#results-of-the-last-device-check)
 - [Changes of the cameras](#changes-of-the-cameras)
 - [Where the list comes from](#where-the-list-comes-from)
 - [Settings](#settings)
@@ -164,6 +165,7 @@ All are marked as read-only for the AI app.
 | `discover_devices` | none | Sends a new broadcast, collects answers for about 5 seconds and returns the list. For a device that was just connected. |
 | `find_problems` | none | Searches again and checks the devices that answer. See [below](#problems-in-the-list). From v1.5.4. |
 | `test_connection` | `address`: the full IP or MAC address | Tests the ports of one discovered device. See [below](#test-a-connection). From v1.5.5. |
+| `list_device_checks` | `search` (optional): part of a name, model, IP or MAC address | Results of the last **Check devices** in the extension. See [below](#results-of-the-last-device-check). After v1.5.5. |
 | `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
@@ -195,8 +197,8 @@ A list looks like this (example values):
 - `httpsPort` and `passwordSet` are `null` when the device did not tell.
 - `get_device` returns `source`, `note` and one `device`.
 
-**Not included**: model, firmware, storage, recording state and pictures. Reading them needs a login to the camera, and this server
-never logs in.
+**Not included**: model, firmware, storage and recording setup. Reading them needs a login to the camera, and this server never logs in;
+`list_device_checks` has them from a check that you made yourself. There are no pictures.
 
 ## Problems in the list
 
@@ -225,6 +227,17 @@ Only devices that answer this search are checked (`answered`). Asked again withi
 - Only discovered devices with a private IP address, so that it cannot scan other computers. Asked again within 10 seconds, it gives the
   same answer (`testedAt`).
 - An open port says nothing about the login or the video.
+
+## Results of the last device check
+
+Off until you allow it: in the extension, ⚙️ → **Check results for AI apps**. Then run **Check devices**, where you log in to the cameras
+yourself. `list_device_checks` gives each device that was read, newest first:
+
+- `checkedAt`, `model`, `firmware`, `serial`, `storage` (type, status, percent used), `recording` (setup by channel) and `clock` (device
+  minus PC in seconds, and the sync type). `not available` or `no answer` stands for an item that could not be read.
+- They are from the time of the check, not from now. An AI app cannot start a check.
+- One result per device, for 30 days, in `WisenetIPInstaller/device-checks.json` in your own data folder. No account and no picture.
+  Turning the setting off deletes the file.
 
 ## Changes of the cameras
 
@@ -285,7 +298,8 @@ Environment variables, set where the program is registered, are used instead of 
 
 ## Security and privacy
 
-- **What the AI app reads goes to its AI provider**: names, IP and MAC addresses, ports, and whether a password is set.
+- **What the AI app reads goes to its AI provider**: names, IP and MAC addresses, ports, and whether a password is set. With **Check results
+  for AI apps** on, also model, firmware, serial number, storage, recording setup and clock.
 - It cannot change a camera, and it never gives out a password. The answers of the cameras have a password field; it is left out.
   [Saved accounts](saved-accounts/) cannot be reached from here.
 - The program opens no port. The address is part of the extension's local server, which is off until you turn it on and listens only on
@@ -312,8 +326,7 @@ Environment variables, set where the program is registered, are used instead of 
 
 ## Roadmap (planned)
 
-These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). MCP-3 and MCP-7 are open, the others are done. The open ones are proposed, not scheduled: none is
-started or has a release. The order is the suggested priority. IDs are not reused; the table in
+These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). MCP-7 is open and proposed, not scheduled; the others are done. The order is the suggested priority. IDs are not reused; the table in
 [README.md](../README.md#mcp-server-roadmap-planned) has the same items, so change both together.
 
 Rules for every step: it stays read-only, no password goes to the AI app, and stdio keeps working.
@@ -330,9 +343,7 @@ apps are left out until somebody asks for one.
 
 ### MCP-3. Results of the last device check
 
-Model, firmware, storage, recording setup and clock, from the last **Check devices** in the extension, with the time of the check.
-The user logs in there, so no account goes through the AI chat. Undecided: how the page hands the results to the host, how long they
-are kept, and whether the user allows it separately.
+**Done**: the tool `list_device_checks`, see [Results of the last device check](#results-of-the-last-device-check).
 
 ### MCP-4. Findings about the list
 
@@ -362,7 +373,7 @@ lead an AI app to a change. This can be discussed again when F1 has a confirmati
 
 - Code: [`src/nodejs/mcpServer.ts`](../src/nodejs/mcpServer.ts) (protocol and tools),
   [`mcpDevices.ts`](../src/nodejs/mcpDevices.ts) (where the devices come from), [`mcpWatch.ts`](../src/nodejs/mcpWatch.ts) (their
-  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`), [`portTest.ts`](../src/nodejs/portTest.ts) (`test_connection`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). HTTP:
+  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`), [`portTest.ts`](../src/nodejs/portTest.ts) (`test_connection`), [`deviceChecks.ts`](../src/nodejs/deviceChecks.ts) (`list_device_checks`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). HTTP:
   [`mcpHttp.ts`](../src/chrome-extension/native-host/mcpHttp.ts), in the native host only. Started from
   [`wisenet-udp-host.ts`](../src/chrome-extension/native-host/wisenet-udp-host.ts) and [`cli.ts`](../src/nodejs/cli.ts).
 - Protocol versions: 2026-07-28 (metadata in each request), and the `initialize` handshake of 2025-11-25, 2025-06-18, 2025-03-26 and

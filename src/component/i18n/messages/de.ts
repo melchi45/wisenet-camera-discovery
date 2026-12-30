@@ -426,4 +426,9 @@ export const de: Record<MessageKey, string> = {
   'settings.notify.heading': 'Benachrichtigungen',
   'settings.notify.enabled': 'Benachrichtigen, wenn eine Kamera hinzukommt, verschwindet oder sich ändert',
   'settings.notify.hint': 'Zeigt eine Desktop-Benachrichtigung, solange der Browser läuft und die automatische Suche eingeschaltet ist, auch ohne dieses Fenster. Sucht einmal pro Minute.',
+
+  'settings.checks.heading': 'Prüfergebnisse für KI-Apps',
+  'settings.checks.enabled': 'KI-Apps die Ergebnisse der Geräteprüfung lesen lassen',
+  'settings.checks.hint': 'Der MCP-Server gibt KI-Apps dann Modell, Firmware, Seriennummer, Speicher, Aufnahmeeinstellung und Uhr der Geräte, die Sie prüfen. Die Daten gehen an den Anbieter der KI-App. Keine Konten und keine Bilder. Sie bleiben 30 Tage auf diesem Computer; Ausschalten löscht sie.',
+  'settings.checks.notDeleted': 'Die gespeicherten Ergebnisse konnten nicht gelöscht werden: {message}',
 };

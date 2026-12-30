@@ -426,4 +426,9 @@ export const fr: Record<MessageKey, string> = {
   'settings.notify.heading': 'Notifications',
   'settings.notify.enabled': 'Avertir quand une caméra est ajoutée, disparaît ou change',
   'settings.notify.hint': 'Affiche une notification sur le bureau tant que le navigateur est ouvert et que la recherche automatique est activée, même sans cette fenêtre. Recherche une fois par minute.',
+
+  'settings.checks.heading': 'Résultats de vérification pour les applis d\'IA',
+  'settings.checks.enabled': 'Autoriser les applis d\'IA à lire les résultats de la vérification',
+  'settings.checks.hint': 'Le serveur MCP donne alors aux applis d\'IA le modèle, le firmware, le numéro de série, le stockage, l\'enregistrement et l\'horloge des appareils que vous vérifiez. Ces données vont au fournisseur de l\'appli d\'IA. Ni comptes ni images. Conservées 30 jours sur cet ordinateur ; désactiver les supprime.',
+  'settings.checks.notDeleted': 'Impossible de supprimer les résultats conservés : {message}',
 };

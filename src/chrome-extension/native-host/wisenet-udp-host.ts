@@ -47,6 +47,8 @@
 //     discovery server on ws://127.0.0.1:<port>/discover -- see the
 //     "Local WebSocket discovery server" section below and
 //     docs/local-ws-discovery-server/ at the repo root.
+//   { command: "deviceChecksSave", requestId, checks } / { command: "deviceChecksClear", requestId }
+//     results of "Check devices" for the MCP server -> deviceChecksDone or deviceChecksError
 //   { command: "changeWatchStart" } / { command: "changeWatchStop" }
 //     tells changed devices, see startChangeWatch()
 //   { command: "discoveryServerStop" }
@@ -154,6 +156,7 @@ const path = require('path');
 const { createMcpHttp, HostDevices } = require('./mcpHttp');
 const { McpWatch } = require('../../nodejs/mcpWatch');
 const { lastDevicesFile } = require('../../nodejs/lastDevices');
+const { saveDeviceChecks, clearDeviceChecks } = require('../../nodejs/deviceChecks');
 const { forModel } = require('../../nodejs/mcpDevices');
 const { dataFolder, writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
 const { isPrivateAddress, probePort } = require('../../nodejs/portTest');
@@ -859,7 +862,7 @@ const discoveryForWatch = {
   },
 };
 
-// Desktop notifications of the extension (ROADMAP F39, window-ui SRS FR-12.13):
+// Desktop notifications of the extension (ROADMAP F39, window-ui SRS FR-12.14):
 // background.ts asks for the watch and shows what it tells. With a list of its
 // own, so that an AI app that asked before does not take changes away.
 let changeWatch: import('../../nodejs/mcpWatch').Watch | null = null;
@@ -993,6 +996,17 @@ function handleAccount({ command, requestId, mac, username, password, data }: Ho
   }
 }
 
+/** Results of "Check devices" for AI apps: see deviceChecks.ts. */
+function handleDeviceChecks({ command, requestId, checks }: HostMessage) {
+  try {
+    if (command === 'deviceChecksSave') saveDeviceChecks(checks);
+    else clearDeviceChecks();
+    sendMessage({ type: 'deviceChecksDone', requestId });
+  } catch (err: any) {
+    sendMessage({ type: 'deviceChecksError', requestId, message: String(err && err.message ? err.message : err) });
+  }
+}
+
 function handleMessage(message: HostMessage) {
   switch (message.command) {
     case 'start':
@@ -1030,6 +1044,10 @@ function handleMessage(message: HostMessage) {
       break;
     case 'discoveryServerStop':
       stopDiscoveryServer(true);
+      break;
+    case 'deviceChecksSave':
+    case 'deviceChecksClear':
+      handleDeviceChecks(message);
       break;
     case 'accountEncrypt':
     case 'accountDecrypt':

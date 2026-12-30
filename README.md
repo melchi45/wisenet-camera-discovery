@@ -267,6 +267,9 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### After v1.5.5 (on `main`)
 
+- **AI apps read the results of Check devices** (ROADMAP F37, [PR #130](https://github.com/melchi45/wisenet-camera-discovery/pull/130)): with ⚙️ → **Check results for AI apps** on, the MCP server's new tool `list_device_checks`
+  gives model, firmware, serial number, storage, recording setup and clock of the devices that you checked. Off by default; no accounts and no pictures.
+  Run `install-host` again after updating.
 - **Desktop notification about changed cameras** (ROADMAP F39, [PR #129](https://github.com/melchi45/wisenet-camera-discovery/pull/129), extension only): ⚙️ → **Notifications**. While the browser runs, also without the window, it tells
   which cameras are new, do not answer any more, or have another address or other settings. Off by default. Run `install-host` again after updating.
 - **Changes from while nothing was watching** (ROADMAP F39, [PR #128](https://github.com/melchi45/wisenet-camera-discovery/pull/128)): AI apps also learn which cameras were added, disappeared or changed since the MCP server
@@ -557,7 +560,7 @@ The steps of F37. The open ones are proposed, not scheduled; all stay read-only.
 |---|---|---|---|
 | [MCP-1](docs/mcp-server.md#mcp-1-http-address-served-by-the-extension) | HTTP address served by the extension (`http://127.0.0.1:47711/mcp`), for apps that cannot start a program | — | ✅ Done, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)) |
 | [MCP-2](docs/mcp-server.md#mcp-2-register-command-to-copy) | Copy the ready `claude mcp add` command from ⚙️ Settings | — | ✅ Done, v1.5.5 ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
-| [MCP-3](docs/mcp-server.md#mcp-3-results-of-the-last-device-check) | Model, firmware, storage, recording setup and clock from the last device check | Handover to the host; how long they are kept; consent | Proposed |
+| [MCP-3](docs/mcp-server.md#mcp-3-results-of-the-last-device-check) | Model, firmware, storage, recording setup and clock from the last device check | — | ✅ Done, tool `list_device_checks` ([PR #130](https://github.com/melchi45/wisenet-camera-discovery/pull/130)) |
 | [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, v1.5.4, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
 | [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | — | ✅ Done, v1.5.4, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
 | [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | — | ✅ Done, v1.5.5, tool `test_connection` ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |

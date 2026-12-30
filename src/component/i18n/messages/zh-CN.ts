@@ -426,4 +426,9 @@ export const zhCN: Record<MessageKey, string> = {
   'settings.notify.heading': '通知',
   'settings.notify.enabled': '摄像机新增、消失或变更时通知',
   'settings.notify.hint': '在浏览器运行且自动搜索开启期间显示桌面通知，不打开此窗口也可以。每分钟搜索一次。',
+
+  'settings.checks.heading': '供 AI 应用使用的检查结果',
+  'settings.checks.enabled': '允许 AI 应用读取设备检查结果',
+  'settings.checks.hint': 'MCP 服务器会向 AI 应用提供您检查过的设备的型号、固件、序列号、存储、录像设置和时钟。这些数据会发送给 AI 应用的提供商。不含账户和图片。在本计算机上保留 30 天；关闭后即删除。',
+  'settings.checks.notDeleted': '无法删除保留的结果：{message}',
 };

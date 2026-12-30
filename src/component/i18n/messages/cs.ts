@@ -426,4 +426,9 @@ export const cs: Record<MessageKey, string> = {
   'settings.notify.heading': 'Oznámení',
   'settings.notify.enabled': 'Upozornit, když kamera přibude, zmizí nebo se změní',
   'settings.notify.hint': 'Zobrazí oznámení na ploše, když běží prohlížeč a je zapnuté automatické vyhledávání, i bez tohoto okna. Hledá jednou za minutu.',
+
+  'settings.checks.heading': 'Výsledky kontroly pro aplikace AI',
+  'settings.checks.enabled': 'Povolit aplikacím AI číst výsledky kontroly zařízení',
+  'settings.checks.hint': 'Server MCP pak aplikacím AI předá model, firmware, sériové číslo, úložiště, nastavení záznamu a hodiny zařízení, která zkontrolujete. Údaje se dostanou k poskytovateli aplikace AI. Žádné účty ani obrázky. V tomto počítači se uchovávají 30 dní; vypnutím se smažou.',
+  'settings.checks.notDeleted': 'Uložené výsledky se nepodařilo smazat: {message}',
 };

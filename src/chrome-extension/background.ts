@@ -187,7 +187,7 @@ chrome.storage.onChanged.addListener(function (changes, areaName) {
   }
 });
 
-// --- Desktop notifications about changed cameras (FR-12.13, opt-in) ---
+// --- Desktop notifications about changed cameras (FR-12.14, opt-in) ---
 //
 // The native host compares the discovery rounds (src/nodejs/mcpWatch.ts) while
 // this service worker holds its port; here they are only shown. Edited in the

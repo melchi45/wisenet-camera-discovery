@@ -1,4 +1,4 @@
-// FR-12.13 (extension only): "Notify when a camera is added, gone or changed", a
+// FR-12.14 (extension only): "Notify when a camera is added, gone or changed", a
 // section of the ⚙️ Settings dashboard. background.ts reads the setting, so it
 // is in chrome.storage.local, as the startup window's (startupWindowSettings.ts).
 

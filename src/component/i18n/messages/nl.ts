@@ -426,4 +426,9 @@ export const nl: Record<MessageKey, string> = {
   'settings.notify.heading': 'Meldingen',
   'settings.notify.enabled': 'Melden wanneer een camera wordt toegevoegd, verdwijnt of verandert',
   'settings.notify.hint': 'Toont een bureaubladmelding zolang de browser draait en automatisch zoeken aan staat, ook zonder dit venster. Zoekt één keer per minuut.',
+
+  'settings.checks.heading': 'Controleresultaten voor AI-apps',
+  'settings.checks.enabled': 'AI-apps de resultaten van de apparaatcontrole laten lezen',
+  'settings.checks.hint': 'De MCP-server geeft AI-apps dan model, firmware, serienummer, opslag, opname-instelling en klok van de apparaten die u controleert. De gegevens gaan naar de aanbieder van de AI-app. Geen accounts en geen beelden. Ze blijven 30 dagen op deze computer; uitschakelen verwijdert ze.',
+  'settings.checks.notDeleted': 'De bewaarde resultaten konden niet worden verwijderd: {message}',
 };

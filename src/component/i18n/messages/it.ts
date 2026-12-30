@@ -426,4 +426,9 @@ export const it: Record<MessageKey, string> = {
   'settings.notify.heading': 'Notifiche',
   'settings.notify.enabled': 'Avvisa quando una telecamera viene aggiunta, scompare o cambia',
   'settings.notify.hint': 'Mostra una notifica sul desktop finché il browser è aperto e la ricerca automatica è attiva, anche senza questa finestra. Cerca una volta al minuto.',
+
+  'settings.checks.heading': 'Risultati del controllo per le app di IA',
+  'settings.checks.enabled': 'Consenti alle app di IA di leggere i risultati del controllo',
+  'settings.checks.hint': 'Il server MCP fornisce allora alle app di IA modello, firmware, numero di serie, archiviazione, registrazione e orologio dei dispositivi che controlli. I dati arrivano al fornitore dell\'app di IA. Niente account né immagini. Conservati per 30 giorni su questo computer; disattivando vengono eliminati.',
+  'settings.checks.notDeleted': 'Impossibile eliminare i risultati conservati: {message}',
 };
