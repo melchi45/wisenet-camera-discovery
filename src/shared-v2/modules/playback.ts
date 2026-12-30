@@ -16,7 +16,7 @@ import { fastJsonStringfy } from './helpers';
 import { initSunapiManager } from './device';
 import { canSeekInSession, onPlayerFrameRendered, restartPlayback } from './videoControl';
 import { t, translateAttribute } from '../../component/i18n/i18n';
-import { formatPlaybackTime, playbackDisplayOffsetMinutes, instantToSearchTime, parsePlaybackTime, wallClockToPlayerTime } from './playbackTimeZone';
+import { formatPlaybackTime, playbackDisplayOffsetMinutes, instantToSearchTime, parsePlaybackTime, wallClockToPlayerTime, whenDeviceZoneKnown } from './playbackTimeZone';
 
 declare var SunapiError: any;
 declare var RTSPOverWebSocketBaseError: any;
@@ -59,28 +59,27 @@ let manualPanelInitialized = false;
 let manualTimelineSearchSeq = 0;
 
 function runManualTimelineSearch(fromDate: Date, toDate: Date): void {
-  const seq = ++manualTimelineSearchSeq;
   try {
     if (!state.getSelectedPlayer().sunapiClient) {
       initSunapiManager();
     }
+    // FR-7.10 (v3.47): also after the login just started above.
+    whenDeviceZoneKnown(() => searchManualTimeline(fromDate, toDate));
+  } catch (error) {
+    console.error(error);
+  }
+}
 
+function searchManualTimeline(fromDate: Date, toDate: Date): void {
+  const seq = ++manualTimelineSearchSeq;
+  try {
     // FR-7.10 (v3.11): playbackTimeZone.ts.
     const fromStr = instantToSearchTime(fromDate);
     const toStr = instantToSearchTime(toDate);
     const channel = Number(state.getSelectedPlayer().channel) - 1;
 
-    // `state.deviceInformation.attributes` is populated deep inside
-    // initSunapiManager()'s own async chain (device.ts) -- the call above
-    // is fire-and-forget (no Promise to await), so on this function's
-    // very first, auto-fired invocation (FR-7.1 v2.0's default search,
-    // called synchronously right after that self-init) attributes may not
-    // exist yet at all. Optional chaining treats "not loaded yet" the same
-    // as "not the single-channel special case" (falls through to the
-    // `else` branch below, passing `channel` explicitly) rather than
-    // throwing -- the original `search_overlapped_id()` never hit this
-    // race in practice, since a user only ever clicked it well after
-    // SUNAPI had already finished initializing via the checkbox flow.
+    // Optional chaining: without attributes this is treated as "not the
+    // single-channel special case" and `channel` is passed explicitly.
     let overlappedIDList: Promise<any>;
     if (state.getSelectedPlayer().device === 'camera' && Number(state.deviceInformation.attributes?.MaxChannel) === 1) {
       overlappedIDList = state.getSunapiManager().getOverlappedIdList(fromStr, toStr);

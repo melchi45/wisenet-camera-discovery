@@ -10,6 +10,7 @@ import { createNativeTransportFactory } from '../../common/scripts/nativeWebSock
 import { state } from './state';
 import { changedebug, checkUserAccount, applySearchByUTCTimeCapability, fastJsonStringfy } from './helpers';
 import { populateChannelSelect, renderVideoProfileInfo, setChannelWidgetMode, setProfileWidgetMode } from './videoProfile';
+import { settleWaitingSearch } from './playbackTimeZone';
 import { updatePlaybackSunapiUIVisibility, refreshRuleSelectForChannelChange, resetPlaybackSearchStateForChannelChange, fetchDeviceLanguage } from './playbackCalendar';
 import { applySipSupport, resetSipCall } from './sipCall';
 import { startSipCallStatusSocket } from './sipCallStatusSocket';
@@ -328,6 +329,7 @@ function settleSunapiInit(succeeded: boolean): void {
     initSunapiManager();
     return;
   }
+  settleWaitingSearch(succeeded); // FR-7.10: the device's zone is known now
   settlePendingPlay(succeeded);
 }
 
