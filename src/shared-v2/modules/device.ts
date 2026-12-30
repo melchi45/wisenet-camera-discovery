@@ -20,6 +20,7 @@ import { noteSunapiInitStarted, noteSunapiInitSucceeded, noteSunapiInitFailed, n
 import { clearSearchCache } from './searchCache';
 import { closeChannelGrid, selectGridChannel } from './channelGrid';
 import { loginToDevice } from './sunapiLogin';
+import { attachSunapiClient } from './playerSunapiClient';
 
 declare var IS_EXTENSION: boolean;
 declare var SunapiError: any;
@@ -520,7 +521,7 @@ export function initSunapiManager(): void {
         changedebug('onattributes: ' + fastJsonStringfy(attributes));
 
         if (attributes) {
-          player.sunapiClient = state.getSunapiManager().getSunapiClient();
+          attachSunapiClient(player, state.getSunapiManager().getSunapiClient());
 
           // FR-8.x: real bug, found live against a SIP-capable device with
           // an untrusted TLS cert (the useNativeTlsProxy branch above) --
@@ -653,7 +654,7 @@ export function initSunapiManager(): void {
           settleSunapiInit(false);
           return;
         }
-        player.sunapiClient = state.getSunapiManager().getSunapiClient();
+        attachSunapiClient(player, state.getSunapiManager().getSunapiClient());
 
         if (player.isplay !== true) {
           (document.getElementById('play_button') as HTMLButtonElement).disabled = false;

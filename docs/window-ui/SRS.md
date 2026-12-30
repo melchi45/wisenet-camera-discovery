@@ -185,6 +185,7 @@
 | 3.41 | 2026-12-29 | Youngho Kim | FR-2.15: a click on a heading sorts the table. |
 | 3.42 | 2026-12-29 | Youngho Kim | FR-4.12.1, FR-2.15: a warning before an account is saved for a device without HTTPS, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-1). |
 | 3.43 | 2026-12-30 | Youngho Kim | FR-12.11: the section can also copy a command for Claude Code (ROADMAP F37, MCP-2), see `docs/local-ws-discovery-server/SRS.md` FR-4.7. |
+| 3.44 | 2026-12-30 | Youngho Kim | Added FR-5.6: no camera can stop the page. Real bug: a reload could hang while the 3×3 view was signing in. |
 
 ## Conventions
 
@@ -736,6 +737,9 @@
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §4 (that doc still
   describes `src/shared/`'s untouched original, where `#profile` also never becomes a `<select>`) —
   see `docs/window-ui/DESIGN.md`'s "Deviations from legacy behavior" (v1.57/v1.58).
+- **FR-5.6** (v3.44): **No camera can stop the page.** No request to a camera is a synchronous one. The player sends `getclientip` that way as
+  soon as it gets its `sunapiClient`, so every player gets it through `attachSunapiClient()` (`modules/playerSunapiClient.ts`), which makes
+  all requests asynchronous. The next requests to that camera wait for the answer of `getclientip`.
 - **FR-5.4** (v3.30, withdrawn in v3.33): the dialog with several channels. FR-5.5 took its place and its button.
 - **FR-5.5** (v3.33): **Channel grid.** Several channels of the connected camera at once in `#video-panel`, Live only
   (`modules/channelGrid.ts`). `#multi_channels` (beside Channel) shows while a camera with more than one channel is connected and

@@ -121,6 +121,8 @@ Never:
 - Never call `addEventListener` on the player for a player event outside `playerEvents.ts`: the player keeps
   **one listener per event type** and drops the rest silently. Use `subscribePlayerEvent()`
   (`playerEventHub.ts`) and `event.target`.
+- Never assign `player.sunapiClient = client`: use `attachSunapiClient()` (`playerSunapiClient.ts`). The player then sends a synchronous
+  request that stops the page. Assigning `null` is fine.
 - Never read or assign a log panel's `value` in `appendLogPanelLine()`: it only splices with
   `setRangeText()`. Rebuilding `value` per line is what made the browser slow.
 - Never add page chrome inside `#video-panel`; its size is locked to the video. A new child of `<body>`

@@ -267,6 +267,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 ### After v1.5.4 (on `main`)
 
+- **Fix: the page could freeze** ([PR #126](https://github.com/melchi45/wisenet-camera-discovery/pull/126)): while the 2×2 or 3×3 view, the channel grid or Connect signed in, each camera stopped the whole page until it answered,
+  and a reload at that moment could hang the tab. Also in v1.5.4 and older.
 - **AI apps test the connection to a camera** (ROADMAP F37, [PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)): the MCP server's new tool `test_connection` tells whether a discovered camera's HTTP, HTTPS
   and RTSP ports answer, and how fast.
 - **Command for Claude Code** (ROADMAP F37, [PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)): ⚙️ → **Local WebSocket discovery server** copies the ready `claude mcp add` command, the same text for

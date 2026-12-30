@@ -185,6 +185,7 @@
 | 2.68 | 2026-12-29 | Youngho Kim | SRS.md v3.40: new `modules/accountCheck.ts` and `accountCheckControl.ts`; `openDeviceCheck()`; `savedAccounts.loginFailed()` tells a locked device from a wrong password. |
 | 2.69 | 2026-12-29 | Youngho Kim | SRS.md v3.41: `sortBy()` in `deviceCheckDialog.ts`; the headings of `#device_check_table` are buttons. |
 | 2.70 | 2026-12-29 | Youngho Kim | SRS.md v3.42: `#remember_account_warning` (CSS only) and `renderHttpWarning()` in `deviceCheckDialog.ts`; see [`docs/saved-accounts/DESIGN.md`](../saved-accounts/DESIGN.md). |
+| 2.71 | 2026-12-30 | Youngho Kim | SRS.md v3.44: new `modules/playerSunapiClient.ts`, `attachSunapiClient()`; `device.ts`, `channelGrid.ts` and `multiViewDialog.ts` use it. |
 
 ## `src/shared-v2/` module structure
 
@@ -212,6 +213,7 @@ src/shared-v2/
     deviceCheck.ts               (FR-2.15 — batch device check: requests, parsing, parallel runs)
     deviceCheckDialog.ts         (FR-2.15 — its dialog)
     savedAccounts.ts             (docs/saved-accounts/ — the encrypted accounts per device)
+    playerSunapiClient.ts        (FR-5.6 — gives a player its SUNAPI client)
     savedAccountLogin.ts         (docs/saved-accounts/ — a saved account in the connection card)
     accountCheck.ts              (docs/saved-accounts/ FR-7 — rules of the check at the start)
     accountCheckControl.ts       (docs/saved-accounts/ FR-7 — its setting and result line)
