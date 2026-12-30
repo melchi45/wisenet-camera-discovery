@@ -445,7 +445,7 @@ export const ja: Record<MessageKey, string> = {
 
   'onvif.heading': 'その他の ONVIF 機器',
   'onvif.enabled': '他社製カメラも検索する (ONVIF)',
-  'onvif.hint': '専用の一覧に、Web ページへのリンク付きで表示します。ログイン、映像、デバイス点検は Wisenet カメラでのみ使えます。1分に1回検索します。',
+  'onvif.hint': '機器の一覧に、ONVIF の印と Web ページを開くボタン付きで表示します。ログイン、映像、デバイス点検は Wisenet カメラでのみ使えます。1分に1回検索します。',
   'onvif.found': '見つかった機器: {count}',
 
   'range.button': 'IP 範囲を検索',

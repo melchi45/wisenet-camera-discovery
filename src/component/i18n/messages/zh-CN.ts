@@ -445,7 +445,7 @@ export const zhCN: Record<MessageKey, string> = {
 
   'onvif.heading': '其他 ONVIF 设备',
   'onvif.enabled': '同时搜索其他厂商的摄像机 (ONVIF)',
-  'onvif.hint': '它们显示在单独的列表中，并附有其网页的链接。登录、视频和设备检查仅适用于 Wisenet 摄像机。每分钟搜索一次。',
+  'onvif.hint': '它们显示在设备列表中，带有 ONVIF 标记和打开其网页的按钮。登录、视频和设备检查仅适用于 Wisenet 摄像机。每分钟搜索一次。',
   'onvif.found': '找到的设备：{count}',
 
   'range.button': '搜索 IP 范围',

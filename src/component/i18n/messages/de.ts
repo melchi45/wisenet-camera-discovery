@@ -445,7 +445,7 @@ export const de: Record<MessageKey, string> = {
 
   'onvif.heading': 'Weitere ONVIF-Geräte',
   'onvif.enabled': 'Auch nach Kameras anderer Hersteller suchen (ONVIF)',
-  'onvif.hint': 'Sie erscheinen in einer eigenen Liste mit einem Link zu ihrer Webseite. Anmeldung, Video und Geräteprüfung funktionieren nur mit Wisenet-Kameras. Es wird einmal pro Minute gesucht.',
+  'onvif.hint': 'Sie erscheinen in der Geräteliste mit der Kennzeichnung ONVIF und einer Schaltfläche für ihre Webseite. Anmeldung, Video und Geräteprüfung funktionieren nur mit Wisenet-Kameras. Es wird einmal pro Minute gesucht.',
   'onvif.found': 'Gefundene Geräte: {count}',
 
   'range.button': 'IP-Bereich durchsuchen',

@@ -445,7 +445,7 @@ export const id: Record<MessageKey, string> = {
 
   'onvif.heading': 'Perangkat ONVIF lain',
   'onvif.enabled': 'Cari juga kamera dari merek lain (ONVIF)',
-  'onvif.hint': 'Ditampilkan dalam daftar tersendiri dengan tautan ke halaman webnya. Login, video, dan pemeriksaan perangkat hanya berfungsi dengan kamera Wisenet. Mencari sekali per menit.',
+  'onvif.hint': 'Ditampilkan dalam daftar perangkat dengan tanda ONVIF dan tombol ke halaman webnya. Login, video, dan pemeriksaan perangkat hanya berfungsi dengan kamera Wisenet. Mencari sekali per menit.',
   'onvif.found': 'Perangkat ditemukan: {count}',
 
   'range.button': 'Cari rentang IP',

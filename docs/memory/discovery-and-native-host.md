@@ -772,3 +772,11 @@ ROADMAP F8, `src/shared-v2/modules/ipRange.ts`, SRS FR-2.20.
 - **HTTP is asked first, and a redirect counts as no answer**: a camera with HTTPS only redirects, and port 443 is asked next.
 - **The limit is a /16 at the owner's request** (first 256). It keeps a typing error like `10.0.0.1`-`11.0.0.1` from asking millions.
 - The progress line changes at most twice a second: it is a live region, and a /16 has 65536 answers.
+
+## Other ONVIF devices: now drawn in the discovery list (2026-12-31)
+
+The owner asked for one list. The reason for two (above) still holds, so only the drawing changed.
+
+- **`state.dataSet` still has Wisenet cameras only.** `shownRows()` adds the others for the table, Star Topology and the CSV; every function that
+  signs in takes `visibleRows()` or `state.dataSet`. A new function is safe by default, instead of needing an exception.
+- **Each device answers once a minute, and drawing the table again drops the selected row.** So only a new or changed answer draws it.

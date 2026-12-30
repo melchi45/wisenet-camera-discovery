@@ -194,6 +194,7 @@
 | 3.50 | 2026-12-30 | Youngho Kim | FR-2.18: the cameras of the multi-camera view can be chosen (ROADMAP F5). |
 | 3.51 | 2026-12-31 | Youngho Kim | Added FR-2.19: other ONVIF devices (ROADMAP F8). |
 | 3.52 | 2026-12-31 | Youngho Kim | Added FR-2.20: search of an IP range (ROADMAP F8). |
+| 3.53 | 2026-12-31 | Youngho Kim | FR-2.19: ONVIF devices are shown in the discovery list with a badge, at the owner's request, instead of a list below it. |
 
 ## Conventions
 
@@ -424,14 +425,17 @@
   - Without a user name or password, and without a saved account in the list, it does not open; the connection card names the field (FR-4.12.5).
   - Opening it ends a camera tour. The page's own player, connection card and recent devices are not touched: a stream that
     plays there goes on. Closing the dialog closes every tile's stream and login.
-- **FR-2.19** (v3.51, extension only): **Other ONVIF devices** (`#onvif_devices`, below the discovery list). ⚙️ → **Also search for cameras of
+- **FR-2.19** (v3.51, in the list since v3.53, extension only): **Other ONVIF devices** in the discovery list. ⚙️ → **Also search for cameras of
   other vendors (ONVIF)**, off by default (`chrome.storage.local` `onvifDiscovery`). Applies at once.
   - The native host asks by WS-Discovery (multicast `239.255.255.250:3702`, on every IPv4 network of the PC) when discovery starts, with each
     new broadcast, and once a minute. IPv4 only, and only as far as the multicast reaches: normally one network.
-  - Name and model as the device tells them, shown as text, and its IP address as a link to its web page. The address is the one that the
-    answer came from; an address inside the answer only gives the port and the scheme, when it is of the same IP address.
-  - **A list of its own.** The actions of the discovery list (Connect, Check devices, tour, multi-camera view) sign in with the account for
-    Wisenet cameras, which must not go to another vendor's camera. No login, video or check here.
+  - Shown in the table and in Star Topology (a diamond), sorted, searched (also by "ONVIF" and the model) and exported to CSV with the Wisenet
+    cameras. An **ONVIF** badge marks them, with the model in its title. ONVIF tells no MAC address. Name and model are shown as text. The
+    address is the one that the answer came from; an address inside the answer only gives the port and the scheme, when it is of the same IP address.
+  - **Nothing signs in to them**, because the account is the one for Wisenet cameras. A row has only the web page button; a click or double-click
+    does nothing. Connect, Check devices, the tour, the multi-camera view, the report and the saved accounts never have them, and those buttons are
+    disabled when the list shows nothing else.
+  - The line below the list tells how many there are. The same answer again does not redraw the list, so the selected row stays.
   - A device whose IP address is in the discovery list is left out: Wisenet cameras answer both searches.
   - A native host from before this version cannot do it; the section then asks to run `install-host` again.
 - **FR-2.20** (v3.52, extension only): **Search IP range** (`#discovery_ip_range` beside Add device, dialog `#ip_range_modal`) finds cameras in

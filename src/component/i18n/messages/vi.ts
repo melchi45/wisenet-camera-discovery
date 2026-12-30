@@ -445,7 +445,7 @@ export const vi: Record<MessageKey, string> = {
 
   'onvif.heading': 'Thiết bị ONVIF khác',
   'onvif.enabled': 'Tìm cả camera của hãng khác (ONVIF)',
-  'onvif.hint': 'Chúng được hiển thị trong danh sách riêng, kèm liên kết đến trang web của camera. Đăng nhập, video và kiểm tra thiết bị chỉ hoạt động với camera Wisenet. Tìm mỗi phút một lần.',
+  'onvif.hint': 'Chúng được hiển thị trong danh sách thiết bị với dấu ONVIF và nút mở trang web của camera. Đăng nhập, video và kiểm tra thiết bị chỉ hoạt động với camera Wisenet. Tìm mỗi phút một lần.',
   'onvif.found': 'Thiết bị tìm thấy: {count}',
 
   'range.button': 'Tìm trong dải IP',
