@@ -193,6 +193,31 @@ function bundleNativeHost(outfile) {
   });
 }
 
+// Video analysis (docs/video-analysis/): the worker with ONNX Runtime Web inside,
+// its WebAssembly file and the model. Only for the extension, and in its folder:
+// an extension may not load code from elsewhere.
+const MODEL_SHA256 = 'c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d';
+function buildAnalysis(outDir) {
+  const modelDir = path.join(ROOT, 'src', 'chrome-extension', 'analysis');
+  const model = path.join(modelDir, 'yolox_nano.onnx');
+  const sha256 = require('crypto').createHash('sha256').update(fs.readFileSync(model)).digest('hex');
+  if (sha256 !== MODEL_SHA256) throw new Error(`${path.relative(ROOT, model)} is not the expected file (SHA-256 ${sha256})`);
+  const runtime = path.join(ROOT, 'node_modules', 'onnxruntime-web');
+  require('esbuild').buildSync({
+    entryPoints: [path.join(ROOT, 'src', 'shared-v2', 'modules', 'analysis', 'analysisWorker.ts')],
+    outfile: path.join(outDir, 'worker.js'),
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    target: 'chrome116',
+    // The runtime asks for its own address, which a classic worker has here.
+    define: { 'import.meta.url': 'self.location.href' },
+    logLevel: 'warning',
+  });
+  copyFile(path.join(runtime, 'dist', 'ort-wasm-simd-threaded.wasm'), path.join(outDir, 'ort-wasm-simd-threaded.wasm'));
+  copyDir(modelDir, outDir);
+}
+
 // Compiles the web page and assembles it in dist/shared-v2-preview/. One page
 // serves both consumers: its chrome.* call sites are feature-detected at
 // runtime (socket.ts's IS_EXTENSION), not built differently per target.
@@ -312,6 +337,7 @@ copyManifestWithPlayerIds(
 );
 copyDir(DIST_WEB, DIST_EXT);
 copyDir(path.join(ROOT, 'src', 'chrome-extension', '_locales'), path.join(DIST_EXT, '_locales'));
+buildAnalysis(path.join(DIST_EXT, 'analysis'));
 
 // native-host: the bundled host + the untouched non-TS files that ship
 // alongside it (install scripts, .bat launcher, template, docs).

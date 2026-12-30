@@ -226,3 +226,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Other ONVIF devices: why not in the discovery list (2026-12-31)](docs/memory/discovery-and-native-host.md#other-onvif-devices-why-not-in-the-discovery-list-2026-12-31)
 - [IP range search: a login demand is not proof (2026-12-31)](docs/memory/discovery-and-native-host.md#ip-range-search-a-login-demand-is-not-proof-2026-12-31)
 - [Other ONVIF devices: now drawn in the discovery list (2026-12-31)](docs/memory/discovery-and-native-host.md#other-onvif-devices-now-drawn-in-the-discovery-list-2026-12-31)
+- [Video analysis: what the measurement decided (2026-12-31)](docs/memory/player-and-camera-features.md#video-analysis-what-the-measurement-decided-2026-12-31)

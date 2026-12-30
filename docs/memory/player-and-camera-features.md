@@ -808,3 +808,13 @@ used here since `@melchi45/rtsp-over-websocket` 1.1.22.
 - **Provoke it instead of waiting for a bad connection**: move `currentTime` of the video 0.25 s forward. The current player then loses 28%, the
   changed one 1%.
 - **The camera repeats the SPS inside its I-frames**, and the decoder takes the newest one. So it has to be changed there too, not only in the init segment.
+
+## Video analysis: what the measurement decided (2026-12-31)
+
+ROADMAP F40, `src/shared-v2/modules/analysis/`, [docs/video-analysis/](../video-analysis/DESIGN.md).
+
+- **No WebGPU and no larger model**: YOLOX-Nano takes 0.1 to 0.2 s per picture on one processor thread, and Tiny took three times that and found less.
+- **YOLOX wants blue, green, red from 0 to 255.** With red first or divided by 255 it still finds something, so a mistake there looks like a weak model.
+- **An answer is dropped when the player shows another element by then.** Tiles and cameras change while the model runs.
+- **An SVG with the picture's size as `viewBox` lies on an `object-fit: contain` video by itself.** Calculating the position would need the zoom too.
+- `onnxruntime-web` is 150 MB in `node_modules`; one WebAssembly file and the bundled worker of it go into the extension, nothing into the npm package.

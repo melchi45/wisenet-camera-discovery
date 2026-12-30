@@ -1,21 +1,22 @@
 # Video analysis: design
 
-Requirements: [SRS.md](SRS.md). **Planned, nothing is built yet.**
+Requirements: [SRS.md](SRS.md). **Phase 1 is built**; parts marked with a later phase are planned.
 
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 0.1 | 2026-12-31 | Youngho Kim | First draft, for review. |
+| 1.0 | 2026-12-31 | Youngho Kim | Phases 0 and 1: measured, WebAssembly only, YOLOX-Nano only. |
 
 ## Flow
 
 ```mermaid
 flowchart LR
-  P[Player: video or canvas] -->|picture, 5/s| S[frameSource.ts]
+  P[Player: video or canvas] -->|picture, up to 5/s| S[analysisControl.ts]
   S -->|ImageBitmap| W[analysisWorker.ts<br/>ONNX Runtime Web + model]
-  W -->|boxes| T[tracker.ts]
+  W -->|boxes| O[analysisOverlay.ts]
+  W -->|phase 2| T[tracker.ts]
   M[ONVIF metadata<br/>phase 3] -->|boxes| T
   T -->|objects with id| R[rules.ts]
-  T --> O[analysisOverlay.ts]
   R -->|entries| H[Event history, toast,<br/>notification]
 ```
 
@@ -25,39 +26,50 @@ All in `src/shared-v2/modules/analysis/`, except the worker's own bundle.
 
 | File | Does | DOM |
 |---|---|---|
-| `frameSource.ts` | Takes pictures from the player at the wanted rate, one at a time | yes |
-| `analysisWorker.ts` | Loads the model, prepares a picture, runs it, turns the output into boxes | worker |
-| `detections.ts` | Box type, class list, overlap filter (NMS), letterbox to picture and back | no |
-| `tracker.ts` | Gives an object the same id from picture to picture (overlap, then distance) | no |
-| `rules.ts` | Zones, lines, the four rules, the pause | no |
-| `zones.ts` | Reads and writes zones per camera, checks what was stored | no |
-| `analysisOverlay.ts`, `zoneEditor.ts` | Boxes and drawing on a canvas over the video | yes |
-| `analysisControl.ts` | Switch, state line, settings, wiring | yes |
+| `analysisControl.ts` | Switch, settings, state line; takes the pictures, one at a time | yes |
+| `analysisWorker.ts` | Loads the model, prepares a picture, runs it | worker |
+| `detections.ts` | Classes, picture to model input, model output to boxes, overlap filter | no |
+| `analysisSettings.ts` | Reads stored settings; the pace | no |
+| `analysisOverlay.ts` | Boxes over the video | yes |
+| `tracker.ts`, `rules.ts`, `zones.ts`, `zoneEditor.ts` | Phase 2: ids, the four rules, stored zones, drawing them | the last |
 
 The files without DOM get unit tests with made-up boxes: no model is needed to test a rule.
 
 ## Taking a picture
 
 - The page gets the player's `<video>` (or `<canvas>`) with `player.querySelector()`, as `fisheyeDewarp.ts` does. **The player needs no change for phases 1 and 2.**
-- `requestVideoFrameCallback()` tells a new picture; `createImageBitmap(video, { resizeWidth, resizeHeight })` makes it small on the way, and it goes to
-  the worker without a copy. A `<canvas>` has no such callback: a timer there.
-- The callback stops while the window is hidden, so the analysis stops too. The state line says so. This is why alerts with the window closed are not planned here.
-- Digital zoom and Dewarp change what is shown, not the `<video>`: the analysis sees the whole picture. The overlay is hidden while Dewarp is on.
+- `createImageBitmap(video)` takes the picture and it goes to the worker without a copy; the worker makes it small. The next one is taken after the answer,
+  after as long as the model worked and at least 200 ms after the last (`waitAfter()`). A paused video has the same `currentTime` and is not analyzed again.
+- An answer counts only if the player still shows the element that the picture came from. Else the boxes of one camera could show on another.
+- Timers are slow in a hidden window, so the analysis pauses there. This is why alerts with the window closed are not planned here.
+- The overlay is an SVG in the parent of the `<video>`, which digital zoom moves, with the picture's size as `viewBox`. SVG fits that into its element as
+  the player's `object-fit: contain` does, so no position is calculated. It changes no size in `#video-panel`.
+- Digital zoom and Dewarp change what is shown, not the `<video>`: the analysis sees the whole picture. Dewarp is only for fisheye cameras, which are not analyzed yet.
 
 ## Model and runtime
 
 | | Choice | Why |
 |---|---|---|
-| Runtime | ONNX Runtime Web (MIT) | Runs on WebGPU and, without it, WebAssembly |
-| Model | YOLOX-Nano first (Apache-2.0, 3.5 MB); YOLOX-Tiny (20 MB) as "more exact", if Nano is too weak | The licence fits this project |
+| Runtime | ONNX Runtime Web 1.31.1 (MIT), WebAssembly build | Runs on every PC |
+| Model | YOLOX-Nano, 416×416 (Apache-2.0, 3.7 MB) | The licence fits this project; fast enough without a graphics card |
 | Not used | Ultralytics YOLO (v5, v8, 11) | AGPL-3.0 would apply to the extension |
 
-- **Both are in the extension's zip, not downloaded.** Chrome's rules forbid loading WebAssembly code from elsewhere, sites are often without internet, and FR-6
-  promises no requests. The zip has about 3 MB today; phase 1 measures the new size.
-- The manifest already allows WebAssembly (`'wasm-unsafe-eval'`). `minimum_chrome_version` 116 is above WebGPU's 113.
+Measured on 2026-12-31 in Chrome, one thread of a 2-core cloud PC, ten pictures of 768×576 from a video of a street with people walking:
+
+| | Time per picture | Added to the zip |
+|---|---|---|
+| Nano, WebAssembly | 0.09 to 0.23 s (the first 0.18 to 0.40 s) | about 6 MB (zip: 3 to 9 MB) |
+| Tiny, WebAssembly | 0.29 to 0.59 s | 16 MB more; it found fewer people in this video |
+| Nano, WebGPU build | not measured, no graphics card there | about 3 MB more than the WebAssembly build |
+
+- **So phase 1 has no WebGPU and no Tiny.** Both can come later without changing the other parts.
+- In the picture that was checked by eye, all 7 people and both cars were found, down to 40 pixels high. One video says little about other places.
+- **Runtime and model are in the extension's zip, not downloaded.** An extension may not load WebAssembly code from elsewhere, sites are often without internet, and
+  FR-6 promises no requests. `scripts/build.js` `buildAnalysis()` checks the model's SHA-256 and copies the licences. The npm package does not get them.
+- The manifest already allows WebAssembly (`'wasm-unsafe-eval'`).
+- The model wants blue, green, red from 0 to 255, not divided, the picture in the top left corner and grey 114 around it. A wrong order still finds something, only less.
 - One thread for WebAssembly. More would need `SharedArrayBuffer`, whose isolation headers could block the cameras' own pages in the window.
-- The model file's SHA-256 is checked in the build. Its licence and source go into the zip.
-- Published accuracy on the COCO test set: Nano 25.8, Tiny 32.8 mAP. Those pictures are taken at eye level; **a camera on a ceiling will do worse**.
+- Published accuracy on the COCO test set: Nano 25.8, Tiny 32.8 mAP. Most of those pictures are taken at eye level, so expect less from a camera that looks straight down.
 
 ## Boxes from the camera (phase 3)
 
@@ -67,30 +79,22 @@ reads the objects from the same XML into the box type above. Their `ObjectId` re
 
 ## Settings
 
-`localStorage['wisenet-analysis']`: classes, sensitivity, boxes on or off, rate. `localStorage['wisenet-analysis-zones']`: `{ [MAC + '/' + channel]: { zones, lines, rules } }`.
+`localStorage['wisenet-analysis']`: classes, lowest confidence, boxes on or off. Phase 2: `localStorage['wisenet-analysis-zones']`: `{ [MAC + '/' + channel]: { zones, lines, rules } }`.
 Points are 0 to 1 of the picture. What does not fit the format is left out when read.
 
 ## Phases
 
 | | Contents | Needs |
 |---|---|---|
-| 0 | Measure: size of the zip, time per picture on WebGPU and WebAssembly, dropped pictures | a PC with a graphics card |
-| 1 | One camera, boxes, counts, classes and sensitivity | – |
+| 0 | Done: measure size and time | – |
+| 1 | Done: one camera, boxes, counts, classes and confidence | a check on real cameras |
 | 2 | Zones, lines, rules, history, notification | – |
 | 3 | The camera's own boxes | a camera with AI analytics |
 | 4 | Multi-camera view | – |
 
 Then MCP: "what did the analysis find" as a read-only tool, text only.
 
-## Tests
-
-- Unit: overlap filter, letterbox, tracker, each rule, stored zones that are damaged.
-- Page: a stand-in worker that answers with fixed boxes; the switch, the overlay's position, the history entry, everything freed after Stop.
-- Extension: the real model on one picture with a known result, so that a changed runtime or model is noticed.
-- By hand: accuracy and load on real cameras.
-
 ## Open questions
 
-1. Is a zip that is larger by the runtime and the model acceptable? The alternative is a second zip with analysis.
-2. Which cameras with AI analytics are there for phase 3?
-3. Fisheye cameras: people lie on their side or upside down in the round picture. Phase 1 marks them as not supported.
+1. Which cameras with AI analytics are there for phase 3?
+2. Fisheye cameras: people lie on their side or upside down in the round picture. Analyzing the flat views of Dewarp could solve it.

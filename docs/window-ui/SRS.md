@@ -195,6 +195,7 @@
 | 3.51 | 2026-12-31 | Youngho Kim | Added FR-2.19: other ONVIF devices (ROADMAP F8). |
 | 3.52 | 2026-12-31 | Youngho Kim | Added FR-2.20: search of an IP range (ROADMAP F8). |
 | 3.53 | 2026-12-31 | Youngho Kim | FR-2.19: ONVIF devices are shown in the discovery list with a badge, at the owner's request, instead of a list below it. |
+| 3.54 | 2026-12-31 | Youngho Kim | Tools tab: `#analysis_control`, video analysis (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md). |
 
 ## Conventions
 

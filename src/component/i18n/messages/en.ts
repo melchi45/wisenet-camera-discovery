@@ -499,6 +499,30 @@ export const en = {
   'range.choose': 'Devices of other vendors can answer in the same way. Add only the ones that you know: other functions sign in to listed devices.',
   'range.says': 'Device answer',
   'range.add': 'Add to the list',
+
+  // Video analysis (docs/video-analysis/)
+  'analysis.enable': 'Analyze video',
+  'analysis.boxes': 'Show boxes',
+  'analysis.confidence': 'Lowest confidence:',
+  'analysis.classes': 'What to look for',
+  'analysis.hint': 'Runs on this PC only: no picture is saved or sent. It can miss objects, so do not rely on it for safety. Watching people may need a notice or their consent.',
+  'analysis.loading': 'Loading the model…',
+  'analysis.waiting': 'Waiting for video',
+  'analysis.running': '{rate} pictures/s · {found}',
+  'analysis.nothing': 'Nothing found',
+  'analysis.fisheye': 'Not available for fisheye cameras yet',
+  'analysis.failed': 'Video analysis failed: {reason}',
+  'analysis.person': 'Person',
+  'analysis.bicycle': 'Bicycle',
+  'analysis.car': 'Car',
+  'analysis.motorcycle': 'Motorcycle',
+  'analysis.bus': 'Bus',
+  'analysis.truck': 'Truck',
+  'analysis.cat': 'Cat',
+  'analysis.dog': 'Dog',
+  'analysis.backpack': 'Backpack',
+  'analysis.handbag': 'Handbag',
+  'analysis.suitcase': 'Suitcase',
 } as const;
 
 export type MessageKey = keyof typeof en;

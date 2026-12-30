@@ -188,6 +188,11 @@ never `player.play()`: a refused login must not be repeated. Never move a player
 stream without audio: use `audio.ts`'s `hasSound()`. The 2×2 view of the discovery list (FR-2.18) is separate: its players are not
 connected to the page's controls.
 
+## Video analysis
+
+Boxes and counts in the video, extension only (`modules/analysis/`): read [`docs/video-analysis/`](video-analysis/) first. The worker, its
+WebAssembly file and the model are built by `scripts/build.js` into `analysis/` of the extension. No picture may be saved or sent.
+
 ## Fisheye dewarp
 
 Fisheye cameras (`attributes.cgi` `Image/Support/FisheyeLens`) get a **Dewarp** group in the player's

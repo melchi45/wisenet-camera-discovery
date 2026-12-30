@@ -196,6 +196,7 @@
 | 2.79 | 2026-12-31 | Youngho Kim | SRS.md v3.51: new `modules/onvifDevices.ts` (list and setting). `socket.ts` reads the setting and passes the results on, apart from `knownDevices`. |
 | 2.80 | 2026-12-31 | Youngho Kim | SRS.md v3.52: new DOM-free `modules/ipRange.ts` (which addresses, which answers) and `modules/ipRangeDialog.ts`; `NativeHttp.ask()` returns status and headers; `savedDevicesDialog.ts` exports `addSavedDevices()`. No change in the native host. |
 | 2.81 | 2026-12-31 | Youngho Kim | SRS.md v3.53: ONVIF devices stay out of `state.dataSet`; `discovery.ts` adds `otherOnvifRows()` only where rows are drawn or exported (`shownRows()`). `visibleRows()` stays Wisenet cameras only: what signs in uses it. |
+| 2.82 | 2026-12-31 | Youngho Kim | Tools tab: `#analysis_control`, video analysis (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md). |
 
 ## `src/shared-v2/` module structure
 
