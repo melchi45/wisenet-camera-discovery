@@ -189,6 +189,7 @@
 | 3.45 | 2026-12-30 | Youngho Kim | Added FR-12.14: desktop notifications about changed cameras (ROADMAP F39). |
 | 3.46 | 2026-12-30 | Youngho Kim | Added FR-12.15: check results for AI apps (ROADMAP F37, MCP-3). The desktop notifications of v3.45 are FR-12.14: FR-12.13 is the event history. |
 | 3.47 | 2026-12-30 | Youngho Kim | FR-7.10 (6): a recording search made while the device is still connecting waits for its time zone. |
+| 3.48 | 2026-12-30 | Youngho Kim | Added FR-12.16: snapshots for AI apps (ROADMAP F37, MCP-7). |
 
 ## Conventions
 
@@ -2084,6 +2085,11 @@
   `shareDeviceChecks`). On, the devices that **Check devices** (FR-2.15) reads go to the native host after each check: name, IP and MAC address,
   time, model, firmware, serial number, storage, recording setup and clock. Never the account or the snapshot. Its MCP server gives them to AI
   apps (`docs/mcp-server.md`). Turning it off deletes them; when that fails, the section says so.
+- **FR-12.16** (v3.48, extension only): **Snapshots for AI apps** (`#settings_share_snapshots_enabled`, off by default, `chrome.storage.local`
+  `shareDeviceSnapshots`), independent of FR-12.15. On, **Check devices** shows **For AI apps** (`#device_check_snapshot_ai`) beside Snapshot,
+  usable only with Snapshot ticked and never ticked when the dialog opens. Only the pictures of a check with both ticked go to the native
+  host: the small picture of the installation report, name, IP and MAC address, time. They are kept for 24 hours, one per device. Turning it
+  off deletes them; when that or the keeping fails, the section or the dialog says so.
 - **FR-12.14** (v3.45, extension only): **Notify when a camera is added, disappears or changes** (`#settings_notify_changes_enabled`, off by default,
   `chrome.storage.local` `notifyDeviceChanges`). While the browser runs and automatic discovery is on, the native host searches once a minute and
   compares by MAC address, with the rules and the kept list of `docs/mcp-server.md` ("Changes of the cameras") but a file of its own,

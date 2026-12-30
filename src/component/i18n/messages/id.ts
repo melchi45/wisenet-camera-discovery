@@ -431,4 +431,11 @@ export const id: Record<MessageKey, string> = {
   'settings.checks.enabled': 'Izinkan aplikasi AI membaca hasil pemeriksaan perangkat',
   'settings.checks.hint': 'Server MCP lalu memberi aplikasi AI model, firmware, nomor seri, penyimpanan, pengaturan perekaman, dan jam perangkat yang Anda periksa. Data ini sampai ke penyedia aplikasi AI. Tanpa akun dan tanpa gambar. Disimpan 30 hari di komputer ini; menonaktifkannya akan menghapusnya.',
   'settings.checks.notDeleted': 'Hasil yang disimpan tidak dapat dihapus: {message}',
+
+  'settings.snapshots.enabled': 'Izinkan aplikasi AI melihat snapshot',
+  'settings.snapshots.hint': '"Periksa perangkat" lalu menampilkan "Untuk aplikasi AI" di samping Snapshot. Aplikasi AI hanya menerima gambar yang Anda ambil dengan opsi itu dicentang, berukuran kecil dan selama 24 jam. Gambar dikirim ke penyedia aplikasi AI. Mematikannya akan menghapus gambar.',
+  'settings.snapshots.notDeleted': 'Snapshot yang disimpan tidak dapat dihapus: {message}',
+  'check.snapshotAi': 'Untuk aplikasi AI',
+  'check.snapshotAiTitle': 'Aplikasi AI dapat melihat gambar ini selama 24 jam. Gambar dikirim ke penyedia aplikasi AI.',
+  'check.snapshotAiFailed': 'Snapshot tidak dapat disimpan untuk aplikasi AI: {message}',
 };

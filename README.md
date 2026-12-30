@@ -270,6 +270,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 - **Less memory with several cameras** (ROADMAP M9, [PR #133](https://github.com/melchi45/wisenet-camera-discovery/pull/133), extension only): all cameras of a window share two native host processes, one for logins and one for
   video, instead of two each. Nine cameras started up to 18, about 1.1 GB. When the video's process ends, the cameras that were playing connect again by themselves.
   Works with the native host that is already registered. After running `install-host` again, one oversized answer of a camera can not end the others' connections either.
+- **AI apps see snapshots that you share** (ROADMAP F37, [PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)): off by default. With ⚙️ → **Let AI apps see snapshots** on and **For AI apps** ticked in **Check devices**, the MCP
+  server's new tool `get_snapshot` gives AI apps those pictures for 24 hours. They go to the provider of the AI app. Run `install-host` again.
 
 ### v1.5.6 (2026-12-30)
 
@@ -564,7 +566,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 
 ### MCP server roadmap (planned)
 
-The steps of F37. The open ones are proposed, not scheduled; all stay read-only. Details:
+The steps of F37. All are done, and all are read-only. Details:
 [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned).
 
 | ID | Item | Undecided | Status |
@@ -575,7 +577,7 @@ The steps of F37. The open ones are proposed, not scheduled; all stay read-only.
 | [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, v1.5.4, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
 | [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | — | ✅ Done, v1.5.4, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
 | [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | — | ✅ Done, v1.5.5, tool `test_connection` ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
-| [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first | Whether it should exist: pictures go to the AI provider | Proposed |
+| [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first: only pictures that the user took and shared | — | ✅ Done, after v1.5.6, tool `get_snapshot` ([PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)) |
 
 # Main GUI
 Click the extension's toolbar icon to open the installer window. The discovery list fills in as

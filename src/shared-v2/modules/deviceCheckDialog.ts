@@ -9,7 +9,7 @@ import {
 } from './deviceCheck';
 import { setupDialog, type DialogController } from './dialog';
 import { csvFileName, downloadCsv } from './discoveryExport';
-import { shareChecks, type SharedCheck } from './checkSharingSettings';
+import { shareChecks, shareSnapshots, snapshotsAllowed, type SharedCheck, type SharedSnapshot } from './checkSharingSettings';
 import { rememberDeviceDetails } from './installationReport';
 import { NativeHttp } from './nativeHttp';
 import { OldHostError, portsText, testNetwork, type NetworkResult } from './networkTest';
@@ -170,6 +170,7 @@ function renderControls(): void {
   all.indeterminate = selected > 0 && selected < entries.length;
   [all, input('device_check_user'), input('device_check_password'), input('device_check_snapshot'), ...entries.map((entry) => entry.checkbox)]
     .forEach((control) => { control.disabled = run !== null; });
+  input('device_check_snapshot_ai').disabled = run !== null || !input('device_check_snapshot').checked;
   input('device_check_password').required = !entries.some((entry) => entry.checkbox.checked && savedAccounts.has(entry.target.mac));
   input('device_check_remember').disabled = run !== null;
   button('device_check_forget').disabled = run !== null || selected === 0;
@@ -236,6 +237,8 @@ async function start(): Promise<void> {
   }));
   const saving: Promise<unknown>[] = [];
   const checked: SharedCheck[] = [];
+  const forAi = input('device_check_snapshot').checked && input('device_check_snapshot_ai').checked;
+  const pictures: SharedSnapshot[] = [];
 
   await checkDevices(
     [...accounts.keys()],
@@ -253,7 +256,9 @@ async function start(): Promise<void> {
       if (result.state === 'ok') {
         const { snapshot, ...readings } = result.readings;
         const { model, firmware, serial } = readings;
-        checked.push({ name: target.name, ip: target.ip, mac: target.mac, checkedAt: new Date().toISOString(), readings });
+        const now = new Date().toISOString();
+        checked.push({ name: target.name, ip: target.ip, mac: target.mac, checkedAt: now, readings });
+        if (forAi && snapshot?.state === 'ok') pictures.push({ name: target.name, ip: target.ip, mac: target.mac, takenAt: now, picture: snapshot.value });
         rememberDeviceDetails(target.ip, target.mac, {
           model, firmware, serial, ...(snapshot?.state === 'ok' ? { snapshot: snapshot.value } : {}),
         }); // FR-2.14
@@ -265,6 +270,7 @@ async function start(): Promise<void> {
     input('device_check_snapshot').checked ? (target) => takeSnapshot(current.http, target, accounts.get(target)!.username, accounts.get(target)!.password) : undefined,
   );
   await shareChecks(current.http, checked);
+  const sharing: unknown = await shareSnapshots(current.http, pictures).then(() => null, (error) => error ?? new Error());
   current.http.close();
   const failed = (await Promise.allSettled(saving)).filter((outcome) => outcome.status === 'rejected');
   if (run !== current) return;
@@ -272,6 +278,11 @@ async function start(): Promise<void> {
   if (failed.length > 0) {
     const [{ reason }] = failed;
     saveProblem = reason instanceof OldHostError ? t('network.oldHost') : t('account.saveFailed', { count: failed.length, message: String(reason?.message ?? '') });
+  }
+
+  if (sharing !== null) {
+    const problem = sharing instanceof OldHostError ? t('network.oldHost') : t('check.snapshotAiFailed', { message: String((sharing as Error).message ?? '') });
+    saveProblem = saveProblem === '' ? problem : `${saveProblem} ${problem}`;
   }
 
   // Only refused devices stay selected, for another password. Locked ones
@@ -353,6 +364,11 @@ function open(targets: CheckTarget[]): void {
   // Nothing is selected at first: a check signs in to every selected device.
   entries = targets.filter((target) => isIpv4(target.ip)).map(createEntry);
   document.querySelector('#device_check_table tbody')!.replaceChildren(...entries.map((entry) => entry.row));
+  // Ticked for each check: which pictures leave this computer is no habit.
+  input('device_check_snapshot_ai').checked = false;
+  const forAiLabel = document.getElementById('device_check_snapshot_ai_label')!;
+  forAiLabel.hidden = true;
+  void snapshotsAllowed().then((allowed) => { forAiLabel.hidden = !allowed; });
   sorted = null; // as the discovery list, or the devices to fix first
   renderSort();
   renderAccounts();
@@ -388,6 +404,10 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
   opener.addEventListener('click', () => open(listed()));
   input('device_check_all').addEventListener('change', function (this: HTMLInputElement) {
     entries.forEach((entry) => { entry.checkbox.checked = this.checked; });
+    renderControls();
+  });
+  input('device_check_snapshot').addEventListener('change', function (this: HTMLInputElement) {
+    if (!this.checked) input('device_check_snapshot_ai').checked = false;
     renderControls();
   });
   document.getElementById('device_check_form')!.addEventListener('submit', (event) => {

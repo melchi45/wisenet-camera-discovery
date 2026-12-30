@@ -49,6 +49,8 @@
 //     docs/local-ws-discovery-server/ at the repo root.
 //   { command: "deviceChecksSave", requestId, checks } / { command: "deviceChecksClear", requestId }
 //     results of "Check devices" for the MCP server -> deviceChecksDone or deviceChecksError
+//   { command: "deviceSnapshotSave", requestId, snapshot } / { command: "deviceSnapshotsClear", requestId }
+//     a picture for the MCP server, same answers
 //   { command: "changeWatchStart" } / { command: "changeWatchStop" }
 //     tells changed devices, see startChangeWatch()
 //   { command: "discoveryServerStop" }
@@ -157,6 +159,7 @@ const { createMcpHttp, HostDevices } = require('./mcpHttp');
 const { McpWatch } = require('../../nodejs/mcpWatch');
 const { lastDevicesFile } = require('../../nodejs/lastDevices');
 const { saveDeviceChecks, clearDeviceChecks } = require('../../nodejs/deviceChecks');
+const { readSnapshots, saveSnapshot, clearSnapshots } = require('../../nodejs/deviceSnapshots');
 const { forModel } = require('../../nodejs/mcpDevices');
 const { dataFolder, writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
 const { isPrivateAddress, probePort } = require('../../nodejs/portTest');
@@ -1018,11 +1021,13 @@ function handleAccount({ command, requestId, mac, username, password, data }: Ho
   }
 }
 
-/** Results of "Check devices" for AI apps: see deviceChecks.ts. */
-function handleDeviceChecks({ command, requestId, checks }: HostMessage) {
+/** Results and pictures of "Check devices" for AI apps: see deviceChecks.ts and deviceSnapshots.ts. */
+function handleDeviceChecks({ command, requestId, checks, snapshot }: HostMessage) {
   try {
     if (command === 'deviceChecksSave') saveDeviceChecks(checks);
-    else clearDeviceChecks();
+    else if (command === 'deviceChecksClear') clearDeviceChecks();
+    else if (command === 'deviceSnapshotSave') saveSnapshot(snapshot);
+    else clearSnapshots();
     sendMessage({ type: 'deviceChecksDone', requestId });
   } catch (err: any) {
     sendMessage({ type: 'deviceChecksError', requestId, message: String(err && err.message ? err.message : err) });
@@ -1069,6 +1074,8 @@ function handleMessage(message: HostMessage) {
       break;
     case 'deviceChecksSave':
     case 'deviceChecksClear':
+    case 'deviceSnapshotSave':
+    case 'deviceSnapshotsClear':
       handleDeviceChecks(message);
       break;
     case 'accountEncrypt':
@@ -1083,6 +1090,8 @@ function handleMessage(message: HostMessage) {
 
 function runNativeMessaging() {
   let inputBuffer = Buffer.alloc(0);
+
+  readSnapshots(); // deletes the ones that are older than a day
 
   process.stdin.on('data', (chunk) => {
     inputBuffer = Buffer.concat([inputBuffer, chunk]);

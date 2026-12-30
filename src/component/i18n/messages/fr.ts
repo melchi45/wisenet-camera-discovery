@@ -431,4 +431,11 @@ export const fr: Record<MessageKey, string> = {
   'settings.checks.enabled': 'Autoriser les applis d\'IA à lire les résultats de la vérification',
   'settings.checks.hint': 'Le serveur MCP donne alors aux applis d\'IA le modèle, le firmware, le numéro de série, le stockage, l\'enregistrement et l\'horloge des appareils que vous vérifiez. Ces données vont au fournisseur de l\'appli d\'IA. Ni comptes ni images. Conservées 30 jours sur cet ordinateur ; désactiver les supprime.',
   'settings.checks.notDeleted': 'Impossible de supprimer les résultats conservés : {message}',
+
+  'settings.snapshots.enabled': 'Autoriser les applis d\'IA à voir les instantanés',
+  'settings.snapshots.hint': '« Vérifier les appareils » propose alors « Pour les applis d\'IA » à côté d\'Instantané. Les applis d\'IA ne reçoivent que les images prises avec cette option cochée, en petite taille et pendant 24 heures. Les images sont envoyées au fournisseur de l\'appli d\'IA. La désactivation les supprime.',
+  'settings.snapshots.notDeleted': 'Impossible de supprimer les instantanés conservés : {message}',
+  'check.snapshotAi': 'Pour les applis d\'IA',
+  'check.snapshotAiTitle': 'Les applis d\'IA peuvent voir ces images pendant 24 heures. Les images sont envoyées au fournisseur de l\'appli d\'IA.',
+  'check.snapshotAiFailed': 'Impossible de conserver les instantanés pour les applis d\'IA : {message}',
 };

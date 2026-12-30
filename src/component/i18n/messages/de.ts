@@ -431,4 +431,11 @@ export const de: Record<MessageKey, string> = {
   'settings.checks.enabled': 'KI-Apps die Ergebnisse der Geräteprüfung lesen lassen',
   'settings.checks.hint': 'Der MCP-Server gibt KI-Apps dann Modell, Firmware, Seriennummer, Speicher, Aufnahmeeinstellung und Uhr der Geräte, die Sie prüfen. Die Daten gehen an den Anbieter der KI-App. Keine Konten und keine Bilder. Sie bleiben 30 Tage auf diesem Computer; Ausschalten löscht sie.',
   'settings.checks.notDeleted': 'Die gespeicherten Ergebnisse konnten nicht gelöscht werden: {message}',
+
+  'settings.snapshots.enabled': 'KI-Apps Schnappschüsse sehen lassen',
+  'settings.snapshots.hint': '„Geräte prüfen“ hat dann neben „Schnappschuss“ die Option „Für KI-Apps“. KI-Apps erhalten nur die Bilder, die Sie mit dieser Option aufnehmen, verkleinert und für 24 Stunden. Die Bilder gehen an den Anbieter der KI-App. Ausschalten löscht sie.',
+  'settings.snapshots.notDeleted': 'Die gespeicherten Schnappschüsse konnten nicht gelöscht werden: {message}',
+  'check.snapshotAi': 'Für KI-Apps',
+  'check.snapshotAiTitle': 'KI-Apps können diese Bilder 24 Stunden lang sehen. Die Bilder gehen an den Anbieter der KI-App.',
+  'check.snapshotAiFailed': 'Die Schnappschüsse konnten nicht für KI-Apps gespeichert werden: {message}',
 };

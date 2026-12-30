@@ -431,4 +431,11 @@ export const vi: Record<MessageKey, string> = {
   'settings.checks.enabled': 'Cho phép ứng dụng AI đọc kết quả kiểm tra thiết bị',
   'settings.checks.hint': 'Khi đó máy chủ MCP cung cấp cho ứng dụng AI kiểu máy, firmware, số sê-ri, bộ nhớ, thiết lập ghi hình và đồng hồ của các thiết bị bạn kiểm tra. Dữ liệu đến nhà cung cấp ứng dụng AI. Không có tài khoản và hình ảnh. Được giữ 30 ngày trên máy tính này; tắt sẽ xóa chúng.',
   'settings.checks.notDeleted': 'Không thể xóa kết quả đã lưu: {message}',
+
+  'settings.snapshots.enabled': 'Cho phép ứng dụng AI xem ảnh chụp',
+  'settings.snapshots.hint': 'Khi bật, "Kiểm tra thiết bị" có thêm "Cho ứng dụng AI" bên cạnh Ảnh chụp. Ứng dụng AI chỉ nhận những ảnh bạn chụp khi chọn mục này, ở kích thước nhỏ và trong 24 giờ. Ảnh được gửi đến nhà cung cấp ứng dụng AI. Tắt mục này sẽ xóa ảnh.',
+  'settings.snapshots.notDeleted': 'Không thể xóa ảnh chụp đã lưu: {message}',
+  'check.snapshotAi': 'Cho ứng dụng AI',
+  'check.snapshotAiTitle': 'Ứng dụng AI có thể xem các ảnh này trong 24 giờ. Ảnh được gửi đến nhà cung cấp ứng dụng AI.',
+  'check.snapshotAiFailed': 'Không thể lưu ảnh chụp cho ứng dụng AI: {message}',
 };

@@ -130,6 +130,7 @@
 | 2.97 | 2026-12-30 | Youngho Kim | Added TC-EXT-12 (FR-12.14, `tests/extension/`): the setting, the first searches, one notification with the old and the new address. |
 | 2.98 | 2026-12-30 | Youngho Kim | TC-EXT-8 also covers FR-12.15: nothing shared with the setting off, results without account and picture with it on, deleted when turned off. |
 | 2.99 | 2026-12-30 | Youngho Kim | Added TC-132 (FR-7.10 v3.47): a day picked before the camera's time zone is known. |
+| 3.00 | 2026-12-30 | Youngho Kim | TC-EXT-8 also covers FR-12.16: no picture is shared without the setting and the tick. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 

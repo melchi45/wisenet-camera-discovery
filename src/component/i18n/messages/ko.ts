@@ -433,4 +433,11 @@ export const ko: Record<MessageKey, string> = {
   'settings.checks.enabled': 'AI 앱이 장치 점검 결과를 읽도록 허용',
   'settings.checks.hint': 'MCP 서버가 점검한 장치의 모델, 펌웨어, 시리얼 번호, 저장장치, 녹화 설정, 시계를 AI 앱에 제공합니다. 이 정보는 AI 앱 제공 업체로 전달됩니다. 계정과 사진은 들어가지 않습니다. 이 컴퓨터에 30일 동안 보관하며, 끄면 삭제합니다.',
   'settings.checks.notDeleted': '보관된 결과를 삭제하지 못했습니다: {message}',
+
+  'settings.snapshots.enabled': 'AI 앱이 스냅샷을 보도록 허용',
+  'settings.snapshots.hint': '켜면 장치 점검의 스냅샷 옆에 "AI 앱에도 전달"이 나타납니다. 이 항목을 선택하고 찍은 사진만 작게 줄여 24시간 동안 AI 앱에 제공합니다. 사진은 AI 앱 제공 업체로 전달됩니다. 끄면 사진을 삭제합니다.',
+  'settings.snapshots.notDeleted': '보관된 스냅샷을 삭제하지 못했습니다: {message}',
+  'check.snapshotAi': 'AI 앱에도 전달',
+  'check.snapshotAiTitle': 'AI 앱이 이 사진을 24시간 동안 볼 수 있습니다. 사진은 AI 앱 제공 업체로 전달됩니다.',
+  'check.snapshotAiFailed': 'AI 앱용 스냅샷을 보관하지 못했습니다: {message}',
 };

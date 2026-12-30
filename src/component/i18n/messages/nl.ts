@@ -431,4 +431,11 @@ export const nl: Record<MessageKey, string> = {
   'settings.checks.enabled': 'AI-apps de resultaten van de apparaatcontrole laten lezen',
   'settings.checks.hint': 'De MCP-server geeft AI-apps dan model, firmware, serienummer, opslag, opname-instelling en klok van de apparaten die u controleert. De gegevens gaan naar de aanbieder van de AI-app. Geen accounts en geen beelden. Ze blijven 30 dagen op deze computer; uitschakelen verwijdert ze.',
   'settings.checks.notDeleted': 'De bewaarde resultaten konden niet worden verwijderd: {message}',
+
+  'settings.snapshots.enabled': 'AI-apps momentopnamen laten zien',
+  'settings.snapshots.hint': 'Bij Apparaten controleren staat dan "Voor AI-apps" naast Momentopname. AI-apps krijgen alleen de beelden die u met deze optie aangevinkt maakt, verkleind en 24 uur lang. De beelden gaan naar de aanbieder van de AI-app. Uitschakelen verwijdert ze.',
+  'settings.snapshots.notDeleted': 'De bewaarde momentopnamen konden niet worden verwijderd: {message}',
+  'check.snapshotAi': 'Voor AI-apps',
+  'check.snapshotAiTitle': 'AI-apps kunnen deze beelden 24 uur lang zien. De beelden gaan naar de aanbieder van de AI-app.',
+  'check.snapshotAiFailed': 'De momentopnamen konden niet voor AI-apps worden bewaard: {message}',
 };

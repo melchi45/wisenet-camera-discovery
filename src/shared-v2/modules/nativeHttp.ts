@@ -67,6 +67,15 @@ export class NativeHttp {
     return this.send({ command: 'deviceChecksClear' }, 'deviceChecksDone', () => {});
   }
 
+  /** For AI apps (docs/mcp-server.md MCP-7). */
+  saveSnapshot(snapshot: object): Promise<void> {
+    return this.send({ command: 'deviceSnapshotSave', snapshot }, 'deviceChecksDone', () => {});
+  }
+
+  clearSnapshots(): Promise<void> {
+    return this.send({ command: 'deviceSnapshotsClear' }, 'deviceChecksDone', () => {});
+  }
+
   private send<T>(command: object, answerType: string, read: (message: any, parts: string[]) => T): Promise<T> {
     return new Promise((resolve, reject) => {
       const requestId = `deviceCheck-${++counter}`;

@@ -431,4 +431,11 @@ export const it: Record<MessageKey, string> = {
   'settings.checks.enabled': 'Consenti alle app di IA di leggere i risultati del controllo',
   'settings.checks.hint': 'Il server MCP fornisce allora alle app di IA modello, firmware, numero di serie, archiviazione, registrazione e orologio dei dispositivi che controlli. I dati arrivano al fornitore dell\'app di IA. Niente account né immagini. Conservati per 30 giorni su questo computer; disattivando vengono eliminati.',
   'settings.checks.notDeleted': 'Impossibile eliminare i risultati conservati: {message}',
+
+  'settings.snapshots.enabled': 'Consenti alle app di IA di vedere le istantanee',
+  'settings.snapshots.hint': '«Controlla dispositivi» mostra allora «Per le app di IA» accanto a Istantanea. Le app di IA ricevono solo le immagini acquisite con questa opzione selezionata, ridotte e per 24 ore. Le immagini vanno al fornitore dell\'app di IA. Disattivando l\'opzione vengono eliminate.',
+  'settings.snapshots.notDeleted': 'Impossibile eliminare le istantanee conservate: {message}',
+  'check.snapshotAi': 'Per le app di IA',
+  'check.snapshotAiTitle': 'Le app di IA possono vedere queste immagini per 24 ore. Le immagini vanno al fornitore dell\'app di IA.',
+  'check.snapshotAiFailed': 'Impossibile conservare le istantanee per le app di IA: {message}',
 };

@@ -47,6 +47,7 @@
 | 1.31 | 2026-12-30 | Youngho Kim | The native host watches for changed devices for the extension's desktop notifications (ROADMAP F39): commands `changeWatchStart` / `changeWatchStop`, message `deviceChange`; `background.ts` shows them. Permission `notifications`. |
 | 1.32 | 2026-12-30 | Youngho Kim | MCP tool `list_device_checks` (MCP-3): `src/nodejs/deviceChecks.ts` keeps results of "Check devices" in `device-checks.json`; the native host writes it on `deviceChecksSave`, only with the setting on. |
 | 1.33 | 2026-12-30 | Youngho Kim | New `src/common/scripts/sharedNativeHost.ts`: the cameras of a page share two native host processes instead of two each (ROADMAP M9). |
+| 1.34 | 2026-12-30 | Youngho Kim | MCP tool `get_snapshot` (MCP-7): `src/nodejs/deviceSnapshots.ts` keeps pictures of "Check devices" in `snapshots/`, one file per device, for 24 hours; the native host writes them on `deviceSnapshotSave`. |
 
 ## Why this exists
 

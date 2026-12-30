@@ -431,4 +431,11 @@ export const zhTW: Record<MessageKey, string> = {
   'settings.checks.enabled': '允許 AI 應用程式讀取裝置檢查結果',
   'settings.checks.hint': 'MCP 伺服器會向 AI 應用程式提供您檢查過的裝置的型號、韌體、序號、儲存空間、錄影設定和時鐘。這些資料會傳送給 AI 應用程式的提供者。不含帳戶和圖片。在此電腦上保留 30 天；關閉後即刪除。',
   'settings.checks.notDeleted': '無法刪除保留的結果：{message}',
+
+  'settings.snapshots.enabled': '允許 AI 應用程式檢視快照',
+  'settings.snapshots.hint': '開啟後，「檢查裝置」的快照旁會出現「提供給 AI 應用程式」。AI 應用程式只會取得勾選此項時拍攝的圖片，圖片會縮小，且僅提供 24 小時。圖片會傳送給 AI 應用程式的供應商。關閉後會刪除這些圖片。',
+  'settings.snapshots.notDeleted': '無法刪除保留的快照：{message}',
+  'check.snapshotAi': '提供給 AI 應用程式',
+  'check.snapshotAiTitle': 'AI 應用程式可在 24 小時內檢視這些圖片。圖片會傳送給 AI 應用程式的供應商。',
+  'check.snapshotAiFailed': '無法為 AI 應用程式保留快照：{message}',
 };

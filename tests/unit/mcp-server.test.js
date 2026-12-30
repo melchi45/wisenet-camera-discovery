@@ -66,7 +66,7 @@ test('per-request metadata: discover, tools, and an unsupported version', async 
 
 test('only read-only tools', async () => {
   const { tools } = (await setup().ask('tools/list')).result;
-  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'find_problems', 'test_connection', 'list_device_checks', 'list_changes']);
+  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'find_problems', 'test_connection', 'list_device_checks', 'get_snapshot', 'list_changes']);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint === true && tool.inputSchema.type === 'object'));
 });
 
