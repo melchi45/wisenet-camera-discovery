@@ -292,6 +292,9 @@ the MCP server asks the extension first and sends its own broadcast only when it
 | Browser closed | `own broadcast`, with a note |
 | Browser running, but the local server is off, or a token or port in the settings is wrong | `own broadcast`, with a note. Either list can miss devices. |
 
+`find_problems` and `list_changes` need a broadcast of their own. The extension sends at most one in 2 seconds; refused, they ask again up to twice, so an
+answer can take about 20 seconds.
+
 A list from its own broadcast is used again for 60 seconds. `discover_devices` sends a new one at most every 10 seconds.
 
 ## Settings

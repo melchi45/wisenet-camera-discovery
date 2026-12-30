@@ -1033,3 +1033,9 @@ between was parsed at the browser's offset and formatted, on click, at the camer
 It also failed on the commit before `attachSunapiClient()`, so that change did not cause it. On a KST PC
 with a KST camera both offsets are equal and nothing shows. Searches now wait in `whenDeviceZoneKnown()`
 (FR-7.10 (6)); TC-132 holds the `date` answer back, so that it fails every time without the fix.
+
+## Connect in Playback with no time: Play stayed disabled (2026-12-30)
+
+ROADMAP M11, #138. Connect requests Play from `noteSunapiInitSucceeded()`, after the SUNAPI chain has enabled Play but before it counts as
+settled. So `play()` disabled Play to wait, and the player then refused with 0x0411 without any `statechange`. Play pressed by hand during the
+chain did not get stuck, because the chain enables Play after it. A refused `play()` never fires an event: whoever disables Play has to undo it.

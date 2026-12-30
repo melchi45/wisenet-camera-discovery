@@ -1195,6 +1195,71 @@ test.describe('FR-7.10 Playback time zone (new page only)', () => {
   });
 });
 
+// TC-133 -- SRS FR-4.12.1 and FR-4.11 (v3.49): the element's own play() refuses
+// Playback without a start time (0x0411). Its video needs a real camera, so
+// only an accepted play() is counted instead of run.
+test.describe('Connect in Playback (new page only)', () => {
+  async function open(browser: any): Promise<Page> {
+    const context = await browser.newContext({ ignoreHTTPSErrors: true });
+    const page = await context.newPage();
+    await page.route('https://img.icons8.com/**', (route: any) => route.abort());
+    await page.goto(NEW_URL);
+    await page.waitForTimeout(200);
+    await page.locator('#init').click();
+    await page.locator('#datatable tbody tr').first().click();
+    for (const [id, value] of [['port', String(MOCK_SUNAPI_PORT)], ['username', 'admin'], ['password', 'admin1234']]) {
+      await page.locator(`#${id}`).fill(value);
+      await page.locator(`#${id}`).dispatchEvent('change');
+    }
+    await page.locator('#playback_radio').evaluate((el: HTMLInputElement) => el.click());
+    await page.evaluate(() => {
+      const el = document.querySelector('rtsp-over-websocket') as any;
+      const play = el.play;
+      (window as any).__played = [];
+      el.play = () => { if (el.startTime) (window as any).__played.push(el.startTime); else play.call(el); };
+    });
+    return page;
+  }
+  const played = (page: Page) => page.evaluate(() => (window as any).__played.length);
+
+  test('TC-133a: no error and Play stays enabled; a picked time plays', async ({ browser }) => {
+    const page = await open(browser);
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await routeTimeline(page, (day) => [
+      { Result: 1, Type: 'Normal', StartTime: `${day} 09:00:00`, EndTime: `${day} 20:00:00` },
+      { Result: 2, Type: 'Rule1', StartTime: `${day} 10:00:00`, EndTime: `${day} 10:30:00` },
+    ]);
+    await page.locator('#camera_connect').click();
+    await expect(page.locator('#connection_status')).toHaveAttribute('data-phase', 'connected', { timeout: 15000 });
+    await expect(page.locator('#play_button')).toBeEnabled();
+    await expect(page.locator('#stop_button')).toBeDisabled();
+    await expect(page.locator('#myModal')).toBeHidden();
+    expect(await played(page)).toBe(0);
+
+    await page.locator('#playback_calendar .calendar-day-has-recording').first().click();
+    await page.locator('#timeline .event-timeline-detail-row .event-timeline-item[data-item-id="2__group"]').dblclick();
+    await expect.poll(() => played(page)).toBe(1);
+
+    // With a time picked, Connect plays from it as before.
+    await page.locator('#camera_connect').click();
+    await expect.poll(() => played(page), { timeout: 15000 }).toBe(2);
+    await page.context().close();
+  });
+
+  test('TC-133b: Play stays enabled when the player refuses the Play of Connect', async ({ browser }) => {
+    const page = await open(browser);
+    await page.locator('#live_radio').evaluate((el: HTMLInputElement) => el.click());
+    await page.evaluate(() => {
+      (document.querySelector('rtsp-over-websocket') as any).play = () => { (window as any).__played.push('refused'); throw new Error('refused'); };
+    });
+    await page.locator('#camera_connect').click();
+    await expect.poll(() => played(page), { timeout: 15000 }).toBe(1);
+    await expect(page.locator('#play_button')).toBeEnabled();
+    await expect(page.locator('#stop_button')).toBeDisabled();
+    await page.context().close();
+  });
+});
+
 // TC-104 -- SRS FR-7.6 (v3.11): a double-click always plays from what was
 // double-clicked. Stopped, it plays at once; in a session started with an end
 // time it stops and plays again (a seek cannot leave that range); in an

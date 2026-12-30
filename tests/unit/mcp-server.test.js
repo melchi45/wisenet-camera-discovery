@@ -263,8 +263,8 @@ test('a device with a new address: only the new one is listed, and the watch get
   assert.deepStrictEqual((await devices.scan()).map((one) => one.chIP), ['192.168.123.46']);
   // The extension's host still knows both.
   assert.deepStrictEqual((await devices.list()).devices.map((one) => one.ip), ['192.168.123.46']);
-  // It sends no second broadcast within 2 seconds: that says nothing about the camera.
-  await assert.rejects(devices.scan(), /just before/);
+  // It sends no second broadcast within 2 seconds, which says nothing about the camera, so it is asked again.
+  assert.deepStrictEqual((await devices.scan()).map((one) => one.chIP), ['192.168.123.46']);
 });
 
 test('find_problems: conflict, other subnet, default address, no password', () => {

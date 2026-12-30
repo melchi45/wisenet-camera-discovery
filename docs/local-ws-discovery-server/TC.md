@@ -19,6 +19,7 @@
 | 1.3 | 2026-12-29 | Youngho Kim | Added TC-LDS-22..31 (`tests/unit/mcp-http.test.js`, SRS FR-7); FR-4.5 and FR-4.6 are in window-ui TC-EXT-4. |
 | 1.4 | 2026-12-29 | Youngho Kim | TC-LDS-18, TC-LDS-19: `mcp.tokenFile`. Added TC-LDS-32. |
 | 1.5 | 2026-12-30 | Youngho Kim | Added TC-LDS-33. |
+| 1.6 | 2026-12-30 | Youngho Kim | Added TC-LDS-34. |
 
 ## Automated — `tests/unit/native-host-discovery-server.test.js`
 
@@ -67,6 +68,7 @@ TC-LDS-22..25 use the real host with a fake camera; the others `createMcpHttp()`
 | TC-LDS-29 | FR-7.6 | Discovery off; broadcast limited | Tool error that says so; the known list |
 | TC-LDS-30 | FR-7.3, FR-7.5 | Two `events/stream` with the same id, closed; then 32 more and a `ping` | Both start; places free again; 503 |
 | TC-LDS-31 | FR-7.6 | Two devices with one IP address: `discover_devices`, `find_problems` | Both listed; one `ipConflict` |
+| TC-LDS-34 | FR-7.6 | `HostDevices.scan()` with a broadcast refused twice, always, or discovery off | The answers to the third one only; an error that says so; an error at once |
 
 ## Automated — Playwright
 

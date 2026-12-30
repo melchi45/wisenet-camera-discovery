@@ -191,6 +191,7 @@
 | 2.74 | 2026-12-30 | Youngho Kim | SRS.md v3.47 FR-7.10 (6): `whenDeviceZoneKnown()` in `playbackTimeZone.ts`; `settleSunapiInit()` runs the waiting search. |
 | 2.75 | 2026-12-30 | Youngho Kim | The native host clients of all tiles share two processes; see [`docs/native-https-proxy/DESIGN.md`](../native-https-proxy/DESIGN.md#shared-host-processes). No change in `src/shared-v2/` but a comment. |
 | 2.76 | 2026-12-30 | Youngho Kim | SRS.md v3.48: `checkSharingSettings.ts` has two settings, each with its own kept data; `deviceCheckDialog.ts` shares pictures ticked with "For AI apps". |
+| 2.77 | 2026-12-30 | Youngho Kim | SRS.md v3.49: `play()` tells whether a stream was started; `settlePendingPlay()` restores the buttons if not. |
 
 ## `src/shared-v2/` module structure
 
@@ -1607,7 +1608,9 @@ The mechanism is [`docs/i18n-component/DESIGN.md`](../i18n-component/DESIGN.md).
   change the picture froze, and until the old session's STOPPED arrived Stop was enabled but `stop()` threw
   "player object is not exist". `videoControl.ts`'s `play()` sets `state.playAfterSunapiInit` instead, and
   `device.ts`'s `settleSunapiInit()` calls `settlePendingPlay()`. Connect's own Play goes the same way: it is
-  requested just before the chain settles. TC-120.
+  requested just before the chain settles. TC-120. That is after the chain enabled Play, so `play()` disables it once more, and only a
+  `statechange` of a started stream sets it again. `play()` therefore returns false when the player refused at once, and
+  `settlePendingPlay()` then restores the buttons (v3.49, TC-133).
 - **Dead controls stay dead, not `ReferenceError`-throwing.** SRS's "Known dead controls" table is
   reproduced as *no listener at all* rather than literal `onclick="undefinedFn()"` attributes — from
   a user's perspective both are indistinguishable ("nothing happens"), and intentionally shipping
