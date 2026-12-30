@@ -737,3 +737,55 @@ test('TC-EXT-14: cameras of other vendors over ONVIF, only with the setting on',
     device.close();
   }
 });
+
+test('TC-EXT-15: video analysis runs the real model in the extension', async () => {
+  const page = await browser.openWindow();
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.locator('#control_tab_tools_button').click();
+  const stateLine = page.locator('#analysis_state');
+  await expect(page.locator('#analysis_control')).toBeVisible();
+  expect(page.workers()).toHaveLength(0); // off costs nothing
+  await page.locator('#analysis_enabled').check();
+  await expect(stateLine).toHaveText('Waiting for video', { timeout: 20000 });
+
+  // A picture that changes, as the selected player's video.
+  await page.evaluate((picture) => {
+    const player = document.querySelector('rtsp-over-websocket') as any;
+    Object.defineProperty(player, 'readyState', { configurable: true, get: () => (window as any).stopped ? 0 : 1 });
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [768, 576];
+    const context = canvas.getContext('2d')!;
+    const image = new Image();
+    if (picture !== '') image.src = 'data:image/png;base64,' + picture;
+    let n = 0;
+    setInterval(() => {
+      context.fillStyle = '#567';
+      context.fillRect(0, 0, 768, 576);
+      if (image.complete && image.naturalWidth > 0) context.drawImage(image, 0, 0);
+      context.fillStyle = n++ % 2 === 0 ? '#567' : '#568';
+      context.fillRect(0, 0, 4, 4);
+    }, 50);
+    const video = document.createElement('video');
+    video.muted = true;
+    video.autoplay = true;
+    video.style.cssText = 'width:100%;height:100%;object-fit:contain';
+    video.srcObject = canvas.captureStream(20);
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'position:relative;width:100%;height:100%';
+    wrapper.append(video);
+    player.replaceChildren(wrapper);
+  }, process.env.ANALYSIS_PICTURE ? fs.readFileSync(process.env.ANALYSIS_PICTURE).toString('base64') : '');
+  await expect(stateLine).toHaveText(process.env.ANALYSIS_PICTURE ? /pictures\/s · .*Person \d/ : /pictures\/s · Nothing found/, { timeout: 20000 });
+  if (process.env.SHOT) { await page.waitForTimeout(3000); console.log(await stateLine.innerText()); await page.screenshot({ path: process.env.SHOT }); }
+  // Everything came from the extension itself.
+  expect(requests.filter((url) => url.includes('analysis') || url.includes('.onnx') || url.includes('.wasm')).every((url) => url.startsWith('chrome-extension://'))).toBe(true);
+
+  await page.evaluate(() => { (window as any).stopped = true; });
+  await expect(stateLine).toHaveText('Waiting for video');
+  await expect(page.locator('.analysis-overlay')).toHaveCount(0);
+  await page.locator('#analysis_enabled').uncheck();
+  await expect.poll(() => page.workers().length).toBe(0);
+  await expect(stateLine).toHaveText('');
+  await page.close();
+});

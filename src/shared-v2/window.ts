@@ -25,6 +25,7 @@ import { setupStreamLoader } from './modules/streamLoader';
 import { setupChannelGrid } from './modules/channelGrid';
 import { setupDiscovery } from './modules/discovery';
 import { setupSavedAccounts } from './modules/savedAccounts';
+import { setupVideoAnalysis } from './modules/analysis/analysisControl';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
 import { setupStaticDemoBanner } from './modules/staticDemo';
@@ -66,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupFisheyeDewarp();
   setupBackup();
   setupInstantPlayback();
+  setupVideoAnalysis(); // docs/video-analysis/, extension only
   setupScreen();
   setupDebugPanels();
   // FR-12.9: after setupDebugPanels(), which mounts #onvif_disclosure (a

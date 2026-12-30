@@ -265,6 +265,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.5.15 (on `main`)
+
+- **Video analysis, first part** (ROADMAP F40, [PR #161](https://github.com/melchi45/wisenet-camera-discovery/pull/161), extension only): Control panel → **Tools** → **Analyze video** finds people, vehicles, animals and bags in the video that plays,
+  and shows boxes and counts. It runs on the PC's processor; no picture is saved or sent. The zip grew from 3 to 9 MB. [Details](docs/video-analysis/SRS.md).
+
 ### v1.5.15 (2026-12-31)
 
 Run `install-host` again after updating.
@@ -619,7 +624,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | ✅ Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)), HTTP address, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)), last step, v1.5.7 ([PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)) |
 | [F38](ROADMAP.md#f38-multi-channel-playback) | Feature | Monitoring | Multi-channel playback: the channels of one device together, with one set of controls | Playback in sync: needs a multi-channel device with recordings; NVR | 🔶 Live done, v1.5.4 ([PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)); Playback proposed |
 | [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login | 🔶 Tool `list_changes` and MCP events done, v1.5.4 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); changes from while nothing was watching, v1.5.6 ([PR #128](https://github.com/melchi45/wisenet-camera-discovery/pull/128)); desktop notification, v1.5.6 ([PR #129](https://github.com/melchi45/wisenet-camera-discovery/pull/129)); rest proposed |
-| [F40](ROADMAP.md#f40-video-analysis) | Feature | Monitoring | Video analysis on the PC: people, vehicles, zones, lines, rules ([requirements](docs/video-analysis/SRS.md), [design](docs/video-analysis/DESIGN.md)) | Size of the zip; a camera with AI analytics for phase 3 | 📝 Designed |
+| [F40](ROADMAP.md#f40-video-analysis) | Feature | Monitoring | Video analysis on the PC: people, vehicles, zones, lines, rules ([requirements](docs/video-analysis/SRS.md), [design](docs/video-analysis/DESIGN.md)) | A camera with AI analytics for phase 3 | 🔶 Boxes and counts for one camera done, on `main` ([PR #161](https://github.com/melchi45/wisenet-camera-discovery/pull/161)) |
 | [F41](ROADMAP.md#f41-recording-to-mp4-or-mpeg-dash) | Feature | Monitoring | Recording video and audio of chosen cameras to a folder, as MP4 or MPEG-DASH | Recording with the window closed | Proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |

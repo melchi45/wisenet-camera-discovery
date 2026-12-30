@@ -690,6 +690,26 @@
                     </div>
                   </div>
                 </div>
+                <!-- docs/video-analysis/, extension only (modules/analysis/). -->
+                <div id="analysis_control" hidden>
+                  <div class="field-row">
+                    <div class="field">
+                      <input id="analysis_enabled" type="checkbox">
+                      <label for="analysis_enabled" data-i18n="analysis.enable">Analyze video</label>
+                    </div>
+                    <div class="field">
+                      <input id="analysis_boxes" type="checkbox">
+                      <label for="analysis_boxes" data-i18n="analysis.boxes">Show boxes</label>
+                    </div>
+                    <div class="field">
+                      <label for="analysis_confidence" class="switch" data-i18n="analysis.confidence">Lowest confidence:</label>
+                      <select id="analysis_confidence"><option value="0.3">30%</option><option value="0.5">50%</option><option value="0.7">70%</option></select>
+                    </div>
+                  </div>
+                  <div id="analysis_classes" class="analysis-classes" role="group" aria-label="What to look for" data-i18n-aria-label="analysis.classes"></div>
+                  <div id="analysis_state" class="analysis-state"></div>
+                  <p class="analysis-hint" data-i18n="analysis.hint">Runs on this PC only: no picture is saved or sent. It can miss objects, so do not rely on it for safety. Watching people may need a notice or their consent.</p>
+                </div>
                 <div id="screen">
                   <div class="field-row">
                     <input type="checkbox" id="fullscreen" title="Shortcut: F" aria-keyshortcuts="F" data-i18n-title="player.shortcutF">
