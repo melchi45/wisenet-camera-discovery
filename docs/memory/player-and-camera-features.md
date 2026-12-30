@@ -776,7 +776,7 @@ ROADMAP F5, measured for the 2×2 view.
   probably the same camera.
 - **Limit such a test to cameras that take the account.** A camera tour over the whole list, started by mistake, signed in everywhere and got
   at least 18 refusals. Starting a tour again forgets which cameras refused.
-- **One run says little**: a PNM-C32083RVQ lost 0.2% or 36% of the same channel, by connection (ROADMAP M8). The first headless check's 38% may
+- **One run says little**: a PNM-C32083RVQ lost 0.2% or 36% of the same channel, by connection (ROADMAP M8; cause in the entry of 2026-12-30 below). The first headless check's 38% may
   have been the same. NHP devices have no video at all.
 
 ## The player's synchronous request froze the page (2026-12-30)
@@ -793,3 +793,16 @@ First seen as TC-129 failing now and then in CI: `page.reload()` never ended. No
 - **Real HTTP servers under the cameras' own addresses**: start Chrome with `--host-resolver-rules=MAP 10.0.0.* 127.0.0.1:<port>`.
 
 A fix in the player itself (`@melchi45/rtsp-over-websocket`, `getClientIp()`) would make the wrapper unnecessary.
+
+## Frames shown too late: the H.264 header decides how long the decoder waits (2026-12-30)
+
+ROADMAP M8: a PNM-C32083RVQ lost 0% to 36% of its frames, by connection. The fix belongs to the player ([PR #11](https://github.com/melchi45/rtsp-over-websocket/pull/11)).
+
+- **Cause**: the SPS has no `bitstream_restriction`, so the decoder holds back as many frames as the level allows: 6 at 640×480 and level 2.2,
+  0.6 s at 10 fps. Live runs 0.55 to 0.85 s behind the newest frame. "Six more frames must arrive first" predicted 95% of the frames correctly.
+- **More frames per second hide it**: the wait is a number of frames, not a time. The 4K channel (15 fps) lost none, and a 2592×1944 camera at 30 fps,
+  whose header has the same gap, lost almost none.
+- **Smoothing the display times is no cure**: 21% lost instead of 0.4%.
+- **Provoke it instead of waiting for a bad connection**: move `currentTime` of the video 0.25 s forward. The current player then loses 28%, the
+  changed one 1%.
+- **The camera repeats the SPS inside its I-frames**, and the decoder takes the newest one. So it has to be changed there too, not only in the init segment.
