@@ -447,4 +447,16 @@ export const zhTW: Record<MessageKey, string> = {
   'onvif.enabled': '同時搜尋其他廠商的攝影機 (ONVIF)',
   'onvif.hint': '它們會顯示在單獨的清單中，並附上其網頁的連結。登入、影像和裝置檢查僅適用於 Wisenet 攝影機。每分鐘搜尋一次。',
   'onvif.found': '找到的裝置：{count}',
+
+  'range.button': '搜尋 IP 範圍',
+  'range.hint': '在連接埠 80 和 443 上詢問每個位址是否可能是 Wisenet 攝影機，也包括自動搜尋無法到達的網路。不登入。最多 65536 個私人位址。1000 個約需一分鐘。',
+  'range.first': '起始 IP 位址',
+  'range.last': '結束 IP 位址',
+  'range.search': '搜尋',
+  'range.invalid': '請輸入最多 65536 個私人 IP 位址的範圍，較小的在前',
+  'range.progress': '已詢問 {done} / {total} 個位址',
+  'range.result': '找到可能的攝影機：{count}。已在清單中：{listed}。',
+  'range.choose': '其他廠商的裝置也可能給出相同的回應。請只新增您認識的裝置：其他功能會登入清單中的裝置。',
+  'range.says': '裝置的回應',
+  'range.add': '新增到清單',
 };

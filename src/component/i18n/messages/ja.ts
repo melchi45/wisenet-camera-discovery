@@ -447,4 +447,16 @@ export const ja: Record<MessageKey, string> = {
   'onvif.enabled': '他社製カメラも検索する (ONVIF)',
   'onvif.hint': '専用の一覧に、Web ページへのリンク付きで表示します。ログイン、映像、デバイス点検は Wisenet カメラでのみ使えます。1分に1回検索します。',
   'onvif.found': '見つかった機器: {count}',
+
+  'range.button': 'IP 範囲を検索',
+  'range.hint': '各アドレスのポート 80 と 443 に、Wisenet カメラの可能性があるかを問い合わせます。自動検索が届かないネットワークも対象です。ログインはしません。プライベートアドレスのみ、最大 65536 個です。1000 個で約1分かかります。',
+  'range.first': '最初の IP アドレス',
+  'range.last': '最後の IP アドレス',
+  'range.search': '検索',
+  'range.invalid': '最大 65536 個のプライベート IP アドレスの範囲を、小さい方から入力してください',
+  'range.progress': '{total} 個中 {done} 個のアドレスに問い合わせ済み',
+  'range.result': 'カメラの可能性がある機器: {count}。一覧に登録済み: {listed}。',
+  'range.choose': '他社製の機器も同じように応答することがあります。わかっている機器だけを追加してください。他の機能は一覧の機器にログインします。',
+  'range.says': '機器の応答',
+  'range.add': '一覧に追加',
 };

@@ -449,4 +449,16 @@ export const ko: Record<MessageKey, string> = {
   'onvif.enabled': '다른 제조사 카메라도 검색 (ONVIF)',
   'onvif.hint': '별도 목록에 웹 페이지 링크와 함께 표시합니다. 로그인, 영상, 장치 점검은 Wisenet 카메라에서만 됩니다. 1분에 한 번 검색합니다.',
   'onvif.found': '찾은 장치: {count}',
+
+  'range.button': 'IP 범위 검색',
+  'range.hint': '각 주소의 80번과 443번 포트에 Wisenet 카메라일 수 있는지 물어봅니다. 자동 검색이 닿지 않는 네트워크도 찾습니다. 로그인하지 않으며, 사설 주소를 최대 65536개까지 검색합니다. 1000개에 1분쯤 걸립니다.',
+  'range.first': '첫 IP 주소',
+  'range.last': '마지막 IP 주소',
+  'range.search': '검색',
+  'range.invalid': '사설 IP 주소를 최대 65536개까지, 작은 주소부터 입력하세요',
+  'range.progress': '주소 {total}개 중 {done}개 확인',
+  'range.result': '카메라로 보이는 장치: {count}. 이미 목록에 있음: {listed}.',
+  'range.choose': '다른 제조사 장치도 똑같이 답할 수 있습니다. 아는 장치만 추가하세요. 다른 기능들이 목록의 장치에 로그인합니다.',
+  'range.says': '장치의 답',
+  'range.add': '목록에 추가',
 };

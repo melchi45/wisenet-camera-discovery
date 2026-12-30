@@ -486,6 +486,19 @@ export const en = {
   'onvif.enabled': 'Also search for cameras of other vendors (ONVIF)',
   'onvif.hint': 'They are shown in a list of their own, with a link to their web page. Signing in, video and Check devices work with Wisenet cameras only. Searches once a minute.',
   'onvif.found': 'Devices found: {count}',
+
+  // FR-2.20: search of an IP range
+  'range.button': 'Search IP range',
+  'range.hint': 'Asks each address on ports 80 and 443 whether it could be a Wisenet camera, also in networks that the automatic search does not reach. Without a login. At most 65536 private addresses; 1000 take about a minute.',
+  'range.first': 'First IP address',
+  'range.last': 'Last IP address',
+  'range.search': 'Search',
+  'range.invalid': 'Enter a range of at most 65536 private IP addresses, the lower one first',
+  'range.progress': '{done} of {total} addresses asked',
+  'range.result': 'Possible cameras found: {count}. Already in the list: {listed}.',
+  'range.choose': 'Devices of other vendors can answer in the same way. Add only the ones that you know: other functions sign in to listed devices.',
+  'range.says': 'Device answer',
+  'range.add': 'Add to the list',
 } as const;
 
 export type MessageKey = keyof typeof en;

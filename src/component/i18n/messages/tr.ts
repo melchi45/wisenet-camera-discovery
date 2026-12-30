@@ -447,4 +447,16 @@ export const tr: Record<MessageKey, string> = {
   'onvif.enabled': 'Diğer üreticilerin kameralarını da ara (ONVIF)',
   'onvif.hint': 'Web sayfalarına bağlantıyla birlikte ayrı bir listede gösterilirler. Oturum açma, video ve cihaz denetimi yalnızca Wisenet kameralarla çalışır. Dakikada bir arar.',
   'onvif.found': 'Bulunan cihazlar: {count}',
+
+  'range.button': 'IP aralığında ara',
+  'range.hint': 'Her adrese 80 ve 443 numaralı bağlantı noktalarından Wisenet kamera olup olamayacağını sorar; otomatik aramanın ulaşmadığı ağlarda da çalışır. Oturum açmaz. En fazla 65536 özel adres; 1000 adres yaklaşık bir dakika sürer.',
+  'range.first': 'İlk IP adresi',
+  'range.last': 'Son IP adresi',
+  'range.search': 'Ara',
+  'range.invalid': 'En fazla 65536 özel IP adresinden oluşan bir aralık girin, küçük olan önce',
+  'range.progress': '{total} adresten {done} tanesine soruldu',
+  'range.result': 'Bulunan olası kameralar: {count}. Zaten listede: {listed}.',
+  'range.choose': 'Diğer üreticilerin cihazları da aynı şekilde yanıt verebilir. Yalnızca bildiklerinizi ekleyin: diğer işlevler listedeki cihazlarda oturum açar.',
+  'range.says': 'Cihazın yanıtı',
+  'range.add': 'Listeye ekle',
 };

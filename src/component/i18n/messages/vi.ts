@@ -447,4 +447,16 @@ export const vi: Record<MessageKey, string> = {
   'onvif.enabled': 'Tìm cả camera của hãng khác (ONVIF)',
   'onvif.hint': 'Chúng được hiển thị trong danh sách riêng, kèm liên kết đến trang web của camera. Đăng nhập, video và kiểm tra thiết bị chỉ hoạt động với camera Wisenet. Tìm mỗi phút một lần.',
   'onvif.found': 'Thiết bị tìm thấy: {count}',
+
+  'range.button': 'Tìm trong dải IP',
+  'range.hint': 'Hỏi từng địa chỉ trên cổng 80 và 443 xem có thể là camera Wisenet không, kể cả trong mạng mà tìm kiếm tự động không tới được. Không đăng nhập. Tối đa 65536 địa chỉ riêng; 1000 địa chỉ mất khoảng một phút.',
+  'range.first': 'Địa chỉ IP đầu',
+  'range.last': 'Địa chỉ IP cuối',
+  'range.search': 'Tìm',
+  'range.invalid': 'Nhập dải tối đa 65536 địa chỉ IP riêng, địa chỉ nhỏ hơn trước',
+  'range.progress': 'Đã hỏi {done} trên {total} địa chỉ',
+  'range.result': 'Thiết bị có thể là camera: {count}. Đã có trong danh sách: {listed}.',
+  'range.choose': 'Thiết bị của hãng khác có thể trả lời giống vậy. Chỉ thêm thiết bị bạn biết: các chức năng khác sẽ đăng nhập vào thiết bị trong danh sách.',
+  'range.says': 'Trả lời của thiết bị',
+  'range.add': 'Thêm vào danh sách',
 };

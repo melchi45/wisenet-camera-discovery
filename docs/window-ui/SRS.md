@@ -193,6 +193,7 @@
 | 3.49 | 2026-12-30 | Youngho Kim | FR-4.12.1: Connect in Playback starts Play only when a start time is picked. FR-4.11: a waiting Play that the player refuses enables Play again (#138). |
 | 3.50 | 2026-12-30 | Youngho Kim | FR-2.18: the cameras of the multi-camera view can be chosen (ROADMAP F5). |
 | 3.51 | 2026-12-31 | Youngho Kim | Added FR-2.19: other ONVIF devices (ROADMAP F8). |
+| 3.52 | 2026-12-31 | Youngho Kim | Added FR-2.20: search of an IP range (ROADMAP F8). |
 
 ## Conventions
 
@@ -433,6 +434,17 @@
     Wisenet cameras, which must not go to another vendor's camera. No login, video or check here.
   - A device whose IP address is in the discovery list is left out: Wisenet cameras answer both searches.
   - A native host from before this version cannot do it; the section then asks to run `install-host` again.
+- **FR-2.20** (v3.52, extension only): **Search IP range** (`#discovery_ip_range` beside Add device, dialog `#ip_range_modal`) finds cameras in
+  networks that the discovery broadcast does not reach.
+  - First and last IPv4 address, private addresses only (10/8, 172.16/12, 192.168/16), at most 65536 (a /16). The last range is kept
+    (`localStorage` `wisenet-ip-range`). Only the user starts a search; it never repeats by itself.
+  - Each address is asked on ports 80 and 443, 64 at a time. On an open port the SUNAPI address for the device information is requested
+    **without an account**, HTTP first. A `401` with a Digest challenge makes the address a possible camera; the row shows the realm as text.
+  - An address without a device takes 3 s, so 1000 empty addresses take about 50 s and a /16 about 50 minutes. Progress is shown; Stop and
+    closing the dialog end every request (own native host process).
+  - **Nothing is ticked or added by itself**: another vendor's device can answer in the same way, and other functions sign in to listed
+    devices. Ticked ones become saved devices (FR-2.13). An address that the list has already is only counted.
+  - Not found: a camera on other ports, and one that does not ask for a login (for example without a password yet).
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

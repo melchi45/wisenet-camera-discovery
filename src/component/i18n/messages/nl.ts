@@ -447,4 +447,16 @@ export const nl: Record<MessageKey, string> = {
   'onvif.enabled': 'Ook zoeken naar camera\'s van andere merken (ONVIF)',
   'onvif.hint': 'Ze staan in een eigen lijst, met een link naar hun webpagina. Aanmelden, video en apparaten controleren werken alleen met Wisenet-camera\'s. Zoekt één keer per minuut.',
   'onvif.found': 'Gevonden apparaten: {count}',
+
+  'range.button': 'IP-bereik doorzoeken',
+  'range.hint': 'Vraagt elk adres op poort 80 en 443 of het een Wisenet-camera kan zijn, ook in netwerken die de automatische zoekactie niet bereikt. Zonder aanmelding. Maximaal 65536 privéadressen; 1000 duren ongeveer een minuut.',
+  'range.first': 'Eerste IP-adres',
+  'range.last': 'Laatste IP-adres',
+  'range.search': 'Zoeken',
+  'range.invalid': 'Voer een bereik van maximaal 65536 privé-IP-adressen in, het laagste eerst',
+  'range.progress': '{done} van {total} adressen gevraagd',
+  'range.result': 'Mogelijke camera\'s gevonden: {count}. Al in de lijst: {listed}.',
+  'range.choose': 'Apparaten van andere merken kunnen hetzelfde antwoorden. Voeg alleen apparaten toe die u kent: andere functies melden zich aan bij apparaten in de lijst.',
+  'range.says': 'Antwoord van het apparaat',
+  'range.add': 'Aan de lijst toevoegen',
 };

@@ -61,9 +61,10 @@ backup flow (`src/shared-v2/modules/backup.ts`) already covers, and the file for
 ### F8. Wider discovery
 
 Done, v1.5.12: ONVIF WS-Discovery in the extension, off by default, with other vendors' cameras in a list of their own (SRS FR-2.19).
-Not tested with real cameras yet.
+Done after v1.5.13: search of an IP range, up to a /16, for networks that the broadcast doesn't reach (SRS FR-2.20).
 
-Open: discovery across subnets by an IP range, where the broadcast doesn't reach. Undecided: how large a range, since each address is asked.
+Open: neither is tested with real cameras yet. The range search recognises a camera by its login demand on ports 80 and 443; check this on
+several models, and on one without a password yet.
 
 ### F9. UI languages, phase 2
 

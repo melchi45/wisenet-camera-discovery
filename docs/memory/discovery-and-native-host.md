@@ -762,3 +762,13 @@ ROADMAP F8, `src/nodejs/onvifDiscovery.ts`, SRS FR-2.19. The first plan was one 
 - **The address of the answer's sender counts, not `XAddrs`.** Any program on the network can answer; its text must not choose where a link goes.
 - One socket per network of the PC: the system sends a multicast to one network only, and a PC on site often has two.
 - Tests use the real multicast address. It loops back on the PC's own networks, so a fake camera on the same PC hears it.
+
+## IP range search: a login demand is not proof (2026-12-31)
+
+ROADMAP F8, `src/shared-v2/modules/ipRange.ts`, SRS FR-2.20.
+
+- **No SUNAPI answer without a login says "Wisenet".** A 401 with Digest at `/stw-cgi/system.cgi` is what every camera sends, but a device that
+  guards all its paths sends it too. So nothing is ticked by itself: the list's other actions would send the Wisenet account's digest there.
+- **HTTP is asked first, and a redirect counts as no answer**: a camera with HTTPS only redirects, and port 443 is asked next.
+- **The limit is a /16 at the owner's request** (first 256). It keeps a typing error like `10.0.0.1`-`11.0.0.1` from asking millions.
+- The progress line changes at most twice a second: it is a live region, and a /16 has 65536 answers.
