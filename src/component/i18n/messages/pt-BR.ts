@@ -426,4 +426,9 @@ export const ptBR: Record<MessageKey, string> = {
   'settings.notify.heading': 'Notificações',
   'settings.notify.enabled': 'Avisar quando uma câmera for adicionada, sumir ou mudar',
   'settings.notify.hint': 'Mostra uma notificação na área de trabalho enquanto o navegador está aberto e a busca automática está ligada, mesmo sem esta janela. Busca uma vez por minuto.',
+
+  'settings.checks.heading': 'Resultados da verificação para apps de IA',
+  'settings.checks.enabled': 'Permitir que apps de IA leiam os resultados da verificação',
+  'settings.checks.hint': 'O servidor MCP então fornece aos apps de IA o modelo, o firmware, o número de série, o armazenamento, a gravação e o relógio dos dispositivos que você verificar. Os dados vão para o provedor do app de IA. Sem contas e sem imagens. Ficam 30 dias neste computador; desativar os apaga.',
+  'settings.checks.notDeleted': 'Não foi possível apagar os resultados guardados: {message}',
 };

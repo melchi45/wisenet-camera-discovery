@@ -461,6 +461,12 @@ export const en = {
   'settings.notify.heading': 'Notifications',
   'settings.notify.enabled': 'Notify when a camera is added, disappears or changes',
   'settings.notify.hint': 'Shows a desktop notification while the browser runs and automatic discovery is on, also without this window. Searches once a minute.',
+
+  // Settings: check results for AI apps (extension only)
+  'settings.checks.heading': 'Check results for AI apps',
+  'settings.checks.enabled': 'Let AI apps read the results of Check devices',
+  'settings.checks.hint': 'The MCP server then gives AI apps the model, firmware, serial number, storage, recording setup and clock of the devices you check. They go to the provider of the AI app. No accounts and no pictures. Kept on this computer for 30 days; turning this off deletes them.',
+  'settings.checks.notDeleted': 'The kept results could not be deleted: {message}',
 } as const;
 
 export type MessageKey = keyof typeof en;

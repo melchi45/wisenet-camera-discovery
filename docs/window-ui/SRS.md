@@ -186,7 +186,8 @@
 | 3.42 | 2026-12-29 | Youngho Kim | FR-4.12.1, FR-2.15: a warning before an account is saved for a device without HTTPS, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-1). |
 | 3.43 | 2026-12-30 | Youngho Kim | FR-12.11: the section can also copy a command for Claude Code (ROADMAP F37, MCP-2), see `docs/local-ws-discovery-server/SRS.md` FR-4.7. |
 | 3.44 | 2026-12-30 | Youngho Kim | Added FR-5.6: no camera can stop the page. Real bug: a reload could hang while the 3×3 view was signing in. |
-| 3.45 | 2026-12-30 | Youngho Kim | Added FR-12.13: desktop notifications about changed cameras (ROADMAP F39). |
+| 3.45 | 2026-12-30 | Youngho Kim | Added FR-12.14: desktop notifications about changed cameras (ROADMAP F39). |
+| 3.46 | 2026-12-30 | Youngho Kim | Added FR-12.15: check results for AI apps (ROADMAP F37, MCP-3). The desktop notifications of v3.45 are FR-12.14: FR-12.13 is the event history. |
 
 ## Conventions
 
@@ -2075,7 +2076,11 @@
   `chrome.storage.session['localDiscoveryServerStatus']`, both owned by `background.ts`, which drives
   the server inside the native host. Controls, defaults and status values are specified in
   `docs/local-ws-discovery-server/SRS.md` FR-3/FR-4 -- this FR only fixes where the section lives.
-- **FR-12.13** (v3.45, extension only): **Notify when a camera is added, disappears or changes** (`#settings_notify_changes_enabled`, off by default,
+- **FR-12.15** (v3.46, extension only): **Check results for AI apps** (`#settings_share_checks_enabled`, off by default, `chrome.storage.local`
+  `shareDeviceChecks`). On, the devices that **Check devices** (FR-2.15) reads go to the native host after each check: name, IP and MAC address,
+  time, model, firmware, serial number, storage, recording setup and clock. Never the account or the snapshot. Its MCP server gives them to AI
+  apps (`docs/mcp-server.md`). Turning it off deletes them; when that fails, the section says so.
+- **FR-12.14** (v3.45, extension only): **Notify when a camera is added, disappears or changes** (`#settings_notify_changes_enabled`, off by default,
   `chrome.storage.local` `notifyDeviceChanges`). While the browser runs and automatic discovery is on, the native host searches once a minute and
   compares by MAC address, with the rules and the kept list of `docs/mcp-server.md` ("Changes of the cameras") but a file of its own,
   `last-devices-extension.json`. `background.ts` puts the changes of one search into one notification: four lines, then how many more. A click opens

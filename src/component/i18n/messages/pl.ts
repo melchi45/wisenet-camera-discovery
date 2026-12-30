@@ -426,4 +426,9 @@ export const pl: Record<MessageKey, string> = {
   'settings.notify.heading': 'Powiadomienia',
   'settings.notify.enabled': 'Powiadamiaj, gdy kamera zostanie dodana, zniknie lub się zmieni',
   'settings.notify.hint': 'Wyświetla powiadomienie na pulpicie, gdy przeglądarka działa i włączone jest automatyczne wyszukiwanie, także bez tego okna. Wyszukuje raz na minutę.',
+
+  'settings.checks.heading': 'Wyniki kontroli dla aplikacji AI',
+  'settings.checks.enabled': 'Pozwól aplikacjom AI czytać wyniki kontroli urządzeń',
+  'settings.checks.hint': 'Serwer MCP przekazuje wtedy aplikacjom AI model, firmware, numer seryjny, pamięć, ustawienia nagrywania i zegar sprawdzanych urządzeń. Dane trafiają do dostawcy aplikacji AI. Bez kont i bez obrazów. Są przechowywane na tym komputerze 30 dni; wyłączenie je usuwa.',
+  'settings.checks.notDeleted': 'Nie udało się usunąć zapisanych wyników: {message}',
 };

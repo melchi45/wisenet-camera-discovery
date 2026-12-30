@@ -161,7 +161,7 @@ test('earlier versions: handshake without a session, 202 for notifications, no G
   const ready = await request(port, { body: { jsonrpc: '2.0', method: 'notifications/initialized' } });
   assert.deepStrictEqual([ready.status, ready.text], [202, '']);
   const version = { 'MCP-Protocol-Version': '2025-11-25' };
-  assert.strictEqual((await rpc(port, 'tools/list', {}, version)).json.result.tools.length, 6);
+  assert.strictEqual((await rpc(port, 'tools/list', {}, version)).json.result.tools.length, 7);
   const unknown = await rpc(port, 'nothing', {}, version);
   assert.deepStrictEqual([unknown.status, unknown.json.error.code], [200, -32601]);
   assert.strictEqual((await rpc(port, 'tools/list', {}, { 'MCP-Protocol-Version': '1999-01-01' })).status, 400);

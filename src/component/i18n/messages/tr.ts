@@ -426,4 +426,9 @@ export const tr: Record<MessageKey, string> = {
   'settings.notify.heading': 'Bildirimler',
   'settings.notify.enabled': 'Kamera eklendiğinde, kaybolduğunda veya değiştiğinde bildir',
   'settings.notify.hint': 'Tarayıcı çalışırken ve otomatik arama açıkken, bu pencere olmadan da masaüstü bildirimi gösterir. Dakikada bir kez arar.',
+
+  'settings.checks.heading': 'Yapay zekâ uygulamaları için denetim sonuçları',
+  'settings.checks.enabled': 'Yapay zekâ uygulamalarının cihaz denetimi sonuçlarını okumasına izin ver',
+  'settings.checks.hint': 'MCP sunucusu, denetlediğiniz cihazların modelini, ürün yazılımını, seri numarasını, depolamasını, kayıt ayarını ve saatini yapay zekâ uygulamalarına verir. Bu bilgiler uygulamanın sağlayıcısına gider. Hesap ve resim yoktur. Bu bilgisayarda 30 gün saklanır; kapatınca silinir.',
+  'settings.checks.notDeleted': 'Saklanan sonuçlar silinemedi: {message}',
 };

@@ -57,6 +57,15 @@ export class NativeHttp {
       { username: String(message.username), password: String(message.password) }));
   }
 
+  /** For AI apps (docs/mcp-server.md MCP-3). */
+  saveChecks(checks: object[]): Promise<void> {
+    return this.send({ command: 'deviceChecksSave', checks }, 'deviceChecksDone', () => {});
+  }
+
+  clearChecks(): Promise<void> {
+    return this.send({ command: 'deviceChecksClear' }, 'deviceChecksDone', () => {});
+  }
+
   private send<T>(command: object, answerType: string, read: (message: any, parts: string[]) => T): Promise<T> {
     return new Promise((resolve, reject) => {
       const requestId = `deviceCheck-${++counter}`;

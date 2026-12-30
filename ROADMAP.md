@@ -203,7 +203,7 @@ server finds the token of the extension's local server by itself. The extension'
 the same over HTTP, at `/mcp` (MCP-1). Setup and limits:
 [docs/mcp-server.md](docs/mcp-server.md).
 
-Open: MCP-3 (the results of the last device check) and MCP-7 (a snapshot of a camera). They
+Open: MCP-7 (a snapshot of a camera). It
 are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
 [README.md](README.md#mcp-server-roadmap-planned).
 
@@ -231,7 +231,7 @@ another name, port, protocol, subnet mask, gateway or password state. An AI app 
 event `device.change` (MCP events extension, SEP-3415, beta). The Node.js server's webhook (F33) gets the same changes. Setup and
 limits: [docs/mcp-server.md](docs/mcp-server.md#changes-of-the-cameras). Changes from while
 nothing was watching are told too, from a list in a file. For people without an AI app the extension shows a
-desktop notification (SRS FR-12.13). Open:
+desktop notification (SRS FR-12.14). Open:
 
 - **Same serial number, another MAC address** (a replaced network board), and changed model or firmware. No discovery answer has them;
   the batch check (SRS FR-2.15) reads them after a login. Until then such a device is one "gone" and one "added".

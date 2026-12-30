@@ -9,6 +9,7 @@ import {
 } from './deviceCheck';
 import { setupDialog, type DialogController } from './dialog';
 import { csvFileName, downloadCsv } from './discoveryExport';
+import { shareChecks, type SharedCheck } from './checkSharingSettings';
 import { rememberDeviceDetails } from './installationReport';
 import { NativeHttp } from './nativeHttp';
 import { OldHostError, portsText, testNetwork, type NetworkResult } from './networkTest';
@@ -234,6 +235,7 @@ async function start(): Promise<void> {
     }
   }));
   const saving: Promise<unknown>[] = [];
+  const checked: SharedCheck[] = [];
 
   await checkDevices(
     [...accounts.keys()],
@@ -249,7 +251,9 @@ async function start(): Promise<void> {
         saving.push(savedAccounts.save(target.mac, { username, password }).then((saved) => { if (!saved) throw new Error(t('account.noMac')); }));
       }
       if (result.state === 'ok') {
-        const { model, firmware, serial, snapshot } = result.readings;
+        const { snapshot, ...readings } = result.readings;
+        const { model, firmware, serial } = readings;
+        checked.push({ name: target.name, ip: target.ip, mac: target.mac, checkedAt: new Date().toISOString(), readings });
         rememberDeviceDetails(target.ip, target.mac, {
           model, firmware, serial, ...(snapshot?.state === 'ok' ? { snapshot: snapshot.value } : {}),
         }); // FR-2.14
@@ -260,6 +264,7 @@ async function start(): Promise<void> {
     },
     input('device_check_snapshot').checked ? (target) => takeSnapshot(current.http, target, accounts.get(target)!.username, accounts.get(target)!.password) : undefined,
   );
+  await shareChecks(current.http, checked);
   current.http.close();
   const failed = (await Promise.allSettled(saving)).filter((outcome) => outcome.status === 'rejected');
   if (run !== current) return;

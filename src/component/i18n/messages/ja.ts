@@ -426,4 +426,9 @@ export const ja: Record<MessageKey, string> = {
   'settings.notify.heading': '通知',
   'settings.notify.enabled': 'カメラの追加、消失、変更を通知する',
   'settings.notify.hint': 'ブラウザーの実行中で自動検索がオンの間、このウィンドウがなくてもデスクトップ通知を表示します。1分に1回検索します。',
+
+  'settings.checks.heading': 'AI アプリ用の点検結果',
+  'settings.checks.enabled': 'AI アプリに機器点検の結果の読み取りを許可',
+  'settings.checks.hint': 'MCP サーバーが、点検した機器のモデル、ファームウェア、シリアル番号、ストレージ、録画設定、時計を AI アプリに渡します。データは AI アプリの提供元に送られます。アカウントと画像は含まれません。このコンピューターに30日間保存され、オフにすると削除されます。',
+  'settings.checks.notDeleted': '保存された結果を削除できませんでした: {message}',
 };

@@ -426,4 +426,9 @@ export const id: Record<MessageKey, string> = {
   'settings.notify.heading': 'Notifikasi',
   'settings.notify.enabled': 'Beri tahu saat kamera ditambahkan, hilang, atau berubah',
   'settings.notify.hint': 'Menampilkan notifikasi desktop selama browser berjalan dan pencarian otomatis aktif, juga tanpa jendela ini. Mencari sekali per menit.',
+
+  'settings.checks.heading': 'Hasil pemeriksaan untuk aplikasi AI',
+  'settings.checks.enabled': 'Izinkan aplikasi AI membaca hasil pemeriksaan perangkat',
+  'settings.checks.hint': 'Server MCP lalu memberi aplikasi AI model, firmware, nomor seri, penyimpanan, pengaturan perekaman, dan jam perangkat yang Anda periksa. Data ini sampai ke penyedia aplikasi AI. Tanpa akun dan tanpa gambar. Disimpan 30 hari di komputer ini; menonaktifkannya akan menghapusnya.',
+  'settings.checks.notDeleted': 'Hasil yang disimpan tidak dapat dihapus: {message}',
 };
