@@ -269,6 +269,7 @@ socket.send(packet, 0, packet.length, port, addr);
 // replied to a SCAN_EXT request with the extended field block present.
 socket.on('message', (msg, rinfo) => {
   const response = UdpResponse.parse(msg, rinfo);
+  // null: not a scan reply, or no valid addresses in it
   if (response && response.nMode === UdpResponse.NMODE.DEF_RES_SCAN_EXT) {
     console.log('confirmed extended scan response from', response.chIP);
   }

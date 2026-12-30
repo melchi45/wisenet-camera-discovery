@@ -11,7 +11,9 @@ anything else in this repo.
   wire format — `request.js` and `response.js` both build on it instead of
   keeping their own copies.
 - `request.js` — `UdpRequest`, builds a discovery request packet.
-- `response.js` — `UdpResponse`, parses a reply packet.
+- `response.js` — `UdpResponse`, parses a reply packet. `parse()` returns `null` for
+  another exchange, and for a packet without a valid IP address or with a MAC
+  field that is not a MAC address.
   `UdpResponse.prototype.toLegacyDeviceObject()` renames the raw §3.3
   field names to the shape this project's Chrome extension and Node.js
   consumers both expect (`chMac` not `chMAC`, `DDNSURL` not `chDDNS`, ...).
