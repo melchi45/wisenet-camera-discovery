@@ -422,4 +422,8 @@ export const zhTW: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': '複製用於將此 MCP 設定加入 Claude Code（適用於您的所有專案）的指令。更新到新資料夾後，請執行「claude mcp remove wisenet」並重新複製。',
   'settings.lds.mcpClaudeCopied': '已複製。請在終端機中執行，然後開啟新的 Claude Code 工作階段。',
   'settings.lds.mcpClaudeCopiedToken': '已複製。其中包含權杖。請在終端機中執行，然後開啟新的 Claude Code 工作階段。',
+
+  'settings.notify.heading': '通知',
+  'settings.notify.enabled': '攝影機新增、消失或變更時通知',
+  'settings.notify.hint': '在瀏覽器執行且自動搜尋開啟期間顯示桌面通知，不開啟此視窗也可以。每分鐘搜尋一次。',
 };

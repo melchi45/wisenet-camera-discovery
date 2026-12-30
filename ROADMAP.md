@@ -92,7 +92,7 @@ Open, needs a decision:
 ### F12. Background event alerts
 
 ONVIF event popups (window-ui SRS FR-12.9) show only while the window is open and playing that
-camera. Needs the `notifications` permission added back to `manifest.json` (removed as unused). Alert on
+camera. Alert on
 events (motion, fire detection, …) from chosen devices as desktop notifications, with the window
 closed. Undecided: how events are received in the background (the SUNAPI event subscription to use
 is not confirmed yet), and a limit on the number of devices.
@@ -230,11 +230,11 @@ Requested by the owner. Done: the MCP server watches the discovered devices, by 
 another name, port, protocol, subnet mask, gateway or password state. An AI app asks with the tool `list_changes`, or subscribes to the
 event `device.change` (MCP events extension, SEP-3415, beta). The Node.js server's webhook (F33) gets the same changes. Setup and
 limits: [docs/mcp-server.md](docs/mcp-server.md#changes-of-the-cameras). Changes from while
-nothing was watching are told too, from a list in a file. Open:
+nothing was watching are told too, from a list in a file. For people without an AI app the extension shows a
+desktop notification (SRS FR-12.13). Open:
 
 - **Same serial number, another MAC address** (a replaced network board), and changed model or firmware. No discovery answer has them;
   the batch check (SRS FR-2.15) reads them after a login. Until then such a device is one "gone" and one "added".
-- **A desktop notification of the extension**, for people without an AI app (with F12).
 - A check with real devices and with Claude Code's beta support for MCP events.
 
 Not planned: `notifications/resources/updated`. The tool and the events cover it, and few apps act on it.

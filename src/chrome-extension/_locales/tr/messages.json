@@ -4,5 +4,23 @@
   },
   "openWindow": {
     "message": "Wisenet IP Installer penceresini aç"
+  },
+  "notifyTitle": {
+    "message": "Kameralar değişti"
+  },
+  "notifyAdded": {
+    "message": "Yeni: $1"
+  },
+  "notifyGone": {
+    "message": "Yanıt yok: $1"
+  },
+  "notifyAddress": {
+    "message": "Yeni adres: $1, $2 → $3"
+  },
+  "notifyChanged": {
+    "message": "Değişti: $1"
+  },
+  "notifyMore": {
+    "message": "Ve $1 tane daha"
   }
 }

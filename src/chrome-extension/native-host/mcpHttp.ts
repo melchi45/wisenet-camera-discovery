@@ -38,7 +38,7 @@ export type HostDiscovery = {
 class HostDevices {
   private running: Promise<{ result: BroadcastResult; answers: WisenetDevice[] }> | null = null;
 
-  constructor(private readonly discovery: HostDiscovery, private readonly roundMs: number) {}
+  constructor(private readonly discovery: HostDiscovery, private readonly roundMs = ROUND_MS) {}
 
   async list(): Promise<FoundDevices> {
     return this.discovery.known().length > 0 ? this.found() : this.discover();
@@ -225,4 +225,4 @@ function createMcpHttp(discovery: HostDiscovery, version: string, roundMs = ROUN
   };
 }
 
-module.exports = { createMcpHttp };
+module.exports = { createMcpHttp, HostDevices };

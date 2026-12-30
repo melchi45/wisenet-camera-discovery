@@ -422,4 +422,8 @@ export const id: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': 'Menyalin perintah yang menambahkan pengaturan MCP ini ke Claude Code untuk semua proyek Anda. Setelah pembaruan ke folder baru, jalankan "claude mcp remove wisenet" lalu salin lagi.',
   'settings.lds.mcpClaudeCopied': 'Disalin. Jalankan di terminal, lalu buka sesi Claude Code baru.',
   'settings.lds.mcpClaudeCopiedToken': 'Disalin. Perintah ini berisi token. Jalankan di terminal, lalu buka sesi Claude Code baru.',
+
+  'settings.notify.heading': 'Notifikasi',
+  'settings.notify.enabled': 'Beri tahu saat kamera ditambahkan, hilang, atau berubah',
+  'settings.notify.hint': 'Menampilkan notifikasi desktop selama browser berjalan dan pencarian otomatis aktif, juga tanpa jendela ini. Mencari sekali per menit.',
 };

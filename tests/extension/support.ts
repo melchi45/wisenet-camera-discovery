@@ -25,6 +25,8 @@ export class FakeCamera {
   private socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
   requests = 0;
   ip = '192.168.77.10';
+  /** Instead of the one made from the address. */
+  mac = '';
   /** Set for a device that uses HTTPS. */
   httpsPort = 0;
 
@@ -40,7 +42,7 @@ export class FakeCamera {
     const packet = new UdpRequest({
       nMode: UdpResponse.NMODE.DEF_RES_SCAN_EXT,
       chIP: this.ip,
-      chMAC: '00:09:18:AA:BB:' + this.ip.split('.')[3].padStart(2, '0'),
+      chMAC: this.mac || '00:09:18:AA:BB:' + this.ip.split('.')[3].padStart(2, '0'),
       chDeviceName: 'XNV-TEST',
       nHttpMode: this.httpsPort ? 1 : 0,
       nHttpPort: 80,

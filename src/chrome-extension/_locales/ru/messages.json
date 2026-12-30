@@ -4,5 +4,23 @@
   },
   "openWindow": {
     "message": "Открыть окно Wisenet IP Installer"
+  },
+  "notifyTitle": {
+    "message": "Изменения камер"
+  },
+  "notifyAdded": {
+    "message": "Новая: $1"
+  },
+  "notifyGone": {
+    "message": "Нет ответа: $1"
+  },
+  "notifyAddress": {
+    "message": "Новый адрес: $1, $2 → $3"
+  },
+  "notifyChanged": {
+    "message": "Изменено: $1"
+  },
+  "notifyMore": {
+    "message": "И ещё $1"
   }
 }

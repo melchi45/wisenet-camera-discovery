@@ -422,4 +422,8 @@ export const uk: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': 'Копіює команду, яка додає ці налаштування MCP до Claude Code для всіх ваших проєктів. Після оновлення в нову папку виконайте «claude mcp remove wisenet» і скопіюйте її знову.',
   'settings.lds.mcpClaudeCopied': 'Скопійовано. Виконайте команду в терміналі, а потім відкрийте новий сеанс Claude Code.',
   'settings.lds.mcpClaudeCopiedToken': 'Скопійовано. Команда містить токен. Виконайте її в терміналі, а потім відкрийте новий сеанс Claude Code.',
+
+  'settings.notify.heading': 'Сповіщення',
+  'settings.notify.enabled': 'Сповіщати, коли камеру додано, вона зникла або змінилася',
+  'settings.notify.hint': 'Показує сповіщення на робочому столі, поки працює браузер і ввімкнено автоматичний пошук, навіть без цього вікна. Шукає раз на хвилину.',
 };

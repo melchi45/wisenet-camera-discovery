@@ -47,6 +47,8 @@
 //     discovery server on ws://127.0.0.1:<port>/discover -- see the
 //     "Local WebSocket discovery server" section below and
 //     docs/local-ws-discovery-server/ at the repo root.
+//   { command: "changeWatchStart" } / { command: "changeWatchStop" }
+//     tells changed devices, see startChangeWatch()
 //   { command: "discoveryServerStop" }
 //     stops it and disconnects every client.
 //
@@ -71,6 +73,7 @@
 //                                                    starts this program as an MCP server, and its
 //                                                    `path` is that of the MCP server over HTTP;
 //                                                    `tokenFile`: the program finds the token itself
+//   { type: "deviceChange", change }                 as in the MCP tool list_changes
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
 //                                                    (e.g. code "EADDRINUSE")
@@ -147,8 +150,12 @@ const { UdpResponse } = require('../../sunapi/response');
 const { isOutsideLocalSubnets } = require('../../sunapi/localSubnet');
 const { UdpRequest, NMODE } = require('../../sunapi/request');
 const { encryptAccount, decryptAccount } = require('./accountVault');
-const { createMcpHttp } = require('./mcpHttp');
-const { writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
+const path = require('path');
+const { createMcpHttp, HostDevices } = require('./mcpHttp');
+const { McpWatch } = require('../../nodejs/mcpWatch');
+const { lastDevicesFile } = require('../../nodejs/lastDevices');
+const { forModel } = require('../../nodejs/mcpDevices');
+const { dataFolder, writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
 const { isPrivateAddress, probePort } = require('../../nodejs/portTest');
 
 // §3.4.1 "Request" — nMode = DEF_REQ_SCAN_EXT (6), the spec-documented
@@ -842,6 +849,36 @@ function onDiscoveryClient(state: DiscoveryServerState, ws: DiscoveryClient) {
   knownDiscoveredDevices.forEach((device) => sendToDiscoveryClient(ws, { type: 'device', device }));
 }
 
+/** This process's discovery, for mcpHttp.ts and the watch below. */
+const discoveryForWatch = {
+  known: () => [...knownDiscoveredDevices.values()],
+  broadcast: broadcastForClient,
+  onDevice: (listener: (device: any) => void) => {
+    deviceListeners.add(listener);
+    return () => { deviceListeners.delete(listener); };
+  },
+};
+
+// Desktop notifications of the extension (ROADMAP F39, window-ui SRS FR-12.13):
+// background.ts asks for the watch and shows what it tells. With a list of its
+// own, so that an AI app that asked before does not take changes away.
+let changeWatch: import('../../nodejs/mcpWatch').Watch | null = null;
+
+function stopChangeWatch() {
+  changeWatch?.stop();
+  changeWatch = null;
+}
+
+function startChangeWatch() {
+  if (changeWatch !== null) return;
+  const devices = new HostDevices(discoveryForWatch);
+  const store = lastDevicesFile(path.join(dataFolder(), 'last-devices-extension.json'));
+  const watch: import('../../nodejs/mcpWatch').Watch = new McpWatch(() => devices.scan(), forModel, { store });
+  watch.subscribe(({ id: _id, ...change }) => { if (changeWatch === watch) sendMessage({ type: 'deviceChange', change }); });
+  changeWatch = watch;
+  watch.start();
+}
+
 function stopDiscoveryServer(notify: boolean) {
   const state = discoveryServer;
   if (state === null) {
@@ -889,14 +926,7 @@ function startDiscoveryServer(message: HostMessage) {
       .filter((origin: string) => typeof origin === 'string' && origin.trim() !== '')
       .map(normalizeOrigin),
     token: typeof message.token === 'string' ? message.token : '',
-    mcp: createMcpHttp({
-      known: () => [...knownDiscoveredDevices.values()],
-      broadcast: broadcastForClient,
-      onDevice: (listener: (device: any) => void) => {
-        deviceListeners.add(listener);
-        return () => { deviceListeners.delete(listener); };
-      },
-    }, HOST_VERSION),
+    mcp: createMcpHttp(discoveryForWatch, HOST_VERSION),
     written: null,
   };
   discoveryServer = state;
@@ -988,6 +1018,12 @@ function handleMessage(message: HostMessage) {
       break;
     case 'wsClose':
       handleWsClose(message);
+      break;
+    case 'changeWatchStart':
+      startChangeWatch();
+      break;
+    case 'changeWatchStop':
+      stopChangeWatch();
       break;
     case 'discoveryServerStart':
       startDiscoveryServer(message);

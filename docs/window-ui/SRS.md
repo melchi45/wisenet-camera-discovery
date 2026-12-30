@@ -186,6 +186,7 @@
 | 3.42 | 2026-12-29 | Youngho Kim | FR-4.12.1, FR-2.15: a warning before an account is saved for a device without HTTPS, extension only ([`docs/saved-accounts/`](../saved-accounts/SRS.md) FR-1). |
 | 3.43 | 2026-12-30 | Youngho Kim | FR-12.11: the section can also copy a command for Claude Code (ROADMAP F37, MCP-2), see `docs/local-ws-discovery-server/SRS.md` FR-4.7. |
 | 3.44 | 2026-12-30 | Youngho Kim | Added FR-5.6: no camera can stop the page. Real bug: a reload could hang while the 3×3 view was signing in. |
+| 3.45 | 2026-12-30 | Youngho Kim | Added FR-12.13: desktop notifications about changed cameras (ROADMAP F39). |
 
 ## Conventions
 
@@ -2074,6 +2075,11 @@
   `chrome.storage.session['localDiscoveryServerStatus']`, both owned by `background.ts`, which drives
   the server inside the native host. Controls, defaults and status values are specified in
   `docs/local-ws-discovery-server/SRS.md` FR-3/FR-4 -- this FR only fixes where the section lives.
+- **FR-12.13** (v3.45, extension only): **Notify when a camera is added, disappears or changes** (`#settings_notify_changes_enabled`, off by default,
+  `chrome.storage.local` `notifyDeviceChanges`). While the browser runs and automatic discovery is on, the native host searches once a minute and
+  compares by MAC address, with the rules and the kept list of `docs/mcp-server.md` ("Changes of the cameras") but a file of its own,
+  `last-devices-extension.json`. `background.ts` puts the changes of one search into one notification: four lines, then how many more. A click opens
+  this window. The text is in the browser's language (`_locales/`).
 - **FR-12.12** (`src/shared-v2/`-only, extension only, v3.14): **Open the window when the browser
   starts.** `modules/startupWindowSettings.ts` appends `#settings_startup_window` ("Browser startup")
   to `#settings_form`, before FR-12.11's section, only when `IS_EXTENSION`; the nodejs page never

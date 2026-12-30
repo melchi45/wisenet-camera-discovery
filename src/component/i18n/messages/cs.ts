@@ -422,4 +422,8 @@ export const cs: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': 'Zkopíruje příkaz, který přidá toto nastavení MCP do Claude Code pro všechny vaše projekty. Po aktualizaci do nové složky spusťte „claude mcp remove wisenet“ a zkopírujte jej znovu.',
   'settings.lds.mcpClaudeCopied': 'Zkopírováno. Spusťte příkaz v terminálu a potom otevřete novou relaci Claude Code.',
   'settings.lds.mcpClaudeCopiedToken': 'Zkopírováno. Obsahuje token. Spusťte příkaz v terminálu a potom otevřete novou relaci Claude Code.',
+
+  'settings.notify.heading': 'Oznámení',
+  'settings.notify.enabled': 'Upozornit, když kamera přibude, zmizí nebo se změní',
+  'settings.notify.hint': 'Zobrazí oznámení na ploše, když běží prohlížeč a je zapnuté automatické vyhledávání, i bez tohoto okna. Hledá jednou za minutu.',
 };

@@ -422,4 +422,8 @@ export const tr: Record<MessageKey, string> = {
   'settings.lds.mcpClaudeHint': 'Bu MCP ayarlarını tüm projeleriniz için Claude Code\'a ekleyen komutu kopyalar. Yeni bir klasöre güncelledikten sonra "claude mcp remove wisenet" komutunu çalıştırın ve yeniden kopyalayın.',
   'settings.lds.mcpClaudeCopied': 'Kopyalandı. Bir terminalde çalıştırın, ardından yeni bir Claude Code oturumu açın.',
   'settings.lds.mcpClaudeCopiedToken': 'Kopyalandı. Belirteci içerir. Bir terminalde çalıştırın, ardından yeni bir Claude Code oturumu açın.',
+
+  'settings.notify.heading': 'Bildirimler',
+  'settings.notify.enabled': 'Kamera eklendiğinde, kaybolduğunda veya değiştiğinde bildir',
+  'settings.notify.hint': 'Tarayıcı çalışırken ve otomatik arama açıkken, bu pencere olmadan da masaüstü bildirimi gösterir. Dakikada bir kez arar.',
 };
