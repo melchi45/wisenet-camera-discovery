@@ -702,3 +702,14 @@ ROADMAP F39, `src/nodejs/lastDevices.ts`, `DeviceChanges.restore()`.
   none did in the first three rounds, nothing is told.
 - The price: with a single camera that is gone, nothing is told either.
 - An empty round is never written, or one failed start would lose the list.
+
+## Snapshots for AI apps: why the AI app cannot take one (2026-12-30)
+
+ROADMAP F37 (MCP-7), `src/nodejs/deviceSnapshots.ts`, SRS FR-12.16.
+
+- **A live snapshot tool would need a login**, so the MCP server would have to reach the saved accounts. An AI app, or a text that it read,
+  could then look through any camera. So a person takes the picture in Check devices, and the server only hands it out.
+- **Two steps, on purpose.** Pictures leave the computer, and Snapshot is also ticked for the installation report. With the setting alone,
+  each report would share its pictures. "For AI apps" is therefore never ticked by itself.
+- One file per device, and one message per picture: a native message to the host has a size limit, and one file for hundreds of pictures
+  would be rewritten for each.

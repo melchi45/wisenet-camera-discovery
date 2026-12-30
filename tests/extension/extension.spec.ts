@@ -362,6 +362,48 @@ test('TC-EXT-8: "Check devices" reads several devices through the native host', 
     await expect(page.locator('#settings_share_checks_enabled')).toBeChecked();
     await page.locator('#settings_share_checks_enabled').uncheck();
     await expect.poll(() => fs.existsSync(file)).toBe(false);
+
+    // FR-12.16: pictures need their own setting, and a tick for each check.
+    const folder = path.join(path.dirname(file), 'snapshots');
+    const pictures = (): string[] => (fs.existsSync(folder) ? fs.readdirSync(folder) : []);
+    const forAi = page.locator('#device_check_snapshot_ai');
+    const checkOne = async (share: boolean): Promise<void> => {
+      await page.reload();
+      await page.locator('#discovery_check').click();
+      await row('CHECK-1').locator('input').check();
+      await page.locator('#device_check_password').fill('test-password');
+      await page.locator('#device_check_snapshot').check();
+      if (share) await forAi.check();
+      await page.locator('#device_check_start').click();
+      await expect(row('CHECK-1').locator('td').nth(11).locator('img')).toBeVisible();
+      await expect(page.locator('#device_check_stop')).toBeDisabled(); // the run is over, with what it shares
+    };
+    expect(pictures()).toEqual([]);
+    await checkOne(false);
+    await expect(forAi).toBeHidden();
+    await page.keyboard.press('Escape');
+    await openSettings(page);
+    await page.locator('#settings_share_snapshots_enabled').check();
+    await checkOne(false);
+    await expect(forAi).toBeVisible();
+    await expect(forAi).not.toBeChecked();
+    expect(pictures()).toEqual([]);
+    await checkOne(true);
+    await expect(page.locator('#device_check_message')).toHaveText('');
+    expect(pictures()).toHaveLength(1);
+    const picture = fs.readFileSync(path.join(folder, pictures()[0]), 'utf8');
+    expect(Object.keys(JSON.parse(picture)).sort()).toEqual(['ip', 'jpeg', 'mac', 'name', 'takenAt']);
+    expect(picture).not.toMatch(/test-password|admin/);
+    expect(fs.existsSync(file)).toBe(false); // the results have a setting of their own
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-dialog.png' });
+    await page.keyboard.press('Escape');
+    await page.locator('#discovery_check').click();
+    await expect(forAi).not.toBeChecked();
+    await page.keyboard.press('Escape');
+    await openSettings(page);
+    if (process.env.SHOT) { await page.locator('#settings_share_checks').scrollIntoViewIfNeeded(); await page.locator('#settings_share_checks').screenshot({ path: process.env.SHOT + '-settings.png' }); }
+    await page.locator('#settings_share_snapshots_enabled').uncheck();
+    await expect.poll(() => fs.existsSync(folder)).toBe(false);
     await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));
     await page.close();
   } finally {

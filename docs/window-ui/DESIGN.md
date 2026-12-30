@@ -189,6 +189,7 @@
 | 2.72 | 2026-12-30 | Youngho Kim | SRS.md v3.45: new `modules/changeNotificationSettings.ts`. |
 | 2.73 | 2026-12-30 | Youngho Kim | SRS.md v3.46: new `modules/checkSharingSettings.ts`; `deviceCheckDialog.ts` hands it the results after a check. |
 | 2.74 | 2026-12-30 | Youngho Kim | SRS.md v3.47 FR-7.10 (6): `whenDeviceZoneKnown()` in `playbackTimeZone.ts`; `settleSunapiInit()` runs the waiting search. |
+| 2.75 | 2026-12-30 | Youngho Kim | SRS.md v3.48: `checkSharingSettings.ts` has two settings, each with its own kept data; `deviceCheckDialog.ts` shares pictures ticked with "For AI apps". |
 
 ## `src/shared-v2/` module structure
 

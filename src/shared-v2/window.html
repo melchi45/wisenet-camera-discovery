@@ -864,6 +864,8 @@
           <input type="text" id="device_check_user" value="admin" maxlength="100" required placeholder="User" aria-label="User" data-i18n-placeholder="connection.user" data-i18n-aria-label="connection.user">
           <input type="password" id="device_check_password" maxlength="100" required autocomplete="new-password" placeholder="Password" aria-label="Password" data-i18n-placeholder="connection.password" data-i18n-aria-label="connection.password">
           <label title="Also take a picture from every selected device. The installation report then shows it." data-i18n-title="check.snapshotTitle"><input type="checkbox" id="device_check_snapshot"> <span data-i18n="check.snapshot">Snapshot</span></label>
+          <!-- FR-12.16: shown only with the setting on; not ticked again by itself. -->
+          <label id="device_check_snapshot_ai_label" title="AI apps can see these pictures for 24 hours. The pictures go to the provider of the AI app." data-i18n-title="check.snapshotAiTitle" hidden><input type="checkbox" id="device_check_snapshot_ai"> <span data-i18n="check.snapshotAi">For AI apps</span></label>
           <button type="submit" id="device_check_start" data-i18n="check.start">Check</button>
           <!-- docs/saved-accounts/ -->
           <label class="account-remember"><input type="checkbox" id="device_check_remember"><span data-i18n="account.remember">Remember the account</span></label>

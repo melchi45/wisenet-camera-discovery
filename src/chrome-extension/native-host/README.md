@@ -233,6 +233,7 @@ Extension → host:
 | `{ "command": "wsClose", "connectionId" }` | closes the connection |
 | `{ "command": "discoveryServerStart", "port": 47711, "allowedOrigins": [...], "token": "..." }` | starts (or restarts) the opt-in local WebSocket discovery server on `ws://127.0.0.1:<port>/discover`. Browser clients need an allowed `Origin`; clients without one need `?token=`. Full spec: [`../../../docs/local-ws-discovery-server/SRS.md`](../../../docs/local-ws-discovery-server/SRS.md). |
 | `{ "command": "deviceChecksSave", "requestId", "checks" }` / `{ "command": "deviceChecksClear", "requestId" }` | keeps or deletes the results of "Check devices" for AI apps; answered with `deviceChecksDone` or `deviceChecksError` |
+| `{ "command": "deviceSnapshotSave", "requestId", "snapshot" }` / `{ "command": "deviceSnapshotsClear", "requestId" }` | keeps one picture of a device, or deletes all, for AI apps; same answers as above |
 | `{ "command": "changeWatchStart" }` / `{ "command": "changeWatchStop" }` | searches once a minute and tells changed devices, for the extension's desktop notifications |
 | `{ "command": "discoveryServerStop" }` | stops it and closes every client |
 

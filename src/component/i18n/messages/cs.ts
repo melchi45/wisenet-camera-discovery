@@ -431,4 +431,11 @@ export const cs: Record<MessageKey, string> = {
   'settings.checks.enabled': 'Povolit aplikacím AI číst výsledky kontroly zařízení',
   'settings.checks.hint': 'Server MCP pak aplikacím AI předá model, firmware, sériové číslo, úložiště, nastavení záznamu a hodiny zařízení, která zkontrolujete. Údaje se dostanou k poskytovateli aplikace AI. Žádné účty ani obrázky. V tomto počítači se uchovávají 30 dní; vypnutím se smažou.',
   'settings.checks.notDeleted': 'Uložené výsledky se nepodařilo smazat: {message}',
+
+  'settings.snapshots.enabled': 'Povolit aplikacím AI zobrazit snímky',
+  'settings.snapshots.hint': 'V okně Zkontrolovat zařízení se pak vedle volby Snímek objeví „Pro aplikace AI“. Aplikace AI dostanou jen snímky pořízené s touto volbou, zmenšené a na 24 hodin. Snímky putují k poskytovateli aplikace AI. Vypnutím se smažou.',
+  'settings.snapshots.notDeleted': 'Uložené snímky se nepodařilo smazat: {message}',
+  'check.snapshotAi': 'Pro aplikace AI',
+  'check.snapshotAiTitle': 'Aplikace AI mohou tyto snímky vidět 24 hodin. Snímky putují k poskytovateli aplikace AI.',
+  'check.snapshotAiFailed': 'Snímky se nepodařilo uložit pro aplikace AI: {message}',
 };

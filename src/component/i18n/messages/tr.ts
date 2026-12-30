@@ -431,4 +431,11 @@ export const tr: Record<MessageKey, string> = {
   'settings.checks.enabled': 'Yapay zekâ uygulamalarının cihaz denetimi sonuçlarını okumasına izin ver',
   'settings.checks.hint': 'MCP sunucusu, denetlediğiniz cihazların modelini, ürün yazılımını, seri numarasını, depolamasını, kayıt ayarını ve saatini yapay zekâ uygulamalarına verir. Bu bilgiler uygulamanın sağlayıcısına gider. Hesap ve resim yoktur. Bu bilgisayarda 30 gün saklanır; kapatınca silinir.',
   'settings.checks.notDeleted': 'Saklanan sonuçlar silinemedi: {message}',
+
+  'settings.snapshots.enabled': 'Yapay zekâ uygulamalarının anlık görüntüleri görmesine izin ver',
+  'settings.snapshots.hint': 'Açıkken "Cihazları denetle" penceresinde Anlık görüntü seçeneğinin yanında "Yapay zekâ uygulamaları için" görünür. Yapay zekâ uygulamaları yalnızca bu seçenek işaretliyken alınan görüntüleri, küçültülmüş olarak ve 24 saat boyunca alır. Görüntüler yapay zekâ uygulamasının sağlayıcısına gider. Kapatmak onları siler.',
+  'settings.snapshots.notDeleted': 'Saklanan anlık görüntüler silinemedi: {message}',
+  'check.snapshotAi': 'Yapay zekâ uygulamaları için',
+  'check.snapshotAiTitle': 'Yapay zekâ uygulamaları bu görüntüleri 24 saat boyunca görebilir. Görüntüler yapay zekâ uygulamasının sağlayıcısına gider.',
+  'check.snapshotAiFailed': 'Anlık görüntüler yapay zekâ uygulamaları için saklanamadı: {message}',
 };

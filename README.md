@@ -558,7 +558,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 
 ### MCP server roadmap (planned)
 
-The steps of F37. The open ones are proposed, not scheduled; all stay read-only. Details:
+The steps of F37. All are done, and all are read-only. Details:
 [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned).
 
 | ID | Item | Undecided | Status |
@@ -569,7 +569,7 @@ The steps of F37. The open ones are proposed, not scheduled; all stay read-only.
 | [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, v1.5.4, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
 | [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | — | ✅ Done, v1.5.4, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
 | [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | — | ✅ Done, v1.5.5, tool `test_connection` ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
-| [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first | Whether it should exist: pictures go to the AI provider | Proposed |
+| [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first: only pictures that the user took and shared | — | ✅ Done, after v1.5.6, tool `get_snapshot` ([PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)) |
 
 # Main GUI
 Click the extension's toolbar icon to open the installer window. The discovery list fills in as

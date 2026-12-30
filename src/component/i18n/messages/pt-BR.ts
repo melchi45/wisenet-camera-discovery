@@ -431,4 +431,11 @@ export const ptBR: Record<MessageKey, string> = {
   'settings.checks.enabled': 'Permitir que apps de IA leiam os resultados da verificação',
   'settings.checks.hint': 'O servidor MCP então fornece aos apps de IA o modelo, o firmware, o número de série, o armazenamento, a gravação e o relógio dos dispositivos que você verificar. Os dados vão para o provedor do app de IA. Sem contas e sem imagens. Ficam 30 dias neste computador; desativar os apaga.',
   'settings.checks.notDeleted': 'Não foi possível apagar os resultados guardados: {message}',
+
+  'settings.snapshots.enabled': 'Permitir que apps de IA vejam os instantâneos',
+  'settings.snapshots.hint': '"Verificar dispositivos" passa a ter "Para apps de IA" ao lado de Instantâneo. Os apps de IA recebem apenas as imagens capturadas com essa opção marcada, reduzidas e por 24 horas. As imagens vão para o provedor do app de IA. Desativar apaga as imagens.',
+  'settings.snapshots.notDeleted': 'Não foi possível apagar os instantâneos guardados: {message}',
+  'check.snapshotAi': 'Para apps de IA',
+  'check.snapshotAiTitle': 'Os apps de IA podem ver estas imagens por 24 horas. As imagens vão para o provedor do app de IA.',
+  'check.snapshotAiFailed': 'Não foi possível guardar os instantâneos para os apps de IA: {message}',
 };

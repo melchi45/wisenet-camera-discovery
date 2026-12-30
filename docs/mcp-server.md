@@ -12,6 +12,7 @@ An AI app such as Claude can ask which Wisenet cameras are on your network. It d
 - [Problems in the list](#problems-in-the-list)
 - [Test a connection](#test-a-connection)
 - [Results of the last device check](#results-of-the-last-device-check)
+- [Snapshot of a camera](#snapshot-of-a-camera)
 - [Changes of the cameras](#changes-of-the-cameras)
 - [Where the list comes from](#where-the-list-comes-from)
 - [Settings](#settings)
@@ -166,6 +167,7 @@ All are marked as read-only for the AI app.
 | `find_problems` | none | Searches again and checks the devices that answer. See [below](#problems-in-the-list). From v1.5.4. |
 | `test_connection` | `address`: the full IP or MAC address | Tests the ports of one discovered device. See [below](#test-a-connection). From v1.5.5. |
 | `list_device_checks` | `search` (optional): part of a name, model, IP or MAC address | Results of the last **Check devices** in the extension. See [below](#results-of-the-last-device-check). From v1.5.6. |
+| `get_snapshot` | `address` (optional): the full IP or MAC address | The picture of a camera that you shared; without `address`, which cameras have one. See [below](#snapshot-of-a-camera). After v1.5.6. |
 | `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
@@ -198,7 +200,7 @@ A list looks like this (example values):
 - `get_device` returns `source`, `note` and one `device`.
 
 **Not included**: model, firmware, storage and recording setup. Reading them needs a login to the camera, and this server never logs in;
-`list_device_checks` has them from a check that you made yourself. There are no pictures.
+`list_device_checks` has them from a check that you made yourself, and `get_snapshot` has the pictures that you shared.
 
 ## Problems in the list
 
@@ -238,6 +240,18 @@ yourself. `list_device_checks` gives each device that was read, newest first:
 - They are from the time of the check, not from now. An AI app cannot start a check.
 - One result per device, for 30 days, in `WisenetIPInstaller/device-checks.json` in your own data folder. No account and no picture.
   Turning the setting off deletes the file.
+
+## Snapshot of a camera
+
+After v1.5.6. **The pictures go to the provider of the AI app**, so nothing is shared until you do both:
+
+1. In the extension, ⚙️ → **Check results for AI apps** → **Let AI apps see snapshots**. Off at first.
+2. In **Check devices**, select the cameras and tick **Snapshot** and **For AI apps**. The second one is off again each time you open the dialog.
+
+- An AI app gets the picture of that check with its time (`takenAt`). It cannot take a new one, and there is no live video.
+- JPEG, at most 480 pixels wide. One per device, given out for 24 hours. No channel is asked for, so a device with several normally sends its first.
+- Kept in `WisenetIPInstaller/snapshots/` in your own data folder, readable only by you. Older ones are deleted the next time the browser's
+  native host starts or an AI app asks. Turning the setting off deletes all at once. What an AI app has received already stays with its provider.
 
 ## Changes of the cameras
 
@@ -299,7 +313,8 @@ Environment variables, set where the program is registered, are used instead of 
 ## Security and privacy
 
 - **What the AI app reads goes to its AI provider**: names, IP and MAC addresses, ports, and whether a password is set. With **Check results
-  for AI apps** on, also model, firmware, serial number, storage, recording setup and clock.
+  for AI apps** on, also model, firmware, serial number, storage, recording setup and clock. Pictures only when you
+  [share them](#snapshot-of-a-camera).
 - It cannot change a camera, and it never gives out a password. The answers of the cameras have a password field; it is left out.
   [Saved accounts](saved-accounts/) cannot be reached from here.
 - The program opens no port. The address is part of the extension's local server, which is off until you turn it on and listens only on
@@ -309,7 +324,7 @@ Environment variables, set where the program is registered, are used instead of 
   Programs that run as you can read it; web pages cannot. Do not commit it, and do not paste it into a chat. **Regenerate** in
   ⚙️ Settings makes the old one useless.
 - Anyone on the network can choose a device's name. Control characters are removed, texts are cut at 200 characters, and the AI app
-  is told to treat names as data, not as instructions.
+  is told to treat names, and text in a picture, as data, not as instructions. That is a request to the AI app, not a guarantee.
 
 ## Troubleshooting
 
@@ -326,7 +341,7 @@ Environment variables, set where the program is registered, are used instead of 
 
 ## Roadmap (planned)
 
-These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). MCP-7 is open and proposed, not scheduled; the others are done. The order is the suggested priority. IDs are not reused; the table in
+These are steps of [F37](../ROADMAP.md#f37-mcp-server-for-the-discovered-cameras). All are done. IDs are not reused; the table in
 [README.md](../README.md#mcp-server-roadmap-planned) has the same items, so change both together.
 
 Rules for every step: it stays read-only, no password goes to the AI app, and stdio keeps working.
@@ -360,9 +375,8 @@ is open, such as changes from while the server did not run.
 
 ### MCP-7. Snapshot of a camera
 
-A small picture, so the AI app can say what a camera shows. It would send pictures of the site to the AI provider and needs a login,
-so it must be off at first and allowed per device. Undecided: whether it should exist at all; [saved accounts](saved-accounts/) are
-closed to the MCP server on purpose.
+**Done**: the tool `get_snapshot`, see [Snapshot of a camera](#snapshot-of-a-camera). The server still never logs in, and
+[saved accounts](saved-accounts/) stay closed to it: it only has pictures that a person took and shared.
 
 ### Not planned
 
@@ -373,7 +387,7 @@ lead an AI app to a change. This can be discussed again when F1 has a confirmati
 
 - Code: [`src/nodejs/mcpServer.ts`](../src/nodejs/mcpServer.ts) (protocol and tools),
   [`mcpDevices.ts`](../src/nodejs/mcpDevices.ts) (where the devices come from), [`mcpWatch.ts`](../src/nodejs/mcpWatch.ts) (their
-  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`), [`portTest.ts`](../src/nodejs/portTest.ts) (`test_connection`), [`deviceChecks.ts`](../src/nodejs/deviceChecks.ts) (`list_device_checks`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). HTTP:
+  changes), [`listProblems.ts`](../src/nodejs/listProblems.ts) (`find_problems`), [`portTest.ts`](../src/nodejs/portTest.ts) (`test_connection`), [`deviceChecks.ts`](../src/nodejs/deviceChecks.ts) (`list_device_checks`), [`deviceSnapshots.ts`](../src/nodejs/deviceSnapshots.ts) (`get_snapshot`) and [`mcpEvents.ts`](../src/nodejs/mcpEvents.ts) (the events extension). HTTP:
   [`mcpHttp.ts`](../src/chrome-extension/native-host/mcpHttp.ts), in the native host only. Started from
   [`wisenet-udp-host.ts`](../src/chrome-extension/native-host/wisenet-udp-host.ts) and [`cli.ts`](../src/nodejs/cli.ts).
 - Protocol versions: 2026-07-28 (metadata in each request), and the `initialize` handshake of 2025-11-25, 2025-06-18, 2025-03-26 and

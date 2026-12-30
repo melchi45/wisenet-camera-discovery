@@ -203,8 +203,7 @@ server finds the token of the extension's local server by itself. The extension'
 the same over HTTP, at `/mcp` (MCP-1). Setup and limits:
 [docs/mcp-server.md](docs/mcp-server.md).
 
-Open: MCP-7 (a snapshot of a camera). It
-are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
+All proposed steps (MCP-1 to MCP-7) are done. They are described in [docs/mcp-server.md](docs/mcp-server.md#roadmap-planned), with a table in
 [README.md](README.md#mcp-server-roadmap-planned).
 
 ### F38. Multi-channel playback

@@ -431,4 +431,11 @@ export const ja: Record<MessageKey, string> = {
   'settings.checks.enabled': 'AI アプリに機器点検の結果の読み取りを許可',
   'settings.checks.hint': 'MCP サーバーが、点検した機器のモデル、ファームウェア、シリアル番号、ストレージ、録画設定、時計を AI アプリに渡します。データは AI アプリの提供元に送られます。アカウントと画像は含まれません。このコンピューターに30日間保存され、オフにすると削除されます。',
   'settings.checks.notDeleted': '保存された結果を削除できませんでした: {message}',
+
+  'settings.snapshots.enabled': 'AI アプリにスナップショットの表示を許可',
+  'settings.snapshots.hint': 'オンにすると、「デバイス点検」のスナップショットの横に「AI アプリ用」が表示されます。AI アプリに渡されるのは、これにチェックを入れて撮影した画像だけで、縮小され、24時間に限られます。画像は AI アプリの提供元に送られます。オフにすると削除されます。',
+  'settings.snapshots.notDeleted': '保存されたスナップショットを削除できませんでした: {message}',
+  'check.snapshotAi': 'AI アプリ用',
+  'check.snapshotAiTitle': 'AI アプリはこれらの画像を24時間見ることができます。画像は AI アプリの提供元に送られます。',
+  'check.snapshotAiFailed': 'AI アプリ用のスナップショットを保存できませんでした: {message}',
 };

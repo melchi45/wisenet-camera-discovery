@@ -431,4 +431,11 @@ export const pl: Record<MessageKey, string> = {
   'settings.checks.enabled': 'Pozwól aplikacjom AI czytać wyniki kontroli urządzeń',
   'settings.checks.hint': 'Serwer MCP przekazuje wtedy aplikacjom AI model, firmware, numer seryjny, pamięć, ustawienia nagrywania i zegar sprawdzanych urządzeń. Dane trafiają do dostawcy aplikacji AI. Bez kont i bez obrazów. Są przechowywane na tym komputerze 30 dni; wyłączenie je usuwa.',
   'settings.checks.notDeleted': 'Nie udało się usunąć zapisanych wyników: {message}',
+
+  'settings.snapshots.enabled': 'Pozwól aplikacjom AI oglądać migawki',
+  'settings.snapshots.hint': 'W oknie „Sprawdź urządzenia” obok opcji Migawka pojawi się wtedy „Dla aplikacji AI”. Aplikacje AI dostają tylko obrazy wykonane z tą zaznaczoną opcją, pomniejszone i przez 24 godziny. Obrazy trafiają do dostawcy aplikacji AI. Wyłączenie usuwa je.',
+  'settings.snapshots.notDeleted': 'Nie udało się usunąć zapisanych migawek: {message}',
+  'check.snapshotAi': 'Dla aplikacji AI',
+  'check.snapshotAiTitle': 'Aplikacje AI mogą oglądać te obrazy przez 24 godziny. Obrazy trafiają do dostawcy aplikacji AI.',
+  'check.snapshotAiFailed': 'Nie udało się zapisać migawek dla aplikacji AI: {message}',
 };

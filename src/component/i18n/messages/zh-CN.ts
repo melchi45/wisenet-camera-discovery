@@ -431,4 +431,11 @@ export const zhCN: Record<MessageKey, string> = {
   'settings.checks.enabled': '允许 AI 应用读取设备检查结果',
   'settings.checks.hint': 'MCP 服务器会向 AI 应用提供您检查过的设备的型号、固件、序列号、存储、录像设置和时钟。这些数据会发送给 AI 应用的提供商。不含账户和图片。在本计算机上保留 30 天；关闭后即删除。',
   'settings.checks.notDeleted': '无法删除保留的结果：{message}',
+
+  'settings.snapshots.enabled': '允许 AI 应用查看快照',
+  'settings.snapshots.hint': '开启后，“检查设备”的快照旁会出现“提供给 AI 应用”。AI 应用只能获得勾选此项时拍摄的图片，图片会缩小，并仅提供 24 小时。图片会发送给 AI 应用的提供商。关闭后会删除这些图片。',
+  'settings.snapshots.notDeleted': '无法删除保留的快照：{message}',
+  'check.snapshotAi': '提供给 AI 应用',
+  'check.snapshotAiTitle': 'AI 应用可在 24 小时内查看这些图片。图片会发送给 AI 应用的提供商。',
+  'check.snapshotAiFailed': '无法为 AI 应用保留快照：{message}',
 };

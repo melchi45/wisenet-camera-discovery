@@ -467,6 +467,14 @@ export const en = {
   'settings.checks.enabled': 'Let AI apps read the results of Check devices',
   'settings.checks.hint': 'The MCP server then gives AI apps the model, firmware, serial number, storage, recording setup and clock of the devices you check. They go to the provider of the AI app. No accounts and no pictures. Kept on this computer for 30 days; turning this off deletes them.',
   'settings.checks.notDeleted': 'The kept results could not be deleted: {message}',
+
+  // FR-12.16: snapshots for AI apps
+  'settings.snapshots.enabled': 'Let AI apps see snapshots',
+  'settings.snapshots.hint': 'Check devices then has "For AI apps" beside Snapshot. AI apps get only the pictures you take with it ticked, small and for 24 hours. The pictures go to the provider of the AI app. Turning this off deletes them.',
+  'settings.snapshots.notDeleted': 'The kept snapshots could not be deleted: {message}',
+  'check.snapshotAi': 'For AI apps',
+  'check.snapshotAiTitle': 'AI apps can see these pictures for 24 hours. The pictures go to the provider of the AI app.',
+  'check.snapshotAiFailed': 'The snapshots could not be kept for AI apps: {message}',
 } as const;
 
 export type MessageKey = keyof typeof en;
