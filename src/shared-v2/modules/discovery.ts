@@ -15,6 +15,7 @@ import type { CheckTarget } from './deviceCheck';
 import { setupDeviceCheck } from './deviceCheckDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
 import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './savedAccountLogin';
+import { renderOnvifDevices } from './onvifDevices';
 import { setupMultiView, type ConnectionTarget } from './multiViewDialog';
 import { buildReportHtml, findDeviceDetails, findNewerFirmware, type ReportRow } from './installationReport';
 import { getLocale, onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
@@ -133,6 +134,7 @@ export function addDiscoveredDeviceRow(data: any): void {
     state.dataSet.push([data.DeviceName, data.IPAddress, data.MACAddress, data.Port, data.URL, data.Protocol]);
     renderDiscoveryTable();
     if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
+    renderOnvifDevices();
   } else {
     updateRowFlags();
   }
@@ -185,6 +187,7 @@ function onSavedDevicesChanged(): void {
   renderSiteFilter();
   syncSavedRows();
   renderDiscoveryTable();
+  renderOnvifDevices();
   if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
 }
 

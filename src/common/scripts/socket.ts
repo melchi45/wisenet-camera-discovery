@@ -86,6 +86,48 @@ var socket = {
   // background.js and the request in window.js.
   knownDevices: {} as Record<string, any>,
 
+  // ONVIF devices by IP address, for a window that opens later. Not in
+  // knownDevices: that list goes to the web demo and the player extensions.
+  knownOnvif: { devices: {} as Record<string, any>, oldHost: false },
+  onvifEnabled: false,
+
+  setOnvifDiscovery: function(enabled) {
+    if (enabled === this.onvifEnabled) {
+      return;
+    }
+    this.onvifEnabled = enabled;
+    this.knownOnvif = { devices: {}, oldHost: false };
+    this.postOnvifSetting();
+  },
+
+  postOnvifSetting: function() {
+    if (IS_EXTENSION && this.hostPort !== null) {
+      this.hostPort.postMessage({ command: this.onvifEnabled ? "onvifStart" : "onvifStop" });
+    }
+  },
+
+  onOnvifResult: function(result) {
+    if (!socket.onvifEnabled) {
+      return; // an answer that was on its way when it was turned off
+    }
+    if (result.oldHost) {
+      socket.knownOnvif.oldHost = true;
+    } else {
+      socket.knownOnvif.devices[result.device.ip] = result.device;
+    }
+    try {
+      var sendResult = chrome.runtime.sendMessage({ type: "wisenet-onvif-result", detail: result });
+      if (typeof sendResult?.catch === 'function') {
+        sendResult.catch(function () {});
+      }
+    } catch (error) {
+      // No listener in this context; ignore.
+    }
+    if (typeof document !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('onvif-discover', { detail: result }));
+    }
+  },
+
   isRunning: function() {
     return this.hostPort !== null;
   },
@@ -135,6 +177,9 @@ var socket = {
       sendPort: this.SENDPORT,
       broadcastAddress: this.BROADCAST_ADDR
     });
+    if (this.onvifEnabled) {
+      this.postOnvifSetting();
+    }
 
     // reference from:
     // https://stackoverflow.com/questions/24198322/how-to-launch-a-chrome-app-from-a-chrome-extension
@@ -202,8 +247,15 @@ var socket = {
       case "device":
         socket.onDevice(message.device);
         break;
+      case "onvifDevice":
+        socket.onOnvifResult({ device: message.device });
+        break;
       case "error":
       case "parseError":
+        if (/^unknown command: onvif/.test(message.message)) {
+          socket.onOnvifResult({ oldHost: true });
+          break;
+        }
         console.error("discovery error: " + message.message);
         socket.logStatus("discovery error: " + message.message);
         break;
@@ -363,3 +415,17 @@ var socket = {
     }
   }
 };
+
+// Other vendors' cameras over ONVIF (window-ui SRS FR-2.19), off by default. Read
+// here because discovery runs in the service worker or in the window.
+var ONVIF_DISCOVERY_KEY = 'onvifDiscovery';
+if (IS_EXTENSION) {
+  chrome.storage.local.get({ [ONVIF_DISCOVERY_KEY]: false }, function (data) {
+    socket.setOnvifDiscovery(data[ONVIF_DISCOVERY_KEY] === true);
+  });
+  chrome.storage.onChanged.addListener(function (changes, areaName) {
+    if (areaName === 'local' && ONVIF_DISCOVERY_KEY in changes) {
+      socket.setOnvifDiscovery(changes[ONVIF_DISCOVERY_KEY].newValue === true);
+    }
+  });
+}

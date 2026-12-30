@@ -193,6 +193,7 @@
 | 2.76 | 2026-12-30 | Youngho Kim | SRS.md v3.48: `checkSharingSettings.ts` has two settings, each with its own kept data; `deviceCheckDialog.ts` shares pictures ticked with "For AI apps". |
 | 2.77 | 2026-12-30 | Youngho Kim | SRS.md v3.49: `play()` tells whether a stream was started; `settlePendingPlay()` restores the buttons if not. |
 | 2.78 | 2026-12-30 | Youngho Kim | SRS.md v3.50: `multiViewDialog.ts` keeps `listedSources` and shows `sources`, the chosen ones; `chosenCameras()` and `rememberChoice()` in `multiView.ts` (DOM-free). `#multi_view_chooser` needs its own `[hidden]` rule: `window.css` gives every `form` a `display`. |
+| 2.79 | 2026-12-31 | Youngho Kim | SRS.md v3.51: new `modules/onvifDevices.ts` (list and setting). `socket.ts` reads the setting and passes the results on, apart from `knownDevices`. |
 
 ## `src/shared-v2/` module structure
 

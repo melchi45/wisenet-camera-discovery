@@ -14,6 +14,9 @@ grouping, search-filter, or `vis.Network` interaction behavior there; `docs/arch
 "Discovery result views" section is only a brief pointer to it, same as for
 `docs/native-https-proxy/`.
 
+Cameras of other vendors (`modules/onvifDevices.ts`, SRS FR-2.19) are in a list of their own, below. Never add them to
+`state.dataSet`: its actions sign in with the Wisenet account.
+
 ## Switches
 
 Every switch/toggle-looking control in `window.html` (dark mode, HTTP/HTTPS, Live/Playback, the

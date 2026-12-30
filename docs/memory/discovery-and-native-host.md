@@ -752,3 +752,13 @@ made a device "gone" after 45 seconds instead of 3 minutes.
   one machine sends within milliseconds. `setRecvBufferSize()` with 4 MB instead of 64 KB did not help, so do not try it again.
 - **Those five can still flap** in the notifications, with one search a minute. More than three rounds would help little (up to 8 silent
   searches in a row) and would tell about every real failure later.
+
+## Other ONVIF devices: why not in the discovery list (2026-12-31)
+
+ROADMAP F8, `src/nodejs/onvifDiscovery.ts`, SRS FR-2.19. The first plan was one list with a mark.
+
+- **The discovery list signs in.** Check devices, the tour, the multi-camera view and Connect send the typed or saved account to every listed
+  address. A camera of another vendor would get the Wisenet password's digest, and each new action would need the same exception.
+- **The address of the answer's sender counts, not `XAddrs`.** Any program on the network can answer; its text must not choose where a link goes.
+- One socket per network of the PC: the system sends a multicast to one network only, and a PC on site often has two.
+- Tests use the real multicast address. It loops back on the PC's own networks, so a fake camera on the same PC hears it.

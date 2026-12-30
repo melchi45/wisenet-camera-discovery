@@ -442,4 +442,9 @@ export const tr: Record<MessageKey, string> = {
   'multi.choose': 'Kamera seç',
   'multi.showChosen': 'Seçilen kameraları göster',
   'multi.countChosen': 'Gösterilen kameralar: seçilen {listed} kameradan {count}',
+
+  'onvif.heading': 'Diğer ONVIF cihazları',
+  'onvif.enabled': 'Diğer üreticilerin kameralarını da ara (ONVIF)',
+  'onvif.hint': 'Web sayfalarına bağlantıyla birlikte ayrı bir listede gösterilirler. Oturum açma, video ve cihaz denetimi yalnızca Wisenet kameralarla çalışır. Dakikada bir arar.',
+  'onvif.found': 'Bulunan cihazlar: {count}',
 };

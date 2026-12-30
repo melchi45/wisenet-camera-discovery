@@ -51,6 +51,8 @@
 //     results of "Check devices" for the MCP server -> deviceChecksDone or deviceChecksError
 //   { command: "deviceSnapshotSave", requestId, snapshot } / { command: "deviceSnapshotsClear", requestId }
 //     a picture for the MCP server, same answers
+//   { command: "onvifStart" } / { command: "onvifStop" }
+//     also searches for cameras of any vendor over ONVIF, see onvifDiscovery.ts
 //   { command: "changeWatchStart" } / { command: "changeWatchStop" }
 //     tells changed devices, see startChangeWatch()
 //   { command: "discoveryServerStop" }
@@ -77,6 +79,7 @@
 //                                                    starts this program as an MCP server, and its
 //                                                    `path` is that of the MCP server over HTTP;
 //                                                    `tokenFile`: the program finds the token itself
+//   { type: "onvifDevice", device: { name, model, ip, url } }   only to the extension
 //   { type: "deviceChange", change }                 as in the MCP tool list_changes
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
@@ -160,6 +163,7 @@ const { McpWatch } = require('../../nodejs/mcpWatch');
 const { lastDevicesFile } = require('../../nodejs/lastDevices');
 const { saveDeviceChecks, clearDeviceChecks } = require('../../nodejs/deviceChecks');
 const { readSnapshots, saveSnapshot, clearSnapshots } = require('../../nodejs/deviceSnapshots');
+const { OnvifDiscovery } = require('../../nodejs/onvifDiscovery');
 const { forModel } = require('../../nodejs/mcpDevices');
 const { dataFolder, writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
 const { isPrivateAddress, probePort } = require('../../nodejs/portTest');
@@ -632,6 +636,23 @@ function broadcast() {
   });
 }
 
+// Not relayed to the local server's clients or to AI apps: those lists are of
+// devices that answer SUNAPI.
+let onvif: { search(): void; stop(): void } | null = null;
+
+function startOnvif({ address, port }: HostMessage) {
+  stopOnvif();
+  const found: typeof onvif = new OnvifDiscovery((device: HostMessage) => {
+    if (onvif === found) sendMessage({ type: 'onvifDevice', device });
+  }, address, port);
+  onvif = found;
+}
+
+function stopOnvif() {
+  onvif?.stop();
+  onvif = null;
+}
+
 function startDiscovery(message: HostMessage) {
   stopDiscovery();
 
@@ -1041,6 +1062,7 @@ function handleMessage(message: HostMessage) {
       break;
     case 'broadcast':
       broadcast();
+      onvif?.search();
       break;
     case 'stop':
       stopDiscovery();
@@ -1059,6 +1081,12 @@ function handleMessage(message: HostMessage) {
       break;
     case 'wsClose':
       handleWsClose(message);
+      break;
+    case 'onvifStart':
+      startOnvif(message);
+      break;
+    case 'onvifStop':
+      stopOnvif();
       break;
     case 'changeWatchStart':
       startChangeWatch();

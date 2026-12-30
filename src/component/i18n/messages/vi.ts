@@ -442,4 +442,9 @@ export const vi: Record<MessageKey, string> = {
   'multi.choose': 'Chọn camera',
   'multi.showChosen': 'Hiển thị camera đã chọn',
   'multi.countChosen': 'Camera đang hiển thị: {count} trên {listed} đã chọn',
+
+  'onvif.heading': 'Thiết bị ONVIF khác',
+  'onvif.enabled': 'Tìm cả camera của hãng khác (ONVIF)',
+  'onvif.hint': 'Chúng được hiển thị trong danh sách riêng, kèm liên kết đến trang web của camera. Đăng nhập, video và kiểm tra thiết bị chỉ hoạt động với camera Wisenet. Tìm mỗi phút một lần.',
+  'onvif.found': 'Thiết bị tìm thấy: {count}',
 };

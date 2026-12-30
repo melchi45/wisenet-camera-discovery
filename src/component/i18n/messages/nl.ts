@@ -442,4 +442,9 @@ export const nl: Record<MessageKey, string> = {
   'multi.choose': 'Camera\'s kiezen',
   'multi.showChosen': 'Gekozen camera\'s tonen',
   'multi.countChosen': 'Getoonde camera\'s: {count} van {listed} gekozen',
+
+  'onvif.heading': 'Andere ONVIF-apparaten',
+  'onvif.enabled': 'Ook zoeken naar camera\'s van andere merken (ONVIF)',
+  'onvif.hint': 'Ze staan in een eigen lijst, met een link naar hun webpagina. Aanmelden, video en apparaten controleren werken alleen met Wisenet-camera\'s. Zoekt één keer per minuut.',
+  'onvif.found': 'Gevonden apparaten: {count}',
 };

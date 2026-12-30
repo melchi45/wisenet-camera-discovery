@@ -444,4 +444,9 @@ export const ko: Record<MessageKey, string> = {
   'multi.choose': '카메라 선택',
   'multi.showChosen': '선택한 카메라 보기',
   'multi.countChosen': '표시 중인 카메라: 선택한 {listed}대 중 {count}',
+
+  'onvif.heading': '기타 ONVIF 장치',
+  'onvif.enabled': '다른 제조사 카메라도 검색 (ONVIF)',
+  'onvif.hint': '별도 목록에 웹 페이지 링크와 함께 표시합니다. 로그인, 영상, 장치 점검은 Wisenet 카메라에서만 됩니다. 1분에 한 번 검색합니다.',
+  'onvif.found': '찾은 장치: {count}',
 };

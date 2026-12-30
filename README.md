@@ -265,6 +265,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.5.11 (on `main`)
+
+- **Search for cameras of other vendors** (ROADMAP F8, [PR #153](https://github.com/melchi45/wisenet-camera-discovery/pull/153), extension only): with ⚙️ → **Also search for cameras of other vendors (ONVIF)** on, they are listed below the discovery result with name, model and
+  a link to their web page. Off by default. Signing in, video and Check devices stay for Wisenet cameras. Run `install-host` again after updating.
+
 ### v1.5.11 (2026-12-30)
 
 Run `install-host` again after updating.
@@ -555,7 +560,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.4 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); choosing the cameras, v1.5.11 ([PR #151](https://github.com/melchi45/wisenet-camera-discovery/pull/151)); Playback proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
-| [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |
+| [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | IP range: how large | 🔶 ONVIF done, after v1.5.11 ([PR #153](https://github.com/melchi45/wisenet-camera-discovery/pull/153)); IP range proposed |
 | [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: event names, RTL | Log lines and device messages; native review; RTL | 🔶 Page done, v1.4.0 ([PR #58](https://github.com/melchi45/wisenet-camera-discovery/pull/58), [PR #65](https://github.com/melchi45/wisenet-camera-discovery/pull/65), [PR #67](https://github.com/melchi45/wisenet-camera-discovery/pull/67), [PR #71](https://github.com/melchi45/wisenet-camera-discovery/pull/71), [PR #93](https://github.com/melchi45/wisenet-camera-discovery/pull/93)); rest proposed |
 | [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed |
 | [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device accounts, encrypted with a key file, after a successful device check | DPAPI or a master password | 🔶 Key file, saving from Check devices and Connect, check at the start done, v1.5.4 ([PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), [PR #120](https://github.com/melchi45/wisenet-camera-discovery/pull/120), [PR #121](https://github.com/melchi45/wisenet-camera-discovery/pull/121)); rest proposed |

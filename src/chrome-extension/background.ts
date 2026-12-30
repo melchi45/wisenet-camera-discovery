@@ -551,7 +551,10 @@ chrome.runtime.onMessage.addListener(
     // mode already found before the window existed — see socket.js's
     // knownDevices comment for why a live broadcast alone isn't enough.
     if (message && message.type === 'wisenet-request-known-devices') {
-      sendResponse({ devices: Object.values(socket.knownDevices) });
+      sendResponse({
+        devices: Object.values(socket.knownDevices),
+        onvif: { devices: Object.values(socket.knownOnvif.devices), oldHost: socket.knownOnvif.oldHost },
+      });
       return;
     }
     console.log("sender" + JSON.stringify(sender));

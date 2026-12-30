@@ -484,6 +484,38 @@
   color: var(--text-subtle);
 }
 
+/* FR-2.19 */
+.onvif-devices:not([hidden]) {
+  margin-top: 12px;
+}
+
+.onvif-devices h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.onvif-devices p {
+  margin: 4px 0;
+  font-size: 1.1rem;
+  color: var(--text-subtle);
+}
+
+.onvif-devices table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.onvif-devices :is(th, td) {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border-color);
+  overflow-wrap: anywhere;
+}
+
+.onvif-devices a {
+  color: var(--accent);
+}
+
 #account_check_status button {
   margin-left: 6px;
   padding: 2px 8px;

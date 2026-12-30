@@ -442,4 +442,9 @@ export const it: Record<MessageKey, string> = {
   'multi.choose': 'Scegli telecamere',
   'multi.showChosen': 'Mostra le telecamere scelte',
   'multi.countChosen': 'Telecamere mostrate: {count} di {listed} scelte',
+
+  'onvif.heading': 'Altri dispositivi ONVIF',
+  'onvif.enabled': 'Cerca anche telecamere di altri produttori (ONVIF)',
+  'onvif.hint': 'Vengono mostrate in un elenco a parte, con un link alla loro pagina web. Accesso, video e controllo dei dispositivi funzionano solo con le telecamere Wisenet. Cerca una volta al minuto.',
+  'onvif.found': 'Dispositivi trovati: {count}',
 };

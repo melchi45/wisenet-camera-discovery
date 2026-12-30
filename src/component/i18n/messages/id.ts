@@ -442,4 +442,9 @@ export const id: Record<MessageKey, string> = {
   'multi.choose': 'Pilih kamera',
   'multi.showChosen': 'Tampilkan kamera terpilih',
   'multi.countChosen': 'Kamera ditampilkan: {count} dari {listed} yang dipilih',
+
+  'onvif.heading': 'Perangkat ONVIF lain',
+  'onvif.enabled': 'Cari juga kamera dari merek lain (ONVIF)',
+  'onvif.hint': 'Ditampilkan dalam daftar tersendiri dengan tautan ke halaman webnya. Login, video, dan pemeriksaan perangkat hanya berfungsi dengan kamera Wisenet. Mencari sekali per menit.',
+  'onvif.found': 'Perangkat ditemukan: {count}',
 };

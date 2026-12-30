@@ -442,4 +442,9 @@ export const zhCN: Record<MessageKey, string> = {
   'multi.choose': '选择摄像机',
   'multi.showChosen': '显示所选摄像机',
   'multi.countChosen': '正在显示的摄像机：已选 {listed} 台中的 {count}',
+
+  'onvif.heading': '其他 ONVIF 设备',
+  'onvif.enabled': '同时搜索其他厂商的摄像机 (ONVIF)',
+  'onvif.hint': '它们显示在单独的列表中，并附有其网页的链接。登录、视频和设备检查仅适用于 Wisenet 摄像机。每分钟搜索一次。',
+  'onvif.found': '找到的设备：{count}',
 };
