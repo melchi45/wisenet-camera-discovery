@@ -447,4 +447,16 @@ export const es: Record<MessageKey, string> = {
   'onvif.enabled': 'Buscar también cámaras de otros fabricantes (ONVIF)',
   'onvif.hint': 'Se muestran en una lista propia con un enlace a su página web. El inicio de sesión, el vídeo y la comprobación de dispositivos solo funcionan con cámaras Wisenet. Busca una vez por minuto.',
   'onvif.found': 'Dispositivos encontrados: {count}',
+
+  'range.button': 'Buscar en un rango de IP',
+  'range.hint': 'Pregunta a cada dirección en los puertos 80 y 443 si podría ser una cámara Wisenet, también en redes a las que no llega la búsqueda automática. Sin iniciar sesión. Como máximo 65536 direcciones privadas; 1000 tardan alrededor de un minuto.',
+  'range.first': 'Primera dirección IP',
+  'range.last': 'Última dirección IP',
+  'range.search': 'Buscar',
+  'range.invalid': 'Introduzca un rango de 65536 direcciones IP privadas como máximo, la menor primero',
+  'range.progress': '{done} de {total} direcciones consultadas',
+  'range.result': 'Posibles cámaras encontradas: {count}. Ya en la lista: {listed}.',
+  'range.choose': 'Los dispositivos de otros fabricantes pueden responder igual. Añada solo los que conozca: otras funciones inician sesión en los dispositivos de la lista.',
+  'range.says': 'Respuesta del dispositivo',
+  'range.add': 'Añadir a la lista',
 };

@@ -447,4 +447,16 @@ export const zhCN: Record<MessageKey, string> = {
   'onvif.enabled': '同时搜索其他厂商的摄像机 (ONVIF)',
   'onvif.hint': '它们显示在单独的列表中，并附有其网页的链接。登录、视频和设备检查仅适用于 Wisenet 摄像机。每分钟搜索一次。',
   'onvif.found': '找到的设备：{count}',
+
+  'range.button': '搜索 IP 范围',
+  'range.hint': '在端口 80 和 443 上询问每个地址是否可能是 Wisenet 摄像机，也包括自动搜索无法到达的网络。不登录。最多 65536 个私有地址。1000 个约需一分钟。',
+  'range.first': '起始 IP 地址',
+  'range.last': '结束 IP 地址',
+  'range.search': '搜索',
+  'range.invalid': '请输入最多 65536 个私有 IP 地址的范围，较小的在前',
+  'range.progress': '已询问 {done} / {total} 个地址',
+  'range.result': '找到可能的摄像机：{count}。已在列表中：{listed}。',
+  'range.choose': '其他厂商的设备也可能给出相同的回应。请只添加您认识的设备：其他功能会登录列表中的设备。',
+  'range.says': '设备的回应',
+  'range.add': '添加到列表',
 };

@@ -447,4 +447,16 @@ export const it: Record<MessageKey, string> = {
   'onvif.enabled': 'Cerca anche telecamere di altri produttori (ONVIF)',
   'onvif.hint': 'Vengono mostrate in un elenco a parte, con un link alla loro pagina web. Accesso, video e controllo dei dispositivi funzionano solo con le telecamere Wisenet. Cerca una volta al minuto.',
   'onvif.found': 'Dispositivi trovati: {count}',
+
+  'range.button': 'Cerca intervallo IP',
+  'range.hint': 'Chiede a ogni indirizzo, sulle porte 80 e 443, se potrebbe essere una telecamera Wisenet, anche nelle reti che la ricerca automatica non raggiunge. Senza accesso. Al massimo 65536 indirizzi privati; 1000 richiedono circa un minuto.',
+  'range.first': 'Primo indirizzo IP',
+  'range.last': 'Ultimo indirizzo IP',
+  'range.search': 'Cerca',
+  'range.invalid': 'Inserire un intervallo di al massimo 65536 indirizzi IP privati, prima il più basso',
+  'range.progress': '{done} indirizzi interrogati su {total}',
+  'range.result': 'Possibili telecamere trovate: {count}. Già nell\'elenco: {listed}.',
+  'range.choose': 'I dispositivi di altri produttori possono rispondere allo stesso modo. Aggiungere solo quelli conosciuti: altre funzioni accedono ai dispositivi dell\'elenco.',
+  'range.says': 'Risposta del dispositivo',
+  'range.add': 'Aggiungi all\'elenco',
 };

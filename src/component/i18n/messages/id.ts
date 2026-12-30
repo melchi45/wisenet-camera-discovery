@@ -447,4 +447,16 @@ export const id: Record<MessageKey, string> = {
   'onvif.enabled': 'Cari juga kamera dari merek lain (ONVIF)',
   'onvif.hint': 'Ditampilkan dalam daftar tersendiri dengan tautan ke halaman webnya. Login, video, dan pemeriksaan perangkat hanya berfungsi dengan kamera Wisenet. Mencari sekali per menit.',
   'onvif.found': 'Perangkat ditemukan: {count}',
+
+  'range.button': 'Cari rentang IP',
+  'range.hint': 'Menanyakan setiap alamat pada port 80 dan 443 apakah mungkin kamera Wisenet, juga di jaringan yang tidak dijangkau pencarian otomatis. Tanpa login. Maksimal 65536 alamat privat; 1000 alamat memerlukan sekitar satu menit.',
+  'range.first': 'Alamat IP pertama',
+  'range.last': 'Alamat IP terakhir',
+  'range.search': 'Cari',
+  'range.invalid': 'Masukkan rentang maksimal 65536 alamat IP privat, yang lebih kecil lebih dulu',
+  'range.progress': '{done} dari {total} alamat ditanya',
+  'range.result': 'Kemungkinan kamera ditemukan: {count}. Sudah ada dalam daftar: {listed}.',
+  'range.choose': 'Perangkat merek lain dapat menjawab dengan cara yang sama. Tambahkan hanya yang Anda kenal: fungsi lain akan login ke perangkat dalam daftar.',
+  'range.says': 'Jawaban perangkat',
+  'range.add': 'Tambahkan ke daftar',
 };

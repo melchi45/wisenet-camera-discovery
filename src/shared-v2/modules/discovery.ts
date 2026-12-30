@@ -15,6 +15,7 @@ import type { CheckTarget } from './deviceCheck';
 import { setupDeviceCheck } from './deviceCheckDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
 import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './savedAccountLogin';
+import { setupIpRange } from './ipRangeDialog';
 import { renderOnvifDevices } from './onvifDevices';
 import { setupMultiView, type ConnectionTarget } from './multiViewDialog';
 import { buildReportHtml, findDeviceDetails, findNewerFirmware, type ReportRow } from './installationReport';
@@ -705,6 +706,7 @@ export function setupDiscovery(): void {
     return tr === null ? null : rowData(tr);
   }, () => {});
   setupMultiView(visibleRows, connectionTargetOf);
+  setupIpRange((ip) => state.dataSet.some((row) => row[1] === ip));
 
   document.getElementById('discovery_view_type')!.addEventListener('change', function (this: HTMLSelectElement) {
     setDiscoveryViewType(this.value);

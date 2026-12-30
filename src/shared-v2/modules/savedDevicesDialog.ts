@@ -39,6 +39,11 @@ function store(list: SavedDevice[]): boolean {
   return true;
 }
 
+/** From another dialog; false when they could not be stored. */
+export function addSavedDevices(devices: SavedDevice[]): boolean {
+  return store(devices.reduce(upsertSaved, saved));
+}
+
 /** `device` null: an empty form for a device discovery can't reach. */
 export function openSavedDeviceDialog(device: SavedDevice | null): void {
   const existing = device === null ? undefined : findSaved(saved, device);

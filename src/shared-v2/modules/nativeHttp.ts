@@ -34,6 +34,11 @@ export class NativeHttp {
     );
   }
 
+  /** Without an account, so that the host answers no login challenge (SRS FR-2.20). */
+  ask(url: string): Promise<{ status: number; headers: Record<string, unknown> }> {
+    return this.send({ command: 'httpRequest', method: 'GET', url }, 'httpResponse', (message) => ({ status: Number(message.status), headers: message.headers ?? {} }));
+  }
+
   /** Like get(), with the body in base64. */
   getBinary(url: string, username: string, password: string): Promise<HttpAnswer> {
     return this.send({ command: 'httpRequest', method: 'GET', url, username, password, responseType: 'base64' }, 'httpResponse', (message, parts) => {

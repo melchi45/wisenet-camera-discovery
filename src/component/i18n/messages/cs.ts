@@ -447,4 +447,16 @@ export const cs: Record<MessageKey, string> = {
   'onvif.enabled': 'Hledat také kamery jiných výrobců (ONVIF)',
   'onvif.hint': 'Zobrazují se ve vlastním seznamu s odkazem na jejich webovou stránku. Přihlášení, video a kontrola zařízení fungují jen s kamerami Wisenet. Hledá se jednou za minutu.',
   'onvif.found': 'Nalezená zařízení: {count}',
+
+  'range.button': 'Prohledat rozsah IP',
+  'range.hint': 'Zeptá se každé adresy na portech 80 a 443, zda by mohla být kamerou Wisenet, i v sítích, kam automatické hledání nedosáhne. Bez přihlášení. Nejvýše 65536 privátních adres; 1000 adres trvá asi minutu.',
+  'range.first': 'První IP adresa',
+  'range.last': 'Poslední IP adresa',
+  'range.search': 'Hledat',
+  'range.invalid': 'Zadejte rozsah nejvýše 65536 privátních IP adres, nižší jako první',
+  'range.progress': 'Dotázáno adres: {done} z {total}',
+  'range.result': 'Nalezené možné kamery: {count}. Už v seznamu: {listed}.',
+  'range.choose': 'Zařízení jiných výrobců mohou odpovědět stejně. Přidejte jen ta, která znáte: další funkce se k zařízením v seznamu přihlašují.',
+  'range.says': 'Odpověď zařízení',
+  'range.add': 'Přidat do seznamu',
 };
