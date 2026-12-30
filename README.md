@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.13\native-host
+cd C:\WisenetIPInstaller\1.5.14\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.13/native-host
+cd ~/WisenetIPInstaller/1.5.14/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.13\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.14\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,7 +265,9 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.13 (on `main`)
+### v1.5.14 (2026-12-31)
+
+Run `install-host` again after updating.
 
 - **Search IP range** (ROADMAP F8, [PR #157](https://github.com/melchi45/wisenet-camera-discovery/pull/157), extension only): finds possible cameras in networks that the automatic search does not reach, up to 65536 private addresses.
   It signs in to nothing; you choose which of the devices found go into the list. 1000 addresses take about a minute, all 65536 about 50 minutes.
@@ -508,6 +510,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.14 | 2026-12-31 | **Search IP range** finds possible cameras in networks that the automatic search does not reach, up to 65536 addresses (PR #157). Details above |
 | v1.5.13 | 2026-12-31 | **Security:** the player no longer has `three@0.84.0` built in, which has a high-severity advisory and was not used (PR #155); its main file is 24% smaller. Details above |
 | v1.5.12 | 2026-12-31 | **Search for cameras of other vendors** over ONVIF, off by default, in a list of their own (PR #153). Not tested with real cameras or on Windows yet. Details above |
 | v1.5.11 | 2026-12-30 | **Choose which cameras the 2×2 / 3×3 view shows**; the choice is remembered (PR #151). Not tested with real cameras yet. Details above |
@@ -543,7 +546,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.13 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.14 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -576,7 +579,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.4 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); choosing the cameras, v1.5.11 ([PR #151](https://github.com/melchi45/wisenet-camera-discovery/pull/151)); Playback proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
-| [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Test with real cameras | 🔶 ONVIF done, v1.5.12 ([PR #153](https://github.com/melchi45/wisenet-camera-discovery/pull/153)); IP range done, on `main` ([PR #157](https://github.com/melchi45/wisenet-camera-discovery/pull/157)) |
+| [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Test with real cameras | 🔶 ONVIF done, v1.5.12 ([PR #153](https://github.com/melchi45/wisenet-camera-discovery/pull/153)); IP range done, v1.5.14 ([PR #157](https://github.com/melchi45/wisenet-camera-discovery/pull/157)) |
 | [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: event names, RTL | Log lines and device messages; native review; RTL | 🔶 Page done, v1.4.0 ([PR #58](https://github.com/melchi45/wisenet-camera-discovery/pull/58), [PR #65](https://github.com/melchi45/wisenet-camera-discovery/pull/65), [PR #67](https://github.com/melchi45/wisenet-camera-discovery/pull/67), [PR #71](https://github.com/melchi45/wisenet-camera-discovery/pull/71), [PR #93](https://github.com/melchi45/wisenet-camera-discovery/pull/93)); rest proposed |
 | [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed |
 | [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device accounts, encrypted with a key file, after a successful device check | DPAPI or a master password | 🔶 Key file, saving from Check devices and Connect, check at the start done, v1.5.4 ([PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), [PR #120](https://github.com/melchi45/wisenet-camera-discovery/pull/120), [PR #121](https://github.com/melchi45/wisenet-camera-discovery/pull/121)); rest proposed |
