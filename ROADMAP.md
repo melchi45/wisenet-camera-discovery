@@ -60,7 +60,7 @@ backup flow (`src/shared-v2/modules/backup.ts`) already covers, and the file for
 
 ### F8. Wider discovery
 
-Done after v1.5.11: ONVIF WS-Discovery in the extension, off by default, with other vendors' cameras in a list of their own (SRS FR-2.19).
+Done, v1.5.12: ONVIF WS-Discovery in the extension, off by default, with other vendors' cameras in a list of their own (SRS FR-2.19).
 Not tested with real cameras yet.
 
 Open: discovery across subnets by an IP range, where the broadcast doesn't reach. Undecided: how large a range, since each address is asked.
