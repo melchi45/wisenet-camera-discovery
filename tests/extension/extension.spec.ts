@@ -694,37 +694,33 @@ test('TC-EXT-14: cameras of other vendors over ONVIF, only with the setting on',
   await new Promise<void>((resolve) => device.bind(3702, () => { device.addMembership('239.255.255.250'); resolve(); }));
   try {
     let page = await browser.openWindow();
-    const section = page.locator('#onvif_devices');
-    await expect(section).toBeHidden();
+    await expect(page.locator('#onvif_devices_status')).toBeHidden();
     await openSettings(page);
     await expect(page.locator('#settings_onvif_enabled')).not.toBeChecked();
     expect(questions).toBe(0);
 
     await page.locator('#settings_onvif_enabled').check();
     await page.keyboard.press('Escape');
-    const cells = section.locator('tbody tr').first().locator('td');
+    const cells = page.locator('#datatable tr.row-onvif td');
     await expect(cells.nth(0)).toHaveText('Other <b>cam');
-    await expect(cells.nth(2)).toHaveText('OV-1');
     const ip = (await cells.nth(1).innerText()).trim();
-    await expect(cells.nth(1).locator('a')).toHaveAttribute('href', `http://${ip}:8081/`);
-    await expect(page.locator('#onvif_devices_status')).toHaveText('Devices found: 1');
-    // Not in the list whose actions sign in, nor in what the web demo gets.
-    await expect(page.locator('#datatable tbody')).not.toContainText('OV-1');
+    await expect(cells.nth(4)).toHaveText(`http://${ip}:8081/`);
+    await expect(page.locator('#onvif_devices_status')).toHaveText('Other ONVIF devices · Devices found: 1');
+    // Not among the cameras that the web demo gets.
     expect(await browser.worker.evaluate((address) => address in (globalThis as any).socket.knownDevices, ip)).toBe(false);
 
     // A window that opens later has it too.
     await page.close();
     page = await browser.openWindow();
-    await expect(page.locator('#onvif_devices tbody tr')).toHaveCount(1);
-    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-list.png' });
+    await expect(page.locator('#datatable tr.row-onvif')).toHaveCount(1);
 
-    // A Wisenet camera answers both searches: it is in the discovery list only.
+    // A Wisenet camera answers both searches: it is listed once, as a Wisenet camera.
     camera.ip = ip;
     camera.mac = '00:09:18:AA:BB:14'; // the one made from the address is invalid when it ends in 100 or more
     camera.announce();
-    await expect(page.locator('#datatable tbody')).toContainText(ip);
-    await expect(page.locator('#onvif_devices_status')).toHaveText('Devices found: 0');
-    await expect(page.locator('#onvif_devices_table')).toBeHidden();
+    await expect(page.locator('#datatable tr.row-onvif')).toHaveCount(0);
+    await expect(page.locator('#datatable tbody tr', { hasText: ip })).toHaveCount(1);
+    await expect(page.locator('#onvif_devices_status')).toHaveText('Other ONVIF devices · Devices found: 0');
 
     // A native host from before this version says so.
     await browser.worker.evaluate(() => (globalThis as any).socket.onHostMessage({ type: 'error', message: 'unknown command: onvifStart' }));
@@ -732,7 +728,7 @@ test('TC-EXT-14: cameras of other vendors over ONVIF, only with the setting on',
 
     await openSettings(page);
     await page.locator('#settings_onvif_enabled').uncheck();
-    await expect(page.locator('#onvif_devices')).toBeHidden();
+    await expect(page.locator('#onvif_devices_status')).toBeHidden();
     expect(await browser.worker.evaluate(() => Object.keys((globalThis as any).socket.knownOnvif.devices))).toEqual([]);
     await page.close();
   } finally {

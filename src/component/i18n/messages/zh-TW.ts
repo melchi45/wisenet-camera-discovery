@@ -445,7 +445,7 @@ export const zhTW: Record<MessageKey, string> = {
 
   'onvif.heading': '其他 ONVIF 裝置',
   'onvif.enabled': '同時搜尋其他廠商的攝影機 (ONVIF)',
-  'onvif.hint': '它們會顯示在單獨的清單中，並附上其網頁的連結。登入、影像和裝置檢查僅適用於 Wisenet 攝影機。每分鐘搜尋一次。',
+  'onvif.hint': '它們會顯示在裝置清單中，並附有 ONVIF 標記和開啟其網頁的按鈕。登入、影像和裝置檢查僅適用於 Wisenet 攝影機。每分鐘搜尋一次。',
   'onvif.found': '找到的裝置：{count}',
 
   'range.button': '搜尋 IP 範圍',

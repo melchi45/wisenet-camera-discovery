@@ -195,6 +195,7 @@
 | 2.78 | 2026-12-30 | Youngho Kim | SRS.md v3.50: `multiViewDialog.ts` keeps `listedSources` and shows `sources`, the chosen ones; `chosenCameras()` and `rememberChoice()` in `multiView.ts` (DOM-free). `#multi_view_chooser` needs its own `[hidden]` rule: `window.css` gives every `form` a `display`. |
 | 2.79 | 2026-12-31 | Youngho Kim | SRS.md v3.51: new `modules/onvifDevices.ts` (list and setting). `socket.ts` reads the setting and passes the results on, apart from `knownDevices`. |
 | 2.80 | 2026-12-31 | Youngho Kim | SRS.md v3.52: new DOM-free `modules/ipRange.ts` (which addresses, which answers) and `modules/ipRangeDialog.ts`; `NativeHttp.ask()` returns status and headers; `savedDevicesDialog.ts` exports `addSavedDevices()`. No change in the native host. |
+| 2.81 | 2026-12-31 | Youngho Kim | SRS.md v3.53: ONVIF devices stay out of `state.dataSet`; `discovery.ts` adds `otherOnvifRows()` only where rows are drawn or exported (`shownRows()`). `visibleRows()` stays Wisenet cameras only: what signs in uses it. |
 
 ## `src/shared-v2/` module structure
 

@@ -484,7 +484,7 @@ export const en = {
   // FR-2.19: cameras of other vendors (ONVIF)
   'onvif.heading': 'Other ONVIF devices',
   'onvif.enabled': 'Also search for cameras of other vendors (ONVIF)',
-  'onvif.hint': 'They are shown in a list of their own, with a link to their web page. Signing in, video and Check devices work with Wisenet cameras only. Searches once a minute.',
+  'onvif.hint': 'They are shown in the device list with an ONVIF mark and a button for their web page. Signing in, video and Check devices work with Wisenet cameras only. Searches once a minute.',
   'onvif.found': 'Devices found: {count}',
 
   // FR-2.20: search of an IP range

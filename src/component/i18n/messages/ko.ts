@@ -447,7 +447,7 @@ export const ko: Record<MessageKey, string> = {
 
   'onvif.heading': '기타 ONVIF 장치',
   'onvif.enabled': '다른 제조사 카메라도 검색 (ONVIF)',
-  'onvif.hint': '별도 목록에 웹 페이지 링크와 함께 표시합니다. 로그인, 영상, 장치 점검은 Wisenet 카메라에서만 됩니다. 1분에 한 번 검색합니다.',
+  'onvif.hint': '장치 목록에 ONVIF 표시와 웹 페이지 버튼을 붙여 보여 줍니다. 로그인, 영상, 장치 점검은 Wisenet 카메라에서만 됩니다. 1분에 한 번 검색합니다.',
   'onvif.found': '찾은 장치: {count}',
 
   'range.button': 'IP 범위 검색',

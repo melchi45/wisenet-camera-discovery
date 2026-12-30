@@ -16,7 +16,7 @@ import { setupDeviceCheck } from './deviceCheckDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
 import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './savedAccountLogin';
 import { setupIpRange } from './ipRangeDialog';
-import { renderOnvifDevices } from './onvifDevices';
+import { otherOnvifDevice, otherOnvifRows, renderOnvifStatus, setOnvifChangeHandler } from './onvifDevices';
 import { setupMultiView, type ConnectionTarget } from './multiViewDialog';
 import { buildReportHtml, findDeviceDetails, findNewerFirmware, type ReportRow } from './installationReport';
 import { getLocale, onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
@@ -135,7 +135,7 @@ export function addDiscoveredDeviceRow(data: any): void {
     state.dataSet.push([data.DeviceName, data.IPAddress, data.MACAddress, data.Port, data.URL, data.Protocol]);
     renderDiscoveryTable();
     if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
-    renderOnvifDevices();
+    renderOnvifStatus();
   } else {
     updateRowFlags();
   }
@@ -188,7 +188,7 @@ function onSavedDevicesChanged(): void {
   renderSiteFilter();
   syncSavedRows();
   renderDiscoveryTable();
-  renderOnvifDevices();
+  renderOnvifStatus();
   if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
 }
 
@@ -258,12 +258,14 @@ function renderMissingDevices(): void {
 }
 
 interface FlagText {
-  kind: 'no-password' | 'conflict' | 'outside' | 'default-ip' | 'new' | 'not-found' | 'site';
+  kind: 'onvif' | 'no-password' | 'conflict' | 'outside' | 'default-ip' | 'new' | 'not-found' | 'site';
   label: string;
   title: string;
 }
 
 function flagTexts(row: string[]): FlagText[] {
+  const other = otherOnvifDevice(row[1]);
+  if (other !== null) return [{ kind: 'onvif', label: 'ONVIF', title: [t('onvif.heading'), other.model].filter(Boolean).join(' · ') }];
   const texts: FlagText[] = [];
   const saved = savedFor(row);
   if (saved !== undefined && saved.site !== '') {
@@ -330,13 +332,24 @@ function isRowVisible(row: string[]): boolean {
   const saved = savedFor(row);
   if (siteFilter !== '' && (saved === undefined || (siteFilter !== 'saved' && siteFilter !== 'site:' + saved.site))) return false;
   if (state.discoverySearchText === '') return true;
-  return [...row, saved?.site ?? '', saved?.note ?? '']
+  const other = otherOnvifDevice(row[1]);
+  return [...row, saved?.site ?? '', saved?.note ?? '', ...(other === null ? [] : ['ONVIF', other.model])]
     .some((cell) => String(cell).toLowerCase().indexOf(state.discoverySearchText) !== -1);
 }
 
-/** The rows the list shows: filters, then sort. Also what FR-2.11 exports. */
+/** The Wisenet cameras that the list shows: filters, then sort. What signs in,
+ *  or tells about signing in, takes its cameras from here. */
 function visibleRows(): string[][] {
-  const filtered = state.dataSet.filter(isRowVisible);
+  return filterAndSort(state.dataSet);
+}
+
+/** Everything the list shows, FR-2.19's devices included. Also what FR-2.11 exports. */
+function shownRows(): string[][] {
+  return filterAndSort([...state.dataSet, ...otherOnvifRows()]);
+}
+
+function filterAndSort(rows: string[][]): string[][] {
+  const filtered = rows.filter(isRowVisible);
 
   const col = state.discoverySortColumn;
   const dir = state.discoverySortAscending ? 1 : -1;
@@ -344,37 +357,41 @@ function visibleRows(): string[][] {
 }
 
 export function renderDiscoveryTable(): void {
-  const filtered = visibleRows();
+  const filtered = shownRows();
+  const isNoCamera = !filtered.some((row) => otherOnvifDevice(row[1]) === null);
 
   const tbody = document.querySelector('#datatable tbody')!;
   tbody.replaceChildren();
   filtered.forEach((row, index) => {
     const tr = document.createElement('tr');
     tr.className = index % 2 === 1 ? 'odd' : 'even';
+    const isOther = otherOnvifDevice(row[1]) !== null;
+    tr.classList.toggle('row-onvif', isOther);
     row.forEach((cell) => {
       const td = document.createElement('td');
       td.textContent = cell;
       tr.append(td);
     });
-    tr.append(createRowActionsCell());
+    tr.append(createRowActionsCell(isOther));
     applyRowFlags(tr, row);
     tbody.append(tr);
   });
 
   (document.getElementById('discovery_export_csv') as HTMLButtonElement).disabled = filtered.length === 0;
-  (document.getElementById('discovery_report') as HTMLButtonElement).disabled = filtered.length === 0;
-  (document.getElementById('discovery_check') as HTMLButtonElement).disabled = filtered.length === 0;
-  (document.getElementById('discovery_tour') as HTMLButtonElement).disabled = filtered.length === 0 && !isTourRunning();
-  (document.getElementById('discovery_multi') as HTMLButtonElement).disabled = filtered.length === 0;
+  (document.getElementById('discovery_report') as HTMLButtonElement).disabled = isNoCamera;
+  (document.getElementById('discovery_check') as HTMLButtonElement).disabled = isNoCamera;
+  (document.getElementById('discovery_tour') as HTMLButtonElement).disabled = isNoCamera && !isTourRunning();
+  (document.getElementById('discovery_multi') as HTMLButtonElement).disabled = isNoCamera;
 
   renderDiscoveryInfo(filtered.length);
 }
 
 function renderDiscoveryInfo(shown: number): void {
+  const total = state.dataSet.length + otherOnvifRows().length;
   document.getElementById('datatable_info')!.textContent = shown === 0
     ? t('list.showingNone')
     : t('list.showing', { count: shown }) +
-      (shown !== state.dataSet.length ? ' ' + t('list.filtered', { total: state.dataSet.length }) : '');
+      (shown !== total ? ' ' + t('list.filtered', { total }) : '');
 }
 
 /** The texts built here rather than marked up with data-i18n. In place, so the
@@ -382,7 +399,7 @@ function renderDiscoveryInfo(shown: number): void {
 function onDiscoveryLocaleChanged(): void {
   renderSiteFilter();
   updateRowFlags();
-  renderDiscoveryInfo(visibleRows().length);
+  renderDiscoveryInfo(shownRows().length);
   renderMissingDevices();
   if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
 }
@@ -390,7 +407,7 @@ function onDiscoveryLocaleChanged(): void {
 /** FR-2.11: saves the visible rows, in both views, under the table's own headers. */
 function exportDiscoveryCsv(): void {
   const header = Array.from(document.querySelectorAll('#datatable thead th[data-column]'), (th) => th.textContent!);
-  downloadCsv(csvFileName('wisenet-discovery', new Date()), toCsv(header, visibleRows()));
+  downloadCsv(csvFileName('wisenet-discovery', new Date()), toCsv(header, shownRows()));
 }
 
 /** FR-2.14: the visible rows as a printable HTML file. */
@@ -436,7 +453,7 @@ function saveInstallationReport(): void {
  *  cells, so FR-2.5's `cells[0..5]` reads are unaffected). Their glyphs come
  *  from CSS (control-panel.css), not text nodes, so the row's textContent --
  *  compared against the legacy page by TC-4 -- stays the six cells only. */
-function createRowActionsCell(): HTMLTableCellElement {
+function createRowActionsCell(isOther: boolean): HTMLTableCellElement {
   const td = document.createElement('td');
   td.className = 'row-actions';
   const connect = document.createElement('button');
@@ -455,7 +472,8 @@ function createRowActionsCell(): HTMLTableCellElement {
   save.type = 'button';
   save.className = 'row-action row-save'; // its title is set by applyRowFlags()
   save.dataset.action = 'save';
-  td.append(connect, web, save);
+  // FR-2.19: another vendor's camera only has its web page.
+  td.append(...(isOther ? [web] : [connect, web, save]));
   return td;
 }
 
@@ -553,7 +571,7 @@ export function renderDiscoveryTopology(): void {
   const nodes: any[] = [];
   const edges: any[] = [];
 
-  state.dataSet.forEach((row) => {
+  [...state.dataSet, ...otherOnvifRows()].forEach((row) => {
     if (!isRowVisible(row)) return;
 
     const name = row[0];
@@ -589,12 +607,13 @@ export function renderDiscoveryTopology(): void {
     });
 
     const flags = flagTexts(row);
+    const isOther = otherOnvifDevice(ip) !== null;
     const hasConflict = flags.some((flag) => flag.kind === 'conflict');
     nodes.push({
       id: ip,
       label: name || ip,
       title: [ip, ...flags.map((flag) => flag.label)].join(' · '),
-      shape: 'dot',
+      shape: isOther ? 'diamond' : 'dot',
       size: 10,
       color: hasConflict ? { background: colors.leaf, border: '#ff3b30' } : colors.leaf,
       ...(hasConflict ? { borderWidth: 4 } : {}),
@@ -677,6 +696,10 @@ export function setupDiscovery(): void {
     });
   });
   updateDiscoverySortIndicator();
+  setOnvifChangeHandler(() => {
+    renderDiscoveryTable();
+    if (state.discoveryViewType === 'topology') renderDiscoveryTopology();
+  });
   setupSavedDevices(onSavedDevicesChanged);
   onSavedDevicesChanged(); // the first render, saved devices included
 
@@ -743,6 +766,8 @@ export function setupDiscovery(): void {
       return;
     }
 
+    if (tr.classList.contains('row-onvif')) return; // FR-2.19: nothing connects to it
+
     if (tr.classList.contains('selected')) {
       tr.classList.remove('selected');
       (document.getElementById('web') as HTMLButtonElement).disabled = true;
@@ -759,7 +784,7 @@ export function setupDiscovery(): void {
   // selection on and off again, so select it once more first.
   document.querySelector('#datatable tbody')!.addEventListener('dblclick', (event) => {
     const tr = (event.target as HTMLElement).closest('tr');
-    if (tr === null || (event.target as HTMLElement).closest('.row-action') !== null) return;
+    if (tr === null || tr.classList.contains('row-onvif') || (event.target as HTMLElement).closest('.row-action') !== null) return;
     void connectRow(rowData(tr as HTMLTableRowElement), () => selectRow(tr as HTMLTableRowElement));
   });
 

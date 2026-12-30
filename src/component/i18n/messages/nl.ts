@@ -445,7 +445,7 @@ export const nl: Record<MessageKey, string> = {
 
   'onvif.heading': 'Andere ONVIF-apparaten',
   'onvif.enabled': 'Ook zoeken naar camera\'s van andere merken (ONVIF)',
-  'onvif.hint': 'Ze staan in een eigen lijst, met een link naar hun webpagina. Aanmelden, video en apparaten controleren werken alleen met Wisenet-camera\'s. Zoekt één keer per minuut.',
+  'onvif.hint': 'Ze staan in de apparatenlijst met de markering ONVIF en een knop voor hun webpagina. Aanmelden, video en apparaten controleren werken alleen met Wisenet-camera\'s. Zoekt één keer per minuut.',
   'onvif.found': 'Gevonden apparaten: {count}',
 
   'range.button': 'IP-bereik doorzoeken',

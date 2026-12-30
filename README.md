@@ -265,6 +265,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.5.14 (on `main`)
+
+- **Cameras of other vendors in the discovery list** (ROADMAP F8, [PR #159](https://github.com/melchi45/wisenet-camera-discovery/pull/159), extension only): cameras found over ONVIF are now in the same list as the Wisenet cameras, with an
+  **ONVIF** badge and a button for their web page. Nothing signs in to them. The ONVIF search stays off by default.
+
 ### v1.5.14 (2026-12-31)
 
 Run `install-host` again after updating.
