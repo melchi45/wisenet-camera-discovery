@@ -260,7 +260,7 @@ From v1.5.4. `list_changes` gives each change with its time, the device, and the
 | `type` | When |
 |---|---|
 | `device.added` | a new MAC address answers |
-| `device.gone` | no answer in three rounds, about 3 minutes |
+| `device.gone` | no answer in three of the regular rounds, about 3 minutes, however often the AI app asks |
 | `device.addressChanged` | the same MAC address with another IP address (`previousIp`) |
 | `device.changed` | another name, port, protocol, subnet mask, gateway, or password set or not (`changes`) |
 
@@ -272,6 +272,7 @@ From v1.5.4. `list_changes` gives each change with its time, the device, and the
   told. Delete the file to forget them.
 - **Devices are told apart by MAC address.** No discovery answer has a serial number, model or firmware version, so a device with
   a new MAC address is one `device.gone` and one `device.added`.
+- A machine that answers for many devices at once can lose the last answers each time. Such devices can be reported as gone and added again.
 - Without the extension's local server while the browser runs, answers can get lost to the extension, and a device can be reported as gone by mistake.
 
 **Notifications:** apps with the [MCP events extension](https://modelcontextprotocol.io/extensions/events/overview) (beta) can

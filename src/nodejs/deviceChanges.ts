@@ -110,12 +110,13 @@ class DeviceChanges {
     else if (changes.length > 0) this.report('device.changed', device, more);
   }
 
-  /** After each regular round. Not after one that failed: then this computer's
+  /** After each round. Who is silent counts in a `regular` one only, because the
+   *  time until "gone" is a number of rounds. Not after one that failed: then this computer's
    *  network is the problem, not the devices. */
-  roundFinished(): void {
-    if (this.settling) this.rounds += 1;
+  roundFinished(regular = true): void {
+    if (regular && this.settling) this.rounds += 1;
     for (const [key, entry] of this.known) {
-      entry.missed += 1;
+      if (regular || entry.missed < 0) entry.missed += 1;
       if (entry.missed < ROUNDS) continue;
       this.known.delete(key);
       // None of the last run's devices: another network, where these never were.

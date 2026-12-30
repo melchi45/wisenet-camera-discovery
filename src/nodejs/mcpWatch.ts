@@ -33,6 +33,8 @@ class McpWatch {
   private readonly devices: Changes;
   private count = 0;
   private round: Promise<void> | null = null;
+  /** The round that runs is one of the regular ones. */
+  private regular = false;
   private roundEnded = 0;
   private startedAt: string | null = null;
   private stopped = false;
@@ -72,7 +74,8 @@ class McpWatch {
     return { since: this.startedAt, learning, settling, comparedWith: this.comparedWith, problem: this.problem };
   }
 
-  /** Looks again now, unless that was done just before. */
+  /** Looks again now, unless that was done just before. Only its answers count,
+   *  not who is silent: asking often would make a device "gone" too early (#146). */
   async refresh(): Promise<void> {
     if (this.round !== null || Date.now() - this.roundEnded > (this.options.freshMs ?? FRESH_MS)) await this.look();
   }
@@ -119,7 +122,7 @@ class McpWatch {
   /** The first rounds without a pause: until they are done, not everything is reported. */
   private async loop(): Promise<void> {
     if (this.stopped) return;
-    await this.look();
+    await this.look(true);
     const pause = this.devices.settling && this.problem === null ? 0 : this.options.intervalMs ?? INTERVAL_MS;
     setTimeout(() => { void this.loop(); }, pause).unref();
   }
@@ -134,16 +137,18 @@ class McpWatch {
     }
   }
 
-  private look(): Promise<void> {
+  private look(regular = false): Promise<void> {
+    this.regular ||= regular;
     this.round ??= this.scan().then((answers) => {
       answers.forEach((answer) => this.devices.seen(answer));
-      this.devices.roundFinished();
+      this.devices.roundFinished(this.regular);
       this.problem = null;
       this.save();
     }, (error) => {
       this.problem = String(error?.message ?? error);
     }).finally(() => {
       this.round = null;
+      this.regular = false;
       this.roundEnded = Date.now();
     });
     return this.round;

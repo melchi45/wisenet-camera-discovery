@@ -741,3 +741,14 @@ discovery list it is easy to miss: that has one row per IP address, so all of th
 
 - **The addresses decide, not the length or the mode.** The packets were not captured, so their mode and length are not known.
 - **An empty or all-zero MAC address stays allowed**: `DeviceChanges` tells such a device by its IP address.
+
+## Silent devices: which rounds count (2026-12-30)
+
+#146, `McpWatch`. `list_changes` searches again when it is asked, and that round counted towards the three silent ones, so asking every 15 seconds
+made a device "gone" after 45 seconds instead of 3 minutes.
+
+- **Only the regular rounds count silence; an answer to any round counts.** When a regular round joins one that is running, that one is regular.
+- **Measured with 111 devices, 40 searches in 10 minutes**: 103 missed at most one. Five missed 24 to 33: the end of a burst of about 30 answers that
+  one machine sends within milliseconds. `setRecvBufferSize()` with 4 MB instead of 64 KB did not help, so do not try it again.
+- **Those five can still flap** in the notifications, with one search a minute. More than three rounds would help little (up to 8 silent
+  searches in a row) and would tell about every real failure later.
