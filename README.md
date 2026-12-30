@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.14\native-host
+cd C:\WisenetIPInstaller\1.5.15\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.14/native-host
+cd ~/WisenetIPInstaller/1.5.15/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.14\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.15\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,7 +265,9 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.14 (on `main`)
+### v1.5.15 (2026-12-31)
+
+Run `install-host` again after updating.
 
 - **Cameras of other vendors in the discovery list** (ROADMAP F8, [PR #159](https://github.com/melchi45/wisenet-camera-discovery/pull/159), extension only): cameras found over ONVIF are now in the same list as the Wisenet cameras, with an
   **ONVIF** badge and a button for their web page. Nothing signs in to them. The ONVIF search stays off by default.
@@ -515,6 +517,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.15 | 2026-12-31 | Cameras of other vendors (ONVIF) are in the discovery list, with a badge; nothing signs in to them (PR #159). Details above |
 | v1.5.14 | 2026-12-31 | **Search IP range** finds possible cameras in networks that the automatic search does not reach, up to 65536 addresses (PR #157). Details above |
 | v1.5.13 | 2026-12-31 | **Security:** the player no longer has `three@0.84.0` built in, which has a high-severity advisory and was not used (PR #155); its main file is 24% smaller. Details above |
 | v1.5.12 | 2026-12-31 | **Search for cameras of other vendors** over ONVIF, off by default, in a list of their own (PR #153). Not tested with real cameras or on Windows yet. Details above |
@@ -551,7 +554,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.14 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.15 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -616,6 +619,8 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | ✅ Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)), HTTP address, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)), last step, v1.5.7 ([PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)) |
 | [F38](ROADMAP.md#f38-multi-channel-playback) | Feature | Monitoring | Multi-channel playback: the channels of one device together, with one set of controls | Playback in sync: needs a multi-channel device with recordings; NVR | 🔶 Live done, v1.5.4 ([PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)); Playback proposed |
 | [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login | 🔶 Tool `list_changes` and MCP events done, v1.5.4 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); changes from while nothing was watching, v1.5.6 ([PR #128](https://github.com/melchi45/wisenet-camera-discovery/pull/128)); desktop notification, v1.5.6 ([PR #129](https://github.com/melchi45/wisenet-camera-discovery/pull/129)); rest proposed |
+| [F40](ROADMAP.md#f40-video-analysis) | Feature | Monitoring | Video analysis on the PC: people, vehicles, zones, lines, rules ([requirements](docs/video-analysis/SRS.md), [design](docs/video-analysis/DESIGN.md)) | Size of the zip; a camera with AI analytics for phase 3 | 📝 Designed |
+| [F41](ROADMAP.md#f41-recording-to-mp4-or-mpeg-dash) | Feature | Monitoring | Recording video and audio of chosen cameras to a folder, as MP4 or MPEG-DASH | Recording with the window closed | Proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69), [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |

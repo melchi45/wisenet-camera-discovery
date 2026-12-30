@@ -245,6 +245,37 @@ desktop notification (SRS FR-12.14). Open:
 
 Not planned: `notifications/resources/updated`. The tool and the events cover it, and few apps act on it.
 
+### F40. Video analysis
+
+Requested by the owner. Connect to a camera and find people, vehicles, animals and bags in its picture; then zones, lines and rules (enters, stays,
+too many, crosses) with entries in the event history. The PC does it, for any camera that plays; later also the camera's own AI boxes. Requirements
+and design: [docs/video-analysis/SRS.md](docs/video-analysis/SRS.md), [docs/video-analysis/DESIGN.md](docs/video-analysis/DESIGN.md).
+
+- Nothing leaves the PC and no picture is saved. No face recognition and no telling who a person is.
+- Phases: 0 measure, 1 boxes for one camera, 2 zones and rules, 3 the camera's own boxes (needs a camera with AI analytics), 4 multi-camera view.
+
+Undecided: whether the zip may grow by the runtime and the model, or gets a second version with analysis.
+
+### F41. Recording to MP4 or MPEG-DASH
+
+Requested by the owner. Settings per camera that can be reached, and video and audio are saved to a chosen folder. Today's Backup
+(`backup.ts`, FR-9) writes an AVI file, which the player builds in memory until it ends, so it does not suit long recordings.
+
+- **Settings**: on or off per saved camera, folder, profile, format, length of a file (10 minutes at first), days or GB to keep, audio.
+- **MP4**: fragmented, one file per period, so a power cut costs seconds and not the file. The player already builds such pieces for its `<video>`
+  (`mp4Generator.js`); it needs an event that hands them out. The picture is not encoded again. G.711 and G.726 sound becomes AAC, as for playing.
+- **MPEG-DASH**: the same pieces as `init.mp4` and `.m4s` files with a `manifest.mpd`. For streaming from a web server; a browser does not open an `.mpd`
+  file by itself, so MP4 is the default.
+- **Folder**: written by the native host, piece by piece, only below the folder that the user set, new files only. Cleaning up deletes only files that
+  its own list has. It stops, with a notice, before the disk is full.
+- **Audio is off at first**, with a hint: recording sound can be forbidden. In Korea, Article 25(5) of the Personal Information Protection Act forbids it to
+  operators of fixed cameras in public places.
+
+Phases: 1. MP4 of the camera that plays, with a Record button. 2. MPEG-DASH. 3. Several cameras, schedule and clean-up, with the window open.
+4. With the window closed: the native host connects by itself with the saved account (F11). 5. Start on an event or a rule of F40.
+
+Undecided: whether phase 4 is wanted, since the PC then works as a recorder; and hash files for evidence (F31). F7 (a range of Playback) can use the same writer.
+
 ## Maintenance
 
 M1–M11 are done (see the README table).
