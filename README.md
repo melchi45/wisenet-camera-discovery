@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.8\native-host
+cd C:\WisenetIPInstaller\1.5.9\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.8/native-host
+cd ~/WisenetIPInstaller/1.5.9/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.8\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.9\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -264,6 +264,14 @@ Notes:
 
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
+
+### v1.5.9 (2026-12-30)
+
+Run `install-host` again after updating.
+
+- **Fix: cameras that do not exist** ([#143](https://github.com/melchi45/wisenet-camera-discovery/issues/143), [PR #144](https://github.com/melchi45/wisenet-camera-discovery/pull/144)): some packets on the discovery port have another layout and were read as cameras with
+  an unreadable name and the IP address `4A`. AI apps and the desktop notifications told about each one as added, and later as gone. An answer without valid
+  addresses is now dropped, also in the discovery list, the local server and the npm package.
 
 ### v1.5.8 (2026-12-30)
 
@@ -464,7 +472,8 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
-| v1.5.8 | 2026-12-30 | **Fixes** for two problems found with real cameras (PR #140): an AI app could wait minutes for changed cameras when the desktop notifications began at the same moment; Connect in Playback without a picked time showed an error, and Play stayed disabled. The second fix is tested with a mock camera only. Details above |
+| v1.5.9 | 2026-12-30 | **Fix:** AI apps and the desktop notifications told about cameras that do not exist, because some packets on the discovery port were read as cameras (PR #144). Details above |
+| v1.5.8 | 2026-12-30 | **Fixes** for two problems found with real cameras (PR #140): an AI app could wait minutes for changed cameras when the desktop notifications began at the same moment; Connect in Playback without a picked time showed an error, and Play stayed disabled. Both tested with real cameras. Details above |
 | v1.5.7 | 2026-12-30 | **Less memory with several HTTPS cameras**: a window needs two native host processes instead of two for each camera (PR #133); AI apps see the snapshots that you share with them, off by default (#134). Both tested with real cameras. Details above |
 | v1.5.6 | 2026-12-30 | **Desktop notification** when a camera is added, disappears or changes (PR #129); AI apps read the results of Check devices, when allowed (#130), and learn what changed while nothing was watching (#128). **Fix:** playback times could be off by the camera's time zone (#132). All tested with real cameras after the release. Details above |
 | v1.5.5 | 2026-12-30 | **Fix: the page could freeze** while cameras signed in, and a reload could hang the tab (PR #126); for AI apps: a connection test and a ready command for Claude Code (#125); a warning before an account is saved without HTTPS (#124). Details above |
@@ -494,7 +503,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.8 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.9 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,

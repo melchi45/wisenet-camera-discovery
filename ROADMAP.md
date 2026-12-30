@@ -35,7 +35,8 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 Done: 2×2 and 3×3, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18).
 
 Measured on 2026-12-29 with real cameras in a normal window (Edge Canary 162, 20 logical cores, 60 s each): nine streams, 10 to 30 fps
-and 320×240 to 1280×720, took 37 to 40% of one core and 870 MB in the browser, and 18 native host processes with about 1.1 GB; since M9 there are two, not measured again yet. In one of two runs at most 1.5% of
+and 320×240 to 1280×720, took 37 to 40% of one core and 870 MB in the browser, and 18 native host processes with about 1.1 GB. Since M9 there are two:
+with five cameras on 2026-12-30 the hosts, with the one for discovery, took 183 MB in 3 processes (v1.5.8) instead of 594 MB in 10 (v1.5.6). In one of two runs at most 1.5% of
 the frames were not shown; in the other, 35% on three channels of one camera (M8). A slower PC was not measured.
 
 Left: choosing single cameras; whether Playback joins it.
