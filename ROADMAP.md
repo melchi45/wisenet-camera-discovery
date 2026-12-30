@@ -253,6 +253,23 @@ The cause is not known. One idea is that `VideoTagPlayer` in the player package 
 the camera's own timestamps, so that the two drift apart; the recording made for this was incomplete and showed no difference to cameras without the
 problem. Next: record every frame's timestamps in the player repository.
 
+### M10. Two change watches at the same moment
+
+Issue [#137](https://github.com/melchi45/wisenet-camera-discovery/issues/137), target v1.5.8. The desktop notifications and an AI app's `list_changes` each watch the devices (F39). The native host sends
+one broadcast in two seconds, and a watch whose request is refused tries again only after a minute. Both repeat after 65 seconds, so once they
+meet, they meet again. Started at the same moment with real devices, the AI app's watch had learned nothing after 90 seconds, and in one run it needed 208
+seconds instead of 15.
+
+Undecided: whether the refused search is repeated after a few seconds, or uses the answers to the other watch's broadcast. Those can have come before it began to
+listen, and a device that is missed would count towards "gone".
+
+### M11. Connect in Playback without a time
+
+Issue [#138](https://github.com/melchi45/wisenet-camera-discovery/issues/138), target v1.5.8. Connect starts Play by itself after the login, also in Playback with no time picked. The player refuses with "start time is
+empty", and Play stays disabled, so a time picked afterwards does not play until Connect is pressed again. Also in v1.5.4.
+
+Next: Connect in Playback only connects while no time is picked, and a Play that the player refuses enables Play again.
+
 ## Distribution
 
 ### D1. Native host without a separate Node.js install

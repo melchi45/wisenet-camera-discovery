@@ -483,7 +483,10 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.7 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.7 is the latest version. Next is v1.5.8 ([milestone](https://github.com/melchi45/wisenet-camera-discovery/milestone/1)), with fixes for two problems found when
+v1.5.7 was tested with real cameras: M10 ([#137](https://github.com/melchi45/wisenet-camera-discovery/issues/137)) and M11 ([#138](https://github.com/melchi45/wisenet-camera-discovery/issues/138)).
+
+A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -495,7 +498,7 @@ minutes: first the normal one, then the Windows one.
 
 ### Planned (roadmap)
 
-Open items are proposed, not scheduled: none has a target release yet. Each links to its details in
+Open items are proposed, not scheduled: unless its status names a target release, an item has none yet. Each links to its details in
 [ROADMAP.md](ROADMAP.md), which says what is still undecided. Finished items stay in the table with
 their release and pull request; what changed is described in the milestones above.
 
@@ -557,6 +560,8 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [M8](ROADMAP.md#m8-frames-not-shown-on-the-pnm-c32083rvq) | Maintenance | Monitoring | Up to a third of the frames of a PNM-C32083RVQ are not shown on some connections | Cause (unknown); probably in the player package | Proposed |
 | M9 | Maintenance | Foundation | One native host process for several tiles | — | ✅ Done, v1.5.7 ([PR #133](https://github.com/melchi45/wisenet-camera-discovery/pull/133)) |
+| [M10](ROADMAP.md#m10-two-change-watches-at-the-same-moment) | Maintenance | Integration | An AI app's change watch stays without a result for minutes when it starts together with the desktop notifications | How a refused search is repeated | Proposed, target v1.5.8 ([#137](https://github.com/melchi45/wisenet-camera-discovery/issues/137)) |
+| [M11](ROADMAP.md#m11-connect-in-playback-without-a-time) | Maintenance | Monitoring | Connect in Playback without a picked time: error popup, then Play stays disabled | — | Proposed, target v1.5.8 ([#138](https://github.com/melchi45/wisenet-camera-discovery/issues/138)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, v1.4.0; double-click registration after it ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79), [PR #82](https://github.com/melchi45/wisenet-camera-discovery/pull/82)); signing and installer proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
