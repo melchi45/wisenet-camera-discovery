@@ -191,8 +191,30 @@ function buildDiscoveryPacket() {
 let sock: UdpSocket | null = null;
 let config: DiscoveryConfig | null = null;
 
+// Chrome ends the connection, and with it this process, on a longer message.
+// One process serves several cameras (ROADMAP M9), so only the request or
+// stream that the message is for fails.
+const MAX_MESSAGE_BYTES = 1024 * 1024;
+
+function refuseTooLarge(message: HostMessage, size: number) {
+  const { requestId, connectionId } = message;
+  const text = 'message of ' + size + ' bytes is larger than Chrome allows (' + MAX_MESSAGE_BYTES + ')';
+  process.stderr.write('[wisenet-udp-host] ' + message.type + ': ' + text + '\n');
+  if (requestId !== undefined) {
+    sendMessage({ type: 'httpError', requestId, message: text });
+  } else if (connectionId !== undefined) {
+    // A stream with a hole in it is of no use.
+    wsConnections.get(connectionId)?.terminate();
+    sendMessage({ type: 'wsError', connectionId, message: text });
+  }
+}
+
 function sendMessage(message: HostMessage) {
   const payload = Buffer.from(JSON.stringify(message), 'utf8');
+  if (payload.length > MAX_MESSAGE_BYTES) {
+    refuseTooLarge(message, payload.length);
+    return;
+  }
   const header = Buffer.alloc(4);
   header.writeUInt32LE(payload.length, 0);
   process.stdout.write(Buffer.concat([header, payload]));

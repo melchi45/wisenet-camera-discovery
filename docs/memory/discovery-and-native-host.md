@@ -573,7 +573,7 @@ The snapshot came later, see "Snapshots in the installation report".
 
 ROADMAP F4, SRS FR-2.15.
 
-- `NativeSunapiClient` logs every answer, starts one host process per client and is bound to one device. The answer to
+- `NativeSunapiClient` logs every answer, shares its host process (ROADMAP M9) and is bound to one device. The answer to
   `system.cgi?msubmenu=storageinfo` has `NASConfig` with `NASUserID` and `NASPassword`, so it must not be logged.
 - Devices lock an account after failed logins (490). So the first request goes alone, nothing is retried, and locked
   devices are not kept selected.
@@ -702,6 +702,16 @@ ROADMAP F39, `src/nodejs/lastDevices.ts`, `DeviceChanges.restore()`.
   none did in the first three rounds, nothing is told.
 - The price: with a single camera that is gone, nothing is told either.
 - An empty round is never written, or one failed start would lose the list.
+
+## Shared native host: say wsClose, and only open() starts a process (2026-12-30)
+
+ROADMAP M9, `src/common/scripts/sharedNativeHost.ts`, `docs/native-https-proxy/DESIGN.md` "Shared host processes".
+
+- **Ending the process used to be the way to end a connection.** A stream that timed out only dropped its port. With a shared process that
+  would leave the camera sending video to nobody, so every way out of `NativeWebSocketLike` sends `wsClose`.
+- **`NativeHttp` must not join**: Stop in "Check devices" ends the requests in progress by ending the process.
+- **One host message over 1 MB ends the whole process**, in Chrome, without an error in the host. Harmless with one camera per process; now
+  `sendMessage()` refuses it for that id.
 
 ## Snapshots for AI apps: why the AI app cannot take one (2026-12-30)
 

@@ -17,6 +17,7 @@
 | 1.1 | 2026-08-28 | Youngho Kim | Added Title/Abstract/Author/Milestone/History metadata. |
 | 1.2 | 2026-12-14 | Youngho Kim | `wsOpen` optional `username`/`password` (one Digest retry on a 401 upgrade) and `wsSend` optional `binary: false` (text frame), for window-ui SRS FR-8.15's SIP call status DataStream. Defaults unchanged for the RTSP stream. |
 | 1.3 | 2026-12-29 | Youngho Kim | The client is chosen in `src/shared-v2/modules/sunapiLogin.ts`, which also sends HTTP logins through the host (window-ui SRS FR-4.13). |
+| 1.4 | 2026-12-30 | Youngho Kim | Added "Shared host processes": `sharedNativeHost.ts` replaces one native messaging port per client and per stream (ROADMAP M9). |
 
 ## Feasibility finding: `SunapiManager.attach()` is a supported extension point
 
@@ -157,10 +158,9 @@ sequenceDiagram
   Vite-bundled into `window.js` via a real `import` in `window.ts` (unlike `socket.ts`, which stays
   a classic global script for `background.ts`'s `importScripts()` — this class only ever runs in
   `window.html`'s own context, never the service worker, so it has no reason to share that
-  constraint). Opens its own `chrome.runtime.connectNative(socket.HOST_NAME)` port — deliberately
-  separate from `background.ts`'s long-lived discovery port (`socket.hostPort`), so its lifecycle
-  (opened when the checkbox path first runs, closed and replaced on the next `initSunapiManager()`
-  run) is independent of discovery — see [SRS.md](SRS.md) NFR-5. Tracks in-flight requests in a
+  constraint). Sends through `sunapiHost` (see [Shared host processes](#shared-host-processes)), which is
+  separate from `background.ts`'s long-lived discovery port (`socket.hostPort`) and so independent of
+  discovery — see [SRS.md](SRS.md) NFR-5. Tracks its in-flight requests in a
   `Map<requestId, {successFn, failFn}>`.
 
 - **`src/shared/window.ts`** — `initSunapiManager()` branches once, at the top, on
@@ -187,9 +187,8 @@ sequenceDiagram
   the RTSP `/StreamingServer` stream (no credentials, binary) is unaffected.
 
 - **`src/common/scripts/nativeWebSocketTransport.ts`** (new) — `NativeWebSocketLike implements
-  WebSocketLike`, one dedicated native-messaging port per active stream (mirrors
-  `nativeSunapiClient.ts`'s own choice to keep its port separate from `background.ts`'s discovery
-  port). `NativeTransport extends Transport` (the real class, reached via the ambient `Transport`
+  WebSocketLike`. All streams share `streamHost`
+  (see [Shared host processes](#shared-host-processes)). `NativeTransport extends Transport` (the real class, reached via the ambient `Transport`
   global set by `legacy-globals-bridge.js` — see that file's own comment — rather than a real ES
   `import`, for the same CSP/Worker-asset re-inlining reason `nativeSunapiClient.ts` never imports
   the vendored package as a value; `import type` for the `WebSocketLike`/`TransportFactory`
@@ -213,6 +212,42 @@ sequenceDiagram
   first `play()` — the element only ever constructs its internal `StreamPlayer` once, baking in
   whatever `transportFactory` was set at that moment.
 
+## Shared host processes
+
+`src/common/scripts/sharedNativeHost.ts` (ROADMAP M9). Until v1.5.6 every `NativeSunapiClient` and every
+stream had a port, and so a process, of its own: nine tiles, eight of them HTTPS, ran 18 processes with
+about 1.1 GB. The host always told its work apart by `requestId` and `connectionId`, so only the page
+changed, and a host registered earlier works with it.
+
+| Process | For | Not for |
+|---|---|---|
+| `sunapiHost` | the requests of every `NativeSunapiClient` | — |
+| `streamHost` | every `NativeWebSocketLike`: video, SIP call status | — |
+| `NativeHttp` (window-ui) | Check devices, Test network, saved accounts | its `close()` ends the requests in progress by ending the process |
+| `socket.hostPort` (`background.ts`) | discovery, local server | the page's cameras |
+
+- **Two, not one.** What ends a process ends all its work, and a login must not be able to end the video.
+  One process less would save 60 to 70 MB.
+- **Lifetime.** An open id or a client that is not closed keeps the process; it ends 2 s after the last, so
+  that the next page of cameras or a new Connect finds it running.
+- **Giving up is said, not implied.** A stream that failed or timed out used to end its process, and with it
+  the connection to the camera. Now it sends `wsClose`.
+- **A closed client's request** still finishes in the host (15 s at most); its answer is dropped.
+- **When a process ends**, the port is dropped before the listeners are told, so that one that tries again
+  at once starts the next process and the others join it. Only `open()` starts a process: a new one would
+  not know the id of a `wsSend` or `wsClose`. The player connects a playing stream again after 500 ms; one
+  that had not started yet runs into the tile's timeout and its **Try again** button.
+- **1 MB.** Chrome ends the connection on a longer message from the host. `sendMessage()` answers with
+  `httpError` or `wsError` for that id instead. This part needs the new host (`install-host`).
+
+Measured with a fake camera and nine `ws://` streams, without TLS and without the browser (Windows, 12 s, one run each):
+
+| Stream processes | Per stream | Working set | CPU, of one core |
+|---|---|---|---|
+| 9 | 6 Mbps | 600 MB | 15% |
+| 1 | 6 Mbps | 70 MB | 6% |
+| 1 | 15 Mbps | 70 MB | 16% |
+
 ## Error-shape contract
 
 See [SRS.md](SRS.md)'s "Interfaces" section for the exact contract `NativeSunapiClient` must
@@ -234,7 +269,7 @@ with a **plain object**, not a `SunapiError`, in the real library — easy to ge
 - **Not reachable via `onMessageExternal`** (NFR-3): `background.ts`'s existing
   `chrome.runtime.onMessageExternal` listener (which already accepts `{discovery, window, launch}`
   messages from other extensions/pages, by design, for discovery) is deliberately **not** extended
-  to accept `httpRequest`. Only `window.ts`'s own dedicated native port can issue this command.
+  to accept `httpRequest`. Only the page's own native ports can issue this command.
 - **Credentials stay on the wire the user already trusts**: `username`/`password` travel from
   `window.ts` to the native host over the native-messaging channel (already how discovery works),
   and from the native host to the camera the same way the browser's own XHR client would have sent

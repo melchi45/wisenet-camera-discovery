@@ -46,7 +46,8 @@
 | 1.30 | 2026-12-30 | Youngho Kim | The MCP server compares with the devices of its last run (ROADMAP F39): `src/nodejs/lastDevices.ts`, file `last-devices.json` beside `local-server.json`. |
 | 1.31 | 2026-12-30 | Youngho Kim | The native host watches for changed devices for the extension's desktop notifications (ROADMAP F39): commands `changeWatchStart` / `changeWatchStop`, message `deviceChange`; `background.ts` shows them. Permission `notifications`. |
 | 1.32 | 2026-12-30 | Youngho Kim | MCP tool `list_device_checks` (MCP-3): `src/nodejs/deviceChecks.ts` keeps results of "Check devices" in `device-checks.json`; the native host writes it on `deviceChecksSave`, only with the setting on. |
-| 1.33 | 2026-12-30 | Youngho Kim | MCP tool `get_snapshot` (MCP-7): `src/nodejs/deviceSnapshots.ts` keeps pictures of "Check devices" in `snapshots/`, one file per device, for 24 hours; the native host writes them on `deviceSnapshotSave`. |
+| 1.33 | 2026-12-30 | Youngho Kim | New `src/common/scripts/sharedNativeHost.ts`: the cameras of a page share two native host processes instead of two each (ROADMAP M9). |
+| 1.34 | 2026-12-30 | Youngho Kim | MCP tool `get_snapshot` (MCP-7): `src/nodejs/deviceSnapshots.ts` keeps pictures of "Check devices" in `snapshots/`, one file per device, for 24 hours; the native host writes them on `deviceSnapshotSave`. |
 
 ## Why this exists
 
@@ -181,8 +182,9 @@ Before this change, call site 4 was unguarded top-level code — it would throw 
 outside the extension and abort the rest of `window.ts`'s module-level setup (see `MEMORY.md`'s
 `#broadcast`/`#usegmttime` entry for the same failure class found earlier in this codebase).
 
-There's a 5th, opt-in `chrome.*` call site: `src/common/scripts/nativeSunapiClient.ts`, its own
-`chrome.runtime.connectNative()` port (separate from `socket.hostPort` above), used for the login to
+There's a 5th, opt-in `chrome.*` call site: `src/common/scripts/sharedNativeHost.ts`, with
+`chrome.runtime.connectNative()` ports separate from `socket.hostPort` above: one for all requests of
+`nativeSunapiClient.ts` and one for all streams of `nativeWebSocketTransport.ts`. They are used for the login to
 HTTP devices (window-ui SRS FR-4.13, `src/shared-v2/modules/sunapiLogin.ts`) and when the
 "Bypass Untrusted Certificate (Native Host)" checkbox is checked — a way to complete SUNAPI
 requests against a camera/NVR with a self-signed HTTPS certificate without the manual
