@@ -35,7 +35,7 @@ camera that may be reconfigured). Needs a spec under `docs/` (MRD/PRD/SRS/DESIGN
 Done: 2×2 and 3×3, page by page, Live only, a low-resolution stream per tile (SRS FR-2.18).
 
 Measured on 2026-12-29 with real cameras in a normal window (Edge Canary 162, 20 logical cores, 60 s each): nine streams, 10 to 30 fps
-and 320×240 to 1280×720, took 37 to 40% of one core and 870 MB in the browser, and M9's share in the native host. In one of two runs at most 1.5% of
+and 320×240 to 1280×720, took 37 to 40% of one core and 870 MB in the browser, and 18 native host processes with about 1.1 GB; since M9 there are two, not measured again yet. In one of two runs at most 1.5% of
 the frames were not shown; in the other, 35% on three channels of one camera (M8). A slower PC was not measured.
 
 Left: choosing single cameras; whether Playback joins it.
@@ -241,7 +241,7 @@ Not planned: `notifications/resources/updated`. The tool and the events cover it
 
 ## Maintenance
 
-M1–M7 are done (see the README table).
+M1–M7 and M9 are done (see the README table).
 
 ### M8. Frames not shown on the PNM-C32083RVQ
 
@@ -253,12 +253,6 @@ the channel grid too.
 The cause is not known. One idea is that `VideoTagPlayer` in the player package takes the decode time from smoothed intervals and the display time from
 the camera's own timestamps, so that the two drift apart; the recording made for this was incomplete and showed no difference to cameras without the
 problem. Next: record every frame's timestamps in the player repository.
-
-### M9. One native host process for several tiles
-
-Every HTTPS camera in the multi-camera view and every channel in the channel grid has native host processes of its own, for the login and for the
-stream. Nine streams, eight of them HTTPS, ran 18 processes with about 1.1 GB, more than the browser itself. The host's commands already carry a request or connection
-id, so one process could serve all. Undecided: what happens to the other tiles when that process ends.
 
 ## Distribution
 

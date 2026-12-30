@@ -131,6 +131,7 @@
 | 2.98 | 2026-12-30 | Youngho Kim | TC-EXT-8 also covers FR-12.15: nothing shared with the setting off, results without account and picture with it on, deleted when turned off. |
 | 2.99 | 2026-12-30 | Youngho Kim | Added TC-132 (FR-7.10 v3.47): a day picked before the camera's time zone is known. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
+| 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 
 ## Method
 
@@ -302,6 +303,7 @@ throwaway profile, and a fake camera on this PC (UDP 7701 -> 7711). Linux only.
 | TC-EXT-6 | FR-12.12 open at browser startup | Turn on; restart the browser with the same profile | The window opens by itself |
 | TC-EXT-7 | FR-4.7 HTTPS on another port | Select a discovered HTTPS camera on 8443; then type 80, 8080, 443, 8443 | Switch, port, player `.https` and `.port` agree; only 80 and 443 change the scheme |
 | TC-EXT-8 | FR-2.15 batch device check | Two saved devices on loopback addresses, one refusing the login; check both | Model and storage of the first; 401 for the second after one login; nothing secret in the console |
+| TC-EXT-13 | Shared native host (native-https-proxy NFR-6, NFR-7) | Multi-camera view with four fake HTTPS cameras (RTSP up to PLAY, no picture); kill the streams' process; close the view | Two processes besides discovery; all four streams play again through one new process and the logins' one stays; both end after closing |
 
 ## Not verifiable in this environment (documented boundary, not a silent gap)
 

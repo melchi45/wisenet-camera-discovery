@@ -19,6 +19,8 @@
 // check its other chrome.* call sites already use (see
 // docs/architecture.md); the nodejs example target has no native host.
 
+import { streamHost } from './sharedNativeHost';
+
 // Mirrors the vendored package's own WebSocketLike interface
 // (src/player/network/transport/Transport.ts) — duplicated here as a
 // type-only shape (not imported as a value) since this file only needs
@@ -99,11 +101,10 @@ function base64ToArrayBuffer(base64: string): ArrayBuffer {
 }
 
 // Implements WebSocketLike by relaying every frame through the native
-// messaging host instead of opening a real browser WebSocket. One
-// dedicated chrome.runtime.connectNative() port per instance (per active
-// stream) — simplest lifecycle, and consistent with
-// nativeSunapiClient.ts's own "its own connection, separate from
-// socket.hostPort" choice.
+// messaging host instead of opening a real browser WebSocket. All
+// instances share one host process (sharedNativeHost.ts, ROADMAP M9), so an
+// instance that gives up has to say wsClose: the process, and with it the
+// camera's connection, goes on for the others.
 class NativeWebSocketLike implements WebSocketLike {
   readyState = CONNECTING;
   binaryType = 'arraybuffer';
@@ -112,7 +113,6 @@ class NativeWebSocketLike implements WebSocketLike {
   onclose: ((ev: CloseOrErrorEventLike) => void) | null = null;
   onerror: ((ev: CloseOrErrorEventLike) => void) | null = null;
 
-  private port: chrome.runtime.Port | null = null;
   private readonly connectionId: string;
   private connectTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
@@ -133,25 +133,21 @@ class NativeWebSocketLike implements WebSocketLike {
     }, WS_CONNECT_TIMEOUT_MS);
 
     try {
-      const port = chrome.runtime.connectNative(socket.HOST_NAME);
-      port.onMessage.addListener((message: any) => this.onHostMessage(message));
-      port.onDisconnect.addListener(() => this.onHostDisconnect());
-      this.port = port;
       const openMessage: Record<string, unknown> = { command: 'wsOpen', connectionId: this.connectionId, url };
       if (this.auth) {
         openMessage.username = this.auth.username;
         openMessage.password = this.auth.password;
       }
-      port.postMessage(openMessage);
+      streamHost.open(this.connectionId, openMessage, {
+        onMessage: (message) => this.onHostMessage(message),
+        onDisconnect: (reason) => this.onHostDisconnect(reason),
+      });
     } catch (error: any) {
       this.fail({ code: 1006, reason: error && error.message ? error.message : String(error) });
     }
   }
 
   private onHostMessage(message: any): void {
-    if (!message || message.connectionId !== this.connectionId) {
-      return;
-    }
     if (message.type === 'wsOpen') {
       if (this.connectTimeoutId !== null) {
         clearTimeout(this.connectTimeoutId);
@@ -172,45 +168,38 @@ class NativeWebSocketLike implements WebSocketLike {
       return;
     }
     if (message.type === 'wsClose') {
-      this.readyState = CLOSED;
+      this.finish();
       this.onclose?.({ code: message.code ?? 1000, reason: message.reason });
-      this.closePort();
     }
   }
 
-  private onHostDisconnect(): void {
-    if (this.readyState === CLOSED) {
-      return;
-    }
-    const lastError = chrome.runtime.lastError;
-    const reason = lastError && lastError.message ? lastError.message : 'native host disconnected';
+  private onHostDisconnect(reason: string): void {
     this.fail({ code: 1006, reason });
   }
 
   private fail(ev: CloseOrErrorEventLike): void {
+    console.warn('[nativeWebSocketTransport] failed', this.connectionId, ev);
+    streamHost.post({ command: 'wsClose', connectionId: this.connectionId });
+    this.finish();
+    this.onerror?.(ev);
+    this.onclose?.(ev);
+  }
+
+  // Before the callbacks: the host may have ended, or be let go, while they run.
+  private finish(): void {
     if (this.connectTimeoutId !== null) {
       clearTimeout(this.connectTimeoutId);
       this.connectTimeoutId = null;
     }
-    console.warn('[nativeWebSocketTransport] failed', this.connectionId, ev);
     this.readyState = CLOSED;
-    this.onerror?.(ev);
-    this.onclose?.(ev);
-    this.closePort();
-  }
-
-  private closePort(): void {
-    if (this.port !== null) {
-      this.port.disconnect();
-      this.port = null;
-    }
+    streamHost.forget(this.connectionId);
   }
 
   send(data: unknown): void {
-    if (this.readyState !== OPEN || this.port === null) {
+    if (this.readyState !== OPEN) {
       return;
     }
-    this.port.postMessage({
+    streamHost.post({
       command: 'wsSend',
       connectionId: this.connectionId,
       data: uint8ArrayToBase64(toUint8Array(data)),
@@ -225,13 +214,7 @@ class NativeWebSocketLike implements WebSocketLike {
       return;
     }
     this.readyState = CLOSING;
-    if (this.port !== null) {
-      try {
-        this.port.postMessage({ command: 'wsClose', connectionId: this.connectionId });
-      } catch (error) {
-        // Port already gone — nothing to tell the host.
-      }
-    }
+    streamHost.post({ command: 'wsClose', connectionId: this.connectionId });
   }
 }
 

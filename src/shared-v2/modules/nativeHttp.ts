@@ -2,8 +2,9 @@
 // `httpRequest`, `tcpProbe` and `account…` commands, for the "Check devices" dialog (SRS
 // FR-2.15, FR-2.16) and savedAccounts.ts. Extension only.
 //
-// Not NativeSunapiClient: that one is bound to one device, starts one host
-// process per client, and logs every answer -- a storage answer has the
+// Not NativeSunapiClient: that one is bound to one device, shares its host process
+// with the page's other cameras (sharedNativeHost.ts), so that its close() could not
+// end the requests in progress, and logs every answer -- a storage answer has the
 // account of a network storage in it. Nothing is logged here.
 
 import type { HttpAnswer } from './deviceCheck';

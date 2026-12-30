@@ -17,6 +17,7 @@
 | 1.1 | 2026-08-28 | Youngho Kim | Added Title/Abstract/Author/Milestone/History metadata. |
 | 1.2 | 2026-12-29 | Youngho Kim | FR-4, NFR-1: HTTP devices log in through the host too, with the checkbox off (window-ui SRS FR-4.13). |
 | 1.3 | 2026-12-29 | Youngho Kim | Added FR-11: `responseType: "base64"` for pictures (window-ui SRS FR-2.15). |
+| 1.4 | 2026-12-30 | Youngho Kim | Added NFR-6 and NFR-7: the cameras of a page share two host processes (ROADMAP M9). |
 
 ## Functional requirements
 
@@ -132,7 +133,7 @@ Host → extension:
 
 Unlike `requestId` (one-shot, matched once), `connectionId` identifies a **persistent** connection:
 one `wsOpen` is followed by any number of `wsSend`/`wsMessage` frames in either direction until a
-`wsClose` from either side (or the native host process exits, e.g. the extension's own port
+`wsClose` from either side (or the native host process exits, e.g. the extension's shared port
 disconnects — see `wisenet-udp-host.ts`'s `process.stdin.on('end', ...)` cleanup, which terminates
 every open `ws` connection along with stopping discovery).
 
@@ -192,16 +193,24 @@ SunapiError` / `error instanceof RTSPOverWebSocketBaseError` branches (its big `
   172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, `::1`, `fe80::/10`, `fc00::/7`). A
   plain hostname or a public IP is rejected before any request is attempted.
 - **NFR-3 (not externally reachable)**: the `httpRequest` command must only be reachable from
-  `window.ts`'s own dedicated `chrome.runtime.connectNative()` port. It must **not** be wired into
+  the page's own `chrome.runtime.connectNative()` ports. It must **not** be wired into
   `background.ts`'s `chrome.runtime.onMessage`/`onMessageExternal` handlers, which currently accept
   messages from other extensions/pages — this capability must not be triggerable from outside this
   extension's own UI.
 - **NFR-4 (no re-registration)**: reuses the existing native host binary and
   `com.wisenet.ipinstaller` registration — no new install step, no manifest/registry change,
   for users who already have the native host installed for discovery.
-- **NFR-5 (independent connection lifecycle)**: `nativeSunapiClient.ts` opens its own native
-  messaging port, separate from `background.ts`'s long-lived discovery port
-  (`socket.hostPort`) — closing/reopening it must not affect discovery, and vice versa.
+- **NFR-5 (independent connection lifecycle)**: the page's native messaging ports are separate from
+  `background.ts`'s long-lived discovery port (`socket.hostPort`) — closing/reopening them must not
+  affect discovery, and vice versa.
+- **NFR-6 (number of processes)**: a page has at most two native host processes for its cameras,
+  however many are shown: one for all SUNAPI requests and one for all streams
+  ([DESIGN](DESIGN.md#shared-host-processes)). A process ends 2 s after its last use. "Check devices"
+  and saved accounts have one of their own while they work.
+- **NFR-7 (one camera does not end the others)**: closing, timing out or failing for one camera leaves
+  the others' requests and streams alone. When a process itself ends, every request and stream in it
+  is told, and the next one starts a new process that all share. The host sends no message over
+  1 MB, on which Chrome would end it; the request (`httpError`) or stream (`wsError`) fails instead.
 
 ## Constraints / known limitations
 
