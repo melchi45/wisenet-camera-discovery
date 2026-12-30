@@ -720,6 +720,7 @@ test('TC-EXT-14: cameras of other vendors over ONVIF, only with the setting on',
 
     // A Wisenet camera answers both searches: it is in the discovery list only.
     camera.ip = ip;
+    camera.mac = '00:09:18:AA:BB:14'; // the one made from the address is invalid when it ends in 100 or more
     camera.announce();
     await expect(page.locator('#datatable tbody')).toContainText(ip);
     await expect(page.locator('#onvif_devices_status')).toHaveText('Devices found: 0');
@@ -736,6 +737,7 @@ test('TC-EXT-14: cameras of other vendors over ONVIF, only with the setting on',
     await page.close();
   } finally {
     camera.ip = '192.168.77.10';
+    camera.mac = '';
     device.close();
   }
 });
