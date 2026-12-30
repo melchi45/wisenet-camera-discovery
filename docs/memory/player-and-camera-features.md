@@ -796,7 +796,8 @@ A fix in the player itself (`@melchi45/rtsp-over-websocket`, `getClientIp()`) wo
 
 ## Frames shown too late: the H.264 header decides how long the decoder waits (2026-12-30)
 
-ROADMAP M8: a PNM-C32083RVQ lost 0% to 36% of its frames, by connection. The fix belongs to the player ([PR #11](https://github.com/melchi45/rtsp-over-websocket/pull/11)).
+ROADMAP M8: a PNM-C32083RVQ lost 0% to 36% of its frames, by connection. Fixed in the player ([PR #11](https://github.com/melchi45/rtsp-over-websocket/pull/11)),
+used here since `@melchi45/rtsp-over-websocket` 1.1.22.
 
 - **Cause**: the SPS has no `bitstream_restriction`, so the decoder holds back as many frames as the level allows: 6 at 640×480 and level 2.2,
   0.6 s at 10 fps. Live runs 0.55 to 0.85 s behind the newest frame. "Six more frames must arrive first" predicted 95% of the frames correctly.

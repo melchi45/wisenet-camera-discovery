@@ -245,22 +245,7 @@ Not planned: `notifications/resources/updated`. The tool and the events cover it
 
 ## Maintenance
 
-M1–M7 and M9–M11 are done (see the README table).
-
-### M8. Frames not shown on the PNM-C32083RVQ
-
-On some connections up to a third of this camera's frames (640×480, 10 fps) are decoded but never shown, so the picture stutters. It
-changes with every connection: channel 3 lost 36%, 33% and 0.2% in three runs of 60 s. It is not load, and not a matter of 3×3: it can be
-seen in 2×2 and the channel grid too.
-
-Cause, found on 2026-12-30: the header (SPS) of these streams does not say whether frames are reordered. The browser's decoder then holds back
-as many as the format allows, here 6 frames or 0.6 s. The player shows Live about 0.55 to 0.85 s behind the newest frame, different for every
-connection. Near 0.6 s, frames come out of the decoder too late and are dropped. The earlier idea, decode and display times that drift
-apart, was tested and is wrong.
-
-The fix is in the player package ([PR #11](https://github.com/melchi45/rtsp-over-websocket/pull/11)): it adds the missing information when the header
-allows only one reference frame. Tested on the camera with playback moved 0.25 s closer to the newest frame, to provoke the problem: 28% of the frames
-lost before, 1% after. Left: merge and publish the player, then use that version here.
+M1–M11 are done (see the README table).
 
 ## Distribution
 
