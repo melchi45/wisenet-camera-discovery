@@ -108,6 +108,10 @@ export function onPlayerStateChange(evt: any): void {
 export function cancelPendingPlay(): void {
   if (!state.playAfterSunapiInit) return;
   state.playAfterSunapiInit = false;
+  showNothingPlays();
+}
+
+function showNothingPlays(): void {
   (document.getElementById('play_button') as HTMLButtonElement).disabled = false;
   (document.getElementById('stop_button') as HTMLButtonElement).disabled = true;
 }
@@ -118,12 +122,14 @@ export function settlePendingPlay(succeeded: boolean): void {
     cancelPendingPlay();
   } else if (state.playAfterSunapiInit) {
     state.playAfterSunapiInit = false;
-    play();
+    // Without a stream no statechange follows that would enable Play again.
+    if (!play()) showNothingPlays();
   }
 }
 
-export function play(): void {
-  if (gridTransport('play')) return; // FR-5.5: that channel's own login comes first
+/** False when the player refused at once, so that no stream was started. */
+export function play(): boolean {
+  if (gridTransport('play')) return true; // FR-5.5: that channel's own login comes first
   // FR-4.11 (v3.23): the running chain ends by assigning player.sunapiClient,
   // and that setter stops and discards the element's StreamPlayer. A stream
   // started now would be cut off, with Stop enabled but nothing left for it
@@ -132,7 +138,7 @@ export function play(): void {
     state.playAfterSunapiInit = true;
     (document.getElementById('play_button') as HTMLButtonElement).disabled = true;
     (document.getElementById('stop_button') as HTMLButtonElement).disabled = false;
-    return;
+    return true;
   }
   try {
     const player = state.getSelectedPlayer();
@@ -142,6 +148,7 @@ export function play(): void {
       // after stop() refilled the resume position); fixed in 1.1.20
       // (REQ-PLY-150).
       player.play();
+      return true;
     }
     // NVR path is fully commented out in the original -- no-op here too.
     // TODO (Milestone: NVR playback) -- selecting a device of type 'nvr' and
@@ -159,6 +166,7 @@ export function play(): void {
       showError(error.errorCode, error.message);
     }
   }
+  return false;
 }
 
 /** Runs `action` once the selected player is STOPPED: at once if it already

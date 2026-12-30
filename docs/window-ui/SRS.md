@@ -190,6 +190,7 @@
 | 3.46 | 2026-12-30 | Youngho Kim | Added FR-12.15: check results for AI apps (ROADMAP F37, MCP-3). The desktop notifications of v3.45 are FR-12.14: FR-12.13 is the event history. |
 | 3.47 | 2026-12-30 | Youngho Kim | FR-7.10 (6): a recording search made while the device is still connecting waits for its time zone. |
 | 3.48 | 2026-12-30 | Youngho Kim | Added FR-12.16: snapshots for AI apps (ROADMAP F37, MCP-7). |
+| 3.49 | 2026-12-30 | Youngho Kim | FR-4.12.1: Connect in Playback starts Play only when a start time is picked. FR-4.11: a waiting Play that the player refuses enables Play again (#138). |
 
 ## Conventions
 
@@ -606,14 +607,16 @@
   `player.sunapiClient`, which stops and discards the element's `StreamPlayer`. `play()` records it in
   `state.playAfterSunapiInit`, disables Play and enables Stop; the stream starts once, when the chain
   succeeds. Stop, Disconnect, another connection-target change, turning SUNAPI Off or a failed chain
-  cancels it. TC-120.
+  cancels it. TC-120. When the player refuses the waiting Play at once (v3.49), no `statechange` follows, so Play MUST be enabled and Stop
+  disabled again. TC-133.
 - **FR-4.12 (`src/shared-v2/`-only, v2.89): Control panel layout.** Requested directly by the user.
   Every existing control keeps its id and behavior; only its place changes.
   - **FR-4.12.1 Connection card** (`#device.connect-card`, top of Control): `#hostname`, `#port`,
     `#http_type_toggle`, `#username`/`#password`, `#native_tls_proxy_field`, and two new buttons.
     - `#camera_connect` turns the SUNAPI switch On (or, if already On, re-runs
       `initSunapiManager()`); when that chain succeeds it starts Play once (FR-6.1's `play()`), unless
-      the player is already playing. Disabled while a chain is running.
+      the player is already playing, or Play Type is Playback and no start time is picked yet (v3.49): Play then stays
+      enabled for the time that the user picks. Disabled while a chain is running. TC-133.
     - `#camera_disconnect` stops a Playing/Paused stream and turns SUNAPI Off. Enabled while
       connected, connecting, or streaming.
     - `#connection_status` (`data-phase` = `idle`/`attention`/`connecting`/`connected`/`failed`) shows

@@ -19,6 +19,7 @@
 | 1.3 | 2026-12-29 | Youngho Kim | "File for MCP servers" (SRS FR-6). |
 | 1.4 | 2026-12-29 | Youngho Kim | New "MCP over HTTP" section and `mcpHttp.ts` (SRS FR-7). The Host and Origin check is shared (`checkHostAndOrigin()`), the rate-limited broadcast too (`broadcastForClient()`). |
 | 1.5 | 2026-12-29 | Youngho Kim | The host says whether it wrote the file (`mcp.tokenFile`), so ⚙️ copies the token only when it is needed. |
+| 1.6 | 2026-12-30 | Youngho Kim | SRS FR-7.6: `untilSent()` of `src/nodejs/mcpDevices.ts` repeats a refused search, for this server and the stdio one. |
 
 ## Data flow
 

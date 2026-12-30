@@ -225,7 +225,8 @@ export function noteSunapiInitSucceeded(): void {
     playAfterConnect = false;
     if (openRememberedChannelGrid()) return; // FR-5.5
     const player = state.getSelectedPlayer();
-    if (player !== null && player.isplay !== true) {
+    // Playback has nothing to play until a time is picked (#138).
+    if (player !== null && player.isplay !== true && !(player.playType === RTSPOverWebSocketPlayType.PLAYBACK && !player.startTime)) {
       play();
     }
   }

@@ -14,7 +14,7 @@ import type { FoundDevices, FoundProblems } from '../../nodejs/mcpDevices';
 const { createMcpHandler, LEGACY, MODERN } = require('../../nodejs/mcpServer');
 const { McpWatch } = require('../../nodejs/mcpWatch');
 const { lastDevicesFile } = require('../../nodejs/lastDevices');
-const { forModel, newestOnly, problemsIn } = require('../../nodejs/mcpDevices');
+const { forModel, newestOnly, problemsIn, untilSent } = require('../../nodejs/mcpDevices');
 
 const META = 'io.modelcontextprotocol/';
 const MAX_BODY = 65536;
@@ -38,7 +38,7 @@ export type HostDiscovery = {
 class HostDevices {
   private running: Promise<{ result: BroadcastResult; answers: WisenetDevice[] }> | null = null;
 
-  constructor(private readonly discovery: HostDiscovery, private readonly roundMs = ROUND_MS) {}
+  constructor(private readonly discovery: HostDiscovery, private readonly roundMs = ROUND_MS, private readonly retryPauseMs?: number) {}
 
   async list(): Promise<FoundDevices> {
     return this.discovery.known().length > 0 ? this.found() : this.discover();
@@ -56,11 +56,12 @@ class HostDevices {
   }
 
   /** Only the answers to a new broadcast. */
-  async scan(): Promise<WisenetDevice[]> {
-    const { result, answers } = await this.round();
-    if (result === 'off') throw new Error('discovery is not running in the browser extension');
-    if (result === 'limited') throw new Error('no broadcast was sent, because another one was sent just before');
-    return answers;
+  scan(): Promise<WisenetDevice[]> {
+    return untilSent(async () => {
+      const { result, answers } = await this.round();
+      if (result === 'off') throw new Error('discovery is not running in the browser extension');
+      return result === 'sent' ? answers : null;
+    }, this.retryPauseMs);
   }
 
   /** The host keeps one device per IP address, `answers` have both of a conflict. */

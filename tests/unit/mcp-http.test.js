@@ -14,7 +14,7 @@ const { spawn } = require('node:child_process');
 
 const HOST_DIR = path.join(__dirname, '..', '..', 'build', 'node', 'chrome-extension', 'native-host');
 const { UdpRequest } = require(path.join(HOST_DIR, '..', '..', 'sunapi', 'request.js'));
-const { createMcpHttp } = require(path.join(HOST_DIR, 'mcpHttp.js'));
+const { createMcpHttp, HostDevices } = require(path.join(HOST_DIR, 'mcpHttp.js'));
 
 const TOKEN = 'unit-test-token';
 const ORIGIN = 'https://melchi45.github.io';
@@ -211,6 +211,23 @@ test('discovery that is off, or was asked just before', async (t) => {
   const limited = await startTransport(t, { broadcast: () => 'limited' });
   assert.strictEqual((await rpc(limited.port, 'tools/call', { name: 'discover_devices' })).json.result.structuredContent.total, 1);
   assert.match((await rpc(limited.port, 'tools/call', { name: 'list_changes' })).json.result.structuredContent.note, /learns/);
+});
+
+test('a search whose broadcast was refused is repeated, and only its own answers count', async () => {
+  const listeners = new Set();
+  const host = (results) => ({
+    known: () => [],
+    broadcast: () => {
+      const result = results.length > 1 ? results.shift() : results[0];
+      setImmediate(() => listeners.forEach((listener) => listener({ chIP: '10.0.0.5', result })));
+      return result;
+    },
+    onDevice: (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  });
+  const scan = (...results) => new HostDevices(host(results), 20, 5).scan();
+  assert.deepStrictEqual(await scan('limited', 'limited', 'sent'), [{ chIP: '10.0.0.5', result: 'sent' }]);
+  await assert.rejects(scan('limited'), /just before/);
+  await assert.rejects(scan('off', 'sent'), /not running/);
 });
 
 test('two devices with one IP address: both in a new search, and a problem', async (t) => {

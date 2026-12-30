@@ -20,6 +20,7 @@
 | 1.4 | 2026-12-29 | Youngho Kim | Added FR-7 (MCP over HTTP at `/mcp`, ROADMAP F37 MCP-1) and FR-4.6 (copy its settings). FR-1.2: `mcp.path`. FR-2.7 names the exception. |
 | 1.5 | 2026-12-29 | Youngho Kim | FR-1.2: `mcp.tokenFile`. FR-4.5: the copied settings have no token when the host wrote the file of FR-6. |
 | 1.6 | 2026-12-30 | Youngho Kim | Added FR-4.7 (copy the command for Claude Code, ROADMAP F37 MCP-2). |
+| 1.7 | 2026-12-30 | Youngho Kim | FR-7.6: a search that was refused by the limit is repeated (#137). |
 
 ## FR-1: Native host server
 
@@ -135,6 +136,7 @@ HTTP" of MCP 2026-07-28, and of 2025-03-26 to 2025-11-25 without sessions.
   method 404 with -32601 (200 for earlier versions).
 - **FR-7.5**: At most 32 requests are open at once, subscriptions included; one more gets 503.
 - **FR-7.6**: Devices come from this host: the list of FR-1.6 with one entry per MAC address, and new searches through the broadcast of FR-1.7 with
-  its 2-second limit. Searches at the same time share one broadcast. It never opens a second UDP socket.
+  its 2-second limit. Searches at the same time share one broadcast. It never opens a second UDP socket. `find_problems` and the watch need
+  the answers to a broadcast of their own: refused by the limit, they ask again 2.5 seconds after the round, at most twice.
 - **FR-7.7**: Changes are watched from the first request for them until the server stops, once for all clients.
 - **FR-7.8**: Stopping or restarting the server closes every HTTP connection, so an old token ends at once.

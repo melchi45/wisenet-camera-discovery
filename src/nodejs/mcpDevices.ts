@@ -15,6 +15,12 @@ const CONNECT_TIMEOUT_MS = 3000;
 const FRESH_MS = 60000;
 /** No new broadcast sooner than this, however often it is asked for. */
 const MIN_INTERVAL_MS = 10000;
+/** A search that got no broadcast of its own is repeated this often. */
+const RETRIES = 2;
+/** Longer than the extension's limit between two broadcasts (2 seconds), and no
+ *  part of the 5 seconds of a round: another program that searches round after
+ *  round would be met at the same moment again. */
+const RETRY_PAUSE_MS = 2500;
 
 export type FoundDevices = { source: 'browser extension' | 'own broadcast'; note?: string; devices: DeviceSummary[] };
 
@@ -29,6 +35,7 @@ export type McpDevicesOptions = {
   discovery?: UDPDiscoveryOptions;
   /** How long to collect answers to a broadcast. */
   roundMs?: number;
+  retryPauseMs?: number;
 };
 
 /** What a device may say to an AI model: plain fields of limited length.
@@ -62,6 +69,18 @@ function problemsIn(answers: WisenetDevice[]): FoundProblems {
     return device === null ? [] : [{ ...device, outsideSubnet: answer.outsideSubnet }];
   });
   return { answered: devices.length, problems: listProblems(devices) };
+}
+
+/** The answers to a broadcast of its own. `search` gives null when the extension
+ *  sent none, because another one was sent just before: that says nothing about
+ *  the devices, and the answers to the other one can have come already. */
+async function untilSent(search: () => Promise<WisenetDevice[] | null>, pauseMs = RETRY_PAUSE_MS): Promise<WisenetDevice[]> {
+  for (let retry = 0; ; retry++) {
+    const answers = await search();
+    if (answers !== null) return answers;
+    if (retry === RETRIES) throw new Error('the extension sent no broadcast, because another one was sent just before');
+    await new Promise((resolve) => { setTimeout(resolve, pauseMs); });
+  }
 }
 
 /** Where the MCP server gets its devices (ROADMAP F37). While the browser runs,
@@ -98,12 +117,13 @@ class McpDevices {
 
   /** Only the answers to a new broadcast, for McpWatch. Rejects when none could
    *  be sent, which says nothing about the devices. */
-  async scan(): Promise<WisenetDevice[]> {
-    let sent = true;
-    const devices = await this.answersFromExtension(true, (wasSent) => { sent = wasSent; });
-    if (devices === null) return this.sharedRound();
-    if (!sent) throw new Error('the extension sent no broadcast, because another one was sent just before');
-    return devices;
+  scan(): Promise<WisenetDevice[]> {
+    return untilSent(async () => {
+      let sent = true;
+      const devices = await this.answersFromExtension(true, (wasSent) => { sent = wasSent; });
+      if (devices === null) return this.sharedRound();
+      return sent ? devices : null;
+    }, this.options.retryPauseMs);
   }
 
   private server(): LocalServer | null {
@@ -199,4 +219,4 @@ class McpDevices {
   }
 }
 
-module.exports = { McpDevices, forModel, newestOnly, problemsIn };
+module.exports = { McpDevices, forModel, newestOnly, problemsIn, untilSent };

@@ -218,3 +218,5 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Devices of the last run: how another network is told (2026-12-30)](docs/memory/discovery-and-native-host.md#devices-of-the-last-run-how-another-network-is-told-2026-12-30)
 - [Shared native host: say wsClose, and only open() starts a process (2026-12-30)](docs/memory/discovery-and-native-host.md#shared-native-host-say-wsclose-and-only-open-starts-a-process-2026-12-30)
 - [Snapshots for AI apps: why the AI app cannot take one (2026-12-30)](docs/memory/discovery-and-native-host.md#snapshots-for-ai-apps-why-the-ai-app-cannot-take-one-2026-12-30)
+- [Two change watches in step (2026-12-30)](docs/memory/discovery-and-native-host.md#two-change-watches-in-step-2026-12-30)
+- [Connect in Playback with no time: Play stayed disabled (2026-12-30)](docs/memory/playback.md#connect-in-playback-with-no-time-play-stayed-disabled-2026-12-30)

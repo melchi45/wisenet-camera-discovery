@@ -723,3 +723,12 @@ ROADMAP F37 (MCP-7), `src/nodejs/deviceSnapshots.ts`, SRS FR-12.16.
   each report would share its pictures. "For AI apps" is therefore never ticked by itself.
 - One file per device, and one message per picture: a native message to the host has a size limit, and one file for hundreds of pictures
   would be rewritten for each.
+
+## Two change watches in step (2026-12-30)
+
+ROADMAP M10, #137. The notification watch and the MCP server's both make rounds of 5 seconds and then pause for 60. The host refuses a second
+broadcast within 2 seconds, and a refused round paused for 60 seconds too, so the two met again every 65 seconds.
+
+- **`untilSent()` asks again 2.5 seconds after the round**, more than the limit and not a multiple of a round: asking again at once would meet the
+  other watch's next learning round. With both started together, learning took 26 seconds instead of 208.
+- **The answers to the other's broadcast are not used**: they can have come before this one listens, and a missing device counts towards "gone".
