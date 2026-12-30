@@ -60,7 +60,7 @@ Where the npm package is installed, `npx wisenet-discover --mcp` starts it too.
 
 ## Add it to Claude Code
 
-**After v1.5.4:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside **Command for
+**From v1.5.5:** in the extension's window, ⚙️ → **Local WebSocket discovery server** → **Enable server**, then **Copy** beside **Command for
 Claude Code**. Run the text in PowerShell, `cmd` or bash, and open a new session. It has the right path and registers the server for all
 your projects (`--scope user`). When `wisenet` is registered already, run `claude mcp remove wisenet` first.
 
@@ -163,7 +163,7 @@ All are marked as read-only for the AI app.
 | `get_device` | `address`: the full IP or MAC address, MAC with or without separators | Gives one device. An unknown address is an error that suggests `discover_devices`. |
 | `discover_devices` | none | Sends a new broadcast, collects answers for about 5 seconds and returns the list. For a device that was just connected. |
 | `find_problems` | none | Searches again and checks the devices that answer. See [below](#problems-in-the-list). From v1.5.4. |
-| `test_connection` | `address`: the full IP or MAC address | Tests the ports of one discovered device. See [below](#test-a-connection). Not in v1.5.4 and older. |
+| `test_connection` | `address`: the full IP or MAC address | Tests the ports of one discovered device. See [below](#test-a-connection). From v1.5.5. |
 | `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
