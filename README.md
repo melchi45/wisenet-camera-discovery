@@ -276,6 +276,8 @@ Run `install-host` again after updating.
   which cameras are new, do not answer any more, or have another address or other settings. Off by default. Run `install-host` again after updating.
 - **Changes from while nothing was watching** (ROADMAP F39, [PR #128](https://github.com/melchi45/wisenet-camera-discovery/pull/128)): AI apps also learn which cameras were added, disappeared or changed since the MCP server
   ran the last time. The last list is kept in a file of the user, without passwords.
+- **Fix: playback times off by the camera's time zone** ([PR #132](https://github.com/melchi45/wisenet-camera-discovery/pull/132)): with the browser in another time zone than the camera, a day clicked right after Connect could set a Selected Time
+  that was hours off. Recording searches now wait until the camera's time zone is known. Also in v1.5.5 and older.
 
 ### v1.5.5 (2026-12-30)
 
@@ -442,7 +444,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
-| v1.5.6 | 2026-12-30 | **Desktop notification** when a camera is added, disappears or changes (PR #129); AI apps read the results of Check devices, when allowed (#130), and learn what changed while nothing was watching (#128). None of them is tested with real cameras yet. Details above |
+| v1.5.6 | 2026-12-30 | **Desktop notification** when a camera is added, disappears or changes (PR #129); AI apps read the results of Check devices, when allowed (#130), and learn what changed while nothing was watching (#128). **Fix:** playback times could be off by the camera's time zone (#132). None of them is tested with real cameras yet. Details above |
 | v1.5.5 | 2026-12-30 | **Fix: the page could freeze** while cameras signed in, and a reload could hang the tab (PR #126); for AI apps: a connection test and a ready command for Claude Code (#125); a warning before an account is saved without HTTPS (#124). Details above |
 | v1.5.4 | 2026-12-29 | **HTTP cameras connect again in the extension** (PR #107); **saved device accounts**, encrypted, with an optional check after the browser starts (#111, #120, #121); the channels of one camera in the video panel (#109); 3×3 view (#115); snapshots in the installation report (#110); a sortable Check devices table (#122); for AI apps: settings to copy without a token, an HTTP address, problems and changes in the camera list (#105, #113, #116–#119). Run `install-host` again after updating. Details above |
 | v1.5.3 | 2026-12-29 | **2×2 view**: the live video of four listed cameras at once, page by page (PR #96, #97); a webhook for added and gone devices in the Node.js server (#98); an MCP server for AI apps (#101); several channels of one camera at once (#103). None of them is tested with real cameras yet. Details above |
