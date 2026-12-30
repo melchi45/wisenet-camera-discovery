@@ -442,4 +442,9 @@ export const de: Record<MessageKey, string> = {
   'multi.choose': 'Kameras auswählen',
   'multi.showChosen': 'Ausgewählte Kameras anzeigen',
   'multi.countChosen': 'Angezeigte Kameras: {count} von {listed} ausgewählten',
+
+  'onvif.heading': 'Weitere ONVIF-Geräte',
+  'onvif.enabled': 'Auch nach Kameras anderer Hersteller suchen (ONVIF)',
+  'onvif.hint': 'Sie erscheinen in einer eigenen Liste mit einem Link zu ihrer Webseite. Anmeldung, Video und Geräteprüfung funktionieren nur mit Wisenet-Kameras. Es wird einmal pro Minute gesucht.',
+  'onvif.found': 'Gefundene Geräte: {count}',
 };

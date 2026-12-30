@@ -442,4 +442,9 @@ export const uk: Record<MessageKey, string> = {
   'multi.choose': 'Вибрати камери',
   'multi.showChosen': 'Показати вибрані камери',
   'multi.countChosen': 'Показані камери: {count} з {listed} вибраних',
+
+  'onvif.heading': 'Інші пристрої ONVIF',
+  'onvif.enabled': 'Шукати також камери інших виробників (ONVIF)',
+  'onvif.hint': 'Вони показуються в окремому списку з посиланням на їхню вебсторінку. Вхід, відео та перевірка пристроїв працюють лише з камерами Wisenet. Пошук виконується раз на хвилину.',
+  'onvif.found': 'Знайдено пристроїв: {count}',
 };

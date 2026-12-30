@@ -480,6 +480,12 @@ export const en = {
   'multi.choose': 'Choose cameras',
   'multi.showChosen': 'Show chosen cameras',
   'multi.countChosen': 'Cameras shown: {count} of {listed} chosen',
+
+  // FR-2.19: cameras of other vendors (ONVIF)
+  'onvif.heading': 'Other ONVIF devices',
+  'onvif.enabled': 'Also search for cameras of other vendors (ONVIF)',
+  'onvif.hint': 'They are shown in a list of their own, with a link to their web page. Signing in, video and Check devices work with Wisenet cameras only. Searches once a minute.',
+  'onvif.found': 'Devices found: {count}',
 } as const;
 
 export type MessageKey = keyof typeof en;

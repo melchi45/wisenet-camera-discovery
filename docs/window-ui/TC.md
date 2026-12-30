@@ -133,6 +133,7 @@
 | 3.00 | 2026-12-30 | Youngho Kim | TC-EXT-8 also covers FR-12.16: no picture is shared without the setting and the tick. |
 | 3.01 | 2026-12-30 | Youngho Kim | Added TC-133 (FR-4.12.1, FR-4.11, SRS v3.49): Connect in Playback without a picked time. |
 | 3.02 | 2026-12-30 | Youngho Kim | Added TC-134 (FR-2.18, SRS v3.50): chosen cameras. |
+| 3.03 | 2026-12-31 | Youngho Kim | Added TC-EXT-14 (FR-2.19). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 
@@ -309,6 +310,7 @@ throwaway profile, and a fake camera on this PC (UDP 7701 -> 7711). Linux only.
 | TC-EXT-7 | FR-4.7 HTTPS on another port | Select a discovered HTTPS camera on 8443; then type 80, 8080, 443, 8443 | Switch, port, player `.https` and `.port` agree; only 80 and 443 change the scheme |
 | TC-EXT-8 | FR-2.15 batch device check | Two saved devices on loopback addresses, one refusing the login; check both | Model and storage of the first; 401 for the second after one login; nothing secret in the console |
 | TC-EXT-13 | Shared native host (native-https-proxy NFR-6, NFR-7) | Multi-camera view with four fake HTTPS cameras (RTSP up to PLAY, no picture); kill the streams' process; close the view | Two processes besides discovery; all four streams play again through one new process and the logins' one stays; both end after closing |
+| TC-EXT-14 | Other ONVIF devices (FR-2.19) | A fake ONVIF camera on the real multicast address of this PC | Setting off, then on; a second window; the same IP address answers as a Wisenet camera; an old native host; setting off | Nothing is asked while off; then name, model and link in the section, not in the discovery list or `knownDevices`; it leaves the section when the discovery list has it; the message about `install-host`; off empties it |
 
 ## Not verifiable in this environment (documented boundary, not a silent gap)
 

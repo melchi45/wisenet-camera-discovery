@@ -15,6 +15,7 @@ import { mountSettingsDashboardTrigger, mountSettingsForm } from '../../componen
 import { mountSwitch } from '../../component/switch/switch';
 import { mountLocalDiscoveryServerSettings } from './localDiscoveryServerSettings';
 import { mountStartupWindowSettings } from './startupWindowSettings';
+import { mountOnvifDiscoverySettings, setupOnvifDevices } from './onvifDevices';
 import { mountCheckSharingSettings } from './checkSharingSettings';
 import { mountChangeNotificationSettings } from './changeNotificationSettings';
 import { mountCameraCertificateSettings } from './cameraCertificate';
@@ -233,6 +234,8 @@ export function setupDebugPanels(): void {
   mountSettingsForm('settings_form');
   // FR-12.12 / FR-12.11: extension-only sections; no-ops on the nodejs page.
   mountStartupWindowSettings('settings_form');
+  mountOnvifDiscoverySettings('settings_form');
+  setupOnvifDevices();
   mountChangeNotificationSettings('settings_form');
   mountCheckSharingSettings('settings_form');
   mountLocalDiscoveryServerSettings('settings_form');

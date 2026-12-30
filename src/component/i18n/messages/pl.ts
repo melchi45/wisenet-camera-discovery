@@ -442,4 +442,9 @@ export const pl: Record<MessageKey, string> = {
   'multi.choose': 'Wybierz kamery',
   'multi.showChosen': 'Pokaż wybrane kamery',
   'multi.countChosen': 'Wyświetlane kamery: {count} z {listed} wybranych',
+
+  'onvif.heading': 'Inne urządzenia ONVIF',
+  'onvif.enabled': 'Szukaj też kamer innych producentów (ONVIF)',
+  'onvif.hint': 'Są pokazywane na osobnej liście z linkiem do ich strony internetowej. Logowanie, wideo i sprawdzanie urządzeń działają tylko z kamerami Wisenet. Wyszukuje raz na minutę.',
+  'onvif.found': 'Znalezione urządzenia: {count}',
 };

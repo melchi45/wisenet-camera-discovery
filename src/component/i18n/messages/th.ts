@@ -442,4 +442,9 @@ export const th: Record<MessageKey, string> = {
   'multi.choose': 'เลือกกล้อง',
   'multi.showChosen': 'แสดงกล้องที่เลือก',
   'multi.countChosen': 'กล้องที่แสดง: {count} จาก {listed} ที่เลือก',
+
+  'onvif.heading': 'อุปกรณ์ ONVIF อื่น',
+  'onvif.enabled': 'ค้นหากล้องของผู้ผลิตรายอื่นด้วย (ONVIF)',
+  'onvif.hint': 'แสดงในรายการแยกต่างหากพร้อมลิงก์ไปยังหน้าเว็บของกล้อง การเข้าสู่ระบบ วิดีโอ และการตรวจสอบอุปกรณ์ใช้ได้กับกล้อง Wisenet เท่านั้น ค้นหานาทีละครั้ง',
+  'onvif.found': 'อุปกรณ์ที่พบ: {count}',
 };

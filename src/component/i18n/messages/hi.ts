@@ -442,4 +442,9 @@ export const hi: Record<MessageKey, string> = {
   'multi.choose': 'कैमरे चुनें',
   'multi.showChosen': 'चुने गए कैमरे दिखाएँ',
   'multi.countChosen': 'दिखाए गए कैमरे: चुने गए {listed} में से {count}',
+
+  'onvif.heading': 'अन्य ONVIF डिवाइस',
+  'onvif.enabled': 'दूसरे निर्माताओं के कैमरे भी खोजें (ONVIF)',
+  'onvif.hint': 'वे अपनी अलग सूची में वेब पेज के लिंक के साथ दिखते हैं। लॉगिन, वीडियो और डिवाइस जाँच केवल Wisenet कैमरों के साथ काम करते हैं। हर मिनट एक बार खोज होती है।',
+  'onvif.found': 'मिले डिवाइस: {count}',
 };

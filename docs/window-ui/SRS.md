@@ -192,6 +192,7 @@
 | 3.48 | 2026-12-30 | Youngho Kim | Added FR-12.16: snapshots for AI apps (ROADMAP F37, MCP-7). |
 | 3.49 | 2026-12-30 | Youngho Kim | FR-4.12.1: Connect in Playback starts Play only when a start time is picked. FR-4.11: a waiting Play that the player refuses enables Play again (#138). |
 | 3.50 | 2026-12-30 | Youngho Kim | FR-2.18: the cameras of the multi-camera view can be chosen (ROADMAP F5). |
+| 3.51 | 2026-12-31 | Youngho Kim | Added FR-2.19: other ONVIF devices (ROADMAP F8). |
 
 ## Conventions
 
@@ -422,6 +423,16 @@
   - Without a user name or password, and without a saved account in the list, it does not open; the connection card names the field (FR-4.12.5).
   - Opening it ends a camera tour. The page's own player, connection card and recent devices are not touched: a stream that
     plays there goes on. Closing the dialog closes every tile's stream and login.
+- **FR-2.19** (v3.51, extension only): **Other ONVIF devices** (`#onvif_devices`, below the discovery list). ⚙️ → **Also search for cameras of
+  other vendors (ONVIF)**, off by default (`chrome.storage.local` `onvifDiscovery`). Applies at once.
+  - The native host asks by WS-Discovery (multicast `239.255.255.250:3702`, on every IPv4 network of the PC) when discovery starts, with each
+    new broadcast, and once a minute. IPv4 only, and only as far as the multicast reaches: normally one network.
+  - Name and model as the device tells them, shown as text, and its IP address as a link to its web page. The address is the one that the
+    answer came from; an address inside the answer only gives the port and the scheme, when it is of the same IP address.
+  - **A list of its own.** The actions of the discovery list (Connect, Check devices, tour, multi-camera view) sign in with the account for
+    Wisenet cameras, which must not go to another vendor's camera. No login, video or check here.
+  - A device whose IP address is in the discovery list is left out: Wisenet cameras answer both searches.
+  - A native host from before this version cannot do it; the section then asks to run `install-host` again.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

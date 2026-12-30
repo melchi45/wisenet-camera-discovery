@@ -442,4 +442,9 @@ export const ja: Record<MessageKey, string> = {
   'multi.choose': 'カメラを選択',
   'multi.showChosen': '選択したカメラを表示',
   'multi.countChosen': '表示中のカメラ: 選択した {listed} 台のうち {count}',
+
+  'onvif.heading': 'その他の ONVIF 機器',
+  'onvif.enabled': '他社製カメラも検索する (ONVIF)',
+  'onvif.hint': '専用の一覧に、Web ページへのリンク付きで表示します。ログイン、映像、デバイス点検は Wisenet カメラでのみ使えます。1分に1回検索します。',
+  'onvif.found': '見つかった機器: {count}',
 };

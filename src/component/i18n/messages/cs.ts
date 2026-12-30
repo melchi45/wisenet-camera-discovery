@@ -442,4 +442,9 @@ export const cs: Record<MessageKey, string> = {
   'multi.choose': 'Vybrat kamery',
   'multi.showChosen': 'Zobrazit vybrané kamery',
   'multi.countChosen': 'Zobrazené kamery: {count} z {listed} vybraných',
+
+  'onvif.heading': 'Další zařízení ONVIF',
+  'onvif.enabled': 'Hledat také kamery jiných výrobců (ONVIF)',
+  'onvif.hint': 'Zobrazují se ve vlastním seznamu s odkazem na jejich webovou stránku. Přihlášení, video a kontrola zařízení fungují jen s kamerami Wisenet. Hledá se jednou za minutu.',
+  'onvif.found': 'Nalezená zařízení: {count}',
 };

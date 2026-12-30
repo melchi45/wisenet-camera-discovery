@@ -60,11 +60,10 @@ backup flow (`src/shared-v2/modules/backup.ts`) already covers, and the file for
 
 ### F8. Wider discovery
 
-- ONVIF WS-Discovery, so devices from other vendors show in the same list.
-- Discovery across subnets by an IP range, where the broadcast doesn't reach.
+Done after v1.5.11: ONVIF WS-Discovery in the extension, off by default, with other vendors' cameras in a list of their own (SRS FR-2.19).
+Not tested with real cameras yet.
 
-Undecided: whether non-Hanwha devices are in scope at all, and how the list marks which protocol
-found a device.
+Open: discovery across subnets by an IP range, where the broadcast doesn't reach. Undecided: how large a range, since each address is asked.
 
 ### F9. UI languages, phase 2
 
