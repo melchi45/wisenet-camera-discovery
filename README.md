@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.7\native-host
+cd C:\WisenetIPInstaller\1.5.8\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.7/native-host
+cd ~/WisenetIPInstaller/1.5.8/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.7\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.8\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,7 +265,7 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### v1.5.8 (not released yet)
+### v1.5.8 (2026-12-30)
 
 Run `install-host` again after updating.
 
@@ -464,8 +464,9 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
-| v1.5.7 | 2026-12-30 | **Less memory with several HTTPS cameras**: a window needs two native host processes instead of two for each camera (PR #133); AI apps see the snapshots that you share with them, off by default (#134). Neither is tested with real cameras yet. Details above |
-| v1.5.6 | 2026-12-30 | **Desktop notification** when a camera is added, disappears or changes (PR #129); AI apps read the results of Check devices, when allowed (#130), and learn what changed while nothing was watching (#128). **Fix:** playback times could be off by the camera's time zone (#132). None of them is tested with real cameras yet. Details above |
+| v1.5.8 | 2026-12-30 | **Fixes** for two problems found with real cameras (PR #140): an AI app could wait minutes for changed cameras when the desktop notifications began at the same moment; Connect in Playback without a picked time showed an error, and Play stayed disabled. The second fix is tested with a mock camera only. Details above |
+| v1.5.7 | 2026-12-30 | **Less memory with several HTTPS cameras**: a window needs two native host processes instead of two for each camera (PR #133); AI apps see the snapshots that you share with them, off by default (#134). Both tested with real cameras. Details above |
+| v1.5.6 | 2026-12-30 | **Desktop notification** when a camera is added, disappears or changes (PR #129); AI apps read the results of Check devices, when allowed (#130), and learn what changed while nothing was watching (#128). **Fix:** playback times could be off by the camera's time zone (#132). All tested with real cameras after the release. Details above |
 | v1.5.5 | 2026-12-30 | **Fix: the page could freeze** while cameras signed in, and a reload could hang the tab (PR #126); for AI apps: a connection test and a ready command for Claude Code (#125); a warning before an account is saved without HTTPS (#124). Details above |
 | v1.5.4 | 2026-12-29 | **HTTP cameras connect again in the extension** (PR #107); **saved device accounts**, encrypted, with an optional check after the browser starts (#111, #120, #121); the channels of one camera in the video panel (#109); 3×3 view (#115); snapshots in the installation report (#110); a sortable Check devices table (#122); for AI apps: settings to copy without a token, an HTTP address, problems and changes in the camera list (#105, #113, #116–#119). Run `install-host` again after updating. Details above |
 | v1.5.3 | 2026-12-29 | **2×2 view**: the live video of four listed cameras at once, page by page (PR #96, #97); a webhook for added and gone devices in the Node.js server (#98); an MCP server for AI apps (#101); several channels of one camera at once (#103). None of them is tested with real cameras yet. Details above |
@@ -493,10 +494,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.7 is the latest version. Next is v1.5.8 ([milestone](https://github.com/melchi45/wisenet-camera-discovery/milestone/1)), with fixes for two problems found when
-v1.5.7 was tested with real cameras: M10 ([#137](https://github.com/melchi45/wisenet-camera-discovery/issues/137)) and M11 ([#138](https://github.com/melchi45/wisenet-camera-discovery/issues/138)).
-
-A release is cut by bumping
+v1.5.8 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
