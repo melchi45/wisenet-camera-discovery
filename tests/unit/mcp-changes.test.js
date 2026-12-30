@@ -94,7 +94,9 @@ async function setup({ maxKept, store } = {}) {
     assert.strictEqual(watch.status.learning, false);
   };
   const look = async (...devices) => { net.devices = devices; await watch.refresh(); };
-  return { net, watch, sent, handle, ask, changes, learn, look };
+  /** A regular round, without waiting for its time. */
+  const round = async (...devices) => { net.devices = devices; await watch.look(true); };
+  return { net, watch, sent, handle, ask, changes, learn, look, round };
 }
 
 test('list_changes: starts watching, looks again, and filters', async () => {
@@ -125,6 +127,27 @@ test('list_changes: starts watching, looks again, and filters', async () => {
   assert.strictEqual(failed.total, 2);
 });
 
+test('asking often does not make a device gone (#146)', async () => {
+  const { net, watch, changes, learn, look, round } = await setup();
+  await learn();
+  const told = async () => (await changes()).structuredContent.changes.map(({ type, device: { name } }) => `${type} ${name}`);
+  for (let i = 0; i < 5; i++) await look(device(1));
+  assert.deepStrictEqual(await told(), []);
+  await round(device(1));
+  await round(device(1));
+  await look(device(1), device(2)); // an answer to any round counts
+  await round(device(1));
+  await round(device(1));
+  assert.deepStrictEqual(await told(), []);
+
+  // The regular round joins one that somebody asked for: it counts once.
+  net.devices = [device(1)];
+  await Promise.all([watch.refresh(), watch.look(true)]);
+  assert.deepStrictEqual(await told(), ['device.gone CAM-2']);
+  await look(device(1), device(2));
+  assert.deepStrictEqual(await told(), ['device.gone CAM-2', 'device.added CAM-2']);
+});
+
 test('events: offered to clients of the new protocol only', async () => {
   const { ask, handle, sent } = await setup();
   assert.deepStrictEqual((await ask('server/discover')).result.capabilities.extensions, { [META + 'events']: {} });
@@ -152,7 +175,7 @@ test('events: refused requests', async () => {
 });
 
 test('events/stream: confirmed, told, filtered, cancelled', async () => {
-  const { ask, handle, sent, learn, look } = await setup();
+  const { ask, handle, sent, learn, look, round } = await setup();
   const name = 'device.change';
   assert.strictEqual(await ask('events/stream', { name, heartbeatMs: 1 }, 'all'), undefined); // stays open
   await ask('events/stream', { name, arguments: { types: ['device.gone'] } }, 'gone');
@@ -173,7 +196,7 @@ test('events/stream: confirmed, told, filtered, cancelled', async () => {
   assert.deepStrictEqual(told(), ['all: event device.changed YARD', 'all: event device.added CAM-3', 'three: event device.added CAM-3']);
 
   await handle(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 'all' } }));
-  for (let i = 0; i < 3; i++) await look(device(1), device(3));
+  for (let i = 0; i < 3; i++) await round(device(1), device(3));
   assert.deepStrictEqual(told(), ['gone: event device.gone YARD']);
   assert.strictEqual((await ask('events/stream', { name }, 'gone')).error.code, -32600); // the id is in use
   for (const requestId of ['gone', 'three']) await handle(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId } }));
