@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.6\native-host
+cd C:\WisenetIPInstaller\1.5.7\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.6/native-host
+cd ~/WisenetIPInstaller/1.5.7/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.6\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.7\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,13 +265,15 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### After v1.5.6 (on `main`)
+### v1.5.7 (2026-12-30)
+
+Run `install-host` again after updating.
 
 - **Less memory with several cameras** (ROADMAP M9, [PR #133](https://github.com/melchi45/wisenet-camera-discovery/pull/133), extension only): all cameras of a window share two native host processes, one for logins and one for
   video, instead of two each. Nine cameras started up to 18, about 1.1 GB. When the video's process ends, the cameras that were playing connect again by themselves.
   Works with the native host that is already registered. After running `install-host` again, one oversized answer of a camera can not end the others' connections either.
 - **AI apps see snapshots that you share** (ROADMAP F37, [PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)): off by default. With ⚙️ → **Let AI apps see snapshots** on and **For AI apps** ticked in **Check devices**, the MCP
-  server's new tool `get_snapshot` gives AI apps those pictures for 24 hours. They go to the provider of the AI app. Run `install-host` again.
+  server's new tool `get_snapshot` gives AI apps those pictures for 24 hours. They go to the provider of the AI app.
 
 ### v1.5.6 (2026-12-30)
 
@@ -452,6 +454,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.7 | 2026-12-30 | **Less memory with several HTTPS cameras**: a window needs two native host processes instead of two for each camera (PR #133); AI apps see the snapshots that you share with them, off by default (#134). Neither is tested with real cameras yet. Details above |
 | v1.5.6 | 2026-12-30 | **Desktop notification** when a camera is added, disappears or changes (PR #129); AI apps read the results of Check devices, when allowed (#130), and learn what changed while nothing was watching (#128). **Fix:** playback times could be off by the camera's time zone (#132). None of them is tested with real cameras yet. Details above |
 | v1.5.5 | 2026-12-30 | **Fix: the page could freeze** while cameras signed in, and a reload could hang the tab (PR #126); for AI apps: a connection test and a ready command for Claude Code (#125); a warning before an account is saved without HTTPS (#124). Details above |
 | v1.5.4 | 2026-12-29 | **HTTP cameras connect again in the extension** (PR #107); **saved device accounts**, encrypted, with an optional check after the browser starts (#111, #120, #121); the channels of one camera in the video panel (#109); 3×3 view (#115); snapshots in the installation report (#110); a sortable Check devices table (#122); for AI apps: settings to copy without a token, an HTTP address, problems and changes in the camera list (#105, #113, #116–#119). Run `install-host` again after updating. Details above |
@@ -480,7 +483,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.6 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.7 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -542,7 +545,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | F36 | Feature | Monitoring | Several channels of one multi-sensor camera at once, from `attributes.cgi`'s `MaxChannel` | — | ✅ Done, v1.5.3 ([PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)); F38 replaces its dialog |
-| [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | 🔶 Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)), HTTP address, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)); rest proposed |
+| [F37](ROADMAP.md#f37-mcp-server-for-the-discovered-cameras) | Feature | Integration | MCP server: AI apps read the list and details of the discovered cameras | See [MCP server roadmap](#mcp-server-roadmap-planned) | ✅ Read-only stdio server done, v1.5.3 ([PR #101](https://github.com/melchi45/wisenet-camera-discovery/pull/101)), settings to copy, v1.5.4 ([PR #105](https://github.com/melchi45/wisenet-camera-discovery/pull/105)), HTTP address, v1.5.4 ([PR #118](https://github.com/melchi45/wisenet-camera-discovery/pull/118)), last step, v1.5.7 ([PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)) |
 | [F38](ROADMAP.md#f38-multi-channel-playback) | Feature | Monitoring | Multi-channel playback: the channels of one device together, with one set of controls | Playback in sync: needs a multi-channel device with recordings; NVR | 🔶 Live done, v1.5.4 ([PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)); Playback proposed |
 | [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login | 🔶 Tool `list_changes` and MCP events done, v1.5.4 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); changes from while nothing was watching, v1.5.6 ([PR #128](https://github.com/melchi45/wisenet-camera-discovery/pull/128)); desktop notification, v1.5.6 ([PR #129](https://github.com/melchi45/wisenet-camera-discovery/pull/129)); rest proposed |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
@@ -553,7 +556,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | M6 | Maintenance | Foundation | Windows CI and native host tests | — | ✅ Done, v1.4.0 ([PR #63](https://github.com/melchi45/wisenet-camera-discovery/pull/63)) |
 | M7 | Maintenance | Foundation | Automated dependency updates (Dependabot) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [M8](ROADMAP.md#m8-frames-not-shown-on-the-pnm-c32083rvq) | Maintenance | Monitoring | Up to a third of the frames of a PNM-C32083RVQ are not shown on some connections | Cause (unknown); probably in the player package | Proposed |
-| M9 | Maintenance | Foundation | One native host process for several tiles | — | ✅ Done, after v1.5.6 ([PR #133](https://github.com/melchi45/wisenet-camera-discovery/pull/133)) |
+| M9 | Maintenance | Foundation | One native host process for several tiles | — | ✅ Done, v1.5.7 ([PR #133](https://github.com/melchi45/wisenet-camera-discovery/pull/133)) |
 | [D1](ROADMAP.md#d1-native-host-without-a-separate-nodejs-install) | Distribution | Foundation | Native host without a separate Node.js install (single executable or installer) | Code signing; installer | 🔶 Executable for Windows done, v1.4.0; double-click registration after it ([PR #79](https://github.com/melchi45/wisenet-camera-discovery/pull/79), [PR #82](https://github.com/melchi45/wisenet-camera-discovery/pull/82)); signing and installer proposed |
 | [D2](ROADMAP.md#d2-store-listing) | Distribution | Foundation | Edge Add-ons / Chrome Web Store listing | Visibility; keeping the extension ID | Proposed |
 | [D3](ROADMAP.md#d3-npm-package-visibility) | Distribution | Integration | npm package visibility | Public or not | Proposed |
@@ -577,7 +580,7 @@ The steps of F37. All are done, and all are read-only. Details:
 | [MCP-4](docs/mcp-server.md#mcp-4-findings-about-the-list) | Findings: IP conflicts, other subnet, factory default IP, no password | — | ✅ Done, v1.5.4, tool `find_problems` ([PR #116](https://github.com/melchi45/wisenet-camera-discovery/pull/116)) |
 | [MCP-5](docs/mcp-server.md#mcp-5-new-and-gone-devices) | New, gone and changed devices | — | ✅ Done, v1.5.4, as F39 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)) |
 | [MCP-6](docs/mcp-server.md#mcp-6-reachability-test) | Reachability test of a discovered device's ports | — | ✅ Done, v1.5.5, tool `test_connection` ([PR #125](https://github.com/melchi45/wisenet-camera-discovery/pull/125)) |
-| [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first: only pictures that the user took and shared | — | ✅ Done, after v1.5.6, tool `get_snapshot` ([PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)) |
+| [MCP-7](docs/mcp-server.md#mcp-7-snapshot-of-a-camera) | Snapshot of a camera, off at first: only pictures that the user took and shared | — | ✅ Done, v1.5.7, tool `get_snapshot` ([PR #134](https://github.com/melchi45/wisenet-camera-discovery/pull/134)) |
 
 # Main GUI
 Click the extension's toolbar icon to open the installer window. The discovery list fills in as

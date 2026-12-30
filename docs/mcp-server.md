@@ -167,7 +167,7 @@ All are marked as read-only for the AI app.
 | `find_problems` | none | Searches again and checks the devices that answer. See [below](#problems-in-the-list). From v1.5.4. |
 | `test_connection` | `address`: the full IP or MAC address | Tests the ports of one discovered device. See [below](#test-a-connection). From v1.5.5. |
 | `list_device_checks` | `search` (optional): part of a name, model, IP or MAC address | Results of the last **Check devices** in the extension. See [below](#results-of-the-last-device-check). From v1.5.6. |
-| `get_snapshot` | `address` (optional): the full IP or MAC address | The picture of a camera that you shared; without `address`, which cameras have one. See [below](#snapshot-of-a-camera). After v1.5.6. |
+| `get_snapshot` | `address` (optional): the full IP or MAC address | The picture of a camera that you shared; without `address`, which cameras have one. See [below](#snapshot-of-a-camera). From v1.5.7. |
 | `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
@@ -243,7 +243,7 @@ yourself. `list_device_checks` gives each device that was read, newest first:
 
 ## Snapshot of a camera
 
-After v1.5.6. **The pictures go to the provider of the AI app**, so nothing is shared until you do both:
+From v1.5.7. **The pictures go to the provider of the AI app**, so nothing is shared until you do both:
 
 1. In the extension, ⚙️ → **Check results for AI apps** → **Let AI apps see snapshots**. Off at first.
 2. In **Check devices**, select the cameras and tick **Snapshot** and **For AI apps**. The second one is off again each time you open the dialog.
