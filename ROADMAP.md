@@ -275,18 +275,4 @@ the package should be public.
 
 ## Security
 
-### S1. Vulnerable dependencies of the player package
-
-`fast-xml-parser` is done: the published player 1.1.21 already contains a fixed version, and
-`package-lock.json` no longer pins the vulnerable 5.11.1. Open:
-
-- `three@0.84.0` (**high**, GHSA-fq6p-x6j3-cmmq: denial of service in parsing `rgb()`/`hsl()` color
-  strings, fixed in 0.125.0). `npm audit` here **no longer reports it**, because since 1.1.21 it is a
-  devDependency of the player, but its code is still bundled into `rtsp-over-websocket.esm.js` and so
-  ships in the extension. Only `Fisheye3D` and `Fisheye3DMulti` (`src/player/util/`) use it; neither
-  the player nor this page creates them. The Dewarp menu (window-ui SRS FR-6.14) draws with its own
-  `FisheyeDewarpView`, without `three`.
-
-To be fixed in the player repository, then picked up here by a version bump. Undecided: whether to
-remove the two classes, and `three` with them (they are exported, so another user of the package
-could depend on them), or to upgrade `three` (a large jump in its API).
+S1 is done (see the README table).

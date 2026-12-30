@@ -265,6 +265,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.5.12 (on `main`)
+
+- **Security: `three@0.84.0` is gone** (ROADMAP S1, [PR #155](https://github.com/melchi45/wisenet-camera-discovery/pull/155), [rtsp-over-websocket PR #12](https://github.com/melchi45/rtsp-over-websocket/pull/12)): the player had this library with a high-severity advisory
+  (GHSA-fq6p-x6j3-cmmq) built in, without using it. `@melchi45/rtsp-over-websocket` 1.1.23 is without it, and its main file is 24% smaller. Dewarp is not affected.
+
 ### v1.5.12 (2026-12-31)
 
 Run `install-host` again after updating.
@@ -612,7 +617,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | D4 | Distribution | Integration | npm package API: TypeScript types, a root that doesn't start discovery on `require()` | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | D5 | Distribution | Foundation | Native host uninstall script | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
 | D6 | Distribution | Foundation | Supported Node.js versions (`engines`, CI matrix) | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
-| [S1](ROADMAP.md#s1-vulnerable-dependencies-of-the-player-package) | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), bundled but unused; `fast-xml-parser` (moderate) | Remove the unused `three` classes or upgrade it | 🔶 `fast-xml-parser` done ([PR #87](https://github.com/melchi45/wisenet-camera-discovery/pull/87)); `three` proposed |
+| S1 | Security | Foundation | Vulnerable player dependencies: `three@0.84.0` (high), bundled but unused; `fast-xml-parser` (moderate) | — | ✅ `fast-xml-parser` done ([PR #87](https://github.com/melchi45/wisenet-camera-discovery/pull/87)); `three` removed, after v1.5.12 ([PR #155](https://github.com/melchi45/wisenet-camera-discovery/pull/155), player 1.1.23, [rtsp-over-websocket PR #12](https://github.com/melchi45/rtsp-over-websocket/pull/12)) |
 | S2 | Security | Foundation | Narrower extension permissions: unused `clipboardRead`/`notifications` removed | — | ✅ Done, v1.4.0 ([PR #57](https://github.com/melchi45/wisenet-camera-discovery/pull/57)) |
 | R1 | Release | Foundation | Release v1.3.5 and refresh the README milestones | — | ✅ Done, v1.3.5 ([PR #55](https://github.com/melchi45/wisenet-camera-discovery/pull/55)) |
 
