@@ -330,6 +330,8 @@ test('test_connection: only discovered devices, their own ports, and the same an
   assert.ok(http.ms >= 0);
   assert.deepStrictEqual(https, { name: 'HTTPS', port: closed, state: 'closed' });
   assert.deepStrictEqual([rtsp.name, rtsp.port], ['RTSP', 554]);
+  // The answer can be here before this process has seen the last connection.
+  for (let i = 0; i < 200 && connections < 3; i++) await new Promise((resolve) => setTimeout(resolve, 10));
   assert.strictEqual(connections, 3);
   const both = await Promise.all([1, 2].map(() => mcp.call('test_connection', { address: '00:09:18:AA:BB:DD' })));
   both.forEach(({ structuredContent }) => assert.deepStrictEqual(structuredContent, first));
