@@ -438,4 +438,8 @@ export const id: Record<MessageKey, string> = {
   'check.snapshotAi': 'Untuk aplikasi AI',
   'check.snapshotAiTitle': 'Aplikasi AI dapat melihat gambar ini selama 24 jam. Gambar dikirim ke penyedia aplikasi AI.',
   'check.snapshotAiFailed': 'Snapshot tidak dapat disimpan untuk aplikasi AI: {message}',
+
+  'multi.choose': 'Pilih kamera',
+  'multi.showChosen': 'Tampilkan kamera terpilih',
+  'multi.countChosen': 'Kamera ditampilkan: {count} dari {listed} yang dipilih',
 };

@@ -11,6 +11,20 @@ export function pageStart(index: number, perPage: number): number {
   return Math.floor(index / perPage) * perPage;
 }
 
+/** The listed cameras that were chosen; all of them when none of these was.
+ *  `key`: what a camera is remembered by. */
+export function chosenCameras<T>(listed: T[], chosen: ReadonlySet<string>, key: (camera: T) => string): T[] {
+  const found = listed.filter((camera) => chosen.has(key(camera)));
+  return found.length > 0 ? found : listed;
+}
+
+/** What to remember. Every listed camera ticked is no choice, so that a new one
+ *  shows too. A chosen camera that is not listed now stays chosen. */
+export function rememberChoice(listed: string[], ticked: string[], before: ReadonlySet<string>): string[] {
+  const others = [...before].filter((key) => !listed.includes(key));
+  return ticked.length === listed.length ? others : [...others, ...ticked];
+}
+
 /** A tile without video after this long is closed; its Try again starts it. */
 export const TILE_TIMEOUT_MS = 20000;
 /** A tile is about this wide, so a larger picture is only more to decode. */

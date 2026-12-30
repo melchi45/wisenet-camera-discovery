@@ -438,4 +438,8 @@ export const it: Record<MessageKey, string> = {
   'check.snapshotAi': 'Per le app di IA',
   'check.snapshotAiTitle': 'Le app di IA possono vedere queste immagini per 24 ore. Le immagini vanno al fornitore dell\'app di IA.',
   'check.snapshotAiFailed': 'Impossibile conservare le istantanee per le app di IA: {message}',
+
+  'multi.choose': 'Scegli telecamere',
+  'multi.showChosen': 'Mostra le telecamere scelte',
+  'multi.countChosen': 'Telecamere mostrate: {count} di {listed} scelte',
 };

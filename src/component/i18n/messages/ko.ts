@@ -440,4 +440,8 @@ export const ko: Record<MessageKey, string> = {
   'check.snapshotAi': 'AI 앱에도 전달',
   'check.snapshotAiTitle': 'AI 앱이 이 사진을 24시간 동안 볼 수 있습니다. 사진은 AI 앱 제공 업체로 전달됩니다.',
   'check.snapshotAiFailed': 'AI 앱용 스냅샷을 보관하지 못했습니다: {message}',
+
+  'multi.choose': '카메라 선택',
+  'multi.showChosen': '선택한 카메라 보기',
+  'multi.countChosen': '표시 중인 카메라: 선택한 {listed}대 중 {count}',
 };

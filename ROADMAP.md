@@ -43,7 +43,9 @@ Nine streams again on 2026-12-30, 60 s, once per version (four channels of one c
 discovery, took 183 MB in 3 processes after v1.5.9 instead of 1132 MB in 19 (v1.5.6), the browser 981 MB instead of 977 MB, and both together 39%
 of one core instead of 43%.
 
-Left: choosing single cameras; whether Playback joins it.
+Done after v1.5.10: choosing the cameras to show.
+
+Left: whether Playback joins it.
 
 ### F6. PTZ control
 

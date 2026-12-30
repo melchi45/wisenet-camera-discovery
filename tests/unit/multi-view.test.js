@@ -89,3 +89,12 @@ test('the page that has a camera on it, after a change of layout', () => {
   assert.deepStrictEqual([0, 3, 4, 9, 18].map((index) => pageStart(index, 4)), [0, 0, 4, 8, 16]);
   assert.deepStrictEqual([0, 4, 8, 9, 12].map((index) => pageStart(index, 9)), [0, 0, 0, 9, 9]);
 });
+
+test('chosen cameras', () => {
+  const { chosenCameras, rememberChoice } = mod.exports;
+  const key = (camera) => camera;
+  assert.deepStrictEqual(chosenCameras(['a', 'b', 'c'], new Set(['c', 'a', 'x']), key), ['a', 'c']);
+  assert.deepStrictEqual(chosenCameras(['a', 'b'], new Set(['x']), key), ['a', 'b']); // none of these: all
+  assert.deepStrictEqual(rememberChoice(['a', 'b', 'c'], ['b'], new Set(['a', 'x'])), ['x', 'b']); // x is not listed now
+  assert.deepStrictEqual(rememberChoice(['a', 'b'], ['a', 'b'], new Set(['a', 'x'])), ['x']); // all is no choice
+});

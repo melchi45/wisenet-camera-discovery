@@ -438,4 +438,8 @@ export const de: Record<MessageKey, string> = {
   'check.snapshotAi': 'Für KI-Apps',
   'check.snapshotAiTitle': 'KI-Apps können diese Bilder 24 Stunden lang sehen. Die Bilder gehen an den Anbieter der KI-App.',
   'check.snapshotAiFailed': 'Die Schnappschüsse konnten nicht für KI-Apps gespeichert werden: {message}',
+
+  'multi.choose': 'Kameras auswählen',
+  'multi.showChosen': 'Ausgewählte Kameras anzeigen',
+  'multi.countChosen': 'Angezeigte Kameras: {count} von {listed} ausgewählten',
 };

@@ -265,6 +265,11 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### After v1.5.10 (on `main`)
+
+- **Choose the cameras of the multi-camera view** (ROADMAP F5, [PR #151](https://github.com/melchi45/wisenet-camera-discovery/pull/151)): **Choose cameras** in the 2×2 / 3×3 view shows only the cameras that you tick, and remembers them for the next time.
+  Before, it was always the discovery list from the top. Cameras that are already playing go on without another login.
+
 ### v1.5.10 (2026-12-30)
 
 Run `install-host` again after updating.
@@ -544,7 +549,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F4 | Feature | Installer | Batch device check: firmware, model, storage, recording setup and clock of selected devices | — | ✅ Done, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)), sorting v1.5.4 ([PR #122](https://github.com/melchi45/wisenet-camera-discovery/pull/122)) |
-| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Choosing single cameras; Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.4 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); rest proposed |
+| [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.4 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); choosing the cameras, after v1.5.10 ([PR #151](https://github.com/melchi45/wisenet-camera-discovery/pull/151)); Playback proposed |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed |
 | [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | Overlap with the backup flow; file format | Proposed |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Non-Hanwha devices in scope? | Proposed |

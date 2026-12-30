@@ -438,4 +438,8 @@ export const pl: Record<MessageKey, string> = {
   'check.snapshotAi': 'Dla aplikacji AI',
   'check.snapshotAiTitle': 'Aplikacje AI mogą oglądać te obrazy przez 24 godziny. Obrazy trafiają do dostawcy aplikacji AI.',
   'check.snapshotAiFailed': 'Nie udało się zapisać migawek dla aplikacji AI: {message}',
+
+  'multi.choose': 'Wybierz kamery',
+  'multi.showChosen': 'Pokaż wybrane kamery',
+  'multi.countChosen': 'Wyświetlane kamery: {count} z {listed} wybranych',
 };

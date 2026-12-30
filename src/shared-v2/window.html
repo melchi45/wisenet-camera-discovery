@@ -939,6 +939,7 @@
         <h2 id="multi_view_title" data-i18n="multi.title">Multi-camera view</h2>
         <div class="multi-view-toolbar">
           <span id="multi_view_count" role="status"></span>
+          <button type="button" id="multi_view_choose" aria-expanded="false" aria-controls="multi_view_chooser" data-i18n="multi.choose">Choose cameras</button>
           <select id="multi_view_layout" aria-label="Layout" data-i18n-aria-label="multi.layout">
             <option value="4">2×2</option>
             <option value="9">3×3</option>
@@ -948,6 +949,11 @@
             <button type="button" id="multi_view_next" data-i18n="multi.next">Next</button>
           </span>
         </div>
+        <form id="multi_view_chooser" hidden>
+          <label><input type="checkbox" id="multi_view_choose_all"> <span data-i18n="check.selectAll">Select all</span></label>
+          <div id="multi_view_choices"></div>
+          <button type="submit" id="multi_view_show" data-i18n="multi.showChosen">Show chosen cameras</button>
+        </form>
         <div id="multi_view_grid"></div>
       </div>
     </div>

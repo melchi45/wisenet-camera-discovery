@@ -438,4 +438,8 @@ export const nl: Record<MessageKey, string> = {
   'check.snapshotAi': 'Voor AI-apps',
   'check.snapshotAiTitle': 'AI-apps kunnen deze beelden 24 uur lang zien. De beelden gaan naar de aanbieder van de AI-app.',
   'check.snapshotAiFailed': 'De momentopnamen konden niet voor AI-apps worden bewaard: {message}',
+
+  'multi.choose': 'Camera\'s kiezen',
+  'multi.showChosen': 'Gekozen camera\'s tonen',
+  'multi.countChosen': 'Getoonde camera\'s: {count} van {listed} gekozen',
 };

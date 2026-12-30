@@ -219,6 +219,60 @@ test('TC-129: 3x3 and back, without another login of the cameras that stay', asy
   await expect(layout).toHaveValue('9');
 });
 
+test('TC-134: only the chosen cameras, also the next time', async ({ page }) => {
+  const { asked, up } = await openWithCameras(page, 6);
+  up();
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#discovery_multi').click();
+  const count = page.locator('#multi_view_count');
+  const captions = page.locator('.multi-view-caption');
+  const choose = page.getByRole('button', { name: 'Choose cameras' });
+  const show = page.getByRole('button', { name: 'Show chosen cameras' });
+  const all = page.getByRole('checkbox', { name: 'Select all' });
+  const camera = (n: number) => page.getByRole('checkbox', { name: `CAM-${n} ` });
+  const logins = (n: number) => asked.filter((ip) => ip === `10.0.0.${n}`).length;
+  await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(3);
+  await expect(page.locator('#multi_view_chooser')).toBeHidden();
+  const before = [logins(1), logins(4)];
+
+  await choose.click();
+  await expect(choose).toHaveAttribute('aria-expanded', 'true');
+  await expect(all).toBeChecked();
+  await all.uncheck();
+  await expect(show).toBeDisabled();
+  await camera(1).check();
+  await camera(4).check();
+  await camera(6).check();
+  expect(await all.evaluate((input: HTMLInputElement) => input.indeterminate)).toBe(true);
+  await expect(page.locator('.multi-view-tile')).toHaveCount(4); // nothing changes before Show
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-choose.png' });
+  await show.click();
+  await expect(count).toHaveText('Cameras shown: 1–3 of 3 chosen');
+  await expect(captions).toHaveText(['CAM-1 (10.0.0.1)', 'CAM-4 (10.0.0.4)', 'CAM-6 (10.0.0.6)']);
+  await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(3);
+  expect([logins(1), logins(4)]).toEqual(before); // they went on
+  await expect(page.locator('#multi_view_pages')).toBeHidden();
+  await expect(choose).toBeFocused();
+
+  // Kept, also after a reload.
+  await page.reload();
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#discovery_multi').click();
+  await expect(captions).toHaveText(['CAM-1 (10.0.0.1)', 'CAM-4 (10.0.0.4)', 'CAM-6 (10.0.0.6)']);
+  await choose.click();
+  await expect(camera(4)).toBeChecked();
+  await expect(camera(2)).not.toBeChecked();
+
+  // Every camera ticked is no choice.
+  await all.check();
+  await show.click();
+  await expect(count).toHaveText('Cameras shown: 1–4 of 6 listed');
+  expect(await page.evaluate(() => localStorage.getItem('wisenet-multi-view-cameras'))).toBe('[]');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await choose.click();
+  expect(await page.evaluate(() => document.querySelector('#multi_view_modal')!.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test('TC-131: no camera can stop the page', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as any;

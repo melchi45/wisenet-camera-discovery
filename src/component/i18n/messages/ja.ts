@@ -438,4 +438,8 @@ export const ja: Record<MessageKey, string> = {
   'check.snapshotAi': 'AI アプリ用',
   'check.snapshotAiTitle': 'AI アプリはこれらの画像を24時間見ることができます。画像は AI アプリの提供元に送られます。',
   'check.snapshotAiFailed': 'AI アプリ用のスナップショットを保存できませんでした: {message}',
+
+  'multi.choose': 'カメラを選択',
+  'multi.showChosen': '選択したカメラを表示',
+  'multi.countChosen': '表示中のカメラ: 選択した {listed} 台のうち {count}',
 };

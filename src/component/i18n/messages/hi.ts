@@ -438,4 +438,8 @@ export const hi: Record<MessageKey, string> = {
   'check.snapshotAi': 'AI ऐप के लिए',
   'check.snapshotAiTitle': 'AI ऐप इन तस्वीरों को 24 घंटे तक देख सकते हैं। तस्वीरें AI ऐप के प्रदाता को जाती हैं।',
   'check.snapshotAiFailed': 'AI ऐप के लिए स्नैपशॉट रखे नहीं जा सके: {message}',
+
+  'multi.choose': 'कैमरे चुनें',
+  'multi.showChosen': 'चुने गए कैमरे दिखाएँ',
+  'multi.countChosen': 'दिखाए गए कैमरे: चुने गए {listed} में से {count}',
 };

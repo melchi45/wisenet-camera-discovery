@@ -438,4 +438,8 @@ export const ptBR: Record<MessageKey, string> = {
   'check.snapshotAi': 'Para apps de IA',
   'check.snapshotAiTitle': 'Os apps de IA podem ver estas imagens por 24 horas. As imagens vão para o provedor do app de IA.',
   'check.snapshotAiFailed': 'Não foi possível guardar os instantâneos para os apps de IA: {message}',
+
+  'multi.choose': 'Escolher câmeras',
+  'multi.showChosen': 'Mostrar câmeras escolhidas',
+  'multi.countChosen': 'Câmeras exibidas: {count} de {listed} escolhidas',
 };
