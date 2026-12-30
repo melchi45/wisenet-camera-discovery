@@ -546,7 +546,9 @@ function hostProcesses(): number[] {
   return fs.readdirSync('/proc').filter((name) => /^\d+$/.test(name)).map(Number).filter((pid) => {
     try {
       const [program, ...args] = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0');
-      return path.basename(program) === 'node' && args.some((arg) => arg.endsWith('wisenet-udp-host.js'));
+      // CI registers the host as one executable (build:native-host-exe).
+      return path.basename(program) === 'wisenet-udp-host'
+        || (path.basename(program) === 'node' && args.some((arg) => path.basename(arg) === 'wisenet-udp-host.js'));
     } catch {
       return false; // ended meanwhile
     }
