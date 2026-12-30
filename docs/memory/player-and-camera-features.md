@@ -671,7 +671,8 @@ built. This repo's lock file and `npm audit` say nothing about them, in either d
 - `fast-xml-parser`: audit reported 5.11.1, but the published 1.1.21 already contained a fixed version. The player
   repo doesn't track its `package-lock.json`, so its publish workflow installs the newest version in range. The
   lock file bump here only clears the report; the extension's files don't change.
-- `three@0.84.0`: audit went quiet when it became a devDependency of the player, but it is still in the bundle.
+- `three@0.84.0`: audit went quiet when it became a devDependency of the player, but it stayed in the bundle until
+  1.1.23, which removed it with its two unused classes `Fisheye3D` and `Fisheye3DMulti` (2026-12-31).
 - To check, search the published `rtsp-over-websocket.esm.js` for code that only one version has. A player built
   locally (the `node_modules` symlink) can hold older packages than the published one.
 
