@@ -1016,3 +1016,22 @@
 .analysis-rule [aria-invalid='true'] {
   outline: 2px solid #ef4444;
 }
+
+/* Recording (docs/recording/) */
+#recording_folder {
+  width: 18em;
+}
+
+#recording_minutes {
+  width: 5em;
+}
+
+#recording_state.is-recording::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: #ef4444;
+}

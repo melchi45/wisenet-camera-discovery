@@ -25,6 +25,7 @@ import { setupStreamLoader } from './modules/streamLoader';
 import { setupChannelGrid } from './modules/channelGrid';
 import { setupDiscovery } from './modules/discovery';
 import { setupSavedAccounts } from './modules/savedAccounts';
+import { setupRecording } from './modules/recording/recordingControl';
 import { setupVideoAnalysis } from './modules/analysis/analysisControl';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
@@ -67,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupFisheyeDewarp();
   setupBackup();
   setupInstantPlayback();
+  setupRecording(); // docs/recording/, extension only
   setupVideoAnalysis(); // docs/video-analysis/, extension only
   setupScreen();
   setupDebugPanels();

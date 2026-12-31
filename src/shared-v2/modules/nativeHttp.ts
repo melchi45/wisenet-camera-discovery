@@ -81,6 +81,24 @@ export class NativeHttp {
     return this.send({ command: 'deviceSnapshotsClear' }, 'deviceChecksDone', () => {});
   }
 
+  /** Recording (docs/recording/). The folder that the host offers. */
+  recordingFolder(): Promise<string> {
+    return this.send({ command: 'recordingFolder' }, 'recordingDone', (message) => String(message.folder));
+  }
+
+  openRecording(folder: string, name: string): Promise<{ id: string; name: string }> {
+    return this.send({ command: 'recordingOpen', folder, name }, 'recordingDone', (message) => ({ id: String(message.id), name: String(message.name) }));
+  }
+
+  /** Base64. Returns the free bytes of the disk. */
+  writeRecording(id: string, data: string): Promise<number> {
+    return this.send({ command: 'recordingWrite', id, data }, 'recordingDone', (message) => Number(message.free));
+  }
+
+  closeRecording(id: string, patch: string, offset: number): Promise<void> {
+    return this.send({ command: 'recordingClose', id, patch, offset }, 'recordingDone', () => {});
+  }
+
   private send<T>(command: object, answerType: string, read: (message: any, parts: string[]) => T): Promise<T> {
     return new Promise((resolve, reject) => {
       const requestId = `deviceCheck-${++counter}`;

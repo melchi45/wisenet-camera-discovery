@@ -547,6 +547,22 @@ export const en = {
   'analysis.zoneName': 'Zone {number}',
   'analysis.lineName': 'Line {number}',
   'analysis.ruleEvent': 'Analysis: {rule}',
+
+  // Recording (docs/recording/)
+  'recording.folder': 'Recording folder:',
+  'recording.minutes': 'Minutes per file:',
+  'recording.audio': 'With sound',
+  'recording.start': 'Record',
+  'recording.hint': 'Saves the live video that plays as MP4 files, just as the camera sends it. Sound is off at first: the law can forbid recording it.',
+  'recording.waiting': 'Waiting for video…',
+  'recording.running': '{time} · {size} MB · {file}',
+  'recording.saved': 'Saved files: {count} · {size} MB',
+  'recording.liveOnly': 'Only live video can be recorded',
+  'recording.unsupported': 'This video cannot be recorded',
+  'recording.folderMissing': 'Enter the full path of a folder, such as C:/Recordings',
+  'recording.diskFull': 'Less than 1 GB is free on the disk',
+  'recording.tooSlow': 'The disk is too slow for this video',
+  'recording.failed': 'Recording failed: {reason}',
 } as const;
 
 export type MessageKey = keyof typeof en;

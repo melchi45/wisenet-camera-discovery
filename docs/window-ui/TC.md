@@ -137,6 +137,7 @@
 | 3.04 | 2026-12-31 | Youngho Kim | Added TC-135 (FR-2.20, SRS v3.52). |
 | 3.05 | 2026-12-31 | Youngho Kim | Added TC-136, changed TC-EXT-14 (FR-2.19, SRS v3.53). |
 | 3.06 | 2026-12-31 | Youngho Kim | Tools tab: `#analysis_control`, video analysis (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md). |
+| 3.07 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_control`, recording (extension only), specified in [`docs/recording/`](../recording/SRS.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 

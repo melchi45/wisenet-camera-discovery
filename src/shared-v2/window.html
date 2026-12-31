@@ -690,6 +690,29 @@
                     </div>
                   </div>
                 </div>
+                <!-- docs/recording/, extension only (modules/recording/). -->
+                <div id="recording_control" hidden>
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="recording_folder" class="switch" data-i18n="recording.folder">Recording folder:</label>
+                      <input type="text" id="recording_folder" spellcheck="false">
+                    </div>
+                    <div class="field">
+                      <label for="recording_minutes" class="switch" data-i18n="recording.minutes">Minutes per file:</label>
+                      <input type="number" id="recording_minutes" min="1" max="120">
+                    </div>
+                    <div class="field">
+                      <input type="checkbox" id="recording_audio">
+                      <label for="recording_audio" data-i18n="recording.audio">With sound</label>
+                    </div>
+                    <div class="field">
+                      <button type="button" id="recording_start" data-i18n="recording.start">Record</button>
+                      <button type="button" id="recording_stop" data-i18n="player.stop" disabled>Stop</button>
+                    </div>
+                  </div>
+                  <div id="recording_state" class="analysis-state"></div>
+                  <p class="analysis-hint" data-i18n="recording.hint">Saves the live video that plays as MP4 files, just as the camera sends it. Sound is off at first: the law can forbid recording it.</p>
+                </div>
                 <!-- docs/video-analysis/, extension only (modules/analysis/). -->
                 <div id="analysis_control" hidden>
                   <div class="field-row">

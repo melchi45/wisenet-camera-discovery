@@ -1,0 +1,64 @@
+# Recording: design
+
+Requirements: [SRS.md](SRS.md).
+
+| Version | Date | Author | Description |
+|---|---|---|---|
+| 1.0 | 2026-12-31 | Youngho Kim | Phase 1. |
+
+```mermaid
+flowchart LR
+  P[Player<br/>mediaCallback] -->|samples| R[recorder.ts<br/>which file]
+  R --> M[mp4Writer.ts<br/>pieces of the file]
+  M -->|bytes, base64| N[Native host<br/>recordingFiles.ts]
+  N --> D[(Folder)]
+```
+
+| File | Does | DOM |
+|---|---|---|
+| `src/shared-v2/modules/recording/mp4Writer.ts` | Samples to an MP4 file | no |
+| `src/shared-v2/modules/recording/recorder.ts` | Begins and ends files, the queue to the disk, file names | no |
+| `src/shared-v2/modules/recording/recordingControl.ts` | The controls in the Tools tab | yes |
+| `src/chrome-extension/native-host/recordingFiles.ts` | Opens, appends, finishes | – |
+
+## From the player
+
+`player.mediaCallback` (the player's REQ-PLY-153) gives the init segment and every sample that the player puts into its `SourceBuffer`, with decode time,
+duration and whether it is a key frame. The page cuts and packs them anew: the player's own segments begin anywhere, and a file must begin at a key frame.
+`'mediaCallback' in player` is false for an older player.
+
+## The file
+
+While it is written:
+
+```
+ftyp | free (16 bytes) | moov with mvex | moof mdat | moof mdat | …
+```
+
+`finish()` appends a complete `moov` with all tables and writes a 64-bit `mdat` header over the 16 bytes. Then there is:
+
+```
+ftyp | mdat (everything that was written, the pieces' own boxes too) | moov
+```
+
+- The tables point to the sample data inside the pieces, so nothing is copied. OBS Studio calls this "hybrid MP4".
+- The end is synced to the disk before the start is changed, so the file plays at every moment in between.
+- One piece per key frame, or per second when key frames are further apart.
+- `tkhd`, `hdlr`, `stsd` and the like are the player's own bytes: the writer knows nothing of codecs.
+- Sound that begins after the picture gets an empty edit (`elst`), so both stay in step.
+
+## The native host
+
+Commands `recordingFolder`, `recordingOpen`, `recordingWrite`, `recordingClose`; answers `recordingDone` or `recordingError`. Each recording has a host process
+of its own (`NativeHttp`), which ends with the window.
+
+- **Why not the browser's own file access:** it writes to a copy and replaces the file on closing, so a power cut would lose all of it, and appending to a large
+  file copies it each time. It also asks for the folder again after each start.
+- The name must match `[A-Za-z0-9][A-Za-z0-9._-]*\.mp4` and the folder must be an absolute path. Files are opened with `wx`, so an existing one, or a
+  link, is never opened. `recordingClose` can only change bytes that this recording wrote.
+- The commands come over native messaging only, not over the local discovery server or MCP.
+- `recordingWrite` answers with the free bytes. The page sends the next piece after the answer; more than 128 MB waiting ends the recording.
+
+## Not verified
+
+Real cameras, hours of recording, Windows drives and network folders. Whether the browser slows the video of a minimized window enough to lose pictures.
