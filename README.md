@@ -272,8 +272,8 @@ Run `install-host` again after updating.
 - **Record only at set times, and delete old recordings** (ROADMAP F41, [PR #173](https://github.com/melchi45/wisenet-camera-discovery/pull/173), extension only), in the **Tools** tab, also for the 2×2 / 3×3 view. Record has to be pressed and the window stays open. Deleting is off at first; it goes by days
   or by size, for good, and only takes recordings that this program made in that folder from this version on. [Details](docs/recording/SRS.md).
 - **Fixed: connecting to an intercom opened "SIP test call failed."** ([issue #170](https://github.com/melchi45/wisenet-camera-discovery/issues/170), [PR #172](https://github.com/melchi45/wisenet-camera-discovery/pull/172)) although nobody made a test call: it was the result of an old one.
-- **Fixed: a recording said that it runs while nothing was saved** ([issue #169](https://github.com/melchi45/wisenet-camera-discovery/issues/169), [PR #172](https://github.com/melchi45/wisenet-camera-discovery/pull/172)). It now says "Waiting for a key frame…" until the file begins. With MJPEG at 1 picture a second that
-  can still take a minute, until the next version of the player.
+- **Fixed: a recording said that it runs while nothing was saved** ([issue #169](https://github.com/melchi45/wisenet-camera-discovery/issues/169), [PR #172](https://github.com/melchi45/wisenet-camera-discovery/pull/172)). It now says "Waiting for a key frame…" until the file begins. With MJPEG that took up to
+  a minute; the file now begins at once, with `@melchi45/rtsp-over-websocket` 1.1.25.
 
 ### v1.5.18 (2026-12-31)
 
