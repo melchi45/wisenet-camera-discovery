@@ -52,14 +52,15 @@ function render(): void {
     let receiving = 0;
     let bytes = 0;
     let trouble = '';
-    const isWaiting = [...recordings.values()].every(({ isDue }) => !isDue);
+    const all = [...recordings.values()];
+    const waitText = all.every(({ isDue }) => !isDue) ? nextText() : all.every(({ isWaitingForEvent }) => isWaitingForEvent) ? t('recording.eventWait') : null;
     recordings.forEach(({ recorder, isRecording }, { element, name }) => {
       element.classList.toggle('is-recording', isRecording);
       if (isRecording) receiving++;
       bytes += recorder.bytes;
       if (recorder.failure !== null) trouble ||= ` · ${name}: ${reasonOf(recorder.failure)}`;
     });
-    text = isWaiting ? nextText() + trouble : t('multi.recording', { count: receiving, total: recordings.size, time: timeText((performance.now() - since) / 1000), size: megabytes(bytes), folder }) + trouble;
+    text = waitText !== null ? waitText + trouble : t('multi.recording', { count: receiving, total: recordings.size, time: timeText((performance.now() - since) / 1000), size: megabytes(bytes), folder }) + trouble;
   }
   const line = byId('multi_view_record_state');
   if (line.textContent !== text) line.textContent = text;
@@ -73,6 +74,11 @@ export function recordTile(tile: RecordedTile): void {
 /** The player of a tile is about to go away. */
 export function releaseTile(tile: RecordedTile): void {
   session?.recordings.get(tile)?.detach();
+}
+
+/** Metadata of a tile's camera, with its events. */
+export function noteTileMetadata(tile: RecordedTile, xml: unknown): void {
+  session?.recordings.get(tile)?.noteMetadata(xml);
 }
 
 async function start(): Promise<void> {

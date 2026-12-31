@@ -541,4 +541,9 @@ export const pl: Record<MessageKey, string> = {
   'recording.noDay': 'Wybierz co najmniej jeden dzień',
   'recording.deleted': 'Usunięte stare nagrania: {count} · {size} MB',
   'recording.keepHint': 'Puste: nic nie jest usuwane. W przeciwnym razie stare nagrania są trwale usuwane, na początku nagrywania i co godzinę: tylko te w tym folderze, które powstały tutaj od wersji 1.5.19.',
+
+  'recording.onEvent': 'Tylko przy zdarzeniach',
+  'recording.eventSeconds': 'Sekundy po zdarzeniu:',
+  'recording.eventWait': 'Oczekiwanie na zdarzenie…',
+  'recording.eventHint': 'Zdarzenia to własne zdarzenia kamery (ONVIF) pasujące do filtra tematów w ⚙️ Ustawieniach oraz spełnione reguły analizy wideo. Zapisywane jest też 5 sekund przed zdarzeniem.',
 };

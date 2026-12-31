@@ -541,4 +541,9 @@ export const vi: Record<MessageKey, string> = {
   'recording.noDay': 'Chọn ít nhất một ngày',
   'recording.deleted': 'Đã xóa bản ghi cũ: {count} · {size} MB',
   'recording.keepHint': 'Để trống: không xóa gì. Nếu không, các bản ghi cũ bị xóa vĩnh viễn khi bắt đầu ghi và mỗi giờ: chỉ những bản trong thư mục này được tạo tại đây từ phiên bản 1.5.19.',
+
+  'recording.onEvent': 'Chỉ khi có sự kiện',
+  'recording.eventSeconds': 'Số giây sau sự kiện:',
+  'recording.eventWait': 'Đang chờ sự kiện…',
+  'recording.eventHint': 'Sự kiện là các sự kiện của chính camera (ONVIF) khớp với bộ lọc chủ đề trong ⚙️ Cài đặt, và các quy tắc phân tích video được đáp ứng. 5 giây trước đó cũng được lưu.',
 };

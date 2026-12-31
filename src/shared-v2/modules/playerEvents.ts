@@ -123,10 +123,11 @@ function onrtsp(rtsp: any): void {
 
 /** FR-2.18: a player of the multi-camera view. It is not in #player_list, and
  *  none of the page's own handlers or controls follow it. */
-export function setupTilePlayer(element: any, handlers: Record<'statechange' | 'timestamp' | 'error', (event: any) => void>): void {
+export function setupTilePlayer(element: any, handlers: Record<'statechange' | 'timestamp' | 'error' | 'meta', (event: any) => void>): void {
   element.addEventListener('statechange', handlers.statechange);
   element.addEventListener('timestamp', handlers.timestamp);
   element.addEventListener('error', handlers.error);
+  element.addEventListener('meta', handlers.meta);
   // Also needed with several players: the package removes every loader of the
   // document from ONE element, which throws for another element's.
   element.loading = false;
@@ -149,7 +150,7 @@ function ofSelected(handler: (event: any) => void): (event: any) => void {
 /** Connects a player to the page: every event, and the defaults of FR-14.2. */
 export function registerPlayer(element: any): void {
   element.addEventListener('error', fanOut('error', ofSelected(onError)));
-  element.addEventListener('meta', ofSelected(onmeta));
+  element.addEventListener('meta', fanOut('meta', ofSelected(onmeta)));
   // The element accepts ONE listener per type (see playerEventHub.ts), so
   // the types other modules also need go through fanOut().
   element.addEventListener('close', fanOut('close', ofSelected(onClose)));

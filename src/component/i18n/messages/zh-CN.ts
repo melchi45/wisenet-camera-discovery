@@ -541,4 +541,9 @@ export const zhCN: Record<MessageKey, string> = {
   'recording.noDay': '请至少选择一天',
   'recording.deleted': '已删除旧录像: {count} · {size} MB',
   'recording.keepHint': '留空: 不删除任何内容。否则在录制开始时和每小时永久删除旧录像: 仅限此文件夹中自 1.5.19 版起在此处生成的录像。',
+
+  'recording.onEvent': '仅在有事件时',
+  'recording.eventSeconds': '事件后的秒数:',
+  'recording.eventWait': '正在等待事件…',
+  'recording.eventHint': '事件是指符合 ⚙️ 设置中主题过滤器的摄像机自身事件 (ONVIF)，以及视频分析中满足的规则。之前的 5 秒也会保存。',
 };

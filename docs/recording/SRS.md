@@ -1,6 +1,6 @@
 # Recording: requirements
 
-ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player, as MP4 or MPEG-DASH. Phase 3 too: several cameras at once, set times, deleting old recordings. The rest is planned. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
+ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player, as MP4 or MPEG-DASH. Phases 3 and 5 too: several cameras at once, set times, deleting old recordings, only on events. Phase 4 is open. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 
 | Version | Date | Author | Description |
 |---|---|---|---|
@@ -10,6 +10,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.3 | 2026-12-31 | Youngho Kim | FR-1: waiting for a key frame. |
 | 1.4 | 2026-12-31 | Youngho Kim | FR-1: known limit with MJPEG. |
 | 1.5 | 2026-12-31 | Youngho Kim | FR-7, FR-8: set times, deleting old recordings. Phase 3 is complete. |
+| 1.6 | 2026-12-31 | Youngho Kim | FR-9: only on events. |
 
 ## FR-1: Record
 
@@ -80,7 +81,17 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 - What was written to in the last 10 minutes stays: it may still be going on.
 - On a drive without file numbers (some network drives) nothing is listed, and so nothing is deleted.
 
+## FR-9: Only on events
+
+- **Only on events** with *Seconds after the event* (5 to 600, 30 at first). Record has to be pressed; the line says that it waits for an event. It can be combined with set times.
+- What counts: an **ONVIF event of the camera** that the topic filter of ⚙️ Settings lets pass (empty: every one), also with the popups switched off; and, in the Tools tab only, a met
+  **rule of the video analysis**, which needs the analysis switched on and the window visible.
+- **At least the 5 seconds before the event are saved too**, back to a key frame, as far as they fit into 64 MB.
+- A state such as motion counts from when it begins until it ends, plus the set seconds. When the camera never says that it ended, for 5 minutes after its last message. A state
+  that was on before Record was pressed does not count.
+- Another event meanwhile makes the same file longer. A file's name has the time of the event, not of the seconds before it.
+- In the multi-camera view each camera follows its own events.
+
 ## Later phases
 
 4. With the window closed: the native host connects by itself with the saved account.
-5. Start on an event or a rule of the video analysis.

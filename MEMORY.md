@@ -231,3 +231,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Recording as MPEG-DASH: a static manifest, and codecs from the SPS (2026-12-31)](docs/memory/player-and-camera-features.md#recording-as-mpeg-dash-a-static-manifest-and-codecs-from-the-sps-2026-12-31)
 - [Recording several cameras: two gaps that only a test with a camera that is down showed (2026-12-31)](docs/memory/player-and-camera-features.md#recording-several-cameras-two-gaps-that-only-a-test-with-a-camera-that-is-down-showed-2026-12-31)
 - [Recording: old files are deleted by a list, not by their names (2026-12-31)](docs/memory/player-and-camera-features.md#recording-old-files-are-deleted-by-a-list-not-by-their-names-2026-12-31)
+- [Recording on events: the repeated init segment must not empty the buffer (2026-12-31)](docs/memory/player-and-camera-features.md#recording-on-events-the-repeated-init-segment-must-not-empty-the-buffer-2026-12-31)

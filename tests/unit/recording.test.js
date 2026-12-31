@@ -1,6 +1,6 @@
 'use strict';
 
-// docs/recording/TC.md REC-1 to REC-8 (src/shared-v2/modules/recording/, native-host/recordingFiles.ts).
+// docs/recording/TC.md REC-1 to REC-9 (src/shared-v2/modules/recording/, native-host/recordingFiles.ts).
 
 require('./temp-home'); // the list of made recordings
 const test = require('node:test');
@@ -388,4 +388,59 @@ test('REC-8: old recordings are deleted, and nothing else', async () => {
   } finally {
     fs.rmSync(root, { recursive: true });
   }
+});
+
+test('REC-9: when an event asks for recording', () => {
+  const { EventWatch } = load('shared-v2/modules/recording/eventWatch.ts');
+  const motion = (value, propertyOperation = 'Changed', key = []) => ({
+    topicPath: 'VideoSource/MotionAlarm', propertyOperation, source: [{ name: 'Source', value: 'V1' }], key, data: [{ name: 'State', value }],
+  });
+  const S = 1000;
+  const watch = new EventWatch(30 * S);
+  assert.strictEqual(watch.isActive(0), false);
+  watch.noteOnvif(motion('true', 'Initialized'), 0); // on since before: nothing happens now
+  assert.strictEqual(watch.isActive(1), false);
+  watch.note(10 * S); // a rule
+  assert.deepStrictEqual([39 * S, 41 * S].map((at) => watch.isActive(at)), [true, false]);
+  // As long as the motion goes on, and 30 s more.
+  watch.noteOnvif(motion('true'), 100 * S);
+  assert.strictEqual(watch.isActive(250 * S), true);
+  watch.noteOnvif(motion('false'), 250 * S);
+  assert.deepStrictEqual([279 * S, 281 * S].map((at) => watch.isActive(at)), [true, false]);
+  watch.noteOnvif(motion('false'), 300 * S); // it was off already
+  assert.strictEqual(watch.isActive(301 * S), false);
+  // An "off" without a key is for every key; one that never comes ends after 5 minutes without a message.
+  watch.noteOnvif(motion('true', 'Changed', [{ name: 'Object', value: '7' }]), 400 * S);
+  watch.noteOnvif(motion('false'), 410 * S);
+  assert.strictEqual(watch.isActive(441 * S), false);
+  watch.noteOnvif(motion('true'), 500 * S);
+  watch.noteOnvif(motion('true'), 700 * S);
+  assert.deepStrictEqual([999 * S, 1001 * S].map((at) => watch.isActive(at)), [true, false]);
+  watch.noteOnvif({ ...motion('x'), data: [{ name: 'ObjectId', value: '15' }] }, 2000 * S); // a pulse
+  assert.deepStrictEqual([2029 * S, 2031 * S].map((at) => watch.isActive(at)), [true, false]);
+});
+
+test('REC-9: the seconds before an event', () => {
+  const { BeforeBuffer } = load('shared-v2/modules/recording/eventWatch.ts');
+  const buffer = new BeforeBuffer();
+  const feed = (from, seconds, keyEvery = 1) => { for (let i = 0; i < seconds * 25; i++) buffer.add(video((from * 25 + i) * 400, sample(i % (25 * keyEvery) === 0))); };
+  const times = () => buffer.take().map(({ decodeTime }) => decodeTime / 10000);
+  buffer.add(video(0, sample(false))); // no key frame yet
+  buffer.add(audio(0, sample(true)));
+  assert.deepStrictEqual(buffer.take(), []);
+  feed(0, 20);
+  buffer.add(audio(199000, sample(true, 640)));
+  const kept = buffer.take();
+  assert.strictEqual(kept[0].decodeTime, 140000); // 5 s and more, from a key frame
+  assert.ok(kept[0].samples[0].isKeyFrame);
+  assert.strictEqual(kept.at(-1).type, 'audio');
+  assert.deepStrictEqual(buffer.take(), []); // once
+  feed(0, 25, 10); // a key frame every 10 s
+  assert.strictEqual(times()[0], 10);
+  feed(100, 3);
+  feed(0, 2); // the clock was set back
+  assert.strictEqual(times()[0], 0);
+  const big = { ...sample(true), data: new Uint8Array(30 * 1024 ** 2) };
+  for (let i = 0; i < 4; i++) buffer.add(video(i * 400, big));
+  assert.strictEqual(buffer.take().length, 2); // 64 MB at most
 });

@@ -541,4 +541,9 @@ export const es: Record<MessageKey, string> = {
   'recording.noDay': 'Elija al menos un día',
   'recording.deleted': 'Grabaciones antiguas eliminadas: {count} · {size} MB',
   'recording.keepHint': 'Vacío: no se elimina nada. Si no, las grabaciones antiguas se eliminan definitivamente, al empezar una grabación y cada hora: solo las de esta carpeta hechas aquí desde la versión 1.5.19.',
+
+  'recording.onEvent': 'Solo con eventos',
+  'recording.eventSeconds': 'Segundos después del evento:',
+  'recording.eventWait': 'Esperando un evento…',
+  'recording.eventHint': 'Los eventos son los propios de la cámara (ONVIF) que cumplen el filtro de temas de ⚙️ Ajustes, y las reglas cumplidas del análisis de vídeo. También se guardan los 5 segundos anteriores.',
 };

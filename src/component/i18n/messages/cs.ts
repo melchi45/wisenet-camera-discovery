@@ -541,4 +541,9 @@ export const cs: Record<MessageKey, string> = {
   'recording.noDay': 'Vyberte aspoň jeden den',
   'recording.deleted': 'Smazané staré nahrávky: {count} · {size} MB',
   'recording.keepHint': 'Prázdné: nic se nemaže. Jinak se staré nahrávky mažou natrvalo, na začátku nahrávání a každou hodinu: jen ty v této složce, které zde vznikly od verze 1.5.19.',
+
+  'recording.onEvent': 'Jen při událostech',
+  'recording.eventSeconds': 'Sekund po události:',
+  'recording.eventWait': 'Čeká se na událost…',
+  'recording.eventHint': 'Události jsou vlastní události kamery (ONVIF), které odpovídají filtru témat v ⚙️ Nastavení, a splněná pravidla analýzy videa. Uloží se i 5 sekund předtím.',
 };

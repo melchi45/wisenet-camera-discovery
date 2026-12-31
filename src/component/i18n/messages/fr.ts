@@ -541,4 +541,9 @@ export const fr: Record<MessageKey, string> = {
   'recording.noDay': 'Choisissez au moins un jour',
   'recording.deleted': 'Anciens enregistrements supprimés : {count} · {size} Mo',
   'recording.keepHint': 'Vide : rien n’est supprimé. Sinon, les anciens enregistrements sont supprimés définitivement, au début d’un enregistrement et toutes les heures : seulement ceux de ce dossier créés ici depuis la version 1.5.19.',
+
+  'recording.onEvent': 'Seulement sur événement',
+  'recording.eventSeconds': 'Secondes après l’événement :',
+  'recording.eventWait': 'En attente d’un événement…',
+  'recording.eventHint': 'Les événements sont ceux de la caméra (ONVIF) qui passent le filtre de sujets dans ⚙️ Paramètres, et les règles remplies de l’analyse vidéo. Les 5 secondes précédentes sont aussi enregistrées.',
 };

@@ -56,15 +56,18 @@ export class Recorder {
   /** `onError` when it ended by itself; not after stop(), see `failure`. */
   constructor(private readonly storage: Storage, private readonly options: RecorderOptions, private readonly onError: () => void) {}
 
+  /** The player repeats its init segment, for a new callback or a new session. */
+  isKnownInit(data: Uint8Array): boolean {
+    return this.init !== null && this.init.length === data.length && this.init.every((byte, i) => byte === data[i]);
+  }
+
   /** For the player's `mediaCallback`. */
   readonly take = (media: MediaData): void => {
     if (this.isEnded) return;
     if (media.type === 'init') {
-      // The same again (the player repeats it for a new callback) goes on in the file.
-      const { data } = media;
-      if (this.init !== null && this.init.length === data.length && this.init.every((byte, i) => byte === data[i])) return;
+      if (this.isKnownInit(media.data)) return; // goes on in the file
       this.endFile();
-      this.init = data.slice();
+      this.init = media.data.slice();
       return;
     }
     if (this.init === null) return;

@@ -70,7 +70,7 @@ Rules, results and settings are the same for both.
 ## FR-6: Privacy
 
 - Pictures are analyzed on this PC only. Nothing is sent anywhere, and nothing is downloaded.
-- No picture is saved. An entry has text only. (Recording on an entry is ROADMAP F41, with its own switch.)
+- No picture is saved. An entry has text only. (Recording on a met rule has its own switch: [`docs/recording/`](../recording/SRS.md) FR-9.)
 - A text below the switch says this, that objects can be missed, and that watching people may need a notice or consent.
 
 ## FR-7: Several cameras (phase 4)

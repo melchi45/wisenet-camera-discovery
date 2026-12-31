@@ -853,3 +853,10 @@ ROADMAP F41, [docs/recording/](../recording/DESIGN.md) FR-8, REC-8.
 - A name like `192.168.0.10_ch1_…mp4` proves nothing: the user may have put a copy there. The host therefore notes path, device and file number (`dev:ino`) of what it makes.
 - The list is one file a day that is only appended to. Two host processes can record at once (Tools tab, multi-camera view), and a rewritten list would lose entries.
 - The test ages files with `utimes` and moves `now`: the time in the list counts too.
+
+## Recording on events: the repeated init segment must not empty the buffer (2026-12-31)
+
+ROADMAP F41, [docs/recording/](../recording/DESIGN.md) FR-9, TC-EXT-16.
+
+- The player tells its init segment again for a new session, though nothing changed. Emptying the buffer for it lost the seconds before the event; the file then began with the event.
+- `OnvifEventEdgeTracker` (popups) is no source for "is it going on": it has a 5 s pause per event and drops the "off".

@@ -8,6 +8,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: MPEG-DASH. |
 | 1.2 | 2026-12-31 | Youngho Kim | Several cameras. |
 | 1.3 | 2026-12-31 | Youngho Kim | Set times; the list of made recordings. |
+| 1.4 | 2026-12-31 | Youngho Kim | Events. |
 
 ```mermaid
 flowchart LR
@@ -23,6 +24,7 @@ flowchart LR
 | `src/shared-v2/modules/recording/mp4Writer.ts` | Samples to an MP4 file | no |
 | `src/shared-v2/modules/recording/dashWriter.ts` | Samples to MPEG-DASH files | no |
 | `src/shared-v2/modules/recording/recorder.ts` | Begins and ends files, the queue to the disk, file names | no |
+| `src/shared-v2/modules/recording/eventWatch.ts` | Whether an event asks for recording now; the video from before one | no |
 | `src/shared-v2/modules/recording/schedule.ts` | Whether now is a set time, and the next one | no |
 | `src/shared-v2/modules/recording/cameraRecording.ts` | One camera: player, `Recorder`, storage in the host | player only |
 | `src/shared-v2/modules/recording/multiViewRecording.ts` | Every camera of the multi-camera view | yes |
@@ -82,6 +84,15 @@ each have a host process of their own while they record (`NativeHttp`), which en
   manifest that this recording made, and `recordingCloseFolder` forgets it. `more` splits a file over several messages.
 - The commands come over native messaging only, not over the local discovery server or MCP.
 - `recordingWrite` answers with the free bytes. The page sends the next piece after the answer; more than 128 MB waiting ends the recording.
+
+## Events
+
+- `CameraRecording` gives samples either to the `Recorder` or, while it waits, to a `BeforeBuffer`. With an event the buffer goes to the `Recorder` first, so the file is one stream
+  without a gap. The buffer holds the player's own sample data, not copies.
+- It keeps whole groups from a key frame on: with a key frame every 10 s that can be 15 s of video.
+- The init segment that the player repeats does not empty it; another one does (`Recorder.isKnownInit()`).
+- `EventWatch` does not use the popups' `OnvifEventEdgeTracker`: that one leaves events out for 5 s, and does not tell when a state ends.
+- The metadata comes over `playerEventHub.ts` for the selected player, and over `setupTilePlayer()` for a tile.
 
 ## Which files may be deleted
 

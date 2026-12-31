@@ -541,4 +541,9 @@ export const nl: Record<MessageKey, string> = {
   'recording.noDay': 'Kies minstens één dag',
   'recording.deleted': 'Oude opnamen verwijderd: {count} · {size} MB',
   'recording.keepHint': 'Leeg: er wordt niets verwijderd. Anders worden oude opnamen definitief verwijderd, bij het begin van een opname en elk uur: alleen die in deze map die hier sinds versie 1.5.19 zijn gemaakt.',
+
+  'recording.onEvent': 'Alleen bij gebeurtenissen',
+  'recording.eventSeconds': 'Seconden na de gebeurtenis:',
+  'recording.eventWait': 'Wachten op een gebeurtenis…',
+  'recording.eventHint': 'Gebeurtenissen zijn die van de camera zelf (ONVIF) die bij het onderwerpfilter in ⚙️ Instellingen passen, en vervulde regels van de videoanalyse. De 5 seconden ervoor worden ook opgeslagen.',
 };

@@ -7,6 +7,7 @@
 | 1.2 | 2026-12-31 | Youngho Kim | TC-EXT-17. |
 | 1.3 | 2026-12-31 | Youngho Kim | Tests with real cameras. |
 | 1.4 | 2026-12-31 | Youngho Kim | REC-7, REC-8. |
+| 1.5 | 2026-12-31 | Youngho Kim | REC-9. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -18,7 +19,8 @@
 | REC-6 | FR-4, FR-5 | same | The host's folder functions: a new folder, refused names, no file replaced but the manifest |
 | REC-7 | FR-7 | same | Set times: within a day, over midnight, a whole day, the next start |
 | REC-8 | FR-8 | same | What is deleted by age and by size, oldest first; what is not: the user's own files, a replaced one, a link, other folders, one just begun, without a limit |
-| TC-EXT-16 | FR-1, FR-2, FR-5, FR-7, FR-8 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder; set times; an old recording is deleted and an own file is not |
+| REC-9 | FR-9 | same | Which events count and for how long; the seconds before one: key frames, sound, size, a clock that was set |
+| TC-EXT-16 | FR-1, FR-2, FR-5, FR-7, FR-8, FR-9 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder; set times; an old recording is deleted and an own file is not; a motion event with the video before it |
 | TC-EXT-17 | FR-6 | same | Three cameras, one down at first: two recorded, the third after 30 s by itself; locks; one finished file each; large picture and back; closing the view |
 
 By hand on 2026-12-31: the player's `VideoTagPlayer` fed with H.264, H.265 and AAC from ffmpeg, recorded with and without sound, in several files, with a
@@ -43,4 +45,4 @@ folder without an error, and each began with a key frame.
   ([issue #169](https://github.com/melchi45/wisenet-camera-discovery/issues/169)).
 - TNM-C2712TDR answered its H.265 profile with RTSP 503, so there was no video to record.
 
-Still open, by hand: four and nine cameras at once, sound from a real camera (AAC, G.711), an hour or more, a network folder, a minimized window.
+Still open, by hand: events of a real camera, a met rule of the video analysis that starts a recording, four and nine cameras at once, sound from a real camera (AAC, G.711), an hour or more, a network folder, a minimized window.

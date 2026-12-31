@@ -541,4 +541,9 @@ export const id: Record<MessageKey, string> = {
   'recording.noDay': 'Pilih setidaknya satu hari',
   'recording.deleted': 'Rekaman lama dihapus: {count} · {size} MB',
   'recording.keepHint': 'Kosong: tidak ada yang dihapus. Jika diisi, rekaman lama dihapus permanen, saat perekaman dimulai dan setiap jam: hanya yang ada di folder ini dan dibuat di sini sejak versi 1.5.19.',
+
+  'recording.onEvent': 'Hanya saat ada peristiwa',
+  'recording.eventSeconds': 'Detik setelah peristiwa:',
+  'recording.eventWait': 'Menunggu peristiwa…',
+  'recording.eventHint': 'Peristiwa adalah milik kamera (ONVIF) yang cocok dengan filter topik di ⚙️ Pengaturan, dan aturan analisis video yang terpenuhi. 5 detik sebelumnya juga disimpan.',
 };
