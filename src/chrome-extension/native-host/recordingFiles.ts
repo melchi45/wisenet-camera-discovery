@@ -7,6 +7,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
+import { evidenceFileOf, isOwnEvidence, writeEvidence } from './recordingEvidence';
+
 const { dataFolder } = require('../../nodejs/localServerFile');
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.mp4$/;
@@ -16,7 +18,7 @@ const DASH_NAME = /^(video|audio)-(init\.mp4|\d{5,9}\.m4s)$/;
 const MAX_OPEN = 32;
 const MAX_SAME_NAME = 99;
 
-interface OpenFile { handle: fs.promises.FileHandle; folder: string; size: number }
+interface OpenFile { handle: fs.promises.FileHandle; path: string; folder: string; size: number }
 
 const files = new Map<string, OpenFile>();
 let counter = 0;
@@ -44,7 +46,7 @@ export async function openRecording(root: unknown, name: unknown): Promise<{ id:
     try {
       const handle = await fs.promises.open(path.join(folder, free), 'wx'); // never over an existing file
       const id = `recording-${++counter}`;
-      files.set(id, { handle, folder, size: 0 });
+      files.set(id, { handle, path: path.join(folder, free), folder, size: 0 });
       await remember(path.join(folder, free));
       return { id, name: free };
     } catch (error: any) {
@@ -74,8 +76,20 @@ export async function writeRecording(id: unknown, data: unknown): Promise<number
   return freeBytes(file.folder);
 }
 
+/** The recording is complete already, so a failure here is only told. `details`: null for no evidence file. */
+async function addEvidence(recording: string, isFolder: boolean, details: unknown): Promise<{ evidenceError?: string }> {
+  if (typeof details !== 'object' || details === null) return {};
+  try {
+    const parts = isFolder ? (await fs.promises.readdir(recording)).filter((name) => name === MANIFEST || DASH_NAME.test(name)).sort().map((name) => path.join(recording, name)) : [recording];
+    await writeEvidence(recording, isFolder, parts, details);
+    return {};
+  } catch (error: any) {
+    return { evidenceError: String(error?.message ?? error) };
+  }
+}
+
 /** `patch`: written over the bytes at `offset`, within what was written. */
-export async function closeRecording(id: unknown, patch: unknown, offset: unknown): Promise<void> {
+export async function closeRecording(id: unknown, patch: unknown, offset: unknown, details: unknown = null): Promise<{ evidenceError?: string }> {
   const file = fileOf(id);
   files.delete(String(id));
   try {
@@ -88,6 +102,7 @@ export async function closeRecording(id: unknown, patch: unknown, offset: unknow
   } finally {
     await file.handle.close();
   }
+  return addEvidence(file.path, false, details);
 }
 
 // ---- MPEG-DASH: a folder of its own ----
@@ -144,11 +159,12 @@ export async function writeRecordingFile(id: unknown, name: unknown, data: unkno
   return freeBytes(folder.path);
 }
 
-export async function closeRecordingFolder(id: unknown): Promise<void> {
+export async function closeRecordingFolder(id: unknown, details: unknown = null): Promise<{ evidenceError?: string }> {
   const folder = folders.get(String(id));
   if (folder === undefined) throw new Error('not an open recording');
   folders.delete(String(id));
   await folder.part?.handle.close();
+  return addEvidence(folder.path, true, details);
 }
 
 // ---- The list of made recordings, and deleting old ones ----
@@ -200,6 +216,8 @@ async function partsOf({ path: recording, key }: Made): Promise<{ files: string[
   if (found.isFile && !NAME.test(path.basename(recording))) return null;
   const files = found.isFile ? [recording]
     : (await fs.promises.readdir(recording)).filter((name) => name === MANIFEST || DASH_NAME.test(name)).map((name) => path.join(recording, name));
+  const evidence = evidenceFileOf(recording, found.isDirectory);
+  if (await isOwnEvidence(evidence, recording)) files.push(evidence);
   let size = 0;
   let changed = 0;
   for (const file of files) {

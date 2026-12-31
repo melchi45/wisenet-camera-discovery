@@ -594,6 +594,22 @@ export const en = {
   'recording.eventSeconds': 'Seconds after the event:',
   'recording.eventWait': 'Waiting for an event…',
   'recording.eventHint': 'Events are the camera\'s own (ONVIF) that fit the topic filter in ⚙️ Settings, and met rules of the video analysis. The 5 seconds before are saved too.',
+
+  // Evidence files of recordings (docs/recording/ FR-10)
+  'evidence.write': 'Evidence file',
+  'evidence.writeTitle': 'Beside each recording a small file with its checksum, camera and times, signed with a key of this PC',
+  'evidence.check': 'Check a recording…',
+  'evidence.checkTitle': 'Choose the evidence file together with its recording',
+  'evidence.checking': 'Checking… {percent}%',
+  'evidence.none': 'Choose the recording and its .evidence.json file together',
+  'evidence.same': 'Unchanged: {file}',
+  'evidence.changed': 'Changed since it was recorded: {files}',
+  'evidence.missing': 'Not chosen or missing: {files}',
+  'evidence.badSignature': 'The evidence file itself was changed or is damaged',
+  'evidence.ownKey': 'Signed on this PC, {time} · key {key}',
+  'evidence.otherKey': 'Signed with key {key}, {time}. Compare this key with the PC that recorded',
+  'evidence.cameraTime': 'Camera time at the end',
+  'evidence.failed': 'No evidence file: {reason}',
 } as const;
 
 export type MessageKey = keyof typeof en;

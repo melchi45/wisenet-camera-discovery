@@ -13,7 +13,8 @@ export interface Storage {
   open(name: string): Promise<string>;
   /** Returns the bytes that are free on the disk. `file`: for MPEG-DASH, the one in the folder. */
   write(data: Uint8Array, file?: string): Promise<number>;
-  close(end: FileEnd | null): Promise<void>;
+  /** `details`: for an evidence file, else null. Returns why there is none, null when all is well. */
+  close(end: FileEnd | null, details: object | null): Promise<string | null>;
 }
 
 export interface RecorderOptions {
@@ -22,6 +23,8 @@ export interface RecorderOptions {
   minutesPerFile: number;
   /** Without an extension. */
   nameOf(): string;
+  /** For the evidence file of each recording; without it there is none. */
+  detailsOf?(file: { startedAt: Date; endedAt: Date; seconds: number }): object;
 }
 
 /** Fewer free bytes than this end the recording. */
@@ -46,6 +49,9 @@ export class Recorder {
   /** Why it ended by itself, or why the end could not be written. */
   failure: { error: RecorderError; reason: string } | null = null;
   files = 0;
+  /** Why the last evidence file could not be written. The recording itself is there. */
+  evidenceError: string | null = null;
+  private startedAt = new Date();
   private finishedSeconds = 0;
   private init: Uint8Array | null = null;
   private writer: Mp4Writer | DashWriter | null = null;
@@ -108,6 +114,7 @@ export class Recorder {
       this.fail('failed', error);
       return;
     }
+    this.startedAt = new Date();
     const name = this.options.nameOf();
     this.queue(async () => {
       this.fileName = await this.storage.open(name);
@@ -121,14 +128,16 @@ export class Recorder {
     if (writer === null) return;
     this.writer = null;
     this.finishedSeconds += writer.seconds;
+    const details = this.options.detailsOf?.({ startedAt: this.startedAt, endedAt: new Date(), seconds: writer.seconds }) ?? null;
+    const close = (end: FileEnd | null): void => this.queue(async () => { this.evidenceError = await this.storage.close(end, details) ?? this.evidenceError; });
     if (writer instanceof DashWriter) {
       this.put(writer.finish(), true);
-      this.queue(() => this.storage.close(null));
+      close(null);
       return;
     }
     const end = writer.finish();
     this.bytes += end?.append.length ?? 0;
-    this.queue(() => this.storage.close(end));
+    close(end);
   }
 
   /** `isLast`: a full or slow disk must not end what is ending. */

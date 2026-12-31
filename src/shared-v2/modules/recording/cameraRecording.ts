@@ -11,12 +11,15 @@ import type { MediaData } from './samples';
 import { isDue, type Schedule } from './schedule';
 
 declare var RTSPOverWebSocketPlayType: { LIVE: unknown };
+declare var chrome: any;
 
 export interface RecordingSettings {
   format: Format;
   folder: string;
   minutes: number;
   audio: boolean;
+  /** An evidence file for each recording. */
+  evidence: boolean;
   /** null: always. */
   schedule: Schedule | null;
   /** Records only on events, until this many seconds after one; 0: always. */
@@ -52,9 +55,9 @@ function storageIn(http: NativeHttp, folder: string): Storage {
       return file.name;
     },
     write,
-    close: async (end: FileEnd | null) => {
+    close: async (end: FileEnd | null, details) => {
       if (end !== null) await write(end.append);
-      await http.closeRecording(id, end === null ? '' : base64(end.patch), end?.offset ?? 0);
+      return http.closeRecording(id, end === null ? '' : base64(end.patch), end?.offset ?? 0, details);
     },
   };
 }
@@ -75,7 +78,7 @@ function folderStorageIn(http: NativeHttp, folder: string): Storage {
       }
       return free;
     },
-    close: () => http.closeRecordingFolder(id),
+    close: (_, details) => http.closeRecordingFolder(id, details),
   };
 }
 
@@ -83,7 +86,12 @@ export const isLive = (player: any): boolean => (player.playType ?? null) === nu
 
 export const canRecord = (player: any): boolean => Boolean(player) && 'mediaCallback' in player; // from player 1.1.24
 
+/** What is known about a camera, for the evidence file. */
+export type CameraDetails = Partial<Record<'name' | 'model' | 'serialNumber' | 'macAddress' | 'firmware', string>>;
+
 export class CameraRecording {
+  /** The camera's time of its last picture, as the player told it. */
+  private cameraTime = '';
   readonly recorder: Recorder;
   /** When the last picture came. */
   heard = -Infinity;
@@ -95,12 +103,16 @@ export class CameraRecording {
   private readonly before = new BeforeBuffer();
 
   /** `onTick`: about twice a second. `onError`: it ended by itself, see `recorder.failure`; stop() is still needed. */
-  constructor(http: NativeHttp, { format, folder, minutes, audio, schedule, eventSeconds }: RecordingSettings, onTick: () => void, onError: () => void) {
+  constructor(http: NativeHttp, { format, folder, minutes, audio, schedule, eventSeconds, evidence }: RecordingSettings, detailsOf: () => CameraDetails, onTick: () => void, onError: () => void) {
     this.schedule = schedule;
     this.watch = eventSeconds > 0 ? new EventWatch(eventSeconds * 1000) : null;
     this.recorder = new Recorder((format === 'dash' ? folderStorageIn : storageIn)(http, folder), {
       format, withAudio: audio, minutesPerFile: minutes,
       nameOf: () => fileNameOf(String(this.player?.hostname ?? ''), String(this.player?.channel ?? '1'), new Date()),
+      detailsOf: !evidence ? undefined : ({ startedAt, endedAt, seconds }) => ({
+        ...detailsOf(), address: String(this.player?.hostname ?? ''), channel: String(this.player?.channel ?? '1'), cameraTime: this.cameraTime,
+        startedAt: startedAt.toISOString(), endedAt: endedAt.toISOString(), seconds, format, sound: audio, program: `Wisenet IP Installer ${chrome.runtime.getManifest().version}`,
+      }),
     }, onError);
     this.timer = window.setInterval(() => {
       if (this.isTaking && !(this.isReceiving && this.isDue && !this.isWaitingForEvent)) this.pause();
@@ -121,6 +133,11 @@ export class CameraRecording {
   /** A rule of the video analysis was met. */
   noteEvent(): void {
     this.watch?.note(performance.now());
+  }
+
+  /** From the player's `timestamp` event. */
+  noteTime(timestamp: unknown): void {
+    if (typeof timestamp === 'string' && !Number.isNaN(Date.parse(timestamp))) this.cameraTime = timestamp;
   }
 
   /** The camera's metadata. Its events count when the topic filter of the settings lets them pass. */

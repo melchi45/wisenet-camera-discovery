@@ -101,6 +101,7 @@ import type { AddressInfo } from 'net';
 import {
   cleanUpRecordings, closeRecording, closeRecordingFolder, defaultFolder, openRecording, openRecordingFolder, writeRecording, writeRecordingFile,
 } from './recordingFiles';
+import { evidenceKey } from './recordingEvidence';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
 import type { LocalServer } from '../../nodejs/localServerFile';
 import type { BroadcastResult, McpHttp } from './mcpHttp';
@@ -1059,16 +1060,17 @@ function handleDeviceChecks({ command, requestId, checks, snapshot }: HostMessag
 }
 
 /** Recording: see recordingFiles.ts. */
-async function handleRecording({ command, requestId, id, folder, name, data, patch, offset, more, days, gigabytes }: HostMessage) {
+async function handleRecording({ command, requestId, id, folder, name, data, patch, offset, more, days, gigabytes, details }: HostMessage) {
   try {
     const answer = command === 'recordingFolder' ? { folder: defaultFolder() }
       : command === 'recordingOpen' ? await openRecording(folder, name)
         : command === 'recordingWrite' ? { free: await writeRecording(id, data) }
-          : command === 'recordingClose' ? await closeRecording(id, patch, offset)
+          : command === 'recordingClose' ? await closeRecording(id, patch, offset, details)
             : command === 'recordingOpenFolder' ? await openRecordingFolder(folder, name)
               : command === 'recordingWriteFile' ? { free: await writeRecordingFile(id, name, data, more === true) }
-                : command === 'recordingCloseFolder' ? await closeRecordingFolder(id)
-                  : await cleanUpRecordings(folder, days, gigabytes);
+                : command === 'recordingCloseFolder' ? await closeRecordingFolder(id, details)
+                  : command === 'recordingKey' ? { publicKey: evidenceKey() }
+                    : await cleanUpRecordings(folder, days, gigabytes);
     sendMessage({ type: 'recordingDone', requestId, ...answer });
   } catch (err: any) {
     sendMessage({ type: 'recordingError', requestId, message: String(err && err.message ? err.message : err) });
@@ -1134,6 +1136,7 @@ function handleMessage(message: HostMessage) {
     case 'recordingWriteFile':
     case 'recordingCloseFolder':
     case 'recordingCleanUp':
+    case 'recordingKey':
       void handleRecording(message);
       break;
     case 'accountEncrypt':

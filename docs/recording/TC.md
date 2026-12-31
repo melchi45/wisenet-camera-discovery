@@ -8,6 +8,7 @@
 | 1.3 | 2026-12-31 | Youngho Kim | Tests with real cameras. |
 | 1.4 | 2026-12-31 | Youngho Kim | REC-7, REC-8. |
 | 1.5 | 2026-12-31 | Youngho Kim | REC-9. |
+| 1.6 | 2026-12-31 | Youngho Kim | REC-10. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -20,7 +21,8 @@
 | REC-7 | FR-7 | same | Set times: within a day, over midnight, a whole day, the next start |
 | REC-8 | FR-8 | same | What is deleted by age and by size, oldest first; what is not: the user's own files, a replaced one, a link, other folders, one just begun, without a limit |
 | REC-9 | FR-9 | same | Which events count and for how long; the seconds before one: key frames, sound, size, a clock that was set |
-| TC-EXT-16 | FR-1, FR-2, FR-5, FR-7, FR-8, FR-9 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder; set times; an old recording is deleted and an own file is not; a motion event with the video before it |
+| REC-10 | FR-10 | same | SHA-256 against Node.js's; one changed byte, a shorter file, a missing one, a forged checksum, another key; MPEG-DASH; an existing file; deleting with the recording |
+| TC-EXT-16 | FR-1, FR-2, FR-5, FR-7 to FR-10 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder; set times; an old recording is deleted and an own file is not; a motion event with the video before it; an evidence file and its check, also of a changed video |
 | TC-EXT-17 | FR-6 | same | Three cameras, one down at first: two recorded, the third after 30 s by itself; locks; one finished file each; large picture and back; closing the view |
 
 By hand on 2026-12-31: the player's `VideoTagPlayer` fed with H.264, H.265 and AAC from ffmpeg, recorded with and without sound, in several files, with a

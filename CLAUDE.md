@@ -76,7 +76,8 @@ These look like bugs of the repo but are not. Details and fixes:
 
 - This codebase has Korean comments throughout `window.ts` and elsewhere — that's expected and
   fine to keep/add to; there's no English-only rule here.
-- A release bumps the **patch** version (1.5.0 → 1.5.1), also with new features. Bump minor or major only when
+- **A release comes when a stage of [ROADMAP.md](ROADMAP.md#release-stages) is complete, not with each change** (the owner, 2026-12-31). A pull request does not change the version;
+  describe what it adds in README's "Not released yet". The last one of a stage bumps the **patch** version (1.5.0 → 1.5.1), also with new features. Bump minor or major only when
   the owner asks for it.
 - `dist/` and `build/` are pure build output — don't hand-edit anything there.
 - Prefer small, targeted edits. If something looks odd, look for a comment nearby or an entry in

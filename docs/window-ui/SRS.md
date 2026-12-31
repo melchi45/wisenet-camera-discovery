@@ -203,6 +203,7 @@
 | 3.59 | 2026-12-31 | Youngho Kim | FR-8.7: the first test call result that a device reports after connecting opens no popup (issue #170). |
 | 3.60 | 2026-12-31 | Youngho Kim | Tools tab: set times and deleting old recordings ([`docs/recording/`](../recording/SRS.md) FR-7, FR-8). |
 | 3.61 | 2026-12-31 | Youngho Kim | Tools tab: recording only on events ([`docs/recording/`](../recording/SRS.md) FR-9). |
+| 3.62 | 2026-12-31 | Youngho Kim | Tools tab: evidence files of recordings ([`docs/recording/`](../recording/SRS.md) FR-10). |
 
 ## Conventions
 

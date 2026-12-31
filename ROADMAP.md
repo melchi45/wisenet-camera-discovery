@@ -1,15 +1,34 @@
 # Roadmap
 
-Open items that are known but not yet scheduled or decided. Released and merged work is listed
+Open items, in the order of their release stages. Released and merged work is listed
 in [README.md](README.md#milestones); per-feature specs live under [`docs/`](docs/).
 
 Each item says what is undecided. When one is done, describe it in the README milestone it ships
 in, set its row in the README table to ✅ Done with the release and pull request, and delete its
 section here.
 
-Items are grouped by area and ordered by suggested priority within each group. None is scheduled.
+[Release stages](#release-stages) says in which order; the sections after it are grouped by area.
 Every item here also has a row in README.md's [Planned (roadmap)](README.md#planned-roadmap) table:
 add or change both together. IDs are never reused.
+
+## Release stages
+
+Decided by the owner on 2026-12-31: **a release comes when a stage is complete, not with each change.** Pull requests are merged as before and do not change the version; the
+last one of a stage raises it (patch). A stage is complete when each of its items is done or was moved to another stage here. A security fix or a bug that makes the program
+unusable does not wait.
+
+"Device" means that it cannot be built or checked without one; those items need the owner.
+
+| Stage | Goal | Items | Needs |
+|---|---|---|---|
+| **1. Recording complete** (now) | Save video and show later that it was not changed | F31 evidence files ✅; F7 a range of Playback to a file, with the writers of F41 | A try with a real camera before the release: events, set times, a Playback range |
+| **2. Watching several cameras** | More from the views with several cameras | F40 phase 4 (video analysis there); F42 the other layouts; F12 alerts with the window closed; F5 and F38 Playback | F12: how events are received. F38: device with several channels and recordings |
+| **3. Seeing the state of a site** | Read only, nothing is changed on a device | F13 status dashboard; F16 NVR channels; F25 bandwidth per stream; F26 services and firmware; F14 NTP state | Device; an NVR for F16 |
+| **4. Setting up devices** | Changes settings, each behind one confirmation flow | F1 network setup, first, as the others use its flow; F14 set the time; F23 video settings; F21 wizard; F18 backup and restore; F24 firmware; F27 certificates | A test camera that may be reconfigured |
+| **5. Camera functions and AI** | What only some models can do | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI) | A PTZ camera, a motorized lens, a camera with AI analytics |
+| **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs | Decisions of the owner; a certificate for D1 |
+
+Without a stage, until it is decided whether they are wanted: F35 (desktop app) and F41 phase 4 (recording with the window closed). Both make the PC program into something else.
 
 ## Features
 
@@ -55,8 +74,9 @@ PTZ models it is verified on. None of the cameras checked on 2026-12-29 has PTZ,
 
 ### F7. Export a playback range
 
-Save a range picked on the Playback timeline to a file. Undecided: how much of this the existing
-backup flow (`src/shared-v2/modules/backup.ts`) already covers, and the file format.
+Save a range picked on the Playback timeline to a file. The backup (`src/shared-v2/modules/backup.ts`, FR-9) writes an AVI file that the player builds in memory, so it does
+not suit long ranges. Plan: the player's `mediaCallback` and the writers of F41, so MP4 or MPEG-DASH through the native host, with an evidence file (F31). To check: whether
+the samples of Playback come in the same way as in Live, and faster than real time.
 
 ### F8. Wider discovery
 
@@ -177,11 +197,6 @@ Install a trusted certificate on the camera, which fixes at the source the self-
 problem PR #49 works around on the web demo. `security.cgi` `ssl` can be read on the TID-600R, TID-A800 and PNM-C32083RVQ, and the
 last one lists `install` (not run). Undecided: other models, and where certificates come from.
 
-### F31. Evidence export
-
-Exported video carries a hash and the device/time details, so tampering can be checked. Extends F7.
-Undecided: hash algorithm, and the metadata format.
-
 ### F32. Wider local API
 
 The local WebSocket discovery server sends discovery results only. Add device status and events
@@ -280,7 +295,7 @@ v1.5.19 also: phase 5, only on events: the camera's ONVIF events and met rules o
 Phases: 1. MP4 of the camera that plays, with a Record button. 2. MPEG-DASH. 3. Several cameras, schedule and clean-up, with the window open.
 4. With the window closed: the native host connects by itself with the saved account (F11). 5. Start on an event or a rule of F40.
 
-Undecided: whether phase 4 is wanted, since the PC then works as a recorder; and hash files for evidence (F31). F7 (a range of Playback) can use the same writer.
+Undecided: whether phase 4 is wanted, since the PC then works as a recorder. F7 (a range of Playback) can use the same writer.
 
 ### F42. Layout buttons for the channel grid
 

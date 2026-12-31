@@ -774,6 +774,23 @@
   margin-top: 8px;
 }
 
+#evidence_files {
+  display: none;
+}
+
+#evidence_state {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+#evidence_state[data-tone="good"]::first-line {
+  color: #30a46c;
+}
+
+#evidence_state[data-tone="bad"]::first-line {
+  color: #e5484d;
+}
+
 #recording_times[hidden] {
   display: none;
 }

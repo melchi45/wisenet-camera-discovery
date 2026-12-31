@@ -105,8 +105,13 @@ export class NativeHttp {
     return this.send({ command: 'recordingWriteFile', id, name, data, more }, 'recordingDone', (message) => Number(message.free));
   }
 
-  closeRecordingFolder(id: string): Promise<void> {
-    return this.send({ command: 'recordingCloseFolder', id }, 'recordingDone', () => {});
+  closeRecordingFolder(id: string, details: object | null): Promise<string | null> {
+    return this.send({ command: 'recordingCloseFolder', id, details }, 'recordingDone', ({ evidenceError }) => evidenceError ?? null);
+  }
+
+  /** The public key with which the host signs evidence files. */
+  evidenceKey(): Promise<string> {
+    return this.send({ command: 'recordingKey' }, 'recordingDone', ({ publicKey }) => String(publicKey));
   }
 
   /** Deletes old recordings that the host made in `folder`. 0: no such limit. */
@@ -114,8 +119,9 @@ export class NativeHttp {
     return this.send({ command: 'recordingCleanUp', folder, days, gigabytes }, 'recordingDone', (message) => ({ deleted: Number(message.deleted), bytes: Number(message.bytes) }));
   }
 
-  closeRecording(id: string, patch: string, offset: number): Promise<void> {
-    return this.send({ command: 'recordingClose', id, patch, offset }, 'recordingDone', () => {});
+  /** `details`: for an evidence file. Returns why there is none, null when all is well. */
+  closeRecording(id: string, patch: string, offset: number, details: object | null): Promise<string | null> {
+    return this.send({ command: 'recordingClose', id, patch, offset, details }, 'recordingDone', ({ evidenceError }) => evidenceError ?? null);
   }
 
   private send<T>(command: object, answerType: string, read: (message: any, parts: string[]) => T): Promise<T> {

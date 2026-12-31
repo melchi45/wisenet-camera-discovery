@@ -52,6 +52,7 @@
 | 1.36 | 2026-12-31 | Youngho Kim | Recording (ROADMAP F41): `recordingFiles.ts` in the native host, commands `recordingFolder`, `recordingOpen`, `recordingWrite`, `recordingClose`, answers `recordingDone` / `recordingError`. See [`docs/recording/`](recording/DESIGN.md). |
 | 1.37 | 2026-12-31 | Youngho Kim | Recording as MPEG-DASH: commands `recordingOpenFolder`, `recordingWriteFile`, `recordingCloseFolder` in `recordingFiles.ts`. |
 | 1.38 | 2026-12-31 | Youngho Kim | Recording: command `recordingCleanUp`, and the list of made recordings in the host's data folder. |
+| 1.39 | 2026-12-31 | Youngho Kim | Evidence files: `recordingEvidence.ts` in the native host, command `recordingKey`, `details` in `recordingClose` and `recordingCloseFolder`. |
 
 ## Why this exists
 
