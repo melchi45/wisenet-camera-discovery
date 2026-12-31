@@ -26,8 +26,8 @@ unusable does not wait.
 | **3. Seeing the state of a site** ✅ v1.5.22 | Read only, nothing is changed on a device | F13 status dashboard; F16 channels of a recorder, Live; F25 bandwidth per stream; F14 clock and sync type (since v1.5.0) | Not tried with real devices, F16 not with a real recorder |
 | **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ merged, its confirmation is for the others too; F23 video settings ✅ merged; F21 wizard; F18 backup and restore ✅ merged for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
-| **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs | Decisions of the owner; a certificate for D1 |
-| **7. Running a site** | Keeping many cameras right, day by day | F43 compatibility check, first, as its results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
+| **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
+| **7. Running a site** | Keeping many cameras right, day by day | F57 more people and vehicles found, with F58 choice of the model; F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
 | **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse | Nothing to build them; recordings of real cameras to judge F49 and F50 |
 
 The numbers of the stages are not an order any more: 7 and 8 need no device to be built, so they can come before 5 and 6, and while stage 4
@@ -276,6 +276,7 @@ and design: [docs/video-analysis/SRS.md](docs/video-analysis/SRS.md), [docs/vide
 - Done, v1.5.16: phase 2, zones and lines with rules, told in the event history and as popups.
 - Done, v1.5.21: phase 4, the cameras of the multi-camera view take turns.
 - Open: 3 the camera's own boxes (needs a camera with AI analytics); and a check on real cameras.
+- Finding more, and a choice of models: F57 and F58.
 
 ### F41. Recording to MP4 or MPEG-DASH
 
@@ -368,6 +369,56 @@ Undecided: which standard's limits, and lens distortion.
 ### F55. Time-lapse
 
 A snapshot at set intervals, for days or months, and a short video of them. For building sites. Undecided: with the window closed, and how the video is made (WebCodecs).
+
+### F56. Update to a new version
+
+Requested by the owner. Nothing tells today that there is a new release. For an extension that was loaded unpacked, in Chrome and Edge:
+
+1. **Tell**: ask GitHub for the latest release at most once a day, can be switched off; show the version, what is new and the download link. Works without the native host.
+2. **Update with a button**: an extension can't write its own files, so the native host downloads the zip for this system, checks it, keeps the old folder, replaces the files, and the page calls `chrome.runtime.reload()`.
+   If something fails, the old folder comes back. Only on a click, and not while something records.
+3. With a store listing (D2) the browser updates the extension by itself; then only the native host is left.
+
+- **Tried on 2027-01-01** with a small extension in Chromium 159 on Linux: after its files were replaced, `reload()` gave the new version and kept the ID. **Developer mode must be on**: without it the browser switched
+  the extension off. Between replacing and reloading, new files run with the old manifest, so the two must follow each other at once. Not tried in Edge or on Windows.
+- **Check**: GitHub tells a SHA-256 of each file, which finds a damaged download but not a stolen account. So phase 2 needs a signature: the owner makes the key and keeps it as a secret of the repository; the host has the public part.
+- On Windows a running `wisenet-udp-host.exe` can't be overwritten; it has to be renamed first, or replaced by a second process.
+
+Undecided: phase 2 before or after a store listing.
+
+### F57. Find more in crowded and distant pictures
+
+Requested by the owner: with many people or vehicles little is found. **Cause**: the whole picture is made 416 pixels wide for the smallest model, so what is small in it is gone. Measured on 2027-01-01, on one thread
+of a cloud PC with ONNX Runtime for Python, confidence 50%: a photo of a motorway (1068×580), and nine pictures of a street in one (2304×1728), in which the same model finds 67 when each is analyzed alone.
+
+| | Motorway | Street | Time |
+|---|---|---|---|
+| YOLOX-Nano, whole picture (**now**) | 3 | 12 | 0.03 s |
+| the same, confidence 30% | 6 | 19 | 0.03 s |
+| YOLOX-Tiny, whole picture | 5 | 8 | 0.07 s |
+| YOLOX-S 640, whole picture | 12 | 24 | 0.24 s |
+| **Nano, in 2×2 overlapping parts** | 11 | 48 | 0.09 to 0.16 s |
+| Nano, in 3×2 parts | 15 | 62 | 0.13 to 0.17 s |
+| Tiny, in 2×2 parts | 15 | 54 | 0.3 s |
+| S, in 2×2 parts | 18 | 65 | 1.1 to 1.2 s |
+
+**So parts help more than a larger model.** On the motorway the boxes of 2×2 with Nano and with S were looked at: all are on vehicles. The numbers are counts, not an accuracy; in the browser it is slower.
+
+1. **Parts**: 2×2 or 3×2 with overlap and the whole picture for what is large; boxes of the same object in two parts become one. As many parts as the PC can do within FR-5, and only where something moves or a zone is.
+2. **Following in crowds**: weak boxes (30%) continue an object that is already known, but begin none; positions are predicted. Fewer lost and doubled people in *enters*, *stays* and *crosses*.
+3. **Graphics card** (WebGPU) where there is one, for larger models (F58). Needs measuring on a real PC.
+4. A test set of the owner's cameras, to measure instead of guess.
+
+People who hide each other stay hard: this helps for small ones first. Undecided: how much load is allowed (half of a core today), and the view of several cameras, which shares one model.
+
+### F58. Choice of the analysis model
+
+Requested by the owner. In the settings: **Fast** (YOLOX-Nano, now), **Balanced** and **Accurate**, with the measured time per picture on this PC and a warning when it is too slow; back to Fast when a model can't run.
+
+- Candidates, with licences that fit (Apache-2.0): YOLOX-Tiny (20 MB), YOLOX-S (36 MB), and RF-DETR Nano or Small with a graphics card. Not Ultralytics YOLO (AGPL-3.0). By F57's numbers Tiny alone gains little, so parts come first.
+- Models differ in input and output, so each needs its own reader next to `detections.ts`; the rest of the analysis stays.
+- **Undecided**: how a model gets to the PC. In the zip each one makes it larger for everybody; downloaded on a click it breaks "nothing is downloaded" (video-analysis FR-6) and needs a checksum; a file chosen by the user works
+  without internet. And whether own models of the user are allowed.
 
 ## Maintenance
 
