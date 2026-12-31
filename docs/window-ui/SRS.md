@@ -205,6 +205,7 @@
 | 3.61 | 2026-12-31 | Youngho Kim | Tools tab: recording only on events ([`docs/recording/`](../recording/SRS.md) FR-9). |
 | 3.62 | 2026-12-31 | Youngho Kim | Tools tab: evidence files of recordings ([`docs/recording/`](../recording/SRS.md) FR-10). |
 | 3.63 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_range`, a range of Playback to a file ([`docs/recording/`](../recording/SRS.md) FR-11). |
+| 3.64 | 2026-12-31 | Youngho Kim | FR-5.5: layouts 1×2, 2×1, 1+3 and 1+5 of the channel grid (ROADMAP F42). |
 
 ## Conventions
 
@@ -803,10 +804,12 @@
     full streams (ROADMAP F16).
   - **One, four or nine on a page** (v3.57), chosen with `#channel_grid_layout` in the bar below the video: 1×1, 2×2 (at first) and 3×3. The
     choice is remembered (localStorage `wisenet-channel-grid-layout`). 3×3 is offered only for more than four channels and in a window
-    wider than 600px; without it, 2×2 shows and the choice is kept. A page with fewer channels uses fewer columns.
+    wider than 600px; without it, 2×2 shows and the choice is kept. v3.64: also 1×2 (side by side) and 2×1 (one above the other). A page with fewer channels uses fewer columns.
   - A change of the layout shows the page that has the selected channel, which stays selected. Channels that stay on the page play on; only
     the streams of the others start or stop. **1×1** plays the large picture, as Enlarge does, and has no Enlarge: the streams of the other
     channels are closed, whereas Enlarge keeps them for a quick return.
+  - **One large channel with small ones beside it** (v3.64): 1+3, for three channels or more, and 1+5, for more than four; neither in a window up to 600px wide. The selected channel has the
+    large place and plays the large picture; selecting another one gives the place to that, and only these two streams start again, with the sound kept.
   - It starts with the page of the current channel. `#channel_grid_previous` / `#channel_grid_next` close the streams of one page and open
     those of the other.
   - Each channel has its own player (`rtsp-over-websocket2` to `10`; a channel that stays on the page keeps its own) and plays the small profile of

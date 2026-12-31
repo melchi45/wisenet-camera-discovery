@@ -100,7 +100,10 @@ test('chosen cameras', () => {
 });
 
 test('layouts of the channel grid', () => {
-  const { gridLayouts, gridColumns } = mod.exports;
-  assert.deepStrictEqual([gridLayouts(4, false), gridLayouts(5, false), gridLayouts(5, true)], [[1, 4], [1, 4, 9], [1, 4]]);
-  assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7, 9].map(gridColumns), [1, 2, 2, 2, 3, 3, 3, 3]);
+  const { gridLayouts, gridShape, GRID_LAYOUTS } = mod.exports;
+  const ids = (channels, narrow) => gridLayouts(channels, narrow).map(({ id }) => id).join(' ');
+  assert.deepStrictEqual([ids(2, false), ids(4, false), ids(5, false), ids(5, true)], ['1 1x2 2x1 4', '1 1x2 2x1 4 1+3', '1 1x2 2x1 4 1+3 1+5 9', '1 1x2 2x1 4']);
+  const shape = (id, tiles) => Object.values(gridShape(GRID_LAYOUTS.find((layout) => layout.id === id), tiles)).join('x');
+  assert.deepStrictEqual([shape('9', 9), shape('9', 5), shape('9', 2), shape('4', 3), shape('4', 2), shape('1x2', 2), shape('2x1', 2), shape('2x1', 1)], ['3x3', '3x2', '2x1', '2x2', '2x1', '2x1', '1x2', '1x1']);
+  assert.deepStrictEqual([shape('1+3', 4), shape('1+3', 2), shape('1+5', 6), shape('1+5', 1)], ['4x3', '4x3', '3x3', '1x1']);
 });

@@ -206,6 +206,7 @@
 | 2.89 | 2026-12-31 | Youngho Kim | SRS.md v3.61: the player's `meta` event goes through `playerEventHub.ts`; `setupTilePlayer()` takes a `meta` handler. |
 | 2.90 | 2026-12-31 | Youngho Kim | SRS.md v3.62: `recording/evidenceControl.ts`; `#evidence_check` opens the hidden `#evidence_files`. |
 | 2.91 | 2026-12-31 | Youngho Kim | SRS.md v3.63: `runAfterStop()` of `videoControl.ts` is exported for it. |
+| 2.92 | 2026-12-31 | Youngho Kim | SRS.md v3.64: `GRID_LAYOUTS` and `gridShape()` in `multiView.ts` instead of numbers; `syncLargeProfile()` in `channelGrid.ts`. The ids `1`, `4` and `9` are the ones that v3.57 stored. |
 
 ## `src/shared-v2/` module structure
 
@@ -313,7 +314,8 @@ switch/`, `src/component/disclosure/`; `src/sunapi/` (only indirectly, via the v
 - **Layout**: `#channel_grid` is fitted like `.video` (`--video-aspect`, split-layout.css). It is the video itself, not page chrome; its bar
   is outside `#video-panel`, in `#stage`, and counts for the log dock's height. Enlarging is CSS only (`visibility`).
 - **Another number of channels** (`fillPage()`): tiles whose channel stays are kept where they are in the document, since a moved player
-  stops; CSS `order` puts them in the order of the channels, and new ones take the free player ids. `--grid-columns` is the root of the number of tiles, rounded up.
+  stops; CSS `order` puts them in the order of the channels, and new ones take the free player ids. `gridShape()` gives columns and rows. With a large
+  channel the grid itself has the aspect ratio, since a tile with one of its own would not be as high as its rows; the picture in it keeps its ratio.
 
 ## Mobile layout
 

@@ -6,13 +6,31 @@ export const TILE_COUNT = 4;
 /** 3x3. */
 export const LARGE_TILE_COUNT = 9;
 
-/** How many channels the grid can show at once: 1x1, 2x2, and 3x3 where it shows
- *  more than 2x2. `narrow`: nine would be too small there. */
-export const gridLayouts = (channels: number, narrow: boolean): number[] =>
-  [1, TILE_COUNT, ...(channels > TILE_COUNT && !narrow ? [LARGE_TILE_COUNT] : [])];
+/** A layout of the channel grid. `large`: columns and rows of the selected channel's place, with the others beside it. */
+export interface GridLayout { id: string; label: string; tiles: number; columns: number; rows: number; large?: number }
 
-/** Columns for the tiles of a page, which can be fewer than the layout has. */
-export const gridColumns = (tiles: number): number => Math.max(1, Math.ceil(Math.sqrt(tiles)));
+export const DEFAULT_LAYOUT = '4';
+export const GRID_LAYOUTS: readonly GridLayout[] = [
+  { id: '1', label: '1×1', tiles: 1, columns: 1, rows: 1 },
+  { id: '1x2', label: '1×2', tiles: 2, columns: 2, rows: 1 },
+  { id: '2x1', label: '2×1', tiles: 2, columns: 1, rows: 2 },
+  { id: DEFAULT_LAYOUT, label: '2×2', tiles: TILE_COUNT, columns: 2, rows: 2 },
+  { id: '1+3', label: '1+3', tiles: 4, columns: 4, rows: 3, large: 3 },
+  { id: '1+5', label: '1+5', tiles: 6, columns: 3, rows: 3, large: 2 },
+  { id: '9', label: '3×3', tiles: LARGE_TILE_COUNT, columns: 3, rows: 3 },
+];
+
+/** What a camera with `channels` can use. `narrow`: the small tiles would be too small there. */
+export const gridLayouts = (channels: number, narrow: boolean): GridLayout[] => GRID_LAYOUTS.filter(({ tiles, large }) =>
+  !(narrow && (large !== undefined || tiles > TILE_COUNT)) && (tiles <= TILE_COUNT || channels > TILE_COUNT) && (large === undefined || channels > 2));
+
+/** Columns and rows for the tiles of a page, which can be fewer than the layout has. */
+export function gridShape(layout: GridLayout, tiles: number): { columns: number; rows: number } {
+  if (tiles <= 1) return { columns: 1, rows: 1 };
+  if (layout.large !== undefined || tiles === layout.tiles) return { columns: layout.columns, rows: layout.rows };
+  const columns = Math.min(layout.columns, Math.ceil(Math.sqrt(tiles)));
+  return { columns, rows: Math.ceil(tiles / columns) };
+}
 
 /** The start of the page that has `index` on it. */
 export function pageStart(index: number, perPage: number): number {
