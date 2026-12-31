@@ -887,6 +887,21 @@
   cursor: pointer;
 }
 
+/* One large channel with small ones beside it. The grid has the shape, so that the large one is as high as its rows. */
+#channel_grid.has-large:not(.is-enlarged) {
+  aspect-ratio: calc(16 * var(--grid-columns)) / calc(9 * var(--grid-rows));
+  grid-template-rows: repeat(var(--grid-rows), minmax(0, 1fr));
+}
+
+#channel_grid.has-large:not(.is-enlarged) .channel-tile {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+
+#channel_grid.has-large:not(.is-enlarged) .channel-tile.is-large {
+  grid-area: 1 / 1 / span var(--grid-large) / span var(--grid-large);
+}
+
 /* Over the picture: a border would change the tile's size. */
 .channel-tile.is-selected::after {
   content: '';

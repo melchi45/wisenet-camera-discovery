@@ -248,7 +248,7 @@ test('TC-126: another password ends the grid and is used', async ({ page }) => {
   await expect(page.locator('#connection_status')).toHaveAttribute('data-phase', 'connected', { timeout: 15000 });
 });
 
-const layout = (page: Page, size: number) => page.locator(`label[for="channel_grid_layout_${size}"]`);
+const layout = (page: Page, size: number | string) => page.locator(`label[for="channel_grid_layout_${size}"]`);
 
 test('TC-126: 1×1, 2×2 and 3×3; what stays on the page plays on', async ({ page }) => {
   const { errors } = await connect(page, 10);
@@ -326,6 +326,61 @@ test('TC-126: 3×3 only where it shows more; sound and Enlarge across a change',
   await expect(playing(page)).toHaveCount(4);
   await expect(tile(page, 1)).toBeVisible();
   await expect.poll(heard).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('TC-126: two channels, and one large with small ones beside it', async ({ page }) => {
+  const { errors } = await connect(page, 7);
+  await openGrid(page);
+  const boxOf = async (n: number) => (await tile(page, n).boundingBox())!;
+  await layout(page, '1x2').click();
+  await expect(page.locator('#channel_grid_count')).toHaveText('Channels 1–2 of 7');
+  expect((await boxOf(2)).y).toBe((await boxOf(1)).y);
+  await layout(page, '2x1').click();
+  expect((await boxOf(2)).x).toBe((await boxOf(1)).x);
+  expect((await boxOf(2)).y).toBeGreaterThan((await boxOf(1)).y);
+
+  // The selected channel is the large one, with its large picture.
+  await layout(page, '1_5').click();
+  await expect(playing(page)).toHaveCount(6);
+  await expect(page.locator('#profile')).toHaveValue('big0');
+  const [large, right, last] = [await boxOf(1), await boxOf(2), await boxOf(6)];
+  expect(large.width / right.width).toBeGreaterThan(1.95);
+  expect(right.x).toBeGreaterThan(large.x + large.width);
+  expect(right.y).toBe(large.y);
+  expect(last.y).toBeGreaterThan(large.y + large.height); // three below
+  expect(Math.abs(large.width / large.height - 16 / 9)).toBeLessThan(0.05);
+  const panel = (await page.locator('#video-panel').boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual(panel.y + panel.height + 1);
+
+  // Another one takes the place, with the sound; only these two streams start again.
+  await page.locator('#control_tab_audio_button').click();
+  await page.locator('#unmute').click();
+  let count = (await calls(page)).length;
+  await tile(page, 4).click();
+  await expect.poll(async () => (await callsSince(page, count)).filter(([, call]) => call === 'play').sort()).toEqual([[1, 'play', 'small0'], [4, 'play', 'big3']]);
+  expect((await boxOf(4)).width).toBe(large.width);
+  await expect(playing(page)).toHaveCount(6);
+  await expect.poll(() => page.locator('.channel-tile.is-selected .channel-tile-player').evaluate((player: any) => player.ismute)).toBe(false);
+
+  // Enlarged and back: it had the large picture already. Another channel meanwhile leaves one large picture.
+  count = (await calls(page)).length;
+  await page.locator('#channel_grid_enlarge').click();
+  await expect(tile(page, 1)).toBeHidden();
+  expect(await callsSince(page, count)).toEqual([]);
+  await page.locator('#control_tab_video_button').click();
+  await page.locator('#channel').selectOption('5');
+  await page.locator('#channel_grid_enlarge').click();
+  await expect(playing(page)).toHaveCount(6);
+  expect(await page.locator('.channel-tile-player').evaluateAll((players) => players.map((player) => player.getAttribute('profile')).sort())).toEqual(['big4', 'small0', 'small1', 'small2', 'small3', 'small5']);
+
+  // The second page has one channel only; 1+3.
+  await page.locator('#channel_grid_next').click();
+  await expect(page.locator('#channel_grid_count')).toHaveText('Channels 7 of 7');
+  expect((await boxOf(7)).width).toBeGreaterThan(large.width);
+  await layout(page, '1_3').click();
+  await expect(page.locator('#channel_grid_count')).toHaveText('Channels 5–7 of 7');
+  expect((await boxOf(7)).width / (await boxOf(5)).width).toBeGreaterThan(2.9);
   expect(errors).toEqual([]);
 });
 

@@ -1,5 +1,5 @@
 // Channel grid -- SRS FR-5.5 (ROADMAP F38): the channels of the connected
-// camera at once in #video-panel, one, four or nine on a page, Live only.
+// camera at once in #video-panel, one to nine on a page, Live only.
 //
 // Each channel has its own <rtsp-over-websocket>. Selecting one makes it the
 // page's selected player (state.selectedPlayerId), so every control works on it
@@ -21,8 +21,8 @@ import { applyChannelCapabilities } from './device';
 import { setChannelGridLayout } from './dynamicLayout';
 import { createEl } from './helpers';
 import {
-  channelCount, gridColumns, gridLayouts, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickFullProfile, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS,
-  type StreamProfile,
+  channelCount, DEFAULT_LAYOUT, GRID_LAYOUTS, gridLayouts, gridShape, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickFullProfile, pickTileProfile, TILE_TIMEOUT_MS,
+  type GridLayout, type StreamProfile,
 } from './multiView';
 import { registerPlayer } from './playerEvents';
 import { subscribePlayerEvent } from './playerEventHub';
@@ -59,8 +59,10 @@ let enlarged: Tile | null = null;
 /** Index in `channels` of the first tile. */
 let first = 0;
 /** The layout that the user chose, and the one in use: this camera or window may not offer it. */
-let wantedLayout = TILE_COUNT;
-let perPage = TILE_COUNT;
+let wantedLayout = DEFAULT_LAYOUT;
+let layout: GridLayout = GRID_LAYOUTS.find(({ id }) => id === DEFAULT_LAYOUT)!;
+/** The channel in the large place, where the layout has one: always the selected one. */
+let largeChannel = 0;
 let turns = new LoginTurns();
 /** The player that gets the sound with its next picture. */
 let soundFor: any = null;
@@ -352,30 +354,38 @@ function unmute(player: any): void {
   } catch { /* a stream without audio */ }
 }
 
-/** Alone on its page, a channel shows its large picture, as when it is enlarged. */
-const profileFor = (channel: Channel): string => (perPage === 1 ? channel.full : channel.small);
+/** Alone on its page or in the large place, a channel shows its large picture, as when it is enlarged. */
+const profileFor = (channel: Channel): string => (layout.tiles === 1 || (layout.large !== undefined && channel.number === largeChannel) ? channel.full : channel.small);
+
+/** The large place went to another channel. */
+function syncLargeProfile(): void {
+  if (layout.large !== undefined) tiles.forEach((tile) => tile.useProfile(tile === enlarged ? tile.channel.full : profileFor(tile.channel)));
+}
 
 function select(tile: Tile): void {
   if (tile === selected || !tiles.includes(tile)) return;
   const sound = selected !== null && silence(selected.player);
   selected = tile;
+  largeChannel = tile.channel.number;
+  if (sound) giveSound(tile.player); // before its stream may start again, which keeps the sound
+  syncLargeProfile();
   showPlayer(tile.player.id);
   tile.applyCapabilities();
-  if (sound) giveSound(tile.player);
   if (enlarged !== null) setEnlarged(tile);
   render();
 }
 
 /** `tile` fills the panel with its large picture; null: all of them again. */
 function setEnlarged(tile: Tile | null): void {
-  if (tile === enlarged || perPage === 1) return;
+  if (tile === enlarged || layout.tiles === 1) return;
   const before = enlarged;
   enlarged = tile;
-  before?.useProfile(before.channel.small);
+  before?.useProfile(profileFor(before.channel));
   if (tile !== null) {
     select(tile);
     tile.useProfile(tile.channel.full);
   }
+  syncLargeProfile();
   if (selected !== null) {
     byId<HTMLSelectElement>('profile').value = profileOf(selected.player);
     renderVideoProfileInfo();
@@ -389,21 +399,25 @@ function setEnlarged(tile: Tile | null): void {
 
 function render(): void {
   const grid = byId('channel_grid');
-  const columns = gridColumns(tiles.length);
-  const shape = enlarged !== null ? 1 : columns / Math.ceil(tiles.length / columns);
+  const { columns, rows } = gridShape(layout, tiles.length);
+  const shape = enlarged !== null ? 1 : columns / rows;
   grid.style.setProperty('--grid-columns', String(columns));
+  grid.style.setProperty('--grid-rows', String(rows));
+  grid.style.setProperty('--grid-large', String(layout.large ?? 1));
+  grid.classList.toggle('has-large', layout.large !== undefined && tiles.length > 1);
   grid.classList.toggle('is-enlarged', enlarged !== null);
   // As .video's: split-layout.css fits the grid into the panel with it.
   grid.style.setProperty('--video-aspect', String((shape * 16) / 9));
   tiles.forEach((tile) => {
     tile.element.classList.toggle('is-selected', tile === selected);
     tile.element.classList.toggle('is-enlarged', tile === enlarged);
+    tile.element.classList.toggle('is-large', tile === selected && layout.large !== undefined);
   });
   const from = first + 1;
   const last = first + tiles.length;
   byId('channel_grid_count').textContent = t('grid.count', { channels: from === last ? from : `${from}–${last}`, total: channels.length });
-  byId('channel_grid_pages').hidden = channels.length <= perPage;
-  byId('channel_grid_enlarge').hidden = perPage === 1;
+  byId('channel_grid_pages').hidden = channels.length <= layout.tiles;
+  byId('channel_grid_enlarge').hidden = layout.tiles === 1;
   byId<HTMLButtonElement>('channel_grid_previous').disabled = first === 0;
   byId<HTMLButtonElement>('channel_grid_next').disabled = last >= channels.length;
   translateElement(byId('channel_grid_enlarge'), enlarged === null ? 'grid.enlarge' : 'grid.shrink');
@@ -442,20 +456,21 @@ export function gridTransport(command: Command, button = false): boolean {
 
 /** Shows the page with `channel`, which gets selected. */
 function showPage(channel: number): void {
-  const page = pageStart(channel - 1, perPage);
+  const page = pageStart(channel - 1, layout.tiles);
   if (selected === null || page !== first) fillPage(page, channel);
   else select(tiles.find((tile) => tile.channel.number === channel)!);
 }
 
 /** A channel that stays on the page plays on; only the others start or stop. */
 function fillPage(page: number, channel: number): void {
-  const shown = channels.slice(page, page + perPage);
+  const shown = channels.slice(page, page + layout.tiles);
   const before = tiles;
   const kept = before.filter((tile) => shown.includes(tile.channel));
   const staysSelected = selected !== null && selected.channel.number === channel && kept.includes(selected);
   const sound = !staysSelected && selected !== null && silence(selected.player);
   if (!staysSelected) selected = null; // that player may go away
   enlarged = null;
+  largeChannel = channel;
   first = page;
   const slots = Array.from({ length: LARGE_TILE_COUNT }, (_, index) => index + 2).filter((slot) => !kept.some((tile) => tile.slot === slot));
   tiles = shown.map((entry) => kept.find((tile) => tile.channel === entry) ?? new Tile(entry, slots.shift()!));
@@ -480,20 +495,20 @@ function fillPage(page: number, channel: number): void {
 
 function offerLayouts(): void {
   const offered = gridLayouts(channels.length, narrow.matches);
-  perPage = offered.includes(wantedLayout) ? wantedLayout : TILE_COUNT;
+  layout = offered.find(({ id }) => id === wantedLayout) ?? offered.find(({ id }) => id === DEFAULT_LAYOUT)!;
   byId('channel_grid_layout').querySelectorAll('input').forEach((radio) => {
-    radio.disabled = !offered.includes(Number(radio.value));
+    radio.disabled = !offered.some(({ id }) => id === radio.value);
     byId('channel_grid_layout').querySelector<HTMLElement>(`label[for="${radio.id}"]`)!.hidden = radio.disabled;
   });
-  layoutSwitch.setValue(String(perPage));
+  layoutSwitch.setValue(layout.id);
 }
 
 /** The selected channel stays on the page. */
 function applyLayout(): void {
   if (selected === null) return;
-  const before = perPage;
+  const before = layout;
   offerLayouts();
-  if (perPage !== before) fillPage(pageStart(selected.channel.number - 1, perPage), selected.channel.number);
+  if (layout !== before) fillPage(pageStart(selected.channel.number - 1, layout.tiles), selected.channel.number);
 }
 
 function openChannelGrid(): void {
@@ -602,8 +617,8 @@ export function setupChannelGrid(): void {
   };
   subscribeConnectionPhase(renderButton);
   document.querySelectorAll('input[name="play_type"]').forEach((radio) => radio.addEventListener('change', renderButton));
-  byId('channel_grid_previous').addEventListener('click', () => showPage(first + 1 - perPage));
-  byId('channel_grid_next').addEventListener('click', () => showPage(first + 1 + perPage));
+  byId('channel_grid_previous').addEventListener('click', () => showPage(first + 1 - layout.tiles));
+  byId('channel_grid_next').addEventListener('click', () => showPage(first + 1 + layout.tiles));
   byId('channel_grid_enlarge').addEventListener('click', () => setEnlarged(enlarged === null ? selected : null));
   scopeSwitch = mountSwitch({
     containerId: 'channel_grid_scope',
@@ -612,15 +627,15 @@ export function setupChannelGrid(): void {
     onChange: renderTransport,
   });
   try {
-    const stored = Number(localStorage.getItem(LAYOUT_KEY));
-    if ([1, TILE_COUNT, LARGE_TILE_COUNT].includes(stored)) wantedLayout = stored;
+    const stored = localStorage.getItem(LAYOUT_KEY);
+    if (GRID_LAYOUTS.some(({ id }) => id === stored)) wantedLayout = stored!;
   } catch { /* storage blocked */ }
   layoutSwitch = mountSwitch({
     containerId: 'channel_grid_layout',
     variant: 'segmented',
-    options: [{ value: '1', label: '1×1' }, { value: '4', label: '2×2' }, { value: '9', label: '3×3' }],
+    options: GRID_LAYOUTS.map(({ id, label }) => ({ value: id, label })),
     onChange: (value) => {
-      wantedLayout = Number(value);
+      wantedLayout = value;
       try { localStorage.setItem(LAYOUT_KEY, value); } catch { /* storage blocked */ }
       applyLayout();
     },

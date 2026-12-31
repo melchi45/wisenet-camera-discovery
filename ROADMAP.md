@@ -22,7 +22,7 @@ unusable does not wait.
 | Stage | Goal | Items | Needs |
 |---|---|---|---|
 | **1. Recording complete** ✅ v1.5.20 | Save video and show later that it was not changed | F31 evidence files; F7 a range of Playback to a file | Events, set times, evidence files and a Playback range were not tried with a real camera |
-| **2. Watching several cameras** (now) | More from the views with several cameras | F40 phase 4 (video analysis there); F42 the other layouts; F12 alerts with the window closed; F5 and F38 Playback | F12: how events are received. F38: device with several channels and recordings |
+| **2. Watching several cameras** (now) | More from the views with several cameras | F42 the other layouts ✅; F40 phase 4 (video analysis there); F12 alerts with the window closed; F5 and F38 Playback | F12: how events are received. F38: device with several channels and recordings |
 | **3. Seeing the state of a site** | Read only, nothing is changed on a device | F13 status dashboard; F16 NVR channels; F25 bandwidth per stream; F26 services and firmware; F14 NTP state | Device; an NVR for F16 |
 | **4. Setting up devices** | Changes settings, each behind one confirmation flow | F1 network setup, first, as the others use its flow; F14 set the time; F23 video settings; F21 wizard; F18 backup and restore; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions and AI** | What only some models can do | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI) | A PTZ camera, a motorized lens, a camera with AI analytics |
@@ -290,16 +290,6 @@ Phases: 1. MP4 of the camera that plays, with a Record button. 2. MPEG-DASH. 3. 
 4. With the window closed: the native host connects by itself with the saved account (F11). 5. Start on an event or a rule of F40.
 
 Undecided: whether phase 4 is wanted, since the PC then works as a recorder.
-
-### F42. Layout buttons for the channel grid
-
-Requested by the owner. **Done, v1.5.17**: while **Several channels** plays, 1×1, 2×2 and 3×3 in the bar below the video choose how many channels
-are on a page (SRS FR-5.5 v3.57). The selected channel stays, channels that stay on the page play on, and the choice is remembered.
-
-Decided while building: the buttons are below the video, where the bar is; 1×1 stays apart from Enlarge, which keeps the other streams; nine
-streams at most, and no 3×3 in a window up to 600px wide or for a camera with four channels or fewer.
-
-Not done: 1×2, 2×1, and one large channel with small ones beside it. Nine channels were not tried with a real camera.
 
 ## Maintenance
 
