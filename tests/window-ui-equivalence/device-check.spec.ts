@@ -28,6 +28,22 @@ async function openAsExtension(page: Page): Promise<void> {
       if (search.includes('storageinfo')) {
         return [200, { Storages: [{ Type: 'DAS', Enable: true, Status: 'Active', TotalSpace: '200', UsedSpace: '50', NASConfig: { NASUserID: 'nas-user' } }] }];
       }
+      if (search.includes('msubmenu=videoprofile')) {
+        const profile = (Profile: number, Name: string) => ({ Profile, Name, EncodingType: 'H264', Resolution: '1920x1080', FrameRate: 30, Bitrate: 4096 });
+        w.profiles ??= {
+          '10.0.0.1': [{ Channel: 0, Profiles: [profile(1, '<b>MJPEG'), profile(2, 'H.264')] }, { Channel: 1, Profiles: [profile(5, 'H.264')] }],
+          '10.0.0.2': [{ Channel: 0, Profiles: [profile(1, 'Main')] }],
+        };
+        const set = new URLSearchParams(search);
+        if (set.get('action') === 'update') {
+          const found = w.profiles[hostname][Number(set.get('Channel'))].Profiles.find((one: any) => one.Profile === Number(set.get('Profile')));
+          // The second channel says OK and keeps its frame rate; a new codec brings another bitrate.
+          for (const [key, value] of set) if (key in found && key !== 'Profile' && !(key === 'FrameRate' && set.get('Channel') === '1')) found[key] = value;
+          if (set.has('EncodingType')) found.Bitrate = 3000;
+          return [200, { Response: 'Success' }];
+        }
+        return [200, { VideoProfiles: w.profiles[hostname] }];
+      }
       if (search.includes('general')) return [200, { RecordSetup: [{ Channel: 0, NormalMode: 'Full', EventMode: 'None' }] }];
       const clock = (w.clocks ??= {})[hostname] ??= { SyncType: 'NTP', NTPURLList: 'old.example' };
       if (search.includes('action=set')) {
@@ -336,12 +352,13 @@ test('TC-142: sets the time only after the changes were shown and confirmed', as
   const confirm = page.locator('#time_setting_confirm');
   await expect(lines).toHaveCount(2); // not the ones without a login
   await expect(lines.nth(0)).toContainText('<img src=x>GATE');
-  await expect(apply).toHaveText('Change devices: 2');
+  await expect(apply).toHaveText('Change devices: 0');
   await expect(confirm).toBeDisabled(); // no server yet
   await page.locator('#time_setting_servers').fill('a&b');
   await expect(page.locator('#time_setting_message')).toHaveText('Enter up to 5 server names or IP addresses, separated by commas.');
   await page.locator('#time_setting_servers').fill('10.0.0.9, pool.ntp.org');
   await expect(lines.nth(1).locator('td').nth(3)).toHaveText('NTP (10.0.0.9, pool.ntp.org)');
+  await expect(apply).toHaveText('Change devices: 2');
   await expect(apply).toBeDisabled();
   await confirm.check();
   await expect(apply).toBeEnabled();
@@ -386,4 +403,62 @@ test('TC-142: sets the time only after the changes were shown and confirmed', as
   await apply.click();
   await expect(lines.nth(0).locator('td').nth(4)).toHaveText('Changed');
   expect(new URL((await sets())[2].url).search).toBe('?msubmenu=date&action=set&SyncType=NTP&NTPURLList=10.0.0.9,pool.ntp.org');
+});
+
+test('TC-143: changes a video profile by its name, on every channel that has it', async ({ page }) => {
+  await openAsExtension(page);
+  await page.locator('#discovery_check').click();
+  await row(page, '10.0.0.1').locator('input').check();
+  await row(page, '10.0.0.2').locator('input').check();
+  await page.locator('#device_check_password').fill('second');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.2').locator('td').nth(3)).toHaveText('OK');
+  await expect(page.locator('#device_check_video')).toBeDisabled();
+  await page.locator('#device_check_all').check();
+  await page.locator('#device_check_video').click();
+
+  const select = page.locator('#video_setting_profile');
+  const lines = page.locator('#video_setting_table tbody tr');
+  const confirm = page.locator('#video_setting_confirm');
+  const apply = page.locator('#video_setting_apply');
+  const updates = () => page.evaluate(() => (window as any).hostRequests.filter(({ url }: { url: string }) => url.includes('action=update')).map(({ url }: { url: string }) => url));
+  await expect(select.locator('option')).toHaveText(['Choose a profile', '<b>MJPEG (1)', 'H.264 (1)', 'Main (1)']);
+  await expect(lines).toHaveCount(2);
+  await page.locator('#video_setting_fps').fill('15');
+  await expect(confirm).toBeDisabled(); // no profile yet
+  await select.selectOption('h.264');
+  await expect(lines).toHaveCount(3);
+  await expect(lines.nth(1).locator('td')).toHaveText(['<img src=x>GATE', '10.0.0.1', '2', 'H264 · 1920x1080 · 30 fps · 4096 kbps', 'H264 · 1920x1080 · 15 fps · 4096 kbps', '']);
+  await expect(lines.nth(2).locator('td')).toHaveText(['CAM-2', '10.0.0.2', '', 'No such profile', '', '']);
+  await expect(apply).toHaveText('Change devices: 1');
+  await confirm.check();
+  await page.locator('#video_setting_fps').fill('500');
+  await expect(page.locator('#video_setting_message')).toContainText('up to 120 frames per second');
+  await expect(confirm).toBeDisabled();
+  await page.locator('#video_setting_fps').fill('15');
+  await page.locator('#video_setting_codec').selectOption('H265');
+  await expect(confirm).not.toBeChecked();
+  await confirm.check();
+  expect(await updates()).toEqual([]);
+
+  await apply.click();
+  await expect(lines.nth(0).locator('td').nth(5)).toHaveText('Changed: H265 · 1920x1080 · 15 fps · 3000 kbps');
+  await expect(lines.nth(1).locator('td').nth(5)).toHaveText('The device still tells another setting: H265 · 1920x1080 · 30 fps · 3000 kbps', { timeout: 15000 });
+  await expect(lines.nth(2).locator('td').nth(5)).toHaveText('');
+  const uri = 'http://10.0.0.1/stw-cgi/media.cgi?msubmenu=videoprofile&action=update';
+  expect((await updates()).map((url: string) => url.replace(':80/', '/'))).toEqual([
+    `${uri}&Channel=0&Profile=2&EncodingType=H265&FrameRate=15`, `${uri}&Channel=1&Profile=5&EncodingType=H265&FrameRate=15`]);
+
+  // Opened again: read again, and nothing chosen. On a phone too.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#video_setting_modal')).toBeHidden();
+  await expect(page.locator('#device_check_modal')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('#device_check_video').click();
+  await expect(select).toHaveValue('');
+  await select.selectOption('h.264');
+  await expect(lines.nth(0).locator('td').nth(3)).toHaveText('H265 · 1920x1080 · 15 fps · 3000 kbps');
+  await expect(page.locator('#video_setting_fps')).toHaveValue('');
+  const box = (await page.locator('#video_setting_modal .modal-content-popup').boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
 });

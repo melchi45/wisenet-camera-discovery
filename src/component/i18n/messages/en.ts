@@ -679,6 +679,23 @@ export const en = {
   'time.notConfirmed': 'The device still tells another setting',
   'time.unknown': 'Sent, but the result is not known',
   'time.notPossible': 'Not possible: the device does not tell its time',
+
+  // Video settings (SRS FR-2.25)
+  'video.button': 'Video settings…',
+  'video.buttonTitle': 'Changes codec, resolution, frame rate or bitrate of a video profile on the selected cameras that accepted the login. You see the changes first.',
+  'video.title': 'Video settings',
+  'video.hint': 'This changes a video profile of the cameras below, one after the other. Its video stops for a moment, and recordings made with it can have a gap.',
+  'video.profile': 'Profile',
+  'video.choose': 'Choose a profile',
+  'video.codec': 'Codec',
+  'video.resolution': 'Resolution',
+  'video.frameRate': 'Frames per second',
+  'video.bitrate': 'Bitrate (kbps)',
+  'video.keep': 'No change',
+  'video.reading': 'Reading the profiles…',
+  'video.none': 'The cameras told no video profiles.',
+  'video.noProfile': 'No such profile',
+  'video.invalid': 'Enter a resolution like 1920x1080, up to 120 frames per second and a bitrate up to 100000 kbps.',
 } as const;
 
 export type MessageKey = keyof typeof en;
