@@ -16,6 +16,7 @@ import { OldHostError, portsText, testNetwork, type NetworkResult } from './netw
 import { bindRememberCheckbox, onSavedAccountsChanged, savedAccounts, type Account } from './savedAccounts';
 import { isIpv4 } from './savedDevices';
 import { shrinkPicture } from './snapshot';
+import { openTimeSetting, setupTimeSetting, type TimeTarget } from './timeSettingDialog';
 
 declare var IS_EXTENSION: boolean;
 
@@ -27,6 +28,8 @@ interface Entry {
   key: HTMLElement;
   result?: CheckResult;
   network?: NetworkResult;
+  /** What the device accepted in this dialog, for FR-2.24. */
+  account?: Account;
 }
 
 const CLOCK_CELL = 9;
@@ -162,6 +165,13 @@ function renderHttpWarning(): void {
   if (warning.textContent !== text) warning.textContent = text; // not announced again for every key
 }
 
+/** FR-2.24: the selected devices that accepted the login and told their clock. */
+function timeTargets(): TimeTarget[] {
+  return entries.flatMap(({ checkbox, target, account, result }) => (
+    checkbox.checked && account !== undefined && result?.state === 'ok' && result.readings.clock.state === 'ok'
+      ? [{ target, account, clock: result.readings.clock.value }] : []));
+}
+
 function renderControls(): void {
   renderHttpWarning();
   const selected = entries.filter((entry) => entry.checkbox.checked).length;
@@ -177,6 +187,7 @@ function renderControls(): void {
   button('device_check_forget_all').disabled = run !== null;
   button('device_check_start').disabled = run !== null || selected === 0;
   button('device_check_network').disabled = run !== null || selected === 0;
+  button('device_check_time').disabled = run !== null || timeTargets().length === 0;
   button('device_check_stop').disabled = run === null;
   button('device_check_export').disabled = run !== null || !entries.some(hasResult);
 }
@@ -250,6 +261,7 @@ async function start(): Promise<void> {
       if (run !== current) return; // the dialog was closed
       const entry = chosen.find((candidate) => candidate.target === target)!;
       entry.result = result;
+      entry.account = result.state === 'ok' ? accounts.get(target) : undefined;
       if (result.state === 'ok' && remember) {
         saving.push(savedAccounts.save(target.mac, { username, password }).then((saved) => { if (!saved) throw new Error(t('account.noMac')); }));
       }
@@ -430,6 +442,13 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
   });
   button('device_check_network').addEventListener('click', () => void startNetworkTest());
   button('device_check_stop').addEventListener('click', stop);
+  setupTimeSetting((target, value) => {
+    const entry = entries.find((one) => one.target === target);
+    if (entry?.result?.state !== 'ok') return;
+    entry.result = { ...entry.result, readings: { ...entry.result.readings, clock: { state: 'ok', value } } };
+    renderEntry(entry);
+  });
+  button('device_check_time').addEventListener('click', () => openTimeSetting(timeTargets()));
   document.querySelectorAll('#device_check_table .column-sort').forEach((heading) => {
     heading.addEventListener('click', () => sortBy((heading.parentElement as HTMLTableCellElement).cellIndex));
   });

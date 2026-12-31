@@ -212,6 +212,7 @@
 | 2.95 | 2026-12-31 | Youngho Kim | SRS.md v3.67 (FR-2.21): `modules/siteStatus.ts` (DOM-free: problems, since when, one round) and `siteStatusDialog.ts`; they use `deviceCheck.ts`'s requests and the cell texts of `deviceCheckDialog.ts`. |
 | 2.96 | 2026-12-31 | Youngho Kim | SRS.md v3.68 (FR-2.22): `modules/streamRate.ts` (DOM-free: mean and text), used by the tiles of `multiViewDialog.ts` and `channelGrid.ts`. |
 | 2.97 | 2026-12-31 | Youngho Kim | SRS.md v3.69 (FR-2.23): `modules/nvrChannels.ts`; `discovery.ts` adds the button, the device type and the nodes. The line below a row is a `tr.channel-row`, so code that goes through the rows leaves it out. |
+| 2.98 | 2027-01-01 | Youngho Kim | SRS.md v3.70 (FR-2.24): `modules/settingsChange.ts` (DOM-free: one change of a setting, and the same for several devices), `timeSetting.ts` (the `date` setting) and `timeSettingDialog.ts`. Another setting needs its own `SettingChange` only: the request to read it, the one to change it, and what counts as done. `system.cgi` `date` `set`: `SyncType=NTP&NTPURLList=a,b` as in hemla-com/hanwha-mcp and ianda-tech/Hanwha-hass; `SyncType=Manual` with `Year` … `Second` as in the first only. These are local time, so the offset of the device is `LocalTime` − `UTCTime`; when its wrong clock is on the other side of a daylight saving change, the result is an hour off and shows as "still another setting". `dialog.ts`: Escape closes only the dialog on top. |
 
 ## `src/shared-v2/` module structure
 
@@ -242,6 +243,9 @@ src/shared-v2/
     siteStatusDialog.ts          (FR-2.21 — its dialog and timer)
     streamRate.ts                (FR-2.22 — bandwidth per stream)
     nvrChannels.ts               (FR-2.23 — channels of a recorder in the list)
+    settingsChange.ts            (FR-2.24 — changes one setting of several devices, and looks at the result)
+    timeSetting.ts               (FR-2.24 — the time as such a setting)
+    timeSettingDialog.ts         (FR-2.24 — its dialog, opened from deviceCheckDialog.ts)
     savedAccounts.ts             (docs/saved-accounts/ — the encrypted accounts per device)
     playerSunapiClient.ts        (FR-5.6 — gives a player its SUNAPI client)
     savedAccountLogin.ts         (docs/saved-accounts/ — a saved account in the connection card)

@@ -659,6 +659,26 @@ export const en = {
   'nvr.none': 'This device tells no channels',
   'nvr.play': 'Play channel {channel}',
   'nvr.noPlayback': 'Recordings of a recorder can\'t be played here yet. Switch to Live.',
+
+  // Set time (SRS FR-2.24)
+  'time.button': 'Set time…',
+  'time.buttonTitle': 'Sets the NTP servers or the time of the selected devices that accepted the login. You see the changes first.',
+  'time.title': 'Set time',
+  'time.hint': 'This changes settings of the devices below, one after the other. Recordings around the change can overlap or have a gap.',
+  'time.ntp': 'NTP servers',
+  'time.ntpHint': 'Names or addresses, separated by commas. The devices must be able to reach them.',
+  'time.pcOnce': 'Time of this PC, once. Switches NTP off.',
+  'time.pc': 'time of this PC',
+  'time.now': 'Now',
+  'time.then': 'After the change',
+  'time.confirm': 'I checked the devices and the new setting',
+  'time.apply': 'Change devices: {count}',
+  'time.invalid': 'Enter up to 5 server names or IP addresses, separated by commas.',
+  'time.same': 'Already set',
+  'time.changed': 'Changed',
+  'time.notConfirmed': 'The device still tells another setting',
+  'time.unknown': 'Sent, but the result is not known',
+  'time.notPossible': 'Not possible: the device does not tell its time',
 } as const;
 
 export type MessageKey = keyof typeof en;

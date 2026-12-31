@@ -544,6 +544,58 @@ test('TC-EXT-11: "Remember the account" saves it encrypted and uses it again', a
   }
 });
 
+test('TC-EXT-20: "Set time" changes a device through the native host', async () => {
+  const urls: string[] = [];
+  let clock: Record<string, string> = { SyncType: 'Manual', NTPURLList: '' };
+  const server = http.createServer((req, res) => {
+    if (!req.headers.authorization) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' });
+      res.end();
+      return;
+    }
+    const { searchParams } = new URL(req.url!, 'http://camera');
+    if (searchParams.get('action') === 'set') {
+      urls.push(req.url!);
+      clock = { SyncType: searchParams.get('SyncType')!, NTPURLList: searchParams.get('NTPURLList')! };
+    }
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(req.url!.includes('deviceinfo') ? { Model: 'XNV-TIME', FirmwareVersion: '1', SerialNumber: 'S' }
+      : req.url!.includes('msubmenu=date') ? { LocalTime: now, UTCTime: now, ...clock } : {}));
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const page = await browser.openWindow();
+    await page.evaluate((port) => {
+      localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: [
+        { name: 'TIME-1', ip: '127.0.0.1', mac: '00:09:18:11:22:44', port, url: '', protocol: 'http', site: '', note: '' },
+      ] }));
+    }, String((server.address() as AddressInfo).port));
+    await page.reload();
+    await page.locator('#discovery_check').click();
+    const row = page.locator('#device_check_table tbody tr', { hasText: 'TIME-1' });
+    await row.locator('input').check();
+    await page.locator('#device_check_password').fill('secret-of-camera');
+    await page.locator('#device_check_start').click();
+    await expect(row).toContainText('(Manual)');
+    await row.locator('input').check();
+    await page.locator('#device_check_time').click();
+    await page.locator('#time_setting_servers').fill('127.0.0.1,time.example');
+    await page.locator('#time_setting_confirm').check();
+    expect(urls).toEqual([]);
+    await page.locator('#time_setting_apply').click();
+    await expect(page.locator('#time_setting_table tbody tr')).toContainText('Changed');
+    expect(urls).toEqual(['/stw-cgi/system.cgi?msubmenu=date&action=set&SyncType=NTP&NTPURLList=127.0.0.1,time.example']);
+    await page.keyboard.press('Escape');
+    await expect(row).toContainText('(NTP)');
+    await page.evaluate(() => localStorage.removeItem('wisenet-saved-devices'));
+    await page.close();
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+});
+
 test('TC-EXT-12: a desktop notification about a camera with a new address', async () => {
   test.setTimeout(90000);
   const { ip, mac } = camera;

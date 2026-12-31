@@ -1021,6 +1021,7 @@
           <label class="account-remember"><input type="checkbox" id="device_check_remember"><span data-i18n="account.remember">Remember the account</span></label>
           <!-- FR-2.16: needs no account. -->
           <button type="button" id="device_check_network" title="Without a login: do the HTTP, HTTPS and RTSP ports of the selected devices answer, and how fast" data-i18n="network.button" data-i18n-title="network.buttonTitle">Test network</button>
+          <button type="button" id="device_check_time" title="Sets the NTP servers or the time of the selected devices that accepted the login. You see the changes first." data-i18n="time.button" data-i18n-title="time.buttonTitle">Set time…</button>
           <button type="button" id="device_check_stop" data-i18n="player.stop">Stop</button>
           <button type="button" id="device_check_export" data-i18n="list.exportCsv">Export CSV</button>
         </form>
@@ -1037,6 +1038,36 @@
             <tbody></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- FR-2.24: set time (modules/timeSettingDialog.ts), above "Check devices". -->
+    <div id="time_setting_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="time_setting_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="time_setting_title" data-i18n="time.title">Set time</h2>
+        <p data-i18n="time.hint">This changes settings of the devices below, one after the other. Recordings around the change can overlap or have a gap.</p>
+        <form id="time_setting_form" autocomplete="off">
+          <div class="event-history-toolbar">
+            <label><input type="radio" name="time_setting_kind" id="time_setting_ntp" checked> <span data-i18n="time.ntp">NTP servers</span></label>
+            <input type="text" id="time_setting_servers" maxlength="600" placeholder="192.168.0.10, pool.ntp.org" title="Names or addresses, separated by commas. The devices must be able to reach them." aria-label="NTP servers" data-i18n-title="time.ntpHint" data-i18n-aria-label="time.ntp">
+          </div>
+          <div class="event-history-toolbar">
+            <label><input type="radio" name="time_setting_kind" id="time_setting_pc"> <span data-i18n="time.pcOnce">Time of this PC, once. Switches NTP off.</span></label>
+          </div>
+          <div class="event-history-scroll">
+            <table id="time_setting_table" class="dialog-table">
+              <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="time.now">Now</th><th data-i18n="time.then">After the change</th><th data-i18n="check.result">Result</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="event-history-toolbar">
+            <label><input type="checkbox" id="time_setting_confirm"> <span data-i18n="time.confirm">I checked the devices and the new setting</span></label>
+            <button type="submit" id="time_setting_apply">Change devices</button>
+            <button type="button" id="time_setting_stop" data-i18n="player.stop">Stop</button>
+          </div>
+          <div id="time_setting_message" class="dialog-message" role="status"></div>
+        </form>
       </div>
     </div>
 

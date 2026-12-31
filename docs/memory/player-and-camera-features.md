@@ -899,3 +899,12 @@ ROADMAP M13, issue #183, player 1.1.26 (REQ-PLY-155), REC-11, [docs/recording/DE
 - The tests with real cameras recorded soon after connecting, when the offset is still small. **Test a recording after a long time of playing too.**
 - Simulated with pictures 33 or 67 ms apart: 29.7 s after an hour, as in the issue.
 - Taking away the first offset in the recorder alone is not enough: it grows on during the file, and sound follows the slow clock.
+
+## Setting the time of a device: what is known, and what is not (2027-01-01)
+
+ROADMAP F14, SRS FR-2.24, TC-142, TC-EXT-20.
+
+- There is no SUNAPI document in this repo. The `date` `set` parameters come from two public projects; no real device was changed. That is why a change counts only when the device tells the new setting.
+- `Year` … `Second` are local time of the device, not UTC, and a device tells no offset, only two times.
+- The page has a global `form { display: flex; flex-direction: row }` (`window.css`): a form with a table in it needs `flex-direction: column`. The tests passed with the broken layout; a screenshot showed it.
+- Two dialogs on top of each other both closed with one Escape, as each listens on the document.

@@ -265,6 +265,13 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### Not released yet: stage 4, setting up devices
+
+Merged, for the next release. These change settings of devices, always after a confirmation. Not tried with real devices yet.
+
+- **Set time** (ROADMAP F14, [PR #190](https://github.com/melchi45/wisenet-camera-discovery/pull/190), extension only): **Check devices**, select devices that accepted the login, **Set time…**. Sets NTP servers, or once the time of this PC, which switches NTP off.
+  You see the present and the new setting of each device first, and nothing is sent before you confirm it. The devices are changed one after the other and asked afterwards whether it worked.
+
 ### v1.5.22 (2027-01-01)
 
 Stage 3 of the [release stages](ROADMAP.md#release-stages), seeing the state of a site. Nothing here changes a device. Not tried with real devices yet.
@@ -652,7 +659,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 
 | ID | Area | Track | Item | Undecided | Status |
 |---|---|---|---|---|---|
-| [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Installer | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | Which first; confirmation flow; test device | Proposed; stage 4 |
+| [F1](ROADMAP.md#f1-device-network-setup-over-udp-ip-installer) | Feature | Installer | Device network setup over UDP: IP/subnet/gateway/ports/DHCP, first password, batch IP assignment | SUNAPI IP Installer document; test device | Proposed; stage 4 |
 | F2 | Feature | Installer | Export the discovery list as CSV | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | F3 | Feature | Installer | Discovery list checks: new/gone devices, IP conflicts, other subnet, factory default IP | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62), [PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F4 | Feature | Installer | Batch device check: firmware, model, storage, recording setup and clock of selected devices | — | ✅ Done, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)), sorting v1.5.4 ([PR #122](https://github.com/melchi45/wisenet-camera-discovery/pull/122)) |
@@ -665,7 +672,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device accounts, encrypted with a key file, after a successful device check | DPAPI or a master password | 🔶 Key file, saving from Check devices and Connect, check at the start done, v1.5.4 ([PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), [PR #120](https://github.com/melchi45/wisenet-camera-discovery/pull/120), [PR #121](https://github.com/melchi45/wisenet-camera-discovery/pull/121)); rest proposed; stage 6 |
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | — | ✅ Done, v1.5.21 ([PR #182](https://github.com/melchi45/wisenet-camera-discovery/pull/182)); not tried with a real camera |
 | [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls for uptime and recording now (unconfirmed) | 🔶 Storage, recording setup and clock, v1.5.22 ([PR #186](https://github.com/melchi45/wisenet-camera-discovery/pull/186)); uptime and recording now proposed; stage 5 |
-| [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Setting it (needs F1's confirmation flow) | 🔶 Shown by the device check, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)); setting proposed; stage 4 |
+| [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Time zone; a real device | 🔶 Shown by the device check, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)); setting merged ([PR #190](https://github.com/melchi45/wisenet-camera-discovery/pull/190)), stage 4 |
 | F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.4 ([PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)) |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | A real recorder to check with | 🔶 Live, v1.5.22 ([PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)), not checked with a real recorder; recordings proposed; stage 5 |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed; stage 5 |
