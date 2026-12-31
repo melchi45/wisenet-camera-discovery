@@ -25,10 +25,19 @@ function serversOf(value: unknown): string[] {
   return (Array.isArray(value) ? value.map(text) : text(value).split(',')).map((server) => server.trim()).filter((server) => server !== '');
 }
 
+export function readNtp(body: string): { sync: string; servers: string[] } {
+  const date = parseBody(body);
+  return { sync: text(date.SyncType), servers: serversOf(date.NTPURLList) };
+}
+
+/** `Manual`, `NTP (pool.ntp.org)`. */
+export const ntpText = ({ sync, servers }: { sync: string; servers: readonly string[] }): string =>
+  (sync.toUpperCase() === 'NTP' && servers.length > 0 ? `${sync} (${servers.join(', ')})` : sync);
+
 export function ntpSetting(servers: readonly string[]): SettingChange {
   const isDone = (body: string): boolean => {
-    const date = parseBody(body);
-    return text(date.SyncType).toUpperCase() === 'NTP' && serversOf(date.NTPURLList).join() === servers.join();
+    const now = readNtp(body);
+    return now.sync.toUpperCase() === 'NTP' && now.servers.join() === servers.join();
   };
   return { viewUri: DATE_URI, isDone, uriFor: (body) => (isDone(body) ? null : `${SET_URI}&SyncType=NTP&NTPURLList=${servers.join(',')}`) };
 }

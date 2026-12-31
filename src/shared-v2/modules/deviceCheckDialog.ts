@@ -17,6 +17,7 @@ import { bindRememberCheckbox, onSavedAccountsChanged, savedAccounts, type Accou
 import { isRecorder } from './nvrChannels';
 import { isIpv4 } from './savedDevices';
 import { deviceUrl } from './settingsDialog';
+import { openSettingsBackup, setupSettingsBackup, type BackupTarget } from './settingsBackupDialog';
 import { shrinkPicture } from './snapshot';
 import { openTimeSetting, setupTimeSetting, type TimeTarget } from './timeSettingDialog';
 import { openVideoSetting, setupVideoSetting, type VideoTarget } from './videoSettingDialog';
@@ -175,6 +176,13 @@ function timeTargets(): TimeTarget[] {
       ? [{ target, account, clock: result.readings.clock.value }] : []));
 }
 
+/** FR-2.26. */
+function backupTargets(): BackupTarget[] {
+  return entries.flatMap(({ checkbox, target, account, result }) => (
+    checkbox.checked && account !== undefined && result?.state === 'ok'
+      ? [{ target, account, model: result.readings.model, hasProfiles: !isRecorder(undefined, result.readings.model) }] : []));
+}
+
 /** FR-2.25: not recorders, whose profiles belong to the cameras behind them. */
 function videoTargets(): VideoTarget[] {
   return entries.flatMap(({ checkbox, target, account, result }) => (
@@ -198,6 +206,7 @@ function renderControls(): void {
   button('device_check_network').disabled = run !== null || selected === 0;
   button('device_check_time').disabled = run !== null || timeTargets().length === 0;
   button('device_check_video').disabled = run !== null || videoTargets().length === 0;
+  button('device_check_backup').disabled = run !== null || backupTargets().length === 0;
   button('device_check_stop').disabled = run === null;
   button('device_check_export').disabled = run !== null || !entries.some(hasResult);
 }
@@ -455,6 +464,8 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
   });
   button('device_check_time').addEventListener('click', () => openTimeSetting(timeTargets()));
   setupVideoSetting();
+  setupSettingsBackup();
+  button('device_check_backup').addEventListener('click', () => void openSettingsBackup(backupTargets()));
   button('device_check_video').addEventListener('click', () => void openVideoSetting(videoTargets()));
   document.querySelectorAll('#device_check_table .column-sort').forEach((heading) => {
     heading.addEventListener('click', () => sortBy((heading.parentElement as HTMLTableCellElement).cellIndex));

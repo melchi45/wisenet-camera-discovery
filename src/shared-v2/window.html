@@ -1023,6 +1023,7 @@
           <button type="button" id="device_check_network" title="Without a login: do the HTTP, HTTPS and RTSP ports of the selected devices answer, and how fast" data-i18n="network.button" data-i18n-title="network.buttonTitle">Test network</button>
           <button type="button" id="device_check_time" title="Sets the NTP servers or the time of the selected devices that accepted the login. You see the changes first." data-i18n="time.button" data-i18n-title="time.buttonTitle">Set time…</button>
           <button type="button" id="device_check_video" title="Changes codec, resolution, frame rate or bitrate of a video profile on the selected cameras that accepted the login. You see the changes first." data-i18n="video.button" data-i18n-title="video.buttonTitle">Video settings…</button>
+          <button type="button" id="device_check_backup" title="Saves the NTP servers and video profiles of the selected devices that accepted the login to a file, or sets them back from one." data-i18n="backup.button" data-i18n-title="backup.buttonTitle">Back up…</button>
           <button type="button" id="device_check_stop" data-i18n="player.stop">Stop</button>
           <button type="button" id="device_check_export" data-i18n="list.exportCsv">Export CSV</button>
         </form>
@@ -1099,6 +1100,34 @@
             <button type="button" id="video_setting_stop" data-i18n="player.stop">Stop</button>
           </div>
           <div id="video_setting_message" class="dialog-message" role="status"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FR-2.26: back up and restore (modules/settingsBackupDialog.ts), above "Check devices". -->
+    <div id="backup_setting_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="backup_setting_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="backup_setting_title" data-i18n="backup.title">Back up and restore settings</h2>
+        <p data-i18n="backup.hint">The file has the NTP servers and the video profiles of the devices below. Other settings, such as network, users and passwords, are not in it. Restoring changes only what differs from the file; video and recordings can stop for a moment.</p>
+        <form id="backup_setting_form" autocomplete="off">
+          <div class="event-history-toolbar">
+            <button type="button" id="backup_setting_save" data-i18n="backup.save">Save to file</button>
+            <button type="button" id="backup_setting_load" data-i18n="backup.load">Compare with a file…</button>
+            <input type="file" id="backup_setting_file" accept=".json,application/json" hidden>
+          </div>
+          <div class="event-history-scroll">
+            <table id="backup_setting_table" class="dialog-table">
+              <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="backup.setting">Setting</th><th data-i18n="time.now">Now</th><th data-i18n="backup.saved">In the file</th><th data-i18n="check.result">Result</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="event-history-toolbar">
+            <label><input type="checkbox" id="backup_setting_confirm"> <span data-i18n="time.confirm">I checked the devices and the new setting</span></label>
+            <button type="submit" id="backup_setting_apply">Change devices</button>
+            <button type="button" id="backup_setting_stop" data-i18n="player.stop">Stop</button>
+          </div>
+          <div id="backup_setting_message" class="dialog-message" role="status"></div>
         </form>
       </div>
     </div>
