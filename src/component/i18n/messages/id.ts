@@ -599,4 +599,9 @@ export const id: Record<MessageKey, string> = {
   'site.clockProblem': 'Jam berbeda {offset}',
 
   'multi.totalRate': 'Total: {rate}',
+
+  'nvr.show': 'Tampilkan kanal perekam ini',
+  'nvr.none': 'Perangkat ini tidak menyebutkan kanal',
+  'nvr.play': 'Putar kanal {channel}',
+  'nvr.noPlayback': 'Rekaman dari perekam belum dapat diputar di sini. Beralihlah ke Live.',
 };

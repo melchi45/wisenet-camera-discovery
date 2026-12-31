@@ -599,4 +599,9 @@ export const es: Record<MessageKey, string> = {
   'site.clockProblem': 'El reloj difiere en {offset}',
 
   'multi.totalRate': 'En total: {rate}',
+
+  'nvr.show': 'Mostrar los canales de este grabador',
+  'nvr.none': 'Este dispositivo no indica canales',
+  'nvr.play': 'Reproducir el canal {channel}',
+  'nvr.noPlayback': 'Aún no se pueden reproducir aquí las grabaciones de un grabador. Cambie a En vivo.',
 };

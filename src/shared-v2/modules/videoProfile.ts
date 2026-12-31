@@ -52,8 +52,9 @@ export function populateChannelSelect(): void {
       return;
     }
 
+    // Before the swap: a new <select> is empty, and a typed channel 3 was shown as channel 1 while 3 played.
+    const previousValue = (document.getElementById('channel') as HTMLInputElement).value;
     const channelSelect = setChannelWidgetMode(true) as HTMLSelectElement;
-    const previousValue = channelSelect.value;
 
     channelSelect.replaceChildren();
     channels.forEach((channelInfo: any) => {

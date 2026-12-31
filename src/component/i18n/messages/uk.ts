@@ -599,4 +599,9 @@ export const uk: Record<MessageKey, string> = {
   'site.clockProblem': 'Годинник відрізняється на {offset}',
 
   'multi.totalRate': 'Разом: {rate}',
+
+  'nvr.show': 'Показати канали цього реєстратора',
+  'nvr.none': 'Пристрій не повідомляє каналів',
+  'nvr.play': 'Відтворити канал {channel}',
+  'nvr.noPlayback': 'Записи реєстратора поки не можна відтворити тут. Перейдіть до прямого ефіру.',
 };

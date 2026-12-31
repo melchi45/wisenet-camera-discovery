@@ -599,4 +599,9 @@ export const nl: Record<MessageKey, string> = {
   'site.clockProblem': 'Klok wijkt {offset} af',
 
   'multi.totalRate': 'Samen: {rate}',
+
+  'nvr.show': 'Kanalen van deze recorder tonen',
+  'nvr.none': 'Dit apparaat meldt geen kanalen',
+  'nvr.play': 'Kanaal {channel} afspelen',
+  'nvr.noPlayback': 'Opnamen van een recorder kunnen hier nog niet worden afgespeeld. Schakel over naar Live.',
 };

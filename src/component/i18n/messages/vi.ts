@@ -599,4 +599,9 @@ export const vi: Record<MessageKey, string> = {
   'site.clockProblem': 'Đồng hồ lệch {offset}',
 
   'multi.totalRate': 'Tổng cộng: {rate}',
+
+  'nvr.show': 'Hiển thị các kênh của đầu ghi này',
+  'nvr.none': 'Thiết bị này không cho biết kênh nào',
+  'nvr.play': 'Phát kênh {channel}',
+  'nvr.noPlayback': 'Chưa thể phát bản ghi của đầu ghi tại đây. Hãy chuyển sang trực tiếp.',
 };

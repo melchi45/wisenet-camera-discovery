@@ -211,6 +211,7 @@
 | 2.94 | 2026-12-31 | Youngho Kim | SRS.md v3.66: `modules/eventAlertSettings.ts`. |
 | 2.95 | 2026-12-31 | Youngho Kim | SRS.md v3.67 (FR-2.21): `modules/siteStatus.ts` (DOM-free: problems, since when, one round) and `siteStatusDialog.ts`; they use `deviceCheck.ts`'s requests and the cell texts of `deviceCheckDialog.ts`. |
 | 2.96 | 2026-12-31 | Youngho Kim | SRS.md v3.68 (FR-2.22): `modules/streamRate.ts` (DOM-free: mean and text), used by the tiles of `multiViewDialog.ts` and `channelGrid.ts`. |
+| 2.97 | 2026-12-31 | Youngho Kim | SRS.md v3.69 (FR-2.23): `modules/nvrChannels.ts`; `discovery.ts` adds the button, the device type and the nodes. The line below a row is a `tr.channel-row`, so code that goes through the rows leaves it out. |
 
 ## `src/shared-v2/` module structure
 
@@ -240,6 +241,7 @@ src/shared-v2/
     siteStatus.ts                (FR-2.21 — device status: problems, since when, one round)
     siteStatusDialog.ts          (FR-2.21 — its dialog and timer)
     streamRate.ts                (FR-2.22 — bandwidth per stream)
+    nvrChannels.ts               (FR-2.23 — channels of a recorder in the list)
     savedAccounts.ts             (docs/saved-accounts/ — the encrypted accounts per device)
     playerSunapiClient.ts        (FR-5.6 — gives a player its SUNAPI client)
     savedAccountLogin.ts         (docs/saved-accounts/ — a saved account in the connection card)

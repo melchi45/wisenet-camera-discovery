@@ -599,4 +599,9 @@ export const de: Record<MessageKey, string> = {
   'site.clockProblem': 'Uhr weicht um {offset} ab',
 
   'multi.totalRate': 'Zusammen: {rate}',
+
+  'nvr.show': 'Kanäle dieses Rekorders zeigen',
+  'nvr.none': 'Dieses Gerät nennt keine Kanäle',
+  'nvr.play': 'Kanal {channel} abspielen',
+  'nvr.noPlayback': 'Aufnahmen eines Rekorders können hier noch nicht abgespielt werden. Zu Live wechseln.',
 };

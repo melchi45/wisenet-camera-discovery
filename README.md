@@ -269,6 +269,8 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 
 - **Device status** (ROADMAP F13, [PR #186](https://github.com/melchi45/wisenet-camera-discovery/pull/186), extension only): a dialog that reads storage, recording setup and clock of all listed devices with a saved account every few minutes and shows the ones with a problem first, with the time since when.
 - **Bandwidth per stream** (ROADMAP F25, [PR #187](https://github.com/melchi45/wisenet-camera-discovery/pull/187)): behind the name of each camera in the multi-camera view and of each channel in the channel grid, and for all together. It counts what really arrives, with sound and metadata. With `@melchi45/rtsp-over-websocket` 1.1.27.
+- **Channels of a recorder** (ROADMAP F16, [PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)): a row of an NVR (XRN, PRN, QRN, …) opens to its channels, and a click plays one Live. **Play** now also works with Device Type NVR. Not tested with a real recorder yet.
+- **Fix:** a channel typed before **Connect** was shown as channel 1 afterwards, while the typed one played ([PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)).
 
 ### v1.5.21 (2026-12-31)
 
@@ -663,7 +665,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls for uptime and recording now (unconfirmed) | 🔶 Storage, recording setup and clock, stage 3 ([PR #186](https://github.com/melchi45/wisenet-camera-discovery/pull/186)); uptime and recording now proposed |
 | [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Setting it (needs F1's confirmation flow) | 🔶 Shown by the device check, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)); setting proposed; stage 3 |
 | F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.4 ([PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)) |
-| [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed; stage 3 |
+| [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | A real recorder to check with | 🔶 Live, stage 3 ([PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)), not checked with a real recorder; recordings proposed |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed; stage 5 |
 | [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed; stage 4 |
 | F19 | Feature | Common | Device favorites and groups by site, kept when not discovered | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |

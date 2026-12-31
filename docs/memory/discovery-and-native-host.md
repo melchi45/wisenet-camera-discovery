@@ -780,3 +780,11 @@ The owner asked for one list. The reason for two (above) still holds, so only th
 - **`state.dataSet` still has Wisenet cameras only.** `shownRows()` adds the others for the table, Star Topology and the CSV; every function that
   signs in takes `visibleRows()` or `state.dataSet`. A new function is safe by default, instead of needing an exception.
 - **Each device answers once a minute, and drawing the table again drops the selected row.** So only a new or changed answer draws it.
+
+## NVR: Play did nothing, and `playType` is empty at first (2026-12-31)
+
+ROADMAP F16, window-ui SRS FR-2.23, FR-6.1, TC-141.
+
+- `play()` did nothing for Device Type NVR, while the multi-camera view played one. Live now goes to the player for both.
+- The player's `playType` is `null` until someone sets it, and that means Live. Compare with `PLAYBACK`, never with "not `LIVE`".
+- No real recorder was asked. The player's NVR address has a query (`/LiveChannel/0/media.smp?device=nvr&…`); if a recorder refuses it, look there first (the player's `generateRTSPURL()`).

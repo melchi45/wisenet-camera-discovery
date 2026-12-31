@@ -1,6 +1,6 @@
 // Video Control -- SRS FR-6.
 
-import { showError } from './modals';
+import { showError, showMessage } from './modals';
 import { t } from '../../component/i18n/i18n';
 import { handleOnvifMetaForToast } from './onvifEventToast';
 import { mountSwitch } from '../../component/switch/switch';
@@ -142,7 +142,12 @@ export function play(): boolean {
   }
   try {
     const player = state.getSelectedPlayer();
-    if (player.device === 'camera') {
+    // FR-6.1: Live only. TODO (Milestone: NVR playback): needs a real NVR account to design and check.
+    if (player.device === 'nvr' && player.playType === RTSPOverWebSocketPlayType.PLAYBACK) {
+      showMessage(t('nvr.noPlayback'));
+      return false;
+    }
+    if (player.device === 'camera' || player.device === 'nvr') {
       // FR-6.9 v3.04: no startTime re-assignment before play() any more. The
       // v3.02 workaround covered rtsp-over-websocket issue #7 (late frames
       // after stop() refilled the resume position); fixed in 1.1.20
@@ -150,14 +155,6 @@ export function play(): boolean {
       player.play();
       return true;
     }
-    // NVR path is fully commented out in the original -- no-op here too.
-    // TODO (Milestone: NVR playback) -- selecting a device of type 'nvr' and
-    // pressing Play currently does nothing by design. Implementing NVR live/
-    // playback is deferred future work, not a bug: see docs/window-ui/SRS.md
-    // FR-6.1's "TODO (Milestone: NVR playback)" note and its History row dated
-    // 2026-12-14. Deferred because it needs a real NVR account to design and
-    // verify against (the lab XRN-series NVRs are reachable over HTTPS but no
-    // working credentials were available when this was recorded).
   } catch (error: any) {
     changedebug('play error: ' + fastJsonStringfy(error));
     if (error instanceof AuthError) {

@@ -23,7 +23,7 @@ unusable does not wait.
 |---|---|---|---|
 | **1. Recording complete** ✅ v1.5.20 | Save video and show later that it was not changed | F31 evidence files; F7 a range of Playback to a file | Events, set times, evidence files and a Playback range were not tried with a real camera |
 | **2. Watching several cameras** ✅ v1.5.21 | More from the views with several cameras | F42 the other layouts; F40 phase 4 (video analysis there); F12 alerts with the window closed | Not tried with real cameras |
-| **3. Seeing the state of a site** (now) | Read only, nothing is changed on a device | F13 status dashboard 🔶 (uptime and recording now left); F16 NVR channels; F25 bandwidth per stream ✅; F26 services and firmware; F14 NTP state; F5 and F38 Playback of several cameras or channels (from stage 2) | Device; an NVR for F16; for F38 a device with several channels and recordings |
+| **3. Seeing the state of a site** (now) | Read only, nothing is changed on a device | F13 status dashboard 🔶 (uptime and recording now left); F16 NVR channels 🔶 (check with a real NVR); F25 bandwidth per stream ✅; F26 services and firmware; F14 NTP state; F5 and F38 Playback of several cameras or channels (from stage 2) | Device; an NVR for F16; for F38 a device with several channels and recordings |
 | **4. Setting up devices** | Changes settings, each behind one confirmation flow | F1 network setup, first, as the others use its flow; F14 set the time; F23 video settings; F21 wizard; F18 backup and restore; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions and AI** | What only some models can do | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI) | A PTZ camera, a motorized lens, a camera with AI analytics |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs | Decisions of the owner; a certificate for D1 |
@@ -129,9 +129,9 @@ time or NTP (a settings change, so it needs F1's confirmation flow).
 
 ### F16. NVR channels in the discovery views
 
-Expand an NVR in the table and Star Topology to its channels and play one directly; today the
-channel is typed in the Control panel (`#channel`). Undecided: when channel data is read (on
-connect or on expand), and credentials for it.
+Done, stage 3: a recorder's row opens to its channels, and a click plays one Live, also in the Star Topology (SRS FR-2.23). Play works for Device Type NVR, which it did not before.
+
+**Open: a check with a real recorder** (answers, channel names, the RTSP address that the player makes), which channels have a camera, and Playback of its recordings.
 
 ### F17. AI metadata search in Playback
 
