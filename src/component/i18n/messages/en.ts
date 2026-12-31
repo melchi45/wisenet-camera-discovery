@@ -610,6 +610,13 @@ export const en = {
   'evidence.otherKey': 'Signed with key {key}, {time}. Compare this key with the PC that recorded',
   'evidence.cameraTime': 'Camera time at the end',
   'evidence.failed': 'No evidence file: {reason}',
+
+  // Saving a range of Playback (docs/recording/ FR-11)
+  'recording.range': 'Save playback range',
+  'recording.rangeTitle': 'Plays the time chosen in Playback once, at normal speed, and saves it as one recording',
+  'recording.rangeMissing': 'First choose Playback, and a start and an end time in the timeline',
+  'evidence.rangeStart': 'Playback from',
+  'evidence.rangeEnd': 'Playback to',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -561,4 +561,10 @@ export const hi: Record<MessageKey, string> = {
   'evidence.otherKey': 'कुंजी {key} से हस्ताक्षरित, {time}। इस कुंजी की तुलना रिकॉर्ड करने वाले PC से करें',
   'evidence.cameraTime': 'अंत में कैमरे का समय',
   'evidence.failed': 'कोई साक्ष्य फ़ाइल नहीं: {reason}',
+
+  'recording.range': 'प्लेबैक अवधि सहेजें',
+  'recording.rangeTitle': '“रिकॉर्डिंग” में चुना गया समय सामान्य गति से एक बार चलाता है और उसे एक रिकॉर्डिंग के रूप में सहेजता है',
+  'recording.rangeMissing': 'पहले “रिकॉर्डिंग” चुनें, फिर टाइमलाइन में आरंभ और समाप्ति समय',
+  'evidence.rangeStart': 'प्लेबैक से',
+  'evidence.rangeEnd': 'प्लेबैक तक',
 };

@@ -561,4 +561,10 @@ export const ru: Record<MessageKey, string> = {
   'evidence.otherKey': 'Подписано ключом {key}, {time}. Сравните этот ключ с ключом ПК, который вёл запись',
   'evidence.cameraTime': 'Время камеры в конце',
   'evidence.failed': 'Нет файла доказательства: {reason}',
+
+  'recording.range': 'Сохранить отрезок архива',
+  'recording.rangeTitle': 'Один раз воспроизводит выбранное в режиме «Запись» время с обычной скоростью и сохраняет его одной записью',
+  'recording.rangeMissing': 'Сначала выберите «Запись», затем начало и конец на временной шкале',
+  'evidence.rangeStart': 'Архив с',
+  'evidence.rangeEnd': 'Архив до',
 };

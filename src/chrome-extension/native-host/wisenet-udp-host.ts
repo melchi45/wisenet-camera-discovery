@@ -1060,13 +1060,13 @@ function handleDeviceChecks({ command, requestId, checks, snapshot }: HostMessag
 }
 
 /** Recording: see recordingFiles.ts. */
-async function handleRecording({ command, requestId, id, folder, name, data, patch, offset, more, days, gigabytes, details }: HostMessage) {
+async function handleRecording({ command, requestId, id, folder, name, data, patch, offset, more, days, gigabytes, details, isKept }: HostMessage) {
   try {
     const answer = command === 'recordingFolder' ? { folder: defaultFolder() }
-      : command === 'recordingOpen' ? await openRecording(folder, name)
+      : command === 'recordingOpen' ? await openRecording(folder, name, isKept === true)
         : command === 'recordingWrite' ? { free: await writeRecording(id, data) }
           : command === 'recordingClose' ? await closeRecording(id, patch, offset, details)
-            : command === 'recordingOpenFolder' ? await openRecordingFolder(folder, name)
+            : command === 'recordingOpenFolder' ? await openRecordingFolder(folder, name, isKept === true)
               : command === 'recordingWriteFile' ? { free: await writeRecordingFile(id, name, data, more === true) }
                 : command === 'recordingCloseFolder' ? await closeRecordingFolder(id, details)
                   : command === 'recordingKey' ? { publicKey: evidenceKey() }

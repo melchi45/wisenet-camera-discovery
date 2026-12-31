@@ -561,4 +561,10 @@ export const de: Record<MessageKey, string> = {
   'evidence.otherKey': 'Signiert mit Schlüssel {key}, {time}. Vergleichen Sie diesen Schlüssel mit dem PC, der aufgenommen hat',
   'evidence.cameraTime': 'Kamerazeit am Ende',
   'evidence.failed': 'Keine Beweisdatei: {reason}',
+
+  'recording.range': 'Wiedergabebereich speichern',
+  'recording.rangeTitle': 'Spielt die unter „Aufzeichnung“ gewählte Zeit einmal in normaler Geschwindigkeit ab und speichert sie als eine Aufnahme',
+  'recording.rangeMissing': 'Zuerst „Aufzeichnung“ wählen, dann Anfang und Ende in der Zeitleiste',
+  'evidence.rangeStart': 'Wiedergabe von',
+  'evidence.rangeEnd': 'Wiedergabe bis',
 };

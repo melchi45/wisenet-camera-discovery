@@ -209,7 +209,7 @@ function runPendingAfterStop(): void {
   action?.();
 }
 
-function runAfterStop(action: () => void): void {
+export function runAfterStop(action: () => void): void {
   if (!isPlayerActive()) {
     action();
     return;

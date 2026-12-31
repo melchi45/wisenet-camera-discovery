@@ -53,6 +53,7 @@
 | 1.37 | 2026-12-31 | Youngho Kim | Recording as MPEG-DASH: commands `recordingOpenFolder`, `recordingWriteFile`, `recordingCloseFolder` in `recordingFiles.ts`. |
 | 1.38 | 2026-12-31 | Youngho Kim | Recording: command `recordingCleanUp`, and the list of made recordings in the host's data folder. |
 | 1.39 | 2026-12-31 | Youngho Kim | Evidence files: `recordingEvidence.ts` in the native host, command `recordingKey`, `details` in `recordingClose` and `recordingCloseFolder`. |
+| 1.40 | 2026-12-31 | Youngho Kim | Recording: `isKept` in `recordingOpen` and `recordingOpenFolder`, for what is never deleted as an old recording. |
 
 ## Why this exists
 

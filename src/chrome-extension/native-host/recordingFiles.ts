@@ -36,7 +36,8 @@ async function freeBytes(folder: string): Promise<number> {
   return bavail * bsize;
 }
 
-export async function openRecording(root: unknown, name: unknown): Promise<{ id: string; name: string }> {
+/** `isKept`: a range that the user saved. It does not go into the list, so it is never deleted as an old recording. */
+export async function openRecording(root: unknown, name: unknown, isKept = false): Promise<{ id: string; name: string }> {
   const folder = checkFolder(root);
   if (typeof name !== 'string' || !NAME.test(name)) throw new Error('not a file name');
   if (files.size >= MAX_OPEN) throw new Error('too many open files');
@@ -47,7 +48,7 @@ export async function openRecording(root: unknown, name: unknown): Promise<{ id:
       const handle = await fs.promises.open(path.join(folder, free), 'wx'); // never over an existing file
       const id = `recording-${++counter}`;
       files.set(id, { handle, path: path.join(folder, free), folder, size: 0 });
-      await remember(path.join(folder, free));
+      if (!isKept) await remember(path.join(folder, free));
       return { id, name: free };
     } catch (error: any) {
       if (error.code !== 'EEXIST') throw error;
@@ -111,7 +112,7 @@ interface OpenFolder { path: string; hasManifest: boolean; part: { name: string;
 
 const folders = new Map<string, OpenFolder>();
 
-export async function openRecordingFolder(root: unknown, name: unknown): Promise<{ id: string; name: string }> {
+export async function openRecordingFolder(root: unknown, name: unknown, isKept = false): Promise<{ id: string; name: string }> {
   const folder = checkFolder(root);
   if (typeof name !== 'string' || !FOLDER_NAME.test(name)) throw new Error('not a folder name');
   if (folders.size >= MAX_OPEN) throw new Error('too many open folders');
@@ -122,7 +123,7 @@ export async function openRecordingFolder(root: unknown, name: unknown): Promise
       await fs.promises.mkdir(path.join(folder, free)); // fails when it exists
       const id = `folder-${++counter}`;
       folders.set(id, { path: path.join(folder, free), hasManifest: false, part: null });
-      await remember(path.join(folder, free));
+      if (!isKept) await remember(path.join(folder, free));
       return { id, name: free };
     } catch (error: any) {
       if (error.code !== 'EEXIST') throw error;

@@ -561,4 +561,10 @@ export const uk: Record<MessageKey, string> = {
   'evidence.otherKey': 'Підписано ключем {key}, {time}. Порівняйте цей ключ із ключем ПК, який вів запис',
   'evidence.cameraTime': 'Час камери наприкінці',
   'evidence.failed': 'Немає файлу доказу: {reason}',
+
+  'recording.range': 'Зберегти відрізок архіву',
+  'recording.rangeTitle': 'Один раз відтворює вибраний у режимі «Запис» час зі звичайною швидкістю та зберігає його одним записом',
+  'recording.rangeMissing': 'Спершу виберіть «Запис», потім початок і кінець на часовій шкалі',
+  'evidence.rangeStart': 'Архів з',
+  'evidence.rangeEnd': 'Архів до',
 };

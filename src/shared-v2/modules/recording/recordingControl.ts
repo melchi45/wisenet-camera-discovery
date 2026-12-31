@@ -6,21 +6,27 @@ import type { MessageKey } from '../../../component/i18n/i18n';
 import { NativeHttp } from '../nativeHttp';
 import { OldHostError } from '../networkTest';
 import { subscribePlayerEvent } from '../playerEventHub';
+import { getSelectionVersion } from '../playback';
+import { formatPlaybackTime } from '../playbackTimeZone';
 import { state } from '../state';
-import { CameraRecording, canRecord, isLive, type CameraDetails, type RecordingSettings } from './cameraRecording';
+import { onStopClick, play, runAfterStop } from '../videoControl';
+import { CameraRecording, canRecord, isLive, type CameraDetails, type PlaybackRange, type RecordingSettings } from './cameraRecording';
 import { setupEvidenceCheck } from './evidenceControl';
 import { FORMATS, type RecorderError } from './recorder';
 import { isTime, nextStart, type Schedule } from './schedule';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: { STOPPED: number };
+declare var RTSPOverWebSocketPlayType: { PLAYBACK: unknown };
 
 const SETTINGS_KEY = 'wisenet-recording';
 /** A video that plays and gives no samples: the player draws it on a <canvas>. */
 const UNSUPPORTED_MS = 10000;
 const CLEAN_UP_MS = 60 * 60 * 1000;
 
-interface Session { player: any; recording: CameraRecording; http: NativeHttp; since: number; endCleanUp: () => void }
+interface Session { player: any; recording: CameraRecording; http: NativeHttp; since: number; endCleanUp: () => void; range: RangeSession | null }
+/** `selection`: the choice in the timeline when it began. `endTimer`: STOPPED can also be a reconnect. */
+interface RangeSession extends PlaybackRange { selection: number; endTimer: number }
 
 let session: Session | null = null;
 let settings: RecordingSettings = { format: 'mp4', folder: '', minutes: 10, audio: false, evidence: false, schedule: null, eventSeconds: 0, keepDays: 0, keepGigabytes: 0 };
@@ -41,6 +47,7 @@ function render(): void {
   const isRecording = session !== null;
   byId<HTMLButtonElement>('recording_start').disabled = isRecording;
   byId<HTMLButtonElement>('recording_stop').disabled = !isRecording;
+  byId<HTMLButtonElement>('recording_range').disabled = isRecording;
   byId('recording_settings').toggleAttribute('disabled', isRecording);
   byId('recording_events').hidden = !byId('recording_on_event').checked;
   byId('recording_times').hidden = !byId('recording_scheduled').checked;
@@ -48,10 +55,12 @@ function render(): void {
   const line = byId('recording_state');
   let text = outcome();
   if (session !== null) {
-    const { recording: { recorder, heard, isReceiving, isRecording: isWriting }, player, since } = session;
-    if (isWriting) text = t('recording.running', { time: timeText(recorder.seconds), size: megabytes(recorder.bytes), file: recorder.fileName });
+    const { recording: { recorder, heard, isReceiving, isRecording: isWriting }, player, since, range } = session;
+    if (isWriting) {
+      text = t('recording.running', { time: timeText(recorder.seconds) + (range === null ? '' : ` / ${timeText((range.end - range.start) / 1000)}`), size: megabytes(recorder.bytes), file: recorder.fileName });
+    }
     else if (!session.recording.isDue) text = nextText();
-    else if (!isLive(player)) text = t('recording.liveOnly');
+    else if (range === null && !isLive(player)) text = t('recording.liveOnly');
     else if (isReceiving) text = t(session.recording.isWaitingForEvent ? 'recording.eventWait' : 'recording.keyFrame');
     else if (player.readyState !== RTSPOverWebSocketPlayState.STOPPED && performance.now() - Math.max(heard, since) > UNSUPPORTED_MS) text = t('recording.unsupported');
     else text = t('recording.waiting');
@@ -178,7 +187,64 @@ function selectedDetails(player: any): CameraDetails {
 /** For the line after a recording. */
 export const evidenceText = (reason: string | null): string => (reason === null ? '' : ` · ${t('evidence.failed', { reason })}`);
 
-function start(): void {
+/** What is chosen in the timeline; null without a start and an end, or in Live. */
+function chosenRange(player: any): { start: number; end: number } | null {
+  if (player?.playType !== RTSPOverWebSocketPlayType.PLAYBACK) return null;
+  const [start, end] = [Date.parse(player.startTime ?? ''), Date.parse(player.endTime ?? '')];
+  return end > start ? { start, end } : null; // false for NaN
+}
+
+/** Plays the chosen range once and saves it. */
+function startRange(): void {
+  const player = state.getSelectedPlayer() as any;
+  const range = chosenRange(player);
+  if (session !== null) return;
+  if (range === null) {
+    outcome = () => t('recording.rangeMissing');
+    render();
+    return;
+  }
+  const { startTime, endTime } = player;
+  start({
+    ...range, selection: getSelectionVersion(), endTimer: 0,
+    nameTime: (at) => new Date(formatPlaybackTime(new Date(at), 'YYYY-MM-DD HH:mm:ss').replace(' ', 'T')), // the camera's wall clock as if it were the PC's
+  });
+  const begun = session as Session | null; // start() set it
+  if (begun === null) return;
+  runAfterStop(() => {
+    if (session !== begun) return;
+    try {
+      [player.startTime, player.endTime] = [startTime, endTime]; // STOPPED cleared them
+      if (player.playSpeed !== 1) { // faster ones leave pictures out
+        player.playSpeed = 1;
+        byId<HTMLSelectElement>('speed').value = '1';
+      }
+    } catch (error) {
+      console.error(error);
+    }
+    if (!play()) void end();
+  });
+}
+
+/** Follows the range that is saved: its end, and a user who does something else with the video. */
+function followRange(player: unknown, at: number | null): void {
+  if (session?.player !== player || session?.range == null) return;
+  const { range, player: { readyState, playSpeed } } = session;
+  const begun = session;
+  if (getSelectionVersion() !== range.selection || playSpeed !== 1) {
+    void end();
+  } else if (at !== null && at >= range.end) {
+    void end();
+    onStopClick();
+  } else if (at === null && readyState === RTSPOverWebSocketPlayState.STOPPED && session.recording.recorder.seconds > 0) {
+    window.clearTimeout(range.endTimer);
+    range.endTimer = window.setTimeout(() => {
+      if (session === begun && (player as any).readyState === RTSPOverWebSocketPlayState.STOPPED) void end();
+    }, 1000);
+  }
+}
+
+function start(range: RangeSession | null = null): void {
   if (session !== null) return;
   const player = state.getSelectedPlayer() as any;
   const chosen = readRecordingSettings();
@@ -194,7 +260,12 @@ function start(): void {
     return;
   }
   const http = new NativeHttp(); // its own process, for as long as the recording
-  session = { player, http, since: performance.now(), endCleanUp: startCleanUp(http, chosen), recording: new CameraRecording(http, chosen, () => selectedDetails(player), render, () => void end()) };
+  // A range is saved once and stays: neither set times nor events, and nothing is deleted for it.
+  const used = range === null ? chosen : { ...chosen, schedule: null, eventSeconds: 0, keepDays: 0, keepGigabytes: 0 };
+  session = {
+    player, http, range, since: performance.now(), endCleanUp: startCleanUp(http, used),
+    recording: new CameraRecording(http, used, () => selectedDetails(player), render, () => void end(), range),
+  };
   session.recording.attach(player);
   render();
 }
@@ -204,7 +275,7 @@ async function end(): Promise<void> {
   const { recording, http, endCleanUp } = session;
   session = null;
   endCleanUp();
-  byId<HTMLButtonElement>('recording_start').disabled = true;
+  for (const id of ['recording_start', 'recording_range']) byId<HTMLButtonElement>(id).disabled = true;
   await recording.stop();
   http.close();
   const { files, bytes, failure, evidenceError } = recording.recorder;
@@ -244,10 +315,16 @@ export function setupRecording(): void {
   byId('recording_on_event').checked = settings.eventSeconds > 0;
   byId('recording_event_seconds').value = String(settings.eventSeconds || 30);
   byId('recording_on_event').addEventListener('change', render);
-  subscribePlayerEvent('timestamp', (event) => { if (session?.player === event.target) session?.recording.noteTime(event.detail?.timestamp); });
+  subscribePlayerEvent('timestamp', (event) => {
+    if (session?.player !== event.target) return;
+    session?.recording.noteTime(event.detail?.timestamp);
+    followRange(event.target, Date.parse(event.detail?.timestamp ?? ''));
+  });
+  subscribePlayerEvent('statechange', (event) => followRange(event.target, null));
   subscribePlayerEvent('meta', (event) => { if (session?.player === event.target) session?.recording.noteMetadata(event.detail?.xml); });
   renderDays();
-  byId('recording_start').addEventListener('click', start);
+  byId('recording_start').addEventListener('click', () => start());
+  byId('recording_range').addEventListener('click', startRange);
   byId('recording_stop').addEventListener('click', () => void end());
   // The folder that the host offers, once someone looks.
   byId('control_tab_tools_button').addEventListener('click', () => {

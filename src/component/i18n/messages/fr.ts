@@ -561,4 +561,10 @@ export const fr: Record<MessageKey, string> = {
   'evidence.otherKey': 'Signé avec la clé {key}, {time}. Comparez cette clé avec celle du PC qui a enregistré',
   'evidence.cameraTime': 'Heure de la caméra à la fin',
   'evidence.failed': 'Pas de fichier de preuve : {reason}',
+
+  'recording.range': 'Enregistrer la plage de lecture',
+  'recording.rangeTitle': 'Lit une fois, à vitesse normale, la période choisie dans « Enregistrement » et l’enregistre en un seul fichier',
+  'recording.rangeMissing': 'Choisissez d’abord « Enregistrement », puis un début et une fin dans la chronologie',
+  'evidence.rangeStart': 'Lecture de',
+  'evidence.rangeEnd': 'Lecture à',
 };

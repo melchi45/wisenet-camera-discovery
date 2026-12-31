@@ -1088,3 +1088,85 @@ test('TC-EXT-17: the multi-camera view records every camera to its own files', a
     fs.rmSync(root, { recursive: true });
   }
 });
+
+test('TC-EXT-18: a range of Playback is played once and saved as one recording', async () => {
+  const page = await browser.openWindow();
+  const root = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wisenet-rec-'));
+  const init = fs.readFileSync(path.join(__dirname, 'fixtures', 'init.mp4')).toString('base64');
+  try {
+    await page.locator('#control_tab_tools_button').click();
+    await page.locator('#recording_folder').fill(root);
+    await page.locator('#recording_evidence').check();
+    await page.locator('#recording_minutes').fill('1');
+    // These are for Live, and would leave parts out or delete the range later.
+    await page.locator('#recording_on_event').check();
+    await page.locator('#recording_keep_days').fill('1');
+    const stateLine = page.locator('#recording_state');
+    await page.locator('#recording_range').click();
+    await expect(stateLine).toHaveText('First choose Playback, and a start and an end time in the timeline');
+
+    // A player that gives 90 s of recorded video at once, and tells the time of the picture.
+    await page.evaluate((base64) => {
+      const w = window as any;
+      const { PLAYING, STOPPED } = w.RTSPOverWebSocketPlayState;
+      const player = document.querySelector('rtsp-over-websocket') as any;
+      w.calls = [];
+      let state = STOPPED;
+      let given: any = null;
+      Object.defineProperty(player, 'readyState', { configurable: true, get: () => state });
+      Object.defineProperty(player, 'mediaCallback', { configurable: true, get: () => given, set: (value) => { given = value; } });
+      const change = (next: unknown) => { state = next; player.dispatch('statechange', { readyState: next, elementId: player.id }); };
+      player.play = () => {
+        w.calls.push(['play', player.startTime, player.endTime, player.playSpeed]);
+        change(PLAYING);
+      };
+      player.stop = () => {
+        w.calls.push(['stop']);
+        setTimeout(() => change(STOPPED), 20);
+      };
+      w.give = (from: number, seconds: number) => {
+        given?.({ type: 'init', data: Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)) });
+        for (let i = from * 25; i < (from + seconds) * 25; i++) given?.({ type: 'video', timescale: 10000, decodeTime: i * 400, samples: [{ data: new Uint8Array(500).fill(i), duration: 400, compositionTimeOffset: 0, isKeyFrame: i % 25 === 0 }] });
+        player.dispatch('timestamp', { mode: 'playback', timestamp: new Date(Date.parse('2026-12-30T01:00:00Z') + (from + seconds) * 1000).toISOString(), local: '2026-12-30T10:00:00' });
+      };
+      player.hostname = '10.1.2.3';
+      player.playType = w.RTSPOverWebSocketPlayType.PLAYBACK;
+      w.choose = () => {
+        player.startTime = '2026-12-30T01:00:00Z';
+        player.endTime = '2026-12-30T01:01:30Z';
+      };
+      w.choose();
+      player.playSpeed = 4;
+      player.play(); // it plays already
+    }, init);
+    const give = (from: number, seconds: number) => page.evaluate(([at, count]) => (window as any).give(at, count), [from, seconds]);
+    await page.locator('#recording_range').click();
+    await expect.poll(() => page.evaluate(() => (window as any).calls.slice(1))).toEqual([['stop'], ['play', '2026-12-30T01:00:00.000Z', '2026-12-30T01:01:30.000Z', 1]]);
+    await give(0, 80);
+    await expect(stateLine).toHaveText(/^00:01:20 \/ 00:01:30 · /);
+    await page.waitForTimeout(6000); // a pause of the camera does not split it
+    await give(80, 10);
+    await expect(stateLine).toHaveText(/^Saved files: 1 · /);
+    await expect.poll(() => page.evaluate(() => (window as any).calls.pop())).toEqual(['stop']);
+    const names = fs.readdirSync(root).sort();
+    expect(names).toHaveLength(2);
+    expect(names[0]).toMatch(/^10\.1\.2\.3_ch\d_20261230-\d{4}00\.mp4$/); // the time of the recorded video
+    const { signed } = JSON.parse(fs.readFileSync(path.join(root, names[1]), 'utf8'));
+    expect(signed.details).toMatchObject({ rangeStart: '2026-12-30T01:00:00.000Z', rangeEnd: '2026-12-30T01:01:30.000Z', seconds: 90 });
+    const lists = path.join(browser.dataHome, 'WisenetIPInstaller', 'recordings');
+    expect(fs.readdirSync(lists).map((list) => fs.readFileSync(path.join(lists, list), 'utf8')).join('')).not.toContain(names[0]); // never deleted as an old one
+
+    // The camera ends the stream before the end: what came is saved.
+    await page.evaluate(() => (window as any).choose());
+    await page.locator('#recording_range').click();
+    await give(0, 20);
+    await expect(stateLine).toHaveText(/^00:00:20 \/ /);
+    await page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).stop());
+    await expect(stateLine).toHaveText(/^Saved files: 1 · /);
+    expect(fs.readdirSync(root).filter((name) => name.endsWith('-2.mp4'))).toHaveLength(1);
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-recording'));
+    await page.close();
+    fs.rmSync(root, { recursive: true });
+  }
+});

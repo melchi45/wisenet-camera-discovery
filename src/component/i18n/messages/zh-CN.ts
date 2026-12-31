@@ -561,4 +561,10 @@ export const zhCN: Record<MessageKey, string> = {
   'evidence.otherKey': '使用密钥 {key} 签名，{time}。请与录制电脑的密钥进行比较',
   'evidence.cameraTime': '结束时的摄像机时间',
   'evidence.failed': '没有证据文件: {reason}',
+
+  'recording.range': '保存回放片段',
+  'recording.rangeTitle': '以正常速度播放一次“回放”中所选的时间，并保存为一个录像',
+  'recording.rangeMissing': '请先选择“回放”，再在时间轴上选择开始和结束时间',
+  'evidence.rangeStart': '回放开始',
+  'evidence.rangeEnd': '回放结束',
 };

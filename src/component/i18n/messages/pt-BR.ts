@@ -561,4 +561,10 @@ export const ptBR: Record<MessageKey, string> = {
   'evidence.otherKey': 'Assinado com a chave {key}, {time}. Compare esta chave com a do PC que gravou',
   'evidence.cameraTime': 'Hora da câmera no fim',
   'evidence.failed': 'Sem arquivo de evidência: {reason}',
+
+  'recording.range': 'Salvar intervalo de reprodução',
+  'recording.rangeTitle': 'Reproduz uma vez, em velocidade normal, o tempo escolhido em “Gravação” e o salva como uma única gravação',
+  'recording.rangeMissing': 'Primeiro escolha “Gravação” e uma hora de início e de fim na linha do tempo',
+  'evidence.rangeStart': 'Reprodução de',
+  'evidence.rangeEnd': 'Reprodução até',
 };

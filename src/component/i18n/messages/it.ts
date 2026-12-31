@@ -561,4 +561,10 @@ export const it: Record<MessageKey, string> = {
   'evidence.otherKey': 'Firmato con la chiave {key}, {time}. Confrontare questa chiave con quella del PC che ha registrato',
   'evidence.cameraTime': 'Ora della telecamera alla fine',
   'evidence.failed': 'Nessun file di prova: {reason}',
+
+  'recording.range': 'Salva intervallo di riproduzione',
+  'recording.rangeTitle': 'Riproduce una volta, a velocità normale, il tempo scelto in “Registrazione” e lo salva come un’unica registrazione',
+  'recording.rangeMissing': 'Scegliere prima “Registrazione”, poi un’ora di inizio e di fine nella sequenza temporale',
+  'evidence.rangeStart': 'Riproduzione da',
+  'evidence.rangeEnd': 'Riproduzione a',
 };
