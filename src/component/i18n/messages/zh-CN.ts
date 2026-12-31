@@ -520,4 +520,7 @@ export const zhCN: Record<MessageKey, string> = {
   'recording.diskFull': '磁盘剩余空间不足 1 GB',
   'recording.tooSlow': '磁盘速度跟不上此视频',
   'recording.failed': '录像失败：{reason}',
+
+  'recording.format': '格式:',
+  'recording.dashHint': 'MPEG-DASH 会创建一个包含许多小文件和 manifest.mpd 的文件夹，用于从 Web 服务器播放。要在此电脑上观看，请选择 MP4。',
 };

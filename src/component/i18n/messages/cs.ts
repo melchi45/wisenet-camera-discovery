@@ -520,4 +520,7 @@ export const cs: Record<MessageKey, string> = {
   'recording.diskFull': 'Na disku je volno méně než 1 GB',
   'recording.tooSlow': 'Disk je pro toto video příliš pomalý',
   'recording.failed': 'Nahrávání selhalo: {reason}',
+
+  'recording.format': 'Formát:',
+  'recording.dashHint': 'MPEG-DASH vytvoří složku s mnoha malými soubory a manifest.mpd pro přehrávání z webového serveru. Pro sledování na tomto PC zvolte MP4.',
 };

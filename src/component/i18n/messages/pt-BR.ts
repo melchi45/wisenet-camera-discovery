@@ -520,4 +520,7 @@ export const ptBR: Record<MessageKey, string> = {
   'recording.diskFull': 'Há menos de 1 GB livre no disco',
   'recording.tooSlow': 'O disco é lento demais para este vídeo',
   'recording.failed': 'Falha na gravação: {reason}',
+
+  'recording.format': 'Formato:',
+  'recording.dashHint': 'O MPEG-DASH cria uma pasta com muitos arquivos pequenos e manifest.mpd, para reprodução a partir de um servidor web. Para assistir neste PC, escolha MP4.',
 };

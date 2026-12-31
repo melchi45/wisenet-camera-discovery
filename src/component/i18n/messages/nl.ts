@@ -520,4 +520,7 @@ export const nl: Record<MessageKey, string> = {
   'recording.diskFull': 'Er is minder dan 1 GB vrij op de schijf',
   'recording.tooSlow': 'De schijf is te traag voor deze video',
   'recording.failed': 'Opname mislukt: {reason}',
+
+  'recording.format': 'Indeling:',
+  'recording.dashHint': 'MPEG-DASH maakt een map met veel kleine bestanden en manifest.mpd, om af te spelen vanaf een webserver. Kies MP4 om op deze pc te kijken.',
 };

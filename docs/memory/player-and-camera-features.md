@@ -829,3 +829,12 @@ ROADMAP F41, [docs/recording/](../recording/DESIGN.md).
   ordinary one by an appended `moov` and 16 changed bytes at the start.
 - **The player's segments could not be used as they are**: their `trun` does not say which sample is a key frame.
 - An error that comes after Stop (the end could not be written) must still be shown: `Recorder.failure`.
+
+## Recording as MPEG-DASH: a static manifest, and codecs from the SPS (2026-12-31)
+
+ROADMAP F41, [docs/recording/](../recording/DESIGN.md).
+
+- **The manifest is `static` from the first segment on.** With `dynamic` a crash would leave a recording that players treat as live for ever.
+- **`codecs` comes from the SPS**, not from the `avcC`/`hvcC` fields: those are what the player was told, and `avc1.000000` makes every player refuse the video.
+  Chrome also refuses an `avcC` whose own fields are 0, so a test that feeds `VideoTagPlayer` must pass `profileIdc` and `levelIdc`.
+- ffmpeg opens a local `.mpd` only by an absolute path; with a relative one it says "No such file or directory".

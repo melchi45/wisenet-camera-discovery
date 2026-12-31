@@ -5,8 +5,9 @@ import { onLocaleChanged, t } from '../../../component/i18n/i18n';
 import { NativeHttp } from '../nativeHttp';
 import { OldHostError } from '../networkTest';
 import { state } from '../state';
-import type { FileEnd, MediaData } from './mp4Writer';
-import { fileNameOf, Recorder, type RecorderError, type Storage } from './recorder';
+import type { FileEnd } from './mp4Writer';
+import { fileNameOf, FORMATS, Recorder, type Format, type RecorderError, type Storage } from './recorder';
+import type { MediaData } from './samples';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: { STOPPED: number };
@@ -21,11 +22,11 @@ const SILENT_MS = 5000;
 /** A video that plays and gives no samples: the player draws it on a <canvas>. */
 const UNSUPPORTED_MS = 10000;
 
-interface Settings { folder: string; minutes: number; audio: boolean }
+interface Settings { format: Format; folder: string; minutes: number; audio: boolean }
 interface Session { player: any; recorder: Recorder; http: NativeHttp; timer: number; heard: number; since: number; isTaking: boolean }
 
 let session: Session | null = null;
-let settings: Settings = { folder: '', minutes: 10, audio: false };
+let settings: Settings = { format: 'mp4', folder: '', minutes: 10, audio: false };
 /** Shown while nothing is recorded; a function, for another language. */
 let outcome: () => string = () => '';
 
@@ -47,7 +48,7 @@ function storageIn(http: NativeHttp, folder: string): Storage {
   };
   return {
     open: async (name) => {
-      const file = await http.openRecording(folder, name);
+      const file = await http.openRecording(folder, `${name}.mp4`);
       id = file.id;
       return file.name;
     },
@@ -56,6 +57,26 @@ function storageIn(http: NativeHttp, folder: string): Storage {
       if (end !== null) await write(end.append);
       await http.closeRecording(id, end === null ? '' : base64(end.patch), end?.offset ?? 0);
     },
+  };
+}
+
+/** MPEG-DASH: a new folder, and whole files in it. */
+function folderStorageIn(http: NativeHttp, folder: string): Storage {
+  let id = '';
+  return {
+    open: async (name) => {
+      const made = await http.openRecordingFolder(folder, name);
+      id = made.id;
+      return `${made.name}/manifest.mpd`;
+    },
+    write: async (data, file) => {
+      let free = Infinity;
+      for (let at = 0; at < data.length; at += MAX_WRITE) {
+        free = await http.writeRecordingFile(id, file!, base64(data.subarray(at, at + MAX_WRITE)), at + MAX_WRITE < data.length);
+      }
+      return free;
+    },
+    close: () => http.closeRecordingFolder(id),
   };
 }
 
@@ -68,7 +89,8 @@ function render(): void {
   const isRecording = session !== null;
   byId<HTMLButtonElement>('recording_start').disabled = isRecording;
   byId<HTMLButtonElement>('recording_stop').disabled = !isRecording;
-  for (const id of ['recording_folder', 'recording_minutes', 'recording_audio']) byId(id).disabled = isRecording;
+  for (const id of ['recording_format', 'recording_folder', 'recording_minutes', 'recording_audio']) byId(id).disabled = isRecording;
+  byId('recording_dash_hint').hidden = byId('recording_format').value !== 'dash';
   const line = byId('recording_state');
   let text = outcome();
   if (session !== null) {
@@ -93,7 +115,8 @@ function reasonOf(error: RecorderError, reason: string): string {
 function start(): void {
   if (session !== null) return;
   const player = state.getSelectedPlayer() as any;
-  settings = { folder: byId('recording_folder').value.trim(), minutes: Math.min(120, Math.max(1, Math.round(Number(byId('recording_minutes').value)) || 10)), audio: byId('recording_audio').checked };
+  const isDash = byId('recording_format').value === 'dash';
+  settings = { format: isDash ? 'dash' : 'mp4', folder: byId('recording_folder').value.trim(), minutes: Math.min(120, Math.max(1, Math.round(Number(byId('recording_minutes').value)) || 10)), audio: byId('recording_audio').checked };
   byId('recording_minutes').value = String(settings.minutes);
   // The host says the same; here the message is clearer.
   if (!/^([A-Za-z]:[\\/]|[\\/])/.test(settings.folder)) {
@@ -109,8 +132,8 @@ function start(): void {
   }
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage blocked */ }
   const http = new NativeHttp(); // its own process, for as long as the recording
-  const recorder = new Recorder(storageIn(http, settings.folder), {
-    withAudio: settings.audio, minutesPerFile: settings.minutes, nameOf: () => fileNameOf(String(player.hostname ?? ''), String(player.channel ?? '1'), new Date()),
+  const recorder = new Recorder((isDash ? folderStorageIn : storageIn)(http, settings.folder), {
+    format: settings.format, withAudio: settings.audio, minutesPerFile: settings.minutes, nameOf: () => fileNameOf(String(player.hostname ?? ''), String(player.channel ?? '1'), new Date()),
   }, () => void end());
   const current: Session = {
     player, recorder, http, heard: -Infinity, since: performance.now(), isTaking: false,
@@ -159,7 +182,10 @@ export function setupRecording(): void {
     if (typeof stored?.folder === 'string') settings.folder = stored.folder;
     if (Number.isInteger(stored?.minutes)) settings.minutes = stored.minutes;
     settings.audio = stored?.audio === true;
+    if (FORMATS.includes(stored?.format)) settings.format = stored.format;
   } catch { /* storage blocked, or damaged */ }
+  byId('recording_format').value = settings.format;
+  byId('recording_format').addEventListener('change', render);
   byId('recording_folder').value = settings.folder;
   byId('recording_minutes').value = String(settings.minutes);
   byId('recording_audio').checked = settings.audio;
@@ -177,4 +203,5 @@ export function setupRecording(): void {
     }).finally(() => http.close());
   });
   onLocaleChanged(render);
+  render();
 }

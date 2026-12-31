@@ -520,4 +520,7 @@ export const ja: Record<MessageKey, string> = {
   'recording.diskFull': 'ディスクの空きが 1 GB 未満です',
   'recording.tooSlow': 'この映像に対してディスクが遅すぎます',
   'recording.failed': '録画に失敗しました: {reason}',
+
+  'recording.format': '形式:',
+  'recording.dashHint': 'MPEG-DASH は、Web サーバーから再生するために、多数の小さなファイルと manifest.mpd を含むフォルダーを作成します。この PC で見る場合は MP4 を選んでください。',
 };

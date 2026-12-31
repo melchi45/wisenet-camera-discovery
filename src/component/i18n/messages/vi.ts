@@ -520,4 +520,7 @@ export const vi: Record<MessageKey, string> = {
   'recording.diskFull': 'Ổ đĩa còn trống dưới 1 GB',
   'recording.tooSlow': 'Ổ đĩa quá chậm đối với video này',
   'recording.failed': 'Ghi hình thất bại: {reason}',
+
+  'recording.format': 'Định dạng:',
+  'recording.dashHint': 'MPEG-DASH tạo một thư mục gồm nhiều tệp nhỏ và manifest.mpd để phát từ máy chủ web. Để xem trên PC này, hãy chọn MP4.',
 };

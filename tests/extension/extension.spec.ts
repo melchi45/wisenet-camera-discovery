@@ -833,6 +833,25 @@ test('TC-EXT-16: recording goes to files through the native host', async () => {
   expect(file.toString('latin1', moov + 4, moov + 8)).toBe('moov');
   expect(moov + file.readUInt32BE(moov)).toBe(file.length);
 
+  // MPEG-DASH: a folder of its own.
+  const dash = path.join(path.dirname(folder), 'dash');
+  await expect(page.locator('#recording_dash_hint')).toBeHidden();
+  await page.locator('#recording_format').selectOption('dash');
+  await expect(page.locator('#recording_dash_hint')).toBeVisible();
+  await page.locator('#recording_folder').fill(dash);
+  await page.locator('#recording_start').click();
+  await feed(0, 3);
+  await expect(stateLine).toHaveText(/^00:00:03 · 1\.\d MB|^00:00:03 · 0\.\d MB/);
+  await expect(stateLine).toContainText('/manifest.mpd');
+  await page.locator('#recording_stop').click();
+  await expect(stateLine).toHaveText('Saved files: 1 · 1.5 MB');
+  const [made] = fs.readdirSync(dash);
+  expect(fs.readdirSync(path.join(dash, made)).sort()).toEqual(['manifest.mpd', 'video-00001.m4s', 'video-00002.m4s', 'video-init.mp4']);
+  expect(fs.statSync(path.join(dash, made, 'video-00001.m4s')).size).toBeGreaterThan(50 * 20000); // more than one message
+  expect(fs.readFileSync(path.join(dash, made, 'manifest.mpd'), 'utf8')).toContain('mediaPresentationDuration="PT3S"');
+  await page.locator('#recording_format').selectOption('mp4');
+  await page.locator('#recording_folder').fill(folder);
+
   // A window that closes while it records leaves a file that plays up to there.
   await page.locator('#recording_start').click();
   await feed(0, 3);

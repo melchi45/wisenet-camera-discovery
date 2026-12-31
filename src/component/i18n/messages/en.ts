@@ -563,6 +563,10 @@ export const en = {
   'recording.diskFull': 'Less than 1 GB is free on the disk',
   'recording.tooSlow': 'The disk is too slow for this video',
   'recording.failed': 'Recording failed: {reason}',
+
+  // Recording as MPEG-DASH (docs/recording/)
+  'recording.format': 'Format:',
+  'recording.dashHint': 'MPEG-DASH makes a folder with many small files and manifest.mpd, for playing from a web server. To watch on this PC, choose MP4.',
 } as const;
 
 export type MessageKey = keyof typeof en;

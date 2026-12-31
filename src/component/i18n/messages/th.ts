@@ -520,4 +520,7 @@ export const th: Record<MessageKey, string> = {
   'recording.diskFull': 'ดิสก์เหลือที่ว่างน้อยกว่า 1 GB',
   'recording.tooSlow': 'ดิสก์ช้าเกินไปสำหรับวิดีโอนี้',
   'recording.failed': 'การบันทึกล้มเหลว: {reason}',
+
+  'recording.format': 'รูปแบบ:',
+  'recording.dashHint': 'MPEG-DASH สร้างโฟลเดอร์ที่มีไฟล์ขนาดเล็กจำนวนมากและ manifest.mpd สำหรับเล่นจากเว็บเซิร์ฟเวอร์ หากต้องการดูบนพีซีนี้ ให้เลือก MP4',
 };

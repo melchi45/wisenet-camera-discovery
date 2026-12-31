@@ -264,7 +264,7 @@ Requested by the owner. Settings per camera that can be reached, and video and a
 - **Settings**: on or off per saved camera, folder, profile, format, length of a file (10 minutes at first), days or GB to keep, audio.
 - **MP4**: fragmented, one file per period, so a power cut costs seconds and not the file. The player already builds such pieces for its `<video>`
   (`mp4Generator.js`); its `mediaCallback` hands out the samples. The picture is not encoded again. G.711 and G.726 sound becomes AAC, as for playing.
-- **MPEG-DASH**: the same pieces as `init.mp4` and `.m4s` files with a `manifest.mpd`. For streaming from a web server; a browser does not open an `.mpd`
+- **MPEG-DASH**: the same samples as init files and `.m4s` files with a `manifest.mpd`. For streaming from a web server; a browser does not open an `.mpd`
   file by itself, so MP4 is the default.
 - **Folder**: written by the native host, piece by piece, only below the folder that the user set, new files only. Cleaning up deletes only files that
   its own list has. It stops, with a notice, before the disk is full.
@@ -272,6 +272,7 @@ Requested by the owner. Settings per camera that can be reached, and video and a
   operators of fixed cameras in public places.
 
 Done, v1.5.17: phase 1, MP4 of the live video that plays, with a Record button ([docs/recording/](docs/recording/SRS.md)). Old files are not deleted yet.
+Phase 2, MPEG-DASH, with the same button.
 
 Phases: 1. MP4 of the camera that plays, with a Record button. 2. MPEG-DASH. 3. Several cameras, schedule and clean-up, with the window open.
 4. With the window closed: the native host connects by itself with the saved account (F11). 5. Start on an event or a rule of F40.

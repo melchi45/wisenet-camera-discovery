@@ -698,6 +698,10 @@
                       <input type="text" id="recording_folder" spellcheck="false">
                     </div>
                     <div class="field">
+                      <label for="recording_format" class="switch" data-i18n="recording.format">Format:</label>
+                      <select id="recording_format"><option value="mp4">MP4</option><option value="dash">MPEG-DASH</option></select>
+                    </div>
+                    <div class="field">
                       <label for="recording_minutes" class="switch" data-i18n="recording.minutes">Minutes per file:</label>
                       <input type="number" id="recording_minutes" min="1" max="120">
                     </div>
@@ -710,6 +714,7 @@
                       <button type="button" id="recording_stop" data-i18n="player.stop" disabled>Stop</button>
                     </div>
                   </div>
+                  <p id="recording_dash_hint" class="analysis-hint" data-i18n="recording.dashHint" hidden>MPEG-DASH makes a folder with many small files and manifest.mpd, for playing from a web server. To watch on this PC, choose MP4.</p>
                   <div id="recording_state" class="analysis-state"></div>
                   <p class="analysis-hint" data-i18n="recording.hint">Saves the live video that plays as MP4 files, just as the camera sends it. Sound is off at first: the law can forbid recording it.</p>
                 </div>

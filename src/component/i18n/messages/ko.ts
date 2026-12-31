@@ -522,4 +522,7 @@ export const ko: Record<MessageKey, string> = {
   'recording.diskFull': '디스크에 남은 공간이 1GB 미만입니다',
   'recording.tooSlow': '이 영상을 저장하기에 디스크가 너무 느립니다',
   'recording.failed': '녹화 실패: {reason}',
+
+  'recording.format': '형식:',
+  'recording.dashHint': 'MPEG-DASH는 웹 서버에서 재생할 수 있도록 작은 파일 여러 개와 manifest.mpd가 든 폴더를 만듭니다. 이 PC에서 보려면 MP4를 선택하세요.',
 };
