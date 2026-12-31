@@ -1,0 +1,149 @@
+// Recording (docs/recording/): which file a sample goes into. DOM-free.
+
+import { Mp4Writer, type FileEnd, type MediaData } from './mp4Writer';
+
+/** The native host's side. Each call is made after the one before has ended. */
+export interface Storage {
+  /** Returns the file's name; the host adds a number when it is taken. */
+  open(name: string): Promise<string>;
+  /** Returns the bytes that are free on the disk. */
+  write(data: Uint8Array): Promise<number>;
+  close(end: FileEnd | null): Promise<void>;
+}
+
+export interface RecorderOptions {
+  withAudio: boolean;
+  minutesPerFile: number;
+  nameOf(): string;
+}
+
+/** Fewer free bytes than this end the recording. */
+export const MIN_FREE = 1024 ** 3;
+/** More waiting than this: the disk is slower than the camera. */
+const MAX_WAITING = 128 * 1024 ** 2;
+
+export type RecorderError = 'diskFull' | 'tooSlow' | 'failed';
+
+export class Recorder {
+  /** Bytes of the finished files and the current one. */
+  bytes = 0;
+  /** Seconds of video in all files. */
+  get seconds(): number {
+    return this.finishedSeconds + (this.writer?.seconds ?? 0);
+  }
+  fileName = '';
+  /** Why it ended by itself, or why the end could not be written. */
+  failure: { error: RecorderError; reason: string } | null = null;
+  files = 0;
+  private finishedSeconds = 0;
+  private init: Uint8Array | null = null;
+  private writer: Mp4Writer | null = null;
+  private work: Promise<void> = Promise.resolve();
+  private waitingBytes = 0;
+  private isEnded = false;
+
+  /** `onError` when it ended by itself; not after stop(), see `failure`. */
+  constructor(private readonly storage: Storage, private readonly options: RecorderOptions, private readonly onError: () => void) {}
+
+  /** For the player's `mediaCallback`. */
+  readonly take = (media: MediaData): void => {
+    if (this.isEnded) return;
+    if (media.type === 'init') {
+      // The same again (the player repeats it for a new callback) goes on in the file.
+      const { data } = media;
+      if (this.init !== null && this.init.length === data.length && this.init.every((byte, i) => byte === data[i])) return;
+      this.endFile();
+      this.init = data.slice();
+      return;
+    }
+    if (this.init === null) return;
+    if (this.writer !== null && !this.writer.follows(media)) this.endFile();
+    // A new file begins with a key frame, which can stand anywhere among the samples.
+    if (this.writer !== null && media.type === 'video' && this.writer.seconds >= this.options.minutesPerFile * 60) {
+      const key = media.samples.findIndex(({ isKeyFrame }) => isKeyFrame);
+      if (key >= 0) {
+        this.put(this.writer.add({ ...media, samples: media.samples.slice(0, key) }));
+        this.endFile();
+        const passed = media.samples.slice(0, key).reduce((sum, { duration }) => sum + duration, 0);
+        media = { ...media, decodeTime: media.decodeTime + passed, samples: media.samples.slice(key) };
+      }
+    }
+    if (this.writer === null) {
+      if (media.type !== 'video' || !media.samples.some(({ isKeyFrame }) => isKeyFrame)) return;
+      this.startFile();
+    }
+    if (this.writer !== null) this.put(this.writer.add(media));
+  };
+
+  /** Ends the file; the next picture begins another. For a stopped video. */
+  pause(): void {
+    this.endFile();
+  }
+
+  async stop(): Promise<void> {
+    this.endFile();
+    this.isEnded = true;
+    await this.work;
+  }
+
+  private startFile(): void {
+    try {
+      this.writer = new Mp4Writer(this.init!, this.options.withAudio, new Date());
+    } catch (error) {
+      this.fail('failed', error);
+      return;
+    }
+    const name = this.options.nameOf();
+    this.queue(async () => {
+      this.fileName = await this.storage.open(name);
+      this.files++;
+    });
+    this.put([this.writer.head]);
+  }
+
+  private endFile(): void {
+    const writer = this.writer;
+    if (writer === null) return;
+    this.writer = null;
+    this.finishedSeconds += writer.seconds;
+    const end = writer.finish();
+    this.bytes += end?.append.length ?? 0;
+    this.queue(() => this.storage.close(end));
+  }
+
+  private put(pieces: readonly Uint8Array[]): void {
+    for (const piece of pieces) {
+      this.bytes += piece.length;
+      this.waitingBytes += piece.length;
+      this.queue(async () => {
+        const free = await this.storage.write(piece);
+        this.waitingBytes -= piece.length;
+        if (free < MIN_FREE) this.fail('diskFull', '');
+      });
+    }
+    if (this.waitingBytes > MAX_WAITING) this.fail('tooSlow', '');
+  }
+
+  private queue(task: () => Promise<void>): void {
+    this.work = this.work.then(task).catch((error) => this.fail('failed', error));
+  }
+
+  private fail(error: RecorderError, reason: unknown): void {
+    if (this.failure !== null || (this.isEnded && error !== 'failed')) return;
+    this.failure = { error, reason: String((reason as Error)?.message ?? reason) };
+    const wasEnded = this.isEnded;
+    this.isEnded = true;
+    if (error !== 'failed') this.endFile(); // what there is can still be finished
+    this.writer = null;
+    if (!wasEnded) this.onError();
+  }
+}
+
+const two = (value: number): string => String(value).padStart(2, '0');
+
+/** "192.168.0.10_ch1_20261231-103000.mp4", with the PC's time. */
+export function fileNameOf(host: string, channel: string, at: Date): string {
+  const safe = (text: string): string => text.replace(/[^A-Za-z0-9.-]+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
+  return `${safe(host) || 'camera'}_ch${safe(channel) || '1'}_${at.getFullYear()}${two(at.getMonth() + 1)}${two(at.getDate())}-`
+    + `${two(at.getHours())}${two(at.getMinutes())}${two(at.getSeconds())}.mp4`;
+}

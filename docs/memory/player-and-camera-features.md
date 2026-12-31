@@ -818,3 +818,14 @@ ROADMAP F40, `src/shared-v2/modules/analysis/`, [docs/video-analysis/](../video-
 - **An answer is dropped when the player shows another element by then.** Tiles and cameras change while the model runs.
 - **An SVG with the picture's size as `viewBox` lies on an `object-fit: contain` video by itself.** Calculating the position would need the zoom too.
 - `onnxruntime-web` is 150 MB in `node_modules`; one WebAssembly file and the bundled worker of it go into the extension, nothing into the npm package.
+
+## Recording: why the native host writes, and why the file changes at its end (2026-12-31)
+
+ROADMAP F41, [docs/recording/](../recording/DESIGN.md).
+
+- **The browser's file access does not suit a recording.** `createWritable()` writes to a copy that replaces the file on `close()`: a crash loses everything, and
+  `keepExistingData` copies the whole file for each append.
+- **A fragmented MP4 survives a power cut but many players cannot seek in it; an ordinary one is lost without its end.** So it is written fragmented and turned into an
+  ordinary one by an appended `moov` and 16 changed bytes at the start.
+- **The player's segments could not be used as they are**: their `trun` does not say which sample is a key frame.
+- An error that comes after Stop (the end could not be written) must still be shown: `Recorder.failure`.

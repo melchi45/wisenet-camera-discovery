@@ -98,6 +98,7 @@
 import type { Socket as UdpSocket } from 'dgram';
 import type { ClientRequest, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
+import { closeRecording, defaultFolder, openRecording, writeRecording } from './recordingFiles';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
 import type { LocalServer } from '../../nodejs/localServerFile';
 import type { BroadcastResult, McpHttp } from './mcpHttp';
@@ -1055,6 +1056,19 @@ function handleDeviceChecks({ command, requestId, checks, snapshot }: HostMessag
   }
 }
 
+/** Recording: see recordingFiles.ts. */
+async function handleRecording({ command, requestId, id, folder, name, data, patch, offset }: HostMessage) {
+  try {
+    const answer = command === 'recordingFolder' ? { folder: defaultFolder() }
+      : command === 'recordingOpen' ? await openRecording(folder, name)
+        : command === 'recordingWrite' ? { free: await writeRecording(id, data) }
+          : await closeRecording(id, patch, offset);
+    sendMessage({ type: 'recordingDone', requestId, ...answer });
+  } catch (err: any) {
+    sendMessage({ type: 'recordingError', requestId, message: String(err && err.message ? err.message : err) });
+  }
+}
+
 function handleMessage(message: HostMessage) {
   switch (message.command) {
     case 'start':
@@ -1105,6 +1119,12 @@ function handleMessage(message: HostMessage) {
     case 'deviceSnapshotSave':
     case 'deviceSnapshotsClear':
       handleDeviceChecks(message);
+      break;
+    case 'recordingFolder':
+    case 'recordingOpen':
+    case 'recordingWrite':
+    case 'recordingClose':
+      void handleRecording(message);
       break;
     case 'accountEncrypt':
     case 'accountDecrypt':

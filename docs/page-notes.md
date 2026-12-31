@@ -193,6 +193,11 @@ connected to the page's controls.
 Boxes and counts in the video, extension only (`modules/analysis/`): read [`docs/video-analysis/`](video-analysis/) first. The worker, its
 WebAssembly file and the model are built by `scripts/build.js` into `analysis/` of the extension. No picture may be saved or sent.
 
+## Recording
+
+MP4 files of the live video, extension only (`modules/recording/`, native host `recordingFiles.ts`): read [`docs/recording/`](recording/) first.
+The native host may only write new files that it opened itself. Sound stays off at first.
+
 ## Fisheye dewarp
 
 Fisheye cameras (`attributes.cgi` `Image/Support/FisheyeLens`) get a **Dewarp** group in the player's

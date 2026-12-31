@@ -789,3 +789,57 @@ test('TC-EXT-15: video analysis runs the real model in the extension', async () 
   await expect(stateLine).toHaveText('');
   await page.close();
 });
+
+test('TC-EXT-16: recording goes to files through the native host', async () => {
+  const page = await browser.openWindow();
+  const folder = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wisenet-rec-')), 'cam');
+  await page.locator('#control_tab_tools_button').click();
+  const stateLine = page.locator('#recording_state');
+  await expect(page.locator('#recording_folder')).toHaveValue(/[\\/]Videos[\\/]Wisenet$/); // offered by the host
+  await expect(page.locator('#recording_audio')).not.toBeChecked();
+  await page.locator('#recording_folder').fill('Recordings');
+  await page.locator('#recording_start').click();
+  await expect(stateLine).toContainText('Enter the full path');
+
+  // The player's samples: three seconds, 25 pictures each.
+  const init = fs.readFileSync(path.join(__dirname, 'fixtures', 'init.mp4')).toString('base64');
+  const feed = (from: number, seconds: number) => page.evaluate(([base64, start, count]) => {
+    const player = document.querySelector('rtsp-over-websocket') as any;
+    player.mediaCallback({ type: 'init', data: Uint8Array.from(atob(base64 as string), (letter) => letter.charCodeAt(0)) });
+    for (let i = 0; i < (count as number) * 25; i++) {
+      player.mediaCallback({ type: 'video', timescale: 10000, decodeTime: ((start as number) * 25 + i) * 400, samples: [{ data: new Uint8Array(20000).fill(i), duration: 400, compositionTimeOffset: 0, isKeyFrame: i % 25 === 0 }] });
+    }
+  }, [init, from, seconds]);
+  await page.evaluate(() => {
+    const player = document.querySelector('rtsp-over-websocket') as any;
+    Object.defineProperty(player, 'mediaCallback', { configurable: true, writable: true, value: null }); // for a player before 1.1.24
+    player.hostname = '10.1.2.3';
+  });
+  await page.locator('#recording_folder').fill(folder);
+  await page.locator('#recording_start').click();
+  await expect(stateLine).toHaveText('Waiting for video…');
+  await feed(0, 3);
+  await expect(stateLine).toHaveText(/^00:00:03 · 1\.\d MB · 10\.1\.2\.3_ch\d_\d{8}-\d{6}\.mp4$/);
+  await page.locator('#recording_stop').click();
+  await expect(stateLine).toHaveText('Saved files: 1 · 1.5 MB');
+  expect(await page.evaluate(() => (document.querySelector('rtsp-over-websocket') as any).mediaCallback)).toBeNull();
+  const [name, ...others] = fs.readdirSync(folder);
+  expect(others).toEqual([]);
+  const file = fs.readFileSync(path.join(folder, name));
+  // An ordinary file: ftyp, one mdat with a 64-bit size, moov.
+  const ftyp = file.readUInt32BE(0);
+  expect(file.toString('latin1', ftyp + 4, ftyp + 8)).toBe('mdat');
+  const moov = ftyp + Number(file.readBigUInt64BE(ftyp + 8));
+  expect(file.toString('latin1', moov + 4, moov + 8)).toBe('moov');
+  expect(moov + file.readUInt32BE(moov)).toBe(file.length);
+
+  // A window that closes while it records leaves a file that plays up to there.
+  await page.locator('#recording_start').click();
+  await feed(0, 3);
+  await expect(stateLine).toContainText('00:00:03');
+  await expect.poll(() => fs.readdirSync(folder).map((other) => fs.statSync(path.join(folder, other)).size).filter((size) => size > 500000).length).toBe(2);
+  await page.close();
+  const second = fs.readFileSync(path.join(folder, fs.readdirSync(folder).find((other) => other !== name)!));
+  expect(second.toString('latin1', ftyp + 16 + 4, ftyp + 16 + 8)).toBe('moov');
+  fs.rmSync(path.dirname(folder), { recursive: true });
+});

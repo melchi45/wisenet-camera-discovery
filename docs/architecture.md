@@ -49,6 +49,7 @@
 | 1.33 | 2026-12-30 | Youngho Kim | New `src/common/scripts/sharedNativeHost.ts`: the cameras of a page share two native host processes instead of two each (ROADMAP M9). |
 | 1.34 | 2026-12-30 | Youngho Kim | MCP tool `get_snapshot` (MCP-7): `src/nodejs/deviceSnapshots.ts` keeps pictures of "Check devices" in `snapshots/`, one file per device, for 24 hours; the native host writes them on `deviceSnapshotSave`. |
 | 1.35 | 2026-12-31 | Youngho Kim | ONVIF WS-Discovery (ROADMAP F8): `src/nodejs/onvifDiscovery.ts` in the native host, commands `onvifStart` / `onvifStop`, message `onvifDevice`. `socket.ts` keeps the results in `knownOnvif`, not in `knownDevices`; the background answers `wisenet-request-known-devices` with both and sends new ones as `wisenet-onvif-result`. The web demo, the player extensions, the local server and MCP do not get them. |
+| 1.36 | 2026-12-31 | Youngho Kim | Recording (ROADMAP F41): `recordingFiles.ts` in the native host, commands `recordingFolder`, `recordingOpen`, `recordingWrite`, `recordingClose`, answers `recordingDone` / `recordingError`. See [`docs/recording/`](recording/DESIGN.md). |
 
 ## Why this exists
 
