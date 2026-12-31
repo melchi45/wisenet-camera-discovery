@@ -46,14 +46,15 @@ const COMPONENT_CSS = [
   'split-layout', 'switch', 'textarea-search', 'toast',
 ];
 
-function run(cmd, args) {
-  console.log(`> ${cmd} ${args.join(' ')}`);
-  execFileSync(cmd, args, {
-    stdio: 'inherit',
-    cwd: ROOT,
-    shell: process.platform === 'win32',
-  });
+// Starts a script with the Node.js that runs this one: no `npx` and no shell. On Windows `npx` is a .cmd
+// file, which needs a shell, and Node warns about arguments passed to one (DEP0190).
+function runNode(script, args) {
+  console.log(`> node ${[script, ...args].join(' ')}`);
+  execFileSync(process.execPath, [script, ...args], { stdio: 'inherit', cwd: ROOT });
 }
+
+const TSC = path.join('node_modules', 'typescript', 'bin', 'tsc');
+const VITE = path.join('node_modules', 'vite', 'bin', 'vite.js');
 
 // Under WSL, this repo lives on a DrvFs mount (/mnt/<drive>/...), where
 // real-time antivirus (e.g. Windows Defender) transiently locks files as
@@ -230,14 +231,14 @@ function buildWebPage({ dev = false } = {}) {
 
   // Vite only strips types, so tsc checks them separately.
   console.log('Type-checking window.ts...');
-  run('npx', ['tsc', '-p', path.join('src', 'shared-v2', 'tsconfig.window.json')]);
+  runNode(TSC, ['-p', path.join('src', 'shared-v2', 'tsconfig.window.json')]);
   console.log('Bundling window.ts with Vite...');
-  run('npx', ['vite', 'build', '--config', path.join('src', 'shared-v2', 'vite.config.ts'),
+  runNode(VITE, ['build', '--config', path.join('src', 'shared-v2', 'vite.config.ts'),
     ...(dev ? ['--mode', 'development'] : [])]);
   // A classic global script, not part of the bundle -- see tsconfig.socket.json.
   console.log('Compiling socket.ts...');
-  run('npx', ['tsc', '-p', path.join('src', 'common', 'tsconfig.socket.json')]);
-  run('node', [path.join('scripts', 'substitute-player-extension-ids.js'), path.join(BUILD_WEB, 'scripts', 'socket.js')]);
+  runNode(TSC, ['-p', path.join('src', 'common', 'tsconfig.socket.json')]);
+  runNode(path.join('scripts', 'substitute-player-extension-ids.js'), [path.join(BUILD_WEB, 'scripts', 'socket.js')]);
 
   console.log('Assembling dist/shared-v2-preview/...');
   copyFile(path.join(ROOT, 'src', 'shared-v2', 'window.html'), path.join(DIST_WEB, 'window.html'));
@@ -321,13 +322,13 @@ rmrf(path.join(ROOT, 'build'));
 
 if (buildExtension) {
   console.log('Compiling chrome-extension TypeScript...');
-  run('npx', ['tsc', '-p', 'tsconfig.extension.json']);
+  runNode(TSC, ['-p', 'tsconfig.extension.json']);
 }
 
 buildWebPage();
 
 console.log('Compiling Node.js TypeScript (sunapi/, nodejs/, native-host)...');
-run('npx', ['tsc', '-p', 'tsconfig.node.json']);
+runNode(TSC, ['-p', 'tsconfig.node.json']);
 
 if (buildExtension) {
 console.log('Assembling dist/chrome-extension/...');

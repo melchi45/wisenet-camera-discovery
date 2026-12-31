@@ -296,19 +296,6 @@ Undecided: whether phase 4 is wanted, since the PC then works as a recorder.
 
 M1–M11 are done (see the README table).
 
-### M12. Build without the DEP0190 warning
-
-On Windows, `npm run build`, `npm start` and `npm run test:unit` print `[DEP0190] DeprecationWarning: Passing args to a child process with shell
-option true can lead to security vulnerabilities`. It comes from `run()` in `scripts/build.js`, which starts `npx` through a shell there, because
-`npx` is a `.cmd` file.
-
-- No known risk today: the commands and arguments are fixed in the script, and nothing from outside goes into them. The build works; only a later
-  Node.js version may refuse it.
-- Plan: start `tsc` and `vite` from `node_modules` with the running Node.js (`process.execPath`), without `npx` and without a shell, on every system.
-- Done when the three commands print no such warning on Windows, and the build gives the same files as before on Windows and Linux.
-
-It changes no program that users get, so it belongs to no release stage and can be done at any time.
-
 ## Distribution
 
 ### D1. Native host without a separate Node.js install
