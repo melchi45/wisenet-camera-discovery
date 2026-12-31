@@ -10,7 +10,7 @@
 // src/component/settings-dashboard/'s OnvifToastSettings.
 
 import { addOnvifHistoryEntry } from './onvifEventHistory';
-import { mountToastStack, type ToastStackController } from '../../component/toast/toast';
+import { mountToastStack, type ToastOptions, type ToastStackController } from '../../component/toast/toast';
 import { getOnvifToastSettings } from '../../component/settings-dashboard/settings-dashboard';
 import {
   OnvifEventEdgeTracker,
@@ -47,6 +47,11 @@ export function setupOnvifEventToast(): void {
     maxVisible: 3,
     ariaLabel: 'ONVIF event notifications',
   });
+}
+
+/** For events that don't come from the camera (docs/video-analysis/). */
+export function showEventToast(options: ToastOptions): void {
+  stack?.show(options);
 }
 
 /** Called from onmeta() with every 'meta' event's XML. `scope` keeps each

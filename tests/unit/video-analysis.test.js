@@ -84,3 +84,76 @@ test('VA-2: settings and pace', () => {
   assert.strictEqual(waitAfter(50), 150); // 5 a second
   assert.strictEqual(waitAfter(400), 400); // half of the time
 });
+
+const { Tracker } = load('tracker.ts');
+const rules = load('rules.ts');
+
+const ZONE = [{ x: 0.4, y: 0.4 }, { x: 0.8, y: 0.4 }, { x: 0.8, y: 0.9 }, { x: 0.4, y: 0.9 }];
+const box = (footX, footY, className = 'person') => ({ className, confidence: 0.9, x: footX - 0.05, y: footY - 0.3, width: 0.1, height: 0.3 });
+const rule = (kind, values = {}) => ({ id: kind, name: kind, kind, object: 'any', limit: 1, points: ZONE, ...values });
+/** `boxesAt(i)`: the boxes of picture i, 5 a second. Returns [kind, second] of each event. */
+function play(list, count, boxesAt, chosen = ['person', 'car']) {
+  const tracker = new Tracker();
+  const watch = new rules.RuleWatch(list);
+  return Array.from({ length: count }, (_, i) => watch.update(tracker.update(boxesAt(i), 100 + i / 5), 100 + i / 5, chosen).map((event) => [event.rule.kind, i / 5])).flat();
+}
+
+test('VA-5: an object keeps its id', () => {
+  const tracker = new Tracker();
+  const ids = (detections, time) => tracker.update(detections, time).filter(({ isSeen }) => isSeen).map(({ id }) => id).sort();
+  assert.deepStrictEqual(ids([box(0.2, 0.5), box(0.6, 0.5)], 0), [1, 2]);
+  assert.deepStrictEqual(ids([box(0.63, 0.5), box(0.22, 0.5)], 0.2), [1, 2]);
+  assert.deepStrictEqual(ids([box(0.24, 0.5)], 0.4), [1]); // 2 is hidden
+  assert.deepStrictEqual(ids([box(0.26, 0.5), box(0.68, 0.5)], 1.4), [1, 2]);
+  assert.deepStrictEqual(ids([box(0.28, 0.5, 'car')], 1.6), [3]); // a car is no person
+  assert.deepStrictEqual(ids([box(0.3, 0.5, 'truck')], 1.8), [3]); // but maybe a truck
+  assert.deepStrictEqual(ids([box(0.28, 0.5)], 9), [4]); // too long ago
+});
+
+test('VA-6: enters a zone, once', () => {
+  const walk = (i) => [box(Math.min(0.6, 0.1 + i * 0.02), 0.7)];
+  assert.deepStrictEqual(play([rule('enter')], 100, walk).map(([kind]) => kind), ['enter']);
+  // There from the start: did not enter. Seen first inside later on: did.
+  assert.deepStrictEqual(play([rule('enter')], 50, () => [box(0.6, 0.7)]), []);
+  assert.strictEqual(play([rule('enter')], 50, (i) => (i < 20 ? [] : [box(0.6, 0.7)])).length, 1);
+  // The feet count: a head that only looks into the zone does not.
+  assert.deepStrictEqual(play([rule('enter')], 50, (i) => (i < 20 ? [] : [box(0.6, 0.95)])), []);
+  // One wrong box; an object at the edge; another class; the class of the rule only.
+  assert.deepStrictEqual(play([rule('enter')], 50, (i) => (i === 20 ? [box(0.6, 0.7)] : [])), []);
+  assert.strictEqual(play([rule('enter')], 45, (i) => [box(i % 4 < 2 ? 0.39 : 0.41, 0.7)]).length, 0 + 1);
+  assert.deepStrictEqual(play([rule('enter', { object: 'vehicle' })], 100, walk), []);
+  assert.deepStrictEqual(play([rule('enter')], 100, walk, ['car']), []);
+  assert.strictEqual(play([rule('enter', { object: 'person' })], 100, walk, ['car']).length, 1);
+});
+
+test('VA-6: stays, and too many', () => {
+  const [[, second], ...more] = play([rule('stay', { limit: 5 })], 200, (i) => (i < 20 ? [] : [box(0.6, 0.7)]));
+  assert.ok(second >= 9 && second < 9.5 && more.length === 0, String(second));
+  assert.deepStrictEqual(play([rule('stay', { limit: 5 })], 40, (i) => (i < 20 ? [] : [box(0.6, 0.7)])), []);
+  const two = [box(0.5, 0.7), box(0.7, 0.7)];
+  assert.strictEqual(play([rule('count', { limit: 1 })], 60, (i) => (i < 10 ? two.slice(1) : two)).length, 1);
+  assert.deepStrictEqual(play([rule('count', { limit: 2 })], 60, () => two), []);
+  assert.deepStrictEqual(play([rule('count', { limit: 1 })], 60, (i) => (i % 10 < 3 ? two : two.slice(1))).length <= 1, true);
+});
+
+test('VA-6: crosses a line, with its direction', () => {
+  const line = { points: [{ x: 0.5, y: 0.2 }, { x: 0.5, y: 0.8 }] }; // from top to bottom: the arrow points left
+  const right = (i) => [box(0.3 + i * 0.02, 0.6)];
+  const left = (i) => [box(0.7 - i * 0.02, 0.6)];
+  const kinds = [rule('cross', line), rule('crossWith', line), rule('crossAgainst', line)];
+  assert.deepStrictEqual(play(kinds, 20, right).map(([kind]) => kind), ['cross', 'crossAgainst']);
+  assert.deepStrictEqual(play(kinds, 20, left).map(([kind]) => kind), ['cross', 'crossWith']);
+  assert.deepStrictEqual(play(kinds, 20, (i) => [box(0.3 + i * 0.02, 0.95)]), []); // below its end
+});
+
+test('VA-7: points and stored rules', () => {
+  assert.deepStrictEqual(rules.parsePoints(' 10,20 50.5,20  50,80 ', false), [{ x: 0.1, y: 0.2 }, { x: 0.505, y: 0.2 }, { x: 0.5, y: 0.8 }]);
+  assert.strictEqual(rules.formatPoints(rules.parsePoints('10,20 50.5,20 50,80', false)), '10,20 50.5,20 50,80');
+  for (const [text, line] of [['', false], ['10,20 30,40', false], ['10,20 30,40 5,5', true], ['10,20 101,40', true], ['10 20', true], ['a,b c,d', true]]) assert.strictEqual(rules.parsePoints(text, line), null, text);
+  assert.strictEqual(rules.parsePoints(Array(13).fill('1,1').join(' '), false), null);
+  const good = rule('stay', { limit: 7, name: 'Gate' });
+  assert.deepStrictEqual(rules.parseRules(JSON.stringify({ 'cam/1': [good, { ...good, kind: 'fly' }, { ...good, points: [] }, null, { ...good, object: 'tiger' }], bad: 5 })), { 'cam/1': [good] });
+  for (const damaged of [null, '{', '[]', '5']) assert.deepStrictEqual(rules.parseRules(damaged), {});
+  assert.deepStrictEqual([rules.clampLimit('stay', 0), rules.clampLimit('count', 0), rules.clampLimit('stay', 'x'), rules.clampLimit('stay', 1e9)], [1, 0, 1, 3600]);
+  assert.deepStrictEqual(rules.classesToFind(['dog'], [rule('enter', { object: 'vehicle' })]), ['car', 'motorcycle', 'bus', 'truck', 'dog'].sort((a, b) => CLASS_NAMES.indexOf(a) - CLASS_NAMES.indexOf(b)));
+});

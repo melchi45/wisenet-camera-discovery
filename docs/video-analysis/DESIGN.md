@@ -1,11 +1,12 @@
 # Video analysis: design
 
-Requirements: [SRS.md](SRS.md). **Phase 1 is built**; parts marked with a later phase are planned.
+Requirements: [SRS.md](SRS.md). **Phases 1 and 2 are built**; parts marked with a later phase are planned.
 
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 0.1 | 2026-12-31 | Youngho Kim | First draft, for review. |
 | 1.0 | 2026-12-31 | Youngho Kim | Phases 0 and 1: measured, WebAssembly only, YOLOX-Nano only. |
+| 1.1 | 2026-12-31 | Youngho Kim | Phase 2: tracker, rules, editor. Size of the zip corrected. |
 
 ## Flow
 
@@ -14,10 +15,10 @@ flowchart LR
   P[Player: video or canvas] -->|picture, up to 5/s| S[analysisControl.ts]
   S -->|ImageBitmap| W[analysisWorker.ts<br/>ONNX Runtime Web + model]
   W -->|boxes| O[analysisOverlay.ts]
-  W -->|phase 2| T[tracker.ts]
+  W -->|boxes| T[tracker.ts]
   M[ONVIF metadata<br/>phase 3] -->|boxes| T
   T -->|objects with id| R[rules.ts]
-  R -->|entries| H[Event history, toast,<br/>notification]
+  R -->|entries| H[ruleReport.ts:<br/>event history, popup]
 ```
 
 ## Parts
@@ -31,7 +32,11 @@ All in `src/shared-v2/modules/analysis/`, except the worker's own bundle.
 | `detections.ts` | Classes, picture to model input, model output to boxes, overlap filter | no |
 | `analysisSettings.ts` | Reads stored settings; the pace | no |
 | `analysisOverlay.ts` | Boxes over the video | yes |
-| `tracker.ts`, `rules.ts`, `zones.ts`, `zoneEditor.ts` | Phase 2: ids, the four rules, stored zones, drawing them | the last |
+| `tracker.ts` | Which box is the object of the picture before | no |
+| `rules.ts` | Zones and lines, stored and typed; `RuleWatch` tells which rule is met | no |
+| `zoneEditor.ts` | Drawing with the mouse | yes |
+| `rulesPanel.ts` | The list in the Tools tab, per camera | yes |
+| `ruleReport.ts` | Event history and popup | yes |
 
 The files without DOM get unit tests with made-up boxes: no model is needed to test a rule.
 
@@ -58,7 +63,7 @@ Measured on 2026-12-31 in Chrome, one thread of a 2-core cloud PC, ten pictures 
 
 | | Time per picture | Added to the zip |
 |---|---|---|
-| Nano, WebAssembly | 0.09 to 0.23 s (the first 0.18 to 0.40 s) | about 6 MB (zip: 3 to 9 MB) |
+| Nano, WebAssembly | 0.09 to 0.23 s (the first 0.18 to 0.40 s) | about 7 MB (released zip: 3 to 10 MB) |
 | Tiny, WebAssembly | 0.29 to 0.59 s | 16 MB more; it found fewer people in this video |
 | Nano, WebGPU build | not measured, no graphics card there | about 3 MB more than the WebAssembly build |
 
@@ -71,6 +76,19 @@ Measured on 2026-12-31 in Chrome, one thread of a 2-core cloud PC, ten pictures 
 - One thread for WebAssembly. More would need `SharedArrayBuffer`, whose isolation headers could block the cameras' own pages in the window.
 - Published accuracy on the COCO test set: Nano 25.8, Tiny 32.8 mAP. Most of those pictures are taken at eye level, so expect less from a camera that looks straight down.
 
+## Following objects
+
+- `Tracker` pairs boxes and known objects of the same kind, the most alike first: by overlap, else by distance in sizes of the box, so the shape of the
+  picture doesn't matter. Car, truck and bus are one kind, since the model changes its mind between them.
+- Times are the video's (`currentTime`), so a playback at 4x measures "stays 10 s" in the recording's time. A step back or of more than 5 s starts again.
+- The classes that the model looks for are the chosen ones and those that a rule names. "Any chosen object" is only about the chosen ones.
+- **The side of a line** is the sign of a cross product. Its sign is the same in parts of the picture and in pixels, so the arrow, which is drawn in
+  pixels, always points to the side that the rule means.
+- The editor is an SVG with the same `viewBox` as the boxes; `getScreenCTM()` turns a click into a place in the picture, with digital zoom too. It keeps
+  its clicks from the player.
+- Checked with 200 pictures of the real model (40 s of the street video, 4 to 9 people): 28 ids. 14 of them started in the middle of the picture, where
+  someone was hidden for a while; waiting 6 s instead of 3 made it 11.
+
 ## Boxes from the camera (phase 3)
 
 The player already draws them from the ONVIF metadata, and the `meta` event brings the XML to the page (`onvifEvents.ts` reads events from it). Phase 3
@@ -79,7 +97,7 @@ reads the objects from the same XML into the box type above. Their `ObjectId` re
 
 ## Settings
 
-`localStorage['wisenet-analysis']`: classes, lowest confidence, boxes on or off. Phase 2: `localStorage['wisenet-analysis-zones']`: `{ [MAC + '/' + channel]: { zones, lines, rules } }`.
+`localStorage['wisenet-analysis']`: classes, lowest confidence, boxes on or off. `localStorage['wisenet-analysis-rules']`: `{ [address + '/' + channel]: Rule[] }`, as in `rules.ts`.
 Points are 0 to 1 of the picture. What does not fit the format is left out when read.
 
 ## Phases
@@ -88,7 +106,7 @@ Points are 0 to 1 of the picture. What does not fit the format is left out when 
 |---|---|---|
 | 0 | Done: measure size and time | – |
 | 1 | Done: one camera, boxes, counts, classes and confidence | a check on real cameras |
-| 2 | Zones, lines, rules, history, notification | – |
+| 2 | Done: zones, lines, rules, history, popup | a check on real cameras |
 | 3 | The camera's own boxes | a camera with AI analytics |
 | 4 | Multi-camera view | – |
 
