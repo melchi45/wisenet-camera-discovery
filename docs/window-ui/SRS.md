@@ -210,6 +210,7 @@
 | 3.66 | 2026-12-31 | Youngho Kim | Settings: **Event alerts** (`#settings_alerts`, extension only), specified in [`docs/event-alerts/`](../event-alerts/SRS.md). |
 | 3.67 | 2026-12-31 | Youngho Kim | Added FR-2.21: device status (extension only, ROADMAP F13). |
 | 3.68 | 2026-12-31 | Youngho Kim | Added FR-2.22: bandwidth per stream (ROADMAP F25). |
+| 3.69 | 2026-12-31 | Youngho Kim | Added FR-2.23: channels of a recorder (ROADMAP F16). FR-6.1: Play also plays an NVR, Live only. FR-5.1: a typed channel stays selected when the list of channels arrives. |
 
 ## Conventions
 
@@ -483,6 +484,14 @@
   - What the player's connection received: video, sound, metadata and RTSP (`statistics` with `type: 'recv'`, player 1.1.27). So it is more than the bitrate of the profile.
   - The mean of the last 10 seconds, because a key frame makes one second far larger. In kbps or Mbps (1 Mbps = 1,000,000 bits).
   - Empty before the first second and after the stream ended. The page's own player has it in its statistics panel.
+- **FR-2.23** (v3.69): **Channels of a recorder.** A row whose name is that of a Wisenet recorder (`XRN-`, `PRN-`, `QRN-`, `SRN-`, `HRX-`, `SRD-`, `TRM-` and a number; the
+  discovery does not tell what a device is) has a button that opens a line with its channels below it.
+  - Read when it is opened, with one login: the saved account, else the connection card's. `attributes.cgi` tells the number, `media.cgi` `videosource` the names.
+    A refused login is not repeated by itself; opened again after closing, the recorder is asked again. Without an account nothing is asked.
+  - A click on a channel selects the row, sets Device Type NVR and the channel, connects and plays it Live. In the Star Topology the channels of an opened recorder hang on it.
+  - **Device Type**: selecting a recorder sets NVR. The next row that is not one sets Camera and channel 1 again, unless the user chose the type.
+  - A channel without a camera is listed too: which ones have one is not read.
+  - **Not checked with a real recorder**, neither the answers nor the RTSP address of the player.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.
@@ -858,14 +867,8 @@
 - **FR-6.1**: `#play_button`/`#stop_button`/`#pause_button`/`#resume_button` call the player's
   `.play()`/`.stop()`/`.pause()`/`.resume()`; `play()` only calls through when player `.device ===
   'camera'`.
-  - **TODO (Milestone: NVR playback)**: the NVR branch of `play()` is intentionally a no-op —
-    preserved verbatim from the original, whose NVR path is fully commented out — so selecting a
-    device of type `nvr` and pressing Play currently does nothing. Implementing NVR live/playback
-    is tracked as future work (see the History row dated 2026-12-14 and the `TODO` marker in
-    `src/shared-v2/modules/videoControl.ts`'s `play()`). It was deferred, not dropped, because it
-    needs a real NVR account to design and verify against — the test NVRs on the lab network
-    (XRN-series, e.g. 192.168.82.164) are reachable over HTTPS but no working credentials were
-    available at the time this was recorded.
+  - **NVR** (v3.69): Live plays, with the player's own NVR address. Not checked with a real recorder.
+  - **TODO (Milestone: NVR playback)**: recordings of an NVR do not play; the page says so. It needs a real NVR account to design and check against.
 - **FR-6.2**: `#capture_button` sets player `.filename` (from `#backup_filename`, or an ISO-timestamp
   fallback) then `.capture(filename)`; `#capture2_button` nulls `.filename` then calls `.capture()`
   with no argument (in-memory capture). The player's `capture` event populates `#capture`'s `<img>`

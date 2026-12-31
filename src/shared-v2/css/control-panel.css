@@ -358,6 +358,25 @@
   content: "\1F310"; /* 🌐 */
 }
 
+#datatable .row-channels::before {
+  content: "\25B8"; /* ▸ */
+}
+
+#datatable .row-channels[aria-expanded="true"]::before {
+  content: "\25BE"; /* ▾ */
+}
+
+/* FR-2.23: the channels of a recorder, below its row. */
+#datatable .channel-row td {
+  padding: 4px 8px 8px 24px;
+  white-space: normal;
+}
+
+.nvr-channel {
+  margin: 2px 4px 2px 0;
+  padding: 2px 8px;
+}
+
 #datatable .row-action {
   padding: 0 6px;
   min-width: 26px;

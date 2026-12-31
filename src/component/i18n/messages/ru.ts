@@ -599,4 +599,9 @@ export const ru: Record<MessageKey, string> = {
   'site.clockProblem': 'Часы расходятся на {offset}',
 
   'multi.totalRate': 'Всего: {rate}',
+
+  'nvr.show': 'Показать каналы этого регистратора',
+  'nvr.none': 'Устройство не сообщает каналов',
+  'nvr.play': 'Воспроизвести канал {channel}',
+  'nvr.noPlayback': 'Записи регистратора пока нельзя воспроизвести здесь. Переключитесь на прямой эфир.',
 };

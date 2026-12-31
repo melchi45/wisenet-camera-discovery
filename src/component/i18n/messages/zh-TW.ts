@@ -599,4 +599,9 @@ export const zhTW: Record<MessageKey, string> = {
   'site.clockProblem': '時鐘相差 {offset}',
 
   'multi.totalRate': '合計: {rate}',
+
+  'nvr.show': '顯示此錄影機的頻道',
+  'nvr.none': '此裝置未提供頻道',
+  'nvr.play': '播放頻道 {channel}',
+  'nvr.noPlayback': '目前還無法在此播放錄影機中的錄影。請切換到即時。',
 };

@@ -599,4 +599,9 @@ export const th: Record<MessageKey, string> = {
   'site.clockProblem': 'นาฬิกาต่างกัน {offset}',
 
   'multi.totalRate': 'รวม: {rate}',
+
+  'nvr.show': 'แสดงช่องของเครื่องบันทึกนี้',
+  'nvr.none': 'อุปกรณ์นี้ไม่ได้แจ้งช่อง',
+  'nvr.play': 'เล่นช่อง {channel}',
+  'nvr.noPlayback': 'ยังไม่สามารถเล่นการบันทึกของเครื่องบันทึกที่นี่ได้ ให้เปลี่ยนเป็นภาพสด',
 };

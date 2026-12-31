@@ -653,6 +653,12 @@ export const en = {
 
   // Bandwidth (SRS FR-2.22)
   'multi.totalRate': 'Together: {rate}',
+
+  // Channels of a recorder (SRS FR-2.23)
+  'nvr.show': 'Show the channels of this recorder',
+  'nvr.none': 'This device tells no channels',
+  'nvr.play': 'Play channel {channel}',
+  'nvr.noPlayback': 'Recordings of a recorder can\'t be played here yet. Switch to Live.',
 } as const;
 
 export type MessageKey = keyof typeof en;

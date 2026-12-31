@@ -599,4 +599,9 @@ export const ja: Record<MessageKey, string> = {
   'site.clockProblem': '時計のずれ {offset}',
 
   'multi.totalRate': '合計: {rate}',
+
+  'nvr.show': 'このレコーダーのチャンネルを表示',
+  'nvr.none': 'この機器はチャンネルを通知しません',
+  'nvr.play': 'チャンネル {channel} を再生',
+  'nvr.noPlayback': 'レコーダーの録画はまだここでは再生できません。ライブに切り替えてください。',
 };

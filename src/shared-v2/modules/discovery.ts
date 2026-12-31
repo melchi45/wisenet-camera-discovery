@@ -19,6 +19,7 @@ import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './saved
 import { setupIpRange } from './ipRangeDialog';
 import { otherOnvifDevice, otherOnvifRows, renderOnvifStatus, setOnvifChangeHandler } from './onvifDevices';
 import { setupMultiView, type ConnectionTarget } from './multiViewDialog';
+import { isRecorder, readChannels, renderChannelRow, setupNvrChannels, toggleChannels } from './nvrChannels';
 import { buildReportHtml, findDeviceDetails, findNewerFirmware, type ReportRow } from './installationReport';
 import { getLocale, onLocaleChanged, t, translateAttribute } from '../../component/i18n/i18n';
 import { DEFAULT_IP, DiscoveryChecks, parseRememberedDevices } from './discoveryChecks';
@@ -46,6 +47,39 @@ export function applyDiscoveredDeviceSelection(row_data: string[]): void {
     restoreTypedAccount();
     applyDiscoveredDeviceFields(row_data);
   }, { reinitSunapi: false });
+}
+
+/** The device type was set by selecting a recorder, not by the user. */
+let isTypeFromRow = false;
+
+/** FR-2.23: a recorder plays only as one, and the next camera only as a camera, on its first channel. */
+function applyDeviceType(name: string): void {
+  const recorder = isRecorder(name);
+  if (!recorder && !isTypeFromRow) return;
+  const type = recorder ? 'nvr' : 'camera';
+  const select = document.getElementById('device_type') as HTMLSelectElement;
+  if (recorder && select.value === type) return; // perhaps the user's own choice
+  select.value = type;
+  state.getSelectedPlayer().device = type;
+  isTypeFromRow = recorder;
+  if (!recorder) applyChannel(1);
+}
+
+function applyChannel(channel: number): void {
+  (document.getElementById('channel') as HTMLInputElement).value = String(channel);
+  state.getSelectedPlayer().channel = channel;
+}
+
+/** FR-2.23: a channel of a recorder, Live, with the login of its row. */
+function playRecorderChannel(row: string[], channel: number): void {
+  const live = document.getElementById('live_radio') as HTMLInputElement;
+  if (!live.checked) live.click();
+  void connectRow(row, () => {
+    const tr = Array.from(document.querySelectorAll<HTMLTableRowElement>('#datatable tbody tr:not(.channel-row)')).find((one) => one.cells[1].textContent === row[1]);
+    if (tr?.classList.contains('selected')) applyDiscoveredDeviceSelection(row); // ends its other channel
+    else if (tr !== undefined) selectRow(tr);
+    applyChannel(channel);
+  });
 }
 
 /** Where a row's camera is connected to. */
@@ -113,6 +147,8 @@ function applyDiscoveredDeviceFields(row_data: string[]): void {
     player.https = isHttps;
   }
   (document.getElementById('use_native_tls_proxy_checkbox') as HTMLInputElement).checked = isHttps;
+
+  applyDeviceType(row_data[0]);
 
   (document.getElementById('webviewer') as any).src = row_data[4];
   (document.getElementById('web') as HTMLButtonElement).disabled = false;
@@ -322,7 +358,7 @@ function applyRowFlags(tr: HTMLTableRowElement, row: string[]): void {
 
 /** In place, not renderDiscoveryTable(): a rebuild would drop the selection. */
 function updateRowFlags(): void {
-  document.querySelectorAll<HTMLTableRowElement>('#datatable tbody tr').forEach((tr) => applyRowFlags(tr, rowData(tr)));
+  document.querySelectorAll<HTMLTableRowElement>('#datatable tbody tr:not(.channel-row)').forEach((tr) => applyRowFlags(tr, rowData(tr)));
 }
 
 // ---------------------------------------------------------------------
@@ -373,9 +409,10 @@ export function renderDiscoveryTable(): void {
       td.textContent = cell;
       tr.append(td);
     });
-    tr.append(createRowActionsCell(isOther));
+    tr.append(createRowActionsCell(isOther, !isOther && isRecorder(row[0])));
     applyRowFlags(tr, row);
     tbody.append(tr);
+    renderChannelRow(tr, row);
   });
 
   (document.getElementById('discovery_export_csv') as HTMLButtonElement).disabled = filtered.length === 0;
@@ -455,7 +492,7 @@ function saveInstallationReport(): void {
  *  cells, so FR-2.5's `cells[0..5]` reads are unaffected). Their glyphs come
  *  from CSS (control-panel.css), not text nodes, so the row's textContent --
  *  compared against the legacy page by TC-4 -- stays the six cells only. */
-function createRowActionsCell(isOther: boolean): HTMLTableCellElement {
+function createRowActionsCell(isOther: boolean, hasChannels: boolean): HTMLTableCellElement {
   const td = document.createElement('td');
   td.className = 'row-actions';
   const connect = document.createElement('button');
@@ -474,6 +511,16 @@ function createRowActionsCell(isOther: boolean): HTMLTableCellElement {
   save.type = 'button';
   save.className = 'row-action row-save'; // its title is set by applyRowFlags()
   save.dataset.action = 'save';
+  if (hasChannels) { // FR-2.23
+    const channels = document.createElement('button');
+    channels.type = 'button';
+    channels.className = 'row-action row-channels';
+    channels.dataset.action = 'channels';
+    channels.setAttribute('aria-expanded', 'false');
+    translateAttribute(channels, 'title', 'nvr.show');
+    translateAttribute(channels, 'aria-label', 'nvr.show');
+    td.append(channels);
+  }
   // FR-2.19: another vendor's camera only has its web page.
   td.append(...(isOther ? [web] : [connect, web, save]));
   return td;
@@ -622,6 +669,11 @@ export function renderDiscoveryTopology(): void {
       font: { color: '#ffffff' },
     });
     edges.push({ from: 'hub:' + groupKey, to: ip, color: { color: '#888888' } });
+    readChannels(ip).forEach(({ number, name: channelName }) => { // FR-2.23: of a recorder that is open in the table
+      const id = `channel:${ip}#${number}`;
+      nodes.push({ id, label: channelName || String(number), title: t('nvr.play', { channel: number }), shape: 'square', size: 7, color: colors.leaf, font: { color: '#ffffff', size: 11 } });
+      edges.push({ from: ip, to: id, color: { color: '#888888' } });
+    });
   });
 
   const data = { nodes: new DataSet(nodes), edges: new DataSet(edges) };
@@ -643,6 +695,12 @@ export function renderDiscoveryTopology(): void {
     if (nodeId === undefined || nodeId === null) return;
     nodeId = String(nodeId);
     if (nodeId.indexOf('hub:') === 0) return;
+    const channel = /^channel:(.+)#(\d+)$/.exec(nodeId);
+    if (channel !== null) {
+      const recorder = state.dataSet.find((r) => r[1] === channel[1]);
+      if (recorder) playRecorderChannel(recorder, Number(channel[2]));
+      return;
+    }
     const row = state.dataSet.find((r) => r[1] === nodeId);
     if (row) applyDiscoveredDeviceSelection(row);
   });
@@ -732,6 +790,11 @@ export function setupDiscovery(): void {
     return tr === null ? null : rowData(tr);
   }, () => {});
   setupMultiView(visibleRows, connectionTargetOf);
+  setupNvrChannels({
+    targetOf: connectionTargetOf, play: playRecorderChannel, rowOf: rowData,
+    onRead: () => { if (state.discoveryViewType === 'topology') renderDiscoveryTopology(); },
+  });
+  document.getElementById('device_type')!.addEventListener('change', () => { isTypeFromRow = false; });
   setupIpRange((ip) => state.dataSet.some((row) => row[1] === ip));
 
   document.getElementById('discovery_view_type')!.addEventListener('change', function (this: HTMLSelectElement) {
@@ -754,7 +817,7 @@ export function setupDiscovery(): void {
 
   document.querySelector('#datatable tbody')!.addEventListener('click', (event) => {
     const tr = (event.target as HTMLElement).closest('tr');
-    if (tr === null) return;
+    if (tr === null || tr.classList.contains('channel-row')) return;
 
     // FR-4.12.4: row action buttons act on their row without toggling it.
     const action = (event.target as HTMLElement).closest<HTMLElement>('.row-action');
@@ -763,6 +826,8 @@ export function setupDiscovery(): void {
         window.open(deviceWebUrl(rowData(tr)), '_blank', 'noopener');
       } else if (action.dataset.action === 'save') {
         saveRow(rowData(tr));
+      } else if (action.dataset.action === 'channels') {
+        void toggleChannels(tr, rowData(tr));
       } else {
         void connectRow(rowData(tr), () => selectRow(tr));
       }
@@ -787,7 +852,7 @@ export function setupDiscovery(): void {
   // selection on and off again, so select it once more first.
   document.querySelector('#datatable tbody')!.addEventListener('dblclick', (event) => {
     const tr = (event.target as HTMLElement).closest('tr');
-    if (tr === null || tr.classList.contains('row-onvif') || (event.target as HTMLElement).closest('.row-action') !== null) return;
+    if (tr === null || tr.classList.contains('row-onvif') || tr.classList.contains('channel-row') || (event.target as HTMLElement).closest('.row-action') !== null) return;
     void connectRow(rowData(tr as HTMLTableRowElement), () => selectRow(tr as HTMLTableRowElement));
   });
 

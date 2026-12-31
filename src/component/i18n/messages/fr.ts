@@ -599,4 +599,9 @@ export const fr: Record<MessageKey, string> = {
   'site.clockProblem': 'L’horloge diffère de {offset}',
 
   'multi.totalRate': 'Au total : {rate}',
+
+  'nvr.show': 'Afficher les canaux de cet enregistreur',
+  'nvr.none': 'Cet appareil n’indique aucun canal',
+  'nvr.play': 'Lire le canal {channel}',
+  'nvr.noPlayback': 'Les enregistrements d’un enregistreur ne peuvent pas encore être lus ici. Passez au direct.',
 };

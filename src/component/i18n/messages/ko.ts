@@ -601,4 +601,9 @@ export const ko: Record<MessageKey, string> = {
   'site.clockProblem': '시계 차이 {offset}',
 
   'multi.totalRate': '합계: {rate}',
+
+  'nvr.show': '이 녹화기의 채널 보기',
+  'nvr.none': '이 장치는 채널을 알려 주지 않습니다',
+  'nvr.play': '채널 {channel} 재생',
+  'nvr.noPlayback': '녹화기의 녹화 영상은 아직 여기에서 재생할 수 없습니다. 라이브로 바꾸세요.',
 };

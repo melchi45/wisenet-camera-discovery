@@ -599,4 +599,9 @@ export const tr: Record<MessageKey, string> = {
   'site.clockProblem': 'Saat farkı {offset}',
 
   'multi.totalRate': 'Toplam: {rate}',
+
+  'nvr.show': 'Bu kayıt cihazının kanallarını göster',
+  'nvr.none': 'Bu cihaz kanal bildirmiyor',
+  'nvr.play': 'Kanal {channel} oynat',
+  'nvr.noPlayback': 'Kayıt cihazının kayıtları burada henüz oynatılamıyor. Canlı görüntüye geçin.',
 };

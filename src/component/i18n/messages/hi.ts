@@ -599,4 +599,9 @@ export const hi: Record<MessageKey, string> = {
   'site.clockProblem': 'घड़ी में {offset} का अंतर',
 
   'multi.totalRate': 'कुल: {rate}',
+
+  'nvr.show': 'इस रिकॉर्डर के चैनल दिखाएँ',
+  'nvr.none': 'यह डिवाइस कोई चैनल नहीं बताता',
+  'nvr.play': 'चैनल {channel} चलाएँ',
+  'nvr.noPlayback': 'रिकॉर्डर की रिकॉर्डिंग अभी यहाँ नहीं चलाई जा सकती। लाइव पर जाएँ।',
 };

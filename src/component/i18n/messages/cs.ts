@@ -599,4 +599,9 @@ export const cs: Record<MessageKey, string> = {
   'site.clockProblem': 'Hodiny se liší o {offset}',
 
   'multi.totalRate': 'Celkem: {rate}',
+
+  'nvr.show': 'Zobrazit kanály tohoto rekordéru',
+  'nvr.none': 'Zařízení neuvádí žádné kanály',
+  'nvr.play': 'Přehrát kanál {channel}',
+  'nvr.noPlayback': 'Záznamy z rekordéru zde zatím nelze přehrát. Přepněte na živé vysílání.',
 };

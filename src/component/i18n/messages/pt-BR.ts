@@ -599,4 +599,9 @@ export const ptBR: Record<MessageKey, string> = {
   'site.clockProblem': 'O relógio difere em {offset}',
 
   'multi.totalRate': 'No total: {rate}',
+
+  'nvr.show': 'Mostrar os canais deste gravador',
+  'nvr.none': 'Este dispositivo não informa canais',
+  'nvr.play': 'Reproduzir o canal {channel}',
+  'nvr.noPlayback': 'Ainda não é possível reproduzir aqui as gravações de um gravador. Mude para Ao vivo.',
 };

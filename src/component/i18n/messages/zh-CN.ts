@@ -599,4 +599,9 @@ export const zhCN: Record<MessageKey, string> = {
   'site.clockProblem': '时钟相差 {offset}',
 
   'multi.totalRate': '合计: {rate}',
+
+  'nvr.show': '显示此录像机的通道',
+  'nvr.none': '此设备未提供通道',
+  'nvr.play': '播放通道 {channel}',
+  'nvr.noPlayback': '目前还不能在此播放录像机中的录像。请切换到实时。',
 };
