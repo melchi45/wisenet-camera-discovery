@@ -10,12 +10,13 @@ const WORKER = `
   onmessage = ({ data }) => {
     if (busy) postMessage({ type: 'error', message: 'a second picture' });
     busy = true;
+    if (data.minConfidence === 0.7) self.shift = Math.min(0.4, (self.shift ?? 0) + 0.02);
     const size = [data.picture.width, data.picture.height];
     data.picture.close();
     if (data.classes.includes('dog')) { postMessage({ type: 'error', message: 'no memory' }); return; }
     setTimeout(() => {
       busy = false;
-      const found = data.classes.includes('person') ? [{ className: 'person', confidence: data.minConfidence + 0.2, x: 0.25, y: 0.5, width: 0.1, height: 0.4 }] : [];
+      const found = data.classes.includes('person') ? [{ className: 'person', confidence: data.minConfidence + 0.2, x: 0.25 + (self.shift ??= 0), y: 0.5, width: 0.1, height: 0.4 }] : [];
       postMessage({ type: 'detections', detections: found, ms: 20, size });
     }, 60);
   };`;
@@ -124,4 +125,80 @@ test('VA-4: not outside the extension', async ({ page }) => {
   await openPage(page);
   await page.locator('#control_tab_tools_button').click();
   await expect(page.locator('#analysis_control')).toBeHidden();
+});
+
+test('VA-8: draw a zone and a line; what enters and crosses is told', async ({ page }) => {
+  await openAsExtension(page);
+  await page.locator('#analysis_draw_zone').click();
+  await expect(page.locator('#analysis_rules_message')).toHaveText('Play a video first');
+  await showVideo(page);
+  await page.evaluate(() => { (document.querySelector('rtsp-over-websocket') as any).hostname = '192.168.7.7'; });
+  /** Clicks parts of the picture. */
+  const clickAt = async (points: [number, number][], double = false) => {
+    const { x, y, width, height } = await page.evaluate(() => {
+      const video = document.querySelector('rtsp-over-websocket video')!.getBoundingClientRect();
+      const scale = Math.min(video.width / 640, video.height / 320);
+      return { x: video.x + (video.width - 640 * scale) / 2, y: video.y + (video.height - 320 * scale) / 2, width: 640 * scale, height: 320 * scale };
+    });
+    for (const [i, [px, py]] of points.entries()) {
+      if (double && i === points.length - 1) await page.mouse.dblclick(x + px * width, y + py * height);
+      else await page.mouse.click(x + px * width, y + py * height);
+    }
+  };
+  const rows = page.locator('.analysis-rule');
+  await page.locator('#analysis_draw_zone').click();
+  await clickAt([[0.45, 0.6]]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.analysis-editor')).toHaveCount(0);
+  await expect(rows).toHaveCount(0);
+
+  await page.locator('#analysis_draw_zone').click();
+  await clickAt([[0.45, 0.6], [0.9, 0.6], [0.9, 0.98], [0.45, 0.98]], true);
+  await expect(rows).toHaveCount(1);
+  const points = (await rows.first().locator('.analysis-rule-points').inputValue()).split(' ').map((pair) => pair.split(',').map(Number));
+  [[45, 60], [90, 60], [90, 98], [45, 98]].forEach((expected, i) => expected.forEach((value, k) => expect(Math.abs(points[i][k] - value)).toBeLessThan(1)));
+  await rows.first().getByLabel('Name').fill('Gate <b>');
+  await page.locator('#analysis_draw_line').click();
+  await clickAt([[0.4, 0.5], [0.4, 0.98]]);
+  await expect(rows).toHaveCount(2);
+  await rows.nth(1).getByLabel('Rule').selectOption('crossAgainst');
+  await expect(rows.nth(1).getByLabel('Limit')).toBeHidden();
+
+  // The person stands to the left, then walks through the line into the zone.
+  await page.locator('#analysis_enabled').check();
+  await expect(page.locator('.analysis-overlay polygon')).toHaveCount(1);
+  await expect(page.locator('.analysis-rule-name')).toHaveText(['Gate <b>', 'Line 1']);
+  await page.waitForTimeout(2500);
+  await page.locator('#analysis_confidence').selectOption('0.7');
+  const toasts = page.locator('#onvif_toast_stack');
+  await expect(toasts).toContainText('Analysis: Line 1', { timeout: 15000 });
+  await expect(toasts).toContainText('Analysis: Gate <b>', { timeout: 15000 });
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await page.locator('#onvif_disclosure summary').click();
+  await page.locator('#event_history_button').click();
+  const history = page.locator('#event_history_table tbody tr');
+  await expect(history).toHaveCount(2);
+  await expect(history.nth(0)).toContainText('192.168.7.7');
+  await expect(history.nth(0)).toContainText('Enters · Person 90%');
+  await expect(history.nth(1)).toContainText('Crosses against the arrow · Person 90%');
+  await page.keyboard.press('Escape');
+
+  // Typed points; a wrong one changes nothing. Another camera has its own.
+  const typed = rows.first().locator('.analysis-rule-points');
+  await typed.fill('10,10 20');
+  await typed.press('Tab');
+  await expect(typed).toHaveAttribute('aria-invalid', 'true');
+  await typed.fill('10,10 20,10 20,20');
+  await typed.press('Tab');
+  await expect(typed).not.toHaveAttribute('aria-invalid', 'true');
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis-rules') ?? '{}'));
+  expect((await stored())['192.168.7.7/0'] ?? (await stored())['192.168.7.7/1']).toHaveLength(2);
+  await page.evaluate(() => { (document.querySelector('rtsp-over-websocket') as any).hostname = '192.168.7.8'; });
+  await expect(rows).toHaveCount(0);
+  await page.evaluate(() => { (document.querySelector('rtsp-over-websocket') as any).hostname = '192.168.7.7'; });
+  await expect(rows).toHaveCount(2);
+  await rows.first().getByRole('button', { name: 'Delete' }).click();
+  await rows.first().getByRole('button', { name: 'Delete' }).click();
+  await expect(rows).toHaveCount(0);
+  expect(await stored()).toEqual({});
 });

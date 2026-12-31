@@ -252,8 +252,9 @@ too many, crosses) with entries in the event history. The PC does it, for any ca
 and design: [docs/video-analysis/SRS.md](docs/video-analysis/SRS.md), [docs/video-analysis/DESIGN.md](docs/video-analysis/DESIGN.md).
 
 - Nothing leaves the PC and no picture is saved. No face recognition and no telling who a person is.
-- Done, v1.5.15: phase 1, boxes and counts for one camera, on the PC's processor. The zip grew from 3 to 9 MB.
-- Open: 2 zones and rules, 3 the camera's own boxes (needs a camera with AI analytics), 4 multi-camera view; and a check on real cameras.
+- Done, v1.5.15: phase 1, boxes and counts for one camera, on the PC's processor. The zip grew from 3 to 10 MB.
+- Done, v1.5.16: phase 2, zones and lines with rules, told in the event history and as popups.
+- Open: 3 the camera's own boxes (needs a camera with AI analytics), 4 multi-camera view; and a check on real cameras.
 
 ### F41. Recording to MP4 or MPEG-DASH
 

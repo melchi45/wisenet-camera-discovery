@@ -3,6 +3,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | First version, phase 1. |
+| 1.1 | 2026-12-31 | Youngho Kim | VA-5 to VA-8, phase 2. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -10,6 +11,10 @@
 | VA-2 | FR-1, FR-5 | same | Damaged settings; the pace |
 | VA-3 | FR-1, FR-2 | `tests/window-ui-equivalence/video-analysis.spec.ts`, a stand-in worker | Position of a box, classes and confidence in the request, no second picture while one is analyzed, boxes gone after a stop, a late answer for another video, an error, off ends the worker |
 | VA-4 | FR-1 | same | Not shown outside the extension |
+| VA-5 | FR-3 | `tests/unit/video-analysis.test.js` | An object keeps its id when others are near, when it is hidden for a moment, and as car or truck; not after a long time |
+| VA-6 | FR-3 | same | Each rule: once per object, at the start, at an edge, one wrong box, classes, seconds, directions, beside the end of a line |
+| VA-7 | FR-3 | same | Typed points, damaged stored rules, limits |
+| VA-8 | FR-3, FR-4 | `video-analysis.spec.ts` | Draw a zone and a line, Esc; a person who walks through both gives two popups and two history entries; wrong typed points; rules of another camera; delete |
 | TC-EXT-15 | FR-1, FR-6 | `tests/extension/extension.spec.ts` | The real model runs in the extension; every file comes from the extension; no worker before the switch is on, and none after |
 
 With `ANALYSIS_PICTURE=<png with people>` TC-EXT-15 expects people in that picture. No such picture is in the repository.

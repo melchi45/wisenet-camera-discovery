@@ -1,12 +1,13 @@
 # Video analysis: requirements
 
-ROADMAP F40. **Phase 1 is built** (FR-1, FR-2, FR-5, FR-6): one camera, boxes and counts. The rest is planned. Design: [DESIGN.md](DESIGN.md).
+ROADMAP F40. **Phases 1 and 2 are built**: one camera, boxes and counts, zones, lines and rules. The rest is planned. Design: [DESIGN.md](DESIGN.md).
 Tests: [TC.md](TC.md).
 
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 0.1 | 2026-12-31 | Youngho Kim | First draft, for review. |
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. After the measurement the processor does the work, without the graphics card. The switch stays on while no video plays. |
+| 1.1 | 2026-12-31 | Youngho Kim | Phase 2: zones, lines, rules, history. A zone or line has one rule. Kept by address and channel. No desktop notification: the analysis only runs while the window can be seen. |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -39,20 +40,27 @@ Rules, results and settings are the same for both.
 - Boxes with name and confidence over the video, also with digital zoom. They can be switched off without stopping the analysis.
 - **No face recognition, no number plate reading, no telling who a person is, and no comparing of people between cameras.**
 
-## FR-3: Zones and rules (phase 2)
+## FR-3: Zones, lines and rules
 
-- A **zone** is a polygon of 3 to 12 points, a **line** has two points and a direction. Drawn on the video with the mouse; points can be typed too.
-- Kept per camera (MAC address and channel), in parts of the picture, so another profile or window size keeps them.
-- Rules, each with its classes: **enters a zone**, **stays longer than** N seconds, **more than** N in a zone, **crosses a line**.
-- The bottom middle of the box counts, not its center: that is where a person stands.
-- A rule reports once per object, and again only after a pause (10 s at first).
+- **Draw a zone** (3 to 12 corners) or **Draw a line** (2 points) in the Tools tab, with clicks on the video. Double-click or Enter finishes, Esc
+  cancels. The points can also be typed, in percent of the picture.
+- Each has a name, one rule and what it is about: any chosen object, vehicles, or one class. At most 20 per camera, kept in this browser by the
+  camera's address and channel. Two rules for one place need two zones.
+- For a zone: **enters**, **stays this many seconds**, **more objects than**. For a line: **crosses**, in either direction, or only with or against the
+  arrow that is drawn at the line.
+- The bottom middle of the box counts: that is where a person stands.
+- **Enters** is told for what comes in, and for what is first seen inside. What is there when the analysis starts did not enter (first 2 s).
+- The same object is told again by the same rule after 10 s at the earliest, **stays** once per stay, **more objects than** again only after it was over.
+- One wrong box is no object: it must be found in two pictures. An object that is hidden for more than 3 s is a new one afterwards, so **a person
+  behind a tree can be told twice**. A jump in the video or another camera starts again.
 
 ## FR-4: Results
 
-- One entry per met rule: time, camera, rule, class, confidence. The time is the camera's picture time, so an entry of Playback is found again.
-- Entries go into the existing event history (window-ui SRS FR-12) and toasts, marked **Analysis**, and into its CSV.
+- A met rule gives an entry in the event history (window-ui SRS FR-12.13), with its search and CSV: time, camera, "Analysis: Gate", rule, class, confidence.
+  The time is the camera's, or the PC's clock when the player tells none.
+- With the popups of ONVIF events switched on (⚙️ Settings), also a popup over the video, for as long as set there. The topic filter does not apply.
+- Zones and lines are drawn over the video with the boxes, and with them switched off.
 - Current count per class below the switch (phase 1).
-- Desktop notification: phase 2, off at first, with the settings of FR-12.14.
 
 ## FR-5: Load on the PC
 

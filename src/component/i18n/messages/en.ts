@@ -523,6 +523,30 @@ export const en = {
   'analysis.backpack': 'Backpack',
   'analysis.handbag': 'Handbag',
   'analysis.suitcase': 'Suitcase',
+
+  // Video analysis: zones and lines
+  'analysis.rules': 'Zones and lines:',
+  'analysis.drawZone': 'Draw a zone',
+  'analysis.drawLine': 'Draw a line',
+  'analysis.drawZoneHint': 'Click the corners on the video, 3 to 12. Double-click or Enter finishes, Esc cancels.',
+  'analysis.drawLineHint': 'Click the start and the end of the line on the video. Esc cancels.',
+  'analysis.ruleNoVideo': 'Play a video first',
+  'analysis.rule_enter': 'Enters',
+  'analysis.rule_stay': 'Stays this many seconds:',
+  'analysis.rule_count': 'More objects than:',
+  'analysis.rule_cross': 'Crosses',
+  'analysis.rule_crossWith': 'Crosses with the arrow',
+  'analysis.rule_crossAgainst': 'Crosses against the arrow',
+  'analysis.any': 'Any chosen object',
+  'analysis.vehicle': 'Vehicle',
+  'analysis.rule': 'Rule',
+  'analysis.ruleName': 'Name',
+  'analysis.ruleLimit': 'Limit',
+  'analysis.ruleObject': 'Object',
+  'analysis.rulePoints': 'Points in % of the picture, as x,y with spaces between them. A zone has 3 to 12, a line 2.',
+  'analysis.zoneName': 'Zone {number}',
+  'analysis.lineName': 'Line {number}',
+  'analysis.ruleEvent': 'Analysis: {rule}',
 } as const;
 
 export type MessageKey = keyof typeof en;

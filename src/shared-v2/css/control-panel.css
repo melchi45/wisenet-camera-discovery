@@ -963,3 +963,56 @@
   font-size: 1.1rem;
   color: var(--text-subtle);
 }
+
+.analysis-overlay .analysis-rule-shape {
+  fill: rgb(249 115 22 / 12%);
+  stroke: #f97316;
+}
+
+.analysis-overlay polyline.analysis-rule-shape {
+  fill: none;
+}
+
+.analysis-overlay .analysis-rule-name {
+  fill: #fdba74;
+}
+
+.analysis-editor {
+  z-index: 5;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.analysis-editor polyline {
+  fill: rgb(249 115 22 / 20%);
+  stroke: #f97316;
+}
+
+.analysis-editor circle {
+  fill: #fff;
+  stroke: #f97316;
+}
+
+.analysis-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.analysis-rule input[type='text'] {
+  width: 9em;
+}
+
+.analysis-rule input[type='number'] {
+  width: 5.5em;
+}
+
+.analysis-rule input.analysis-rule-points {
+  flex: 1 1 14em;
+}
+
+.analysis-rule [aria-invalid='true'] {
+  outline: 2px solid #ef4444;
+}
