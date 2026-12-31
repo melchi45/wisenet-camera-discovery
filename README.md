@@ -614,7 +614,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.20 is the latest version. **The next release comes when stage 2 of the [release stages](ROADMAP.md#release-stages) is complete**, not with each merged change. It is cut by bumping
+v1.5.21 is the latest version. **The next release comes when stage 3 of the [release stages](ROADMAP.md#release-stages) is complete**, not with each merged change. It is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
