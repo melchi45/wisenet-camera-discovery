@@ -49,12 +49,15 @@ export function applyDiscoveredDeviceSelection(row_data: string[]): void {
   }, { reinitSunapi: false });
 }
 
+/** By IP address: what each device says it is (`DEVICE_TYPE` of src/sunapi/protocol.ts). */
+const toldTypes = new Map<string, number>();
+
 /** The device type was set by selecting a recorder, not by the user. */
 let isTypeFromRow = false;
 
 /** FR-2.23: a recorder plays only as one, and the next camera only as a camera, on its first channel. */
-function applyDeviceType(name: string): void {
-  const recorder = isRecorder(name);
+function applyDeviceType(row: string[]): void {
+  const recorder = isRecorder(toldTypes.get(row[1]), row[0]);
   if (!recorder && !isTypeFromRow) return;
   const type = recorder ? 'nvr' : 'camera';
   const select = document.getElementById('device_type') as HTMLSelectElement;
@@ -148,7 +151,7 @@ function applyDiscoveredDeviceFields(row_data: string[]): void {
   }
   (document.getElementById('use_native_tls_proxy_checkbox') as HTMLInputElement).checked = isHttps;
 
-  applyDeviceType(row_data[0]);
+  applyDeviceType(row_data);
 
   (document.getElementById('webviewer') as any).src = row_data[4];
   (document.getElementById('web') as HTMLButtonElement).disabled = false;
@@ -161,6 +164,7 @@ export function addDiscoveredDeviceRow(data: any): void {
   reportToChecks(data); // every answer, also of a listed IP: that is how a conflict shows
   if (data.OutsideSubnet === true) outsideSubnetIps.add(data.IPAddress);
   else outsideSubnetIps.delete(data.IPAddress);
+  if (typeof data.Model === 'number') toldTypes.set(data.IPAddress, data.Model);
   updateToldFlag(noPasswordIps, data.IPAddress, data.NoPassword);
   updateToldFlag(unencryptedWebIps, data.IPAddress, data.UnencryptedWeb);
   // FR-2.13: the device's own answer replaces the saved entry shown for it,
@@ -409,7 +413,7 @@ export function renderDiscoveryTable(): void {
       td.textContent = cell;
       tr.append(td);
     });
-    tr.append(createRowActionsCell(isOther, !isOther && isRecorder(row[0])));
+    tr.append(createRowActionsCell(isOther, !isOther && isRecorder(toldTypes.get(row[1]), row[0])));
     applyRowFlags(tr, row);
     tbody.append(tr);
     renderChannelRow(tr, row);

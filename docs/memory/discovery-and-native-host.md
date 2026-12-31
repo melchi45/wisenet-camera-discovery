@@ -785,6 +785,7 @@ The owner asked for one list. The reason for two (above) still holds, so only th
 
 ROADMAP F16, window-ui SRS FR-2.23, FR-6.1, TC-141.
 
+- **The discovery tells what a device is**: `nModelType` / `modelType`, 3 is a recorder (`DEVICE_TYPE` in `src/sunapi/protocol.ts`); the page has it as `data.Model`, which is not a model. Overlooked at first, when only the name was used.
 - `play()` did nothing for Device Type NVR, while the multi-camera view played one. Live now goes to the player for both.
 - The player's `playType` is `null` until someone sets it, and that means Live. Compare with `PLAYBACK`, never with "not `LIVE`".
 - No real recorder was asked. The player's NVR address has a query (`/LiveChannel/0/media.smp?device=nvr&…`); if a recorder refuses it, look there first (the player's `generateRTSPURL()`).
