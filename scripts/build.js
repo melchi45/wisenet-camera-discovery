@@ -204,18 +204,22 @@ function buildAnalysis(outDir) {
   const sha256 = require('crypto').createHash('sha256').update(fs.readFileSync(model)).digest('hex');
   if (sha256 !== MODEL_SHA256) throw new Error(`${path.relative(ROOT, model)} is not the expected file (SHA-256 ${sha256})`);
   const runtime = path.join(ROOT, 'node_modules', 'onnxruntime-web');
-  require('esbuild').buildSync({
-    entryPoints: [path.join(ROOT, 'src', 'shared-v2', 'modules', 'analysis', 'analysisWorker.ts')],
-    outfile: path.join(outDir, 'worker.js'),
-    bundle: true,
-    minify: true,
-    format: 'iife',
-    target: 'chrome116',
-    // The runtime asks for its own address, which a classic worker has here.
-    define: { 'import.meta.url': 'self.location.href' },
-    logLevel: 'warning',
-  });
-  copyFile(path.join(runtime, 'dist', 'ort-wasm-simd-threaded.wasm'), path.join(outDir, 'ort-wasm-simd-threaded.wasm'));
+  // One worker for the processor, one for the graphics card, whose runtime is larger.
+  for (const [outfile, isGpu, wasm] of [['worker.js', false, 'ort-wasm-simd-threaded.wasm'], ['worker-gpu.js', true, 'ort-wasm-simd-threaded.asyncify.wasm']]) {
+    require('esbuild').buildSync({
+      entryPoints: [path.join(ROOT, 'src', 'shared-v2', 'modules', 'analysis', 'analysisWorker.ts')],
+      outfile: path.join(outDir, outfile),
+      bundle: true,
+      minify: true,
+      format: 'iife',
+      target: 'chrome116',
+      ...(isGpu ? { alias: { 'onnxruntime-web/wasm': 'onnxruntime-web/webgpu' } } : {}),
+      // The runtime asks for its own address, which a classic worker has here.
+      define: { 'import.meta.url': 'self.location.href', IS_GPU: String(isGpu) },
+      logLevel: 'warning',
+    });
+    copyFile(path.join(runtime, 'dist', wasm), path.join(outDir, wasm));
+  }
   copyDir(modelDir, outDir);
 }
 

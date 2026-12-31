@@ -8,6 +8,7 @@ Requirements: [SRS.md](SRS.md). **Phases 1, 2 and 4 are built**; parts marked wi
 | 1.0 | 2026-12-31 | Youngho Kim | Phases 0 and 1: measured, WebAssembly only, YOLOX-Nano only. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: tracker, rules, editor. Size of the zip corrected. |
 | 1.2 | 2026-12-31 | Youngho Kim | Phase 4. |
+| 1.3 | 2027-01-01 | Youngho Kim | Engine, parts, models, WebGPU (FR-8, FR-9). |
 
 ## Flow
 
@@ -78,6 +79,25 @@ Measured on 2026-12-31 in Chrome, one thread of a 2-core cloud PC, ten pictures 
 - The model wants blue, green, red from 0 to 255, not divided, the picture in the top left corner and grey 114 around it. A wrong order still finds something, only less.
 - One thread for WebAssembly. More would need `SharedArrayBuffer`, whose isolation headers could block the cameras' own pages in the window.
 - Published accuracy on the COCO test set: Nano 25.8, Tiny 32.8 mAP. Most of those pictures are taken at eye level, so expect less from a camera that looks straight down.
+
+### Engine: model, graphics card, parts
+
+- `analysisEngine.ts` owns the worker for both users. It looks for a card, whether the model is here, starts `worker.js` or `worker-gpu.js` (the same source, built twice by `scripts/build.js`) and falls back to the processor once.
+  Automatic skips an adapter that is software (`isFallbackAdapter`): it needed 6 s per picture here.
+- `models.ts`: files, sizes and SHA-256, in the origin private file system, which page and worker share. The worker gets the name in its address.
+- `gridFor()` (`analysisSettings.ts`) chooses the parts; `partsOf()` and `mergeParts()` (`detections.ts`) make and join them. A box that the inner border of a part cuts is dropped: it is whole in the next part or in the whole picture. Most of a
+  smaller box inside a larger one of the same kind is a piece of it.
+- The WebGPU runtime is a larger file (`ort-wasm-simd-threaded.asyncify.wasm`, 29 MB, about 7 MB in the zip). It is loaded only with a card.
+
+Measured on 2027-01-01 in the extension, on one thread of a 2-core cloud PC, with nine pictures of a street as one of 2304×1728, confidence 50%:
+
+| | People | Time per picture |
+|---|---|---|
+| Fast, whole picture (before) | 10 | 0.08 s |
+| Fast, 2×2 | 42 | 0.48 s |
+| Balanced, 2×2 | 41 | 1.4 s |
+
+- The time does not grow with the number of people, but with the parts: a picture with 3 and one with 12 objects took the same.
 
 ## Following objects
 

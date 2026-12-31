@@ -929,6 +929,85 @@ test('TC-EXT-15: video analysis runs the real model in the extension', async () 
   await page.close();
 });
 
+test('TC-EXT-22: video analysis with another model, on the graphics card and in parts', async ({}, testInfo) => {
+  testInfo.setTimeout(180000);
+  const pictureFile = process.env.ANALYSIS_CROWD; // a street, 2304x1728; without it nothing is found
+  const page = await browser.openWindow();
+  try {
+    await page.locator('#control_tab_tools_button').click();
+    await page.evaluate((picture) => {
+      const player = document.querySelector('rtsp-over-websocket') as any;
+      Object.defineProperty(player, 'readyState', { configurable: true, get: () => 1 });
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [2304, 1728];
+      const context = canvas.getContext('2d')!;
+      const image = new Image();
+      if (picture !== '') image.src = 'data:image/png;base64,' + picture;
+      let n = 0;
+      setInterval(() => {
+        context.fillStyle = '#567';
+        context.fillRect(0, 0, 2304, 1728);
+        if (image.complete && image.naturalWidth > 0) context.drawImage(image, 0, 0);
+        context.fillStyle = n++ % 2 === 0 ? '#567' : '#568';
+        context.fillRect(0, 0, 4, 4);
+      }, 200);
+      const video = document.createElement('video');
+      [video.muted, video.autoplay] = [true, true];
+      video.style.cssText = 'width:100%;height:100%;object-fit:contain';
+      video.srcObject = canvas.captureStream(5);
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:relative;width:100%;height:100%';
+      wrapper.append(video);
+      player.replaceChildren(wrapper);
+    }, pictureFile ? fs.readFileSync(pictureFile).toString('base64') : '');
+
+    const engine = page.locator('#analysis_engine');
+    const set = (name: string, value: string) => page.locator(`#settings_analysis_${name}`).evaluate((select: HTMLSelectElement, chosen) => {
+      select.value = chosen;
+      select.dispatchEvent(new Event('change'));
+    }, value);
+    const people = async () => Number(/Person (\d+)/.exec(await page.locator('#analysis_state').innerText())?.[1] ?? 0);
+    await set('device', 'cpu');
+    await set('detail', 'whole');
+    await page.locator('#analysis_enabled').check();
+    await expect(engine).toHaveText(/^Processor · Fast · whole picture · \d+ ms$/, { timeout: 30000 });
+    const whole = await people();
+    // The same on the "graphics card", which is software here: it has to find the same.
+    await set('device', 'gpu'); // a running analysis starts again
+    await expect(engine).toHaveText(/^Graphics card \(.+\) · Fast · whole picture · \d+ ms$/, { timeout: 90000 });
+    expect(Math.abs(await people() - whole)).toBeLessThanOrEqual(1);
+    // "Automatic" does not take one that is software.
+    await set('device', 'auto');
+    await expect(engine).toHaveText(/^Processor · Fast · whole picture · \d+ ms$/, { timeout: 30000 });
+    await set('detail', '2x2');
+    await expect(engine).toHaveText(/^Processor · Fast · 2×2 · \d+ ms$/, { timeout: 30000 });
+    if (pictureFile) expect(await people()).toBeGreaterThan(whole * 2);
+
+    // A larger model that is not here yet, then from a file.
+    const state = page.locator('#settings_analysis_state');
+    await set('model', 'tiny');
+    await expect(state).toHaveText('Not on this PC yet (20 MB). Until then, Fast is used.');
+    await expect(engine).toHaveText(/· Fast · .* · the chosen model is not on this PC yet$/, { timeout: 30000 });
+    const file = page.locator('#settings_analysis_file');
+    await file.setInputFiles({ name: 'other.onnx', mimeType: 'application/octet-stream', buffer: Buffer.from('no model') });
+    await expect(state).toHaveText('This is not one of these models.');
+    if (process.env.ANALYSIS_MODEL_TINY) {
+      await file.setInputFiles(process.env.ANALYSIS_MODEL_TINY);
+      await expect(state).toHaveText('On this PC (20 MB)', { timeout: 30000 });
+      await expect(engine).toHaveText(/^Processor · Balanced · 2×2 · \d+ ms$/, { timeout: 60000 });
+      await page.locator('#settings_analysis_delete').evaluate((button: HTMLElement) => button.click());
+      await expect(state).toHaveText(/^Not on this PC yet/);
+    }
+    if (process.env.ANALYSIS_DOWNLOAD) { // 20 MB from github.com
+      await page.locator('#settings_analysis_download').evaluate((button: HTMLElement) => button.click());
+      await expect(state).toHaveText('On this PC (20 MB)', { timeout: 60000 });
+    }
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-analysis'));
+    await page.close();
+  }
+});
+
 test('TC-EXT-16: recording goes to files through the native host', async () => {
   const page = await browser.openWindow();
   const folder = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wisenet-rec-')), 'cam');

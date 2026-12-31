@@ -88,7 +88,10 @@ export class ExtensionBrowser {
       locale: 'en-US',
       // The native host inherits it: its key file must not land in the real home.
       env: { ...process.env, XDG_DATA_HOME: this.dataHome } as Record<string, string>,
-      args: [`--disable-extensions-except=${EXTENSION_DIR}`, `--load-extension=${EXTENSION_DIR}`],
+      args: [
+        `--disable-extensions-except=${EXTENSION_DIR}`, `--load-extension=${EXTENSION_DIR}`,
+        '--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', // WebGPU without a graphics card (TC-EXT-22)
+      ],
     });
     this.worker = this.context.serviceWorkers()[0] ?? (await this.context.waitForEvent('serviceworker'));
   }

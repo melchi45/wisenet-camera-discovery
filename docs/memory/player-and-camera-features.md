@@ -922,3 +922,11 @@ ROADMAP F23, SRS FR-2.25, TC-143.
 
 TC-EXT-18 failed once in CI: *Saved files: 1*, and an empty folder. The host's offer of a folder filled the field between the focus and the typing, so the path was `…/Videos/Wisenet/tmp/…`. TC-EXT-21 makes that order.
 **Never write into a text field from an answer that comes later without looking whether it has the focus**; that it is empty is not enough.
+
+## Video analysis: why parts, and WebGPU without a card (2027-01-01)
+
+ROADMAP F57 to F59, [docs/video-analysis/DESIGN.md](../video-analysis/DESIGN.md), VA-10 to VA-12, TC-EXT-22.
+
+- Small people are lost when the picture is made 416 pixels wide, not in the model: Nano in 2×2 parts finds more than Tiny or S on the whole picture. Look at the input before trying a larger model.
+- Chromium has WebGPU without a card with `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`. That proves the way and the result, never the speed.
+- A real street picture for TC-EXT-22: `ANALYSIS_CROWD=<png>`, `ANALYSIS_MODEL_TINY=<onnx>`, `ANALYSIS_DOWNLOAD=1`; CI runs it with an empty picture.

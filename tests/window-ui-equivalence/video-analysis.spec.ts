@@ -96,7 +96,7 @@ test('VA-3: boxes and counts for the video that plays', async ({ page }) => {
   await expect(boxes).toHaveCount(0);
   await page.getByRole('group', { name: 'What to look for' }).getByLabel('Person').check();
   await expect(boxes).toHaveCount(1);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toEqual({ classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.3, boxes: true });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toEqual({ classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.3, boxes: true, model: 'nano', device: 'auto', detail: 'auto' });
 
   // A stop takes the boxes away, also when an answer comes late; the next video brings them back.
   await page.evaluate(() => { (window as any).playState = 0; });
@@ -285,4 +285,29 @@ test('VA-9: the cameras of the multi-camera view take turns', async ({ page }) =
   await expect(page.locator('#event_history_table tbody tr')).toHaveCount(1); // once, and only the camera with the zone
   await expect(page.locator('#event_history_table tbody tr')).toContainText('10.0.0.2');
   expect(errors).toEqual([]);
+});
+
+test('VA-12: the engine\'s settings start a running analysis again, and are kept', async ({ page }) => {
+  await openAsExtension(page);
+  await page.locator('#analysis_enabled').check();
+  await showVideo(page);
+  const engine = page.locator('#analysis_engine');
+  await expect(engine).toHaveText('Processor · Fast · 2×2 · 20 ms'); // automatic: 640 wide, and quick
+  const set = (name: string, value: string) => page.locator(`#settings_analysis_${name}`).evaluate((select: HTMLSelectElement, chosen) => {
+    select.value = chosen;
+    select.dispatchEvent(new Event('change'));
+  }, value);
+  await set('detail', '3x2');
+  await expect(engine).toHaveText('Processor · Fast · 3×2 · 20 ms');
+  // There is no graphics card here: it says so and goes on.
+  await set('device', 'gpu');
+  await expect(engine).toHaveText('Processor · Fast · 3×2 · 20 ms · no usable graphics card');
+  // Not downloaded: the built-in one is used.
+  await set('model', 'small');
+  await expect(page.locator('#settings_analysis_state')).toHaveText('Not on this PC yet (36 MB). Until then, Fast is used.');
+  await expect(engine).toHaveText(/the chosen model is not on this PC yet/);
+  await expect(page.locator('#analysis_state')).toHaveText(/Person 1$/);
+  await page.locator('#analysis_enabled').uncheck();
+  await expect(engine).toHaveText('');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toMatchObject({ model: 'small', device: 'gpu', detail: '3x2' });
 });

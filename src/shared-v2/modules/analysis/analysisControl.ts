@@ -4,9 +4,10 @@
 import { onLocaleChanged, t } from '../../../component/i18n/i18n';
 import { state } from '../state';
 import { BoxOverlay } from './analysisOverlay';
-import type { AnalysisAnswer, AnalysisRequest } from './analysisWorker';
+import { engineText, startEngine, type AnalysisEngine } from './analysisEngine';
 import { CLASS_NAMES, countByClass, type ClassName, type Detection } from './detections';
-import { parseSettings, SETTINGS_KEY, waitAfter, type AnalysisSettings } from './analysisSettings';
+import { parseSettings, SETTINGS_KEY, type AnalysisSettings } from './analysisSettings';
+import { mountAnalysisSettings } from './engineSettings';
 import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { reportRule } from './ruleReport';
 import { classesToFind, RuleWatch } from './rules';
@@ -19,10 +20,10 @@ declare var IS_EXTENSION: boolean;
 const IDLE_MS = 500;
 
 const overlay = new BoxOverlay();
-let settings: AnalysisSettings;
+let settings: AnalysisSettings = parseSettings(null);
 /** The multi-camera view analyzes now. */
 let isPaused = false;
-let worker: Worker | null = null;
+let engine: AnalysisEngine | null = null;
 let timer = 0;
 let isReady = false;
 let failure = '';
@@ -46,7 +47,7 @@ export function foundText(detections: readonly Detection[]): string {
 
 function renderState(): void {
   let text = '';
-  if (worker !== null || failure !== '') {
+  if (engine !== null || failure !== '') {
     if (failure !== '') text = t('analysis.failed', { reason: failure });
     else if (!isReady) text = t('analysis.loading');
     else if (isFisheye()) text = t('analysis.fisheye');
@@ -59,6 +60,9 @@ function renderState(): void {
   }
   const line = byId('analysis_state');
   if (line.textContent !== text) line.textContent = text;
+  const used = engine !== null && last !== null ? engineText() : '';
+  const usedLine = byId('analysis_engine');
+  if (usedLine.textContent !== used) usedLine.textContent = used;
 }
 
 function renderBoxes(): void {
@@ -87,7 +91,7 @@ const next = (ms: number): void => {
 };
 
 async function takePicture(): Promise<void> {
-  const asked = worker;
+  const asked = engine;
   if (asked === null) return;
   const source = isFisheye() ? null : currentSource();
   syncRulesPanel();
@@ -104,14 +108,13 @@ async function takePicture(): Promise<void> {
   }
   try {
     const picture = await createImageBitmap(source);
-    if (worker !== asked) {
+    if (engine !== asked) {
       picture.close();
       return;
     }
     analyzedTime = time;
     pending = { source, width: picture.width, height: picture.height, camera: selectedCamera(), time: time ?? performance.now() / 1000 };
-    const request: AnalysisRequest = { picture, classes: classesToFind(settings.classes, rulesOf(pending.camera)), minConfidence: settings.minConfidence };
-    asked.postMessage(request, [picture]);
+    asked.analyze(picture, classesToFind(settings.classes, rulesOf(pending.camera)), settings.minConfidence);
   } catch {
     next(IDLE_MS); // the source went away or has no picture yet
   }
@@ -130,42 +133,42 @@ function followRules(camera: string, time: number, detections: readonly Detectio
   watch.rules.update(watch.tracker.update(detections, time), time, settings.classes).forEach(reportRule);
 }
 
-function onAnswer(message: AnalysisAnswer): void {
-  if (message.type === 'error') {
-    stop(message.message);
-    return;
-  }
-  if (message.type === 'ready') {
-    isReady = true;
-    next(0);
-  } else {
-    // The player can have stopped, or changed, while the model ran.
-    if (pending !== null && pending.source === currentSource() && pending.camera === selectedCamera() && !isFisheye()) {
-      last = { ...pending, detections: message.detections };
-      answerTimes = [...answerTimes, performance.now()].slice(-10);
-      followRules(pending.camera, pending.time, message.detections);
-    } else forgetPicture();
-    pending = null;
-    renderBoxes();
-    next(waitAfter(message.ms));
-  }
+function onDetections(detections: Detection[]): void {
+  // The player can have stopped, or changed, while the model ran.
+  if (pending !== null && pending.source === currentSource() && pending.camera === selectedCamera() && !isFisheye()) {
+    last = { ...pending, detections };
+    answerTimes = [...answerTimes, performance.now()].slice(-10);
+    followRules(pending.camera, pending.time, detections);
+  } else forgetPicture();
+  pending = null;
+  renderBoxes();
   renderState();
 }
 
 function start(): void {
   failure = '';
   isReady = false;
-  worker = new Worker('analysis/worker.js');
-  const started = worker;
-  worker.onmessage = (event: MessageEvent<AnalysisAnswer>) => { if (worker === started) onAnswer(event.data); };
-  worker.onerror = (event) => { if (worker === started) stop(event.message || 'worker'); };
+  const started = engine = startEngine(settings, {
+    onReady() {
+      isReady = true;
+      pending = null;
+      analyzedTime = null;
+      next(0);
+      renderState();
+    },
+    onDetections(detections) {
+      onDetections(detections);
+      next(started.wait());
+    },
+    onError: stop,
+  });
   renderState();
 }
 
 /** Ends the worker, which frees the model's memory. */
 function stop(reason = ''): void {
-  worker?.terminate();
-  worker = null;
+  engine?.stop();
+  engine = null;
   window.clearTimeout(timer);
   pending = null;
   failure = reason;
@@ -173,6 +176,17 @@ function stop(reason = ''): void {
   forgetPicture();
   renderState();
 }
+
+/** Of the ⚙️ Settings: another model or device needs another worker. */
+function changeEngine(change: Partial<AnalysisSettings>): void {
+  changeSettings(change);
+  if (engine === null) return;
+  stop();
+  byId('analysis_enabled').checked = true;
+  start();
+}
+
+export const mountEngineSettings = (containerId: string): void => mountAnalysisSettings(containerId, () => settings, changeEngine);
 
 function changeSettings(change: Partial<AnalysisSettings>): void {
   settings = { ...settings, ...change };

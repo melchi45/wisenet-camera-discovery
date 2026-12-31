@@ -214,6 +214,7 @@
 | 3.70 | 2027-01-01 | Youngho Kim | Added FR-2.24: set the time of devices (ROADMAP F14), with the confirmation that other settings are to use. |
 | 3.71 | 2027-01-01 | Youngho Kim | Added FR-2.25: video settings of several cameras (ROADMAP F23). FR-2.24: before a valid choice the button says 0 devices. |
 | 3.72 | 2027-01-01 | Youngho Kim | Added FR-2.26: time and video settings in a file, and back (ROADMAP F18). |
+| 3.73 | 2027-01-01 | Youngho Kim | ⚙️ Settings has a section **Video analysis**, and the Tools tab a line `#analysis_engine`: [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-8, FR-9. |
 
 ## Conventions
 
