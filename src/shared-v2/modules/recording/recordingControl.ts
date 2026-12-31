@@ -7,7 +7,8 @@ import { NativeHttp } from '../nativeHttp';
 import { OldHostError } from '../networkTest';
 import { subscribePlayerEvent } from '../playerEventHub';
 import { state } from '../state';
-import { CameraRecording, canRecord, isLive, type RecordingSettings } from './cameraRecording';
+import { CameraRecording, canRecord, isLive, type CameraDetails, type RecordingSettings } from './cameraRecording';
+import { setupEvidenceCheck } from './evidenceControl';
 import { FORMATS, type RecorderError } from './recorder';
 import { isTime, nextStart, type Schedule } from './schedule';
 
@@ -22,7 +23,7 @@ const CLEAN_UP_MS = 60 * 60 * 1000;
 interface Session { player: any; recording: CameraRecording; http: NativeHttp; since: number; endCleanUp: () => void }
 
 let session: Session | null = null;
-let settings: RecordingSettings = { format: 'mp4', folder: '', minutes: 10, audio: false, schedule: null, eventSeconds: 0, keepDays: 0, keepGigabytes: 0 };
+let settings: RecordingSettings = { format: 'mp4', folder: '', minutes: 10, audio: false, evidence: false, schedule: null, eventSeconds: 0, keepDays: 0, keepGigabytes: 0 };
 /** Shown while nothing is recorded; a function, for another language. */
 let outcome: () => string = () => '';
 /** What was deleted. */
@@ -143,7 +144,7 @@ function readLimit(id: string): number {
 export function readRecordingSettings(): RecordingSettings | MessageKey {
   settings = {
     format: byId('recording_format').value === 'dash' ? 'dash' : 'mp4', folder: byId('recording_folder').value.trim(),
-    minutes: Math.min(120, Math.max(1, Math.round(Number(byId('recording_minutes').value)) || 10)), audio: byId('recording_audio').checked,
+    minutes: Math.min(120, Math.max(1, Math.round(Number(byId('recording_minutes').value)) || 10)), audio: byId('recording_audio').checked, evidence: byId('recording_evidence').checked,
     schedule: readSchedule(), eventSeconds: readEventSeconds(), keepDays: readLimit('recording_keep_days'), keepGigabytes: readLimit('recording_keep_gigabytes'),
   };
   byId('recording_minutes').value = String(settings.minutes);
@@ -166,6 +167,17 @@ export async function offerRecordingFolder(): Promise<void> {
   }
 }
 
+/** Only while the page is connected to the camera that this player shows. */
+function selectedDetails(player: any): CameraDetails {
+  const info = state.deviceInformation.deviceInfo;
+  if (!info || state.getSelectedPlayer() !== player) return {};
+  const text = (value: unknown): string => String(value ?? '');
+  return { name: text(info.DeviceName), model: text(info.Model), serialNumber: text(info.SerialNumber), macAddress: text(info.ConnectedMACAddress), firmware: text(info.FirmwareVersion) };
+}
+
+/** For the line after a recording. */
+export const evidenceText = (reason: string | null): string => (reason === null ? '' : ` · ${t('evidence.failed', { reason })}`);
+
 function start(): void {
   if (session !== null) return;
   const player = state.getSelectedPlayer() as any;
@@ -182,7 +194,7 @@ function start(): void {
     return;
   }
   const http = new NativeHttp(); // its own process, for as long as the recording
-  session = { player, http, since: performance.now(), endCleanUp: startCleanUp(http, chosen), recording: new CameraRecording(http, chosen, render, () => void end()) };
+  session = { player, http, since: performance.now(), endCleanUp: startCleanUp(http, chosen), recording: new CameraRecording(http, chosen, () => selectedDetails(player), render, () => void end()) };
   session.recording.attach(player);
   render();
 }
@@ -195,20 +207,22 @@ async function end(): Promise<void> {
   byId<HTMLButtonElement>('recording_start').disabled = true;
   await recording.stop();
   http.close();
-  const { files, bytes, failure } = recording.recorder;
-  const saved = (): string => t('recording.saved', { count: files, size: megabytes(bytes) });
+  const { files, bytes, failure, evidenceError } = recording.recorder;
+  const saved = (): string => t('recording.saved', { count: files, size: megabytes(bytes) }) + evidenceText(evidenceError);
   outcome = failure === null ? saved : () => `${reasonOf(failure)} · ${saved()}`;
   render();
 }
 
 export function setupRecording(): void {
   if (!IS_EXTENSION) return;
+  setupEvidenceCheck();
   byId('recording_control').hidden = false;
   try {
     const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null');
     if (typeof stored?.folder === 'string') settings.folder = stored.folder;
     if (Number.isInteger(stored?.minutes)) settings.minutes = stored.minutes;
     settings.audio = stored?.audio === true;
+    settings.evidence = stored?.evidence === true;
     if (FORMATS.includes(stored?.format)) settings.format = stored.format;
     for (const key of ['keepDays', 'keepGigabytes'] as const) if (Number.isInteger(stored?.[key]) && stored[key] > 0) settings[key] = stored[key];
     if (Number.isInteger(stored?.eventSeconds) && stored.eventSeconds >= 5) settings.eventSeconds = stored.eventSeconds;
@@ -220,6 +234,7 @@ export function setupRecording(): void {
   byId('recording_folder').value = settings.folder;
   byId('recording_minutes').value = String(settings.minutes);
   byId('recording_audio').checked = settings.audio;
+  byId('recording_evidence').checked = settings.evidence;
   byId('recording_keep_days').value = settings.keepDays === 0 ? '' : String(settings.keepDays);
   byId('recording_keep_gigabytes').value = settings.keepGigabytes === 0 ? '' : String(settings.keepGigabytes);
   byId('recording_scheduled').checked = settings.schedule !== null;
@@ -229,6 +244,7 @@ export function setupRecording(): void {
   byId('recording_on_event').checked = settings.eventSeconds > 0;
   byId('recording_event_seconds').value = String(settings.eventSeconds || 30);
   byId('recording_on_event').addEventListener('change', render);
+  subscribePlayerEvent('timestamp', (event) => { if (session?.player === event.target) session?.recording.noteTime(event.detail?.timestamp); });
   subscribePlayerEvent('meta', (event) => { if (session?.player === event.target) session?.recording.noteMetadata(event.detail?.xml); });
   renderDays();
   byId('recording_start').addEventListener('click', start);

@@ -9,6 +9,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.2 | 2026-12-31 | Youngho Kim | Several cameras. |
 | 1.3 | 2026-12-31 | Youngho Kim | Set times; the list of made recordings. |
 | 1.4 | 2026-12-31 | Youngho Kim | Events. |
+| 1.5 | 2026-12-31 | Youngho Kim | Evidence files. |
 
 ```mermaid
 flowchart LR
@@ -29,6 +30,8 @@ flowchart LR
 | `src/shared-v2/modules/recording/cameraRecording.ts` | One camera: player, `Recorder`, storage in the host | player only |
 | `src/shared-v2/modules/recording/multiViewRecording.ts` | Every camera of the multi-camera view | yes |
 | `src/shared-v2/modules/recording/recordingControl.ts` | The controls in the Tools tab | yes |
+| `src/shared-v2/modules/recording/evidence.ts`, `sha256.ts`, `evidenceControl.ts` | Checks a recording against its evidence file | the last one |
+| `src/chrome-extension/native-host/recordingEvidence.ts` | Checksums, signature and key | – |
 | `src/chrome-extension/native-host/recordingFiles.ts` | Opens, appends, finishes | – |
 
 ## From the player
@@ -93,6 +96,16 @@ each have a host process of their own while they record (`NativeHttp`), which en
 - The init segment that the player repeats does not empty it; another one does (`Recorder.isKnownInit()`).
 - `EventWatch` does not use the popups' `OnvifEventEdgeTracker`: that one leaves events out for 5 s, and does not tell when a state ends.
 - The metadata comes over `playerEventHub.ts` for the selected player, and over `setupTilePlayer()` for a tile.
+
+## Evidence files
+
+- **Why signed:** a checksum beside the video proves nothing, since whoever changes one can change the other. The key is `recording-key.pem` in the host's data folder; the command `recordingKey`
+  gives only the public part.
+- The host makes the checksums from the finished file on the disk, after the start of the MP4 was written over, and not from what the page sent.
+- The signature is over the text of `JSON.stringify(signed)`, in the P1363 form that `crypto.subtle` checks.
+- `sha256.ts` exists because `crypto.subtle.digest()` wants the whole file in memory. Measured in Node.js: about 110 MB/s.
+- `recordingClose` answers with `evidenceError` and no error: the recording is complete at that point, and an unattended one must not end for this.
+- `cleanUpRecordings()` takes an evidence file only when its signature is this PC's and it names the recording.
 
 ## Which files may be deleted
 

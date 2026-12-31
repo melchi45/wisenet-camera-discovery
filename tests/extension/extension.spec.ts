@@ -859,6 +859,31 @@ test('TC-EXT-16: recording goes to files through the native host', async () => {
   await page.locator('#recording_format').selectOption('mp4');
   await page.locator('#recording_folder').fill(folder);
 
+  // An evidence file, and its check in the page.
+  const proof = path.join(path.dirname(folder), 'proof');
+  await page.locator('#recording_folder').fill(proof);
+  await page.locator('#recording_evidence').check();
+  await page.locator('#recording_start').click();
+  await feed(0, 3);
+  await expect(stateLine).toContainText('00:00:03');
+  await page.locator('#recording_stop').click();
+  await expect(stateLine).toHaveText('Saved files: 1 · 1.5 MB');
+  const pair = fs.readdirSync(proof).sort().map((one) => path.join(proof, one));
+  expect(pair.map((one) => path.extname(one))).toEqual(['.mp4', '.json']);
+  const checked = page.locator('#evidence_state');
+  await page.locator('#evidence_files').setInputFiles(pair);
+  await expect(checked).toContainText(`Unchanged: ${path.basename(pair[0])}`);
+  await expect(checked).toContainText(/Signed on this PC, .* · key [0-9A-F]{4} /);
+  await expect(checked).toContainText('Address: 10.1.2.3 · Channel: ');
+  const video = fs.readFileSync(pair[0]);
+  video[video.length - 1] ^= 1;
+  fs.writeFileSync(pair[0], video);
+  await page.locator('#evidence_files').setInputFiles(pair);
+  await expect(checked).toContainText(`Changed since it was recorded: ${path.basename(pair[0])}`);
+  await page.locator('#evidence_files').setInputFiles(pair[0]);
+  await expect(checked).toHaveText('Choose the recording and its .evidence.json file together');
+  await page.locator('#recording_evidence').uncheck();
+
   // Only at set times: nothing is saved before, and a file begins when the time comes. Settings survive a new window.
   const later = path.join(path.dirname(folder), 'later');
   await page.locator('#recording_folder').fill(later);

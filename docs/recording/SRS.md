@@ -11,6 +11,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.4 | 2026-12-31 | Youngho Kim | FR-1: known limit with MJPEG. |
 | 1.5 | 2026-12-31 | Youngho Kim | FR-7, FR-8: set times, deleting old recordings. Phase 3 is complete. |
 | 1.6 | 2026-12-31 | Youngho Kim | FR-9: only on events. |
+| 1.7 | 2026-12-31 | Youngho Kim | FR-10: evidence files (ROADMAP F31). |
 
 ## FR-1: Record
 
@@ -91,6 +92,19 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
   that was on before Record was pressed does not count.
 - Another event meanwhile makes the same file longer. A file's name has the time of the event, not of the seconds before it.
 - In the multi-camera view each camera follows its own events.
+
+## FR-10: Evidence files
+
+- **Evidence file**, off at first: each finished recording gets `<name>.evidence.json`, beside an MP4 file and in the folder of MPEG-DASH. It has the size and SHA-256 of every file of the
+  recording, and what is known about it: address, channel, name, model, serial number, MAC, firmware, start and end by the PC's clock, the camera's time of the last picture, seconds,
+  format, whether with sound, and the program's version. In the multi-camera view model, serial number and firmware are not known.
+- It is signed with a key that is made on this PC once and never leaves the native host (ECDSA P-256).
+- **Check a recording…** in the Tools tab: choose the recording and its evidence file together. The line says whether every file is unchanged, which one was changed or is missing, whether the
+  evidence file itself was changed, and whether this PC signed it; else it shows the key's fingerprint, to be compared with the PC that recorded. Files are read in the page and sent nowhere.
+- A recording that was cut off (power cut, closed window) has none. When it cannot be written, the recording stays and goes on, and the line says why.
+- **What it does not prove:** that the picture is true, or that the PC's clock was right. Whoever controls the PC that recorded can sign something else. It shows that a file is the one that
+  this PC recorded. Whether a court accepts it is not for this program to say.
+- FR-8 deletes an evidence file together with its recording.
 
 ## Later phases
 

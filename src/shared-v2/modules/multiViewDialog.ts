@@ -13,7 +13,7 @@ import { setupDialog, type DialogController } from './dialog';
 import { checkUserAccount, createEl } from './helpers';
 import { chosenCameras, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickFullProfile, pickTileProfile, rememberChoice, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
 import { setupTilePlayer } from './playerEvents';
-import { isRecordingView, noteTileMetadata, recordTile, releaseTile, setupMultiViewRecording, stopRecordingView, wantsLargePicture } from './recording/multiViewRecording';
+import { isRecordingView, noteTileMetadata, noteTileTime, recordTile, releaseTile, setupMultiViewRecording, stopRecordingView, wantsLargePicture } from './recording/multiViewRecording';
 import { savedAccounts } from './savedAccounts';
 import { loginToDevice } from './sunapiLogin';
 import { attachSunapiClient } from './playerSunapiClient';
@@ -81,6 +81,10 @@ class Tile {
 
   get name(): string {
     return this.source.caption;
+  }
+
+  get macAddress(): string {
+    return this.source.mac;
   }
 
   private show(phase: 'connecting' | 'playing' | 'refused' | 'failed', key?: MessageKey): void {
@@ -178,7 +182,8 @@ class Tile {
         },
         // Comes with each picture. PLAYING alone is only the answer to RTSP PLAY,
         // which a device without video (an I/O box) gives too.
-        timestamp: () => {
+        timestamp: (event) => {
+          noteTileTime(this, event.detail?.timestamp);
           if (run !== this.run || !streaming || this.element.dataset.phase === 'playing') return;
           clearTimeout(this.timer);
           this.show('playing');

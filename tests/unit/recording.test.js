@@ -1,6 +1,6 @@
 'use strict';
 
-// docs/recording/TC.md REC-1 to REC-9 (src/shared-v2/modules/recording/, native-host/recordingFiles.ts).
+// docs/recording/TC.md REC-1 to REC-10 (src/shared-v2/modules/recording/, native-host/recordingFiles.ts).
 
 require('./temp-home'); // the list of made recordings
 const test = require('node:test');
@@ -443,4 +443,69 @@ test('REC-9: the seconds before an event', () => {
   const big = { ...sample(true), data: new Uint8Array(30 * 1024 ** 2) };
   for (let i = 0; i < 4; i++) buffer.add(video(i * 400, big));
   assert.strictEqual(buffer.take().length, 2); // 64 MB at most
+});
+
+// ---- Evidence files ----
+const crypto = require('node:crypto');
+const { Sha256 } = load('shared-v2/modules/recording/sha256.ts');
+const evidence = load('shared-v2/modules/recording/evidence.ts');
+
+test('REC-10: SHA-256 in pieces is the same as in one', () => {
+  for (const length of [0, 1, 55, 56, 63, 64, 65, 119, 120, 1000, 100003]) {
+    const data = crypto.randomBytes(length);
+    const hash = new Sha256();
+    for (let at = 0, step = 1; at < length; at += step, step = (step * 7) % 1000 + 1) hash.update(data.subarray(at, at + step));
+    assert.strictEqual(hash.digest(), crypto.createHash('sha256').update(data).digest('hex'), String(length));
+  }
+});
+
+test('REC-10: an evidence file tells whether a recording was changed', async () => {
+  const host = require(HOST_FILES);
+  const { evidenceKey } = require(path.join(path.dirname(HOST_FILES), 'recordingEvidence.js'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wisenet-rec-'));
+  const fileOf = (...names) => new File([fs.readFileSync(path.join(root, ...names))], names.at(-1));
+  const check = (json, files) => evidence.checkEvidence(json, files, () => {});
+  const results = ({ isSigned, files }) => [isSigned, ...files.map(({ result }) => result)];
+  try {
+    const { id } = await host.openRecording(root, 'cam.mp4');
+    await host.writeRecording(id, Buffer.alloc(9 * 1024 ** 2, 7).toString('base64')); // more than one piece
+    assert.deepStrictEqual(await host.closeRecording(id, Buffer.from('J').toString('base64'), 0, { model: 'PNM-1', seconds: 1.23456, sound: false, password: 'x', address: 5 }), {});
+    const json = evidence.parseEvidence(fs.readFileSync(path.join(root, 'cam.mp4.evidence.json'), 'utf8'));
+    assert.deepStrictEqual(json.signed.details, { model: 'PNM-1', seconds: 1.235, sound: false }); // only what is known
+    assert.strictEqual(json.publicKey, evidenceKey());
+    assert.match(await evidence.fingerprintOf(json.publicKey), /^([0-9A-F]{4} ){3}[0-9A-F]{4}$/);
+    const video = fileOf('cam.mp4');
+    assert.deepStrictEqual(results(await check(json, [video])), [true, 'same']);
+    const bytes = fs.readFileSync(path.join(root, 'cam.mp4'));
+    bytes[8 * 1024 ** 2 + 5] ^= 1;
+    assert.deepStrictEqual(results(await check(json, [new File([bytes], 'cam.mp4')])), [true, 'changed']);
+    assert.deepStrictEqual(results(await check(json, [new File([bytes.subarray(1)], 'cam.mp4')])), [true, 'changed']);
+    assert.deepStrictEqual(results(await check(json, [])), [true, 'missing']);
+    // Whoever changes the video cannot make the evidence file fit without the key.
+    const forged = structuredClone(json);
+    forged.signed.files[0].sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+    assert.deepStrictEqual(results(await check(forged, [new File([bytes], 'cam.mp4')])), [false, 'same']);
+    assert.strictEqual((await check({ ...json, publicKey: 'AAAA' }, [video])).isSigned, false);
+    for (const bad of ['', 'x', '{}', JSON.stringify({ ...json, version: 2 }), JSON.stringify({ ...json, signed: { ...json.signed, files: [] } })]) assert.strictEqual(evidence.parseEvidence(bad), null);
+
+    // MPEG-DASH: one evidence file, in the folder. Without details there is none.
+    const dash = await host.openRecordingFolder(root, 'dash');
+    for (const name of ['video-init.mp4', 'video-00001.m4s', 'manifest.mpd']) await host.writeRecordingFile(dash.id, name, Buffer.from(name).toString('base64'), false);
+    assert.deepStrictEqual(await host.closeRecordingFolder(dash.id, {}), {});
+    const dashJson = evidence.parseEvidence(fs.readFileSync(path.join(root, 'dash', 'dash.evidence.json'), 'utf8'));
+    assert.deepStrictEqual(results(await check(dashJson, fs.readdirSync(path.join(root, 'dash')).map((name) => fileOf('dash', name)))), [true, 'same', 'same', 'same']);
+    const plain = await host.openRecording(root, 'plain.mp4');
+    assert.deepStrictEqual(await host.closeRecording(plain.id, '', 0), {});
+
+    // An existing file stays; the recording is there all the same.
+    const taken = await host.openRecording(root, 'taken.mp4');
+    fs.writeFileSync(path.join(root, 'taken.mp4.evidence.json'), 'mine');
+    assert.match((await host.closeRecording(taken.id, '', 0, {})).evidenceError, /EEXIST/);
+
+    // Cleaning up takes our evidence files too, and not that one.
+    assert.strictEqual((await host.cleanUpRecordings(root, 1, 0, Date.now() + 3 * 86400000)).deleted, 4);
+    assert.deepStrictEqual(fs.readdirSync(root), ['taken.mp4.evidence.json']);
+  } finally {
+    fs.rmSync(root, { recursive: true });
+  }
 });

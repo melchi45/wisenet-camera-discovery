@@ -719,6 +719,10 @@
                       <label for="recording_audio" data-i18n="recording.audio">With sound</label>
                     </div>
                     <div class="field">
+                      <input type="checkbox" id="recording_evidence">
+                      <label for="recording_evidence" data-i18n="evidence.write" title="Beside each recording a small file with its checksum, camera and times, signed with a key of this PC" data-i18n-title="evidence.writeTitle">Evidence file</label>
+                    </div>
+                    <div class="field">
                       <label for="recording_keep_days" class="switch" data-i18n="recording.keepDays">Delete after days:</label>
                       <input type="number" id="recording_keep_days" min="1" placeholder="–">
                     </div>
@@ -756,9 +760,14 @@
                       <button type="button" id="recording_start" data-i18n="recording.start">Record</button>
                       <button type="button" id="recording_stop" data-i18n="player.stop" disabled>Stop</button>
                     </div>
+                    <div class="field">
+                      <button type="button" id="evidence_check" title="Choose the evidence file together with its recording" data-i18n="evidence.check" data-i18n-title="evidence.checkTitle">Check a recording…</button>
+                      <input type="file" id="evidence_files" multiple hidden>
+                    </div>
                   </div>
                   <p id="recording_dash_hint" class="analysis-hint" data-i18n="recording.dashHint" hidden>MPEG-DASH makes a folder with many small files and manifest.mpd, for playing from a web server. To watch on this PC, choose MP4.</p>
                   <div id="recording_state" class="analysis-state"></div>
+                  <div id="evidence_state" role="status"></div>
                   <div id="recording_cleaned" class="analysis-hint" role="status"></div>
                   <p class="analysis-hint" data-i18n="recording.hint">Saves the live video that plays as MP4 files, just as the camera sends it. Sound is off at first: the law can forbid recording it.</p>
                 </div>

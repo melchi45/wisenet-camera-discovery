@@ -4,7 +4,7 @@
 import { onLocaleChanged, t, translateElement } from '../../../component/i18n/i18n';
 import { NativeHttp } from '../nativeHttp';
 import { CameraRecording, canRecord } from './cameraRecording';
-import { megabytes, nextText, offerRecordingFolder, readRecordingSettings, reasonOf, startCleanUp, timeText } from './recordingControl';
+import { megabytes, evidenceText, nextText, offerRecordingFolder, readRecordingSettings, reasonOf, startCleanUp, timeText } from './recordingControl';
 
 declare var IS_EXTENSION: boolean;
 
@@ -14,6 +14,7 @@ const LARGE_KEY = 'wisenet-multi-view-record-large';
 export interface RecordedTile {
   readonly element: HTMLElement;
   readonly name: string;
+  readonly macAddress: string;
   readonly player: any;
   /** Starts the stream when it has failed. */
   retry(): void;
@@ -76,6 +77,8 @@ export function releaseTile(tile: RecordedTile): void {
   session?.recordings.get(tile)?.detach();
 }
 
+export const noteTileTime = (tile: RecordedTile, timestamp: unknown): void => session?.recordings.get(tile)?.noteTime(timestamp);
+
 /** Metadata of a tile's camera, with its events. */
 export function noteTileMetadata(tile: RecordedTile, xml: unknown): void {
   session?.recordings.get(tile)?.noteMetadata(xml);
@@ -101,7 +104,7 @@ async function start(): Promise<void> {
   const http = new NativeHttp(); // one process for all of them, for as long as the recording
   const recordings = new Map<RecordedTile, CameraRecording>();
   session = { http, folder: settings.folder, since: performance.now(), recordings, isLarge: byId('multi_view_record_large').checked, endCleanUp: startCleanUp(http, settings) };
-  tiles.forEach((tile) => recordings.set(tile, new CameraRecording(http, settings, render, () => {
+  tiles.forEach((tile) => recordings.set(tile, new CameraRecording(http, settings, () => ({ name: tile.name, macAddress: tile.macAddress }), render, () => {
     // The others go on, unless it was the last one.
     if ([...recordings.values()].every(({ recorder }) => recorder.failure !== null)) void stopRecordingView();
     else render();
@@ -138,7 +141,8 @@ export async function stopRecordingView(isClosing = false): Promise<void> {
   const files = all.reduce((sum, { recorder }) => sum + recorder.files, 0);
   const bytes = all.reduce((sum, { recorder }) => sum + recorder.bytes, 0);
   const failed = all.find(({ recorder }) => recorder.failure !== null);
-  outcome = () => t('recording.saved', { count: files, size: megabytes(bytes) }) + (failed === undefined ? '' : ` · ${failed.name}: ${reasonOf(failed.recorder.failure!)}`);
+  outcome = () => t('recording.saved', { count: files, size: megabytes(bytes) }) + (failed === undefined ? '' : ` · ${failed.name}: ${reasonOf(failed.recorder.failure!)}`)
+    + evidenceText(all.find(({ recorder }) => recorder.evidenceError !== null)?.recorder.evidenceError ?? null);
   render();
 }
 

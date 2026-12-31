@@ -860,3 +860,11 @@ ROADMAP F41, [docs/recording/](../recording/DESIGN.md) FR-9, TC-EXT-16.
 
 - The player tells its init segment again for a new session, though nothing changed. Emptying the buffer for it lost the seconds before the event; the file then began with the event.
 - `OnvifEventEdgeTracker` (popups) is no source for "is it going on": it has a 5 s pause per event and drops the "off".
+
+## Evidence files: signed, and in the folder for MPEG-DASH (2026-12-31)
+
+ROADMAP F31, [docs/recording/](../recording/DESIGN.md) FR-10.
+
+- A checksum alone does not show tampering, so it is signed. The key stays on the PC: another PC can only show the key's fingerprint, which has to be compared.
+- For MPEG-DASH the file is inside the folder: a file dialog cannot choose files from two folders at once.
+- `crypto.subtle` checks ECDSA only in the P1363 form; Node.js signs in DER unless `dsaEncoding` says otherwise.
