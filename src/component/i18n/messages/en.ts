@@ -567,6 +567,12 @@ export const en = {
   // Recording as MPEG-DASH (docs/recording/)
   'recording.format': 'Format:',
   'recording.dashHint': 'MPEG-DASH makes a folder with many small files and manifest.mpd, for playing from a web server. To watch on this PC, choose MP4.',
+
+  // Recording in the multi-camera view (docs/recording/ FR-6)
+  'multi.recordTitle': 'Record these cameras, with the folder and the other settings of the Tools tab. Closing this window ends it.',
+  'multi.recordLarge': 'Large picture',
+  'multi.recordLargeTitle': 'Otherwise the small picture that shows here is recorded',
+  'multi.recording': 'Recording {count} of {total} · {time} · {size} MB · {folder}',
 } as const;
 
 export type MessageKey = keyof typeof en;

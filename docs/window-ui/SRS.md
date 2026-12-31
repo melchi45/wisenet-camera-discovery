@@ -199,6 +199,7 @@
 | 3.55 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_control`, recording (extension only), specified in [`docs/recording/`](../recording/SRS.md). |
 | 3.56 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_format` and `#recording_dash_hint`, MPEG-DASH ([`docs/recording/`](../recording/SRS.md) FR-5). |
 | 3.57 | 2026-12-31 | Youngho Kim | FR-5.5: layouts 1×1, 2×2 and 3×3 in the bar of the channel grid (ROADMAP F42). |
+| 3.58 | 2026-12-31 | Youngho Kim | FR-2.18: Record in the multi-camera view (extension only), specified in [`docs/recording/`](../recording/SRS.md) FR-6. |
 
 ## Conventions
 
@@ -429,6 +430,8 @@
   - Without a user name or password, and without a saved account in the list, it does not open; the connection card names the field (FR-4.12.5).
   - Opening it ends a camera tour. The page's own player, connection card and recent devices are not touched: a stream that
     plays there goes on. Closing the dialog closes every tile's stream and login.
+  - **Record** (v3.58, extension only): [`docs/recording/`](../recording/SRS.md) FR-6. While it records, page, choice and layout are locked, and a
+    tile that failed is tried again every 30 s, but not after a refused login.
 - **FR-2.19** (v3.51, in the list since v3.53, extension only): **Other ONVIF devices** in the discovery list. ⚙️ → **Also search for cameras of
   other vendors (ONVIF)**, off by default (`chrome.storage.local` `onvifDiscovery`). Applies at once.
   - The native host asks by WS-Discovery (multicast `239.255.255.250:3702`, on every IPv4 network of the PC) when discovery starts, with each

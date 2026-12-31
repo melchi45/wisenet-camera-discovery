@@ -523,4 +523,9 @@ export const ja: Record<MessageKey, string> = {
 
   'recording.format': '形式:',
   'recording.dashHint': 'MPEG-DASH は、Web サーバーから再生するために、多数の小さなファイルと manifest.mpd を含むフォルダーを作成します。この PC で見る場合は MP4 を選んでください。',
+
+  'multi.recordTitle': 'ツールタブのフォルダーとその他の設定で、これらのカメラを録画します。このウィンドウを閉じると録画は終了します。',
+  'multi.recordLarge': '大きい映像',
+  'multi.recordLargeTitle': 'オフの場合は、ここに表示されている小さい映像を録画します',
+  'multi.recording': '録画中 {count}/{total} · {time} · {size} MB · {folder}',
 };

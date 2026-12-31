@@ -1,11 +1,12 @@
 # Recording: requirements
 
-ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player, as MP4 or MPEG-DASH. The rest is planned. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
+ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player, as MP4 or MPEG-DASH; of phase 3, several cameras at once. The rest is planned. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: FR-5, MPEG-DASH. |
+| 1.2 | 2026-12-31 | Youngho Kim | FR-6: the cameras of the multi-camera view. |
 
 ## FR-1: Record
 
@@ -46,8 +47,18 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 - The manifest is written again with each segment. After a power cut or a closed window the folder plays up to the last segment.
 - The folder is a finished recording for a player, also while it is written (`type="static"`): this is not live streaming.
 
+## FR-6: Several cameras
+
+- **Record** in the multi-camera view (2×2 / 3×3) records every camera that it shows, four or nine at most, each to files of its own, with the settings of the Tools
+  tab. Without a folder there, the one that the host offers is filled in and used. The line below the buttons shows the folder.
+- **Large picture**, off at first and remembered: the streams start again with the camera's largest picture. Otherwise the small one that shows is recorded.
+- A red dot marks each camera that is recorded now. The line tells how many of them, time and size.
+- Page, choice of cameras and layout are locked meanwhile, since a change would end streams.
+- **A camera without a stream is tried again every 30 s**, also one that was down when Record was pressed. Never after a refused login.
+- An error of one camera's files does not end the others. Stop, or closing the view, finishes all files; the streams go on after Stop.
+
 ## Later phases
 
-3. Several cameras, a schedule, days or GB to keep; with the window open.
+3. A schedule, days or GB to keep; with the window open.
 4. With the window closed: the native host connects by itself with the saved account.
 5. Start on an event or a rule of the video analysis.

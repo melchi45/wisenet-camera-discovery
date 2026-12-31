@@ -6,6 +6,7 @@ Requirements: [SRS.md](SRS.md).
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: MPEG-DASH. |
+| 1.2 | 2026-12-31 | Youngho Kim | Several cameras. |
 
 ```mermaid
 flowchart LR
@@ -21,6 +22,8 @@ flowchart LR
 | `src/shared-v2/modules/recording/mp4Writer.ts` | Samples to an MP4 file | no |
 | `src/shared-v2/modules/recording/dashWriter.ts` | Samples to MPEG-DASH files | no |
 | `src/shared-v2/modules/recording/recorder.ts` | Begins and ends files, the queue to the disk, file names | no |
+| `src/shared-v2/modules/recording/cameraRecording.ts` | One camera: player, `Recorder`, storage in the host | player only |
+| `src/shared-v2/modules/recording/multiViewRecording.ts` | Every camera of the multi-camera view | yes |
 | `src/shared-v2/modules/recording/recordingControl.ts` | The controls in the Tools tab | yes |
 | `src/chrome-extension/native-host/recordingFiles.ts` | Opens, appends, finishes | – |
 
@@ -58,10 +61,16 @@ ftyp | mdat (everything that was written, the pieces' own boxes too) | moov
 - It is written last, after the segments that it names, and over the old one, then cut to size.
 - `codecs` is read from the sample entry (RFC 6381); the profile from the SPS itself. Here the page has to know the codecs: H.264, H.265, AAC, Opus.
 
+## Several cameras
+
+- `multiViewDialog.ts` keeps the tiles and their streams; `multiViewRecording.ts` has a `CameraRecording` for each. A tile makes a new player whenever its stream starts
+  again, so a recording outlives its players: `recordTile()` before `play()`, `releaseTile()` before the player goes away, which finishes the file.
+- All of them share one host process; each `Recorder` has its own queue and its own limit of 128 MB waiting.
+
 ## The native host
 
-Commands `recordingFolder`, `recordingOpen`, `recordingWrite`, `recordingClose`; answers `recordingDone` or `recordingError`. Each recording has a host process
-of its own (`NativeHttp`), which ends with the window.
+Commands `recordingFolder`, `recordingOpen`, `recordingWrite`, `recordingClose`; answers `recordingDone` or `recordingError`. The Tools tab and the multi-camera view
+each have a host process of their own while they record (`NativeHttp`), which ends with the window.
 
 - **Why not the browser's own file access:** it writes to a copy and replaces the file on closing, so a power cut would lose all of it, and appending to a large
   file copies it each time. It also asks for the folder again after each start.

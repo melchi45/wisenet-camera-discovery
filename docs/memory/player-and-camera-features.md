@@ -838,3 +838,10 @@ ROADMAP F41, [docs/recording/](../recording/DESIGN.md).
 - **`codecs` comes from the SPS**, not from the `avcC`/`hvcC` fields: those are what the player was told, and `avc1.000000` makes every player refuse the video.
   Chrome also refuses an `avcC` whose own fields are 0, so a test that feeds `VideoTagPlayer` must pass `profileIdc` and `levelIdc`.
 - ffmpeg opens a local `.mpd` only by an absolute path; with a relative one it says "No such file or directory".
+
+## Recording several cameras: two gaps that only a test with a camera that is down showed (2026-12-31)
+
+ROADMAP F41, [docs/recording/](../recording/DESIGN.md) FR-6, TC-EXT-17.
+
+- The retry was first set only when a stream failed **during** the recording; a camera that had failed before Record was pressed was never tried. `start()` now calls `retry()`.
+- Closing the view while it recorded skipped the unlock, so the buttons stayed disabled the next time. `closed()` calls `lock(false)` itself.

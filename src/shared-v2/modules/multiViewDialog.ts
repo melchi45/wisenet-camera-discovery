@@ -11,8 +11,9 @@ import { stopCameraTour } from './cameraTourControl';
 import { noteSunapiInitFailed } from './connectionPanel';
 import { setupDialog, type DialogController } from './dialog';
 import { checkUserAccount, createEl } from './helpers';
-import { chosenCameras, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickTileProfile, rememberChoice, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
+import { chosenCameras, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickFullProfile, pickTileProfile, rememberChoice, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
 import { setupTilePlayer } from './playerEvents';
+import { isRecordingView, recordTile, releaseTile, setupMultiViewRecording, stopRecordingView, wantsLargePicture } from './recording/multiViewRecording';
 import { savedAccounts } from './savedAccounts';
 import { loginToDevice } from './sunapiLogin';
 import { attachSunapiClient } from './playerSunapiClient';
@@ -42,6 +43,8 @@ let first = 0;
 let perPage = TILE_COUNT;
 const LAYOUT_KEY = 'wisenet-multi-view-tiles';
 const CHOICE_KEY = 'wisenet-multi-view-cameras';
+/** While it records, a camera without a stream is tried again after this long. */
+const RETRY_MS = 30000;
 /** As in control-panel.css: one column there, and nine would be too much to scroll. */
 const narrow = window.matchMedia('(max-width: 600px)');
 /** The logins since the dialog was opened, by camera address: a tile that comes
@@ -50,6 +53,8 @@ let logins = new Map<string, LoginTurns>();
 
 class Tile {
   readonly element = createEl('div', { class: 'multi-view-tile' });
+  /** null without a stream. */
+  player: any = null;
   private readonly video = createEl('div', { class: 'multi-view-video' });
   private readonly message = createEl('span', {});
   private readonly again = createEl('button', { type: 'button' });
@@ -72,6 +77,10 @@ class Tile {
     this.again.addEventListener('click', () => { void this.start(); });
     status.append(this.message, this.again);
     this.element.append(this.video, status, caption);
+  }
+
+  get name(): string {
+    return this.source.caption;
   }
 
   private show(phase: 'connecting' | 'playing' | 'refused' | 'failed', key?: MessageKey): void {
@@ -97,11 +106,19 @@ class Tile {
       if (this.usesSaved) void savedAccounts.loginFailed(this.source.mac, refusal);
     }
     this.show(isRefused ? 'refused' : 'failed', key);
+    // Nobody may be there to press Try again. Never after a refused login.
+    if (!isRefused && isRecordingView()) this.timer = setTimeout(() => { if (isRecordingView()) this.retry(); }, RETRY_MS);
+  }
+
+  retry(): void {
+    if (this.element.dataset.phase === 'failed') void this.start();
   }
 
   stop(): void {
     this.run += 1;
     clearTimeout(this.timer);
+    releaseTile(this);
+    this.player = null;
     this.video.replaceChildren(); // the player closes its stream when it is removed
     this.native?.close();
     this.native = null;
@@ -142,7 +159,7 @@ class Tile {
       // Not every user may read the profiles; the player's usual one is tried then.
       const profiles = (await manager.getVideoProfile().catch(() => []))?.find((entry: any) => Number(entry.Channel) === 0)?.Profiles ?? [];
       if (run !== this.run) return;
-      const profile = String(pickTileProfile(profiles)?.Name ?? 'H.264');
+      const profile = String((wantsLargePicture() ? pickFullProfile(profiles, '') : pickTileProfile(profiles))?.Name ?? 'H.264');
 
       const player: any = document.createElement('rtsp-over-websocket');
       const byNumber = !isNaN(parseInt(profile, 10)); // as changeprofile()
@@ -173,6 +190,8 @@ class Tile {
       player.android = attributes?.IsAndroid === true;
       player.transportFactory = viaHost ? createNativeTransportFactory() : undefined;
       attachSunapiClient(player, manager.getSunapiClient());
+      this.player = player;
+      recordTile(this);
       player.play();
     } catch (error) {
       if (run !== this.run) return;
@@ -276,6 +295,7 @@ const layoutSelect = (): HTMLSelectElement => document.getElementById('multi_vie
 
 /** The cameras that are on the new page too go on without another login. */
 function applyLayout(): void {
+  if (isRecordingView()) return; // after it
   const wanted = narrow.matches ? TILE_COUNT : Number(layoutSelect().value);
   if (wanted === perPage) return;
   perPage = wanted;
@@ -307,12 +327,21 @@ function openCameras(all: TileSource[]): void {
   show(all);
 }
 
+/** Another page, choice or layout would end the streams that are recorded. */
+function lock(locked: boolean): void {
+  if (locked) openChooser(false);
+  document.getElementById('multi_view_changes')!.toggleAttribute('disabled', locked);
+  if (!locked) applyLayout();
+}
+
 function closed(): void {
+  void stopRecordingView(true);
   tiles.forEach((tile) => tile.stop());
   tiles = [];
   sources = [];
   listedSources = [];
   openChooser(false);
+  lock(false);
   login = { ...login, password: '' };
   document.getElementById('multi_view_grid')!.replaceChildren();
 }
@@ -337,6 +366,7 @@ export function setupMultiView(listed: () => Row[], targetOf: (row: Row) => Conn
     event.preventDefault();
     showChosen();
   });
+  setupMultiViewRecording({ tiles: () => tiles, restart: () => tiles.forEach((tile) => { void tile.start(); }), lock });
   const layout = layoutSelect();
   let stored: string | null = null;
   try { stored = localStorage.getItem(LAYOUT_KEY); } catch { /* storage blocked */ }

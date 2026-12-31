@@ -525,4 +525,9 @@ export const ko: Record<MessageKey, string> = {
 
   'recording.format': '형식:',
   'recording.dashHint': 'MPEG-DASH는 웹 서버에서 재생할 수 있도록 작은 파일 여러 개와 manifest.mpd가 든 폴더를 만듭니다. 이 PC에서 보려면 MP4를 선택하세요.',
+
+  'multi.recordTitle': '도구 탭의 폴더와 나머지 설정으로 이 카메라들을 녹화합니다. 이 창을 닫으면 녹화가 끝납니다.',
+  'multi.recordLarge': '큰 영상',
+  'multi.recordLargeTitle': '끄면 여기에 보이는 작은 영상을 녹화합니다',
+  'multi.recording': '녹화 중 {count}/{total} · {time} · {size} MB · {folder}',
 };

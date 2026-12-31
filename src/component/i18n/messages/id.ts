@@ -523,4 +523,9 @@ export const id: Record<MessageKey, string> = {
 
   'recording.format': 'Format:',
   'recording.dashHint': 'MPEG-DASH membuat folder berisi banyak file kecil dan manifest.mpd, untuk diputar dari server web. Untuk menonton di PC ini, pilih MP4.',
+
+  'multi.recordTitle': 'Rekam kamera-kamera ini dengan folder dan pengaturan lain di tab Alat. Menutup jendela ini mengakhiri perekaman.',
+  'multi.recordLarge': 'Gambar besar',
+  'multi.recordLargeTitle': 'Jika tidak, gambar kecil yang tampil di sini yang direkam',
+  'multi.recording': 'Merekam {count} dari {total} · {time} · {size} MB · {folder}',
 };

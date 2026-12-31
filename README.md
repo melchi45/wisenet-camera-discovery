@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.17\native-host
+cd C:\WisenetIPInstaller\1.5.18\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.17/native-host
+cd ~/WisenetIPInstaller/1.5.18/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.17\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.18\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -264,6 +264,11 @@ Notes:
 
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
+
+### v1.5.18 (2026-12-31)
+
+- **Record several cameras at once** (ROADMAP F41, [PR #168](https://github.com/melchi45/wisenet-camera-discovery/pull/168), extension only): **Record** in the 2×2 / 3×3 view saves every camera that it shows to files of its own, with the folder and the settings of the
+  **Tools** tab. **Large picture** records the camera's largest picture and not the small one on the screen. A camera that is down is tried again every 30 s. Closing the view ends it. Not tested with real cameras yet.
 
 ### v1.5.17 (2026-12-31)
 
@@ -536,6 +541,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.18 | 2026-12-31 | **Record several cameras at once** from the 2×2 / 3×3 view ([PR #168](https://github.com/melchi45/wisenet-camera-discovery/pull/168)). Details above |
 | v1.5.17 | 2026-12-31 | **Recording to MP4** of the live video ([PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163)), or MPEG-DASH ([PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)); 1×1, 2×2 and 3×3 for the channels of one camera ([PR #167](https://github.com/melchi45/wisenet-camera-discovery/pull/167)). Details above |
 | v1.5.16 | 2026-12-31 | **Zones and lines in the video analysis**: enters, stays, too many, crosses ([PR #162](https://github.com/melchi45/wisenet-camera-discovery/pull/162)). Details above |
 | v1.5.15 | 2026-12-31 | **Video analysis**: boxes and counts of people and vehicles in the video that plays (PR #161). Cameras of other vendors (ONVIF) are in the discovery list, with a badge; nothing signs in to them (PR #159). Details above |
@@ -575,7 +581,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.17 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.18 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -641,7 +647,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F38](ROADMAP.md#f38-multi-channel-playback) | Feature | Monitoring | Multi-channel playback: the channels of one device together, with one set of controls | Playback in sync: needs a multi-channel device with recordings; NVR | 🔶 Live done, v1.5.4 ([PR #109](https://github.com/melchi45/wisenet-camera-discovery/pull/109)); Playback proposed |
 | [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login | 🔶 Tool `list_changes` and MCP events done, v1.5.4 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); changes from while nothing was watching, v1.5.6 ([PR #128](https://github.com/melchi45/wisenet-camera-discovery/pull/128)); desktop notification, v1.5.6 ([PR #129](https://github.com/melchi45/wisenet-camera-discovery/pull/129)); rest proposed |
 | [F40](ROADMAP.md#f40-video-analysis) | Feature | Monitoring | Video analysis on the PC: people, vehicles, zones, lines, rules ([requirements](docs/video-analysis/SRS.md), [design](docs/video-analysis/DESIGN.md)) | A camera with AI analytics for phase 3 | 🔶 Boxes and counts (v1.5.15), zones and rules (v1.5.16, [PR #162](https://github.com/melchi45/wisenet-camera-discovery/pull/162)) done ([PR #161](https://github.com/melchi45/wisenet-camera-discovery/pull/161)) |
-| [F41](ROADMAP.md#f41-recording-to-mp4-or-mpeg-dash) | Feature | Monitoring | Recording video and audio of chosen cameras to a folder, as MP4 or MPEG-DASH ([requirements](docs/recording/SRS.md)) | Recording with the window closed | 🔶 MP4 ([PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163)) and MPEG-DASH ([PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)) of the live video done, v1.5.17 |
+| [F41](ROADMAP.md#f41-recording-to-mp4-or-mpeg-dash) | Feature | Monitoring | Recording video and audio of chosen cameras to a folder, as MP4 or MPEG-DASH ([requirements](docs/recording/SRS.md)) | Recording with the window closed | 🔶 MP4 ([PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163)) and MPEG-DASH ([PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)) of the live video done, v1.5.17; several cameras at once, v1.5.18 ([PR #168](https://github.com/melchi45/wisenet-camera-discovery/pull/168)) |
 | [F42](ROADMAP.md#f42-layout-buttons-for-the-channel-grid) | Feature | Monitoring | Layout buttons at the video while Several channels plays: 1×1, 2×2, 3×3 | 1×2, 2×1, one large with small ones | ✅ Done, v1.5.17 ([PR #167](https://github.com/melchi45/wisenet-camera-discovery/pull/167)); nine channels not tried with a real camera |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |

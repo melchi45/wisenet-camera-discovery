@@ -523,4 +523,9 @@ export const nl: Record<MessageKey, string> = {
 
   'recording.format': 'Indeling:',
   'recording.dashHint': 'MPEG-DASH maakt een map met veel kleine bestanden en manifest.mpd, om af te spelen vanaf een webserver. Kies MP4 om op deze pc te kijken.',
+
+  'multi.recordTitle': 'Deze camera\'s opnemen met de map en de andere instellingen van het tabblad Hulpmiddelen. Dit venster sluiten beëindigt de opname.',
+  'multi.recordLarge': 'Groot beeld',
+  'multi.recordLargeTitle': 'Anders wordt het kleine beeld opgenomen dat hier te zien is',
+  'multi.recording': 'Opname {count} van {total} · {time} · {size} MB · {folder}',
 };
