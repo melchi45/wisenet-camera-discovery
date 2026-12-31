@@ -23,9 +23,9 @@ unusable does not wait.
 |---|---|---|---|
 | **1. Recording complete** ✅ v1.5.20 | Save video and show later that it was not changed | F31 evidence files; F7 a range of Playback to a file | Events, set times, evidence files and a Playback range were not tried with a real camera |
 | **2. Watching several cameras** ✅ v1.5.21 | More from the views with several cameras | F42 the other layouts; F40 phase 4 (video analysis there); F12 alerts with the window closed | Not tried with real cameras |
-| **3. Seeing the state of a site** (now) | Read only, nothing is changed on a device | F13 status dashboard 🔶 (uptime and recording now left); F16 NVR channels 🔶 (check with a real NVR); F25 bandwidth per stream ✅; F26 services and firmware; F14 NTP state; F5 and F38 Playback of several cameras or channels (from stage 2) | Device; an NVR for F16; for F38 a device with several channels and recordings |
-| **4. Setting up devices** | Changes settings, each behind one confirmation flow | F1 network setup, first, as the others use its flow; F14 set the time; F23 video settings; F21 wizard; F18 backup and restore; F24 firmware; F27 certificates | A test camera that may be reconfigured |
-| **5. Camera functions and AI** | What only some models can do | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI) | A PTZ camera, a motorized lens, a camera with AI analytics |
+| **3. Seeing the state of a site** ✅ v1.5.22 | Read only, nothing is changed on a device | F13 status dashboard; F16 channels of a recorder, Live; F25 bandwidth per stream; F14 clock and sync type (since v1.5.0) | Not tried with real devices, F16 not with a real recorder |
+| **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup, first, as the others use its flow; F14 set the time; F23 video settings; F21 wizard; F18 backup and restore; F24 firmware; F27 certificates | A test camera that may be reconfigured |
+| **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs | Decisions of the owner; a certificate for D1 |
 
 Without a stage, until it is decided whether they are wanted: F35 (desktop app) and F41 phase 4 (recording with the window closed). Both make the PC program into something else.
@@ -117,7 +117,7 @@ Left: a check with real cameras of the event names, of short events, and of acco
 
 ### F13. Device status dashboard
 
-Done, stage 3: **Device status** (window-ui SRS FR-2.21) reads storage, recording setup and clock of the devices with a saved account every few minutes and shows problems first.
+Done, v1.5.22: **Device status** (window-ui SRS FR-2.21) reads storage, recording setup and clock of the devices with a saved account every few minutes and shows problems first.
 
 Open: uptime, and whether a device is recording now. The SUNAPI calls are not confirmed (`system.cgi` `systemlog` works on the TID-A800 and PNM-C32083RVQ, `sdcardstatus` on the same two).
 Also the words that a broken storage tells: only `Active` was seen on a real device.
@@ -129,7 +129,7 @@ time or NTP (a settings change, so it needs F1's confirmation flow).
 
 ### F16. NVR channels in the discovery views
 
-Done, stage 3: a recorder's row opens to its channels, and a click plays one Live, also in the Star Topology (SRS FR-2.23). Play works for Device Type NVR, which it did not before.
+Done, v1.5.22: a recorder's row opens to its channels, and a click plays one Live, also in the Star Topology (SRS FR-2.23). Play works for Device Type NVR, which it did not before.
 
 **Open: a check with a real recorder** (answers, channel names, the RTSP address that the player makes), which channels have a camera, and Playback of its recordings.
 
@@ -170,7 +170,7 @@ firmware files come from, and recovery when an upgrade fails.
 
 Done in v1.5.1: **Test network** in the "Check devices" dialog (SRS FR-2.16) shows whether the HTTP, HTTPS and RTSP ports answer, and the time to connect.
 
-Done, stage 3: the bandwidth of each camera and channel, and of all together, in the views with several streams (SRS FR-2.22). Not compared with another measurement on a real camera yet.
+Done, v1.5.22: the bandwidth of each camera and channel, and of all together, in the views with several streams (SRS FR-2.22). Not compared with another measurement on a real camera yet.
 
 ### F26. Security check report
 
