@@ -25,11 +25,13 @@ unusable does not wait.
 | **2. Watching several cameras** ✅ v1.5.21 | More from the views with several cameras | F42 the other layouts; F40 phase 4 (video analysis there); F12 alerts with the window closed | Not tried with real cameras |
 | **3. Seeing the state of a site** ✅ v1.5.22 | Read only, nothing is changed on a device | F13 status dashboard; F16 channels of a recorder, Live; F25 bandwidth per stream; F14 clock and sync type (since v1.5.0) | Not tried with real devices, F16 not with a real recorder |
 | **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ merged, its confirmation is for the others too; F23 video settings ✅ merged; F21 wizard; F18 backup and restore ✅ merged for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
-| **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware |
+| **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs | Decisions of the owner; a certificate for D1 |
-| **7. Running a site** | Keeping many cameras right, day by day | F43 compatibility check, first, as its results help stages 2 to 5; F44 standard settings; F45 picture problems; F46 recorded files; F47 storage calculator; F48 outage history and reports | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
+| **7. Running a site** | Keeping many cameras right, day by day | F43 compatibility check, first, as its results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
+| **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse | Nothing to build them; recordings of real cameras to judge F49 and F50 |
 
-The numbers of the stages are not an order any more: 7 needs no device to be built, so it can come before 5 and 6, and while stage 4 waits for a test camera.
+The numbers of the stages are not an order any more: 7 and 8 need no device to be built, so they can come before 5 and 6, and while stage 4
+waits for a test camera.
 
 Without a stage, until it is decided whether they are wanted: F35 (desktop app) and F41 phase 4 (recording with the window closed). Both make the PC program into something else.
 
@@ -334,6 +336,38 @@ Days of recording that fit on a disk, or the disk that is needed, from the profi
 
 Keeps when a camera stopped and began to answer (F13, F39), and makes a weekly or monthly report: outages, availability, changed addresses. A gap in which nothing was watching is shown as such and not as an outage.
 Undecided: how long it is kept, and whether it watches with the window closed.
+
+### F49. Search for people and vehicles
+
+Keeps what the video analysis (F40) found while it recorded: camera, time, class, zone or line. "When was someone here yesterday afternoon" lists the times, and a click plays the recording there (F46). On the PC,
+without pictures of people in the index and without telling who someone is. Undecided: how long it is kept, and analyzing files that were recorded without it.
+
+### F50. Copies with people hidden
+
+Saves a part of a recording as a copy in which people are blurred, to pass it on. The original and its evidence file (F31) stay as they are, and the copy says that it was changed. **The analysis misses people**, so the user
+looks through the result and adds areas by hand before it is saved. Undecided: encoding on the PC (WebCodecs), speed, and what else is hidden, such as number plates.
+
+### F51. Floor plan
+
+Cameras placed on a picture of the building, colored by their state (F13); a click selects the camera and plays it. Kept with the saved devices, by MAC address, and exported with them. Undecided: several plans per site.
+
+### F52. Live of other ONVIF cameras
+
+Cameras of other vendors are found over ONVIF (F8) and have a link to their web page only. Sign in, read the profiles and the stream address (`GetProfiles`, `GetStreamUri`), and play. Undecided: the way for the video, since the
+player speaks RTSP over the camera's own WebSocket, which others do not have: the native host would have to relay RTSP.
+
+### F53. Installation checklist
+
+Per camera: view, focus, recording, time and network checked, by whom and when, with a note and the snapshot, in the installation report (F15). What the device check already knows is filled in. Undecided: own checklist items.
+
+### F54. Pixel density
+
+The user marks something of a known size in the picture, such as a door, and sees how many pixels a meter there has, and whether that is enough to detect, recognize or identify a person or to read a number plate.
+Undecided: which standard's limits, and lens distortion.
+
+### F55. Time-lapse
+
+A snapshot at set intervals, for days or months, and a short video of them. For building sites. Undecided: with the window closed, and how the video is made (WebCodecs).
 
 ## Maintenance
 
