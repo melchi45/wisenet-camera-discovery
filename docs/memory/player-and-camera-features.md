@@ -908,3 +908,17 @@ ROADMAP F14, SRS FR-2.24, TC-142, TC-EXT-20.
 - `Year` … `Second` are local time of the device, not UTC, and a device tells no offset, only two times.
 - The page has a global `form { display: flex; flex-direction: row }` (`window.css`): a form with a table in it needs `flex-direction: column`. The tests passed with the broken layout; a screenshot showed it.
 - Two dialogs on top of each other both closed with one Escape, as each listens on the document.
+
+## Changing video profiles: two projects, two ways to name a profile (2027-01-01)
+
+ROADMAP F23, SRS FR-2.25, TC-143.
+
+- For `videoprofile` `update` one public project sends `Channel=0&Profile=2&Bitrate=…`, the other `Channel.0.Profile.2.Bitrate=…`. The first is used, as the second also uses `Channel` and `Profile` for `add` and
+  `remove`. **If a real camera refuses every change, try the other form first.**
+- A SUNAPI error can come with HTTP 200 and a body `NG`. Nothing looks at that body: the setting is read again, and that decides.
+- A new codec can change the bitrate too, so all chosen values are sent, also those that are equal now.
+
+## A recording that said "Saved" and was not in its folder (2027-01-01)
+
+TC-EXT-18 failed once in CI: *Saved files: 1*, and an empty folder. The host's offer of a folder filled the field between the focus and the typing, so the path was `…/Videos/Wisenet/tmp/…`. TC-EXT-21 makes that order.
+**Never write into a text field from an answer that comes later without looking whether it has the focus**; that it is empty is not enough.

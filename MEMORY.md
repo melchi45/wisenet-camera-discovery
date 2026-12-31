@@ -239,3 +239,5 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Event alerts: polling, and an account that is refused (2026-12-31)](docs/memory/player-and-camera-features.md#event-alerts-polling-and-an-account-that-is-refused-2026-12-31)
 - [Recorded files that did not play: the player's decode clock ran slow (2026-12-31)](docs/memory/player-and-camera-features.md#recorded-files-that-did-not-play-the-players-decode-clock-ran-slow-2026-12-31)
 - [Setting the time of a device: what is known, and what is not (2027-01-01)](docs/memory/player-and-camera-features.md#setting-the-time-of-a-device-what-is-known-and-what-is-not-2027-01-01)
+- [Changing video profiles: two projects, two ways to name a profile (2027-01-01)](docs/memory/player-and-camera-features.md#changing-video-profiles-two-projects-two-ways-to-name-a-profile-2027-01-01)
+- [A recording that said "Saved" and was not in its folder (2027-01-01)](docs/memory/player-and-camera-features.md#a-recording-that-said-saved-and-was-not-in-its-folder-2027-01-01)

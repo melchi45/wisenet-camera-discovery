@@ -14,9 +14,12 @@ import { rememberDeviceDetails } from './installationReport';
 import { NativeHttp } from './nativeHttp';
 import { OldHostError, portsText, testNetwork, type NetworkResult } from './networkTest';
 import { bindRememberCheckbox, onSavedAccountsChanged, savedAccounts, type Account } from './savedAccounts';
+import { isRecorder } from './nvrChannels';
 import { isIpv4 } from './savedDevices';
+import { deviceUrl } from './settingsDialog';
 import { shrinkPicture } from './snapshot';
 import { openTimeSetting, setupTimeSetting, type TimeTarget } from './timeSettingDialog';
+import { openVideoSetting, setupVideoSetting, type VideoTarget } from './videoSettingDialog';
 
 declare var IS_EXTENSION: boolean;
 
@@ -172,6 +175,12 @@ function timeTargets(): TimeTarget[] {
       ? [{ target, account, clock: result.readings.clock.value }] : []));
 }
 
+/** FR-2.25: not recorders, whose profiles belong to the cameras behind them. */
+function videoTargets(): VideoTarget[] {
+  return entries.flatMap(({ checkbox, target, account, result }) => (
+    checkbox.checked && account !== undefined && result?.state === 'ok' && !isRecorder(undefined, result.readings.model) ? [{ target, account }] : []));
+}
+
 function renderControls(): void {
   renderHttpWarning();
   const selected = entries.filter((entry) => entry.checkbox.checked).length;
@@ -188,6 +197,7 @@ function renderControls(): void {
   button('device_check_start').disabled = run !== null || selected === 0;
   button('device_check_network').disabled = run !== null || selected === 0;
   button('device_check_time').disabled = run !== null || timeTargets().length === 0;
+  button('device_check_video').disabled = run !== null || videoTargets().length === 0;
   button('device_check_stop').disabled = run === null;
   button('device_check_export').disabled = run !== null || !entries.some(hasResult);
 }
@@ -205,11 +215,6 @@ function renderMessage(): void {
   document.getElementById('device_check_message')!.textContent = run !== null
     ? t('check.progress', { done: run.done, total: run.total })
     : [refused > 0 ? t('check.again', { count: refused }) : '', saveProblem].filter((text) => text !== '').join(' ');
-}
-
-export function deviceUrl(target: CheckTarget, uri: string): string {
-  const port = Number(target.port);
-  return `${target.protocol === 'https' ? 'https' : 'http'}://${target.ip}${port > 0 && port <= 65535 ? ':' + port : ''}${uri}`;
 }
 
 async function takeSnapshot(http: NativeHttp, target: CheckTarget, username: string, password: string): Promise<Snapshot> {
@@ -449,6 +454,8 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
     renderEntry(entry);
   });
   button('device_check_time').addEventListener('click', () => openTimeSetting(timeTargets()));
+  setupVideoSetting();
+  button('device_check_video').addEventListener('click', () => void openVideoSetting(videoTargets()));
   document.querySelectorAll('#device_check_table .column-sort').forEach((heading) => {
     heading.addEventListener('click', () => sortBy((heading.parentElement as HTMLTableCellElement).cellIndex));
   });

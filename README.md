@@ -271,6 +271,9 @@ Merged, for the next release. These change settings of devices, always after a c
 
 - **Set time** (ROADMAP F14, [PR #190](https://github.com/melchi45/wisenet-camera-discovery/pull/190), extension only): **Check devices**, select devices that accepted the login, **Set time…**. Sets NTP servers, or once the time of this PC, which switches NTP off.
   You see the present and the new setting of each device first, and nothing is sent before you confirm it. The devices are changed one after the other and asked afterwards whether it worked.
+- **Video settings** (ROADMAP F23, [PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191), extension only): **Check devices → Video settings…** changes codec, resolution, frame rate or bitrate of a video profile on several cameras at once,
+  with the same confirmation. You choose the profile by its name; the table tells afterwards what each camera really has. Recorders are left out.
+- **Fix:** a recording folder typed right after opening **Tools** could be added to the folder that the program offers, and the recording went there ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)).
 
 ### v1.5.22 (2027-01-01)
 
@@ -681,7 +684,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F20 | Feature | Common | Player keyboard shortcuts | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F21](ROADMAP.md#f21-new-device-setup-wizard) | Feature | Installer | New device setup wizard: password → IP → time → profile | Required steps; skipping | Proposed; stage 4 |
 | [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed; stage 5 |
-| [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Which settings; rejected values | Proposed; stage 4 |
+| [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Real camera; ranges of each model | 🔶 Merged ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)); stage 4 |
 | [F24](ROADMAP.md#f24-firmware-check-and-batch-upgrade) | Feature | Installer | Firmware check and batch upgrade | Firmware source; failure recovery | Proposed; stage 4 |
 | [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | — | ✅ Ports and response time done, v1.5.1 ([PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)); bandwidth per stream, v1.5.22 ([PR #187](https://github.com/melchi45/wisenet-camera-discovery/pull/187)), not compared on a real camera |
 | [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, v1.5.1 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed; stage 5 |

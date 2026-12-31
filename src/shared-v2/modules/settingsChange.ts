@@ -10,6 +10,8 @@ export interface SettingChange {
   /** The request that changes it, made from the present setting. Null: nothing to change. Throws `NotPossibleError`. */
   uriFor(body: string): string | null;
   isDone(body: string): boolean;
+  /** How often it is asked for the result, a second apart. */
+  looks?: number;
 }
 
 export class NotPossibleError extends Error {}
@@ -24,6 +26,7 @@ export type ChangeOutcome =
 
 const REQUEST_TIMEOUT_MS = 10000;
 const LOOKS = 3;
+const MAX_READS = 6;
 
 const inTime = <T>(answer: Promise<T>): Promise<T> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -46,7 +49,7 @@ export async function changeSetting(target: CheckTarget, change: SettingChange, 
     const { status } = await inTime(request(target, uri));
     if (status !== 200) return { state: 'failed', code: status };
     let body = '';
-    for (let look = 0; look < LOOKS; look++) {
+    for (let look = 0; look < (change.looks ?? LOOKS); look++) {
       await new Promise((resolve) => setTimeout(resolve, pauseMs));
       const after = await inTime(request(target, change.viewUri));
       if (after.status !== 200) return { state: 'unknown' };
@@ -59,18 +62,37 @@ export async function changeSetting(target: CheckTarget, change: SettingChange, 
   }
 }
 
-/** One device after the other: when a change turns out wrong, the user can
- *  still stop before the rest have it. */
-export async function changeSettings(
-  targets: readonly CheckTarget[], change: SettingChange, request: DeviceRequest, signal: AbortSignal,
-  onResult: (target: CheckTarget, outcome: ChangeOutcome | { state: 'running' }) => void, pauseMs?: number,
+/** One after the other: when a change turns out wrong, the user can still stop
+ *  before the rest have it. After a refused login the device's other changes
+ *  are left out, or it could lock the account. */
+export async function changeSettings<Job extends { target: CheckTarget; change: SettingChange }>(
+  jobs: readonly Job[], request: (job: Job, uri: string) => ReturnType<DeviceRequest>, signal: AbortSignal,
+  onResult: (job: Job, outcome: ChangeOutcome | { state: 'running' }) => void, pauseMs?: number,
 ): Promise<void> {
-  for (const target of targets) {
-    if (signal.aborted) {
-      onResult(target, { state: 'stopped' });
+  const refused = new Set<CheckTarget>();
+  for (const job of jobs) {
+    if (signal.aborted || refused.has(job.target)) {
+      onResult(job, { state: 'stopped' });
       continue;
     }
-    onResult(target, { state: 'running' });
-    onResult(target, await changeSetting(target, change, request, pauseMs));
+    onResult(job, { state: 'running' });
+    const outcome = await changeSetting(job.target, job.change, (_target, uri) => request(job, uri), pauseMs);
+    if (outcome.state === 'failed' && (outcome.code === 401 || outcome.code === 490)) refused.add(job.target);
+    onResult(job, outcome);
   }
+}
+
+/** Reads a setting of several devices. `body` is null without a good answer. */
+export async function readSetting<Device>(
+  devices: readonly Device[], uri: string, request: (device: Device, uri: string) => ReturnType<DeviceRequest>, signal: AbortSignal,
+  onBody: (device: Device, body: string | null) => void,
+): Promise<void> {
+  const queue = devices.slice();
+  const worker = async (): Promise<void> => {
+    for (let device = queue.shift(); device !== undefined && !signal.aborted; device = queue.shift()) {
+      const body = await inTime(request(device, uri)).then((answer) => (answer.status === 200 ? answer.body : null), () => null);
+      if (!signal.aborted) onBody(device, body);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(MAX_READS, devices.length) }, worker));
 }

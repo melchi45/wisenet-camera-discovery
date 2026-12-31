@@ -212,6 +212,7 @@
 | 3.68 | 2026-12-31 | Youngho Kim | Added FR-2.22: bandwidth per stream (ROADMAP F25). |
 | 3.69 | 2026-12-31 | Youngho Kim | Added FR-2.23: channels of a recorder (ROADMAP F16). FR-6.1: Play also plays an NVR, Live only. FR-5.1: a typed channel stays selected when the list of channels arrives. |
 | 3.70 | 2027-01-01 | Youngho Kim | Added FR-2.24: set the time of devices (ROADMAP F14), with the confirmation that other settings are to use. |
+| 3.71 | 2027-01-01 | Youngho Kim | Added FR-2.25: video settings of several cameras (ROADMAP F23). FR-2.24: before a valid choice the button says 0 devices. |
 
 ## Conventions
 
@@ -501,6 +502,15 @@
   - **One device after the other**, so that Stop leaves the rest unchanged; the one in progress is finished. Each change is sent **once**, never again by itself.
   - A device that says OK is asked again, up to three times. Results: changed, already set, still another setting, refused (with the code), sent with an unknown result, not possible, no answer, stopped.
   - **Not checked with a real device.** The parameters come from two public projects, see DESIGN.md.
+- **FR-2.25** (v3.71, extension only): **Video settings.** Changes codec (H.264, H.265), resolution, frame rate or bitrate of one video profile on several cameras (ROADMAP F23).
+  **Check devices → Video settings…** takes the selected devices that accepted the login, except recorders. The confirmation, the order, Stop and the results are those of FR-2.24.
+  - The profiles of all of them are read first. The user chooses one **by its name**, with the number of cameras that have it, as its number differs by model. Every channel with that profile
+    is a row; a camera without it is listed as *No such profile* and left alone.
+  - Fields left empty stay as they are and are not sent. Resolutions that the cameras use now are offered; another can be typed. What a camera can do is not asked: it refuses the rest.
+  - The result has the values that the camera tells afterwards, as a new codec can bring another bitrate. It is asked for up to ten seconds.
+  - After a refused login (401, 490) the other channels of that camera are left out.
+  - The dialog says that the video of the profile stops for a moment and recordings can have a gap.
+  - **Not checked with a real camera.** Not here: adding or removing profiles, bitrate control, GOP length, WiseStream, and which profile is recorded.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

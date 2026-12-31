@@ -86,11 +86,12 @@ test('TC-142: the change is sent once, and the device is asked what it has now',
 test('TC-142: one device after the other, and none after Stop', async () => {
   const controller = new AbortController();
   const log = [];
-  await changeSettings([target(1), target(2), target(3)], ntpSetting(['a']), async ({ ip }, uri) => {
+  const change = ntpSetting(['a']);
+  await changeSettings([1, 2, 3].map((n) => ({ target: target(n), change })), async ({ target: { ip } }, uri) => {
     log.push(`${ip} ${uri.includes('action=set') ? 'set' : 'view'}`);
     if (ip === '10.0.0.2') controller.abort(); // the device in progress is finished
     return { status: 200, body: log.includes(`${ip} set`) ? date({ SyncType: 'NTP', NTPURLList: 'a' }) : date({}) };
-  }, controller.signal, ({ ip }, { state }) => log.push(`${ip} ${state}`), 0);
+  }, controller.signal, ({ target: { ip } }, { state }) => log.push(`${ip} ${state}`), 0);
   const all = (ip) => ['running', 'view', 'set', 'view', 'changed'].map((step) => `${ip} ${step}`);
   assert.deepStrictEqual(log, [...all('10.0.0.1'), ...all('10.0.0.2'), '10.0.0.3 stopped']);
 });

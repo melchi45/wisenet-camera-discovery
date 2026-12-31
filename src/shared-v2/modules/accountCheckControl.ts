@@ -5,7 +5,8 @@
 import { onLocaleChanged, t, translateElement } from '../../component/i18n/i18n';
 import { checkSavedAccounts, type AccountCheckOutcome, type AccountState } from './accountCheck';
 import type { CheckTarget } from './deviceCheck';
-import { deviceUrl, openDeviceCheck } from './deviceCheckDialog';
+import { openDeviceCheck } from './deviceCheckDialog';
+import { deviceUrl } from './settingsDialog';
 import { rememberDeviceDetails } from './installationReport';
 import { NativeHttp } from './nativeHttp';
 import { OldHostError } from './networkTest';

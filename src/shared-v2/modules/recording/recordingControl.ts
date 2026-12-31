@@ -170,7 +170,9 @@ export async function offerRecordingFolder(): Promise<void> {
   const http = new NativeHttp();
   try {
     const folder = await http.recordingFolder();
-    if (byId('recording_folder').value === '') byId('recording_folder').value = folder;
+    const field = byId('recording_folder');
+    // Not while someone types: the typed path would be added to this one, and go to a folder that nobody chose.
+    if (field.value === '' && document.activeElement !== field) field.value = folder;
   } finally {
     http.close();
   }

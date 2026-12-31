@@ -4,7 +4,8 @@
 
 import { onLocaleChanged, t } from '../../component/i18n/i18n';
 import { formatOffset, type CheckTarget } from './deviceCheck';
-import { clockText, deviceUrl, itemText, recordingText, resultText, storageText } from './deviceCheckDialog';
+import { clockText, itemText, recordingText, resultText, storageText } from './deviceCheckDialog';
+import { deviceUrl } from './settingsDialog';
 import { setupDialog, type DialogController } from './dialog';
 import { NativeHttp } from './nativeHttp';
 import { accountKey, savedAccounts, type Account } from './savedAccounts';

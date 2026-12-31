@@ -1022,6 +1022,7 @@
           <!-- FR-2.16: needs no account. -->
           <button type="button" id="device_check_network" title="Without a login: do the HTTP, HTTPS and RTSP ports of the selected devices answer, and how fast" data-i18n="network.button" data-i18n-title="network.buttonTitle">Test network</button>
           <button type="button" id="device_check_time" title="Sets the NTP servers or the time of the selected devices that accepted the login. You see the changes first." data-i18n="time.button" data-i18n-title="time.buttonTitle">Set time…</button>
+          <button type="button" id="device_check_video" title="Changes codec, resolution, frame rate or bitrate of a video profile on the selected cameras that accepted the login. You see the changes first." data-i18n="video.button" data-i18n-title="video.buttonTitle">Video settings…</button>
           <button type="button" id="device_check_stop" data-i18n="player.stop">Stop</button>
           <button type="button" id="device_check_export" data-i18n="list.exportCsv">Export CSV</button>
         </form>
@@ -1067,6 +1068,37 @@
             <button type="button" id="time_setting_stop" data-i18n="player.stop">Stop</button>
           </div>
           <div id="time_setting_message" class="dialog-message" role="status"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FR-2.25: video settings (modules/videoSettingDialog.ts), above "Check devices". -->
+    <div id="video_setting_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="video_setting_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="video_setting_title" data-i18n="video.title">Video settings</h2>
+        <p data-i18n="video.hint">This changes a video profile of the cameras below, one after the other. Its video stops for a moment, and recordings made with it can have a gap.</p>
+        <form id="video_setting_form" autocomplete="off">
+          <div class="event-history-toolbar">
+            <label><span data-i18n="video.profile">Profile</span> <select id="video_setting_profile"><option value="" data-i18n="video.choose">Choose a profile</option></select></label>
+            <label><span data-i18n="video.codec">Codec</span> <select id="video_setting_codec"><option value="" data-i18n="video.keep">No change</option><option value="H264">H.264</option><option value="H265">H.265</option></select></label>
+            <label><span data-i18n="video.resolution">Resolution</span> <input type="text" id="video_setting_resolution" list="video_setting_sizes" maxlength="11" placeholder="No change" data-i18n-placeholder="video.keep"></label>
+            <label><span data-i18n="video.frameRate">Frames per second</span> <input type="text" inputmode="numeric" id="video_setting_fps" maxlength="3" placeholder="No change" data-i18n-placeholder="video.keep"></label>
+            <label><span data-i18n="video.bitrate">Bitrate (kbps)</span> <input type="text" inputmode="numeric" id="video_setting_bitrate" maxlength="6" placeholder="No change" data-i18n-placeholder="video.keep"></label>
+            <datalist id="video_setting_sizes"></datalist>
+          </div>
+          <div class="event-history-scroll">
+            <table id="video_setting_table" class="dialog-table">
+              <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="bookmark.channel">Channel</th><th data-i18n="time.now">Now</th><th data-i18n="time.then">After the change</th><th data-i18n="check.result">Result</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="event-history-toolbar">
+            <label><input type="checkbox" id="video_setting_confirm"> <span data-i18n="time.confirm">I checked the devices and the new setting</span></label>
+            <button type="submit" id="video_setting_apply">Change devices</button>
+            <button type="button" id="video_setting_stop" data-i18n="player.stop">Stop</button>
+          </div>
+          <div id="video_setting_message" class="dialog-message" role="status"></div>
         </form>
       </div>
     </div>
