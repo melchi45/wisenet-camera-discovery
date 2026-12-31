@@ -689,4 +689,8 @@ export const vi: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Đây không phải một trong các mô hình này.',
   'settings.analysis.failed': 'Không lấy được mô hình: {reason}',
   'settings.analysis.used': 'Dùng gần nhất: {what}',
+
+  'settings.shareAnalysis.enabled': 'Cho phép ứng dụng AI đọc kết quả phân tích video',
+  'settings.shareAnalysis.hint': 'Khi video đang được phân tích, ứng dụng AI nhận số lượng, khung và quy tắc được đáp ứng của từng camera, khoảng mỗi giây một lần, dưới dạng văn bản không có hình ảnh. Dữ liệu được gửi đến nhà cung cấp ứng dụng AI. Quy tắc được đáp ứng được giữ trong một giờ. Tắt sẽ xóa chúng.',
+  'settings.shareAnalysis.notDeleted': 'Không thể xóa kết quả đã giữ: {message}',
 };

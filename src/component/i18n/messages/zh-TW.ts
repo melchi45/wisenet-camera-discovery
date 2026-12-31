@@ -689,4 +689,8 @@ export const zhTW: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': '這不是這些模型之一。',
   'settings.analysis.failed': '無法取得模型：{reason}',
   'settings.analysis.used': '最近使用：{what}',
+
+  'settings.shareAnalysis.enabled': '允許 AI 應用程式讀取影像分析結果',
+  'settings.shareAnalysis.hint': '分析影像時，AI 應用程式約每秒收到一次各攝影機的數量、方框和已符合的規則，僅為文字，不含影像。這些內容會傳送給 AI 應用程式的提供者。已符合的規則保留一小時。關閉後會刪除。',
+  'settings.shareAnalysis.notDeleted': '無法刪除保留的結果：{message}',
 };

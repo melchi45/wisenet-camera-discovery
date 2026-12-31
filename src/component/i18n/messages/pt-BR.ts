@@ -689,4 +689,8 @@ export const ptBR: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Este não é um desses modelos.',
   'settings.analysis.failed': 'Não foi possível obter o modelo: {reason}',
   'settings.analysis.used': 'Usado por último: {what}',
+
+  'settings.shareAnalysis.enabled': 'Permitir que apps de IA leiam os resultados da análise de vídeo',
+  'settings.shareAnalysis.hint': 'Enquanto um vídeo é analisado, os apps de IA recebem contagens, caixas e regras atendidas de cada câmera, cerca de uma vez por segundo, como texto sem imagens. Eles vão para o fornecedor do app de IA. As regras atendidas ficam guardadas por uma hora. Desativar isto as exclui.',
+  'settings.shareAnalysis.notDeleted': 'Não foi possível excluir os resultados guardados: {message}',
 };

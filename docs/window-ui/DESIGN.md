@@ -216,6 +216,7 @@
 | 2.99 | 2027-01-01 | Youngho Kim | SRS.md v3.71 (FR-2.25): `modules/videoSetting.ts` (DOM-free) and `videoSettingDialog.ts`. What it shares with `timeSettingDialog.ts` is now `settingsDialog.ts`: rows, confirmation, run and results; a dialog gives it its inputs, a `SettingChange` for each row and the texts. `deviceUrl()` moved there. `settingsChange.ts` takes one change per job, and has `readSetting()`. `media.cgi` `videoprofile` `update` with `Channel=0&Profile=2&FrameRate=15` as in ianda-tech/Hanwha-hass; hemla-com/hanwha-mcp writes `Channel.0.Profile.2.FrameRate=15` for `update`, but `Channel` and `Profile` for `add` and `remove`. |
 | 2.100 | 2027-01-01 | Youngho Kim | SRS.md v3.72 (FR-2.26): `modules/settingsBackup.ts` (DOM-free: the file, which entry belongs to a device, the differences) and `settingsBackupDialog.ts`. A difference has the `SettingChange` of `timeSetting.ts` or `videoSetting.ts`, or null. The dialog keeps the last answers of each device, also those after a change, so that another comparison and *Save to file* use the new settings. `settingsDialog.ts` has `onRender`. |
 | 2.101 | 2027-01-01 | Youngho Kim | SRS.md v3.73: `modules/analysis/engineSettings.ts`, mounted by `debugPanels.ts`; see [`docs/video-analysis/DESIGN.md`](../video-analysis/DESIGN.md). |
+| 2.102 | 2027-01-01 | Youngho Kim | SRS.md v3.74: `modules/analysis/analysisSharing.ts` sends what the two analyses find, at most once a second for each camera; the setting is a third row of `checkSharingSettings.ts`. |
 
 ## `src/shared-v2/` module structure
 

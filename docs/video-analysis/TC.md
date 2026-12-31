@@ -6,6 +6,7 @@
 | 1.1 | 2026-12-31 | Youngho Kim | VA-5 to VA-8, phase 2. |
 | 1.2 | 2026-12-31 | Youngho Kim | VA-9, phase 4. |
 | 1.3 | 2027-01-01 | Youngho Kim | VA-10 to VA-12, TC-EXT-22. |
+| 1.4 | 2027-01-01 | Youngho Kim | TC-EXT-22 also shares the results; `tests/unit/mcp-server.test.js` has the tool. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|

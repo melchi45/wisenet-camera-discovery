@@ -10,6 +10,7 @@ Tests: [TC.md](TC.md).
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: zones, lines, rules, history. A zone or line has one rule. Kept by address and channel. No desktop notification: the analysis only runs while the window can be seen. |
 | 1.2 | 2026-12-31 | Youngho Kim | Phase 4: FR-7, the cameras of the multi-camera view. |
 | 1.3 | 2027-01-01 | Youngho Kim | FR-8 and FR-9: choice of the model, the graphics card, parts (ROADMAP F57, F58, F59). FR-5, FR-6 follow. |
+| 1.4 | 2027-01-01 | Youngho Kim | FR-6: results for AI apps, off at first (ROADMAP F61). |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -72,6 +73,7 @@ Rules, results and settings are the same for both.
 ## FR-6: Privacy
 
 - Pictures are analyzed on this PC only. Nothing is sent anywhere. Nothing is downloaded, except a model of FR-8 when the user clicks **Download**.
+- With **Let AI apps read the results of the video analysis** on (off at first), counts, boxes and met rules go to the AI app and its provider, as text: [`docs/mcp-server.md`](../mcp-server.md#what-the-video-analysis-sees).
 - No picture is saved. An entry has text only. (Recording on a met rule has its own switch: [`docs/recording/`](../recording/SRS.md) FR-9.)
 - A text below the switch says this, that objects can be missed, and that watching people may need a notice or consent.
 

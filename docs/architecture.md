@@ -55,6 +55,7 @@
 | 1.39 | 2026-12-31 | Youngho Kim | Evidence files: `recordingEvidence.ts` in the native host, command `recordingKey`, `details` in `recordingClose` and `recordingCloseFolder`. |
 | 1.40 | 2026-12-31 | Youngho Kim | Recording: `isKept` in `recordingOpen` and `recordingOpenFolder`, for what is never deleted as an old recording. |
 | 1.41 | 2026-12-31 | Youngho Kim | Event alerts with the window closed (ROADMAP F12, [`docs/event-alerts/`](event-alerts/DESIGN.md)): `eventWatch.ts` in the native host, command `eventWatchSet`, messages `cameraEvent` and `eventWatchState`; `background.ts` shows them. |
+| 1.42 | 2027-01-01 | Youngho Kim | MCP tool `get_analysis` (ROADMAP F61): `src/nodejs/analysisResults.ts` keeps results of the video analysis in `analysis-results.json`; the native host writes it on `analysisSave` and deletes it on `analysisClear`, `mcpServer.ts` reads it. The page sends them from `modules/analysis/analysisSharing.ts`. |
 
 ## Why this exists
 

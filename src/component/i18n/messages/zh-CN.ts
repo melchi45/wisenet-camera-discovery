@@ -689,4 +689,8 @@ export const zhCN: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': '这不是这些模型之一。',
   'settings.analysis.failed': '无法获取模型：{reason}',
   'settings.analysis.used': '最近使用：{what}',
+
+  'settings.shareAnalysis.enabled': '允许 AI 应用读取视频分析结果',
+  'settings.shareAnalysis.hint': '分析视频时，AI 应用约每秒收到一次各摄像机的数量、方框和已满足的规则，仅为文字，不含图像。这些内容会发送给 AI 应用的提供商。已满足的规则保留一小时。关闭后会删除。',
+  'settings.shareAnalysis.notDeleted': '无法删除保留的结果：{message}',
 };

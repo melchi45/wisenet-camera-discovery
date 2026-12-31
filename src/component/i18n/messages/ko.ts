@@ -691,4 +691,8 @@ export const ko: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': '이 모델들의 파일이 아닙니다.',
   'settings.analysis.failed': '모델을 가져오지 못했습니다: {reason}',
   'settings.analysis.used': '최근 사용: {what}',
+
+  'settings.shareAnalysis.enabled': 'AI 앱이 영상 분석 결과를 읽도록 허용',
+  'settings.shareAnalysis.hint': '영상을 분석하는 동안 AI 앱이 카메라별 개수, 상자, 충족된 규칙을 약 1초마다 그림 없이 글자로 받습니다. AI 앱 제공 업체로 전달됩니다. 충족된 규칙은 1시간 보관합니다. 끄면 삭제됩니다.',
+  'settings.shareAnalysis.notDeleted': '보관한 결과를 삭제하지 못했습니다: {message}',
 };

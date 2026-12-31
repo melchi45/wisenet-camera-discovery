@@ -689,4 +689,8 @@ export const nl: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Dit is niet een van deze modellen.',
   'settings.analysis.failed': 'Kan het model niet ophalen: {reason}',
   'settings.analysis.used': 'Laatst gebruikt: {what}',
+
+  'settings.shareAnalysis.enabled': 'AI-apps de resultaten van de videoanalyse laten lezen',
+  'settings.shareAnalysis.hint': 'Terwijl een video wordt geanalyseerd, krijgen AI-apps aantallen, kaders en vervulde regels van elke camera, ongeveer één keer per seconde, als tekst zonder beelden. Ze gaan naar de aanbieder van de AI-app. Vervulde regels worden een uur bewaard. Uitzetten verwijdert ze.',
+  'settings.shareAnalysis.notDeleted': 'De bewaarde resultaten konden niet worden verwijderd: {message}',
 };

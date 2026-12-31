@@ -3,6 +3,7 @@
 // native host, which keeps them for its MCP server (docs/mcp-server.md MCP-3).
 // FR-12.16: snapshots have a setting of their own, and a tick for each check (MCP-7).
 
+import { ANALYSIS_SHARING_KEY } from './analysis/analysisSharing';
 import { t, translateElement } from '../../component/i18n/i18n';
 import type { MessageKey } from '../../component/i18n/i18n';
 import type { DeviceReadings } from './deviceCheck';
@@ -118,6 +119,10 @@ export function mountCheckSharingSettings(containerId: string): void {
     ...settingRow({
       key: SNAPSHOTS_KEY, id: 'settings_share_snapshots', label: 'settings.snapshots.enabled', hint: 'settings.snapshots.hint',
       notDeleted: 'settings.snapshots.notDeleted', clear: (http) => http.clearSnapshots(),
+    }),
+    ...settingRow({
+      key: ANALYSIS_SHARING_KEY, id: 'settings_share_analysis', label: 'settings.shareAnalysis.enabled', hint: 'settings.shareAnalysis.hint',
+      notDeleted: 'settings.shareAnalysis.notDeleted', clear: (http) => http.clearAnalysis(),
     }),
   );
   container.append(section);

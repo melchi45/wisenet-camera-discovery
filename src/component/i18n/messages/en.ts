@@ -748,6 +748,11 @@ export const en = {
   'settings.analysis.wrongFile': 'This is not one of these models.',
   'settings.analysis.failed': 'Could not get the model: {reason}',
   'settings.analysis.used': 'Used last: {what}',
+
+  // Video analysis for AI apps (docs/mcp-server.md)
+  'settings.shareAnalysis.enabled': 'Let AI apps read the results of the video analysis',
+  'settings.shareAnalysis.hint': 'While a video is analyzed, AI apps get counts, boxes and met rules of each camera, about once a second, as text without pictures. They go to the provider of the AI app. Met rules are kept for an hour. Turning this off deletes them.',
+  'settings.shareAnalysis.notDeleted': 'The kept results could not be deleted: {message}',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -689,4 +689,8 @@ export const de: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Das ist keines dieser Modelle.',
   'settings.analysis.failed': 'Das Modell konnte nicht geladen werden: {reason}',
   'settings.analysis.used': 'Zuletzt verwendet: {what}',
+
+  'settings.shareAnalysis.enabled': 'KI-Apps die Ergebnisse der Videoanalyse lesen lassen',
+  'settings.shareAnalysis.hint': 'Während ein Video analysiert wird, bekommen KI-Apps Anzahlen, Rahmen und erfüllte Regeln jeder Kamera, etwa einmal pro Sekunde, als Text ohne Bilder. Sie gehen an den Anbieter der KI-App. Erfüllte Regeln werden eine Stunde behalten. Ausschalten löscht sie.',
+  'settings.shareAnalysis.notDeleted': 'Die behaltenen Ergebnisse konnten nicht gelöscht werden: {message}',
 };

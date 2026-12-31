@@ -689,4 +689,8 @@ export const tr: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Bu, bu modellerden biri değil.',
   'settings.analysis.failed': 'Model alınamadı: {reason}',
   'settings.analysis.used': 'Son kullanılan: {what}',
+
+  'settings.shareAnalysis.enabled': 'Yapay zekâ uygulamalarının video analizi sonuçlarını okumasına izin ver',
+  'settings.shareAnalysis.hint': 'Bir video analiz edilirken yapay zekâ uygulamaları her kameranın sayılarını, kutularını ve sağlanan kurallarını yaklaşık saniyede bir, görüntüsüz metin olarak alır. Bunlar yapay zekâ uygulamasının sağlayıcısına gider. Sağlanan kurallar bir saat saklanır. Kapatmak bunları siler.',
+  'settings.shareAnalysis.notDeleted': 'Saklanan sonuçlar silinemedi: {message}',
 };

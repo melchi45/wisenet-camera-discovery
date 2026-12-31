@@ -689,4 +689,8 @@ export const uk: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Це не одна з цих моделей.',
   'settings.analysis.failed': 'Не вдалося отримати модель: {reason}',
   'settings.analysis.used': 'Востаннє використано: {what}',
+
+  'settings.shareAnalysis.enabled': 'Дозволити застосункам ШІ читати результати відеоаналізу',
+  'settings.shareAnalysis.hint': 'Під час аналізу відео застосунки ШІ отримують кількість, рамки та виконані правила кожної камери приблизно раз на секунду, як текст без зображень. Вони передаються постачальнику застосунку ШІ. Виконані правила зберігаються годину. Вимкнення їх видаляє.',
+  'settings.shareAnalysis.notDeleted': 'Не вдалося видалити збережені результати: {message}',
 };

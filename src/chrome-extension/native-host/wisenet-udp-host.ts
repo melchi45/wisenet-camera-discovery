@@ -49,6 +49,8 @@
 //     docs/local-ws-discovery-server/ at the repo root.
 //   { command: "deviceChecksSave", requestId, checks } / { command: "deviceChecksClear", requestId }
 //     results of "Check devices" for the MCP server -> deviceChecksDone or deviceChecksError
+//   { command: "analysisSave", requestId, results } / { command: "analysisClear", requestId }
+//     results of the video analysis for the MCP server -> the same answers
 //   { command: "deviceSnapshotSave", requestId, snapshot } / { command: "deviceSnapshotsClear", requestId }
 //     a picture for the MCP server, same answers
 //   { command: "onvifStart" } / { command: "onvifStop" }
@@ -173,6 +175,7 @@ const { createMcpHttp, HostDevices } = require('./mcpHttp');
 const { McpWatch } = require('../../nodejs/mcpWatch');
 const { lastDevicesFile } = require('../../nodejs/lastDevices');
 const { saveDeviceChecks, clearDeviceChecks } = require('../../nodejs/deviceChecks');
+const { saveAnalysis, clearAnalysis } = require('../../nodejs/analysisResults');
 const { readSnapshots, saveSnapshot, clearSnapshots } = require('../../nodejs/deviceSnapshots');
 const { OnvifDiscovery } = require('../../nodejs/onvifDiscovery');
 const { forModel } = require('../../nodejs/mcpDevices');
@@ -1067,11 +1070,13 @@ function handleAccount({ command, requestId, mac, username, password, data }: Ho
 }
 
 /** Results and pictures of "Check devices" for AI apps: see deviceChecks.ts and deviceSnapshots.ts. */
-function handleDeviceChecks({ command, requestId, checks, snapshot }: HostMessage) {
+function handleDeviceChecks({ command, requestId, checks, snapshot, results }: HostMessage) {
   try {
     if (command === 'deviceChecksSave') saveDeviceChecks(checks);
     else if (command === 'deviceChecksClear') clearDeviceChecks();
     else if (command === 'deviceSnapshotSave') saveSnapshot(snapshot);
+    else if (command === 'analysisSave') saveAnalysis(results);
+    else if (command === 'analysisClear') clearAnalysis();
     else clearSnapshots();
     sendMessage({ type: 'deviceChecksDone', requestId });
   } catch (err: any) {
@@ -1147,6 +1152,8 @@ function handleMessage(message: HostMessage) {
       break;
     case 'deviceChecksSave':
     case 'deviceChecksClear':
+    case 'analysisSave':
+    case 'analysisClear':
     case 'deviceSnapshotSave':
     case 'deviceSnapshotsClear':
       handleDeviceChecks(message);
