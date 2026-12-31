@@ -27,6 +27,9 @@ unusable does not wait.
 | **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ merged, its confirmation is for the others too; F23 video settings ✅ merged; F21 wizard; F18 backup and restore ✅ merged for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs | Decisions of the owner; a certificate for D1 |
+| **7. Running a site** | Keeping many cameras right, day by day | F43 compatibility check, first, as its results help stages 2 to 5; F44 standard settings; F45 picture problems; F46 recorded files; F47 storage calculator; F48 outage history and reports | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
+
+The numbers of the stages are not an order any more: 7 needs no device to be built, so it can come before 5 and 6, and while stage 4 waits for a test camera.
 
 Without a stage, until it is decided whether they are wanted: F35 (desktop app) and F41 phase 4 (recording with the window closed). Both make the PC program into something else.
 
@@ -297,6 +300,40 @@ Phases: 1. MP4 of the camera that plays, with a Record button. 2. MPEG-DASH. 3. 
 4. With the window closed: the native host connects by itself with the saved account (F11). 5. Start on an event or a rule of F40.
 
 Undecided: whether phase 4 is wanted, since the PC then works as a recorder.
+
+### F43. Compatibility check with real cameras
+
+Most of stages 2 to 4 was tried with stand-ins only. A button in Check devices asks one camera, **read only**, for everything that this program uses and tells what works: which SUNAPI answers came, in which
+form, which fields were missing, the profiles, the event stream, a snapshot, a few seconds of video.
+
+- **Saved to a file that can be passed on**: model, firmware and the shape of the answers. IP and MAC addresses, serial number, names, accounts and pictures are left out, and the file is shown before it is saved.
+- One login with the saved or typed account, no retry after a refusal. No setting is changed, so what the setting dialogs send is not tried; whether the camera describes those commands (`attributes.cgi`) is noted.
+
+Undecided: which answers can hold personal data under other names.
+
+### F44. Standard settings
+
+One set of settings for all cameras: NTP servers, and codec, resolution, frame rate and bitrate by profile name. Check devices shows which cameras differ, and sets those right with the confirmation of FR-2.24.
+Builds on F18, whose file is per device. Undecided: different standards for groups or models.
+
+### F45. Picture problems
+
+Finds cameras whose picture is black, blurred, frozen or turned to another place, from snapshots compared with a reference that the user accepted. Shown in Device status (F13). On the PC, no pictures leave it.
+Undecided: thresholds, day and night, and how often a snapshot is taken.
+
+### F46. Recorded files
+
+A list of the recordings that this program made (F41), by camera and day, to play them, save a part, and check an evidence file (F31). The native host reads only its own list and the set folder.
+Undecided: how a page plays large files from the host.
+
+### F47. Storage calculator
+
+Days of recording that fit on a disk, or the disk that is needed, from the profiles that were read (F23) or the measured rate (F25), for all selected cameras and with hours per day.
+
+### F48. Outage history and reports
+
+Keeps when a camera stopped and began to answer (F13, F39), and makes a weekly or monthly report: outages, availability, changed addresses. A gap in which nothing was watching is shown as such and not as an outage.
+Undecided: how long it is kept, and whether it watches with the window closed.
 
 ## Maintenance
 
