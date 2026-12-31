@@ -876,3 +876,10 @@ ROADMAP F7, [docs/recording/](../recording/DESIGN.md) FR-11, TC-EXT-18.
 - STOPPED clears the player's `endTime` and moves `startTime` (window-ui SRS FR-6.9), so the range is read before the stop and set again after it.
 - STOPPED alone does not say that the range is over: the player also stops to connect again.
 - A saved range must not go into the list of old recordings: the user chose it, and *Delete after days* would take it.
+
+## Video analysis of several cameras: the time between two turns (2026-12-31)
+
+ROADMAP F40 phase 4, [docs/video-analysis/](../video-analysis/DESIGN.md) FR-7, VA-9.
+
+- The tracker forgets an object after 3 s. With many cameras a turn can come later than that, and then everyone in a zone "enters" it again with each picture. The limit follows the measured time between turns.
+- In extension mode also `http://` cameras are asked through the native host, so a page test needs a stand-in for `connectNative` that answers `httpRequest`.

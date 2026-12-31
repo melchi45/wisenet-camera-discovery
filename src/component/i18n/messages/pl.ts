@@ -567,4 +567,6 @@ export const pl: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Najpierw wybierz „Nagranie”, a na osi czasu początek i koniec',
   'evidence.rangeStart': 'Odtwarzanie od',
   'evidence.rangeEnd': 'Odtwarzanie do',
+
+  'multi.analyzeTitle': 'Znajduje osoby i pojazdy z ustawieniami i strefami karty Narzędzia. Kamery są analizowane na zmianę: im ich więcej, tym mniej obrazów z każdej',
 };

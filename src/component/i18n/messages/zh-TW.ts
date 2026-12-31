@@ -567,4 +567,6 @@ export const zhTW: Record<MessageKey, string> = {
   'recording.rangeMissing': '請先選擇「回放」，再於時間軸上選擇開始和結束時間',
   'evidence.rangeStart': '回放開始',
   'evidence.rangeEnd': '回放結束',
+
+  'multi.analyzeTitle': '使用「工具」分頁中的設定和區域尋找人員和車輛。攝影機輪流分析: 攝影機越多，每台分析的畫面越少',
 };

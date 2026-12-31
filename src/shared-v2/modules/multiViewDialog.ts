@@ -7,6 +7,7 @@ import { createNativeTransportFactory } from '../../common/scripts/nativeWebSock
 import type { NativeSunapiClient } from '../../common/scripts/nativeSunapiClient';
 import { onLocaleChanged, t, translateElement } from '../../component/i18n/i18n';
 import type { MessageKey } from '../../component/i18n/i18n';
+import { setupMultiViewAnalysis, stopViewAnalysis } from './analysis/multiViewAnalysis';
 import { stopCameraTour } from './cameraTourControl';
 import { noteSunapiInitFailed } from './connectionPanel';
 import { setupDialog, type DialogController } from './dialog';
@@ -81,6 +82,10 @@ class Tile {
 
   get name(): string {
     return this.source.caption;
+  }
+
+  get host(): string {
+    return this.source.target.host;
   }
 
   get macAddress(): string {
@@ -342,6 +347,7 @@ function lock(locked: boolean): void {
 
 function closed(): void {
   void stopRecordingView(true);
+  stopViewAnalysis();
   tiles.forEach((tile) => tile.stop());
   tiles = [];
   sources = [];
@@ -372,6 +378,7 @@ export function setupMultiView(listed: () => Row[], targetOf: (row: Row) => Conn
     event.preventDefault();
     showChosen();
   });
+  setupMultiViewAnalysis(() => tiles);
   setupMultiViewRecording({ tiles: () => tiles, restart: () => tiles.forEach((tile) => { void tile.start(); }), lock });
   const layout = layoutSelect();
   let stored: string | null = null;

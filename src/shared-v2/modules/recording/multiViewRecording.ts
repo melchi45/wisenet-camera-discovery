@@ -79,6 +79,9 @@ export function releaseTile(tile: RecordedTile): void {
 
 export const noteTileTime = (tile: RecordedTile, timestamp: unknown): void => session?.recordings.get(tile)?.noteTime(timestamp);
 
+/** A rule of the video analysis was met. */
+export const noteTileRule = (tile: RecordedTile): void => session?.recordings.get(tile)?.noteEvent();
+
 /** Metadata of a tile's camera, with its events. */
 export function noteTileMetadata(tile: RecordedTile, xml: unknown): void {
   session?.recordings.get(tile)?.noteMetadata(xml);

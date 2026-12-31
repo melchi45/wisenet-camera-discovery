@@ -567,4 +567,6 @@ export const cs: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Nejprve zvolte „Záznam“ a na časové ose začátek a konec',
   'evidence.rangeStart': 'Přehrávání od',
   'evidence.rangeEnd': 'Přehrávání do',
+
+  'multi.analyzeTitle': 'Hledá osoby a vozidla s nastavením a zónami z karty Nástroje. Kamery se střídají: čím více jich je, tím méně snímků z každé',
 };

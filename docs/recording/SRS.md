@@ -13,6 +13,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.6 | 2026-12-31 | Youngho Kim | FR-9: only on events. |
 | 1.7 | 2026-12-31 | Youngho Kim | FR-10: evidence files (ROADMAP F31). |
 | 1.8 | 2026-12-31 | Youngho Kim | FR-11: a range of Playback (ROADMAP F7). |
+| 1.9 | 2026-12-31 | Youngho Kim | FR-9: rules of the analysis in the multi-camera view. |
 
 ## FR-1: Record
 
@@ -86,8 +87,8 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 ## FR-9: Only on events
 
 - **Only on events** with *Seconds after the event* (5 to 600, 30 at first). Record has to be pressed; the line says that it waits for an event. It can be combined with set times.
-- What counts: an **ONVIF event of the camera** that the topic filter of ⚙️ Settings lets pass (empty: every one), also with the popups switched off; and, in the Tools tab only, a met
-  **rule of the video analysis**, which needs the analysis switched on and the window visible.
+- What counts: an **ONVIF event of the camera** that the topic filter of ⚙️ Settings lets pass (empty: every one), also with the popups switched off; and a met
+  **rule of the video analysis**, which needs the analysis switched on, in the view for the view, and the window visible.
 - **At least the 5 seconds before the event are saved too**, back to a key frame, as far as they fit into 64 MB.
 - A state such as motion counts from when it begins until it ends, plus the set seconds. When the camera never says that it ended, for 5 minutes after its last message. A state
   that was on before Record was pressed does not count.

@@ -567,4 +567,6 @@ export const nl: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Kies eerst ‘Opname’ en daarna een begin- en eindtijd in de tijdlijn',
   'evidence.rangeStart': 'Afspelen van',
   'evidence.rangeEnd': 'Afspelen tot',
+
+  'multi.analyzeTitle': 'Vindt personen en voertuigen met de instellingen en zones van het tabblad Hulpmiddelen. De camera\'s komen om de beurt: hoe meer, hoe minder beelden van elk',
 };

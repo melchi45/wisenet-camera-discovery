@@ -567,4 +567,6 @@ export const ja: Record<MessageKey, string> = {
   'recording.rangeMissing': '先に「録画再生」を選び、タイムラインで開始と終了の時刻を選んでください',
   'evidence.rangeStart': '再生開始時刻',
   'evidence.rangeEnd': '再生終了時刻',
+
+  'multi.analyzeTitle': 'ツールタブの設定とゾーンを使って人と車両を見つけます。カメラは順番に処理されるため、台数が多いほど1台あたりの画像は少なくなります',
 };

@@ -3,30 +3,31 @@
 
 import { onLocaleChanged, t } from '../../../component/i18n/i18n';
 import { state } from '../state';
-import { drawBoxes, removeBoxes } from './analysisOverlay';
+import { BoxOverlay } from './analysisOverlay';
 import type { AnalysisAnswer, AnalysisRequest } from './analysisWorker';
 import { CLASS_NAMES, countByClass, type ClassName, type Detection } from './detections';
 import { parseSettings, SETTINGS_KEY, waitAfter, type AnalysisSettings } from './analysisSettings';
+import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { reportRule } from './ruleReport';
 import { classesToFind, RuleWatch } from './rules';
 import { rulesOf, selectedCamera, setupRulesPanel, syncRulesPanel } from './rulesPanel';
 import { Tracker } from './tracker';
 
 declare var IS_EXTENSION: boolean;
-declare var RTSPOverWebSocketPlayState: { STOPPED: number };
-
-type Source = HTMLVideoElement | HTMLCanvasElement;
 
 /** While there is nothing to analyze. */
 const IDLE_MS = 500;
 
+const overlay = new BoxOverlay();
 let settings: AnalysisSettings;
+/** The multi-camera view analyzes now. */
+let isPaused = false;
 let worker: Worker | null = null;
 let timer = 0;
 let isReady = false;
 let failure = '';
 /** What the last answer was about; null after a stop. */
-let last: { source: Source; width: number; height: number; detections: Detection[] } | null = null;
+let last: { source: PictureSource; width: number; height: number; detections: Detection[] } | null = null;
 let analyzedTime: number | null = null;
 let answerTimes: number[] = [];
 /** Follows the objects of one camera; null until its first picture. */
@@ -36,17 +37,9 @@ const byId = <T extends HTMLElement = HTMLInputElement>(id: string): T => docume
 
 const isFisheye = (): boolean => Boolean((state.getSelectedPlayer() as any)?.fisheye);
 
-/** The picture of the selected player, or null while it shows none. */
-function currentSource(): Source | null {
-  const player = state.getSelectedPlayer() as any;
-  if (!player || player.readyState === RTSPOverWebSocketPlayState.STOPPED) return null;
-  const video = player.querySelector('video') as HTMLVideoElement | null;
-  if (video !== null) return video.readyState >= 2 && video.videoWidth > 0 ? video : null;
-  const canvas = player.querySelector('canvas:not(.fisheye-dewarp-view)') as HTMLCanvasElement | null;
-  return canvas !== null && canvas.width > 0 && canvas.height > 0 ? canvas : null;
-}
+const currentSource = (): PictureSource | null => pictureSourceOf(state.getSelectedPlayer());
 
-function foundText(detections: readonly Detection[]): string {
+export function foundText(detections: readonly Detection[]): string {
   const counts = countByClass(detections);
   return counts.length === 0 ? t('analysis.nothing') : counts.map(([name, count]) => `${t(`analysis.${name}`)} ${count}`).join(', ');
 }
@@ -69,8 +62,15 @@ function renderState(): void {
 }
 
 function renderBoxes(): void {
-  if (last === null || !settings.boxes) removeBoxes();
-  else drawBoxes(last.source, last.width, last.height, last.detections, rulesOf(selectedCamera()));
+  if (last === null || !settings.boxes) overlay.remove();
+  else overlay.draw(last.source, last.width, last.height, last.detections, rulesOf(selectedCamera()));
+}
+
+/** Classes, confidence and boxes: the same for the multi-camera view. */
+export const currentSettings = (): AnalysisSettings => settings;
+
+export function pauseForView(paused: boolean): void {
+  isPaused = paused;
 }
 
 function forgetPicture(): void {
@@ -92,7 +92,7 @@ async function takePicture(): Promise<void> {
   const source = isFisheye() ? null : currentSource();
   syncRulesPanel();
   if (last !== null && last.source !== source) forgetPicture(); // stopped, or another camera
-  if (source === null || document.hidden) {
+  if (source === null || document.hidden || isPaused) {
     renderState();
     next(IDLE_MS);
     return;
@@ -117,7 +117,7 @@ async function takePicture(): Promise<void> {
   }
 }
 
-let pending: { source: Source; width: number; height: number; camera: string; time: number } | null = null;
+let pending: { source: PictureSource; width: number; height: number; camera: string; time: number } | null = null;
 
 /** A jump in the video (seek, reconnect) starts again: nobody walked that far. */
 const MAX_GAP_S = 5;

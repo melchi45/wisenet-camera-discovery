@@ -206,6 +206,7 @@
 | 3.62 | 2026-12-31 | Youngho Kim | Tools tab: evidence files of recordings ([`docs/recording/`](../recording/SRS.md) FR-10). |
 | 3.63 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_range`, a range of Playback to a file ([`docs/recording/`](../recording/SRS.md) FR-11). |
 | 3.64 | 2026-12-31 | Youngho Kim | FR-5.5: layouts 1×2, 2×1, 1+3 and 1+5 of the channel grid (ROADMAP F42). |
+| 3.65 | 2026-12-31 | Youngho Kim | FR-2.18: Analyze video in the multi-camera view (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md) FR-7. |
 
 ## Conventions
 

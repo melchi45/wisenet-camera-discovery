@@ -567,4 +567,6 @@ export const id: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Pilih dulu “Rekaman”, lalu waktu mulai dan selesai di linimasa',
   'evidence.rangeStart': 'Pemutaran dari',
   'evidence.rangeEnd': 'Pemutaran sampai',
+
+  'multi.analyzeTitle': 'Menemukan orang dan kendaraan dengan pengaturan dan zona di tab Alat. Kamera bergiliran: makin banyak kamera, makin sedikit gambar dari masing-masing',
 };

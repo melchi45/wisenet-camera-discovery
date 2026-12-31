@@ -567,4 +567,6 @@ export const zhCN: Record<MessageKey, string> = {
   'recording.rangeMissing': '请先选择“回放”，再在时间轴上选择开始和结束时间',
   'evidence.rangeStart': '回放开始',
   'evidence.rangeEnd': '回放结束',
+
+  'multi.analyzeTitle': '使用“工具”选项卡中的设置和区域查找人员和车辆。摄像机轮流分析: 摄像机越多，每台分析的画面越少',
 };

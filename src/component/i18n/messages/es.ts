@@ -567,4 +567,6 @@ export const es: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Primero elija «Grabación» y una hora de inicio y de fin en la línea de tiempo',
   'evidence.rangeStart': 'Reproducción desde',
   'evidence.rangeEnd': 'Reproducción hasta',
+
+  'multi.analyzeTitle': 'Encuentra personas y vehículos con los ajustes y las zonas de la pestaña Herramientas. Las cámaras se turnan: cuantas más haya, menos imágenes de cada una',
 };

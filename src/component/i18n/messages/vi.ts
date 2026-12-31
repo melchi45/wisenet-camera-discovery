@@ -567,4 +567,6 @@ export const vi: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Trước tiên chọn “Bản ghi”, rồi chọn giờ bắt đầu và kết thúc trên dòng thời gian',
   'evidence.rangeStart': 'Phát lại từ',
   'evidence.rangeEnd': 'Phát lại đến',
+
+  'multi.analyzeTitle': 'Tìm người và xe với các cài đặt và vùng trong thẻ Công cụ. Các camera được phân tích lần lượt: càng nhiều camera, càng ít hình từ mỗi camera',
 };

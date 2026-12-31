@@ -567,4 +567,6 @@ export const hi: Record<MessageKey, string> = {
   'recording.rangeMissing': 'पहले “रिकॉर्डिंग” चुनें, फिर टाइमलाइन में आरंभ और समाप्ति समय',
   'evidence.rangeStart': 'प्लेबैक से',
   'evidence.rangeEnd': 'प्लेबैक तक',
+
+  'multi.analyzeTitle': 'टूल टैब की सेटिंग्स और ज़ोन के साथ लोगों और वाहनों को खोजता है। कैमरे बारी-बारी से देखे जाते हैं: जितने अधिक, हर एक के उतने कम चित्र',
 };
