@@ -528,4 +528,6 @@ export const th: Record<MessageKey, string> = {
   'multi.recordLarge': 'ภาพขนาดใหญ่',
   'multi.recordLargeTitle': 'หากไม่เลือก จะบันทึกภาพขนาดเล็กที่แสดงอยู่ที่นี่',
   'multi.recording': 'กำลังบันทึก {count} จาก {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'กำลังรอคีย์เฟรม…',
 };

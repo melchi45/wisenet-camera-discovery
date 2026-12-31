@@ -528,4 +528,6 @@ export const pl: Record<MessageKey, string> = {
   'multi.recordLarge': 'Duży obraz',
   'multi.recordLargeTitle': 'W przeciwnym razie nagrywany jest mały obraz widoczny tutaj',
   'multi.recording': 'Nagrywanie {count} z {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Oczekiwanie na klatkę kluczową…',
 };

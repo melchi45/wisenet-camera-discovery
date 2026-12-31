@@ -528,4 +528,6 @@ export const tr: Record<MessageKey, string> = {
   'multi.recordLarge': 'Büyük görüntü',
   'multi.recordLargeTitle': 'Aksi halde burada görünen küçük görüntü kaydedilir',
   'multi.recording': 'Kaydediliyor {count}/{total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Anahtar kare bekleniyor…',
 };

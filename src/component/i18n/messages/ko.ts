@@ -530,4 +530,6 @@ export const ko: Record<MessageKey, string> = {
   'multi.recordLarge': '큰 영상',
   'multi.recordLargeTitle': '끄면 여기에 보이는 작은 영상을 녹화합니다',
   'multi.recording': '녹화 중 {count}/{total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': '키 프레임을 기다리는 중…',
 };

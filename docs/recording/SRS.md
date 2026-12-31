@@ -7,6 +7,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: FR-5, MPEG-DASH. |
 | 1.2 | 2026-12-31 | Youngho Kim | FR-6: the cameras of the multi-camera view. |
+| 1.3 | 2026-12-31 | Youngho Kim | FR-1: waiting for a key frame. |
 
 ## FR-1: Record
 
@@ -16,7 +17,9 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
   Playback and instant playback are not recorded.
 - Record can be pressed before the video plays. When the video stops, the file is finished after 5 s; when it plays again, a new one begins, also
   for another camera in the same player. This goes on until Stop.
-- A line tells time, size and file, that it waits for video, or why it ended.
+- A line tells time, size and file, that it waits for video or for a key frame, or why it ended. A file begins at a key frame; the camera decides when
+  one comes. For MJPEG the player makes them: at once when Record is pressed with a player from version 1.1.25, before that every 60 pictures
+  ([issue #169](https://github.com/melchi45/wisenet-camera-discovery/issues/169)).
 
 ## FR-2: Files
 

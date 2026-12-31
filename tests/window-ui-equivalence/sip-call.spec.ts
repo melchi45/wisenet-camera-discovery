@@ -177,4 +177,20 @@ test.describe('SIP call support (new page only)', () => {
     expect(after - before).toBeGreaterThanOrEqual(3);
     expect(urls.filter((u) => u.includes('/ws/datastream'))).toEqual([]);
   });
+
+  // Issue #170: the device goes on reporting the result of its last test call.
+  test('TC-137: an old test call result opens no popup; a new one does', async ({ browser }) => {
+    const page = await connectToSipDevice(browser);
+    let testCall = 'Failure';
+    await page.route(/msubmenu=sipcall&action=check/, (route: any) => route.fulfill({ json: { CallState: 'Idle', TestCallState: testCall }, headers: { 'Access-Control-Allow-Origin': '*' } }));
+    const polled = () => page.waitForResponse(/msubmenu=sipcall&action=check/);
+    await page.waitForSelector('#sip_call_field', { state: 'visible', timeout: 15000 });
+    for (let i = 0; i < 4; i++) await polled();
+    await expect(page.locator('#myModal')).toBeHidden();
+    testCall = 'Trying';
+    await expect(page.locator('#sip_call_ringing')).toBeVisible();
+    testCall = 'Failure';
+    await expect(page.locator('#myModal')).toBeVisible();
+    await expect(page.locator('#myModal')).toContainText('SIP test call failed');
+  });
 });

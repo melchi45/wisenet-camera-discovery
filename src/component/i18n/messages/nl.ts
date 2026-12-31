@@ -528,4 +528,6 @@ export const nl: Record<MessageKey, string> = {
   'multi.recordLarge': 'Groot beeld',
   'multi.recordLargeTitle': 'Anders wordt het kleine beeld opgenomen dat hier te zien is',
   'multi.recording': 'Opname {count} van {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Wachten op een sleutelbeeld…',
 };

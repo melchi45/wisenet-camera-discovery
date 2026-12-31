@@ -528,4 +528,6 @@ export const ptBR: Record<MessageKey, string> = {
   'multi.recordLarge': 'Imagem grande',
   'multi.recordLargeTitle': 'Caso contrário, é gravada a imagem pequena mostrada aqui',
   'multi.recording': 'Gravando {count} de {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Aguardando um quadro-chave…',
 };

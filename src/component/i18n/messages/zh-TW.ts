@@ -528,4 +528,6 @@ export const zhTW: Record<MessageKey, string> = {
   'multi.recordLarge': '大畫面',
   'multi.recordLargeTitle': '否則錄製此處顯示的小畫面',
   'multi.recording': '正在錄影 {count}/{total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': '正在等待關鍵影格…',
 };
