@@ -603,7 +603,7 @@ test('TC-EXT-19: events of a chosen camera as desktop notifications, without a w
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end(req.url!.includes('eventstatus.cgi') ? status : '{}');
   });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.19', resolve));
   const before = { ip: camera.ip, mac: camera.mac, httpPort: camera.httpPort };
   const shown = () => browser.worker.evaluate(() => (globalThis as any).shownEvents.splice(0));
   const next = async (count: number) => { const from = asked; await expect.poll(() => asked, { timeout: 15000 }).toBeGreaterThanOrEqual(from + count); };
@@ -614,10 +614,10 @@ test('TC-EXT-19: events of a chosen camera as desktop notifications, without a w
     self.chrome.notifications.create = (id: any, options: any) => { if (typeof id === 'string') self.shownEvents.push({ id, ...options }); return create(id, options); };
   });
   try {
-    Object.assign(camera, { ip: '127.0.0.1', mac: MAC, httpPort: (server.address() as AddressInfo).port });
+    Object.assign(camera, { ip: '127.0.0.19', mac: MAC, httpPort: (server.address() as AddressInfo).port });
     const page = await browser.openWindow();
     camera.announce();
-    await expect(page.locator('#datatable tbody tr', { hasText: '127.0.0.1' })).toBeVisible();
+    await expect(page.locator('#datatable tbody tr', { hasText: '127.0.0.19' })).toBeVisible();
     await openSettings(page);
     await expect(page.locator('#settings_alerts_cameras')).toHaveText('Cameras with a saved account appear here.');
     // The account, encrypted by the native host as the page has it done.
@@ -627,7 +627,7 @@ test('TC-EXT-19: events of a chosen camera as desktop notifications, without a w
       port.postMessage({ command: 'accountEncrypt', requestId: '1', mac, username: 'viewer', password: 'secret' });
     }), MAC);
     await browser.worker.evaluate(([mac, text]) => (globalThis as any).chrome.storage.local.set({ savedAccounts: { [mac]: { data: text } } }), [MAC, data]);
-    const row = page.locator('#settings_alerts_cameras .sd-settings-row', { hasText: 'XNV-TEST (127.0.0.1)' });
+    const row = page.locator('#settings_alerts_cameras .sd-settings-row', { hasText: 'XNV-TEST (127.0.0.19)' });
     await row.locator('input').check();
     expect(asked).toBe(0); // chosen, but not on
     await page.locator('#settings_alerts_enabled').check();
@@ -639,7 +639,7 @@ test('TC-EXT-19: events of a chosen camera as desktop notifications, without a w
     await expect.poll(() => browser.worker.evaluate(() => (globalThis as any).shownEvents.length), { timeout: 15000 }).toBe(1);
     const [{ id, title, message }] = await shown();
     const texts = await browser.worker.evaluate(() => { const { i18n } = (globalThis as any).chrome; return [i18n.getMessage('eventMotion'), i18n.getMessage('eventAlarmInput', ['1'])]; });
-    expect([id, title]).toEqual([`event-${MAC}`, 'XNV-TEST (127.0.0.1)']);
+    expect([id, title]).toEqual([`event-${MAC}`, 'XNV-TEST (127.0.0.19)']);
     expect(message).toContain(`${texts[0]} (CH 1)`);
     expect(message).toContain(texts[1]);
 
@@ -661,6 +661,8 @@ test('TC-EXT-19: events of a chosen camera as desktop notifications, without a w
   } finally {
     await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.remove(['eventAlerts', 'savedAccounts']));
     Object.assign(camera, before);
+    // Later tests get the list of this service worker.
+    await browser.worker.evaluate(() => { delete (globalThis as any).socket.knownDevices['127.0.0.19']; });
     server.close();
     server.closeAllConnections();
   }

@@ -293,6 +293,19 @@ Undecided: whether phase 4 is wanted, since the PC then works as a recorder.
 
 M1–M12 are done (see the README table).
 
+### M13. Recorded MP4 files that do not play
+
+Reported by the owner on 2026-12-31 ([#183](https://github.com/melchi45/wisenet-camera-discovery/issues/183), with the measurements). In two recordings of 6 and 7 s the first picture is shown only after 36 s, so a program
+shows no picture or one that stands still. The pictures themselves are complete.
+
+- **Cause**: the player's display offset of a picture (`compositionTimeOffset`) grows while a video plays whose pictures come at uneven intervals, here by about 1.2 %. The recorder
+  (`samples.ts`) starts the decoding time of a file at 0 but writes the offset as it came.
+- **Fix**: an offset that does not grow, in the player (`getVideoCompositionTimeOffset()`), the recorder or both. Subtracting the first offset of a file is not enough: it would grow again
+  in a long recording. Real B-frame offsets stay.
+- **Done when**: a file that is recorded after an hour of playing begins at 0 and plays in Edge and in Windows, as MP4 and MPEG-DASH, with and without sound; unit tests for a growing
+  offset and for B-frames.
+- Undecided: whether files recorded before the fix get a repair. It needs no new encoding: with the offsets set to 0, copies of both files played in Edge.
+
 ## Distribution
 
 ### D1. Native host without a separate Node.js install
