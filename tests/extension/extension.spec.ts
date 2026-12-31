@@ -983,6 +983,22 @@ test('TC-EXT-22: video analysis with another model, on the graphics card and in 
     await expect(engine).toHaveText(/^Processor · Fast · 2×2 · \d+ ms$/, { timeout: 30000 });
     if (pictureFile) expect(await people()).toBeGreaterThan(whole * 2);
 
+    // For AI apps, with the setting on, through the real native host.
+    const shared = path.join(browser.dataHome, 'WisenetIPInstaller', 'analysis-results.json');
+    expect(fs.existsSync(shared)).toBe(false);
+    await page.evaluate(() => { (document.querySelector('rtsp-over-websocket') as any).hostname = '10.1.2.3'; });
+    const share = (on: boolean) => page.locator('#settings_share_analysis_enabled').evaluate((box: HTMLInputElement, value) => {
+      box.checked = value;
+      box.dispatchEvent(new Event('change'));
+    }, on);
+    await share(true);
+    await expect.poll(() => (fs.existsSync(shared) ? JSON.parse(fs.readFileSync(shared, 'utf8')).cameras[0]?.address : ''), { timeout: 20000 }).toBe('10.1.2.3');
+    const [told] = JSON.parse(fs.readFileSync(shared, 'utf8')).cameras;
+    if (pictureFile) expect(told.counts.person).toBeGreaterThan(20);
+    expect(Date.now() - Date.parse(told.seenAt)).toBeLessThan(15000);
+    await share(false);
+    await expect.poll(() => fs.existsSync(shared)).toBe(false);
+
     // A larger model that is not here yet, then from a file.
     const state = page.locator('#settings_analysis_state');
     await set('model', 'tiny');

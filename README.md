@@ -278,6 +278,8 @@ Merged, for the next release. These change settings of devices, always after a c
 - **Video analysis finds more** (ROADMAP F57, F58, F59, [PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196), extension only): each picture is also looked at in 2×2 or 3×2 parts, as many as the PC can do, so that people and vehicles that are far away or close together are found: 42 instead of 10
   people in a test picture. ⚙️ **Settings → Video analysis** chooses the **model** (Fast, Balanced, Accurate; the larger ones are downloaded on a click or taken from a file) and the **graphics card** (NVIDIA, AMD, Intel through WebGPU, without CUDA).
   Not measured on a real graphics card yet.
+- **AI apps follow the video analysis** (ROADMAP F61, [PR #197](https://github.com/melchi45/wisenet-camera-discovery/pull/197), extension only, off by default): with ⚙️ → **Let AI apps read the results of the video analysis** on, the MCP tool `get_analysis` gives counts, boxes and met rules of each camera while it is
+  analyzed, and can wait for the next event. No pictures. [Details](docs/mcp-server.md#what-the-video-analysis-sees).
 - **Fix:** a recording folder typed right after opening **Tools** could be added to the folder that the program offers, and the recording went there ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)).
 
 ### v1.5.22 (2027-01-01)
@@ -727,7 +729,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F58](ROADMAP.md#f58-choice-of-the-analysis-model) | Feature | Monitoring | Video analysis: choice of the model in the settings | How a model gets to the PC | 🔶 Merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); stage 9 |
 | [F59](ROADMAP.md#f59-video-analysis-on-the-graphics-card) | Feature | Monitoring | Video analysis on the graphics card: WebGPU, later CUDA through the native host | Speed on a real PC; CUDA on Windows | 🔶 WebGPU merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); CUDA proposed; stage 9 |
 | [F60](ROADMAP.md#f60-the-same-person-on-several-cameras) | Feature | Monitoring | Suggest the same person on several cameras, by clothes and shape, without faces | Licence of the model; privacy | Proposed; stage 9 |
-| [F61](ROADMAP.md#f61-results-of-the-video-analysis-for-ai-apps) | Feature | Monitoring | Results of the video analysis for AI apps over MCP, while it runs | — | Proposed; stage 9 |
+| [F61](ROADMAP.md#f61-results-of-the-video-analysis-for-ai-apps) | Feature | Monitoring | Results of the video analysis for AI apps over MCP, while it runs | As MCP events (beta) | 🔶 Tool merged ([PR #197](https://github.com/melchi45/wisenet-camera-discovery/pull/197)); stage 9 |
 | [F62](ROADMAP.md#f62-connect-to-the-analysis-server-loitering_tracking) | Feature | Monitoring | Connect to the analysis server `loitering_tracking` (CUDA, loitering) | How they connect; who owns the zones | Proposed; stage 9 |
 | [F63](ROADMAP.md#f63-unusual-behavior-with-models-from-nn_analysis) | Feature | Monitoring | Unusual behavior, with models trained by `NN_Analysis` | Training data; file format | Proposed; stage 9 |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |

@@ -447,6 +447,8 @@ Undecided: the model's licence and training data, which must allow this use; nee
 
 Requested by the owner: hand the results to an AI app over MCP while it runs. **Possible**: the MCP server and its events exist (F37, F39).
 
+**Merged**: the tool, which can also wait up to 25 s for the next met rule, so it follows with every AI app. Open: met rules as MCP events (beta).
+
 - A tool `get_analysis`: what is seen now per camera, as counts and boxes with the time, and the last met rules; and an event when a rule is met. Text only, no pictures; those keep their own switch (snapshots, FR-12.16).
 - Off at first, as the other results for AI apps. The page hands the numbers to the native host about once a second. An AI app asks or gets events; it is not a video stream.
 - Only while the window analyzes.

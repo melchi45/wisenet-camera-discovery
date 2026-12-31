@@ -689,4 +689,8 @@ export const cs: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Toto není žádný z těchto modelů.',
   'settings.analysis.failed': 'Model se nepodařilo získat: {reason}',
   'settings.analysis.used': 'Naposledy použito: {what}',
+
+  'settings.shareAnalysis.enabled': 'Povolit aplikacím AI číst výsledky analýzy videa',
+  'settings.shareAnalysis.hint': 'Během analýzy videa dostávají aplikace AI počty, rámečky a splněná pravidla každé kamery, asi jednou za sekundu, jako text bez obrázků. Odesílají se poskytovateli aplikace AI. Splněná pravidla se uchovávají hodinu. Vypnutím se smažou.',
+  'settings.shareAnalysis.notDeleted': 'Uložené výsledky se nepodařilo smazat: {message}',
 };

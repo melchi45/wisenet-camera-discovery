@@ -689,4 +689,8 @@ export const id: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Ini bukan salah satu model tersebut.',
   'settings.analysis.failed': 'Tidak dapat memperoleh model: {reason}',
   'settings.analysis.used': 'Terakhir dipakai: {what}',
+
+  'settings.shareAnalysis.enabled': 'Izinkan aplikasi AI membaca hasil analisis video',
+  'settings.shareAnalysis.hint': 'Selama video dianalisis, aplikasi AI menerima jumlah, kotak, dan aturan yang terpenuhi dari setiap kamera, sekitar sekali per detik, sebagai teks tanpa gambar. Data dikirim ke penyedia aplikasi AI. Aturan yang terpenuhi disimpan satu jam. Mematikannya akan menghapusnya.',
+  'settings.shareAnalysis.notDeleted': 'Hasil yang disimpan tidak dapat dihapus: {message}',
 };

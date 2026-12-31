@@ -689,4 +689,8 @@ export const hi: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'यह इनमें से कोई मॉडल नहीं है।',
   'settings.analysis.failed': 'मॉडल नहीं मिल सका: {reason}',
   'settings.analysis.used': 'पिछली बार उपयोग: {what}',
+
+  'settings.shareAnalysis.enabled': 'AI ऐप्स को वीडियो विश्लेषण के परिणाम पढ़ने दें',
+  'settings.shareAnalysis.hint': 'वीडियो के विश्लेषण के दौरान AI ऐप्स को हर कैमरे की गिनती, बॉक्स और पूरे हुए नियम लगभग हर सेकंड, बिना तस्वीर के टेक्स्ट के रूप में मिलते हैं। ये AI ऐप के प्रदाता को जाते हैं। पूरे हुए नियम एक घंटे रखे जाते हैं। इसे बंद करने पर वे हट जाते हैं।',
+  'settings.shareAnalysis.notDeleted': 'रखे गए परिणाम हटाए नहीं जा सके: {message}',
 };

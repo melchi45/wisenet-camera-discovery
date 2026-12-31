@@ -689,4 +689,8 @@ export const pl: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'To nie jest żaden z tych modeli.',
   'settings.analysis.failed': 'Nie udało się pobrać modelu: {reason}',
   'settings.analysis.used': 'Ostatnio używane: {what}',
+
+  'settings.shareAnalysis.enabled': 'Zezwól aplikacjom AI na odczyt wyników analizy wideo',
+  'settings.shareAnalysis.hint': 'Podczas analizy wideo aplikacje AI otrzymują liczby, ramki i spełnione reguły każdej kamery, mniej więcej raz na sekundę, jako tekst bez obrazów. Trafiają one do dostawcy aplikacji AI. Spełnione reguły są przechowywane przez godzinę. Wyłączenie je usuwa.',
+  'settings.shareAnalysis.notDeleted': 'Nie udało się usunąć zachowanych wyników: {message}',
 };

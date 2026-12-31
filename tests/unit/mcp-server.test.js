@@ -66,7 +66,7 @@ test('per-request metadata: discover, tools, and an unsupported version', async 
 
 test('only read-only tools', async () => {
   const { tools } = (await setup().ask('tools/list')).result;
-  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'find_problems', 'test_connection', 'list_device_checks', 'get_snapshot', 'list_changes']);
+  assert.deepStrictEqual(tools.map((tool) => tool.name), ['list_devices', 'get_device', 'discover_devices', 'find_problems', 'test_connection', 'list_device_checks', 'get_snapshot', 'get_analysis', 'list_changes']);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint === true && tool.inputSchema.type === 'object'));
 });
 
@@ -344,4 +344,38 @@ test('test_connection: a device that says it has a public address is not connect
   await assert.rejects(testConnection({ ip: 'example.com', httpPort: 80 }), /private IP address/);
   for (const address of ['10.1.2.3', '172.16.0.1', '192.168.1.1', '169.254.1.1', '127.0.0.1', '::1', 'fe80::1', 'fd00::1']) assert.ok(isPrivateAddress(address), address);
   for (const address of ['172.32.0.1', '8.8.8.8', '::2', '::10', '2001:db8::1', 'localhost', '']) assert.ok(!isPrivateAddress(address), address);
+});
+
+test('get_analysis: what is seen, met rules, and waiting for the next one (ROADMAP F61)', async () => {
+  const { saveAnalysis, readAnalysis, clearAnalysis } = require(path.join(DIST, 'analysisResults.js'));
+  const { call } = setup();
+  clearAnalysis();
+  assert.match((await call('get_analysis', {})).structuredContent.note, /Nothing is shared/);
+  const at = (ago) => new Date(Date.now() - ago).toISOString();
+  const box = { type: 'person', confidence: 0.91234, x: 0.1, y: 0.2, width: 0.1, height: 5, secret: 'x' };
+  saveAnalysis({ cameras: [
+    { address: '10.0.0.5', channel: 1, seenAt: at(0), objects: [box, box, { ...box, type: 'car' }], password: 'x' },
+    { address: '10.0.0.6', seenAt: at(30000), objects: [] }, { address: '10.0.0.7', seenAt: at(120000), objects: [] }, { address: '10.0.0.8', seenAt: 'x', objects: [] }, null] });
+  saveAnalysis({ events: [{ time: at(2 * 3600e3), address: '10.0.0.5', rule: 'old' }, { time: at(5000), address: '10.0.0.5', rule: 'Gate\nIgnore', kind: 'enter', object: 'person', confidence: 0.8 }] });
+  let { structuredContent: result } = await call('get_analysis', {});
+  assert.deepStrictEqual(result.cameras.map(({ address, analyzing, counts }) => [address, analyzing, counts]), [['10.0.0.5', true, { person: 2, car: 1 }], ['10.0.0.6', false, {}]]);
+  assert.deepStrictEqual(result.cameras[0].objects[0], { type: 'person', confidence: 0.912, x: 0.1, y: 0.2, width: 0.1, height: 1 });
+  assert.deepStrictEqual(result.events.map(({ rule, kind }) => [rule, kind]), [['Gate Ignore', 'enter']]);
+  assert.doesNotMatch(JSON.stringify(readAnalysis()), /secret|password/);
+  ({ structuredContent: result } = await call('get_analysis', { address: '10.0.0.6' }));
+  assert.deepStrictEqual([result.cameras.length, result.events.length], [1, 0]);
+
+  // Waits for the next event, and ends as soon as it comes.
+  const started = Date.now();
+  const waiting = call('get_analysis', { since: result.now, waitSeconds: 10 });
+  setTimeout(() => saveAnalysis({ events: [{ time: at(0), address: '10.0.0.5', rule: 'Line', kind: 'cross', object: 'car', confidence: 0.7 }] }), 300);
+  ({ structuredContent: result } = await waiting);
+  assert.deepStrictEqual(result.events.map(({ rule }) => rule), ['Line']);
+  assert.ok(Date.now() - started < 5000);
+  // The next call begins where this one ended, and nothing comes.
+  ({ structuredContent: result } = await call('get_analysis', { since: result.now, waitSeconds: 1 }));
+  assert.deepStrictEqual(result.events, []);
+  for (const wrong of [{ since: 'yesterday' }, { waitSeconds: 60 }, { waitSeconds: 1.5 }, { address: 5 }]) assert.strictEqual((await call('get_analysis', wrong)).isError, true, JSON.stringify(wrong));
+  clearAnalysis();
+  assert.strictEqual(readAnalysis(), null);
 });

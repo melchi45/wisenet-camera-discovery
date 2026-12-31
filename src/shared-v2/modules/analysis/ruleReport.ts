@@ -8,6 +8,7 @@ import { showEventToast } from '../onvifEventToast';
 import { subscribePlayerEvent } from '../playerEventHub';
 import { noteRuleEvent } from '../recording/recordingControl';
 import { state } from '../state';
+import { shareRule } from './analysisSharing';
 import type { RuleEvent } from './rules';
 
 /** The camera's time of the picture, from the player's last event. */
@@ -24,6 +25,7 @@ export function recordRule({ rule, detection }: RuleEvent, device: string, at: D
   const event = t('analysis.ruleEvent', { rule: rule.name });
   const limit = rule.kind === 'stay' || rule.kind === 'count' ? ` ${rule.limit}` : '';
   const source = `${t(`analysis.rule_${rule.kind}`)}${limit} · ${t(`analysis.${detection.className}`)} ${Math.round(detection.confidence * 100)}%`;
+  shareRule(device, { rule: rule.name, kind: rule.kind, object: detection.className, confidence: detection.confidence });
   addOnvifHistoryEntry({ at, device, event, source, topic: `analysis/${rule.kind}` });
   return { event, source };
 }

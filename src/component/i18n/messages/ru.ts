@@ -689,4 +689,8 @@ export const ru: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Это не одна из этих моделей.',
   'settings.analysis.failed': 'Не удалось получить модель: {reason}',
   'settings.analysis.used': 'Использовалось последним: {what}',
+
+  'settings.shareAnalysis.enabled': 'Разрешить приложениям ИИ читать результаты видеоанализа',
+  'settings.shareAnalysis.hint': 'Во время анализа видео приложения ИИ получают количество, рамки и сработавшие правила каждой камеры примерно раз в секунду, в виде текста без изображений. Они передаются поставщику приложения ИИ. Сработавшие правила хранятся час. При отключении они удаляются.',
+  'settings.shareAnalysis.notDeleted': 'Не удалось удалить сохранённые результаты: {message}',
 };

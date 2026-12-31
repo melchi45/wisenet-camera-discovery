@@ -689,4 +689,8 @@ export const th: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'ไฟล์นี้ไม่ใช่โมเดลเหล่านี้',
   'settings.analysis.failed': 'รับโมเดลไม่ได้: {reason}',
   'settings.analysis.used': 'ใช้ล่าสุด: {what}',
+
+  'settings.shareAnalysis.enabled': 'อนุญาตให้แอป AI อ่านผลการวิเคราะห์วิดีโอ',
+  'settings.shareAnalysis.hint': 'ขณะวิเคราะห์วิดีโอ แอป AI จะได้รับจำนวน กรอบ และกฎที่เข้าเงื่อนไขของแต่ละกล้อง ประมาณวินาทีละครั้ง เป็นข้อความโดยไม่มีภาพ ข้อมูลจะส่งไปยังผู้ให้บริการแอป AI กฎที่เข้าเงื่อนไขเก็บไว้หนึ่งชั่วโมง เมื่อปิดจะถูกลบ',
+  'settings.shareAnalysis.notDeleted': 'ลบผลที่เก็บไว้ไม่ได้: {message}',
 };

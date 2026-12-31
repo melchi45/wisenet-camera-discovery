@@ -13,6 +13,7 @@ An AI app such as Claude can ask which Wisenet cameras are on your network. It d
 - [Test a connection](#test-a-connection)
 - [Results of the last device check](#results-of-the-last-device-check)
 - [Snapshot of a camera](#snapshot-of-a-camera)
+- [What the video analysis sees](#what-the-video-analysis-sees)
 - [Changes of the cameras](#changes-of-the-cameras)
 - [Where the list comes from](#where-the-list-comes-from)
 - [Settings](#settings)
@@ -168,6 +169,7 @@ All are marked as read-only for the AI app.
 | `test_connection` | `address`: the full IP or MAC address | Tests the ports of one discovered device. See [below](#test-a-connection). From v1.5.5. |
 | `list_device_checks` | `search` (optional): part of a name, model, IP or MAC address | Results of the last **Check devices** in the extension. See [below](#results-of-the-last-device-check). From v1.5.6. |
 | `get_snapshot` | `address` (optional): the full IP or MAC address | The picture of a camera that you shared; without `address`, which cameras have one. See [below](#snapshot-of-a-camera). From v1.5.7. |
+| `get_analysis` | `address`, `since`, `waitSeconds` (all optional) | What the video analysis of the extension finds now, and the rules that were met. See [below](#what-the-video-analysis-sees). After v1.5.22. |
 | `list_changes` | `since` (optional): only changes after this time (ISO 8601); `types` (optional): only these kinds | Which devices were added, disappeared or changed, oldest first, at most the newest 200. See [below](#changes-of-the-cameras). |
 
 A list looks like this (example values):
@@ -253,6 +255,17 @@ From v1.5.7. **The pictures go to the provider of the AI app**, so nothing is sh
 - Kept in `WisenetIPInstaller/snapshots/` in your own data folder, readable only by you. Older ones are deleted the next time the browser's
   native host starts or an AI app asks. Turning the setting off deletes all at once. What an AI app has received already stays with its provider.
 
+## What the video analysis sees
+
+Off until you allow it: in the extension, ⚙️ → **Let AI apps read the results of the video analysis**. Then tick **Analyze video**, in the Tools tab or in the multi-camera view.
+
+- `cameras`: for each camera that is analyzed the time `seenAt`, `counts` such as `{"person": 3, "car": 1}`, and `objects` with type, confidence and box, as parts of the picture. About once a second. `analyzing` is false when the last result
+  is older than 10 seconds; after a minute the camera is left out.
+- `events`: rules of zones and lines that were met, from the last hour: time, camera, name and kind of the rule, object, confidence.
+- **To follow what happens**, the AI app calls again with `since` = the last `now` and `waitSeconds` (up to 25): the answer comes at the next event, or after that time.
+- Text and numbers only, no pictures. They are in `WisenetIPInstaller/analysis-results.json` in your own data folder; turning the setting off deletes the file.
+- It works only while the extension's window analyzes. It can miss objects and be wrong.
+
 ## Changes of the cameras
 
 From v1.5.4. `list_changes` gives each change with its time, the device, and the old and new values:
@@ -317,7 +330,7 @@ Environment variables, set where the program is registered, are used instead of 
 ## Security and privacy
 
 - **What the AI app reads goes to its AI provider**: names, IP and MAC addresses, ports, and whether a password is set. With **Check results
-  for AI apps** on, also model, firmware, serial number, storage, recording setup and clock. Pictures only when you
+  for AI apps** on, also model, firmware, serial number, storage, recording setup and clock. With the video analysis shared, how many people and vehicles each camera sees, where in the picture, and when. Pictures only when you
   [share them](#snapshot-of-a-camera).
 - It cannot change a camera, and it never gives out a password. The answers of the cameras have a password field; it is left out.
   [Saved accounts](saved-accounts/) cannot be reached from here.

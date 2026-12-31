@@ -7,6 +7,7 @@ import { BoxOverlay } from './analysisOverlay';
 import { engineText, startEngine, type AnalysisEngine } from './analysisEngine';
 import { CLASS_NAMES, countByClass, type ClassName, type Detection } from './detections';
 import { parseSettings, SETTINGS_KEY, type AnalysisSettings } from './analysisSettings';
+import { setupAnalysisSharing, shareFound } from './analysisSharing';
 import { mountAnalysisSettings } from './engineSettings';
 import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { reportRule } from './ruleReport';
@@ -139,6 +140,8 @@ function onDetections(detections: Detection[]): void {
     last = { ...pending, detections };
     answerTimes = [...answerTimes, performance.now()].slice(-10);
     followRules(pending.camera, pending.time, detections);
+    const player = state.getSelectedPlayer() as any;
+    shareFound(String(player?.hostname ?? ''), Number(player?.channel) || 1, detections);
   } else forgetPicture();
   pending = null;
   renderBoxes();
@@ -213,6 +216,7 @@ export function setupVideoAnalysis(): void {
   try { stored = localStorage.getItem(SETTINGS_KEY); } catch { /* storage blocked */ }
   settings = parseSettings(stored);
   byId('analysis_control').hidden = false;
+  setupAnalysisSharing();
   byId('analysis_enabled').addEventListener('change', function (this: HTMLInputElement) { if (this.checked) start(); else stop(); });
   const boxes = byId('analysis_boxes');
   boxes.checked = settings.boxes;

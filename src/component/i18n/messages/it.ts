@@ -689,4 +689,8 @@ export const it: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'Non è uno di questi modelli.',
   'settings.analysis.failed': 'Impossibile ottenere il modello: {reason}',
   'settings.analysis.used': 'Usato per ultimo: {what}',
+
+  'settings.shareAnalysis.enabled': 'Consenti alle app di IA di leggere i risultati dell\'analisi video',
+  'settings.shareAnalysis.hint': 'Durante l\'analisi di un video, le app di IA ricevono conteggi, riquadri e regole soddisfatte di ogni telecamera, circa una volta al secondo, come testo senza immagini. Vengono inviati al fornitore dell\'app di IA. Le regole soddisfatte sono conservate per un\'ora. La disattivazione le elimina.',
+  'settings.shareAnalysis.notDeleted': 'Impossibile eliminare i risultati conservati: {message}',
 };

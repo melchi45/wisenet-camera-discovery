@@ -81,6 +81,15 @@ export class NativeHttp {
     return this.send({ command: 'deviceSnapshotsClear' }, 'deviceChecksDone', () => {});
   }
 
+  /** Results of the video analysis, for the MCP server (docs/mcp-server.md). */
+  saveAnalysis(results: object): Promise<void> {
+    return this.send({ command: 'analysisSave', results }, 'deviceChecksDone', () => {});
+  }
+
+  clearAnalysis(): Promise<void> {
+    return this.send({ command: 'analysisClear' }, 'deviceChecksDone', () => {});
+  }
+
   /** Recording (docs/recording/). The folder that the host offers. */
   recordingFolder(): Promise<string> {
     return this.send({ command: 'recordingFolder' }, 'recordingDone', (message) => String(message.folder));

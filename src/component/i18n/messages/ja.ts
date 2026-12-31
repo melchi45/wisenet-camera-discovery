@@ -689,4 +689,8 @@ export const ja: Record<MessageKey, string> = {
   'settings.analysis.wrongFile': 'これらのモデルのファイルではありません。',
   'settings.analysis.failed': 'モデルを取得できませんでした: {reason}',
   'settings.analysis.used': '最後に使用: {what}',
+
+  'settings.shareAnalysis.enabled': 'AI アプリに映像分析の結果の読み取りを許可',
+  'settings.shareAnalysis.hint': '映像の分析中、AI アプリは各カメラの数、枠、条件を満たしたルールを、約1秒ごとに画像なしのテキストで受け取ります。AI アプリの提供元に送られます。条件を満たしたルールは1時間保存されます。オフにすると削除されます。',
+  'settings.shareAnalysis.notDeleted': '保存した結果を削除できませんでした: {message}',
 };

@@ -6,6 +6,7 @@ import { noteTileRule, type RecordedTile } from '../recording/multiViewRecording
 import { currentSettings, foundText, pauseForView } from './analysisControl';
 import { BoxOverlay } from './analysisOverlay';
 import { engineText, startEngine, type AnalysisEngine } from './analysisEngine';
+import { shareFound } from './analysisSharing';
 import type { Detection } from './detections';
 import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { recordRule } from './ruleReport';
@@ -142,6 +143,7 @@ function onDetections(detections: Detection[]): void {
     known.detections = detections;
     answerTimes = [...answerTimes, performance.now()].slice(-10);
     follow(tile, known, time, period);
+    shareFound(tile.host, 1, detections);
     if (currentSettings().boxes) known.overlay.draw(source, width, height, detections, rulesOf(cameraOf(tile)));
     else known.overlay.remove();
   }
