@@ -278,6 +278,7 @@ Merged, for the next release. These change settings of devices, always after a c
 - **Video analysis finds more** (ROADMAP F57, F58, F59, [PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196), extension only): each picture is also looked at in 2×2 or 3×2 parts, as many as the PC can do, so that people and vehicles that are far away or close together are found: 42 instead of 10
   people in a test picture. ⚙️ **Settings → Video analysis** chooses the **model** (Fast, Balanced, Accurate; the larger ones are downloaded on a click or taken from a file) and the **graphics card** (NVIDIA, AMD, Intel through WebGPU, without CUDA).
   Not measured on a real graphics card yet.
+  Parts where nothing moves are not computed again, and people who are half hidden for a while are not lost ([PR #198](https://github.com/melchi45/wisenet-camera-discovery/pull/198)).
 - **AI apps follow the video analysis** (ROADMAP F61, [PR #197](https://github.com/melchi45/wisenet-camera-discovery/pull/197), extension only, off by default): with ⚙️ → **Let AI apps read the results of the video analysis** on, the MCP tool `get_analysis` gives counts, boxes and met rules of each camera while it is
   analyzed, and can wait for the next event. No pictures. [Details](docs/mcp-server.md#what-the-video-analysis-sees).
 - **Fix:** a recording folder typed right after opening **Tools** could be added to the folder that the program offers, and the recording went there ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)).

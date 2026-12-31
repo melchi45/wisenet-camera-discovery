@@ -930,3 +930,4 @@ ROADMAP F57 to F59, [docs/video-analysis/DESIGN.md](../video-analysis/DESIGN.md)
 - Small people are lost when the picture is made 416 pixels wide, not in the model: Nano in 2×2 parts finds more than Tiny or S on the whole picture. Look at the input before trying a larger model.
 - Chromium has WebGPU without a card with `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`. That proves the way and the result, never the speed.
 - A real street picture for TC-EXT-22: `ANALYSIS_CROWD=<png>`, `ANALYSIS_MODEL_TINY=<onnx>`, `ANALYSIS_DOWNLOAD=1`; CI runs it with an empty picture.
+- Skipping parts that stand still looked like the answer to "slow with many people" and is not: measured on a busy street, 96% of the parts still change. Measure an idea on the case that was complained about.

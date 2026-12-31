@@ -405,8 +405,8 @@ of a cloud PC with ONNX Runtime for Python, confidence 50%: a photo of a motorwa
 
 **So parts help more than a larger model.** On the motorway the boxes of 2×2 with Nano and with S were looked at: all are on vehicles. The numbers are counts, not an accuracy; in the browser it is slower.
 
-1. **Parts**, merged: 2×2 or 3×2 with overlap and the whole picture, as many as the PC can do (video-analysis FR-9). Open: only where something moves or a zone is, which makes it faster.
-2. **Following in crowds**: weak boxes (30%) continue an object that is already known, but begin none; positions are predicted. Fewer lost and doubled people in *enters*, *stays* and *crosses*.
+1. **Parts**, merged: 2×2 or 3×2 with overlap and the whole picture, as many as the PC can do (video-analysis FR-9). What stands still is not computed again (merged): 481 → 11 ms for a still picture, but nothing on a busy street. Open for busy pictures without a graphics card: a part of the parts in turns.
+2. **Following in crowds**, weak boxes merged: they continue an object that is already known, but begin none. Open: positions are predicted. Fewer lost and doubled people in *enters*, *stays* and *crosses*.
 3. **Graphics card**: F59.
 4. A test set of the owner's cameras, to measure instead of guess.
 

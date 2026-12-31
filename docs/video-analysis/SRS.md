@@ -11,6 +11,7 @@ Tests: [TC.md](TC.md).
 | 1.2 | 2026-12-31 | Youngho Kim | Phase 4: FR-7, the cameras of the multi-camera view. |
 | 1.3 | 2027-01-01 | Youngho Kim | FR-8 and FR-9: choice of the model, the graphics card, parts (ROADMAP F57, F58, F59). FR-5, FR-6 follow. |
 | 1.4 | 2027-01-01 | Youngho Kim | FR-6: results for AI apps, off at first (ROADMAP F61). |
+| 1.5 | 2027-01-01 | Youngho Kim | FR-9: what stands still is not looked at again. FR-3: weak boxes go on with a known object. |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -54,6 +55,7 @@ Rules, results and settings are the same for both.
 - The bottom middle of the box counts: that is where a person stands.
 - **Enters** is told for what comes in, and for what is first seen inside. What is there when the analysis starts did not enter (first 2 s).
 - The same object is told again by the same rule after 10 s at the earliest, **stays** once per stay, **more objects than** again only after it was over.
+- A box that the model is less sure of (60% of the lowest confidence) goes on with an object that is known, such as someone half behind another, and begins none.
 - One wrong box is no object: it must be found in two pictures. An object that is hidden for more than 3 s is a new one afterwards, so **a person
   behind a tree can be told twice**. A jump in the video or another camera starts again.
 
@@ -101,6 +103,7 @@ Rules, results and settings are the same for both.
   the Tools tab says why.
 - **Small and many objects**: **Automatic**, **Whole picture only**, **2×2**, **3×2** parts. Each part is looked at as large as the whole picture was, besides the whole one. The parts share a strip; an object in two of them is told once.
 - Automatic takes as many parts as fit into 0.2 s for one picture, by the time that the model really needs, in the multi-camera view for all cameras together; none for a picture that is hardly made smaller.
+- A part of the picture where nothing has changed since the model looked at it keeps its result, for 5 s at most. **This helps where little goes on; on a busy street every part changes, and only the graphics card makes it faster.**
 - A line in the Tools tab tells what computes, the model, the parts and the time of the last picture.
 - **Not measured on a real graphics card yet.** Tried with one made of software: it finds the same as the processor.
 

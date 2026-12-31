@@ -6,12 +6,15 @@
 import * as ort from 'onnxruntime-web/wasm';
 import { fitInput, mergeParts, partsOf, readBoxes, toDetections, toInput, type ClassName, type Detection, type Part } from './detections';
 import { MODELS, openModel, type ModelName } from './models';
+import { brightnessOf, StillParts } from './stillParts';
 
 /** Set by scripts/build.js. */
 declare const IS_GPU: boolean;
 
 export interface AnalysisRequest {
   picture: ImageBitmap;
+  /** Which one, as what stands still is known for each. */
+  camera: string;
   classes: ClassName[];
   minConfidence: number;
   /** Also in this many parts, for what is small. */
@@ -20,7 +23,8 @@ export interface AnalysisRequest {
 }
 export type AnalysisAnswer =
   | { type: 'ready' }
-  | { type: 'detections'; detections: Detection[]; ms: number }
+  /** `runs`: how often the model worked, 0 when nothing has changed. */
+  | { type: 'detections'; detections: Detection[]; ms: number; runs: number }
   | { type: 'error'; message: string };
 
 const answer = (message: AnalysisAnswer): void => { (self as unknown as Worker).postMessage(message); };
@@ -46,28 +50,42 @@ session.then(() => answer({ type: 'ready' }), (error) => answer({ type: 'error',
 const canvas = new OffscreenCanvas(inputSize, inputSize);
 const context = canvas.getContext('2d', { willReadFrequently: true })!;
 
-async function run<T>(picture: ImageBitmap, part: Part, read: (output: Float32Array, width: number, height: number) => T): Promise<T> {
-  const model = await session;
-  const [partWidth, partHeight] = [part.width * picture.width, part.height * picture.height];
-  const { width, height } = fitInput(partWidth, partHeight, inputSize);
-  context.drawImage(picture, part.x * picture.width, part.y * picture.height, partWidth, partHeight, 0, 0, width, height);
-  const input = new ort.Tensor('float32', toInput(context.getImageData(0, 0, width, height).data, width, height, inputSize), [1, 3, inputSize, inputSize]);
-  const output = (await model.run({ [model.inputNames[0]]: input }))[model.outputNames[0]];
-  const result = read(output.data as Float32Array, width, height);
-  output.dispose();
-  return result;
-}
+const WHOLE: Part = { x: 0, y: 0, width: 1, height: 1 };
+const cameras = new Map<string, StillParts<Detection[]>>();
+const MAX_CAMERAS = 16;
 
-async function analyze({ picture, classes, minConfidence, columns, rows }: AnalysisRequest): Promise<AnalysisAnswer> {
+async function analyze({ picture, camera, classes, minConfidence, columns, rows }: AnalysisRequest): Promise<AnalysisAnswer> {
+  const model = await session;
   const started = performance.now();
+  let runs = 0;
+  const still = cameras.get(camera) ?? new StillParts<Detection[]>();
+  cameras.delete(camera); // the last used is the last to go
+  cameras.set(camera, still);
+  if (cameras.size > MAX_CAMERAS) cameras.delete(cameras.keys().next().value!);
+  still.use([columns, rows, minConfidence, classes, picture.width, picture.height].join());
+
+  const look = async (part: Part, index: number): Promise<Detection[]> => {
+    const [partWidth, partHeight] = [part.width * picture.width, part.height * picture.height];
+    const { width, height } = fitInput(partWidth, partHeight, inputSize);
+    context.drawImage(picture, part.x * picture.width, part.y * picture.height, partWidth, partHeight, 0, 0, width, height);
+    const pixels = context.getImageData(0, 0, width, height).data;
+    const brightness = brightnessOf(pixels, width, height);
+    const kept = still.resultOf(index, brightness, started);
+    if (kept !== null) return kept;
+    const input = new ort.Tensor('float32', toInput(pixels, width, height, inputSize), [1, 3, inputSize, inputSize]);
+    const output = (await model.run({ [model.inputNames[0]]: input }))[model.outputNames[0]];
+    const found = (part === WHOLE ? toDetections : readBoxes)(output.data as Float32Array, width, height, classes, minConfidence, inputSize);
+    output.dispose();
+    runs++;
+    still.keep(index, brightness, started, found);
+    return found;
+  };
+
   try {
-    let detections = await run(picture, { x: 0, y: 0, width: 1, height: 1 }, (output, width, height) => toDetections(output, width, height, classes, minConfidence, inputSize));
     const parts: { part: Part; found: Detection[] }[] = [];
-    for (const part of partsOf(columns, rows)) {
-      parts.push({ part, found: await run(picture, part, (output, width, height) => readBoxes(output, width, height, classes, minConfidence, inputSize)) });
-    }
-    if (parts.length > 0) detections = mergeParts(detections, parts);
-    return { type: 'detections', detections, ms: performance.now() - started };
+    for (const [i, part] of partsOf(columns, rows).entries()) parts.push({ part, found: await look(part, i + 1) });
+    const whole = await look(WHOLE, 0);
+    return { type: 'detections', detections: parts.length > 0 ? mergeParts(whole, parts) : whole, ms: performance.now() - started, runs };
   } finally {
     picture.close();
   }

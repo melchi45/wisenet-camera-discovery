@@ -982,6 +982,11 @@ test('TC-EXT-22: video analysis with another model, on the graphics card and in 
     await set('detail', '2x2');
     await expect(engine).toHaveText(/^Processor · Fast · 2×2 · \d+ ms$/, { timeout: 30000 });
     if (pictureFile) expect(await people()).toBeGreaterThan(whole * 2);
+    // Nothing moves here, so the model rests until it looks again after 5 s.
+    const time = async () => Number(/(\d+) ms/.exec(await engine.innerText())?.[1]);
+    const first = await time();
+    await expect.poll(time, { timeout: 20000 }).toBeLessThan(first / 3);
+    if (pictureFile) expect(await people()).toBeGreaterThan(whole * 2);
 
     // For AI apps, with the setting on, through the real native host.
     const shared = path.join(browser.dataHome, 'WisenetIPInstaller', 'analysis-results.json');

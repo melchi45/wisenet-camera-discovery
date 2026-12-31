@@ -7,6 +7,7 @@
 | 1.2 | 2026-12-31 | Youngho Kim | VA-9, phase 4. |
 | 1.3 | 2027-01-01 | Youngho Kim | VA-10 to VA-12, TC-EXT-22. |
 | 1.4 | 2027-01-01 | Youngho Kim | TC-EXT-22 also shares the results; `tests/unit/mcp-server.test.js` has the tool. |
+| 1.5 | 2027-01-01 | Youngho Kim | VA-13, VA-14; TC-EXT-22 has a picture that stands still. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -22,6 +23,8 @@
 | VA-10 | FR-9 | `tests/unit/video-analysis.test.js` | Parts cover the picture and share a strip; an object in two parts, one that a border cuts, a piece of another, a person in front of a car |
 | VA-11 | FR-8, FR-9 | same | How many parts: speed, shape, small pictures, several cameras, no jumping back and forth; damaged settings |
 | VA-12 | FR-8, FR-9 | `tests/window-ui-equivalence/video-analysis.spec.ts` | The settings start a running analysis again and are kept; no graphics card; a model that is not here |
+| VA-13 | FR-9 | `tests/unit/video-analysis.test.js` | Noise is no change; a person of 10×24 pixels who comes, goes or moves 5 pixels is; a slow change adds up; again after 5 s; other settings |
+| VA-14 | FR-3 | same | A weak box goes on with a known object for as long as it takes, begins none, and is no second box of someone who was found |
 | TC-EXT-15 | FR-1, FR-6 | `tests/extension/extension.spec.ts` | The real model runs in the extension; every file comes from the extension; no worker before the switch is on, and none after |
 
 With `ANALYSIS_PICTURE=<png with people>` TC-EXT-15 expects people in that picture. No such picture is in the repository.

@@ -9,6 +9,7 @@ Requirements: [SRS.md](SRS.md). **Phases 1, 2 and 4 are built**; parts marked wi
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: tracker, rules, editor. Size of the zip corrected. |
 | 1.2 | 2026-12-31 | Youngho Kim | Phase 4. |
 | 1.3 | 2027-01-01 | Youngho Kim | Engine, parts, models, WebGPU (FR-8, FR-9). |
+| 1.4 | 2027-01-01 | Youngho Kim | `stillParts.ts`, weak boxes. |
 
 ## Flow
 
@@ -97,6 +98,8 @@ Measured on 2027-01-01 in the extension, on one thread of a 2-core cloud PC, wit
 | Fast, 2×2 | 42 | 0.48 s |
 | Balanced, 2×2 | 41 | 1.4 s |
 
+- `stillParts.ts` (in the worker, for each camera): the brightness of blocks of 8×8 input pixels against those that the model saw; a change of 7 of 255 in one block counts. A picture in which nothing moved took 11 ms instead of 481.
+  In a video of a busy street (768×576, 200 pictures, 2×2) 96% of the parts were still computed, and no box was different.
 - The time does not grow with the number of people, but with the parts: a picture with 3 and one with 12 objects took the same.
 
 ## Following objects
