@@ -374,13 +374,19 @@ test('REC-8: old recordings are deleted, and nothing else', async () => {
     await assert.rejects(host.cleanUpRecordings('cam', 1, 0), /not an absolute/);
     assert.deepStrictEqual(await clean(1, 0, 30, path.join(root, 'missing')), { deleted: 0, bytes: 0 });
 
+    // A range that the user saved is not in the list.
+    const kept = [await host.openRecording(folder, 'kept.mp4', true), await host.openRecordingFolder(folder, 'kept', true)];
+    await host.closeRecording(kept[0].id, '', 0);
+    await host.closeRecordingFolder(kept[1].id);
+    assert.deepStrictEqual(await clean(1, 1e-9, 0), { deleted: 0, bytes: 0 });
+
     // By size: the oldest first, until the rest fits. a (1000), b (1000) and dash (1500) are 3500 bytes.
     assert.deepStrictEqual(await clean(0, 2600 / 1e9, 1), { deleted: 1, bytes: 1000 });
-    assert.deepStrictEqual(listing(), all.slice(1));
+    assert.deepStrictEqual(listing(), [...all.slice(1), 'kept', 'kept.mp4'].sort());
     // By age, a day apart: the rest of the list, and not the user's files.
     assert.deepStrictEqual(await clean(2, 0, 1), { deleted: 0, bytes: 0 });
     assert.deepStrictEqual(await clean(2, 0, 3), { deleted: 2, bytes: 2500 });
-    assert.deepStrictEqual(listing(), ['dash', 'link.mp4', 'own_ch1_20200101-000000.mp4', 'replaced.mp4', 'sub']);
+    assert.deepStrictEqual(listing(), ['dash', 'kept', 'kept.mp4', 'link.mp4', 'own_ch1_20200101-000000.mp4', 'replaced.mp4', 'sub']);
     assert.deepStrictEqual(fs.readdirSync(path.join(folder, 'dash')), ['notes.txt']);
     assert.strictEqual(fs.readFileSync(path.join(folder, 'replaced.mp4'), 'utf8'), 'mine too');
     assert.strictEqual(fs.readFileSync(path.join(folder, 'own_ch1_20200101-000000.mp4'), 'utf8'), 'mine');

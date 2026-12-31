@@ -868,3 +868,11 @@ ROADMAP F31, [docs/recording/](../recording/DESIGN.md) FR-10.
 - A checksum alone does not show tampering, so it is signed. The key stays on the PC: another PC can only show the key's fingerprint, which has to be compared.
 - For MPEG-DASH the file is inside the folder: a file dialog cannot choose files from two folders at once.
 - `crypto.subtle` checks ECDSA only in the P1363 form; Node.js signs in DER unless `dsaEncoding` says otherwise.
+
+## Saving a range of Playback: what STOPPED does to it (2026-12-31)
+
+ROADMAP F7, [docs/recording/](../recording/DESIGN.md) FR-11, TC-EXT-18.
+
+- STOPPED clears the player's `endTime` and moves `startTime` (window-ui SRS FR-6.9), so the range is read before the stop and set again after it.
+- STOPPED alone does not say that the range is over: the player also stops to connect again.
+- A saved range must not go into the list of old recordings: the user chose it, and *Delete after days* would take it.

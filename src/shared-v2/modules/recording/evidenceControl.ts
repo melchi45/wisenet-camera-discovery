@@ -30,7 +30,7 @@ function detailsText(details: Record<string, unknown>): string {
   const lines: [string, string][] = [
     [t('device.address'), String(details.address ?? '')], [t('multi.channel', { channel: '' }).trim(), String(details.channel ?? '')], [t('device.model'), String(details.model ?? '')],
     [t('device.serial'), String(details.serialNumber ?? '')], ['MAC', String(details.macAddress ?? '')],
-    ...([['recording.from', 'startedAt'], ['recording.to', 'endedAt'], ['evidence.cameraTime', 'cameraTime']] as const).map(([key, name]): [string, string] => [t(key), timeText(String(details[name] ?? ''))]),
+    ...([['recording.from', 'startedAt'], ['recording.to', 'endedAt'], ['evidence.cameraTime', 'cameraTime'], ['evidence.rangeStart', 'rangeStart'], ['evidence.rangeEnd', 'rangeEnd']] as const).map(([key, name]): [string, string] => [t(key), timeText(String(details[name] ?? ''))]),
   ];
   return lines.filter(([, value]) => value !== '').map(([label, value]) => `${label}: ${value}`).join(' · ');
 }

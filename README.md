@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.19\native-host
+cd C:\WisenetIPInstaller\1.5.20\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.19/native-host
+cd ~/WisenetIPInstaller/1.5.20/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.19\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.20\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -265,8 +265,12 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### Not released yet: stage 1, recording complete
+### v1.5.20 (2026-12-31)
 
+Stage 1 of the [release stages](ROADMAP.md#release-stages), recording complete. Run `install-host` again after updating.
+
+- **Save a range of Playback** (ROADMAP F7, [PR #177](https://github.com/melchi45/wisenet-camera-discovery/pull/177), extension only): choose a start and an end time in the timeline, then **Save playback range** in the **Tools** tab plays it once at normal speed and saves it as one MP4 file or
+  MPEG-DASH folder. Not tested with a real camera yet.
 - **Evidence files for recordings** (ROADMAP F31, [PR #176](https://github.com/melchi45/wisenet-camera-discovery/pull/176), extension only): with **Evidence file** in the **Tools** tab each recording gets a small file with its checksum, camera and times, signed with a key of this PC.
   **Check a recording…** tells whether the video was changed since. [Details](docs/recording/SRS.md).
 
@@ -558,6 +562,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.20 | 2026-12-31 | **Save a range of Playback** ([PR #177](https://github.com/melchi45/wisenet-camera-discovery/pull/177)); **evidence files** that show whether a recording was changed ([PR #176](https://github.com/melchi45/wisenet-camera-discovery/pull/176)). Details above |
 | v1.5.19 | 2026-12-31 | **Record only at set times; delete old recordings** ([PR #173](https://github.com/melchi45/wisenet-camera-discovery/pull/173)). **Record only on events** ([PR #175](https://github.com/melchi45/wisenet-camera-discovery/pull/175)). Fixes: the popup of an old SIP test call; a recording that has not begun says so ([PR #172](https://github.com/melchi45/wisenet-camera-discovery/pull/172)). Details above |
 | v1.5.18 | 2026-12-31 | **Record several cameras at once** from the 2×2 / 3×3 view ([PR #168](https://github.com/melchi45/wisenet-camera-discovery/pull/168)). Details above |
 | v1.5.17 | 2026-12-31 | **Recording to MP4** of the live video ([PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163)), or MPEG-DASH ([PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)); 1×1, 2×2 and 3×3 for the channels of one camera ([PR #167](https://github.com/melchi45/wisenet-camera-discovery/pull/167)). Details above |
@@ -599,7 +604,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.19 is the latest version. **The next release comes when stage 1 of the [release stages](ROADMAP.md#release-stages) is complete**, not with each merged change. It is cut by bumping
+v1.5.20 is the latest version. **The next release comes when stage 2 of the [release stages](ROADMAP.md#release-stages) is complete**, not with each merged change. It is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -611,7 +616,7 @@ minutes: first the normal one, then the Windows one.
 
 ### Planned (roadmap)
 
-Open items are done in six stages, with one release for each: 1. recording complete, 2. watching several cameras, 3. seeing the state of a site, 4. setting up devices,
+Open items are done in six stages, with one release for each: 1. recording complete (v1.5.20), 2. watching several cameras, 3. seeing the state of a site, 4. setting up devices,
 5. camera functions and AI, 6. reaching more people. [ROADMAP.md](ROADMAP.md#release-stages) lists the items of each stage and what they need. Each item links to its details there, with
 what is still undecided. Finished items stay in the table with
 their release and pull request; what changed is described in the milestones above.
@@ -632,7 +637,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F4 | Feature | Installer | Batch device check: firmware, model, storage, recording setup and clock of selected devices | — | ✅ Done, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)), sorting v1.5.4 ([PR #122](https://github.com/melchi45/wisenet-camera-discovery/pull/122)) |
 | [F5](ROADMAP.md#f5-multi-camera-view) | Feature | Monitoring | Multi-camera view (2×2 / 3×3) | Playback | 🔶 2×2 Live view done, v1.5.3 ([PR #96](https://github.com/melchi45/wisenet-camera-discovery/pull/96), [PR #97](https://github.com/melchi45/wisenet-camera-discovery/pull/97)); 3×3 done, v1.5.4 ([PR #115](https://github.com/melchi45/wisenet-camera-discovery/pull/115)); choosing the cameras, v1.5.11 ([PR #151](https://github.com/melchi45/wisenet-camera-discovery/pull/151)); Playback proposed; stage 2 |
 | [F6](ROADMAP.md#f6-ptz-control) | Feature | Monitoring | PTZ control and presets | Control surface; verified models | Proposed; stage 5 |
-| [F7](ROADMAP.md#f7-export-a-playback-range) | Feature | Monitoring | Export a playback range to a file | How Playback gives its samples | Proposed; stage 1 |
+| F7 | Feature | Monitoring | Export a playback range to a file ([requirements](docs/recording/SRS.md)) | — | ✅ Done, v1.5.20 ([PR #177](https://github.com/melchi45/wisenet-camera-discovery/pull/177)); not tried with a real camera |
 | [F8](ROADMAP.md#f8-wider-discovery) | Feature | Installer | Wider discovery: ONVIF WS-Discovery, IP-range scan across subnets | Test with real cameras | 🔶 ONVIF done, v1.5.12 ([PR #153](https://github.com/melchi45/wisenet-camera-discovery/pull/153)); IP range done, v1.5.14 ([PR #157](https://github.com/melchi45/wisenet-camera-discovery/pull/157)) |
 | [F9](ROADMAP.md#f9-ui-languages-phase-2) | Feature | Common | UI languages, phase 2: event names, RTL | Log lines and device messages; native review; RTL | 🔶 Page done, v1.4.0 ([PR #58](https://github.com/melchi45/wisenet-camera-discovery/pull/58), [PR #65](https://github.com/melchi45/wisenet-camera-discovery/pull/65), [PR #67](https://github.com/melchi45/wisenet-camera-discovery/pull/67), [PR #71](https://github.com/melchi45/wisenet-camera-discovery/pull/71), [PR #93](https://github.com/melchi45/wisenet-camera-discovery/pull/93)); rest proposed; stage 6 |
 | [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed; stage 6 |
@@ -656,7 +661,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | F29 | Feature | Monitoring | Camera tour (cycle cameras) | — | ✅ Done, v1.5.2 ([PR #94](https://github.com/melchi45/wisenet-camera-discovery/pull/94)) |
 | F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
-| F31 | Feature | Monitoring | Evidence export with hash and device/time details ([requirements](docs/recording/SRS.md)) | — | ✅ Done for recordings, not released yet ([PR #176](https://github.com/melchi45/wisenet-camera-discovery/pull/176)) |
+| F31 | Feature | Monitoring | Evidence export with hash and device/time details ([requirements](docs/recording/SRS.md)) | — | ✅ Done, v1.5.20 ([PR #176](https://github.com/melchi45/wisenet-camera-discovery/pull/176)) |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed; stage 6 |
 | [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Camera events; from the extension's native host; MQTT | 🔶 Discovery changes to a webhook, Node.js server, done, v1.5.3 ([PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)); rest proposed; stage 6 |
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |

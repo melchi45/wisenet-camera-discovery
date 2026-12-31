@@ -205,6 +205,7 @@
 | 2.88 | 2026-12-31 | Youngho Kim | SRS.md v3.60: `#recording_settings` is a fieldset, locked while it records; `#recording_days` is filled from the browser's day names. |
 | 2.89 | 2026-12-31 | Youngho Kim | SRS.md v3.61: the player's `meta` event goes through `playerEventHub.ts`; `setupTilePlayer()` takes a `meta` handler. |
 | 2.90 | 2026-12-31 | Youngho Kim | SRS.md v3.62: `recording/evidenceControl.ts`; `#evidence_check` opens the hidden `#evidence_files`. |
+| 2.91 | 2026-12-31 | Youngho Kim | SRS.md v3.63: `runAfterStop()` of `videoControl.ts` is exported for it. |
 
 ## `src/shared-v2/` module structure
 

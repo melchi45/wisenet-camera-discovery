@@ -561,4 +561,10 @@ export const vi: Record<MessageKey, string> = {
   'evidence.otherKey': 'Được ký bằng khóa {key}, {time}. Hãy so sánh khóa này với PC đã ghi',
   'evidence.cameraTime': 'Giờ camera khi kết thúc',
   'evidence.failed': 'Không có tệp bằng chứng: {reason}',
+
+  'recording.range': 'Lưu khoảng phát lại',
+  'recording.rangeTitle': 'Phát một lần, ở tốc độ bình thường, khoảng thời gian đã chọn trong “Bản ghi” và lưu thành một bản ghi',
+  'recording.rangeMissing': 'Trước tiên chọn “Bản ghi”, rồi chọn giờ bắt đầu và kết thúc trên dòng thời gian',
+  'evidence.rangeStart': 'Phát lại từ',
+  'evidence.rangeEnd': 'Phát lại đến',
 };

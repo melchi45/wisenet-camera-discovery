@@ -561,4 +561,10 @@ export const zhTW: Record<MessageKey, string> = {
   'evidence.otherKey': '使用金鑰 {key} 簽署，{time}。請與錄製電腦的金鑰比較',
   'evidence.cameraTime': '結束時的攝影機時間',
   'evidence.failed': '沒有證據檔案: {reason}',
+
+  'recording.range': '儲存回放片段',
+  'recording.rangeTitle': '以正常速度播放一次「回放」中所選的時間，並儲存為一個錄影',
+  'recording.rangeMissing': '請先選擇「回放」，再於時間軸上選擇開始和結束時間',
+  'evidence.rangeStart': '回放開始',
+  'evidence.rangeEnd': '回放結束',
 };

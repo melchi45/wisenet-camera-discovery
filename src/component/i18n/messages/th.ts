@@ -561,4 +561,10 @@ export const th: Record<MessageKey, string> = {
   'evidence.otherKey': 'ลงนามด้วยคีย์ {key}, {time} เปรียบเทียบคีย์นี้กับพีซีที่บันทึก',
   'evidence.cameraTime': 'เวลาของกล้องเมื่อสิ้นสุด',
   'evidence.failed': 'ไม่มีไฟล์หลักฐาน: {reason}',
+
+  'recording.range': 'บันทึกช่วงการเล่นย้อนหลัง',
+  'recording.rangeTitle': 'เล่นช่วงเวลาที่เลือกใน “ภาพบันทึก” หนึ่งครั้งด้วยความเร็วปกติ และบันทึกเป็นหนึ่งไฟล์',
+  'recording.rangeMissing': 'เลือก“ภาพบันทึก” ก่อน แล้วเลือกเวลาเริ่มและเวลาสิ้นสุดในไทม์ไลน์',
+  'evidence.rangeStart': 'เล่นย้อนหลังตั้งแต่',
+  'evidence.rangeEnd': 'เล่นย้อนหลังถึง',
 };

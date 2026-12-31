@@ -561,4 +561,10 @@ export const tr: Record<MessageKey, string> = {
   'evidence.otherKey': '{key} anahtarıyla imzalandı, {time}. Bu anahtarı kaydı yapan bilgisayarla karşılaştırın',
   'evidence.cameraTime': 'Sondaki kamera saati',
   'evidence.failed': 'Kanıt dosyası yok: {reason}',
+
+  'recording.range': 'Oynatma aralığını kaydet',
+  'recording.rangeTitle': '“Kayıt” bölümünde seçilen süreyi normal hızda bir kez oynatır ve tek bir kayıt olarak saklar',
+  'recording.rangeMissing': 'Önce “Kayıt”ı, sonra zaman çizelgesinde başlangıç ve bitiş zamanını seçin',
+  'evidence.rangeStart': 'Oynatma başlangıcı',
+  'evidence.rangeEnd': 'Oynatma bitişi',
 };

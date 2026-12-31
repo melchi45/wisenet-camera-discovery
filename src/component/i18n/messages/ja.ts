@@ -561,4 +561,10 @@ export const ja: Record<MessageKey, string> = {
   'evidence.otherKey': '鍵 {key} で署名、{time}。録画した PC の鍵と比べてください',
   'evidence.cameraTime': '終了時のカメラ時刻',
   'evidence.failed': '証拠ファイルなし: {reason}',
+
+  'recording.range': '再生範囲を保存',
+  'recording.rangeTitle': '「録画再生」で選んだ時間を通常の速度で1回再生し、1つの録画として保存します',
+  'recording.rangeMissing': '先に「録画再生」を選び、タイムラインで開始と終了の時刻を選んでください',
+  'evidence.rangeStart': '再生開始時刻',
+  'evidence.rangeEnd': '再生終了時刻',
 };

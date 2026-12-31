@@ -563,4 +563,10 @@ export const ko: Record<MessageKey, string> = {
   'evidence.otherKey': '키 {key}(으)로 서명함, {time}. 녹화한 PC의 키와 비교하세요',
   'evidence.cameraTime': '끝날 때의 카메라 시간',
   'evidence.failed': '증거 파일 없음: {reason}',
+
+  'recording.range': '재생 구간 저장',
+  'recording.rangeTitle': '“녹화 재생”에서 선택한 시간을 보통 속도로 한 번 재생하면서 하나의 녹화로 저장합니다',
+  'recording.rangeMissing': '먼저 “녹화 재생”을 선택하고 타임라인에서 시작과 끝 시간을 고르세요',
+  'evidence.rangeStart': '재생 시작 시각',
+  'evidence.rangeEnd': '재생 끝 시각',
 };

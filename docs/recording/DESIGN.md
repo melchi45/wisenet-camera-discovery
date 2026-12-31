@@ -10,6 +10,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.3 | 2026-12-31 | Youngho Kim | Set times; the list of made recordings. |
 | 1.4 | 2026-12-31 | Youngho Kim | Events. |
 | 1.5 | 2026-12-31 | Youngho Kim | Evidence files. |
+| 1.6 | 2026-12-31 | Youngho Kim | A range of Playback. |
 
 ```mermaid
 flowchart LR
@@ -97,6 +98,14 @@ each have a host process of their own while they record (`NativeHttp`), which en
 - `EventWatch` does not use the popups' `OnvifEventEdgeTracker`: that one leaves events out for 5 s, and does not tell when a state ends.
 - The metadata comes over `playerEventHub.ts` for the selected player, and over `setupTilePlayer()` for a tile.
 
+## A range of Playback
+
+- The player's `mediaCallback` works in Playback as in Live, so `CameraRecording` only gets a `PlaybackRange`: it then takes samples of Playback, never splits by time or silence, and
+  names the file by the range.
+- `startRange()` stops what plays, sets the start and end times again, since STOPPED clears them (window-ui SRS FR-6.9), and plays. `followRange()` ends it: by the `timestamp` event of a
+  shown picture, which comes after its samples; by STOPPED that lasts for 1 s, since the player also stops to connect again; or by `getSelectionVersion()`.
+- The player's backup mode (`Rate-Control: no`) would be faster, but it gives no samples to `mediaCallback`.
+
 ## Evidence files
 
 - **Why signed:** a checksum beside the video proves nothing, since whoever changes one can change the other. The key is `recording-key.pem` in the host's data folder; the command `recordingKey`
@@ -116,6 +125,7 @@ name of our kind.
 - **One file a day, only appended to.** Several host processes write at the same time, and none ever rewrites it. A day of which nothing is left is removed, once it is two days old.
 - The time is the later one of the list and the last change, so a file that goes on is never old.
 - With many MPEG-DASH folders each run looks at every segment for its size; that is why it runs only once an hour.
+- A saved range of Playback is opened with `isKept` and does not go into the list.
 - The limits come from the page with each call. The host keeps no settings and deletes nothing by itself.
 
 ## Not verified

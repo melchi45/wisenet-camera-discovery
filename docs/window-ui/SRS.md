@@ -204,6 +204,7 @@
 | 3.60 | 2026-12-31 | Youngho Kim | Tools tab: set times and deleting old recordings ([`docs/recording/`](../recording/SRS.md) FR-7, FR-8). |
 | 3.61 | 2026-12-31 | Youngho Kim | Tools tab: recording only on events ([`docs/recording/`](../recording/SRS.md) FR-9). |
 | 3.62 | 2026-12-31 | Youngho Kim | Tools tab: evidence files of recordings ([`docs/recording/`](../recording/SRS.md) FR-10). |
+| 3.63 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_range`, a range of Playback to a file ([`docs/recording/`](../recording/SRS.md) FR-11). |
 
 ## Conventions
 

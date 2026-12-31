@@ -12,6 +12,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.5 | 2026-12-31 | Youngho Kim | FR-7, FR-8: set times, deleting old recordings. Phase 3 is complete. |
 | 1.6 | 2026-12-31 | Youngho Kim | FR-9: only on events. |
 | 1.7 | 2026-12-31 | Youngho Kim | FR-10: evidence files (ROADMAP F31). |
+| 1.8 | 2026-12-31 | Youngho Kim | FR-11: a range of Playback (ROADMAP F7). |
 
 ## FR-1: Record
 
@@ -19,7 +20,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 - Extension only, with the native host, and a player from version 1.1.24.
 - **The live video of the player that is selected when Record is pressed**, as the camera sends it: nothing is encoded again. H.264 and H.265.
   MJPEG is saved as the H.264 that the player makes of it.
-  Playback and instant playback are not recorded.
+  Playback is saved with FR-11 only; instant playback is not recorded.
 - Record can be pressed before the video plays. When the video stops, the file is finished after 5 s; when it plays again, a new one begins, also
   for another camera in the same player. This goes on until Stop.
 - A line tells time, size and file, that it waits for video or for a key frame, or why it ended. A file begins at a key frame; the camera decides when
@@ -105,6 +106,19 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 - **What it does not prove:** that the picture is true, or that the PC's clock was right. Whoever controls the PC that recorded can sign something else. It shows that a file is the one that
   this PC recorded. Whether a court accepts it is not for this program to say.
 - FR-8 deletes an evidence file together with its recording.
+
+## FR-11: A range of Playback
+
+- **Save playback range** in the Tools tab: with Playback on and a start and an end time chosen in the timeline (Has End Time), the range is played once from its start and saved as one
+  recording, whatever *Minutes per file* says. Format, folder, sound and evidence file are those of the Tools tab.
+- **At normal speed**, so ten minutes take ten minutes: at higher speeds a camera leaves pictures out. The window stays open.
+- The file is named after the time of the recorded video, by the camera's clock as the timeline shows it. The evidence file has the range too.
+- It ends at the end time, when the camera ends the stream, with Stop, or when another time or speed is chosen meanwhile. What came until then is saved. When the camera ends the
+  stream, the last second or two can be missing.
+- Where the camera has no recording within the range, the file goes on without a gap: its length is that of the video, not of the range. When the player has to start the stream or its clock
+  again, a second file begins (`-2`).
+- Set times and events do not apply. **It is not in the list of FR-8, so it is never deleted as an old recording.**
+- Cameras only, as Playback itself (window-ui SRS FR-6.1). The backup (window-ui SRS FR-9) stays as it is: an AVI file that the browser downloads.
 
 ## Later phases
 

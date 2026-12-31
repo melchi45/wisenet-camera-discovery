@@ -561,4 +561,10 @@ export const pl: Record<MessageKey, string> = {
   'evidence.otherKey': 'Podpisano kluczem {key}, {time}. Porównaj ten klucz z komputerem, który nagrywał',
   'evidence.cameraTime': 'Czas kamery na końcu',
   'evidence.failed': 'Brak pliku dowodowego: {reason}',
+
+  'recording.range': 'Zapisz zakres odtwarzania',
+  'recording.rangeTitle': 'Odtwarza raz, z normalną prędkością, czas wybrany w trybie „Nagranie” i zapisuje go jako jedno nagranie',
+  'recording.rangeMissing': 'Najpierw wybierz „Nagranie”, a na osi czasu początek i koniec',
+  'evidence.rangeStart': 'Odtwarzanie od',
+  'evidence.rangeEnd': 'Odtwarzanie do',
 };

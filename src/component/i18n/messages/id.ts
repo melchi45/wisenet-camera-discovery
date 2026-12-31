@@ -561,4 +561,10 @@ export const id: Record<MessageKey, string> = {
   'evidence.otherKey': 'Ditandatangani dengan kunci {key}, {time}. Bandingkan kunci ini dengan PC yang merekam',
   'evidence.cameraTime': 'Waktu kamera di akhir',
   'evidence.failed': 'Tidak ada berkas bukti: {reason}',
+
+  'recording.range': 'Simpan rentang pemutaran',
+  'recording.rangeTitle': 'Memutar waktu yang dipilih di “Rekaman” sekali dengan kecepatan normal dan menyimpannya sebagai satu rekaman',
+  'recording.rangeMissing': 'Pilih dulu “Rekaman”, lalu waktu mulai dan selesai di linimasa',
+  'evidence.rangeStart': 'Pemutaran dari',
+  'evidence.rangeEnd': 'Pemutaran sampai',
 };

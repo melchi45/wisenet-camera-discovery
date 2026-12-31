@@ -561,4 +561,10 @@ export const cs: Record<MessageKey, string> = {
   'evidence.otherKey': 'Podepsáno klíčem {key}, {time}. Porovnejte tento klíč s PC, které nahrávalo',
   'evidence.cameraTime': 'Čas kamery na konci',
   'evidence.failed': 'Žádný důkazní soubor: {reason}',
+
+  'recording.range': 'Uložit úsek přehrávání',
+  'recording.rangeTitle': 'Jednou přehraje čas vybraný v režimu „Záznam“ normální rychlostí a uloží jej jako jednu nahrávku',
+  'recording.rangeMissing': 'Nejprve zvolte „Záznam“ a na časové ose začátek a konec',
+  'evidence.rangeStart': 'Přehrávání od',
+  'evidence.rangeEnd': 'Přehrávání do',
 };

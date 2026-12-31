@@ -10,7 +10,7 @@ import { fileNameOf, Recorder, type Format, type Storage } from './recorder';
 import type { MediaData } from './samples';
 import { isDue, type Schedule } from './schedule';
 
-declare var RTSPOverWebSocketPlayType: { LIVE: unknown };
+declare var RTSPOverWebSocketPlayType: { LIVE: unknown; PLAYBACK: unknown };
 declare var chrome: any;
 
 export interface RecordingSettings {
@@ -29,6 +29,9 @@ export interface RecordingSettings {
   keepGigabytes: number;
 }
 
+/** A range of Playback, saved as one recording. `nameTime`: `at` milliseconds as the camera's wall clock. */
+export interface PlaybackRange { start: number; end: number; nameTime(at: number): Date }
+
 /** The native host takes one message at a time; a larger one holds it up. */
 const MAX_WRITE = 512 * 1024;
 const TICK_MS = 500;
@@ -41,7 +44,7 @@ function base64(data: Uint8Array): string {
   return btoa(text);
 }
 
-function storageIn(http: NativeHttp, folder: string): Storage {
+function storageIn(http: NativeHttp, folder: string, isKept: boolean): Storage {
   let id = '';
   const write = async (data: Uint8Array): Promise<number> => {
     let free = Infinity;
@@ -50,7 +53,7 @@ function storageIn(http: NativeHttp, folder: string): Storage {
   };
   return {
     open: async (name) => {
-      const file = await http.openRecording(folder, `${name}.mp4`);
+      const file = await http.openRecording(folder, `${name}.mp4`, isKept);
       id = file.id;
       return file.name;
     },
@@ -63,11 +66,11 @@ function storageIn(http: NativeHttp, folder: string): Storage {
 }
 
 /** MPEG-DASH: a new folder, and whole files in it. */
-function folderStorageIn(http: NativeHttp, folder: string): Storage {
+function folderStorageIn(http: NativeHttp, folder: string, isKept: boolean): Storage {
   let id = '';
   return {
     open: async (name) => {
-      const made = await http.openRecordingFolder(folder, name);
+      const made = await http.openRecordingFolder(folder, name, isKept);
       id = made.id;
       return `${made.name}/manifest.mpd`;
     },
@@ -102,20 +105,24 @@ export class CameraRecording {
   private readonly watch: EventWatch | null;
   private readonly before = new BeforeBuffer();
 
-  /** `onTick`: about twice a second. `onError`: it ended by itself, see `recorder.failure`; stop() is still needed. */
-  constructor(http: NativeHttp, { format, folder, minutes, audio, schedule, eventSeconds, evidence }: RecordingSettings, detailsOf: () => CameraDetails, onTick: () => void, onError: () => void) {
+  /** `range`: of Playback; else Live is recorded. `onTick`: about twice a second. `onError`: it ended by itself, see `recorder.failure`; stop() is still needed. */
+  constructor(http: NativeHttp, { format, folder, minutes, audio, schedule, eventSeconds, evidence }: RecordingSettings, detailsOf: () => CameraDetails, onTick: () => void, onError: () => void,
+    private readonly range: PlaybackRange | null = null) {
     this.schedule = schedule;
     this.watch = eventSeconds > 0 ? new EventWatch(eventSeconds * 1000) : null;
-    this.recorder = new Recorder((format === 'dash' ? folderStorageIn : storageIn)(http, folder), {
-      format, withAudio: audio, minutesPerFile: minutes,
-      nameOf: () => fileNameOf(String(this.player?.hostname ?? ''), String(this.player?.channel ?? '1'), new Date()),
+    this.recorder = new Recorder((format === 'dash' ? folderStorageIn : storageIn)(http, folder, range !== null), {
+      format, withAudio: audio, minutesPerFile: range === null ? minutes : Infinity,
+      nameOf: () => fileNameOf(String(this.player?.hostname ?? ''), String(this.player?.channel ?? '1'),
+        range === null ? new Date() : range.nameTime(range.start + this.recorder.seconds * 1000)),
       detailsOf: !evidence ? undefined : ({ startedAt, endedAt, seconds }) => ({
         ...detailsOf(), address: String(this.player?.hostname ?? ''), channel: String(this.player?.channel ?? '1'), cameraTime: this.cameraTime,
+        ...(range === null ? {} : { rangeStart: new Date(range.start).toISOString(), rangeEnd: new Date(range.end).toISOString() }),
         startedAt: startedAt.toISOString(), endedAt: endedAt.toISOString(), seconds, format, sound: audio, program: `Wisenet IP Installer ${chrome.runtime.getManifest().version}`,
       }),
     }, onError);
     this.timer = window.setInterval(() => {
-      if (this.isTaking && !(this.isReceiving && this.isDue && !this.isWaitingForEvent)) this.pause();
+      // A camera can be silent for a while between two parts of a range.
+      if (range === null && this.isTaking && !(this.isReceiving && this.isDue && !this.isWaitingForEvent)) this.pause();
       if (!this.isReceiving) this.before.clear();
       onTick();
     }, TICK_MS);
@@ -167,7 +174,7 @@ export class CameraRecording {
         this.recorder.take(media);
         return;
       }
-      if (!isLive(player) || !this.isDue) {
+      if (!(this.range === null ? isLive(player) : player.playType === RTSPOverWebSocketPlayType.PLAYBACK) || !this.isDue) {
         this.before.clear();
         return;
       }

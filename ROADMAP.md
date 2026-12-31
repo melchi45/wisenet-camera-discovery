@@ -21,8 +21,8 @@ unusable does not wait.
 
 | Stage | Goal | Items | Needs |
 |---|---|---|---|
-| **1. Recording complete** (now) | Save video and show later that it was not changed | F31 evidence files ✅; F7 a range of Playback to a file, with the writers of F41 | A try with a real camera before the release: events, set times, a Playback range |
-| **2. Watching several cameras** | More from the views with several cameras | F40 phase 4 (video analysis there); F42 the other layouts; F12 alerts with the window closed; F5 and F38 Playback | F12: how events are received. F38: device with several channels and recordings |
+| **1. Recording complete** ✅ v1.5.20 | Save video and show later that it was not changed | F31 evidence files; F7 a range of Playback to a file | Events, set times, evidence files and a Playback range were not tried with a real camera |
+| **2. Watching several cameras** (now) | More from the views with several cameras | F40 phase 4 (video analysis there); F42 the other layouts; F12 alerts with the window closed; F5 and F38 Playback | F12: how events are received. F38: device with several channels and recordings |
 | **3. Seeing the state of a site** | Read only, nothing is changed on a device | F13 status dashboard; F16 NVR channels; F25 bandwidth per stream; F26 services and firmware; F14 NTP state | Device; an NVR for F16 |
 | **4. Setting up devices** | Changes settings, each behind one confirmation flow | F1 network setup, first, as the others use its flow; F14 set the time; F23 video settings; F21 wizard; F18 backup and restore; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions and AI** | What only some models can do | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI) | A PTZ camera, a motorized lens, a camera with AI analytics |
@@ -71,12 +71,6 @@ Left: whether Playback joins it.
 Pan/tilt/zoom and presets for PTZ cameras over SUNAPI; nothing in `src/shared-v2/` handles PTZ
 today. Undecided: the control surface (overlay on the video or a Control panel tab), and which
 PTZ models it is verified on. None of the cameras checked on 2026-12-29 has PTZ, so a PTZ camera is needed.
-
-### F7. Export a playback range
-
-Save a range picked on the Playback timeline to a file. The backup (`src/shared-v2/modules/backup.ts`, FR-9) writes an AVI file that the player builds in memory, so it does
-not suit long ranges. Plan: the player's `mediaCallback` and the writers of F41, so MP4 or MPEG-DASH through the native host, with an evidence file (F31). To check: whether
-the samples of Playback come in the same way as in Live, and faster than real time.
 
 ### F8. Wider discovery
 
@@ -295,7 +289,7 @@ v1.5.19 also: phase 5, only on events: the camera's ONVIF events and met rules o
 Phases: 1. MP4 of the camera that plays, with a Record button. 2. MPEG-DASH. 3. Several cameras, schedule and clean-up, with the window open.
 4. With the window closed: the native host connects by itself with the saved account (F11). 5. Start on an event or a rule of F40.
 
-Undecided: whether phase 4 is wanted, since the PC then works as a recorder. F7 (a range of Playback) can use the same writer.
+Undecided: whether phase 4 is wanted, since the PC then works as a recorder.
 
 ### F42. Layout buttons for the channel grid
 

@@ -561,4 +561,10 @@ export const nl: Record<MessageKey, string> = {
   'evidence.otherKey': 'Ondertekend met sleutel {key}, {time}. Vergelijk deze sleutel met de pc die heeft opgenomen',
   'evidence.cameraTime': 'Cameratijd aan het einde',
   'evidence.failed': 'Geen bewijsbestand: {reason}',
+
+  'recording.range': 'Afspeelbereik opslaan',
+  'recording.rangeTitle': 'Speelt de in ‘Opname’ gekozen tijd één keer op normale snelheid af en slaat die op als één opname',
+  'recording.rangeMissing': 'Kies eerst ‘Opname’ en daarna een begin- en eindtijd in de tijdlijn',
+  'evidence.rangeStart': 'Afspelen van',
+  'evidence.rangeEnd': 'Afspelen tot',
 };

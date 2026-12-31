@@ -86,8 +86,9 @@ export class NativeHttp {
     return this.send({ command: 'recordingFolder' }, 'recordingDone', (message) => String(message.folder));
   }
 
-  openRecording(folder: string, name: string): Promise<{ id: string; name: string }> {
-    return this.send({ command: 'recordingOpen', folder, name }, 'recordingDone', (message) => ({ id: String(message.id), name: String(message.name) }));
+  /** `isKept`: never deleted as an old recording. */
+  openRecording(folder: string, name: string, isKept: boolean): Promise<{ id: string; name: string }> {
+    return this.send({ command: 'recordingOpen', folder, name, isKept }, 'recordingDone', (message) => ({ id: String(message.id), name: String(message.name) }));
   }
 
   /** Base64. Returns the free bytes of the disk. */
@@ -96,8 +97,8 @@ export class NativeHttp {
   }
 
   /** For MPEG-DASH. The folder in it is a new one. */
-  openRecordingFolder(folder: string, name: string): Promise<{ id: string; name: string }> {
-    return this.send({ command: 'recordingOpenFolder', folder, name }, 'recordingDone', (message) => ({ id: String(message.id), name: String(message.name) }));
+  openRecordingFolder(folder: string, name: string, isKept: boolean): Promise<{ id: string; name: string }> {
+    return this.send({ command: 'recordingOpenFolder', folder, name, isKept }, 'recordingDone', (message) => ({ id: String(message.id), name: String(message.name) }));
   }
 
   /** `more`: the next call goes on with the same file. */
