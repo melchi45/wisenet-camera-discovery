@@ -203,6 +203,11 @@ It also records the cameras of the multi-camera view (`multiViewRecording.ts`). 
 Desktop notifications of camera events without the window, extension only (`eventAlertSettings.ts`, `background.ts`, native host `eventWatch.ts`): read [`docs/event-alerts/`](event-alerts/) first.
 A refused account must never be tried again: the camera locks after some attempts.
 
+## Changing settings of devices
+
+Every change of a device's setting goes through `settingsChange.ts` and a dialog as in `timeSettingDialog.ts` (SRS FR-2.24): the present and the new setting of each device, a tick
+that any edit takes away, one request per device, one device after the other, and a look at the result. Test with a stand-in only; never change a real device.
+
 ## Fisheye dewarp
 
 Fisheye cameras (`attributes.cgi` `Image/Support/FisheyeLens`) get a **Dewarp** group in the player's

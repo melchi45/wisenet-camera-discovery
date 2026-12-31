@@ -29,7 +29,17 @@ async function openAsExtension(page: Page): Promise<void> {
         return [200, { Storages: [{ Type: 'DAS', Enable: true, Status: 'Active', TotalSpace: '200', UsedSpace: '50', NASConfig: { NASUserID: 'nas-user' } }] }];
       }
       if (search.includes('general')) return [200, { RecordSetup: [{ Channel: 0, NormalMode: 'Full', EventMode: 'None' }] }];
-      return [200, { UTCTime: utc(hostname), SyncType: 'NTP' }];
+      const clock = (w.clocks ??= {})[hostname] ??= { SyncType: 'NTP', NTPURLList: 'old.example' };
+      if (search.includes('action=set')) {
+        if (w.refuse?.includes(hostname)) return [400, ''];
+        const set = new URLSearchParams(search);
+        clock.SyncType = set.get('SyncType');
+        if (set.has('NTPURLList')) clock.NTPURLList = set.get('NTPURLList');
+        if (set.has('Year')) w.behind[hostname] = 0;
+        return [200, { Response: 'Success' }];
+      }
+      const local = new Date(Date.parse(utc(hostname).replace(' ', 'T') + 'Z') + 9 * 3600000).toISOString().slice(0, 19).replace('T', ' ');
+      return [200, { LocalTime: local, UTCTime: utc(hostname), ...clock }];
     };
     w.chrome = {
       storage: { local: area, sync: area, onChanged: event() },
@@ -303,4 +313,77 @@ test('TC-130: a heading sorts the table; devices without a value stay last', asy
   await page.locator('#discovery_check').click();
   expect(await order()).toEqual(atFirst);
   expect(await sort(3)).toBeNull();
+});
+
+test('TC-142: sets the time only after the changes were shown and confirmed', async ({ page }) => {
+  await openAsExtension(page);
+  await page.evaluate(() => { (window as any).behind = { '10.0.0.1': 3600 }; (window as any).refuse = ['10.0.0.2']; });
+  await page.locator('#discovery_check').click();
+  const open = page.locator('#device_check_time');
+  await row(page, '10.0.0.1').locator('input').check();
+  await expect(open).toBeDisabled(); // no login yet
+  await row(page, '10.0.0.2').locator('input').check();
+  await page.locator('#device_check_password').fill('second');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.2').locator('td').nth(3)).toHaveText('OK');
+  await expect(open).toBeDisabled(); // nothing is selected
+  await page.locator('#device_check_all').check();
+  await open.click();
+
+  const time = page.locator('#time_setting_modal');
+  const lines = page.locator('#time_setting_table tbody tr');
+  const apply = page.locator('#time_setting_apply');
+  const confirm = page.locator('#time_setting_confirm');
+  await expect(lines).toHaveCount(2); // not the ones without a login
+  await expect(lines.nth(0)).toContainText('<img src=x>GATE');
+  await expect(apply).toHaveText('Change devices: 2');
+  await expect(confirm).toBeDisabled(); // no server yet
+  await page.locator('#time_setting_servers').fill('a&b');
+  await expect(page.locator('#time_setting_message')).toHaveText('Enter up to 5 server names or IP addresses, separated by commas.');
+  await page.locator('#time_setting_servers').fill('10.0.0.9, pool.ntp.org');
+  await expect(lines.nth(1).locator('td').nth(3)).toHaveText('NTP (10.0.0.9, pool.ntp.org)');
+  await expect(apply).toBeDisabled();
+  await confirm.check();
+  await expect(apply).toBeEnabled();
+  await page.locator('#time_setting_pc').check(); // another change needs another yes
+  await expect(confirm).not.toBeChecked();
+  await expect(apply).toBeDisabled();
+  await expect(lines.nth(0).locator('td').nth(2)).toHaveText(/^-1:00:0\d \(NTP\)$|^-0:59:5\d \(NTP\)$/);
+  await expect(lines.nth(0).locator('td').nth(3)).toHaveText('Manual, time of this PC');
+  await page.locator('#time_setting_pc').press('Enter');
+  const sets = () => page.evaluate(() => (window as any).hostRequests.filter(({ url }: { url: string }) => url.includes('action=set')));
+  expect(await sets()).toEqual([]);
+
+  await confirm.check();
+  await apply.click();
+  await expect(lines.nth(0).locator('td').nth(4)).toHaveText('Changed');
+  await expect(lines.nth(1).locator('td').nth(4)).toHaveText('Failed (400)');
+  await expect(apply).toBeDisabled();
+  const sent = await sets();
+  expect(sent.map(({ url }: { url: string }) => new URL(url).hostname)).toEqual(['10.0.0.1', '10.0.0.2']); // no second try
+  const set = new URL(sent[0].url).searchParams;
+  expect(set.get('SyncType')).toBe('Manual');
+  const [year, month, day, hour, minute, second] = ['Year', 'Month', 'Day', 'Hour', 'Minute', 'Second'].map((name) => Number(set.get(name)));
+  expect(Math.abs(Date.UTC(year, month - 1, day, hour - 9, minute, second) - Date.now())).toBeLessThan(20000);
+
+  // Escape closes the dialog on top only; the check shows the new clock.
+  await page.keyboard.press('Escape');
+  await expect(time).toBeHidden();
+  await expect(page.locator('#device_check_modal')).toBeVisible();
+  await expect(row(page, '10.0.0.1').locator('td').nth(9)).toHaveText(/^[+-]?0:00:0\d \(Manual\)$/);
+
+  // The other device, NTP. On a phone too.
+  await page.evaluate(() => { (window as any).refuse = []; });
+  await page.setViewportSize({ width: 390, height: 800 });
+  await row(page, '10.0.0.1').locator('input').uncheck();
+  await open.click();
+  await expect(lines).toHaveCount(1);
+  await expect(confirm).not.toBeChecked();
+  const box = (await time.locator('.modal-content-popup').boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await page.locator('#time_setting_ntp').check();
+  await confirm.check();
+  await apply.click();
+  await expect(lines.nth(0).locator('td').nth(4)).toHaveText('Changed');
+  expect(new URL((await sets())[2].url).search).toBe('?msubmenu=date&action=set&SyncType=NTP&NTPURLList=10.0.0.9,pool.ntp.org');
 });

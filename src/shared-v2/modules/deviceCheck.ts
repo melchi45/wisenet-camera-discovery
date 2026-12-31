@@ -80,10 +80,10 @@ export const SNAPSHOT_URI = '/stw-cgi/video.cgi?msubmenu=snapshot&action=view';
 type Json = Record<string, unknown>;
 
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
-const text = (value: unknown): string => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
+export const text = (value: unknown): string => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
 
 /** JSON, or the `Key=Value` lines of devices that ignore the Accept header. */
-function parseBody(body: string): Json {
+export function parseBody(body: string): Json {
   try {
     const parsed: unknown = JSON.parse(body);
     if (!isObject(parsed)) return {};

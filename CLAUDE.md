@@ -116,6 +116,7 @@ there, not here: this file is loaded into every session. `npm run test:unit` che
 | Video analysis (boxes, counts) | [Video analysis](docs/page-notes.md#video-analysis) |
 | Recording | [Recording](docs/page-notes.md#recording) |
 | Event alerts with the window closed | [Event alerts](docs/page-notes.md#event-alerts) |
+| Settings of devices (Set time) | [Changing settings of devices](docs/page-notes.md#changing-settings-of-devices) |
 | Local `ws://` discovery server | [Local WebSocket discovery server](docs/page-notes.md#local-websocket-discovery-server) |
 | Any text people see | [Translations](docs/page-notes.md#translations) |
 | Build, page tests | [Page source and build](docs/page-notes.md#page-source-and-build), [Playwright page suite](docs/page-notes.md#playwright-page-suite) |

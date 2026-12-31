@@ -131,6 +131,9 @@ test.describe('FR-7 Playback (mock SUNAPI)', () => {
     // (Has End Time checked) -- a Calendar day click alone does not fill
     // Selected Time (TC.md v2.0), so the box would start unchecked and the
     // uncheck() below would be a no-op that never fires 'change'.
+    // The mock's events are 20 to 10 hours old: in the first hours of a day, today has none.
+    await page.locator('.event-timeline-preset-btn', { hasText: '1D' }).click();
+    await page.waitForTimeout(500);
     await page.locator('#timeline .event-timeline-item:not(.evt-normal)').first().click();
     expect(await page.locator('#selected_has_end_time').isChecked()).toBe(true);
     // event-timeline FR-26 (v2.30): the end fields live in a popover.

@@ -211,6 +211,7 @@
 | 3.67 | 2026-12-31 | Youngho Kim | Added FR-2.21: device status (extension only, ROADMAP F13). |
 | 3.68 | 2026-12-31 | Youngho Kim | Added FR-2.22: bandwidth per stream (ROADMAP F25). |
 | 3.69 | 2026-12-31 | Youngho Kim | Added FR-2.23: channels of a recorder (ROADMAP F16). FR-6.1: Play also plays an NVR, Live only. FR-5.1: a typed channel stays selected when the list of channels arrives. |
+| 3.70 | 2027-01-01 | Youngho Kim | Added FR-2.24: set the time of devices (ROADMAP F14), with the confirmation that other settings are to use. |
 
 ## Conventions
 
@@ -492,6 +493,14 @@
   - **Device Type**: selecting a recorder sets NVR. The next row that is not one sets Camera and channel 1 again, unless the user chose the type.
   - A channel without a camera is listed too: which ones have one is not read.
   - **Not checked with a real recorder**, neither the answers nor the RTSP address of the player.
+- **FR-2.24** (v3.70, extension only): **Set time.** The first change of a device's setting (ROADMAP F14). **Check devices → Set time…** is enabled when a selected device accepted
+  the login in this dialog and told its clock; only those are in the new dialog, with the account that worked.
+  - Two choices: **NTP servers** (up to 5 names or IP addresses), or **the time of this PC, once**, which switches NTP off. The time zone of the device is never changed.
+  - **Confirmation, also for the settings to come:** a table with each device, its present and its new setting; the checkbox *I checked the devices and the new setting*, which any edit
+    unticks; a button with the number of devices. Nothing is sent before that. The dialog says that recordings around the change can overlap or have a gap.
+  - **One device after the other**, so that Stop leaves the rest unchanged; the one in progress is finished. Each change is sent **once**, never again by itself.
+  - A device that says OK is asked again, up to three times. Results: changed, already set, still another setting, refused (with the code), sent with an unknown result, not possible, no answer, stopped.
+  - **Not checked with a real device.** The parameters come from two public projects, see DESIGN.md.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.
