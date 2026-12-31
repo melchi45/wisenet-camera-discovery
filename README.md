@@ -270,7 +270,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 Run `install-host` again after updating.
 
 - **Recording to MP4** (ROADMAP F41, [PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163), extension only): Control panel → **Tools** → **Record** saves the live video that plays to a folder, as the camera sends it, in files of
-  10 minutes. A file plays up to the last second after a power cut. Sound is off at first; old files are not deleted. [Details](docs/recording/SRS.md).
+  10 minutes. A file plays up to the last second after a power cut. Sound is off at first; old files are not deleted. With `@melchi45/rtsp-over-websocket` 1.1.24, which hands out the video for it. [Details](docs/recording/SRS.md).
 
 ### v1.5.16 (2026-12-31)
 
