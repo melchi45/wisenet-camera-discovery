@@ -650,6 +650,9 @@ export const en = {
   'site.checked': 'Last read: {time}',
   'site.storageProblem': 'Storage: {status}',
   'site.clockProblem': 'Clock differs by {offset}',
+
+  // Bandwidth (SRS FR-2.22)
+  'multi.totalRate': 'Together: {rate}',
 } as const;
 
 export type MessageKey = keyof typeof en;

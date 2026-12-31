@@ -27,6 +27,7 @@ import {
 import { registerPlayer } from './playerEvents';
 import { subscribePlayerEvent } from './playerEventHub';
 import { state } from './state';
+import { rateText, StreamRate } from './streamRate';
 import { trackStreamLoader } from './streamLoader';
 import { loginToDevice } from './sunapiLogin';
 import { play, syncVideoControls } from './videoControl';
@@ -86,6 +87,8 @@ class Tile {
   phase: Phase = 'stopped';
   private readonly message = createEl('span', {});
   private readonly again = createEl('button', { type: 'button' });
+  private readonly rate = new StreamRate();
+  private readonly rateLabel = createEl('span', { class: 'stream-rate' });
   private readonly turns = turns;
   private native: NativeSunapiClient | null = null;
   private loggedIn = false;
@@ -118,7 +121,8 @@ class Tile {
     player.transportFactory = main.transportFactory === undefined ? undefined : createNativeTransportFactory();
     trackStreamLoader(player);
 
-    const caption = createEl('div', { class: 'multi-view-caption', text: t('multi.channel', { channel: channel.number }) });
+    const caption = createEl('div', { class: 'multi-view-caption' });
+    caption.append(createEl('span', { class: 'multi-view-name', text: t('multi.channel', { channel: channel.number }) }), this.rateLabel);
     const status = createEl('div', { class: 'channel-tile-status', role: 'status' });
     translateElement(this.again, 'multi.again');
     this.again.addEventListener('click', () => this.play());
@@ -149,6 +153,7 @@ class Tile {
   private show(phase: Phase, key?: MessageKey): void {
     if (this.disposed) return;
     this.phase = phase;
+    if (!this.active) this.clearRate();
     this.element.dataset.phase = phase;
     if (key !== undefined) translateElement(this.message, key);
     this.again.hidden = phase !== 'failed';
@@ -211,7 +216,18 @@ class Tile {
     if (this.active) this.show('stopped', 'grid.stopped');
   }
 
+  /** FR-2.22. A stream that ended says nothing more. */
+  onStatistics(statistics: unknown): void {
+    if (this.active && this.rate.add(statistics)) this.rateLabel.textContent = rateText(this.rate.value);
+  }
+
+  private clearRate(): void {
+    this.rate.reset();
+    this.rateLabel.textContent = '';
+  }
+
   private stopPlayer(): void {
+    this.clearRate();
     if (!this.requested) return;
     this.requested = false;
     try {
@@ -646,6 +662,7 @@ export function setupChannelGrid(): void {
   const tileOf = (event: any): Tile | undefined => tiles.find((tile) => tile.player === event?.target);
   subscribePlayerEvent('statechange', (event) => tileOf(event)?.onStateChange(event.detail?.readyState));
   subscribePlayerEvent('error', (event) => tileOf(event)?.onError(event.detail?.error));
+  subscribePlayerEvent('statistics', (event) => tileOf(event)?.onStatistics(event.detail?.statistics));
   subscribePlayerEvent('timestamp', (event) => {
     tileOf(event)?.onPicture();
     if (soundFor === null || event.target !== soundFor || soundFor.isplay !== true) return;
@@ -654,7 +671,7 @@ export function setupChannelGrid(): void {
   });
   onLocaleChanged(() => {
     if (selected === null) return;
-    tiles.forEach((tile) => { tile.element.querySelector('.multi-view-caption')!.textContent = t('multi.channel', { channel: tile.channel.number }); });
+    tiles.forEach((tile) => { tile.element.querySelector('.multi-view-name')!.textContent = t('multi.channel', { channel: tile.channel.number }); });
     render();
   });
 }

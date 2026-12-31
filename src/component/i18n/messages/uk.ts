@@ -597,4 +597,6 @@ export const uk: Record<MessageKey, string> = {
   'site.checked': 'Останнє читання: {time}',
   'site.storageProblem': 'Сховище: {status}',
   'site.clockProblem': 'Годинник відрізняється на {offset}',
+
+  'multi.totalRate': 'Разом: {rate}',
 };

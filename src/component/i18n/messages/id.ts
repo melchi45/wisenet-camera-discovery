@@ -597,4 +597,6 @@ export const id: Record<MessageKey, string> = {
   'site.checked': 'Terakhir dibaca: {time}',
   'site.storageProblem': 'Penyimpanan: {status}',
   'site.clockProblem': 'Jam berbeda {offset}',
+
+  'multi.totalRate': 'Total: {rate}',
 };

@@ -268,6 +268,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 ### Not released yet: stage 3, seeing the state of a site
 
 - **Device status** (ROADMAP F13, [PR #186](https://github.com/melchi45/wisenet-camera-discovery/pull/186), extension only): a dialog that reads storage, recording setup and clock of all listed devices with a saved account every few minutes and shows the ones with a problem first, with the time since when.
+- **Bandwidth per stream** (ROADMAP F25, [PR #187](https://github.com/melchi45/wisenet-camera-discovery/pull/187)): behind the name of each camera in the multi-camera view and of each channel in the channel grid, and for all together. It counts what really arrives, with sound and metadata. With `@melchi45/rtsp-over-websocket` 1.1.27.
 
 ### v1.5.21 (2026-12-31)
 
@@ -671,7 +672,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed; stage 5 |
 | [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Which settings; rejected values | Proposed; stage 4 |
 | [F24](ROADMAP.md#f24-firmware-check-and-batch-upgrade) | Feature | Installer | Firmware check and batch upgrade | Firmware source; failure recovery | Proposed; stage 4 |
-| [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | Bandwidth per stream needs real cameras | 🔶 Ports and response time done, v1.5.1 ([PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)); bandwidth proposed; stage 3 |
+| [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | — | ✅ Ports and response time done, v1.5.1 ([PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)); bandwidth per stream, stage 3 ([PR #187](https://github.com/melchi45/wisenet-camera-discovery/pull/187)), not compared on a real camera |
 | [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, v1.5.1 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed; stage 3 |
 | [F27](ROADMAP.md#f27-camera-certificate-management) | Feature | Common | Camera certificate management (install a trusted certificate) | SUNAPI support (unconfirmed); certificate source | Proposed; stage 4 |
 | F28 | Feature | Monitoring | Event history and CSV export | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |

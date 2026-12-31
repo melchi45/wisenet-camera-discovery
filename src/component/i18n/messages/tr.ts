@@ -597,4 +597,6 @@ export const tr: Record<MessageKey, string> = {
   'site.checked': 'Son okuma: {time}',
   'site.storageProblem': 'Depolama: {status}',
   'site.clockProblem': 'Saat farkı {offset}',
+
+  'multi.totalRate': 'Toplam: {rate}',
 };

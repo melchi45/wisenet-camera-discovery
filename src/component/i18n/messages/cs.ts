@@ -597,4 +597,6 @@ export const cs: Record<MessageKey, string> = {
   'site.checked': 'Naposledy načteno: {time}',
   'site.storageProblem': 'Úložiště: {status}',
   'site.clockProblem': 'Hodiny se liší o {offset}',
+
+  'multi.totalRate': 'Celkem: {rate}',
 };

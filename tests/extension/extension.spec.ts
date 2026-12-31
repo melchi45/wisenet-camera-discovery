@@ -739,6 +739,9 @@ test('TC-EXT-13: several HTTPS cameras share two native host processes', async (
     const played = (times: number) => expect.poll(() => CAMERAS.map((ip) => (playing.get(ip) ?? 0) >= times), { timeout: 20000 }).toEqual([true, true, true, true]);
     await played(1);
     expect(own()).toHaveLength(2);
+    // FR-2.22: counted by the real player; these cameras send no picture.
+    await expect(page.locator('.stream-rate', { hasText: /^\d+ kbps$/ })).toHaveCount(4);
+    await expect(page.locator('#multi_view_rate')).toHaveText(/^Together: \d+ kbps$/);
     const [logins, streams] = own();
 
     // Without the streams' process all four connect again, through one new one.
