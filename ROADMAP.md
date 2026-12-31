@@ -294,7 +294,7 @@ Undecided: whether phase 4 is wanted, since the PC then works as a recorder.
 
 ## Maintenance
 
-M1–M11 are done (see the README table).
+M1–M12 are done (see the README table).
 
 ## Distribution
 
