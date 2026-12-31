@@ -8,13 +8,16 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: FR-5, MPEG-DASH. |
 | 1.2 | 2026-12-31 | Youngho Kim | FR-6: the cameras of the multi-camera view. |
 | 1.3 | 2026-12-31 | Youngho Kim | FR-1: waiting for a key frame. |
-| 1.4 | 2026-12-31 | Youngho Kim | FR-7, FR-8: set times, deleting old recordings. Phase 3 is complete. |
+| 1.4 | 2026-12-31 | Youngho Kim | FR-1: known limit with MJPEG. |
+| 1.5 | 2026-12-31 | Youngho Kim | FR-7, FR-8: set times, deleting old recordings. Phase 3 is complete. |
 
 ## FR-1: Record
 
 - Control panel → **Tools**: folder, format (MP4 at first), minutes per file (1 to 120, 10 at first), **With sound**, **Record**, **Stop**. The settings are kept in this browser.
 - Extension only, with the native host, and a player from version 1.1.24.
 - **The live video of the player that is selected when Record is pressed**, as the camera sends it: nothing is encoded again. H.264 and H.265.
+  MJPEG is saved as the H.264 that the player makes of it; known limit: the file can begin up to a minute late
+  ([issue #169](https://github.com/melchi45/wisenet-camera-discovery/issues/169)).
   Playback and instant playback are not recorded.
 - Record can be pressed before the video plays. When the video stops, the file is finished after 5 s; when it plays again, a new one begins, also
   for another camera in the same player. This goes on until Stop.
