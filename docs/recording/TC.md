@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: REC-5, REC-6. |
+| 1.2 | 2026-12-31 | Youngho Kim | Tests with real cameras. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -21,4 +22,20 @@ recording that never ended, and with late sound. ffmpeg decoded every file witho
 MPEG-DASH the same way: ffmpeg decoded every folder without an error, also with H.265 and one that never ended. dash.js 5.3.0 in Chrome played and seeked in
 the H.264 ones; that Chrome has no H.265 decoder. The init file's profile fields were set by hand there, because the test had not passed them to the player.
 
-Still open, by hand: real cameras (H.264, H.265, G.711), an hour or more, Windows, a network folder, a minimized window.
+Real cameras on 2026-12-31: Edge Canary on Windows, the built 1.5.17 with player 1.1.24, without sound, recordings of 8 to 75 s. ffmpeg decoded every file and
+folder without an error, and each began with a key frame.
+
+| Video | Cameras | Format |
+|---|---|---|
+| H.264, 1600×1200 to 3840×2160, 15 to 30 fps | PNM-C20000QB, PNM-C32083RVQ, TNM-C2712TDR, TID-A801 and one more | MP4 and MPEG-DASH |
+| H.264, 1920×1080 | TID-600R | MP4 |
+| H.265, 2592×1944 | PNM-C20000QB | MP4 |
+| H.265, 3840×2160 | PNM-C32083RVQ | MPEG-DASH |
+
+- With 1 minute per file, two cameras began a second file at a key frame after the minute.
+- A window closed while it recorded (MPEG-DASH) and a browser that was killed (MP4) left recordings that decode up to there.
+- MJPEG at 1 fps: good when Record is pressed before Play; pressed while it plays, nothing is saved for up to a minute
+  ([issue #169](https://github.com/melchi45/wisenet-camera-discovery/issues/169)).
+- TNM-C2712TDR answered its H.265 profile with RTSP 503, so there was no video to record.
+
+Still open, by hand: sound from a real camera (AAC, G.711), an hour or more, a network folder, a minimized window.
