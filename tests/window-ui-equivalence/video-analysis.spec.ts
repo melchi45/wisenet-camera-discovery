@@ -11,13 +11,14 @@ const WORKER = `
   onmessage = ({ data }) => {
     if (busy) postMessage({ type: 'error', message: 'a second picture' });
     busy = true;
-    if (data.minConfidence === 0.7) self.shift = Math.min(0.4, (self.shift ?? 0) + 0.02);
+    const asked = Math.round(data.minConfidence / 0.6 * 100) / 100; // the engine asks for weaker boxes too
+    if (asked === 0.7) self.shift = Math.min(0.4, (self.shift ?? 0) + 0.02);
     const size = [data.picture.width, data.picture.height];
     data.picture.close();
     if (data.classes.includes('dog')) { postMessage({ type: 'error', message: 'no memory' }); return; }
     setTimeout(() => {
       busy = false;
-      const found = data.classes.includes('person') ? [{ className: 'person', confidence: data.minConfidence + 0.2, x: 0.25 + (self.shift ??= 0), y: 0.5, width: 0.1, height: 0.4 }] : [];
+      const found = data.classes.includes('person') ? [{ className: 'person', confidence: asked + 0.2, x: 0.25 + (self.shift ??= 0), y: 0.5, width: 0.1, height: 0.4 }] : [];
       postMessage({ type: 'detections', detections: found, ms: 20, size });
     }, 60);
   };`;

@@ -85,7 +85,8 @@ test('VA-2: settings and pace', () => {
   assert.strictEqual(waitAfter(400), 400); // half of the time
 });
 
-const { Tracker } = load('tracker.ts');
+const { Tracker, seenIn } = load('tracker.ts');
+const { brightnessOf, StillParts } = load('stillParts.ts');
 const rules = load('rules.ts');
 
 const ZONE = [{ x: 0.4, y: 0.4 }, { x: 0.8, y: 0.4 }, { x: 0.8, y: 0.9 }, { x: 0.4, y: 0.9 }];
@@ -204,4 +205,53 @@ test('VA-11: in how many parts, and which settings', () => {
   assert.strictEqual(waitAfter(10, true), 90);
   const { model, device, detail } = parseSettings('{"model":"x","device":"cuda","detail":"3x2"}');
   assert.deepStrictEqual([model, device, detail], ['nano', 'auto', '3x2']);
+});
+
+test('VA-13: what stands still is not looked at again', () => {
+  const [width, height] = [416, 234];
+  /** Grey with a noise of a few steps, and a person of 10x24 pixels at `x`. */
+  const picture = (x, noise = 3, base = 100) => {
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (let i = 0; i < width * height; i++) {
+      const isPerson = x !== null && i % width >= x && i % width < x + 10 && Math.floor(i / width) >= 100 && Math.floor(i / width) < 124;
+      rgba.fill(isPerson ? base + 45 : base + ((i * 7919) % (2 * noise + 1)) - noise, i * 4, i * 4 + 3);
+    }
+    return brightnessOf(rgba, width, height);
+  };
+  assert.strictEqual(picture(null).length, 52 * 30);
+  const still = new StillParts();
+  still.use('a');
+  assert.strictEqual(still.resultOf(0, picture(200), 0), null);
+  still.keep(0, picture(200), 0, 'found');
+  assert.strictEqual(still.resultOf(0, picture(200, 5), 1000), 'found'); // only noise
+  assert.strictEqual(still.resultOf(1, picture(200), 1000), null); // another part
+  assert.strictEqual(still.resultOf(0, picture(205), 1000), null); // half a step
+  assert.strictEqual(still.resultOf(0, picture(null), 1000), null); // gone
+  assert.strictEqual(still.resultOf(0, picture(200), 6000), null); // looked at again from time to time
+  // A slow change adds up, as it is compared with what the model saw.
+  assert.strictEqual(still.resultOf(0, picture(200, 3, 104), 1000), 'found');
+  assert.strictEqual(still.resultOf(0, picture(200, 3, 109), 1000), null);
+  still.use('a');
+  assert.strictEqual(still.resultOf(0, picture(200), 1000), 'found');
+  still.use('b'); // other classes, another size
+  assert.strictEqual(still.resultOf(0, picture(200), 1000), null);
+});
+
+test('VA-14: a weak box goes on with a known object, and begins none', () => {
+  const tracker = new Tracker();
+  const at = (footX, confidence = 0.9) => ({ ...box(footX, 0.8), confidence });
+  assert.deepStrictEqual(seenIn(tracker.update([], 0, 3, [at(0.5, 0.35)])), []); // none begins
+  tracker.update([at(0.5)], 0.2, 3);
+  const [{ id }] = tracker.update([at(0.51)], 0.4, 3);
+  for (let i = 0; i < 30; i++) { // longer than an object is kept without a box
+    const tracks = tracker.update([], 0.6 + i / 5, 3, [at(0.51 + i / 1000, 0.35)]);
+    assert.deepStrictEqual(tracks.map((track) => [track.id, track.isSeen]), [[id, true]]);
+  }
+  // Not one far away, and not a second box of someone who was found.
+  assert.deepStrictEqual(seenIn(tracker.update([], 7, 3, [at(0.9, 0.35)])), []);
+  const two = new Tracker();
+  two.update([at(0.5), at(0.56)], 0);
+  two.update([at(0.5), at(0.56)], 0.2);
+  assert.strictEqual(seenIn(two.update([at(0.5)], 0.4, 3, [at(0.505, 0.35)])).length, 1);
+  assert.strictEqual(seenIn(two.update([at(0.5)], 0.6, 3, [at(0.56, 0.35)])).length, 2); // half behind another
 });

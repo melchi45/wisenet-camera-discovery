@@ -11,13 +11,14 @@ import { hasModel, MODELS, type ModelName } from './models';
 export interface EngineEvents {
   /** Ready for a picture. Also after a change from the graphics card to the processor, which loses the last one. */
   onReady(): void;
-  onDetections(detections: Detection[]): void;
+  /** `weak`: less sure than asked for, only good to go on with an object that is known. */
+  onDetections(detections: Detection[], weak: Detection[]): void;
   /** It has ended. */
   onError(reason: string): void;
 }
 
 export interface AnalysisEngine {
-  analyze(picture: ImageBitmap, classes: ClassName[], minConfidence: number, cameras?: number): void;
+  analyze(picture: ImageBitmap, camera: string, classes: ClassName[], minConfidence: number, cameras?: number): void;
   /** Ms until the next picture. */
   wait(): number;
   stop(): void;
@@ -36,6 +37,11 @@ async function findGpu(device: AnalysisSettings['device']): Promise<string | nul
   }
 }
 
+/** So much of the work is always expected: something can begin to move. */
+const MIN_SHARE = 0.4;
+/** Of the lowest confidence. */
+const WEAK = 0.6;
+
 let shown = (): string => '';
 /** What computes now, or did last; for the Tools tab and the settings. */
 export const engineText = (): string => shown();
@@ -49,6 +55,9 @@ export function startEngine({ model: chosen, device, detail }: AnalysisSettings,
   let grid: Grid = { columns: 1, rows: 1 };
   let ms = 0;
   let perRun = 0;
+  /** The part of the work that is really done, as what stands still is left out. */
+  let share = 1;
+  let minimum = 0;
   shown = () => '';
 
   const describe = (): void => {
@@ -67,6 +76,7 @@ export function startEngine({ model: chosen, device, detail }: AnalysisSettings,
     const own = new Worker(`analysis/worker${isGpu ? '-gpu' : ''}.js${model === 'nano' ? '' : `?model=${model}`}`);
     worker = own;
     ms = perRun = 0;
+    share = 1;
     const fail = (reason: string): void => {
       if (worker !== own) return;
       own.terminate();
@@ -86,10 +96,11 @@ export function startEngine({ model: chosen, device, detail }: AnalysisSettings,
       else if (data.type === 'ready') events.onReady();
       else {
         ms = data.ms;
-        const last = ms / runsOf(grid);
-        perRun = perRun === 0 ? last : perRun * 0.8 + last * 0.2;
+        const runs = data.runs ?? runsOf(grid);
+        if (runs > 0) perRun = perRun === 0 ? ms / runs : perRun * 0.8 + (ms / runs) * 0.2;
+        share = share * 0.8 + (runs / runsOf(grid)) * 0.2;
         describe();
-        events.onDetections(data.detections);
+        events.onDetections(data.detections.filter(({ confidence }) => confidence >= minimum), data.detections.filter(({ confidence }) => confidence < minimum));
       }
     };
   };
@@ -102,9 +113,10 @@ export function startEngine({ model: chosen, device, detail }: AnalysisSettings,
   });
 
   return {
-    analyze(picture, classes, minConfidence, cameras = 1) {
-      grid = gridFor(detail, picture.width, picture.height, perRun, cameras, grid, MODELS[model].inputSize);
-      const request: AnalysisRequest = { picture, classes, minConfidence, ...grid };
+    analyze(picture, camera, classes, minConfidence, cameras = 1) {
+      minimum = minConfidence;
+      grid = gridFor(detail, picture.width, picture.height, perRun * Math.max(MIN_SHARE, share), cameras, grid, MODELS[model].inputSize);
+      const request: AnalysisRequest = { picture, camera, classes, minConfidence: minConfidence * WEAK, ...grid };
       worker?.postMessage(request, [picture]);
     },
     wait: () => waitAfter(ms, gpu !== null),

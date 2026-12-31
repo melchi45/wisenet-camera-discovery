@@ -12,7 +12,7 @@ import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { recordRule } from './ruleReport';
 import { classesToFind, RuleWatch, type Rule } from './rules';
 import { rulesOf } from './rulesPanel';
-import { MAX_LOST_S, Tracker } from './tracker';
+import { MAX_LOST_S, seenIn, Tracker } from './tracker';
 
 declare var IS_EXTENSION: boolean;
 
@@ -113,14 +113,14 @@ async function takePicture(): Promise<void> {
     known.time = source instanceof HTMLVideoElement ? source.currentTime : null;
     pending = { tile, source, width: picture.width, height: picture.height, time: known.time ?? now / 1000, period };
     const { classes, minConfidence } = currentSettings();
-    asked.analyze(picture, classesToFind(classes, rulesOf(cameraOf(tile))), minConfidence, tilesOf().length);
+    asked.analyze(picture, cameraOf(tile), classesToFind(classes, rulesOf(cameraOf(tile))), minConfidence, tilesOf().length);
   } catch {
     next(IDLE_MS); // the source went away or has no picture yet
   }
 }
 
 /** `period`: seconds since the camera's last turn, which grows with the number of cameras. */
-function follow(tile: AnalyzedTile, known: Watched, time: number, period: number): void {
+function follow(tile: AnalyzedTile, known: Watched, time: number, period: number, weak: readonly Detection[]): void {
   const rules = rulesOf(cameraOf(tile));
   const bridged = Math.max(MAX_LOST_S, period * BRIDGED_TURNS);
   if (known.follow === null || known.follow.rules !== rules || time < known.follow.time || time - known.follow.time > bridged) {
@@ -128,21 +128,24 @@ function follow(tile: AnalyzedTile, known: Watched, time: number, period: number
   }
   const { tracker, watch } = known.follow;
   known.follow.time = time;
-  for (const event of watch.update(tracker.update(known.detections, time, bridged), time, currentSettings().classes)) {
+  const tracks = tracker.update(known.detections, time, bridged, weak);
+  known.detections = seenIn(tracks);
+  for (const event of watch.update(tracks, time, currentSettings().classes)) {
     recordRule(event, tile.host, new Date());
     noteTileRule(tile);
     lastEvent = `${new Date().toLocaleTimeString()} ${tile.name}: ${event.rule.name}`;
   }
 }
 
-function onDetections(detections: Detection[]): void {
+function onDetections(found: Detection[], weak: Detection[]): void {
   const known = pending === null ? undefined : watched.get(pending.tile);
   // The camera can have stopped, or left the page, while the model ran.
   if (pending !== null && known !== undefined && known.source === pending.source && pictureSourceOf(pending.tile.player) === pending.source) {
     const { tile, source, width, height, time, period } = pending;
-    known.detections = detections;
+    known.detections = found;
     answerTimes = [...answerTimes, performance.now()].slice(-10);
-    follow(tile, known, time, period);
+    follow(tile, known, time, period, weak);
+    const { detections } = known;
     shareFound(tile.host, 1, detections);
     if (currentSettings().boxes) known.overlay.draw(source, width, height, detections, rulesOf(cameraOf(tile)));
     else known.overlay.remove();
@@ -164,8 +167,8 @@ function start(): void {
       next(0);
       render();
     },
-    onDetections(detections) {
-      onDetections(detections);
+    onDetections(detections, weak) {
+      onDetections(detections, weak);
       next(started.wait());
     },
     onError: stop,

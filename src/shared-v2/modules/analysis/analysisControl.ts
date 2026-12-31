@@ -13,7 +13,7 @@ import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { reportRule } from './ruleReport';
 import { classesToFind, RuleWatch } from './rules';
 import { rulesOf, selectedCamera, setupRulesPanel, syncRulesPanel } from './rulesPanel';
-import { Tracker } from './tracker';
+import { MAX_LOST_S, seenIn, Tracker } from './tracker';
 
 declare var IS_EXTENSION: boolean;
 
@@ -115,7 +115,7 @@ async function takePicture(): Promise<void> {
     }
     analyzedTime = time;
     pending = { source, width: picture.width, height: picture.height, camera: selectedCamera(), time: time ?? performance.now() / 1000 };
-    asked.analyze(picture, classesToFind(settings.classes, rulesOf(pending.camera)), settings.minConfidence);
+    asked.analyze(picture, pending.camera, classesToFind(settings.classes, rulesOf(pending.camera)), settings.minConfidence);
   } catch {
     next(IDLE_MS); // the source went away or has no picture yet
   }
@@ -126,20 +126,23 @@ let pending: { source: PictureSource; width: number; height: number; camera: str
 /** A jump in the video (seek, reconnect) starts again: nobody walked that far. */
 const MAX_GAP_S = 5;
 
-function followRules(camera: string, time: number, detections: readonly Detection[]): void {
+/** Returns what is seen. */
+function followRules(camera: string, time: number, detections: readonly Detection[], weak: readonly Detection[]): Detection[] {
   if (watch === null || watch.camera !== camera || time < watch.time || time - watch.time > MAX_GAP_S) {
     watch = { camera, tracker: new Tracker(), rules: new RuleWatch(rulesOf(camera)), time };
   }
   watch.time = time;
-  watch.rules.update(watch.tracker.update(detections, time), time, settings.classes).forEach(reportRule);
+  const tracks = watch.tracker.update(detections, time, MAX_LOST_S, weak);
+  watch.rules.update(tracks, time, settings.classes).forEach(reportRule);
+  return seenIn(tracks);
 }
 
-function onDetections(detections: Detection[]): void {
+function onDetections(found: Detection[], weak: Detection[]): void {
   // The player can have stopped, or changed, while the model ran.
   if (pending !== null && pending.source === currentSource() && pending.camera === selectedCamera() && !isFisheye()) {
+    const detections = followRules(pending.camera, pending.time, found, weak);
     last = { ...pending, detections };
     answerTimes = [...answerTimes, performance.now()].slice(-10);
-    followRules(pending.camera, pending.time, detections);
     const player = state.getSelectedPlayer() as any;
     shareFound(String(player?.hostname ?? ''), Number(player?.channel) || 1, detections);
   } else forgetPicture();
@@ -159,8 +162,8 @@ function start(): void {
       next(0);
       renderState();
     },
-    onDetections(detections) {
-      onDetections(detections);
+    onDetections(detections, weak) {
+      onDetections(detections, weak);
       next(started.wait());
     },
     onError: stop,
