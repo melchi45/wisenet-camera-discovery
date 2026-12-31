@@ -301,3 +301,27 @@ test('TC-131: no camera can stop the page', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => (window as any).asked.filter((url: string) => url.includes('10.0.0.4') && url.includes('getclientip')).length)).toBeGreaterThan(1);
   expect(await page.evaluate(() => (window as any).blocking)).toEqual([]);
 });
+
+test('TC-140: the bandwidth of each camera and of all together', async ({ page }) => {
+  await openWithCameras(page, 4);
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#password').dispatchEvent('change');
+  await page.locator('#discovery_multi').click();
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+  await expect(tile(page, 4)).toHaveAttribute('data-phase', 'playing');
+  const received = (n: number, ...seconds: number[]) => page.locator(`#multi_view_player${n}`).evaluate((player: any, bits) => {
+    bits.forEach((one) => player.dispatch('statistics', { statistics: { type: 'recv', bits: one, totalBits: 0 } }));
+    player.dispatch('statistics', { statistics: { type: 'fps', fps: 25 } });
+  }, seconds);
+  await received(1, 6000000, 2000000);
+  await expect(tile(page, 1).locator('.stream-rate')).toHaveText('4.0 Mbps');
+  await expect(page.locator('#multi_view_rate')).toHaveText(''); // the same as the only one
+  await received(4, 500000);
+  await expect(tile(page, 4).locator('.multi-view-caption')).toHaveText('CAM-4 (10.0.0.4)500 kbps');
+  await expect(page.locator('#multi_view_rate')).toHaveText('Together: 4.5 Mbps');
+  await page.keyboard.press('Escape');
+  await page.locator('#discovery_multi').click();
+  await expect(tile(page, 1)).toHaveAttribute('data-phase', 'playing');
+  await expect(page.locator('.stream-rate:not(:empty)')).toHaveCount(0);
+  await expect(page.locator('#multi_view_rate')).toHaveText('');
+});

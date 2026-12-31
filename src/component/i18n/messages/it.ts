@@ -597,4 +597,6 @@ export const it: Record<MessageKey, string> = {
   'site.checked': 'Ultima lettura: {time}',
   'site.storageProblem': 'Memoria: {status}',
   'site.clockProblem': 'L\'orologio differisce di {offset}',
+
+  'multi.totalRate': 'In totale: {rate}',
 };

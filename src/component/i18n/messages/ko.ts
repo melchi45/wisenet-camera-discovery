@@ -599,4 +599,6 @@ export const ko: Record<MessageKey, string> = {
   'site.checked': '마지막으로 읽음: {time}',
   'site.storageProblem': '저장소: {status}',
   'site.clockProblem': '시계 차이 {offset}',
+
+  'multi.totalRate': '합계: {rate}',
 };

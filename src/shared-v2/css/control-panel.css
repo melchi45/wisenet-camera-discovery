@@ -863,6 +863,13 @@
   display: none;
 }
 
+/* FR-2.22: bandwidth, after the name of the camera or channel. */
+.stream-rate:not(:empty) {
+  margin-left: 8px;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
 .multi-view-caption {
   position: absolute;
   left: 0;
@@ -876,6 +883,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* A long name gets shorter, not the bandwidth after it. */
+.multi-view-caption:has(.multi-view-name) {
+  display: flex;
+}
+
+.multi-view-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stream-rate {
+  flex: none;
 }
 
 @media (max-width: 600px) {

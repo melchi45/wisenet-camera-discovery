@@ -597,4 +597,6 @@ export const ru: Record<MessageKey, string> = {
   'site.checked': 'Последнее чтение: {time}',
   'site.storageProblem': 'Хранилище: {status}',
   'site.clockProblem': 'Часы расходятся на {offset}',
+
+  'multi.totalRate': 'Всего: {rate}',
 };

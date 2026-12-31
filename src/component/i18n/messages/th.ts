@@ -597,4 +597,6 @@ export const th: Record<MessageKey, string> = {
   'site.checked': 'อ่านล่าสุด: {time}',
   'site.storageProblem': 'ที่เก็บข้อมูล: {status}',
   'site.clockProblem': 'นาฬิกาต่างกัน {offset}',
+
+  'multi.totalRate': 'รวม: {rate}',
 };

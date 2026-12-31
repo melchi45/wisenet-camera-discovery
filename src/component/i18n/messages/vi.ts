@@ -597,4 +597,6 @@ export const vi: Record<MessageKey, string> = {
   'site.checked': 'Đọc lần cuối: {time}',
   'site.storageProblem': 'Bộ nhớ: {status}',
   'site.clockProblem': 'Đồng hồ lệch {offset}',
+
+  'multi.totalRate': 'Tổng cộng: {rate}',
 };

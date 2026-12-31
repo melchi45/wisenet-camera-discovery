@@ -597,4 +597,6 @@ export const ja: Record<MessageKey, string> = {
   'site.checked': '最終読み取り: {time}',
   'site.storageProblem': 'ストレージ: {status}',
   'site.clockProblem': '時計のずれ {offset}',
+
+  'multi.totalRate': '合計: {rate}',
 };

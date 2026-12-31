@@ -597,4 +597,6 @@ export const ptBR: Record<MessageKey, string> = {
   'site.checked': 'Última leitura: {time}',
   'site.storageProblem': 'Armazenamento: {status}',
   'site.clockProblem': 'O relógio difere em {offset}',
+
+  'multi.totalRate': 'No total: {rate}',
 };

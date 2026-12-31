@@ -16,6 +16,7 @@ import { chosenCameras, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart,
 import { setupTilePlayer } from './playerEvents';
 import { isRecordingView, noteTileMetadata, noteTileTime, recordTile, releaseTile, setupMultiViewRecording, stopRecordingView, wantsLargePicture } from './recording/multiViewRecording';
 import { savedAccounts } from './savedAccounts';
+import { rateText, StreamRate } from './streamRate';
 import { loginToDevice } from './sunapiLogin';
 import { attachSunapiClient } from './playerSunapiClient';
 
@@ -66,13 +67,16 @@ class Tile {
   private readonly logins: LoginTurns;
   /** The login in use is the saved one, not the connection card's. */
   private usesSaved = false;
+  readonly rate = new StreamRate();
+  private readonly rateLabel = createEl('span', { class: 'stream-rate' });
 
   /** `slot`: 1 to 9, for the player's id. */
   constructor(readonly source: TileSource, readonly slot: number) {
     const { host } = source.target;
     this.logins = logins.get(host) ?? new LoginTurns();
     logins.set(host, this.logins);
-    const caption = createEl('div', { class: 'multi-view-caption', text: source.caption });
+    const caption = createEl('div', { class: 'multi-view-caption' });
+    caption.append(createEl('span', { class: 'multi-view-name', text: source.caption }), this.rateLabel);
     const status = createEl('div', { class: 'multi-view-status', role: 'status' });
     translateElement(this.again, 'multi.again');
     this.again.addEventListener('click', () => { void this.start(); });
@@ -129,6 +133,9 @@ class Tile {
     releaseTile(this);
     this.player = null;
     this.video.replaceChildren(); // the player closes its stream when it is removed
+    this.rate.reset();
+    this.rateLabel.textContent = '';
+    renderTotalRate();
     this.native?.close();
     this.native = null;
   }
@@ -194,6 +201,11 @@ class Tile {
           this.show('playing');
         },
         meta: (event) => noteTileMetadata(this, event.detail?.xml),
+        statistics: (event) => {
+          if (run !== this.run || !this.rate.add(event.detail?.statistics)) return;
+          this.rateLabel.textContent = rateText(this.rate.value);
+          renderTotalRate();
+        },
         error: (event) => {
           if (run === this.run && isLoginRefused(event.detail?.error)) this.fail('multi.refused', event.detail.error);
         },
@@ -212,6 +224,12 @@ class Tile {
       else this.fail('multi.failed');
     }
   }
+}
+
+/** FR-2.22: all tiles together. */
+function renderTotalRate(): void {
+  const rates = tiles.map((tile) => tile.rate.value).filter((rate) => rate !== null);
+  document.getElementById('multi_view_rate')!.textContent = rates.length < 2 ? '' : t('multi.totalRate', { rate: rateText(rates.reduce((sum, rate) => sum + rate, 0)) });
 }
 
 function renderCount(): void {
@@ -248,6 +266,7 @@ function showPage(index: number): void {
   // Not by moving the elements: a player that leaves the document stops.
   tiles.forEach((tile, i) => { tile.element.style.order = String(i); });
   renderCount();
+  renderTotalRate();
   added.forEach((tile) => { void tile.start(); });
 }
 
@@ -350,6 +369,7 @@ function closed(): void {
   stopViewAnalysis();
   tiles.forEach((tile) => tile.stop());
   tiles = [];
+  renderTotalRate();
   sources = [];
   listedSources = [];
   openChooser(false);

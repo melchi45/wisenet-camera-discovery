@@ -184,6 +184,20 @@ test('TC-126: pages of four', async ({ page }) => {
   await expect(page.locator('rtsp-over-websocket')).toHaveCount(5); // the page's own and four
 });
 
+test('TC-140: the bandwidth of each channel', async ({ page }) => {
+  await connect(page, 4);
+  await openGrid(page);
+  await page.locator('#rtsp-over-websocket3').evaluate((player: any) => player.dispatch('statistics', { statistics: { type: 'recv', bits: 1234567, totalBits: 1 } }));
+  await expect(tile(page, 2).locator('.multi-view-caption')).toHaveText('Channel 21.2 Mbps');
+  await expect(tile(page, 1).locator('.stream-rate')).toHaveText('');
+  await page.locator('#rtsp-over-websocket3').evaluate((player: any) => {
+    const { STOPPED } = (window as any).RTSPOverWebSocketPlayState;
+    player._readyState = STOPPED;
+    player.dispatch('statechange', { readyState: STOPPED });
+  });
+  await expect(tile(page, 2).locator('.stream-rate')).toHaveText('');
+});
+
 test('TC-126: sound and events of the selected channel only', async ({ page }) => {
   await connect(page, 4);
   await openGrid(page);

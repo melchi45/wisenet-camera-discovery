@@ -597,4 +597,6 @@ export const zhCN: Record<MessageKey, string> = {
   'site.checked': '上次读取: {time}',
   'site.storageProblem': '存储: {status}',
   'site.clockProblem': '时钟相差 {offset}',
+
+  'multi.totalRate': '合计: {rate}',
 };

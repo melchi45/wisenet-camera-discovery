@@ -1117,6 +1117,9 @@ test('TC-EXT-17: the multi-camera view records every camera to its own files', a
     await page.locator('#discovery_multi').click();
     await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(2);
     await expect(page.locator('.multi-view-tile[data-phase="failed"]')).toHaveCount(1, { timeout: 15000 });
+    // FR-2.22: counted by the player itself.
+    await expect(page.locator('.stream-rate', { hasText: /^[1-9][\d.]* [kM]bps$/ })).toHaveCount(2);
+    await expect(page.locator('#multi_view_rate')).toHaveText(/^Together: [1-9][\d.]* [kM]bps$/);
 
     // Two of three; what would end their streams is locked. The third comes back by itself.
     const line = page.locator('#multi_view_record_state');

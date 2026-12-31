@@ -209,6 +209,7 @@
 | 3.65 | 2026-12-31 | Youngho Kim | FR-2.18: Analyze video in the multi-camera view (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md) FR-7. |
 | 3.66 | 2026-12-31 | Youngho Kim | Settings: **Event alerts** (`#settings_alerts`, extension only), specified in [`docs/event-alerts/`](../event-alerts/SRS.md). |
 | 3.67 | 2026-12-31 | Youngho Kim | Added FR-2.21: device status (extension only, ROADMAP F13). |
+| 3.68 | 2026-12-31 | Youngho Kim | Added FR-2.22: bandwidth per stream (ROADMAP F25). |
 
 ## Conventions
 
@@ -477,6 +478,11 @@
     by itself any more, as in [`saved-accounts`](../saved-accounts/SRS.md) FR-7.
   - Devices without a saved account are only counted.
   - **Not shown**: uptime, and whether a device records at this moment. The requests for them are not known; the column has the setup.
+- **FR-2.22** (v3.68): **Bandwidth per stream.** After the name of each camera in the multi-camera view (FR-2.18) and of each channel in the channel
+  grid (FR-5.5), and in the bar of the multi-camera view for all together (`#multi_view_rate`, from two streams on).
+  - What the player's connection received: video, sound, metadata and RTSP (`statistics` with `type: 'recv'`, player 1.1.27). So it is more than the bitrate of the profile.
+  - The mean of the last 10 seconds, because a key frame makes one second far larger. In kbps or Mbps (1 Mbps = 1,000,000 bits).
+  - Empty before the first second and after the stream ended. The page's own player has it in its statistics panel.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

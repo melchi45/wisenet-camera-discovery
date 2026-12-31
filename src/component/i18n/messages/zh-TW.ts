@@ -597,4 +597,6 @@ export const zhTW: Record<MessageKey, string> = {
   'site.checked': '上次讀取: {time}',
   'site.storageProblem': '儲存空間: {status}',
   'site.clockProblem': '時鐘相差 {offset}',
+
+  'multi.totalRate': '合計: {rate}',
 };

@@ -123,11 +123,12 @@ function onrtsp(rtsp: any): void {
 
 /** FR-2.18: a player of the multi-camera view. It is not in #player_list, and
  *  none of the page's own handlers or controls follow it. */
-export function setupTilePlayer(element: any, handlers: Record<'statechange' | 'timestamp' | 'error' | 'meta', (event: any) => void>): void {
+export function setupTilePlayer(element: any, handlers: Record<'statechange' | 'timestamp' | 'error' | 'meta' | 'statistics', (event: any) => void>): void {
   element.addEventListener('statechange', handlers.statechange);
   element.addEventListener('timestamp', handlers.timestamp);
   element.addEventListener('error', handlers.error);
   element.addEventListener('meta', handlers.meta);
+  element.addEventListener('statistics', handlers.statistics);
   // Also needed with several players: the package removes every loader of the
   // document from ONE element, which throws for another element's.
   element.loading = false;

@@ -597,4 +597,6 @@ export const hi: Record<MessageKey, string> = {
   'site.checked': 'पिछली बार पढ़ा गया: {time}',
   'site.storageProblem': 'स्टोरेज: {status}',
   'site.clockProblem': 'घड़ी में {offset} का अंतर',
+
+  'multi.totalRate': 'कुल: {rate}',
 };
