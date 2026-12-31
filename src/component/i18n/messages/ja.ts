@@ -569,4 +569,16 @@ export const ja: Record<MessageKey, string> = {
   'evidence.rangeEnd': '再生終了時刻',
 
   'multi.analyzeTitle': 'ツールタブの設定とゾーンを使って人と車両を見つけます。カメラは順番に処理されるため、台数が多いほど1台あたりの画像は少なくなります',
+
+  'alerts.heading': 'イベント通知',
+  'alerts.enabled': 'カメラのイベントをデスクトップ通知で表示する',
+  'alerts.motion': '動体検知も通知する',
+  'alerts.hint': 'ブラウザーの実行中で自動検索がオンの間、このウィンドウがなくても、選択したカメラに3秒ごとに問い合わせます。保存したアカウントでログインします（最大16台）。同じカメラの同じイベントは1分に1回まで表示します。',
+  'alerts.none': 'アカウントを保存したカメラがここに表示されます。',
+  'alerts.watching': '監視中',
+  'alerts.unsupported': 'イベントを通知しない機器',
+  'alerts.refused': 'ログイン拒否、以後問い合わせません',
+  'alerts.locked': 'ロック中、ブラウザーの再起動まで問い合わせません',
+  'alerts.unreadable': '保存したアカウントを読み取れません',
+  'alerts.notFound': 'まだ見つかりません',
 };

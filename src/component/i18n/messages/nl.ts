@@ -569,4 +569,16 @@ export const nl: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Afspelen tot',
 
   'multi.analyzeTitle': 'Vindt personen en voertuigen met de instellingen en zones van het tabblad Hulpmiddelen. De camera\'s komen om de beurt: hoe meer, hoe minder beelden van elk',
+
+  'alerts.heading': 'Gebeurtenismeldingen',
+  'alerts.enabled': 'Cameragebeurtenissen als bureaubladmeldingen tonen',
+  'alerts.motion': 'Ook bewegingsdetectie',
+  'alerts.hint': 'Vraagt de gekozen camera\'s elke 3 seconden zolang de browser draait en automatisch zoeken aan staat, ook zonder dit venster. Meldt zich aan met de opgeslagen accounts, maximaal 16 camera\'s. Dezelfde gebeurtenis van een camera wordt hoogstens één keer per minuut getoond.',
+  'alerts.none': 'Hier verschijnen camera\'s met een opgeslagen account.',
+  'alerts.watching': 'Wordt bewaakt',
+  'alerts.unsupported': 'Meldt geen gebeurtenissen',
+  'alerts.refused': 'Aanmelding geweigerd, wordt niet meer gevraagd',
+  'alerts.locked': 'Vergrendeld, niet gevraagd tot de browser opnieuw start',
+  'alerts.unreadable': 'Opgeslagen account niet leesbaar',
+  'alerts.notFound': 'Nog niet gevonden',
 };

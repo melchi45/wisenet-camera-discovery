@@ -569,4 +569,16 @@ export const de: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Wiedergabe bis',
 
   'multi.analyzeTitle': 'Findet Personen und Fahrzeuge, mit den Einstellungen und Zonen des Tabs Tools. Die Kameras wechseln sich ab: je mehr es sind, desto weniger Bilder von jeder',
+
+  'alerts.heading': 'Ereignismeldungen',
+  'alerts.enabled': 'Kameraereignisse als Desktop-Benachrichtigungen zeigen',
+  'alerts.motion': 'Auch Bewegungserkennung',
+  'alerts.hint': 'Fragt die gewählten Kameras alle 3 Sekunden ab, solange der Browser läuft und die automatische Suche eingeschaltet ist, auch ohne dieses Fenster. Meldet sich mit den gespeicherten Konten an, höchstens 16 Kameras. Dasselbe Ereignis einer Kamera wird höchstens einmal pro Minute gezeigt.',
+  'alerts.none': 'Hier erscheinen Kameras mit gespeichertem Konto.',
+  'alerts.watching': 'Wird überwacht',
+  'alerts.unsupported': 'Meldet keine Ereignisse',
+  'alerts.refused': 'Anmeldung abgelehnt, keine weitere Abfrage',
+  'alerts.locked': 'Gesperrt, keine Abfrage bis zum Neustart des Browsers',
+  'alerts.unreadable': 'Gespeichertes Konto nicht lesbar',
+  'alerts.notFound': 'Noch nicht gefunden',
 };

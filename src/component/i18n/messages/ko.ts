@@ -571,4 +571,16 @@ export const ko: Record<MessageKey, string> = {
   'evidence.rangeEnd': '재생 끝 시각',
 
   'multi.analyzeTitle': '도구 탭의 설정과 구역으로 사람과 차량을 찾습니다. 카메라를 번갈아 분석하므로, 카메라가 많을수록 한 대당 분석하는 화면이 줄어듭니다',
+
+  'alerts.heading': '이벤트 알림',
+  'alerts.enabled': '카메라 이벤트를 데스크톱 알림으로 표시',
+  'alerts.motion': '움직임 감지도 알림',
+  'alerts.hint': '브라우저가 실행 중이고 자동 탐색이 켜져 있는 동안, 이 창이 없어도 선택한 카메라에 3초마다 물어봅니다. 저장된 계정으로 로그인하며 최대 16대입니다. 같은 카메라의 같은 이벤트는 1분에 한 번까지만 표시합니다.',
+  'alerts.none': '계정이 저장된 카메라가 여기에 나타납니다.',
+  'alerts.watching': '감시 중',
+  'alerts.unsupported': '이벤트를 알려 주지 않는 장치',
+  'alerts.refused': '로그인 거부됨, 다시 묻지 않음',
+  'alerts.locked': '잠김, 브라우저를 다시 시작할 때까지 묻지 않음',
+  'alerts.unreadable': '저장된 계정을 읽을 수 없음',
+  'alerts.notFound': '아직 찾지 못함',
 };

@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "E mais $1"
+  },
+  "eventMotion": {
+    "message": "Movimento"
+  },
+  "eventAlarmInput": {
+    "message": "Entrada de alarme $1"
+  },
+  "eventPerson": {
+    "message": "Pessoa"
+  },
+  "eventVehicle": {
+    "message": "Veículo"
   }
 }

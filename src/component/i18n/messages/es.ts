@@ -569,4 +569,16 @@ export const es: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Reproducción hasta',
 
   'multi.analyzeTitle': 'Encuentra personas y vehículos con los ajustes y las zonas de la pestaña Herramientas. Las cámaras se turnan: cuantas más haya, menos imágenes de cada una',
+
+  'alerts.heading': 'Avisos de eventos',
+  'alerts.enabled': 'Mostrar los eventos de las cámaras como notificaciones de escritorio',
+  'alerts.motion': 'También la detección de movimiento',
+  'alerts.hint': 'Consulta las cámaras elegidas cada 3 segundos mientras el navegador está abierto y la búsqueda automática está activada, también sin esta ventana. Inicia sesión con las cuentas guardadas, 16 cámaras como máximo. El mismo evento de una cámara se muestra como máximo una vez por minuto.',
+  'alerts.none': 'Aquí aparecen las cámaras con una cuenta guardada.',
+  'alerts.watching': 'Vigilando',
+  'alerts.unsupported': 'No informa de eventos',
+  'alerts.refused': 'Inicio de sesión rechazado, no se vuelve a consultar',
+  'alerts.locked': 'Bloqueada, sin consultas hasta reiniciar el navegador',
+  'alerts.unreadable': 'No se pudo leer la cuenta guardada',
+  'alerts.notFound': 'Aún no encontrada',
 };

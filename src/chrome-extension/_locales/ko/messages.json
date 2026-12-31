@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "외 $1건"
+  },
+  "eventMotion": {
+    "message": "움직임"
+  },
+  "eventAlarmInput": {
+    "message": "알람 입력 $1"
+  },
+  "eventPerson": {
+    "message": "사람"
+  },
+  "eventVehicle": {
+    "message": "차량"
   }
 }

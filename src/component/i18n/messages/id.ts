@@ -569,4 +569,16 @@ export const id: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Pemutaran sampai',
 
   'multi.analyzeTitle': 'Menemukan orang dan kendaraan dengan pengaturan dan zona di tab Alat. Kamera bergiliran: makin banyak kamera, makin sedikit gambar dari masing-masing',
+
+  'alerts.heading': 'Peringatan peristiwa',
+  'alerts.enabled': 'Tampilkan peristiwa kamera sebagai notifikasi desktop',
+  'alerts.motion': 'Juga deteksi gerakan',
+  'alerts.hint': 'Menanyai kamera yang dipilih setiap 3 detik selama browser berjalan dan pencarian otomatis aktif, juga tanpa jendela ini. Masuk dengan akun tersimpan, paling banyak 16 kamera. Peristiwa yang sama dari satu kamera ditampilkan paling banyak sekali per menit.',
+  'alerts.none': 'Kamera dengan akun tersimpan muncul di sini.',
+  'alerts.watching': 'Dipantau',
+  'alerts.unsupported': 'Tidak memberitahukan peristiwa',
+  'alerts.refused': 'Login ditolak, tidak ditanyai lagi',
+  'alerts.locked': 'Terkunci, tidak ditanyai sampai browser dimulai ulang',
+  'alerts.unreadable': 'Akun tersimpan tidak dapat dibaca',
+  'alerts.notFound': 'Belum ditemukan',
 };

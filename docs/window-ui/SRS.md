@@ -207,6 +207,7 @@
 | 3.63 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_range`, a range of Playback to a file ([`docs/recording/`](../recording/SRS.md) FR-11). |
 | 3.64 | 2026-12-31 | Youngho Kim | FR-5.5: layouts 1×2, 2×1, 1+3 and 1+5 of the channel grid (ROADMAP F42). |
 | 3.65 | 2026-12-31 | Youngho Kim | FR-2.18: Analyze video in the multi-camera view (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md) FR-7. |
+| 3.66 | 2026-12-31 | Youngho Kim | Settings: **Event alerts** (`#settings_alerts`, extension only), specified in [`docs/event-alerts/`](../event-alerts/SRS.md). |
 
 ## Conventions
 

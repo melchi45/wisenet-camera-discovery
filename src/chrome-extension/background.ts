@@ -150,9 +150,21 @@ socket.onHostMessage = function (message: any) {
     onDeviceChange(message.change);
     return;
   }
+  if (message && (message.type === 'cameraEvent' || message.type === 'eventWatchState')) {
+    if (message.type === 'cameraEvent') onCameraEvent(message.mac, message.event);
+    else onEventWatchState(message.mac, message.state);
+    return;
+  }
+  if (message && message.type === 'error' && message.message === 'unknown command: eventWatchSet') {
+    setEventAlertStates({ host: 'old' });
+    return;
+  }
   originalSocketOnHostMessage.call(socket, message);
   if (message && message.type === 'started') {
     startChangeWatchIfEnabled(); // a new host process, now able to search
+    isEventWatchOn = false;
+    setEventAlertStates({});
+    updateEventWatch();
   }
 };
 
@@ -160,6 +172,7 @@ const originalSocketOnHostDisconnect = socket.onHostDisconnect;
 socket.onHostDisconnect = function () {
   originalSocketOnHostDisconnect.call(socket);
   applyLocalDiscoveryServerSetting(); // host gone -> 'waiting-for-host' (or 'off')
+  setEventAlertStates({});
 };
 
 const originalSocketStart = socket.start;
@@ -179,6 +192,7 @@ socket.stop = function (...args: any[]) {
   // Our own port.disconnect() fires no onDisconnect here; the host exits on
   // stdin end and takes the server with it.
   applyLocalDiscoveryServerSetting();
+  setEventAlertStates({});
 };
 
 chrome.storage.onChanged.addListener(function (changes, areaName) {
@@ -249,6 +263,155 @@ chrome.notifications.onClicked.addListener(function (id) {
 chrome.storage.onChanged.addListener(function (changes, areaName) {
   if (areaName === 'local' && CHANGE_NOTIFICATION_SETTING_KEY in changes) {
     postToNativeHost({ command: changes[CHANGE_NOTIFICATION_SETTING_KEY].newValue === true ? 'changeWatchStart' : 'changeWatchStop' });
+  }
+});
+
+// --- Event alerts with the window closed (docs/event-alerts/, opt-in) ---
+//
+// The native host asks the chosen cameras (eventWatch.ts) while this service
+// worker holds its port. It gets their address from the discovery and their
+// saved account still encrypted. Edited in the Settings dashboard
+// (src/shared-v2/modules/eventAlertSettings.ts).
+const EVENT_ALERT_SETTING_KEY = 'eventAlerts';
+/** By MAC address what eventWatch.ts tells, for the settings; `host: 'old'`. */
+const EVENT_ALERT_STATE_KEY = 'eventAlertStates';
+// The page's saved accounts, src/shared-v2/modules/savedAccounts.ts.
+const SAVED_ACCOUNTS_KEY = 'savedAccounts';
+const LOCKED_ACCOUNTS_KEY = 'lockedAccounts';
+const MAX_EVENT_CAMERAS = 16; // as eventWatch.ts
+const SAME_EVENT_MS = 60000;
+const SEARCH_AGAIN_MS = 60000;
+
+/** Where the discovery saw a device the last time; its address can change. */
+const devicesByMac: Record<string, { name: string; ip: string; url: string }> = {};
+let isEventWatchOn = false;
+let eventAlertStates: Record<string, string> = {};
+/** Asked now, with the account's text that the host got. */
+let eventCameras: { mac: string; url: string; account: string }[] = [];
+let chosenEventCameras: string[] = [];
+let withMotion = true;
+const lastEventAt: Record<string, number> = {};
+const eventLines: Record<string, string[]> = {};
+
+function normalizeEventAlerts(raw: any): { enabled: boolean; motion: boolean; cameras: string[] } {
+  const value = raw && typeof raw === 'object' ? raw : {};
+  return {
+    enabled: value.enabled === true,
+    motion: value.motion !== false,
+    cameras: Array.isArray(value.cameras) ? value.cameras.filter(function (mac: unknown) { return typeof mac === 'string'; }) : [],
+  };
+}
+
+function setEventAlertStates(states: Record<string, string>): void {
+  eventAlertStates = states;
+  void chrome.storage.session.set({ [EVENT_ALERT_STATE_KEY]: states });
+}
+
+/** The setting, the accounts and the addresses as they are now, to the host. */
+function updateEventWatch(): void {
+  chrome.storage.local.get({ [EVENT_ALERT_SETTING_KEY]: null, [SAVED_ACCOUNTS_KEY]: {} }, function (data) {
+    chrome.storage.session.get({ [LOCKED_ACCOUNTS_KEY]: {} }, function (session) {
+      const setting = normalizeEventAlerts(data[EVENT_ALERT_SETTING_KEY]);
+      const accounts: Record<string, any> = data[SAVED_ACCOUNTS_KEY] || {};
+      const locked: Record<string, any> = session[LOCKED_ACCOUNTS_KEY] || {};
+      withMotion = setting.motion;
+      chosenEventCameras = setting.enabled
+        ? setting.cameras.filter(function (mac) { return accounts[mac] && accounts[mac].refused !== true && locked[mac] !== true; }).slice(0, MAX_EVENT_CAMERAS)
+        : [];
+      eventCameras = chosenEventCameras.filter(function (mac) { return devicesByMac[mac]; })
+        .map(function (mac) { return { mac: mac, url: devicesByMac[mac].url, account: accounts[mac].data }; });
+      const states: Record<string, string> = {};
+      eventCameras.forEach(function (camera) { if (eventAlertStates[camera.mac]) states[camera.mac] = eventAlertStates[camera.mac]; });
+      if (Object.keys(states).length !== Object.keys(eventAlertStates).length) setEventAlertStates(states);
+      // Nothing to an older host, which does not know the command, until it is wanted.
+      if ((eventCameras.length > 0 || isEventWatchOn) && postToNativeHost({ command: 'eventWatchSet', cameras: eventCameras })) {
+        isEventWatchOn = eventCameras.length > 0;
+      }
+    });
+  });
+}
+
+/** A wrong or locked account is not used again, by the page either (docs/saved-accounts/SRS.md FR-5). */
+function onEventWatchState(mac: string, state: string): void {
+  const camera = eventCameras.find(function (one) { return one.mac === mac; });
+  if (camera === undefined) return;
+  setEventAlertStates(Object.assign({}, eventAlertStates, { [mac]: state }));
+  if (state === 'refused') {
+    chrome.storage.local.get({ [SAVED_ACCOUNTS_KEY]: {} }, function (data) {
+      const accounts = data[SAVED_ACCOUNTS_KEY];
+      if (!accounts[mac] || accounts[mac].data !== camera.account) return; // another one was saved meanwhile
+      accounts[mac].refused = true;
+      void chrome.storage.local.set({ [SAVED_ACCOUNTS_KEY]: accounts });
+    });
+  } else if (state === 'locked') {
+    chrome.storage.session.get({ [LOCKED_ACCOUNTS_KEY]: {} }, function (data) {
+      void chrome.storage.session.set({ [LOCKED_ACCOUNTS_KEY]: Object.assign({}, data[LOCKED_ACCOUNTS_KEY], { [mac]: true }) });
+    });
+  }
+}
+
+function eventText(event: { name: string; channel: number | null }): string {
+  const input = /^AlarmInput\.(\d+)$/.exec(event.name);
+  let text: string;
+  if (input !== null) text = chrome.i18n.getMessage('eventAlarmInput', [input[1]]);
+  else if (event.name === 'MotionDetection') text = chrome.i18n.getMessage('eventMotion');
+  else if (event.name === 'ObjectDetection.Person') text = chrome.i18n.getMessage('eventPerson');
+  else if (event.name === 'ObjectDetection.Vehicle') text = chrome.i18n.getMessage('eventVehicle');
+  else text = event.name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\./g, ': '); // as the camera calls it
+  return new Date().toLocaleTimeString() + ' ' + text + (event.channel === null ? '' : ' (CH ' + event.channel + ')');
+}
+
+/** One notification per camera; a new one takes the place of its last. */
+function showEventNotification(mac: string): void {
+  const device = devicesByMac[mac];
+  const id = 'event-' + mac;
+  const lines = eventLines[mac];
+  delete eventLines[mac];
+  // Cleared first: one that is only updated does not pop up again.
+  chrome.notifications.clear(id, function () {
+    chrome.notifications.create(id, {
+      type: 'basic',
+      iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
+      title: device.name ? device.name + ' (' + device.ip + ')' : device.ip,
+      message: lines.join('\n'),
+    });
+  });
+}
+
+function onCameraEvent(mac: string, event: { name: string; channel: number | null }): void {
+  if (!eventCameras.some(function (camera) { return camera.mac === mac; })) return;
+  if (event.name === 'MotionDetection' && !withMotion) return;
+  const key = mac + '/' + event.channel + '/' + event.name;
+  const now = Date.now();
+  if (now - (lastEventAt[key] || 0) < SAME_EVENT_MS) return;
+  lastEventAt[key] = now;
+  if (eventLines[mac] === undefined) {
+    eventLines[mac] = [];
+    setTimeout(showEventNotification, CHANGE_NOTIFICATION_DELAY_MS, mac);
+  }
+  eventLines[mac].push(eventText(event));
+}
+
+function rememberDeviceAddress(device: any): void {
+  const plain = String(device.MACAddress || '').toUpperCase().replace(/[^0-9A-F]/g, '');
+  if (plain.length !== 12) return;
+  const mac = plain.match(/../g)!.join(':'); // as accountKey() of savedAccounts.ts
+  const url = device.Protocol + '://' + device.IPAddress + ':' + device.Port;
+  const isNew = devicesByMac[mac] === undefined || devicesByMac[mac].url !== url;
+  devicesByMac[mac] = { name: String(device.DeviceName || ''), ip: String(device.IPAddress), url: url };
+  if (isNew && chosenEventCameras.indexOf(mac) !== -1) updateEventWatch();
+}
+
+// A chosen camera that was off, or got another address, is found by a new search.
+setInterval(function () {
+  const isMissing = chosenEventCameras.some(function (mac) { return devicesByMac[mac] === undefined || eventAlertStates[mac] === 'noAnswer'; });
+  if (isMissing && socket.hostPort !== null) socket.broadcast();
+}, SEARCH_AGAIN_MS);
+
+chrome.storage.onChanged.addListener(function (changes, areaName) {
+  if ((areaName === 'local' && (EVENT_ALERT_SETTING_KEY in changes || SAVED_ACCOUNTS_KEY in changes))
+    || (areaName === 'session' && LOCKED_ACCOUNTS_KEY in changes)) {
+    updateEventWatch();
   }
 });
 
@@ -515,6 +678,9 @@ function postToWebDiscoveryPorts(message: unknown): void {
 const originalDisplayResult = socket.displayResult;
 socket.displayResult = function (data: any) {
   originalDisplayResult.call(socket, data);
+  if (data && socket.knownDevices[data.chIP]) {
+    rememberDeviceAddress(socket.knownDevices[data.chIP]);
+  }
   if (webDiscoveryPorts.size > 0 && data && socket.knownDevices[data.chIP]) {
     postToWebDiscoveryPorts({ type: 'wisenet-discover-result', detail: socket.knownDevices[data.chIP] });
   }

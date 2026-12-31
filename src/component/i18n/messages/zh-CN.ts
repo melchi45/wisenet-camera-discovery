@@ -569,4 +569,16 @@ export const zhCN: Record<MessageKey, string> = {
   'evidence.rangeEnd': '回放结束',
 
   'multi.analyzeTitle': '使用“工具”选项卡中的设置和区域查找人员和车辆。摄像机轮流分析: 摄像机越多，每台分析的画面越少',
+
+  'alerts.heading': '事件提醒',
+  'alerts.enabled': '以桌面通知显示摄像机事件',
+  'alerts.motion': '包括移动侦测',
+  'alerts.hint': '在浏览器运行且自动搜索开启期间，每 3 秒询问一次所选摄像机，不打开此窗口也可以。使用已保存的账户登录，最多 16 台。同一摄像机的同一事件每分钟最多显示一次。',
+  'alerts.none': '已保存账户的摄像机会显示在这里。',
+  'alerts.watching': '监视中',
+  'alerts.unsupported': '不提供事件',
+  'alerts.refused': '登录被拒绝，不再询问',
+  'alerts.locked': '已锁定，浏览器重启前不再询问',
+  'alerts.unreadable': '无法读取已保存的账户',
+  'alerts.notFound': '尚未找到',
 };

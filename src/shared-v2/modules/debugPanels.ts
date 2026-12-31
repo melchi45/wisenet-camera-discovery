@@ -18,6 +18,7 @@ import { mountStartupWindowSettings } from './startupWindowSettings';
 import { mountOnvifDiscoverySettings, setupOnvifDevices } from './onvifDevices';
 import { mountCheckSharingSettings } from './checkSharingSettings';
 import { mountChangeNotificationSettings } from './changeNotificationSettings';
+import { mountEventAlertSettings } from './eventAlertSettings';
 import { mountCameraCertificateSettings } from './cameraCertificate';
 import { state } from './state';
 import {
@@ -237,6 +238,7 @@ export function setupDebugPanels(): void {
   mountOnvifDiscoverySettings('settings_form');
   setupOnvifDevices();
   mountChangeNotificationSettings('settings_form');
+  mountEventAlertSettings('settings_form');
   mountCheckSharingSettings('settings_form');
   mountLocalDiscoveryServerSettings('settings_form');
   // FR-4.12.6: every page (extension, nodejs, GitHub Pages).

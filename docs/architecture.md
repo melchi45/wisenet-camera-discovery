@@ -54,6 +54,7 @@
 | 1.38 | 2026-12-31 | Youngho Kim | Recording: command `recordingCleanUp`, and the list of made recordings in the host's data folder. |
 | 1.39 | 2026-12-31 | Youngho Kim | Evidence files: `recordingEvidence.ts` in the native host, command `recordingKey`, `details` in `recordingClose` and `recordingCloseFolder`. |
 | 1.40 | 2026-12-31 | Youngho Kim | Recording: `isKept` in `recordingOpen` and `recordingOpenFolder`, for what is never deleted as an old recording. |
+| 1.41 | 2026-12-31 | Youngho Kim | Event alerts with the window closed (ROADMAP F12, [`docs/event-alerts/`](event-alerts/DESIGN.md)): `eventWatch.ts` in the native host, command `eventWatchSet`, messages `cameraEvent` and `eventWatchState`; `background.ts` shows them. |
 
 ## Why this exists
 

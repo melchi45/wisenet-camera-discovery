@@ -569,4 +569,16 @@ export const pl: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Odtwarzanie do',
 
   'multi.analyzeTitle': 'Znajduje osoby i pojazdy z ustawieniami i strefami karty Narzędzia. Kamery są analizowane na zmianę: im ich więcej, tym mniej obrazów z każdej',
+
+  'alerts.heading': 'Alerty o zdarzeniach',
+  'alerts.enabled': 'Pokazuj zdarzenia z kamer jako powiadomienia na pulpicie',
+  'alerts.motion': 'Także detekcja ruchu',
+  'alerts.hint': 'Odpytuje wybrane kamery co 3 sekundy, gdy przeglądarka działa i włączone jest automatyczne wyszukiwanie, także bez tego okna. Loguje się zapisanymi kontami, najwyżej 16 kamer. To samo zdarzenie z kamery jest pokazywane najwyżej raz na minutę.',
+  'alerts.none': 'Tutaj pojawiają się kamery z zapisanym kontem.',
+  'alerts.watching': 'Obserwowana',
+  'alerts.unsupported': 'Nie zgłasza zdarzeń',
+  'alerts.refused': 'Logowanie odrzucone, bez dalszych zapytań',
+  'alerts.locked': 'Zablokowana, bez zapytań do ponownego uruchomienia przeglądarki',
+  'alerts.unreadable': 'Nie można odczytać zapisanego konta',
+  'alerts.notFound': 'Jeszcze nie znaleziono',
 };

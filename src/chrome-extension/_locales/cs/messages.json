@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "A další: $1"
+  },
+  "eventMotion": {
+    "message": "Pohyb"
+  },
+  "eventAlarmInput": {
+    "message": "Alarmový vstup $1"
+  },
+  "eventPerson": {
+    "message": "Osoba"
+  },
+  "eventVehicle": {
+    "message": "Vozidlo"
   }
 }

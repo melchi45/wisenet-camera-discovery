@@ -235,3 +235,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Evidence files: signed, and in the folder for MPEG-DASH (2026-12-31)](docs/memory/player-and-camera-features.md#evidence-files-signed-and-in-the-folder-for-mpeg-dash-2026-12-31)
 - [Saving a range of Playback: what STOPPED does to it (2026-12-31)](docs/memory/player-and-camera-features.md#saving-a-range-of-playback-what-stopped-does-to-it-2026-12-31)
 - [Video analysis of several cameras: the time between two turns (2026-12-31)](docs/memory/player-and-camera-features.md#video-analysis-of-several-cameras-the-time-between-two-turns-2026-12-31)
+- [Event alerts: polling, and an account that is refused (2026-12-31)](docs/memory/player-and-camera-features.md#event-alerts-polling-and-an-account-that-is-refused-2026-12-31)

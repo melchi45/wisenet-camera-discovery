@@ -569,4 +569,16 @@ export const vi: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Phát lại đến',
 
   'multi.analyzeTitle': 'Tìm người và xe với các cài đặt và vùng trong thẻ Công cụ. Các camera được phân tích lần lượt: càng nhiều camera, càng ít hình từ mỗi camera',
+
+  'alerts.heading': 'Cảnh báo sự kiện',
+  'alerts.enabled': 'Hiển thị sự kiện của camera dưới dạng thông báo trên màn hình',
+  'alerts.motion': 'Cả phát hiện chuyển động',
+  'alerts.hint': 'Hỏi các camera đã chọn 3 giây một lần khi trình duyệt đang chạy và tìm kiếm tự động đang bật, kể cả khi không mở cửa sổ này. Đăng nhập bằng tài khoản đã lưu, tối đa 16 camera. Cùng một sự kiện của một camera được hiển thị tối đa mỗi phút một lần.',
+  'alerts.none': 'Các camera có tài khoản đã lưu sẽ xuất hiện ở đây.',
+  'alerts.watching': 'Đang theo dõi',
+  'alerts.unsupported': 'Không báo sự kiện',
+  'alerts.refused': 'Đăng nhập bị từ chối, không hỏi lại',
+  'alerts.locked': 'Bị khóa, không hỏi cho đến khi khởi động lại trình duyệt',
+  'alerts.unreadable': 'Không đọc được tài khoản đã lưu',
+  'alerts.notFound': 'Chưa tìm thấy',
 };

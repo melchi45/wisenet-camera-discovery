@@ -584,6 +584,90 @@ test('TC-EXT-12: a desktop notification about a camera with a new address', asyn
   }
 });
 
+test('TC-EXT-19: events of a chosen camera as desktop notifications, without a window', async () => {
+  test.setTimeout(90000);
+  const MAC = '00:09:18:19:19:19';
+  let status = 'Channel.0.MotionDetection=False\r\nAlarmInput.1=False\r\n';
+  let asked = 0;
+  let refused = 0;
+  let isRefusing = false;
+  const server = http.createServer((req, res) => {
+    const { authorization } = req.headers;
+    if (!authorization || isRefusing) {
+      if (authorization) refused++;
+      res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' });
+      res.end();
+      return;
+    }
+    asked++;
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end(req.url!.includes('eventstatus.cgi') ? status : '{}');
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.19', resolve));
+  const before = { ip: camera.ip, mac: camera.mac, httpPort: camera.httpPort };
+  const shown = () => browser.worker.evaluate(() => (globalThis as any).shownEvents.splice(0));
+  const next = async (count: number) => { const from = asked; await expect.poll(() => asked, { timeout: 15000 }).toBeGreaterThanOrEqual(from + count); };
+  await browser.worker.evaluate(() => {
+    const self = globalThis as any;
+    self.shownEvents = [];
+    const create = self.chrome.notifications.create.bind(self.chrome.notifications);
+    self.chrome.notifications.create = (id: any, options: any) => { if (typeof id === 'string') self.shownEvents.push({ id, ...options }); return create(id, options); };
+  });
+  try {
+    Object.assign(camera, { ip: '127.0.0.19', mac: MAC, httpPort: (server.address() as AddressInfo).port });
+    const page = await browser.openWindow();
+    camera.announce();
+    await expect(page.locator('#datatable tbody tr', { hasText: '127.0.0.19' })).toBeVisible();
+    await openSettings(page);
+    await expect(page.locator('#settings_alerts_cameras')).toHaveText('Cameras with a saved account appear here.');
+    // The account, encrypted by the native host as the page has it done.
+    const data = await page.evaluate((mac) => new Promise<string>((resolve) => {
+      const port = (globalThis as any).chrome.runtime.connectNative('com.wisenet.ipinstaller');
+      port.onMessage.addListener((message: any) => { if (message.type === 'accountEncrypted') { resolve(message.data); port.disconnect(); } });
+      port.postMessage({ command: 'accountEncrypt', requestId: '1', mac, username: 'viewer', password: 'secret' });
+    }), MAC);
+    await browser.worker.evaluate(([mac, text]) => (globalThis as any).chrome.storage.local.set({ savedAccounts: { [mac]: { data: text } } }), [MAC, data]);
+    const row = page.locator('#settings_alerts_cameras .sd-settings-row', { hasText: 'XNV-TEST (127.0.0.19)' });
+    await row.locator('input').check();
+    expect(asked).toBe(0); // chosen, but not on
+    await page.locator('#settings_alerts_enabled').check();
+    await expect(row).toContainText('Watching');
+    await page.close();
+
+    await next(1);
+    status = 'Channel.0.MotionDetection=True\r\nAlarmInput.1=True\r\n';
+    await expect.poll(() => browser.worker.evaluate(() => (globalThis as any).shownEvents.length), { timeout: 15000 }).toBe(1);
+    const [{ id, title, message }] = await shown();
+    const texts = await browser.worker.evaluate(() => { const { i18n } = (globalThis as any).chrome; return [i18n.getMessage('eventMotion'), i18n.getMessage('eventAlarmInput', ['1'])]; });
+    expect([id, title]).toEqual([`event-${MAC}`, 'XNV-TEST (127.0.0.19)']);
+    expect(message).toContain(`${texts[0]} (CH 1)`);
+    expect(message).toContain(texts[1]);
+
+    // Off and on again within a minute: not shown again.
+    status = 'Channel.0.MotionDetection=False\r\n';
+    await next(2);
+    status = 'Channel.0.MotionDetection=True\r\n';
+    await next(2);
+    expect(await shown()).toEqual([]);
+
+    // The password was changed: one attempt with a new challenge, then never again.
+    isRefusing = true;
+    const account = () => browser.worker.evaluate(async (mac) => (await (globalThis as any).chrome.storage.local.get('savedAccounts')).savedAccounts[mac], MAC);
+    await expect.poll(async () => (await account()).refused, { timeout: 15000 }).toBe(true);
+    const attempts = refused;
+    expect(attempts).toBeLessThanOrEqual(2);
+    await new Promise((resolve) => setTimeout(resolve, 7000));
+    expect(refused).toBe(attempts);
+  } finally {
+    await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.remove(['eventAlerts', 'savedAccounts']));
+    Object.assign(camera, before);
+    // Later tests get the list of this service worker.
+    await browser.worker.evaluate(() => { delete (globalThis as any).socket.knownDevices['127.0.0.19']; });
+    server.close();
+    server.closeAllConnections();
+  }
+});
+
 /** The native host processes that run now, oldest first. */
 function hostProcesses(): number[] {
   return fs.readdirSync('/proc').filter((name) => /^\d+$/.test(name)).map(Number).filter((pid) => {

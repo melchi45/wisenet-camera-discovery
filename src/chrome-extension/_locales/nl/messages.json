@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "En nog $1"
+  },
+  "eventMotion": {
+    "message": "Beweging"
+  },
+  "eventAlarmInput": {
+    "message": "Alarmingang $1"
+  },
+  "eventPerson": {
+    "message": "Persoon"
+  },
+  "eventVehicle": {
+    "message": "Voertuig"
   }
 }

@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "ほか $1 件"
+  },
+  "eventMotion": {
+    "message": "動体検知"
+  },
+  "eventAlarmInput": {
+    "message": "アラーム入力 $1"
+  },
+  "eventPerson": {
+    "message": "人"
+  },
+  "eventVehicle": {
+    "message": "車両"
   }
 }

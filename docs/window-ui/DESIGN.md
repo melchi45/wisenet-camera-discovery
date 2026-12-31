@@ -208,6 +208,7 @@
 | 2.91 | 2026-12-31 | Youngho Kim | SRS.md v3.63: `runAfterStop()` of `videoControl.ts` is exported for it. |
 | 2.92 | 2026-12-31 | Youngho Kim | SRS.md v3.64: `GRID_LAYOUTS` and `gridShape()` in `multiView.ts` instead of numbers; `syncLargeProfile()` in `channelGrid.ts`. The ids `1`, `4` and `9` are the ones that v3.57 stored. |
 | 2.93 | 2026-12-31 | Youngho Kim | SRS.md v3.65: `analysis/multiViewAnalysis.ts`; `BoxOverlay` in `analysisOverlay.ts` for several drawings. |
+| 2.94 | 2026-12-31 | Youngho Kim | SRS.md v3.66: `modules/eventAlertSettings.ts`. |
 
 ## `src/shared-v2/` module structure
 

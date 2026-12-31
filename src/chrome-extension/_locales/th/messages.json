@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "และอีก $1 รายการ"
+  },
+  "eventMotion": {
+    "message": "ความเคลื่อนไหว"
+  },
+  "eventAlarmInput": {
+    "message": "อินพุตสัญญาณเตือน $1"
+  },
+  "eventPerson": {
+    "message": "คน"
+  },
+  "eventVehicle": {
+    "message": "ยานพาหนะ"
   }
 }

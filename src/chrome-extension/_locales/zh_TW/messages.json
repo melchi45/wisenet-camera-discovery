@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "另有 $1 項"
+  },
+  "eventMotion": {
+    "message": "移動"
+  },
+  "eventAlarmInput": {
+    "message": "警報輸入 $1"
+  },
+  "eventPerson": {
+    "message": "人員"
+  },
+  "eventVehicle": {
+    "message": "車輛"
   }
 }

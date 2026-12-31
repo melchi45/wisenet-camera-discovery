@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "Dan $1 lainnya"
+  },
+  "eventMotion": {
+    "message": "Gerakan"
+  },
+  "eventAlarmInput": {
+    "message": "Input alarm $1"
+  },
+  "eventPerson": {
+    "message": "Orang"
+  },
+  "eventVehicle": {
+    "message": "Kendaraan"
   }
 }

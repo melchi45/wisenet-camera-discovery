@@ -569,4 +569,16 @@ export const tr: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Oynatma bitişi',
 
   'multi.analyzeTitle': 'Araçlar sekmesindeki ayarlar ve bölgelerle insanları ve araçları bulur. Kameralar sırayla işlenir: ne kadar çoksa, her birinden o kadar az görüntü alınır',
+
+  'alerts.heading': 'Olay uyarıları',
+  'alerts.enabled': 'Kamera olaylarını masaüstü bildirimi olarak göster',
+  'alerts.motion': 'Hareket algılama da',
+  'alerts.hint': 'Tarayıcı çalışırken ve otomatik arama açıkken, bu pencere olmadan da seçilen kameralara 3 saniyede bir sorar. Kayıtlı hesaplarla oturum açar, en fazla 16 kamera. Bir kameranın aynı olayı dakikada en fazla bir kez gösterilir.',
+  'alerts.none': 'Kayıtlı hesabı olan kameralar burada görünür.',
+  'alerts.watching': 'İzleniyor',
+  'alerts.unsupported': 'Olay bildirmiyor',
+  'alerts.refused': 'Oturum açma reddedildi, tekrar sorulmaz',
+  'alerts.locked': 'Kilitli, tarayıcı yeniden başlayana kadar sorulmaz',
+  'alerts.unreadable': 'Kayıtlı hesap okunamadı',
+  'alerts.notFound': 'Henüz bulunamadı',
 };
