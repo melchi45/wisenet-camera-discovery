@@ -273,6 +273,8 @@ Merged, for the next release. These change settings of devices, always after a c
   You see the present and the new setting of each device first, and nothing is sent before you confirm it. The devices are changed one after the other and asked afterwards whether it worked.
 - **Video settings** (ROADMAP F23, [PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191), extension only): **Check devices → Video settings…** changes codec, resolution, frame rate or bitrate of a video profile on several cameras at once,
   with the same confirmation. You choose the profile by its name; the table tells afterwards what each camera really has. Recorders are left out.
+- **Back up and restore** (ROADMAP F18, [PR #192](https://github.com/melchi45/wisenet-camera-discovery/pull/192), extension only): **Check devices → Back up…** saves the NTP servers and video profiles of the selected devices to a file, compares them with such a file later, and
+  sets back what differs, with the same confirmation. Network, users and passwords are not in it. A replaced device with the same address and model is found too.
 - **Fix:** a recording folder typed right after opening **Tools** could be added to the folder that the program offers, and the recording went there ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)).
 
 ### v1.5.22 (2027-01-01)
@@ -679,7 +681,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.4 ([PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)) |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | A real recorder to check with | 🔶 Live, v1.5.22 ([PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)), not checked with a real recorder; recordings proposed; stage 5 |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed; stage 5 |
-| [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | SUNAPI support (unconfirmed); cross-model restore | Proposed; stage 4 |
+| [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | Full backup by the device (`configbackup`, not documented); a real device | 🔶 Time and video merged ([PR #192](https://github.com/melchi45/wisenet-camera-discovery/pull/192)); stage 4 |
 | F19 | Feature | Common | Device favorites and groups by site, kept when not discovered | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F20 | Feature | Common | Player keyboard shortcuts | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F21](ROADMAP.md#f21-new-device-setup-wizard) | Feature | Installer | New device setup wizard: password → IP → time → profile | Required steps; skipping | Proposed; stage 4 |

@@ -214,6 +214,7 @@
 | 2.97 | 2026-12-31 | Youngho Kim | SRS.md v3.69 (FR-2.23): `modules/nvrChannels.ts`; `discovery.ts` adds the button, the device type and the nodes. The line below a row is a `tr.channel-row`, so code that goes through the rows leaves it out. |
 | 2.98 | 2027-01-01 | Youngho Kim | SRS.md v3.70 (FR-2.24): `modules/settingsChange.ts` (DOM-free: one change of a setting, and the same for several devices), `timeSetting.ts` (the `date` setting) and `timeSettingDialog.ts`. Another setting needs its own `SettingChange` only: the request to read it, the one to change it, and what counts as done. `system.cgi` `date` `set`: `SyncType=NTP&NTPURLList=a,b` as in hemla-com/hanwha-mcp and ianda-tech/Hanwha-hass; `SyncType=Manual` with `Year` … `Second` as in the first only. These are local time, so the offset of the device is `LocalTime` − `UTCTime`; when its wrong clock is on the other side of a daylight saving change, the result is an hour off and shows as "still another setting". `dialog.ts`: Escape closes only the dialog on top. |
 | 2.99 | 2027-01-01 | Youngho Kim | SRS.md v3.71 (FR-2.25): `modules/videoSetting.ts` (DOM-free) and `videoSettingDialog.ts`. What it shares with `timeSettingDialog.ts` is now `settingsDialog.ts`: rows, confirmation, run and results; a dialog gives it its inputs, a `SettingChange` for each row and the texts. `deviceUrl()` moved there. `settingsChange.ts` takes one change per job, and has `readSetting()`. `media.cgi` `videoprofile` `update` with `Channel=0&Profile=2&FrameRate=15` as in ianda-tech/Hanwha-hass; hemla-com/hanwha-mcp writes `Channel.0.Profile.2.FrameRate=15` for `update`, but `Channel` and `Profile` for `add` and `remove`. |
+| 2.100 | 2027-01-01 | Youngho Kim | SRS.md v3.72 (FR-2.26): `modules/settingsBackup.ts` (DOM-free: the file, which entry belongs to a device, the differences) and `settingsBackupDialog.ts`. A difference has the `SettingChange` of `timeSetting.ts` or `videoSetting.ts`, or null. The dialog keeps the last answers of each device, also those after a change, so that another comparison and *Save to file* use the new settings. `settingsDialog.ts` has `onRender`. |
 
 ## `src/shared-v2/` module structure
 
@@ -250,6 +251,8 @@ src/shared-v2/
     settingsDialog.ts            (FR-2.24, FR-2.25 — the shared confirmation, run and results)
     videoSetting.ts              (FR-2.25 — a video profile as such a setting)
     videoSettingDialog.ts        (FR-2.25 — its dialog, opened from deviceCheckDialog.ts)
+    settingsBackup.ts            (FR-2.26 — settings in a file, and what differs from it)
+    settingsBackupDialog.ts      (FR-2.26 — its dialog, opened from deviceCheckDialog.ts)
     savedAccounts.ts             (docs/saved-accounts/ — the encrypted accounts per device)
     playerSunapiClient.ts        (FR-5.6 — gives a player its SUNAPI client)
     savedAccountLogin.ts         (docs/saved-accounts/ — a saved account in the connection card)

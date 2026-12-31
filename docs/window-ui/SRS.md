@@ -213,6 +213,7 @@
 | 3.69 | 2026-12-31 | Youngho Kim | Added FR-2.23: channels of a recorder (ROADMAP F16). FR-6.1: Play also plays an NVR, Live only. FR-5.1: a typed channel stays selected when the list of channels arrives. |
 | 3.70 | 2027-01-01 | Youngho Kim | Added FR-2.24: set the time of devices (ROADMAP F14), with the confirmation that other settings are to use. |
 | 3.71 | 2027-01-01 | Youngho Kim | Added FR-2.25: video settings of several cameras (ROADMAP F23). FR-2.24: before a valid choice the button says 0 devices. |
+| 3.72 | 2027-01-01 | Youngho Kim | Added FR-2.26: time and video settings in a file, and back (ROADMAP F18). |
 
 ## Conventions
 
@@ -511,6 +512,15 @@
   - After a refused login (401, 490) the other channels of that camera are left out.
   - The dialog says that the video of the profile stops for a moment and recordings can have a gap.
   - **Not checked with a real camera.** Not here: adding or removing profiles, bitrate control, GOP length, WiseStream, and which profile is recorded.
+- **FR-2.26** (v3.72, extension only): **Back up and restore.** **Check devices → Back up…** reads the NTP servers and the video profiles of the selected devices that accepted the login (ROADMAP F18);
+  of a recorder only the time. The confirmation, the order, Stop and the results are those of FR-2.24.
+  - **Save to file**: `wisenet-settings-YYYYMMDD-HHmmss.json` with name, IP address, MAC address, model, sync type, NTP servers and profiles of each device that answered. No accounts and no other settings;
+    the dialog says so.
+  - **Compare with a file…** lists each difference as a row with the present value and that of the file. Only these are set back, and of a profile only the fields that differ, but all of them with another codec.
+  - A device is found by its MAC address, else by the same IP address and model when the old device is not among the selected ones (a replacement); the line below tells how many were found that way.
+  - Listed, but not set back: a profile that the device does not have, or has twice without the same number; a file with *Manual* where the device uses NTP; a value that FR-2.24 and FR-2.25 would refuse.
+    Every value of the file is checked by the rules of those two before it goes into a request.
+  - **Not checked with a real device.** Not here: a full backup by the device itself (`configbackup`, `configrestore`), adding profiles, and restoring to another model.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.

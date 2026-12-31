@@ -34,6 +34,7 @@ export interface SettingsDialogOptions<Row extends SettingRow> {
   notPossibleText(): string;
   onOutcome?(row: Row): void;
   onClosed?(): void;
+  onRender?(isRunning: boolean): void;
 }
 
 export interface SettingsDialog<Row extends SettingRow> {
@@ -90,6 +91,7 @@ export function setupSettingsDialog<Row extends SettingRow>(options: SettingsDia
     applyButton.disabled = locked || !confirm.checked;
     stopButton.disabled = run === null;
     element(own('message')).textContent = options.message();
+    options.onRender?.(run !== null);
   };
 
   const apply = async (): Promise<void> => {

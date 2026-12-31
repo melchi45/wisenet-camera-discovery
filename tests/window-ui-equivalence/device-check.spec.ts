@@ -462,3 +462,75 @@ test('TC-143: changes a video profile by its name, on every channel that has it'
   const box = (await page.locator('#video_setting_modal .modal-content-popup').boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(390);
 });
+
+test('TC-144: saves settings to a file, and sets back what differs from it', async ({ page }) => {
+  await openAsExtension(page);
+  await page.locator('#discovery_check').click();
+  await row(page, '10.0.0.1').locator('input').check();
+  await row(page, '10.0.0.2').locator('input').check();
+  await page.locator('#device_check_password').fill('second');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.2').locator('td').nth(3)).toHaveText('OK');
+  await page.locator('#device_check_all').check();
+  const open = page.locator('#device_check_backup');
+  await open.click();
+
+  const lines = page.locator('#backup_setting_table tbody tr');
+  const message = page.locator('#backup_setting_message');
+  const confirm = page.locator('#backup_setting_confirm');
+  const apply = page.locator('#backup_setting_apply');
+  const changes = () => page.evaluate(() => (window as any).hostRequests.map(({ url }: { url: string }) => url).filter((url: string) => /action=(set|update)/.test(url)).map((url: string) => new URL(url).hostname + new URL(url).search));
+  await expect(message).toHaveText('Read: 2 of 2 devices');
+  await expect(lines).toHaveCount(2);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#backup_setting_save').click()]);
+  expect(download.suggestedFilename()).toMatch(/^wisenet-settings-\d{8}-\d{6}\.json$/);
+  const content = readFileSync(await download.path(), 'utf8');
+  expect(content).not.toMatch(/second|admin|password/);
+  expect(JSON.parse(content).devices.map(({ mac, time, profiles }: any) => [mac, time.servers, profiles.length])).toEqual([['AA:BB:CC:00:00:01', ['old.example'], 3], ['AA:BB:CC:00:00:02', ['old.example'], 1]]);
+
+  const choose = (name: string, text: string) => page.locator('#backup_setting_file').setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
+  await choose('mine.json', content);
+  await expect(lines.nth(0).locator('td').nth(3)).toHaveText('No difference');
+  await expect(message).toHaveText('Read: 2 of 2 devices · mine.json');
+  await expect(confirm).toBeDisabled();
+  await choose('other.json', '{}');
+  await expect(message).toHaveText('Read: 2 of 2 devices · This is not a settings backup.');
+  await page.keyboard.press('Escape');
+
+  // Something was changed; and the second camera was replaced.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.clocks['10.0.0.1'] = { SyncType: 'Manual', NTPURLList: '' };
+    w.profiles['10.0.0.1'][0].Profiles[1].FrameRate = 5;
+    w.profiles['10.0.0.2'][0].Profiles[0].Name = 'Renamed';
+  });
+  const replaced = JSON.parse(content);
+  replaced.devices[1].mac = 'AA:BB:CC:00:00:99';
+  await open.click();
+  await expect(message).toHaveText('Read: 2 of 2 devices');
+  await choose('mine.json', JSON.stringify(replaced));
+  await expect(message).toHaveText('Read: 2 of 2 devices · mine.json · matched by address and model: 1');
+  await expect(lines).toHaveCount(3);
+  await expect(lines.nth(0).locator('td')).toHaveText(['<img src=x>GATE', '10.0.0.1', 'Time', 'Manual', 'NTP (old.example)', '']);
+  await expect(lines.nth(1).locator('td').nth(2)).toHaveText('Profile H.264 (Channel 1)');
+  await expect(lines.nth(2).locator('td').nth(5)).toHaveText('No such profile');
+  await expect(apply).toHaveText('Change devices: 1');
+  expect(await changes()).toEqual([]);
+  await confirm.check();
+  await choose('mine.json', JSON.stringify(replaced)); // a file again needs another yes
+  await expect(lines).toHaveCount(3);
+  await expect(confirm).not.toBeChecked();
+  await confirm.check();
+  await apply.click();
+  await expect(page.locator('#backup_setting_load')).toBeDisabled();
+  await expect(lines.nth(0).locator('td').nth(5)).toHaveText('Changed');
+  await expect(lines.nth(1).locator('td').nth(5)).toHaveText('Changed');
+  expect(await changes()).toEqual(['10.0.0.1?msubmenu=date&action=set&SyncType=NTP&NTPURLList=old.example', '10.0.0.1?msubmenu=videoprofile&action=update&Channel=0&Profile=2&FrameRate=30']);
+
+  // Compared again, without reading again: it knows what it changed. On a phone too.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await choose('mine.json', content);
+  await expect(lines.nth(0).locator('td').nth(3)).toHaveText('No difference');
+  const box = (await page.locator('#backup_setting_modal .modal-content-popup').boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+});

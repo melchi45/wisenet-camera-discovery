@@ -696,6 +696,24 @@ export const en = {
   'video.none': 'The cameras told no video profiles.',
   'video.noProfile': 'No such profile',
   'video.invalid': 'Enter a resolution like 1920x1080, up to 120 frames per second and a bitrate up to 100000 kbps.',
+
+  // Back up and restore (SRS FR-2.26)
+  'backup.button': 'Back up…',
+  'backup.buttonTitle': 'Saves the NTP servers and video profiles of the selected devices that accepted the login to a file, or sets them back from one.',
+  'backup.title': 'Back up and restore settings',
+  'backup.hint': 'The file has the NTP servers and the video profiles of the devices below. Other settings, such as network, users and passwords, are not in it. Restoring changes only what differs from the file; video and recordings can stop for a moment.',
+  'backup.save': 'Save to file',
+  'backup.load': 'Compare with a file…',
+  'backup.reading': 'Reading the settings…',
+  'backup.read': 'Read: {count} of {total} devices',
+  'backup.setting': 'Setting',
+  'backup.time': 'Time',
+  'backup.saved': 'In the file',
+  'backup.notInFile': 'Not in the file',
+  'backup.same': 'No difference',
+  'backup.invalid': 'This is not a settings backup.',
+  'backup.replaced': 'matched by address and model: {count}',
+  'backup.notHere': 'Can\'t be set from here',
 } as const;
 
 export type MessageKey = keyof typeof en;

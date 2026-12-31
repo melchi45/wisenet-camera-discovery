@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #backup_setting_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #backup_setting_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -648,7 +648,7 @@
 }
 
 /* FR-2.24, FR-2.25: above "Check devices". */
-:is(#time_setting_form, #video_setting_form) {
+:is(#time_setting_form, #video_setting_form, #backup_setting_form) {
   flex-direction: column;
   gap: 10px;
   border: 0;
@@ -660,11 +660,12 @@
   min-width: 200px;
 }
 
-:is(#time_setting_table, #video_setting_table) tr:is([data-state="failed"], [data-state="notConfirmed"], [data-state="unknown"], [data-state="unreachable"], [data-state="notPossible"]) td:last-child {
+:is(#time_setting_table, #video_setting_table, #backup_setting_table) tr:is([data-state="failed"], [data-state="notConfirmed"], [data-state="unknown"], [data-state="unreachable"], [data-state="notPossible"]) td:last-child {
   font-weight: 600;
 }
 
-#video_setting_table :is(th, td):is(:nth-child(2), :nth-child(3)) {
+#video_setting_table :is(th, td):is(:nth-child(2), :nth-child(3)),
+#backup_setting_table :is(th, td):nth-child(2) {
   white-space: nowrap;
 }
 
