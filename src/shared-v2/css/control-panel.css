@@ -497,14 +497,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -626,6 +626,31 @@
 
 #device_check_table tr:is([data-state="login"], [data-state="locked"], [data-state="unreachable"], [data-state="failed"]) td:nth-child(4) {
   font-weight: 600;
+}
+
+/* FR-2.21: device status. */
+.modal-popup[role="dialog"]#site_status_modal .modal-content-popup {
+  max-width: 1200px;
+}
+
+#site_status_table {
+  min-width: 850px;
+}
+
+#site_status_table tr:is([data-level="down"], [data-level="attention"]) td:nth-child(3) {
+  font-weight: 600;
+}
+
+#site_status_table tr[data-level="down"] td:first-child {
+  box-shadow: inset 4px 0 #d9534f;
+}
+
+#site_status_table tr[data-level="attention"] td:first-child {
+  box-shadow: inset 4px 0 #e0a030;
+}
+
+#site_status_table tr[data-level="ok"] td:first-child {
+  box-shadow: inset 4px 0 #3c9d5b;
 }
 
 .saved-device-form {

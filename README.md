@@ -265,6 +265,10 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### Not released yet: stage 3, seeing the state of a site
+
+- **Device status** (ROADMAP F13, [PR #186](https://github.com/melchi45/wisenet-camera-discovery/pull/186), extension only): a dialog that reads storage, recording setup and clock of all listed devices with a saved account every few minutes and shows the ones with a problem first, with the time since when.
+
 ### v1.5.21 (2026-12-31)
 
 Stage 2 of the [release stages](ROADMAP.md#release-stages), watching several cameras. Run `install-host` again after updating.
@@ -655,7 +659,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F10](ROADMAP.md#f10-firefox-extension) | Feature | Common | Firefox extension | Demand; native host registration for Firefox | Proposed; stage 6 |
 | [F11](ROADMAP.md#f11-optional-saved-device-credentials) | Feature | Common | Optional saved device accounts, encrypted with a key file, after a successful device check | DPAPI or a master password | 🔶 Key file, saving from Check devices and Connect, check at the start done, v1.5.4 ([PR #111](https://github.com/melchi45/wisenet-camera-discovery/pull/111), [PR #120](https://github.com/melchi45/wisenet-camera-discovery/pull/120), [PR #121](https://github.com/melchi45/wisenet-camera-discovery/pull/121)); rest proposed; stage 6 |
 | [F12](ROADMAP.md#f12-background-event-alerts) | Feature | Monitoring | Background event alerts as desktop notifications | — | ✅ Done, v1.5.21 ([PR #182](https://github.com/melchi45/wisenet-camera-discovery/pull/182)); not tried with a real camera |
-| [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls (unconfirmed); refresh interval | Proposed; stage 3 |
+| [F13](ROADMAP.md#f13-device-status-dashboard) | Feature | Monitoring | Device status dashboard: storage, recording, uptime | SUNAPI calls for uptime and recording now (unconfirmed) | 🔶 Storage, recording setup and clock, stage 3 ([PR #186](https://github.com/melchi45/wisenet-camera-discovery/pull/186)); uptime and recording now proposed |
 | [F14](ROADMAP.md#f14-time-synchronization-check) | Feature | Installer | Time synchronization check: clock offset, NTP | Setting it (needs F1's confirmation flow) | 🔶 Shown by the device check, v1.5.0 ([PR #88](https://github.com/melchi45/wisenet-camera-discovery/pull/88)); setting proposed; stage 3 |
 | F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.4 ([PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)) |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | When channel data is read; credentials | Proposed; stage 3 |

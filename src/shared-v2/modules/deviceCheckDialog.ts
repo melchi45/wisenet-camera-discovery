@@ -44,26 +44,26 @@ let run: { controller: AbortController; http: NativeHttp; total: number; done: n
 const input = (id: string): HTMLInputElement => document.getElementById(id) as HTMLInputElement;
 const button = (id: string): HTMLButtonElement => document.getElementById(id) as HTMLButtonElement;
 
-function itemText<T>(item: Item<T>, format: (value: T) => string): string {
+export function itemText<T>(item: Item<T>, format: (value: T) => string): string {
   if (item.state === 'ok') return format(item.value);
   return t(item.state === 'noAnswer' ? 'check.unreachable' : 'check.unavailable');
 }
 
-function storageText(storages: StorageState[]): string {
+export function storageText(storages: StorageState[]): string {
   if (storages.length === 0) return t('check.off');
   return storages.map(({ type, status, used }) =>
     [type, used === undefined ? '' : `${used}%`, status].filter((part) => part !== '').join(' ')).join(', ');
 }
 
-function recordingText(groups: RecordingSetup[]): string {
+export function recordingText(groups: RecordingSetup[]): string {
   return groups.map(({ channels, normal, event }) => `${groups.length > 1 ? channels.join(',') + ': ' : ''}${normal} / ${event}`).join('; ');
 }
 
-function clockText({ offsetSeconds, sync }: ClockState): string {
+export function clockText({ offsetSeconds, sync }: ClockState): string {
   return formatOffset(offsetSeconds) + (sync === '' ? '' : ` (${sync})`);
 }
 
-function resultText(result: CheckResult | undefined): { text: string; title: string } {
+export function resultText(result: CheckResult | undefined): { text: string; title: string } {
   switch (result?.state) {
     case undefined: return { text: '', title: '' };
     case 'login': return { text: t('status.auth401'), title: t('status.auth401Hint') };

@@ -209,6 +209,7 @@
 | 2.92 | 2026-12-31 | Youngho Kim | SRS.md v3.64: `GRID_LAYOUTS` and `gridShape()` in `multiView.ts` instead of numbers; `syncLargeProfile()` in `channelGrid.ts`. The ids `1`, `4` and `9` are the ones that v3.57 stored. |
 | 2.93 | 2026-12-31 | Youngho Kim | SRS.md v3.65: `analysis/multiViewAnalysis.ts`; `BoxOverlay` in `analysisOverlay.ts` for several drawings. |
 | 2.94 | 2026-12-31 | Youngho Kim | SRS.md v3.66: `modules/eventAlertSettings.ts`. |
+| 2.95 | 2026-12-31 | Youngho Kim | SRS.md v3.67 (FR-2.21): `modules/siteStatus.ts` (DOM-free: problems, since when, one round) and `siteStatusDialog.ts`; they use `deviceCheck.ts`'s requests and the cell texts of `deviceCheckDialog.ts`. |
 
 ## `src/shared-v2/` module structure
 
@@ -235,6 +236,8 @@ src/shared-v2/
     installationReport.ts        (FR-2.14 — printable HTML report of the list)
     deviceCheck.ts               (FR-2.15 — batch device check: requests, parsing, parallel runs)
     deviceCheckDialog.ts         (FR-2.15 — its dialog)
+    siteStatus.ts                (FR-2.21 — device status: problems, since when, one round)
+    siteStatusDialog.ts          (FR-2.21 — its dialog and timer)
     savedAccounts.ts             (docs/saved-accounts/ — the encrypted accounts per device)
     playerSunapiClient.ts        (FR-5.6 — gives a player its SUNAPI client)
     savedAccountLogin.ts         (docs/saved-accounts/ — a saved account in the connection card)

@@ -208,6 +208,7 @@
 | 3.64 | 2026-12-31 | Youngho Kim | FR-5.5: layouts 1×2, 2×1, 1+3 and 1+5 of the channel grid (ROADMAP F42). |
 | 3.65 | 2026-12-31 | Youngho Kim | FR-2.18: Analyze video in the multi-camera view (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md) FR-7. |
 | 3.66 | 2026-12-31 | Youngho Kim | Settings: **Event alerts** (`#settings_alerts`, extension only), specified in [`docs/event-alerts/`](../event-alerts/SRS.md). |
+| 3.67 | 2026-12-31 | Youngho Kim | Added FR-2.21: device status (extension only, ROADMAP F13). |
 
 ## Conventions
 
@@ -464,6 +465,18 @@
   - **Nothing is ticked or added by itself**: another vendor's device can answer in the same way, and other functions sign in to listed
     devices. Ticked ones become saved devices (FR-2.13). An address that the list has already is only counted.
   - Not found: a camera on other ports, and one that does not ask for a login (for example without a password yet).
+- **FR-2.21** (v3.67, extension only): **Device status** (`#discovery_status` beside Check devices, dialog `#site_status_modal`) reads the visible
+  devices that have a [saved account](../saved-accounts/SRS.md) when it opens and then every 1, 5 (default), 10 or 30 minutes while it is open
+  (`localStorage` `wisenet-status-interval`), or with **Read now**. The list is taken anew each time.
+  - The requests and limits of FR-2.15, without snapshots: four at a time, one login per device and round, read only.
+  - **State**, the worst first: *not readable* (no answer, login refused, locked, failed), *attention* (a storage whose status is not
+    `Active` or `Normal`; a clock more than 60 s off), *OK*. An item that could not be read is no problem by itself.
+  - **Since**: when this state was first seen in this dialog; other seconds of a wrong clock are the same state. **Last answer** stays for a
+    device that is off. Both start anew when the dialog is opened again; nothing is stored.
+  - A refused account is not asked again, but the device stays in the table. After five refusals in a row the round ends and nothing is read
+    by itself any more, as in [`saved-accounts`](../saved-accounts/SRS.md) FR-7.
+  - Devices without a saved account are only counted.
+  - **Not shown**: uptime, and whether a device records at this moment. The requests for them are not known; the column has the setup.
 - **FR-2.5**: Selecting a device (table row click or topology leaf click) calls
   `applyDiscoveredDeviceSelection(row)` — full existing spec:
   [`docs/control-panel-data-binding.md`](../control-panel-data-binding.md) §1. Not re-specified here.
