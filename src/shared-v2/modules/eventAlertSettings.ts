@@ -126,7 +126,7 @@ export function mountEventAlertSettings(containerId: string): void {
   container.append(section);
 
   chrome.storage.local.get({ [SETTING_KEY]: null }, (data: any) => { accept(data[SETTING_KEY]); show(); });
-  chrome.storage.session.get({ [STATE_KEY]: {} }, (data: any) => { states = data[STATE_KEY]; show(); });
+  chrome.storage.session.get({ [STATE_KEY]: {} }, (data: any) => { states = data[STATE_KEY] ?? {}; show(); });
   chrome.storage.onChanged.addListener((changes: any, area: string) => {
     if (area === 'local' && SETTING_KEY in changes) accept(changes[SETTING_KEY].newValue);
     else if (area === 'session' && STATE_KEY in changes) states = changes[STATE_KEY].newValue ?? {};
