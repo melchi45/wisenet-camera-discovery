@@ -39,12 +39,13 @@ function render(): void {
   const line = byId('recording_state');
   let text = outcome();
   if (session !== null) {
-    const { recording: { recorder, heard, isReceiving }, player, since } = session;
-    if (isReceiving) text = t('recording.running', { time: timeText(recorder.seconds), size: megabytes(recorder.bytes), file: recorder.fileName });
+    const { recording: { recorder, heard, isReceiving, isRecording: isWriting }, player, since } = session;
+    if (isWriting) text = t('recording.running', { time: timeText(recorder.seconds), size: megabytes(recorder.bytes), file: recorder.fileName });
     else if (!isLive(player)) text = t('recording.liveOnly');
+    else if (isReceiving) text = t('recording.keyFrame');
     else if (player.readyState !== RTSPOverWebSocketPlayState.STOPPED && performance.now() - Math.max(heard, since) > UNSUPPORTED_MS) text = t('recording.unsupported');
     else text = t('recording.waiting');
-    line.classList.toggle('is-recording', isReceiving);
+    line.classList.toggle('is-recording', isWriting);
   } else line.classList.remove('is-recording');
   if (line.textContent !== text) line.textContent = text;
 }

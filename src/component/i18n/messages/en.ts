@@ -573,6 +573,9 @@ export const en = {
   'multi.recordLarge': 'Large picture',
   'multi.recordLargeTitle': 'Otherwise the small picture that shows here is recorded',
   'multi.recording': 'Recording {count} of {total} · {time} · {size} MB · {folder}',
+
+  // Recording: no file has begun yet (issue #169)
+  'recording.keyFrame': 'Waiting for a key frame…',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -528,4 +528,6 @@ export const id: Record<MessageKey, string> = {
   'multi.recordLarge': 'Gambar besar',
   'multi.recordLargeTitle': 'Jika tidak, gambar kecil yang tampil di sini yang direkam',
   'multi.recording': 'Merekam {count} dari {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Menunggu frame kunci…',
 };

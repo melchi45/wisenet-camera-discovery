@@ -39,7 +39,9 @@ const MAX_AUDIO_VOLUME = 5;
 
 let sipListenerAttached = false;
 let sipUIVisible = false;
-let lastTestCallState: SipTestCallState = 'Idle';
+/** null: the connected device has not reported one yet. It goes on reporting the
+ *  result of its last test call, which can be days old (issue #170). */
+let lastTestCallState: SipTestCallState | null = null;
 // Tracks whether this module itself started talk(true) (answerCall()) --
 // so it's the one responsible for stopping it again, either from an
 // explicit Disconnect click or from the call ending some other way (the
@@ -93,7 +95,7 @@ export function renderSipCallState(callState: SipCallState, testCallState: SipTe
 
   // Only fire on the transition into Success/Failure, not every 500ms poll
   // that happens to still report it -- lastTestCallState tracks that.
-  if (testCallState !== lastTestCallState) {
+  if (lastTestCallState !== null && testCallState !== lastTestCallState) {
     if (testCallState === 'Success') {
       showMessage(t('dialog.sipTestOk'));
     } else if (testCallState === 'Failure') {
@@ -117,7 +119,7 @@ export function applySipSupport(supportSIP: boolean): void {
   }
   setDisplay('sip_call_field', supportSIP);
   if (supportSIP) {
-    lastTestCallState = 'Idle';
+    lastTestCallState = null;
     wasInCall = false;
     // 하드코딩된 'Idle' 대신 SunapiManager가 마지막으로 본 상태로 그린다 --
     // 폴링은 manager 내부 `_callState`/`_testCallState`와 비교해서 "바뀐 경우에만"
@@ -126,6 +128,7 @@ export function applySipSupport(supportSIP: boolean): void {
     // 있으면, 새 장치가 같은 값을 보고하는 순간 이벤트가 안 와서 화면이 영영 안 바뀐다.
     const manager = state.getSunapiManager();
     renderSipCallState(manager.callState ?? 'Idle', manager.testCallState ?? 'Idle');
+    lastTestCallState = null; // that was the device before, or none
   }
 }
 

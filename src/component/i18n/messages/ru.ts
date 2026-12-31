@@ -528,4 +528,6 @@ export const ru: Record<MessageKey, string> = {
   'multi.recordLarge': 'Большое изображение',
   'multi.recordLargeTitle': 'Иначе записывается маленькое изображение, показанное здесь',
   'multi.recording': 'Запись {count} из {total} · {time} · {size} МБ · {folder}',
+
+  'recording.keyFrame': 'Ожидание ключевого кадра…',
 };

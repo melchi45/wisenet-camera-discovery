@@ -528,4 +528,6 @@ export const ja: Record<MessageKey, string> = {
   'multi.recordLarge': '大きい映像',
   'multi.recordLargeTitle': 'オフの場合は、ここに表示されている小さい映像を録画します',
   'multi.recording': '録画中 {count}/{total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'キーフレームを待っています…',
 };

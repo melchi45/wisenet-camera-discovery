@@ -528,4 +528,6 @@ export const zhCN: Record<MessageKey, string> = {
   'multi.recordLarge': '大画面',
   'multi.recordLargeTitle': '否则录制此处显示的小画面',
   'multi.recording': '正在录制 {count}/{total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': '正在等待关键帧…',
 };

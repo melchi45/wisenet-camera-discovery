@@ -528,4 +528,6 @@ export const fr: Record<MessageKey, string> = {
   'multi.recordLarge': 'Grande image',
   'multi.recordLargeTitle': 'Sinon, la petite image affichée ici est enregistrée',
   'multi.recording': 'Enregistrement {count} sur {total} · {time} · {size} Mo · {folder}',
+
+  'recording.keyFrame': 'En attente d’une image clé…',
 };

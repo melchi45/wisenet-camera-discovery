@@ -528,4 +528,6 @@ export const hi: Record<MessageKey, string> = {
   'multi.recordLarge': 'बड़ा चित्र',
   'multi.recordLargeTitle': 'अन्यथा यहाँ दिखने वाला छोटा चित्र रिकॉर्ड होता है',
   'multi.recording': '{total} में से {count} रिकॉर्ड हो रहे हैं · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'की-फ़्रेम की प्रतीक्षा…',
 };

@@ -528,4 +528,6 @@ export const cs: Record<MessageKey, string> = {
   'multi.recordLarge': 'Velký obraz',
   'multi.recordLargeTitle': 'Jinak se nahrává malý obraz, který je zde vidět',
   'multi.recording': 'Nahrává se {count} z {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Čeká se na klíčový snímek…',
 };

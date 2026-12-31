@@ -818,6 +818,13 @@ test('TC-EXT-16: recording goes to files through the native host', async () => {
   await page.locator('#recording_folder').fill(folder);
   await page.locator('#recording_start').click();
   await expect(stateLine).toHaveText('Waiting for video…');
+  // Pictures without a key frame begin no file (issue #169).
+  await page.evaluate((base64) => {
+    const player = document.querySelector('rtsp-over-websocket') as any;
+    player.mediaCallback({ type: 'init', data: Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)) });
+    player.mediaCallback({ type: 'video', timescale: 10000, decodeTime: 0, samples: [{ data: new Uint8Array(100), duration: 400, compositionTimeOffset: 0, isKeyFrame: false }] });
+  }, init);
+  await expect(stateLine).toHaveText('Waiting for a key frame…');
   await feed(0, 3);
   await expect(stateLine).toHaveText(/^00:00:03 · 1\.\d MB · 10\.1\.2\.3_ch\d_\d{8}-\d{6}\.mp4$/);
   await page.locator('#recording_stop').click();

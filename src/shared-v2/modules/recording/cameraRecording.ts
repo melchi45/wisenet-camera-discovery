@@ -91,6 +91,11 @@ export class CameraRecording {
     return performance.now() - this.heard < SILENT_MS;
   }
 
+  /** Pictures go into a file: it has begun, with a key frame (issue #169). */
+  get isRecording(): boolean {
+    return this.isReceiving && this.recorder.hasFile;
+  }
+
   attach(player: any): void {
     this.detach();
     this.player = player;

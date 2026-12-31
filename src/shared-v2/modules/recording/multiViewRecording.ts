@@ -52,8 +52,7 @@ function render(): void {
     let receiving = 0;
     let bytes = 0;
     let trouble = '';
-    recordings.forEach(({ recorder, isReceiving }, { element, name }) => {
-      const isRecording = isReceiving && recorder.failure === null;
+    recordings.forEach(({ recorder, isRecording }, { element, name }) => {
       element.classList.toggle('is-recording', isRecording);
       if (isRecording) receiving++;
       bytes += recorder.bytes;

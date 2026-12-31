@@ -100,14 +100,14 @@ security warning because the file came from the internet, check that it is the o
 project's release and choose **Run**. In v1.4.0 and older, which have no `.cmd`, run this in PowerShell:
 
 ```powershell
-cd C:\WisenetIPInstaller\1.5.18\native-host
+cd C:\WisenetIPInstaller\1.5.19\native-host
 powershell -ExecutionPolicy Bypass -File install-host.ps1 ihcdpceodailngfjicepeliafblopphg
 ```
 
 **macOS / Linux** (the ID can be left out from v1.4.1)
 
 ```sh
-cd ~/WisenetIPInstaller/1.5.18/native-host
+cd ~/WisenetIPInstaller/1.5.19/native-host
 sh install-host.sh ihcdpceodailngfjicepeliafblopphg
 ```
 
@@ -133,7 +133,7 @@ If the list stays empty:
 
 ### Updating to a new release
 
-Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.18\`), then on the
+Extract the new zip to a new folder (for example `C:\WisenetIPInstaller\1.5.19\`), then on the
 extensions page click **Remove** on the old card and **Load unpacked** the new folder. Because the
 native host's registration points into the extension folder, run step 5 again from the new
 folder's `native-host`, restart the browser, and then delete the old folder.
@@ -264,6 +264,12 @@ Notes:
 
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
+
+### v1.5.19 (2026-12-31)
+
+- **Fixed: connecting to an intercom opened "SIP test call failed."** ([issue #170](https://github.com/melchi45/wisenet-camera-discovery/issues/170), [PR #172](https://github.com/melchi45/wisenet-camera-discovery/pull/172)) although nobody made a test call: it was the result of an old one.
+- **Fixed: a recording said that it runs while nothing was saved** ([issue #169](https://github.com/melchi45/wisenet-camera-discovery/issues/169), [PR #172](https://github.com/melchi45/wisenet-camera-discovery/pull/172)). It now says "Waiting for a key frame…" until the file begins. With MJPEG at 1 picture a second that
+  can still take a minute, until the next version of the player.
 
 ### v1.5.18 (2026-12-31)
 
@@ -541,6 +547,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
+| v1.5.19 | 2026-12-31 | Fixes: the popup of an old SIP test call; a recording that has not begun says so ([PR #172](https://github.com/melchi45/wisenet-camera-discovery/pull/172)). Details above |
 | v1.5.18 | 2026-12-31 | **Record several cameras at once** from the 2×2 / 3×3 view ([PR #168](https://github.com/melchi45/wisenet-camera-discovery/pull/168)). Details above |
 | v1.5.17 | 2026-12-31 | **Recording to MP4** of the live video ([PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163)), or MPEG-DASH ([PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)); 1×1, 2×2 and 3×3 for the channels of one camera ([PR #167](https://github.com/melchi45/wisenet-camera-discovery/pull/167)). Details above |
 | v1.5.16 | 2026-12-31 | **Zones and lines in the video analysis**: enters, stays, too many, crosses ([PR #162](https://github.com/melchi45/wisenet-camera-discovery/pull/162)). Details above |
@@ -581,7 +588,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.18 is the latest version; none is planned after it yet. A release is cut by bumping
+v1.5.19 is the latest version; none is planned after it yet. A release is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,

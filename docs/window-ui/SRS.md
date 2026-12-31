@@ -200,6 +200,7 @@
 | 3.56 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_format` and `#recording_dash_hint`, MPEG-DASH ([`docs/recording/`](../recording/SRS.md) FR-5). |
 | 3.57 | 2026-12-31 | Youngho Kim | FR-5.5: layouts 1×1, 2×2 and 3×3 in the bar of the channel grid (ROADMAP F42). |
 | 3.58 | 2026-12-31 | Youngho Kim | FR-2.18: Record in the multi-camera view (extension only), specified in [`docs/recording/`](../recording/SRS.md) FR-6. |
+| 3.59 | 2026-12-31 | Youngho Kim | FR-8.7: the first test call result that a device reports after connecting opens no popup (issue #170). |
 
 ## Conventions
 
@@ -1754,6 +1755,8 @@
   untouched per this session's scope constraint). Three assumptions are explicitly unverified
   against real SIP hardware (flagged, not blocking): the JSON-response SIP capability key name, the
   `CallState`/`TestCallState` field names/shape, and treating `None` identically to `Idle`.
+  **v3.59:** the first `TestCallState` that a device reports after connecting is only remembered: it is the result of its last test call,
+  which can be days old (issue #170, a TID-600R).
 - **FR-8.8 (v2.57)**: Temperature context-menu group capability wiring, requested directly by the
   user, `src/shared-v2/`-only. The actual "Temperature"/"Coordinate" context-menu group and its
   Min/Max box-temperature overlay (red Max / blue Min dots) live entirely inside

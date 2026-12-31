@@ -528,4 +528,6 @@ export const vi: Record<MessageKey, string> = {
   'multi.recordLarge': 'Hình lớn',
   'multi.recordLargeTitle': 'Nếu không, hình nhỏ hiển thị tại đây sẽ được ghi',
   'multi.recording': 'Đang ghi {count}/{total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Đang chờ khung hình chính…',
 };
