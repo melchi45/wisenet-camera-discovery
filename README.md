@@ -709,9 +709,16 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F43](ROADMAP.md#f43-compatibility-check-with-real-cameras) | Feature | Installer | Compatibility check: what works on a real camera, read only, with a file to pass on | Which answers can hold personal data | Proposed; stage 7 |
 | [F44](ROADMAP.md#f44-standard-settings) | Feature | Installer | Standard settings: which cameras differ from it, and setting them right | Standards for groups or models | Proposed; stage 7 |
 | [F45](ROADMAP.md#f45-picture-problems) | Feature | Monitoring | Picture problems: black, blurred, frozen or turned cameras | Thresholds; day and night | Proposed; stage 7 |
-| [F46](ROADMAP.md#f46-recorded-files) | Feature | Monitoring | Recorded files: find, play, save a part, check evidence | Playing large files from the host | Proposed; stage 7 |
+| [F46](ROADMAP.md#f46-recorded-files) | Feature | Monitoring | Recorded files: find, play, save a part, check evidence | Playing large files from the host | Proposed; stage 8 |
 | [F47](ROADMAP.md#f47-storage-calculator) | Feature | Installer | Storage calculator: days on a disk, or the disk for the days | — | Proposed; stage 7 |
 | [F48](ROADMAP.md#f48-outage-history-and-reports) | Feature | Monitoring | Outage history and weekly or monthly reports | How long it is kept; with the window closed | Proposed; stage 7 |
+| [F49](ROADMAP.md#f49-search-for-people-and-vehicles) | Feature | Playback | Search recordings for people and vehicles by time, zone and camera | How long it is kept; older files | Proposed; stage 8 |
+| [F50](ROADMAP.md#f50-copies-with-people-hidden) | Feature | Playback | Copies of recordings with people hidden, checked by the user before saving | Encoding on the PC; number plates | Proposed; stage 8 |
+| [F51](ROADMAP.md#f51-floor-plan) | Feature | Monitoring | Floor plan with the cameras and their state | Several plans per site | Proposed; stage 7 |
+| [F52](ROADMAP.md#f52-live-of-other-onvif-cameras) | Feature | Monitoring | Live of other vendors' ONVIF cameras | Relaying RTSP in the native host; a camera of another vendor | Proposed; stage 5 |
+| [F53](ROADMAP.md#f53-installation-checklist) | Feature | Installer | Installation checklist per camera, in the installation report | Own checklist items | Proposed; stage 7 |
+| [F54](ROADMAP.md#f54-pixel-density) | Feature | Installer | Pixel density: is it enough to identify a person or read a plate | Limits of which standard; lens distortion | Proposed; stage 7 |
+| [F55](ROADMAP.md#f55-time-lapse) | Feature | Playback | Time-lapse from snapshots at set intervals | With the window closed; making the video | Proposed; stage 8 |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69), [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |
