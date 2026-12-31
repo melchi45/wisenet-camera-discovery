@@ -47,7 +47,7 @@ async function open(page: Page, saved: number[], stale: number[] = []): Promise<
               const { hostname, search } = new URL(m.url);
               if (hostname === w.silent) return;
               if (m.password !== `pw-${hostname.at(-1)}`) reply({ type: 'httpResponse', status: 401, headers: {}, body: '' });
-              else reply({ type: 'httpResponse', status: 200, headers: {}, body: JSON.stringify(search.includes('deviceinfo') ? { Model: `XNV-${hostname}` } : { Initialized: true, MaxChannel: 1 }) });
+              else reply({ type: 'httpResponse', status: 200, headers: {}, body: JSON.stringify(w.readings?.[hostname]?.(search) ?? (search.includes('deviceinfo') ? { Model: `XNV-${hostname}` } : { Initialized: true, MaxChannel: 1 })) });
             },
           };
         },
@@ -335,4 +335,68 @@ test('TC-SA-11: the check at the start: off at first, once in a session, and end
   await third.clock.fastForward(60000);
   await third.waitForTimeout(300);
   expect((await login(third)).length).toBe(2);
+});
+
+// docs/window-ui/TC.md TC-139 (FR-2.21).
+test('TC-139: the device status shows problems first, reads again, and leaves refused accounts alone', async ({ page }) => {
+  await page.clock.install();
+  await open(page, [1, 2]);
+  const answer = (storage: string, offset: number) => page.evaluate(([status, seconds]) => {
+    const w = window as any;
+    w.readings = Object.fromEntries(['10.0.0.1', '10.0.0.2'].map((ip) => [ip, (search: string) => {
+      if (search.includes('storageinfo')) return { Storages: [{ Type: 'SD', Enable: true, Status: ip === '10.0.0.2' ? status : 'Active', TotalSpace: '200', UsedSpace: '50' }] };
+      if (search.includes('general')) return { RecordSetup: [{ Channel: 0, NormalMode: 'Full', EventMode: 'None' }] };
+      if (search.includes('msubmenu=date')) return { UTCTime: new Date(Date.now() - (seconds as number) * 1000).toISOString().slice(0, 19).replace('T', ' '), SyncType: 'NTP' };
+      return undefined;
+    }]));
+  }, [storage, offset] as const);
+  const rows = page.locator('#site_status_table tbody tr');
+  const message = page.locator('#site_status_message');
+  const cell = (row: number, column: number) => rows.nth(row).locator('td').nth(column);
+
+  await answer('Error', 0);
+  await page.locator('#discovery_status').click();
+  await expect(message).toContainText('OK: 1, attention: 1, not readable: 0 · Without a saved account, not asked: 1 · Last read:');
+  await expect(cell(0, 0)).toHaveText('CAM-2');
+  await expect(cell(0, 2)).toHaveText('Storage: SD Error');
+  await expect(cell(1, 2)).toHaveText('OK');
+  await expect(cell(1, 5)).toHaveText('Full / None');
+  const since = await cell(0, 3).innerText();
+  expect((await login(page)).filter(({ url }) => url.includes('deviceinfo')).map(({ username }) => username).sort()).toEqual(['user1', 'user2']);
+
+  // Read again by itself; the same problem goes on since then.
+  await page.clock.fastForward('05:01');
+  await expect.poll(async () => (await login(page)).filter(({ url }) => url.includes('deviceinfo')).length).toBe(4);
+  await expect(message).toContainText('Last read:');
+  await expect(cell(0, 3)).toHaveText(since);
+
+  // A camera that is off comes first, with its last answer; a clock that is wrong is told.
+  await answer('Active', 120);
+  await page.evaluate(() => { (window as any).silent = '10.0.0.1'; });
+  await page.locator('#site_status_now').click();
+  await expect(cell(0, 0)).toHaveText('CAM-2');
+  await expect(cell(0, 2)).toContainText('Clock differs by -0:0');
+  await page.clock.fastForward('00:15');
+  await expect(cell(0, 0)).toHaveText('CAM-1');
+  await expect(cell(0, 2)).toHaveText('No answer');
+  await expect(cell(0, 7)).not.toHaveText('');
+  await expect(message).toContainText('OK: 0, attention: 1, not readable: 1');
+
+  // Closed: nothing more is asked.
+  await page.keyboard.press('Escape');
+  const asked = (await login(page)).length;
+  await page.clock.fastForward('10:00');
+  expect(await login(page)).toHaveLength(asked);
+});
+
+test('TC-139: a refused account is asked once', async ({ page }) => {
+  await page.clock.install();
+  await open(page, [1, 2], [2]);
+  await page.locator('#discovery_status').click();
+  await expect(page.locator('#site_status_table tbody tr').first()).toContainText('Authentication failed (401)');
+  await expect(page.locator('#site_status_message')).toContainText('not readable: 1');
+  await page.locator('#site_status_now').click();
+  await expect(page.locator('#site_status_message')).toContainText('Last read:');
+  expect((await login(page)).filter(({ url }) => url.includes('10.0.0.2'))).toHaveLength(1);
+  await expect(page.locator('#site_status_table tbody tr').first()).toContainText('Authentication failed (401)');
 });

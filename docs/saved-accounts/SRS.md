@@ -47,6 +47,7 @@ Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 
 ## FR-4: Connect, camera tour, 2×2 view
 
+- **Device status** (window-ui SRS FR-2.21) signs in with the saved accounts only, again and again while it is open.
 - The saved account goes first here, because each device can have its own, and the card holds only one.
 - A row's Connect and the tour put it into the connection card **for that device only**. Choosing another device, or typing
   another address, brings back what was typed. An account typed over it stays.

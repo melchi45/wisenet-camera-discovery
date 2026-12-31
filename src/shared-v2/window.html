@@ -266,6 +266,7 @@
                 <button type="button" id="discovery_report" title="Save the listed devices as an installation report (an HTML file you can print or save as PDF)" data-i18n="report.button" data-i18n-title="report.buttonTitle" disabled>Report</button>
                 <!-- FR-2.15: extension only (modules/deviceCheckDialog.ts shows it). -->
                 <button type="button" id="discovery_check" aria-haspopup="dialog" title="Read model, firmware, storage, recording setup and clock of several devices at once" data-i18n="check.button" data-i18n-title="check.buttonTitle" hidden disabled>Check devices</button>
+                <button type="button" id="discovery_status" aria-haspopup="dialog" title="Reads storage, recording setup and clock of the listed devices again and again, with their saved accounts, and shows problems first" data-i18n="site.button" data-i18n-title="site.buttonTitle" hidden>Device status</button>
                 <!-- FR-2.18: up to four cameras at once (modules/multiViewDialog.ts). -->
                 <button type="button" id="discovery_multi" aria-haspopup="dialog" title="Show the live video of the first four listed cameras at once. Signs in to each with the user and password of the connection card" data-i18n="multi.button" data-i18n-title="multi.buttonTitle" disabled>2×2 view</button>
                 <!-- FR-2.17: camera tour (modules/cameraTourControl.ts). -->
@@ -1033,6 +1034,26 @@
         <div class="event-history-scroll">
           <table id="device_check_table" class="dialog-table">
             <thead><tr><th><input type="checkbox" id="device_check_all" aria-label="Select all" data-i18n-aria-label="check.selectAll"></th><th><button type="button" class="column-sort" data-i18n="device.name">Name</button></th><th><button type="button" class="column-sort" data-i18n="list.ipAddress">IP Address</button></th><th><button type="button" class="column-sort" data-i18n="check.result">Result</button></th><th><button type="button" class="column-sort" data-i18n="device.model">Model</button></th><th><button type="button" class="column-sort" data-i18n="device.firmware">Firmware</button></th><th><button type="button" class="column-sort" data-i18n="device.serial">Serial</button></th><th><button type="button" class="column-sort" data-i18n="check.storage">Storage</button></th><th><button type="button" class="column-sort" data-i18n="check.recording">Recording setup (normal / event)</button></th><th><button type="button" class="column-sort" data-i18n="check.clock">Clock difference from this PC</button></th><th><button type="button" class="column-sort" data-i18n="network.column">Network</button></th><th data-i18n="check.snapshot">Snapshot</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FR-2.21: device status (modules/siteStatusDialog.ts), extension only. -->
+    <div id="site_status_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="site_status_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="site_status_title" data-i18n="site.button">Device status</h2>
+        <p data-i18n="site.hint">Signs in with the saved accounts and only reads. Goes on while this dialog is open.</p>
+        <div class="event-history-toolbar">
+          <label><span data-i18n="site.every">Read again every</span> <select id="site_status_interval"></select></label>
+          <button type="button" id="site_status_now" data-i18n="site.now">Read now</button>
+        </div>
+        <div id="site_status_message" class="dialog-message" role="status"></div>
+        <div class="event-history-scroll">
+          <table id="site_status_table" class="dialog-table">
+            <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="site.state">State</th><th data-i18n="site.since">Since</th><th data-i18n="check.storage">Storage</th><th data-i18n="check.recording">Recording setup (normal / event)</th><th data-i18n="check.clock">Clock difference from this PC</th><th data-i18n="site.answered">Last answer</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>

@@ -13,6 +13,7 @@ import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExp
 import { setupAccountCheck } from './accountCheckControl';
 import type { CheckTarget } from './deviceCheck';
 import { setupDeviceCheck } from './deviceCheckDialog';
+import { setupSiteStatus } from './siteStatusDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
 import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './savedAccountLogin';
 import { setupIpRange } from './ipRangeDialog';
@@ -380,6 +381,7 @@ export function renderDiscoveryTable(): void {
   (document.getElementById('discovery_export_csv') as HTMLButtonElement).disabled = filtered.length === 0;
   (document.getElementById('discovery_report') as HTMLButtonElement).disabled = isNoCamera;
   (document.getElementById('discovery_check') as HTMLButtonElement).disabled = isNoCamera;
+  (document.getElementById('discovery_status') as HTMLButtonElement).disabled = isNoCamera;
   (document.getElementById('discovery_tour') as HTMLButtonElement).disabled = isNoCamera && !isTourRunning();
   (document.getElementById('discovery_multi') as HTMLButtonElement).disabled = isNoCamera;
 
@@ -721,6 +723,7 @@ export function setupDiscovery(): void {
     name: String(row[0] ?? ''), ip: row[1], mac: String(row[2] ?? ''), port: String(row[3] ?? ''), protocol: String(row[5] ?? ''),
   });
   setupDeviceCheck(() => visibleRows().map(checkTargetOf));
+  setupSiteStatus(() => visibleRows().map(checkTargetOf));
   setupAccountCheck(() => state.dataSet.filter((row) => !undiscoveredIps.has(row[1])).map(checkTargetOf));
 
   setupCameraTour(visibleRows, (row) => void connectRow(row, applyDiscoveredDeviceSelection));

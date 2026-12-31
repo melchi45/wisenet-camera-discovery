@@ -633,6 +633,23 @@ export const en = {
   'alerts.locked': 'Locked, not asked until the browser restarts',
   'alerts.unreadable': 'Saved account could not be read',
   'alerts.notFound': 'Not found yet',
+
+  // Device status (SRS FR-2.21)
+  'site.button': 'Device status',
+  'site.buttonTitle': 'Reads storage, recording setup and clock of the listed devices again and again, with their saved accounts, and shows problems first',
+  'site.hint': 'Signs in with the saved accounts and only reads. Goes on while this dialog is open.',
+  'site.every': 'Read again every',
+  'site.minutes': '{count} min',
+  'site.now': 'Read now',
+  'site.summary': 'OK: {ok}, attention: {attention}, not readable: {down}',
+  'site.withoutAccount': 'Without a saved account, not asked: {count}',
+  'site.none': 'No listed device has a saved account. Check devices or the connection card can save one.',
+  'site.state': 'State',
+  'site.since': 'Since',
+  'site.answered': 'Last answer',
+  'site.checked': 'Last read: {time}',
+  'site.storageProblem': 'Storage: {status}',
+  'site.clockProblem': 'Clock differs by {offset}',
 } as const;
 
 export type MessageKey = keyof typeof en;
