@@ -22,8 +22,8 @@ unusable does not wait.
 | Stage | Goal | Items | Needs |
 |---|---|---|---|
 | **1. Recording complete** ✅ v1.5.20 | Save video and show later that it was not changed | F31 evidence files; F7 a range of Playback to a file | Events, set times, evidence files and a Playback range were not tried with a real camera |
-| **2. Watching several cameras** (now) | More from the views with several cameras | F42 the other layouts ✅; F40 phase 4 (video analysis there) ✅; F12 alerts with the window closed; F5 and F38 Playback | F12: how events are received. F38: device with several channels and recordings |
-| **3. Seeing the state of a site** | Read only, nothing is changed on a device | F13 status dashboard; F16 NVR channels; F25 bandwidth per stream; F26 services and firmware; F14 NTP state | Device; an NVR for F16 |
+| **2. Watching several cameras** ✅ 1.5.21 | More from the views with several cameras | F42 the other layouts; F40 phase 4 (video analysis there); F12 alerts with the window closed | Not tried with real cameras |
+| **3. Seeing the state of a site** (now) | Read only, nothing is changed on a device | F13 status dashboard; F16 NVR channels; F25 bandwidth per stream; F26 services and firmware; F14 NTP state; F5 and F38 Playback of several cameras or channels (from stage 2) | Device; an NVR for F16; for F38 a device with several channels and recordings |
 | **4. Setting up devices** | Changes settings, each behind one confirmation flow | F1 network setup, first, as the others use its flow; F14 set the time; F23 video settings; F21 wizard; F18 backup and restore; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions and AI** | What only some models can do | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI) | A PTZ camera, a motorized lens, a camera with AI analytics |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs | Decisions of the owner; a certificate for D1 |
@@ -112,11 +112,8 @@ Open, needs a decision:
 
 ### F12. Background event alerts
 
-ONVIF event popups (window-ui SRS FR-12.9) show only while the window is open and playing that
-camera. Alert on
-events (motion, fire detection, …) from chosen devices as desktop notifications, with the window
-closed. Undecided: how events are received in the background (the SUNAPI event subscription to use
-is not confirmed yet), and a limit on the number of devices.
+Built, 1.5.21: motion and other events of chosen cameras as desktop notifications with the window closed ([docs/event-alerts/](docs/event-alerts/SRS.md)).
+Left: a check with real cameras of the event names, of short events, and of accounts without administrator rights.
 
 ### F13. Device status dashboard
 

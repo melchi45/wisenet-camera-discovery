@@ -29,6 +29,7 @@ export class FakeCamera {
   mac = '';
   /** Set for a device that uses HTTPS. */
   httpsPort = 0;
+  httpPort = 80;
 
   async start(): Promise<void> {
     this.socket.on('message', () => {
@@ -45,7 +46,7 @@ export class FakeCamera {
       chMAC: this.mac || '00:09:18:AA:BB:' + this.ip.split('.')[3].padStart(2, '0'),
       chDeviceName: 'XNV-TEST',
       nHttpMode: this.httpsPort ? 1 : 0,
-      nHttpPort: 80,
+      nHttpPort: this.httpPort,
       nHttpsPort: this.httpsPort,
     }).toBuffer();
     this.socket.send(packet, 7711, '127.0.0.1');

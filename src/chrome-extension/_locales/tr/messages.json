@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "Ve $1 tane daha"
+  },
+  "eventMotion": {
+    "message": "Hareket"
+  },
+  "eventAlarmInput": {
+    "message": "Alarm girişi $1"
+  },
+  "eventPerson": {
+    "message": "Kişi"
+  },
+  "eventVehicle": {
+    "message": "Araç"
   }
 }

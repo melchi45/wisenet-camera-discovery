@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "Và $1 camera khác"
+  },
+  "eventMotion": {
+    "message": "Chuyển động"
+  },
+  "eventAlarmInput": {
+    "message": "Đầu vào báo động $1"
+  },
+  "eventPerson": {
+    "message": "Người"
+  },
+  "eventVehicle": {
+    "message": "Xe"
   }
 }

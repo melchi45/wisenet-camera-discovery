@@ -569,4 +569,16 @@ export const it: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Riproduzione a',
 
   'multi.analyzeTitle': 'Trova persone e veicoli con le impostazioni e le zone della scheda Strumenti. Le telecamere si alternano: più sono, meno immagini di ciascuna',
+
+  'alerts.heading': 'Avvisi di eventi',
+  'alerts.enabled': 'Mostra gli eventi delle telecamere come notifiche sul desktop',
+  'alerts.motion': 'Anche il rilevamento del movimento',
+  'alerts.hint': 'Interroga le telecamere scelte ogni 3 secondi finché il browser è aperto e la ricerca automatica è attiva, anche senza questa finestra. Accede con gli account salvati, al massimo 16 telecamere. Lo stesso evento di una telecamera viene mostrato al massimo una volta al minuto.',
+  'alerts.none': 'Qui compaiono le telecamere con un account salvato.',
+  'alerts.watching': 'Sorvegliata',
+  'alerts.unsupported': 'Non comunica eventi',
+  'alerts.refused': 'Accesso rifiutato, non più interrogata',
+  'alerts.locked': 'Bloccata, non interrogata fino al riavvio del browser',
+  'alerts.unreadable': 'Impossibile leggere l\'account salvato',
+  'alerts.notFound': 'Non ancora trovata',
 };

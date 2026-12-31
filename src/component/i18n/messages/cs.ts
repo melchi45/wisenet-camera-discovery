@@ -569,4 +569,16 @@ export const cs: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Přehrávání do',
 
   'multi.analyzeTitle': 'Hledá osoby a vozidla s nastavením a zónami z karty Nástroje. Kamery se střídají: čím více jich je, tím méně snímků z každé',
+
+  'alerts.heading': 'Upozornění na události',
+  'alerts.enabled': 'Zobrazovat události kamer jako oznámení na ploše',
+  'alerts.motion': 'Také detekce pohybu',
+  'alerts.hint': 'Každé 3 sekundy se dotazuje vybraných kamer, když běží prohlížeč a je zapnuté automatické vyhledávání, i bez tohoto okna. Přihlašuje se uloženými účty, nejvýše 16 kamer. Stejná událost kamery se zobrazí nejvýše jednou za minutu.',
+  'alerts.none': 'Zde se zobrazí kamery s uloženým účtem.',
+  'alerts.watching': 'Sleduje se',
+  'alerts.unsupported': 'Neoznamuje události',
+  'alerts.refused': 'Přihlášení odmítnuto, dále se nedotazuje',
+  'alerts.locked': 'Uzamčeno, bez dotazů do restartu prohlížeče',
+  'alerts.unreadable': 'Uložený účet nelze přečíst',
+  'alerts.notFound': 'Zatím nenalezeno',
 };

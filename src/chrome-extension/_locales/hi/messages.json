@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "और $1 अन्य"
+  },
+  "eventMotion": {
+    "message": "गति"
+  },
+  "eventAlarmInput": {
+    "message": "अलार्म इनपुट $1"
+  },
+  "eventPerson": {
+    "message": "व्यक्ति"
+  },
+  "eventVehicle": {
+    "message": "वाहन"
   }
 }

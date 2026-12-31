@@ -22,5 +22,17 @@
   },
   "notifyMore": {
     "message": "И ещё $1"
+  },
+  "eventMotion": {
+    "message": "Движение"
+  },
+  "eventAlarmInput": {
+    "message": "Тревожный вход $1"
+  },
+  "eventPerson": {
+    "message": "Человек"
+  },
+  "eventVehicle": {
+    "message": "Транспорт"
   }
 }

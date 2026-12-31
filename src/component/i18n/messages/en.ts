@@ -620,6 +620,19 @@ export const en = {
 
   // Video analysis in the multi-camera view (docs/video-analysis/ FR-7)
   'multi.analyzeTitle': 'Finds people and vehicles, with the settings and the zones of the Tools tab. The cameras take turns: the more there are, the fewer pictures of each',
+
+  // Event alerts with the window closed (docs/event-alerts/)
+  'alerts.heading': 'Event alerts',
+  'alerts.enabled': 'Show camera events as desktop notifications',
+  'alerts.motion': 'Also motion detection',
+  'alerts.hint': 'Asks the chosen cameras every 3 seconds while the browser runs and automatic discovery is on, also without this window. Signs in with the saved accounts, at most 16 cameras. The same event of a camera is shown once a minute at most.',
+  'alerts.none': 'Cameras with a saved account appear here.',
+  'alerts.watching': 'Watching',
+  'alerts.unsupported': 'Does not tell events',
+  'alerts.refused': 'Login refused, not asked again',
+  'alerts.locked': 'Locked, not asked until the browser restarts',
+  'alerts.unreadable': 'Saved account could not be read',
+  'alerts.notFound': 'Not found yet',
 } as const;
 
 export type MessageKey = keyof typeof en;

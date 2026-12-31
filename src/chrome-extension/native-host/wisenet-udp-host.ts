@@ -55,6 +55,8 @@
 //     also searches for cameras of any vendor over ONVIF, see onvifDiscovery.ts
 //   { command: "changeWatchStart" } / { command: "changeWatchStop" }
 //     tells changed devices, see startChangeWatch()
+//   { command: "eventWatchSet", cameras: [{ mac, url, account }] }
+//     asks these cameras for their events from now on, see eventWatch.ts
 //   { command: "discoveryServerStop" }
 //     stops it and disconnects every client.
 //
@@ -81,6 +83,8 @@
 //                                                    `tokenFile`: the program finds the token itself
 //   { type: "onvifDevice", device: { name, model, ip, url } }   only to the extension
 //   { type: "deviceChange", change }                 as in the MCP tool list_changes
+//   { type: "cameraEvent", mac, event: { name, channel } }   an event began
+//   { type: "eventWatchState", mac, state }          see WatchState in eventWatch.ts
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
 //                                                    (e.g. code "EADDRINUSE")
@@ -102,6 +106,7 @@ import {
   cleanUpRecordings, closeRecording, closeRecordingFolder, defaultFolder, openRecording, openRecordingFolder, writeRecording, writeRecordingFile,
 } from './recordingFiles';
 import { evidenceKey } from './recordingEvidence';
+import { EventWatch } from './eventWatch';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
 import type { LocalServer } from '../../nodejs/localServerFile';
 import type { BroadcastResult, McpHttp } from './mcpHttp';
@@ -124,6 +129,8 @@ interface ProxyRequest {
   body?: string;
   /** For pictures: `body` of the response in base64 instead of UTF-8 text. */
   base64?: boolean;
+  /** Not in the log: asked every few seconds. */
+  isQuiet?: boolean;
 }
 
 interface ProxyResponse {
@@ -272,17 +279,19 @@ function digestHash(algorithm: string | undefined, text: string) {
 // @melchi45/rtsp-over-websocket player does in-browser (XO.digestSchema /
 // setDigestHeader), reimplemented here in Node since those are private,
 // minified internals of that package and not exported for reuse.
-function buildDigestAuthHeader({ method, uri, username, password, challenge }: {
+function buildDigestAuthHeader({ method, uri, username, password, challenge, count = 1 }: {
   method: string;
   uri: string;
   username: string;
   password: string;
   challenge: Record<string, string>;
+  /** How often this challenge was used, with this one. */
+  count?: number;
 }) {
   const realm = challenge.realm || '';
   const nonce = challenge.nonce || '';
   const qop = challenge.qop ? challenge.qop.split(',')[0].trim() : undefined;
-  const nc = '00000001';
+  const nc = count.toString(16).padStart(8, '0');
   const cnonce = crypto.randomBytes(8).toString('hex');
 
   const ha1 = digestHash(challenge.algorithm, `${username}:${realm}:${password}`);
@@ -329,7 +338,7 @@ function sendHttpResponse(requestId: string, res: ProxyResponse, base64: boolean
 // `callback` is guaranteed to fire exactly once (guarded against the
 // error/timeout paths racing a response that arrives around the same
 // moment).
-function performHttpRequest({ method, url, headers, body, base64 }: ProxyRequest, callback: ProxyCallback) {
+function performHttpRequest({ method, url, headers, body, base64, isQuiet }: ProxyRequest, callback: ProxyCallback) {
   let parsed;
   try {
     parsed = new URL(url);
@@ -352,7 +361,7 @@ function performHttpRequest({ method, url, headers, body, base64 }: ProxyRequest
     (callback as typeof settle)(err, res);
   };
 
-  process.stderr.write('[wisenet-udp-host] httpRequest ' + (method || 'GET') + ' ' + url + '\n');
+  if (!isQuiet) process.stderr.write('[wisenet-udp-host] httpRequest ' + (method || 'GET') + ' ' + url + '\n');
 
   const lib = parsed.protocol === 'https:' ? https : http;
   const req = lib.request({
@@ -373,7 +382,7 @@ function performHttpRequest({ method, url, headers, body, base64 }: ProxyRequest
       if (base64 && size > BINARY_BODY_MAX_BYTES) req.destroy(new Error('response is larger than ' + BINARY_BODY_MAX_BYTES + ' bytes'));
     });
     res.on('end', () => {
-      process.stderr.write('[wisenet-udp-host] httpRequest ' + url + ' -> ' + res.statusCode + '\n');
+      if (!isQuiet) process.stderr.write('[wisenet-udp-host] httpRequest ' + url + ' -> ' + res.statusCode + '\n');
       settle(null, {
         status: res.statusCode,
         statusText: res.statusMessage,
@@ -386,7 +395,7 @@ function performHttpRequest({ method, url, headers, body, base64 }: ProxyRequest
     req.destroy(new Error('request to ' + url + ' timed out after ' + HTTP_REQUEST_TIMEOUT_MS + 'ms'));
   });
   req.on('error', (err: NodeJS.ErrnoException) => {
-    process.stderr.write('[wisenet-udp-host] httpRequest ' + url + ' failed: ' + (err && err.message ? err.message : err) + '\n');
+    if (!isQuiet) process.stderr.write('[wisenet-udp-host] httpRequest ' + url + ' failed: ' + (err && err.message ? err.message : err) + '\n');
     settle(err, null);
   });
   if (body) req.write(body);
@@ -932,6 +941,17 @@ function startChangeWatch() {
   watch.start();
 }
 
+// Event alerts of the extension (ROADMAP F12, docs/event-alerts/).
+const eventWatch = new EventWatch({
+  get: (url, headers) => new Promise((resolve, reject) => {
+    performHttpRequest({ method: 'GET', url, headers, isQuiet: true }, (err, res) => { if (err) reject(err); else resolve(res); });
+  }),
+  decrypt: decryptAccount,
+  authorize: (uri, account, challenge, count) => buildDigestAuthHeader({ method: 'GET', uri, ...account, challenge, count }),
+  parseChallenge: parseWWWAuthenticateDigest,
+  tell: sendMessage,
+});
+
 function stopDiscoveryServer(notify: boolean) {
   const state = discoveryServer;
   if (state === null) {
@@ -1116,6 +1136,9 @@ function handleMessage(message: HostMessage) {
     case 'changeWatchStop':
       stopChangeWatch();
       break;
+    case 'eventWatchSet':
+      eventWatch.set(message.cameras);
+      break;
     case 'discoveryServerStart':
       startDiscoveryServer(message);
       break;
@@ -1175,6 +1198,7 @@ function runNativeMessaging() {
   process.stdin.on('end', () => {
     stopDiscovery();
     stopDiscoveryServer(false);
+    eventWatch.stop();
     wsConnections.forEach((ws) => {
       try { ws.terminate(); } catch (err: any) { /* already gone */ }
     });

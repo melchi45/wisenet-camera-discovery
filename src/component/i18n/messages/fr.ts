@@ -569,4 +569,16 @@ export const fr: Record<MessageKey, string> = {
   'evidence.rangeEnd': 'Lecture à',
 
   'multi.analyzeTitle': 'Trouve les personnes et les véhicules avec les réglages et les zones de l’onglet Outils. Les caméras passent à tour de rôle : plus il y en a, moins il y a d’images de chacune',
+
+  'alerts.heading': 'Alertes d’événements',
+  'alerts.enabled': 'Afficher les événements des caméras en notifications sur le bureau',
+  'alerts.motion': 'Aussi la détection de mouvement',
+  'alerts.hint': 'Interroge les caméras choisies toutes les 3 secondes tant que le navigateur est ouvert et que la recherche automatique est activée, même sans cette fenêtre. Se connecte avec les comptes enregistrés, 16 caméras au maximum. Le même événement d’une caméra est affiché au plus une fois par minute.',
+  'alerts.none': 'Les caméras avec un compte enregistré apparaissent ici.',
+  'alerts.watching': 'Surveillée',
+  'alerts.unsupported': 'Ne signale pas d’événements',
+  'alerts.refused': 'Connexion refusée, plus interrogée',
+  'alerts.locked': 'Verrouillée, plus interrogée jusqu’au redémarrage du navigateur',
+  'alerts.unreadable': 'Compte enregistré illisible',
+  'alerts.notFound': 'Pas encore trouvée',
 };

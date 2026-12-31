@@ -883,3 +883,11 @@ ROADMAP F40 phase 4, [docs/video-analysis/](../video-analysis/DESIGN.md) FR-7, V
 
 - The tracker forgets an object after 3 s. With many cameras a turn can come later than that, and then everyone in a zone "enters" it again with each picture. The limit follows the measured time between turns.
 - In extension mode also `http://` cameras are asked through the native host, so a page test needs a stand-in for `connectNative` that answers `httpRequest`.
+
+## Event alerts: polling, and an account that is refused (2026-12-31)
+
+ROADMAP F12, [docs/event-alerts/](../event-alerts/DESIGN.md), EA-1 to EA-4, TC-EXT-19.
+
+- A watch that signs in every 3 seconds would lock a camera at once after a changed password. The first refusal of a new challenge ends it, and `background.ts` marks the account in the page's `savedAccounts`.
+- `chrome.notifications.create()` with an id that is still shown updates it without a popup, so the old one is cleared first.
+- `extension.spec.ts` counts `notifications.create()` calls: those with an id are event alerts, those without are changed cameras (F39).

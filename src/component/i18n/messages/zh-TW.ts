@@ -569,4 +569,16 @@ export const zhTW: Record<MessageKey, string> = {
   'evidence.rangeEnd': '回放結束',
 
   'multi.analyzeTitle': '使用「工具」分頁中的設定和區域尋找人員和車輛。攝影機輪流分析: 攝影機越多，每台分析的畫面越少',
+
+  'alerts.heading': '事件提醒',
+  'alerts.enabled': '以桌面通知顯示攝影機事件',
+  'alerts.motion': '包括移動偵測',
+  'alerts.hint': '在瀏覽器執行且自動搜尋開啟期間，每 3 秒詢問一次所選攝影機，不開啟此視窗也可以。使用已儲存的帳戶登入，最多 16 台。同一攝影機的同一事件每分鐘最多顯示一次。',
+  'alerts.none': '已儲存帳戶的攝影機會顯示在這裡。',
+  'alerts.watching': '監視中',
+  'alerts.unsupported': '不提供事件',
+  'alerts.refused': '登入遭拒，不再詢問',
+  'alerts.locked': '已鎖定，瀏覽器重新啟動前不再詢問',
+  'alerts.unreadable': '無法讀取已儲存的帳戶',
+  'alerts.notFound': '尚未找到',
 };
