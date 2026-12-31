@@ -273,6 +273,7 @@ Merged, for the next release. These change settings of devices, always after a c
   You see the present and the new setting of each device first, and nothing is sent before you confirm it. The devices are changed one after the other and asked afterwards whether it worked.
 - **Video settings** (ROADMAP F23, [PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191), extension only): **Check devices → Video settings…** changes codec, resolution, frame rate or bitrate of a video profile on several cameras at once,
   with the same confirmation. You choose the profile by its name; the table tells afterwards what each camera really has. Recorders are left out.
+- **Fix:** a recording folder typed right after opening **Tools** could be added to the folder that the program offers, and the recording went there ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)).
 
 ### v1.5.22 (2027-01-01)
 

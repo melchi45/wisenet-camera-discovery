@@ -1118,6 +1118,29 @@ test('TC-EXT-16: recording goes to files through the native host', async () => {
   fs.rmSync(path.dirname(folder), { recursive: true });
 });
 
+test('TC-EXT-21: the offered folder does not get into one that is being typed', async () => {
+  const page = await browser.openWindow();
+  try {
+    const folder = page.locator('#recording_folder');
+    await folder.evaluate((input: HTMLInputElement) => { input.value = ''; });
+    // The offer comes between choosing the field and typing, as a slow host makes it.
+    await page.evaluate(() => {
+      document.getElementById('control_tab_tools_button')!.click();
+      document.getElementById('recording_folder')!.focus();
+    });
+    await page.waitForTimeout(1500);
+    await page.keyboard.insertText('/my/folder');
+    await expect(folder).toHaveValue('/my/folder');
+    // Left empty, it is offered the next time.
+    await folder.fill('');
+    await folder.blur();
+    await page.locator('#control_tab_tools_button').click();
+    await expect(folder).toHaveValue(/[\\/]Videos[\\/]Wisenet$/);
+  } finally {
+    await page.close();
+  }
+});
+
 test('TC-EXT-17: the multi-camera view records every camera to its own files', async () => {
   test.setTimeout(120000);
   const CAMERAS = ['127.0.0.1', '127.0.0.2', '127.0.0.3'];

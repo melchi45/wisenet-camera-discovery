@@ -11,6 +11,7 @@
 | 1.6 | 2026-12-31 | Youngho Kim | REC-10. |
 | 1.7 | 2026-12-31 | Youngho Kim | TC-EXT-18. |
 | 1.8 | 2026-12-31 | Youngho Kim | REC-11. |
+| 1.9 | 2027-01-01 | Youngho Kim | TC-EXT-21. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -28,6 +29,7 @@
 | TC-EXT-16 | FR-1, FR-2, FR-5, FR-7 to FR-10 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder; set times; an old recording is deleted and an own file is not; a motion event with the video before it; an evidence file and its check, also of a changed video |
 | TC-EXT-17 | FR-6 | same | Three cameras, one down at first: two recorded, the third after 30 s by itself; locks; one finished file each; large picture and back; closing the view |
 | TC-EXT-18 | FR-11 | same | A range with a stand-in player: start and end again after the stop, normal speed, one file in spite of 1 minute per file and a pause, its name, evidence, not in the list; a stream that ends early |
+| TC-EXT-21 | FR-1 | same | The host's folder comes between choosing the field and typing: only the typed one is there; left empty, it is offered the next time |
 
 By hand on 2026-12-31: the player's `VideoTagPlayer` fed with H.264, H.265 and AAC from ffmpeg, recorded with and without sound, in several files, with a
 recording that never ended, and with late sound. ffmpeg decoded every file without an error; Chrome played the H.264 ones and could seek in them.

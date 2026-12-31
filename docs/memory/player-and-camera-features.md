@@ -917,3 +917,8 @@ ROADMAP F23, SRS FR-2.25, TC-143.
   `remove`. **If a real camera refuses every change, try the other form first.**
 - A SUNAPI error can come with HTTP 200 and a body `NG`. Nothing looks at that body: the setting is read again, and that decides.
 - A new codec can change the bitrate too, so all chosen values are sent, also those that are equal now.
+
+## A recording that said "Saved" and was not in its folder (2027-01-01)
+
+TC-EXT-18 failed once in CI: *Saved files: 1*, and an empty folder. The host's offer of a folder filled the field between the focus and the typing, so the path was `…/Videos/Wisenet/tmp/…`. TC-EXT-21 makes that order.
+**Never write into a text field from an answer that comes later without looking whether it has the focus**; that it is empty is not enough.

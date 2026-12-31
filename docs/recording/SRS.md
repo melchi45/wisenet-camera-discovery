@@ -14,10 +14,12 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.7 | 2026-12-31 | Youngho Kim | FR-10: evidence files (ROADMAP F31). |
 | 1.8 | 2026-12-31 | Youngho Kim | FR-11: a range of Playback (ROADMAP F7). |
 | 1.9 | 2026-12-31 | Youngho Kim | FR-9: rules of the analysis in the multi-camera view. |
+| 1.10 | 2027-01-01 | Youngho Kim | FR-1: the offered folder does not get into one that is being typed. |
 
 ## FR-1: Record
 
 - Control panel → **Tools**: folder, format (MP4 at first), minutes per file (1 to 120, 10 at first), **With sound**, **Record**, **Stop**. The settings are kept in this browser.
+  An empty folder field gets the one that the host offers, but not while the field has the focus: what is typed would be added to it.
 - Extension only, with the native host, and a player from version 1.1.24.
 - **The live video of the player that is selected when Record is pressed**, as the camera sends it: nothing is encoded again. H.264 and H.265.
   MJPEG is saved as the H.264 that the player makes of it.
