@@ -405,7 +405,7 @@ of a cloud PC with ONNX Runtime for Python, confidence 50%: a photo of a motorwa
 
 **So parts help more than a larger model.** On the motorway the boxes of 2×2 with Nano and with S were looked at: all are on vehicles. The numbers are counts, not an accuracy; in the browser it is slower.
 
-1. **Parts**: 2×2 or 3×2 with overlap and the whole picture for what is large; boxes of the same object in two parts become one. As many parts as the PC can do within FR-5, and only where something moves or a zone is.
+1. **Parts**, merged: 2×2 or 3×2 with overlap and the whole picture, as many as the PC can do (video-analysis FR-9). Open: only where something moves or a zone is, which makes it faster.
 2. **Following in crowds**: weak boxes (30%) continue an object that is already known, but begin none; positions are predicted. Fewer lost and doubled people in *enters*, *stays* and *crosses*.
 3. **Graphics card**: F59.
 4. A test set of the owner's cameras, to measure instead of guess.
@@ -416,6 +416,8 @@ People who hide each other stay hard: this helps for small ones first. Undecided
 
 Requested by the owner. In the settings: **Fast** (YOLOX-Nano, now), **Balanced** and **Accurate**, with the measured time per picture on this PC and a warning when it is too slow; back to Fast when a model can't run.
 
+**Merged** with YOLOX-Tiny and YOLOX-S, downloaded on a click or from a file (video-analysis FR-8). Open: RF-DETR for a graphics card, own models of the user.
+
 - Candidates, with licences that fit (Apache-2.0): YOLOX-Tiny (20 MB), YOLOX-S (36 MB), and RF-DETR Nano or Small with a graphics card. Not Ultralytics YOLO (AGPL-3.0). By F57's numbers Tiny alone gains little, so parts come first.
 - Models differ in input and output, so each needs its own reader next to `detections.ts`; the rest of the analysis stays.
 - **Undecided**: how a model gets to the PC. In the zip each one makes it larger for everybody; downloaded on a click it breaks "nothing is downloaded" (video-analysis FR-6) and needs a checksum; a file chosen by the user works
@@ -425,7 +427,7 @@ Requested by the owner. In the settings: **Fast** (YOLOX-Nano, now), **Balanced*
 
 Requested by the owner, with CUDA as a setting: **Automatic, Graphics card, Processor**, and which one is used now with its time per picture.
 
-- **In the browser: WebGPU.** An extension can't call CUDA itself, but WebGPU uses the same NVIDIA card, also AMD and Intel ones, on Windows without installing anything. Falls back to the processor. First step.
+- **In the browser: WebGPU.** An extension can't call CUDA itself, but WebGPU uses the same NVIDIA card, also AMD and Intel ones, on Windows without installing anything. Falls back to the processor. **Merged** (video-analysis FR-9), not measured on a real card.
 - **Through the native host: CUDA.** The npm package `onnxruntime-node` has CUDA ready-made for **Linux x64 only** (CUDA 12); on Windows it has DirectML and WebGPU. CUDA on Windows needs a build of its own, or the analysis server
   (F62), which has instructions for it. Pictures would go to the host over native messaging. Second step, only if WebGPU turns out too slow.
 - A cloud PC has no graphics card, so speed is to be measured on the owner's PC; here only that it starts, falls back and finds the same.

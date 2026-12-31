@@ -9,6 +9,7 @@ Tests: [TC.md](TC.md).
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. After the measurement the processor does the work, without the graphics card. The switch stays on while no video plays. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: zones, lines, rules, history. A zone or line has one rule. Kept by address and channel. No desktop notification: the analysis only runs while the window can be seen. |
 | 1.2 | 2026-12-31 | Youngho Kim | Phase 4: FR-7, the cameras of the multi-camera view. |
+| 1.3 | 2027-01-01 | Youngho Kim | FR-8 and FR-9: choice of the model, the graphics card, parts (ROADMAP F57, F58, F59). FR-5, FR-6 follow. |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -65,12 +66,12 @@ Rules, results and settings are the same for both.
 
 ## FR-5: Load on the PC
 
-- At most 5 pictures a second, one at a time. A picture that comes while one is analyzed is left out, not queued.
+- At most 5 pictures a second, 10 with a graphics card, one at a time. A picture that comes while one is analyzed is left out, not queued.
 - The model works at most half of the time, so at most about half of one processor core is used. A slow PC analyzes fewer pictures.
 
 ## FR-6: Privacy
 
-- Pictures are analyzed on this PC only. Nothing is sent anywhere, and nothing is downloaded.
+- Pictures are analyzed on this PC only. Nothing is sent anywhere. Nothing is downloaded, except a model of FR-8 when the user clicks **Download**.
 - No picture is saved. An entry has text only. (Recording on a met rule has its own switch: [`docs/recording/`](../recording/SRS.md) FR-9.)
 - A text below the switch says this, that objects can be missed, and that watching people may need a notice or consent.
 
@@ -84,6 +85,22 @@ Rules, results and settings are the same for both.
 - A met rule goes into the event history with the camera's address. There is no popup: the view covers it. With recording *only on events* in the view it starts that camera's recording.
 - The analysis of the Tools tab waits meanwhile. Closing the view ends the one in the view.
 - A fisheye camera is not recognized here, and little is found in its picture.
+
+## FR-8: Choice of the model
+
+- ⚙️ Settings → **Video analysis** → **Model**: **Fast** (YOLOX-Nano, in the extension, at first), **Balanced** (YOLOX-Tiny, 20 MB), **Accurate** (YOLOX-S, 36 MB).
+- The two others come once from the makers' release page on github.com, on a click, or **from a file** for a PC without internet. Only these files are taken, known by their SHA-256. They stay in the extension's own storage until
+  **Delete from this PC**. Until one is here, Fast is used and the Tools tab says so.
+- A change starts a running analysis again. The settings hold for the Tools tab and the multi-camera view.
+
+## FR-9: Graphics card, and parts for small and many objects
+
+- **Compute with**: **Automatic** (the graphics card when there is a real one), **Graphics card**, **Processor**. The card is used through the browser (WebGPU): NVIDIA, AMD and Intel, without CUDA. If it fails, the processor goes on and
+  the Tools tab says why.
+- **Small and many objects**: **Automatic**, **Whole picture only**, **2×2**, **3×2** parts. Each part is looked at as large as the whole picture was, besides the whole one. The parts share a strip; an object in two of them is told once.
+- Automatic takes as many parts as fit into 0.2 s for one picture, by the time that the model really needs, in the multi-camera view for all cameras together; none for a picture that is hardly made smaller.
+- A line in the Tools tab tells what computes, the model, the parts and the time of the last picture.
+- **Not measured on a real graphics card yet.** Tried with one made of software: it finds the same as the processor.
 
 ## Not planned
 

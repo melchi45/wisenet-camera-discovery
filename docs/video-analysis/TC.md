@@ -5,6 +5,7 @@
 | 1.0 | 2026-12-31 | Youngho Kim | First version, phase 1. |
 | 1.1 | 2026-12-31 | Youngho Kim | VA-5 to VA-8, phase 2. |
 | 1.2 | 2026-12-31 | Youngho Kim | VA-9, phase 4. |
+| 1.3 | 2027-01-01 | Youngho Kim | VA-10 to VA-12, TC-EXT-22. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -17,6 +18,9 @@
 | VA-7 | FR-3 | same | Typed points, damaged stored rules, limits |
 | VA-8 | FR-3, FR-4 | `video-analysis.spec.ts` | Draw a zone and a line, Esc; a person who walks through both gives two popups and two history entries; wrong typed points; rules of another camera; delete |
 | VA-9 | FR-7 | same | Three cameras: a box in each, one request at a time, a zone of one camera only and one entry for it, a camera that stops, the Tools tab's analysis waits and goes on, closing |
+| VA-10 | FR-9 | `tests/unit/video-analysis.test.js` | Parts cover the picture and share a strip; an object in two parts, one that a border cuts, a piece of another, a person in front of a car |
+| VA-11 | FR-8, FR-9 | same | How many parts: speed, shape, small pictures, several cameras, no jumping back and forth; damaged settings |
+| VA-12 | FR-8, FR-9 | `tests/window-ui-equivalence/video-analysis.spec.ts` | The settings start a running analysis again and are kept; no graphics card; a model that is not here |
 | TC-EXT-15 | FR-1, FR-6 | `tests/extension/extension.spec.ts` | The real model runs in the extension; every file comes from the extension; no worker before the switch is on, and none after |
 
 With `ANALYSIS_PICTURE=<png with people>` TC-EXT-15 expects people in that picture. No such picture is in the repository.

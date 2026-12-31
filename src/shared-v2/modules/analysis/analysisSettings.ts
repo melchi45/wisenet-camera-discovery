@@ -1,17 +1,28 @@
 // Video analysis: settings and pace. DOM-free.
 
-import { CLASS_NAMES, type ClassName } from './detections';
+import { CLASS_NAMES, INPUT_SIZE, type ClassName } from './detections';
+import { MODEL_NAMES, type ModelName } from './models';
 
 export const SETTINGS_KEY = 'wisenet-analysis';
 export const CONFIDENCES = [0.3, 0.5, 0.7];
+
+/** What computes. `auto`: the graphics card when there is one. */
+export const DEVICES = ['auto', 'gpu', 'cpu'] as const;
+export type Device = (typeof DEVICES)[number];
+/** In how many parts a picture is looked at, besides as a whole; `auto`: as many as the PC can do. */
+export const DETAILS = ['auto', 'whole', '2x2', '3x2'] as const;
+export type Detail = (typeof DETAILS)[number];
 
 export interface AnalysisSettings {
   classes: ClassName[];
   minConfidence: number;
   boxes: boolean;
+  model: ModelName;
+  device: Device;
+  detail: Detail;
 }
 
-const DEFAULTS: AnalysisSettings = { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true };
+const DEFAULTS: AnalysisSettings = { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto' };
 
 /** What doesn't fit is replaced by the default. */
 export function parseSettings(stored: string | null): AnalysisSettings {
@@ -21,12 +32,40 @@ export function parseSettings(stored: string | null): AnalysisSettings {
     classes: Array.isArray(told?.classes) ? CLASS_NAMES.filter((name) => told.classes.includes(name)) : [...DEFAULTS.classes],
     minConfidence: CONFIDENCES.includes(told?.minConfidence) ? told.minConfidence : DEFAULTS.minConfidence,
     boxes: typeof told?.boxes === 'boolean' ? told.boxes : DEFAULTS.boxes,
+    model: MODEL_NAMES.includes(told?.model) ? told.model : DEFAULTS.model,
+    device: DEVICES.includes(told?.device) ? told.device : DEFAULTS.device,
+    detail: DETAILS.includes(told?.detail) ? told.detail : DEFAULTS.detail,
   };
 }
 
 /** At most 5 pictures a second. */
 const MIN_PERIOD_MS = 200;
+/** With a graphics card: 10. */
+const MIN_PERIOD_GPU_MS = 100;
 /** The model works at most half of the time, so that the video has the rest. */
-export function waitAfter(ms: number): number {
-  return Math.max(MIN_PERIOD_MS - ms, ms);
+export function waitAfter(ms: number, isGpu = false): number {
+  return Math.max((isGpu ? MIN_PERIOD_GPU_MS : MIN_PERIOD_MS) - ms, ms);
+}
+
+export interface Grid { columns: number; rows: number }
+
+const WHOLE: Grid = { columns: 1, rows: 1 };
+/** How often the model works for one picture: each part, and the whole for what is large. */
+export const runsOf = ({ columns, rows }: Grid): number => (columns * rows > 1 ? columns * rows + 1 : 1);
+/** At most this long for one picture, for all cameras of a view together. */
+const BUDGET_MS = 200;
+
+/** `perRun`: ms that the model needed last, 0 when it is not known yet. `before`: the last grid, kept near the limit. */
+export function gridFor(detail: Detail, width: number, height: number, perRun: number, cameras = 1, before: Grid = WHOLE, size = INPUT_SIZE): Grid {
+  const [two, three]: Grid[] = [{ columns: 2, rows: 2 }, width >= height ? { columns: 3, rows: 2 } : { columns: 2, rows: 3 }];
+  if (detail === 'whole') return WHOLE;
+  if (detail !== 'auto') return detail === '2x2' ? two : three;
+  const shrunk = Math.max(width, height) / size;
+  if (perRun === 0 || shrunk < 1.2) return WHOLE; // a small picture has nothing more to show
+  const fits = (grid: Grid): boolean => {
+    const isBefore = grid.columns === before.columns && grid.rows === before.rows;
+    return runsOf(grid) * perRun * cameras <= BUDGET_MS * (isBefore ? 1.3 : 1);
+  };
+  if (shrunk >= 2.2 && fits(three)) return three;
+  return fits(two) ? two : WHOLE;
 }

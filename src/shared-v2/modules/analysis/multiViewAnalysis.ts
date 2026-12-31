@@ -5,8 +5,7 @@ import { onLocaleChanged, t } from '../../../component/i18n/i18n';
 import { noteTileRule, type RecordedTile } from '../recording/multiViewRecording';
 import { currentSettings, foundText, pauseForView } from './analysisControl';
 import { BoxOverlay } from './analysisOverlay';
-import type { AnalysisAnswer, AnalysisRequest } from './analysisWorker';
-import { waitAfter } from './analysisSettings';
+import { engineText, startEngine, type AnalysisEngine } from './analysisEngine';
 import type { Detection } from './detections';
 import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { recordRule } from './ruleReport';
@@ -37,7 +36,7 @@ interface Watched {
 }
 
 let tilesOf: () => AnalyzedTile[] = () => [];
-let worker: Worker | null = null;
+let engine: AnalysisEngine | null = null;
 let timer = 0;
 let isReady = false;
 let failure = '';
@@ -54,15 +53,16 @@ const cameraOf = ({ host }: AnalyzedTile): string => `${host}/1`;
 function render(): void {
   let text = '';
   if (failure !== '') text = t('analysis.failed', { reason: failure });
-  else if (worker !== null && !isReady) text = t('analysis.loading');
-  else if (worker !== null && answerTimes.length === 0) text = t('analysis.waiting');
-  else if (worker !== null) {
+  else if (engine !== null && !isReady) text = t('analysis.loading');
+  else if (engine !== null && answerTimes.length === 0) text = t('analysis.waiting');
+  else if (engine !== null) {
     const seconds = (answerTimes[answerTimes.length - 1] - answerTimes[0]) / 1000;
     const rate = seconds > 0 ? ((answerTimes.length - 1) / seconds).toFixed(1) : '–';
     text = t('analysis.running', { rate, found: foundText([...watched.values()].flatMap(({ detections }) => detections)) }) + (lastEvent === '' ? '' : ` · ${lastEvent}`);
   }
   const line = byId('multi_view_analysis_state');
   if (line.textContent !== text) line.textContent = text;
+  line.title = engine === null ? '' : engineText();
 }
 
 function forget(tile: AnalyzedTile): void {
@@ -89,7 +89,7 @@ function nextTurn(): { tile: AnalyzedTile; source: PictureSource } | null {
 }
 
 async function takePicture(): Promise<void> {
-  const asked = worker;
+  const asked = engine;
   if (asked === null) return;
   const turn = document.hidden ? null : nextTurn();
   if (turn === null) {
@@ -105,15 +105,14 @@ async function takePicture(): Promise<void> {
   watched.set(tile, known);
   try {
     const picture = await createImageBitmap(source);
-    if (worker !== asked) {
+    if (engine !== asked) {
       picture.close();
       return;
     }
     known.time = source instanceof HTMLVideoElement ? source.currentTime : null;
     pending = { tile, source, width: picture.width, height: picture.height, time: known.time ?? now / 1000, period };
     const { classes, minConfidence } = currentSettings();
-    const request: AnalysisRequest = { picture, classes: classesToFind(classes, rulesOf(cameraOf(tile))), minConfidence };
-    asked.postMessage(request, [picture]);
+    asked.analyze(picture, classesToFind(classes, rulesOf(cameraOf(tile))), minConfidence, tilesOf().length);
   } catch {
     next(IDLE_MS); // the source went away or has no picture yet
   }
@@ -135,28 +134,18 @@ function follow(tile: AnalyzedTile, known: Watched, time: number, period: number
   }
 }
 
-function onAnswer(message: AnalysisAnswer): void {
-  if (message.type === 'error') {
-    stop(message.message);
-    return;
+function onDetections(detections: Detection[]): void {
+  const known = pending === null ? undefined : watched.get(pending.tile);
+  // The camera can have stopped, or left the page, while the model ran.
+  if (pending !== null && known !== undefined && known.source === pending.source && pictureSourceOf(pending.tile.player) === pending.source) {
+    const { tile, source, width, height, time, period } = pending;
+    known.detections = detections;
+    answerTimes = [...answerTimes, performance.now()].slice(-10);
+    follow(tile, known, time, period);
+    if (currentSettings().boxes) known.overlay.draw(source, width, height, detections, rulesOf(cameraOf(tile)));
+    else known.overlay.remove();
   }
-  if (message.type === 'ready') {
-    isReady = true;
-    next(0);
-  } else {
-    const known = pending === null ? undefined : watched.get(pending.tile);
-    // The camera can have stopped, or left the page, while the model ran.
-    if (pending !== null && known !== undefined && known.source === pending.source && pictureSourceOf(pending.tile.player) === pending.source) {
-      const { tile, source, width, height, time, period } = pending;
-      known.detections = message.detections;
-      answerTimes = [...answerTimes, performance.now()].slice(-10);
-      follow(tile, known, time, period);
-      if (currentSettings().boxes) known.overlay.draw(source, width, height, message.detections, rulesOf(cameraOf(tile)));
-      else known.overlay.remove();
-    }
-    pending = null;
-    next(waitAfter(message.ms));
-  }
+  pending = null;
   render();
 }
 
@@ -166,17 +155,26 @@ function start(): void {
   lastEvent = '';
   answerTimes = [];
   pauseForView(true); // two at once would take a whole processor core
-  worker = new Worker('analysis/worker.js');
-  const started = worker;
-  worker.onmessage = (event: MessageEvent<AnalysisAnswer>) => { if (worker === started) onAnswer(event.data); };
-  worker.onerror = (event) => { if (worker === started) stop(event.message || 'worker'); };
+  const started = engine = startEngine(currentSettings(), {
+    onReady() {
+      isReady = true;
+      pending = null;
+      next(0);
+      render();
+    },
+    onDetections(detections) {
+      onDetections(detections);
+      next(started.wait());
+    },
+    onError: stop,
+  });
   render();
 }
 
 function stop(reason = ''): void {
-  worker?.terminate();
-  if (worker !== null) pauseForView(false);
-  worker = null;
+  if (engine !== null) pauseForView(false);
+  engine?.stop();
+  engine = null;
   window.clearTimeout(timer);
   pending = null;
   failure = reason;

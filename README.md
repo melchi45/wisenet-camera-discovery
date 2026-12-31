@@ -275,6 +275,9 @@ Merged, for the next release. These change settings of devices, always after a c
   with the same confirmation. You choose the profile by its name; the table tells afterwards what each camera really has. Recorders are left out.
 - **Back up and restore** (ROADMAP F18, [PR #192](https://github.com/melchi45/wisenet-camera-discovery/pull/192), extension only): **Check devices → Back up…** saves the NTP servers and video profiles of the selected devices to a file, compares them with such a file later, and
   sets back what differs, with the same confirmation. Network, users and passwords are not in it. A replaced device with the same address and model is found too.
+- **Video analysis finds more** (ROADMAP F57, F58, F59, [PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196), extension only): each picture is also looked at in 2×2 or 3×2 parts, as many as the PC can do, so that people and vehicles that are far away or close together are found: 42 instead of 10
+  people in a test picture. ⚙️ **Settings → Video analysis** chooses the **model** (Fast, Balanced, Accurate; the larger ones are downloaded on a click or taken from a file) and the **graphics card** (NVIDIA, AMD, Intel through WebGPU, without CUDA).
+  Not measured on a real graphics card yet.
 - **Fix:** a recording folder typed right after opening **Tools** could be added to the folder that the program offers, and the recording went there ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)).
 
 ### v1.5.22 (2027-01-01)
@@ -720,9 +723,9 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F54](ROADMAP.md#f54-pixel-density) | Feature | Installer | Pixel density: is it enough to identify a person or read a plate | Limits of which standard; lens distortion | Proposed; stage 7 |
 | [F55](ROADMAP.md#f55-time-lapse) | Feature | Playback | Time-lapse from snapshots at set intervals | With the window closed; making the video | Proposed; stage 8 |
 | [F56](ROADMAP.md#f56-update-to-a-new-version) | Feature | Common | Tell about a new version, and update with a button through the native host | Signing key; Edge and Windows; before or after a store listing | Proposed; stage 7 (tell), 6 (button) |
-| [F57](ROADMAP.md#f57-find-more-in-crowded-and-distant-pictures) | Feature | Monitoring | Video analysis: find more people and vehicles in crowded and distant pictures | Allowed load; a test set of real cameras | Proposed; stage 9 |
-| [F58](ROADMAP.md#f58-choice-of-the-analysis-model) | Feature | Monitoring | Video analysis: choice of the model in the settings | How a model gets to the PC | Proposed; stage 9 |
-| [F59](ROADMAP.md#f59-video-analysis-on-the-graphics-card) | Feature | Monitoring | Video analysis on the graphics card: WebGPU, later CUDA through the native host | Speed on a real PC; CUDA on Windows | Proposed; stage 9 |
+| [F57](ROADMAP.md#f57-find-more-in-crowded-and-distant-pictures) | Feature | Monitoring | Video analysis: find more people and vehicles in crowded and distant pictures | Allowed load; a test set of real cameras | 🔶 Parts merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); stage 9 |
+| [F58](ROADMAP.md#f58-choice-of-the-analysis-model) | Feature | Monitoring | Video analysis: choice of the model in the settings | How a model gets to the PC | 🔶 Merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); stage 9 |
+| [F59](ROADMAP.md#f59-video-analysis-on-the-graphics-card) | Feature | Monitoring | Video analysis on the graphics card: WebGPU, later CUDA through the native host | Speed on a real PC; CUDA on Windows | 🔶 WebGPU merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); CUDA proposed; stage 9 |
 | [F60](ROADMAP.md#f60-the-same-person-on-several-cameras) | Feature | Monitoring | Suggest the same person on several cameras, by clothes and shape, without faces | Licence of the model; privacy | Proposed; stage 9 |
 | [F61](ROADMAP.md#f61-results-of-the-video-analysis-for-ai-apps) | Feature | Monitoring | Results of the video analysis for AI apps over MCP, while it runs | — | Proposed; stage 9 |
 | [F62](ROADMAP.md#f62-connect-to-the-analysis-server-loitering_tracking) | Feature | Monitoring | Connect to the analysis server `loitering_tracking` (CUDA, loitering) | How they connect; who owns the zones | Proposed; stage 9 |

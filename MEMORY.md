@@ -241,3 +241,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Setting the time of a device: what is known, and what is not (2027-01-01)](docs/memory/player-and-camera-features.md#setting-the-time-of-a-device-what-is-known-and-what-is-not-2027-01-01)
 - [Changing video profiles: two projects, two ways to name a profile (2027-01-01)](docs/memory/player-and-camera-features.md#changing-video-profiles-two-projects-two-ways-to-name-a-profile-2027-01-01)
 - [A recording that said "Saved" and was not in its folder (2027-01-01)](docs/memory/player-and-camera-features.md#a-recording-that-said-saved-and-was-not-in-its-folder-2027-01-01)
+- [Video analysis: why parts, and WebGPU without a card (2027-01-01)](docs/memory/player-and-camera-features.md#video-analysis-why-parts-and-webgpu-without-a-card-2027-01-01)

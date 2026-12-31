@@ -15,8 +15,8 @@ const load = (name) => {
   new Function('module', 'exports', 'require', outputFiles[0].text)(mod, mod.exports, require);
   return mod.exports;
 };
-const { fitInput, toInput, toDetections, countByClass, INPUT_SIZE, CLASS_NAMES } = load('detections.ts');
-const { parseSettings, waitAfter } = load('analysisSettings.ts');
+const { fitInput, toInput, toDetections, partsOf, mergeParts, countByClass, INPUT_SIZE, CLASS_NAMES } = load('detections.ts');
+const { parseSettings, waitAfter, gridFor, runsOf } = load('analysisSettings.ts');
 
 const VALUES = 85;
 const CELLS = (52 * 52 + 26 * 26 + 13 * 13);
@@ -77,9 +77,9 @@ test('VA-1: only wanted classes above the confidence, one box per object', () =>
 
 test('VA-2: settings and pace', () => {
   const defaults = parseSettings(null);
-  assert.deepStrictEqual(defaults, { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true });
+  assert.deepStrictEqual(defaults, { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto' });
   for (const damaged of ['{', '5', '[]', '{"classes":"person","minConfidence":2,"boxes":"no"}']) assert.deepStrictEqual(parseSettings(damaged), defaults, damaged);
-  assert.deepStrictEqual(parseSettings('{"classes":["dog","tiger"],"minConfidence":0.7,"boxes":false}'), { classes: ['dog'], minConfidence: 0.7, boxes: false });
+  assert.deepStrictEqual(parseSettings('{"classes":["dog","tiger"],"minConfidence":0.7,"boxes":false}'), { classes: ['dog'], minConfidence: 0.7, boxes: false, model: 'nano', device: 'auto', detail: 'auto' });
   assert.deepStrictEqual(parseSettings('{"classes":[]}').classes, []);
   assert.strictEqual(waitAfter(50), 150); // 5 a second
   assert.strictEqual(waitAfter(400), 400); // half of the time
@@ -156,4 +156,52 @@ test('VA-7: points and stored rules', () => {
   for (const damaged of [null, '{', '[]', '5']) assert.deepStrictEqual(rules.parseRules(damaged), {});
   assert.deepStrictEqual([rules.clampLimit('stay', 0), rules.clampLimit('count', 0), rules.clampLimit('stay', 'x'), rules.clampLimit('stay', 1e9)], [1, 0, 1, 3600]);
   assert.deepStrictEqual(rules.classesToFind(['dog'], [rule('enter', { object: 'vehicle' })]), ['car', 'motorcycle', 'bus', 'truck', 'dog'].sort((a, b) => CLASS_NAMES.indexOf(a) - CLASS_NAMES.indexOf(b)));
+});
+
+test('VA-10: parts cover the picture, and a box is told once', () => {
+  assert.deepStrictEqual(partsOf(1, 1), []);
+  const parts = partsOf(3, 2);
+  assert.strictEqual(parts.length, 6);
+  near(parts[2].x + parts[2].width, 1);
+  near(parts[5].y + parts[5].height, 1);
+  assert.ok(parts[0].x + parts[0].width > parts[1].x); // they share a strip
+  const box = (x, y, width, height, className = 'person', confidence = 0.9) => ({ className, confidence, x, y, width, height });
+  const [left, right] = partsOf(2, 2);
+  /** A box of the picture as a part has it. */
+  const within = (part, { x, y, width, height, ...rest }) => ({ ...rest, x: (x - part.x) / part.width, y: (y - part.y) / part.height, width: width / part.width, height: height / part.height });
+
+  const small = box(0.48, 0.1, 0.02, 0.05); // in the strip: both parts have it
+  let merged = mergeParts([], [{ part: left, found: [within(left, small)] }, { part: right, found: [within(right, { ...small, confidence: 0.8 })] }]);
+  assert.strictEqual(merged.length, 1);
+  near(merged[0].x, 0.48);
+  near(merged[0].height, 0.05);
+  // Cut by the border of a part: only the whole one counts.
+  const bus = box(0.3, 0.1, 0.6, 0.3, 'bus', 0.6);
+  merged = mergeParts([bus], [{ part: left, found: [{ ...box(0.6, 0.2, 0.4, 0.5, 'bus', 0.95) }] }]);
+  assert.deepStrictEqual(merged, [bus]);
+  // At the border of the picture nothing is cut.
+  assert.strictEqual(mergeParts([], [{ part: left, found: [box(0, 0.2, 0.1, 0.2)] }]).length, 1);
+  // A piece of the same object goes, another object in front stays.
+  assert.strictEqual(mergeParts([box(0.1, 0.1, 0.2, 0.2, 'car')], [{ part: left, found: [within(left, box(0.12, 0.12, 0.08, 0.08, 'truck', 0.7))] }]).length, 1);
+  assert.strictEqual(mergeParts([box(0.1, 0.1, 0.2, 0.2, 'car')], [{ part: left, found: [within(left, box(0.12, 0.12, 0.08, 0.08, 'person', 0.7))] }]).length, 2);
+});
+
+test('VA-11: in how many parts, and which settings', () => {
+  const grid = (...given) => { const { columns, rows } = gridFor(...given); return `${columns}x${rows}`; };
+  assert.strictEqual(grid('auto', 1920, 1080, 0), '1x1'); // not measured yet
+  assert.strictEqual(grid('auto', 1920, 1080, 10), '3x2');
+  assert.strictEqual(grid('auto', 1080, 1920, 10), '2x3');
+  assert.strictEqual(grid('auto', 1920, 1080, 38), '2x2');
+  assert.strictEqual(grid('auto', 1920, 1080, 90), '1x1');
+  assert.strictEqual(grid('auto', 1920, 1080, 10, 4), '2x2'); // four cameras share
+  assert.strictEqual(grid('auto', 1920, 1080, 45, 1, { columns: 2, rows: 2 }), '2x2'); // does not change all the time
+  assert.strictEqual(grid('auto', 640, 360, 1), '2x2');
+  assert.strictEqual(grid('auto', 480, 270, 1), '1x1'); // hardly made smaller
+  assert.strictEqual(grid('auto', 1280, 720, 1, 1, undefined, 640), '2x2');
+  assert.strictEqual(grid('whole', 3840, 2160, 1), '1x1');
+  assert.strictEqual(grid('3x2', 640, 360, 500), '3x2');
+  assert.deepStrictEqual([[1, 1], [2, 2], [3, 2]].map(([columns, rows]) => runsOf({ columns, rows })), [1, 5, 7]);
+  assert.strictEqual(waitAfter(10, true), 90);
+  const { model, device, detail } = parseSettings('{"model":"x","device":"cuda","detail":"3x2"}');
+  assert.deepStrictEqual([model, device, detail], ['nano', 'auto', '3x2']);
 });

@@ -30,20 +30,20 @@ export interface Detection {
 }
 
 /** Size of the picture within the model input. */
-export function fitInput(width: number, height: number): { width: number; height: number } {
-  const scale = Math.min(INPUT_SIZE / width, INPUT_SIZE / height);
+export function fitInput(width: number, height: number, size = INPUT_SIZE): { width: number; height: number } {
+  const scale = Math.min(size / width, size / height);
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
 /** `rgba`: the picture, already at the size of fitInput(). The model wants
  *  blue, green, red, each as a plane of 0 to 255. */
-export function toInput(rgba: Uint8ClampedArray, width: number, height: number): Float32Array {
-  const plane = INPUT_SIZE * INPUT_SIZE;
+export function toInput(rgba: Uint8ClampedArray, width: number, height: number, size = INPUT_SIZE): Float32Array {
+  const plane = size * size;
   const input = new Float32Array(3 * plane).fill(PADDING);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const from = (y * width + x) * 4;
-      const to = y * INPUT_SIZE + x;
+      const to = y * size + x;
       input[to] = rgba[from + 2];
       input[plane + to] = rgba[from + 1];
       input[2 * plane + to] = rgba[from];
@@ -60,14 +60,14 @@ function overlap(a: Detection, b: Detection): number {
   return shared / (a.width * a.height + b.width * b.height - shared);
 }
 
-/** `width` and `height`: as told by fitInput(). Best first. */
-export function toDetections(
-  output: Float32Array, width: number, height: number, wanted: readonly ClassName[], minConfidence: number,
+/** Every box that the model tells, often several of one object. `width` and `height`: as told by fitInput(). */
+export function readBoxes(
+  output: Float32Array, width: number, height: number, wanted: readonly ClassName[], minConfidence: number, size = INPUT_SIZE,
 ): Detection[] {
   const found: Detection[] = [];
   let at = 0;
   for (const stride of STRIDES) {
-    const cells = INPUT_SIZE / stride;
+    const cells = size / stride;
     for (let row = 0; row < cells; row++) {
       for (let column = 0; column < cells; column++, at += VALUES) {
         const objectness = output[at + 4];
@@ -93,12 +93,63 @@ export function toDetections(
       }
     }
   }
-  found.sort((a, b) => b.confidence - a.confidence);
+  return found;
+}
+
+/** One box for each object, best first. */
+function keepBest(found: readonly Detection[], isSame: (kept: Detection, candidate: Detection) => boolean): Detection[] {
   const kept: Detection[] = [];
-  for (const candidate of found) {
-    if (!kept.some((other) => overlap(other, candidate) > (other.className === candidate.className ? MAX_OVERLAP : MAX_OVERLAP_ANY))) kept.push(candidate);
+  for (const candidate of [...found].sort((a, b) => b.confidence - a.confidence)) {
+    if (!kept.some((other) => isSame(other, candidate))) kept.push(candidate);
   }
   return kept;
+}
+
+const isTwice = (a: Detection, b: Detection): boolean => overlap(a, b) > (a.className === b.className ? MAX_OVERLAP : MAX_OVERLAP_ANY);
+
+export function toDetections(
+  output: Float32Array, width: number, height: number, wanted: readonly ClassName[], minConfidence: number, size = INPUT_SIZE,
+): Detection[] {
+  return keepBest(readBoxes(output, width, height, wanted, minConfidence, size), isTwice);
+}
+
+/** A part of the picture, 0 to 1. */
+export interface Part { x: number; y: number; width: number; height: number }
+
+/** Of its size, that a part shares with the next one: a person at a border is whole in one of them. */
+const SHARED = 0.2;
+/** A box this near to the border of a part is cut. */
+const EDGE = 0.005;
+/** Most of the smaller box within the larger one: a piece of the same object. */
+const MAX_INSIDE = 0.75;
+
+export function partsOf(columns: number, rows: number): Part[] {
+  if (columns * rows <= 1) return [];
+  const [width, height] = [columns, rows].map((count) => 1 / (count - (count - 1) * SHARED));
+  return Array.from({ length: columns * rows }, (_, i) => ({ x: (i % columns) * width * (1 - SHARED), y: Math.floor(i / columns) * height * (1 - SHARED), width, height }));
+}
+
+const isVehicle = ({ className }: Detection): boolean => className === 'car' || className === 'truck' || className === 'bus';
+
+function isPiece(a: Detection, b: Detection): boolean {
+  if (a.className !== b.className && !(isVehicle(a) && isVehicle(b))) return false;
+  const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  return width > 0 && height > 0 && width * height > MAX_INSIDE * Math.min(a.width * a.height, b.width * b.height);
+}
+
+/** `whole`: found in the whole picture; the others in their part, whose size is 1. */
+export function mergeParts(whole: readonly Detection[], parts: readonly { part: Part; found: readonly Detection[] }[]): Detection[] {
+  const all = [...whole];
+  for (const { part, found } of parts) {
+    for (const box of found) {
+      // What a border cuts is whole in the next part, or in the whole picture when it is large.
+      if ((part.x > 0 && box.x < EDGE) || (part.y > 0 && box.y < EDGE)
+        || (part.x + part.width < 1 - EDGE && box.x + box.width > 1 - EDGE) || (part.y + part.height < 1 - EDGE && box.y + box.height > 1 - EDGE)) continue;
+      all.push({ ...box, x: part.x + box.x * part.width, y: part.y + box.y * part.height, width: box.width * part.width, height: box.height * part.height });
+    }
+  }
+  return keepBest(all, (a, b) => isTwice(a, b) || isPiece(a, b));
 }
 
 export function countByClass(detections: readonly Detection[]): [ClassName, number][] {
