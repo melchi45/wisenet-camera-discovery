@@ -6,6 +6,7 @@ import { t } from '../../../component/i18n/i18n';
 import { addOnvifHistoryEntry } from '../onvifEventHistory';
 import { showEventToast } from '../onvifEventToast';
 import { subscribePlayerEvent } from '../playerEventHub';
+import { noteRuleEvent } from '../recording/recordingControl';
 import { state } from '../state';
 import type { RuleEvent } from './rules';
 
@@ -20,6 +21,7 @@ subscribePlayerEvent('timestamp', (event) => {
 
 export function reportRule({ rule, detection }: RuleEvent): void {
   const player = state.getSelectedPlayer() as any;
+  noteRuleEvent(player);
   const isFresh = pictureTime !== null && pictureTime.player === player && performance.now() - pictureTime.heard < MAX_AGE_MS;
   const at = isFresh ? pictureTime!.at : new Date();
   const event = t('analysis.ruleEvent', { rule: rule.name });

@@ -5,6 +5,7 @@ import { getLocale, onLocaleChanged, t } from '../../../component/i18n/i18n';
 import type { MessageKey } from '../../../component/i18n/i18n';
 import { NativeHttp } from '../nativeHttp';
 import { OldHostError } from '../networkTest';
+import { subscribePlayerEvent } from '../playerEventHub';
 import { state } from '../state';
 import { CameraRecording, canRecord, isLive, type RecordingSettings } from './cameraRecording';
 import { FORMATS, type RecorderError } from './recorder';
@@ -21,7 +22,7 @@ const CLEAN_UP_MS = 60 * 60 * 1000;
 interface Session { player: any; recording: CameraRecording; http: NativeHttp; since: number; endCleanUp: () => void }
 
 let session: Session | null = null;
-let settings: RecordingSettings = { format: 'mp4', folder: '', minutes: 10, audio: false, schedule: null, keepDays: 0, keepGigabytes: 0 };
+let settings: RecordingSettings = { format: 'mp4', folder: '', minutes: 10, audio: false, schedule: null, eventSeconds: 0, keepDays: 0, keepGigabytes: 0 };
 /** Shown while nothing is recorded; a function, for another language. */
 let outcome: () => string = () => '';
 /** What was deleted. */
@@ -40,6 +41,7 @@ function render(): void {
   byId<HTMLButtonElement>('recording_start').disabled = isRecording;
   byId<HTMLButtonElement>('recording_stop').disabled = !isRecording;
   byId('recording_settings').toggleAttribute('disabled', isRecording);
+  byId('recording_events').hidden = !byId('recording_on_event').checked;
   byId('recording_times').hidden = !byId('recording_scheduled').checked;
   byId('recording_dash_hint').hidden = byId('recording_format').value !== 'dash';
   const line = byId('recording_state');
@@ -49,7 +51,7 @@ function render(): void {
     if (isWriting) text = t('recording.running', { time: timeText(recorder.seconds), size: megabytes(recorder.bytes), file: recorder.fileName });
     else if (!session.recording.isDue) text = nextText();
     else if (!isLive(player)) text = t('recording.liveOnly');
-    else if (isReceiving) text = t('recording.keyFrame');
+    else if (isReceiving) text = t(session.recording.isWaitingForEvent ? 'recording.eventWait' : 'recording.keyFrame');
     else if (player.readyState !== RTSPOverWebSocketPlayState.STOPPED && performance.now() - Math.max(heard, since) > UNSUPPORTED_MS) text = t('recording.unsupported');
     else text = t('recording.waiting');
     line.classList.toggle('is-recording', isWriting);
@@ -118,6 +120,17 @@ function readSchedule(): Schedule | null {
   return { from: byId('recording_from').value, to: byId('recording_to').value, days: dayInputs().filter(({ checked }) => checked).map(({ value }) => Number(value)) };
 }
 
+function readEventSeconds(): number {
+  const seconds = Math.min(600, Math.max(5, Math.round(Number(byId('recording_event_seconds').value)) || 30));
+  byId('recording_event_seconds').value = String(seconds);
+  return byId('recording_on_event').checked ? seconds : 0;
+}
+
+/** A rule of the video analysis was met, for the selected player. */
+export function noteRuleEvent(player: unknown): void {
+  if (session?.player === player) session?.recording.noteEvent();
+}
+
 /** Empty or not a number: no limit. */
 function readLimit(id: string): number {
   const value = Math.floor(Number(byId(id).value));
@@ -131,7 +144,7 @@ export function readRecordingSettings(): RecordingSettings | MessageKey {
   settings = {
     format: byId('recording_format').value === 'dash' ? 'dash' : 'mp4', folder: byId('recording_folder').value.trim(),
     minutes: Math.min(120, Math.max(1, Math.round(Number(byId('recording_minutes').value)) || 10)), audio: byId('recording_audio').checked,
-    schedule: readSchedule(), keepDays: readLimit('recording_keep_days'), keepGigabytes: readLimit('recording_keep_gigabytes'),
+    schedule: readSchedule(), eventSeconds: readEventSeconds(), keepDays: readLimit('recording_keep_days'), keepGigabytes: readLimit('recording_keep_gigabytes'),
   };
   byId('recording_minutes').value = String(settings.minutes);
   // The host says the same; here the message is clearer.
@@ -198,6 +211,7 @@ export function setupRecording(): void {
     settings.audio = stored?.audio === true;
     if (FORMATS.includes(stored?.format)) settings.format = stored.format;
     for (const key of ['keepDays', 'keepGigabytes'] as const) if (Number.isInteger(stored?.[key]) && stored[key] > 0) settings[key] = stored[key];
+    if (Number.isInteger(stored?.eventSeconds) && stored.eventSeconds >= 5) settings.eventSeconds = stored.eventSeconds;
     const { from, to, days } = stored?.schedule ?? {};
     if (isTime(from) && isTime(to) && Array.isArray(days)) settings.schedule = { from, to, days: days.filter((day) => [0, 1, 2, 3, 4, 5, 6].includes(day)) };
   } catch { /* storage blocked, or damaged */ }
@@ -212,6 +226,10 @@ export function setupRecording(): void {
   byId('recording_from').value = settings.schedule?.from ?? '18:00';
   byId('recording_to').value = settings.schedule?.to ?? '08:00';
   byId('recording_scheduled').addEventListener('change', render);
+  byId('recording_on_event').checked = settings.eventSeconds > 0;
+  byId('recording_event_seconds').value = String(settings.eventSeconds || 30);
+  byId('recording_on_event').addEventListener('change', render);
+  subscribePlayerEvent('meta', (event) => { if (session?.player === event.target) session?.recording.noteMetadata(event.detail?.xml); });
   renderDays();
   byId('recording_start').addEventListener('click', start);
   byId('recording_stop').addEventListener('click', () => void end());

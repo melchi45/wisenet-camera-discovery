@@ -541,4 +541,9 @@ export const zhTW: Record<MessageKey, string> = {
   'recording.noDay': '請至少選擇一天',
   'recording.deleted': '已刪除舊錄影: {count} · {size} MB',
   'recording.keepHint': '留空: 不刪除任何內容。否則在錄影開始時和每小時永久刪除舊錄影: 僅限此資料夾中自 1.5.19 版起在此處產生的錄影。',
+
+  'recording.onEvent': '僅在有事件時',
+  'recording.eventSeconds': '事件後的秒數:',
+  'recording.eventWait': '正在等待事件…',
+  'recording.eventHint': '事件是指符合 ⚙️ 設定中主題篩選的攝影機自身事件 (ONVIF)，以及影像分析中符合的規則。之前的 5 秒也會儲存。',
 };

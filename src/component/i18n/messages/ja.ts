@@ -541,4 +541,9 @@ export const ja: Record<MessageKey, string> = {
   'recording.noDay': '曜日を1つ以上選んでください',
   'recording.deleted': '古い録画を削除しました: {count} 件 · {size} MB',
   'recording.keepHint': '空欄: 何も削除しません。入力すると、録画の開始時と1時間ごとに古い録画を完全に削除します。対象は、バージョン 1.5.19 以降にここで作成された、このフォルダー内の録画だけです。',
+
+  'recording.onEvent': 'イベント発生時だけ',
+  'recording.eventSeconds': 'イベント後の秒数:',
+  'recording.eventWait': 'イベントを待っています…',
+  'recording.eventHint': 'イベントとは、⚙️ 設定のトピックフィルターに合うカメラ自身のイベント (ONVIF) と、映像分析で満たされたルールです。直前の5秒も保存します。',
 };

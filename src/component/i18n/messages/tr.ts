@@ -541,4 +541,9 @@ export const tr: Record<MessageKey, string> = {
   'recording.noDay': 'En az bir gün seçin',
   'recording.deleted': 'Silinen eski kayıtlar: {count} · {size} MB',
   'recording.keepHint': 'Boş: hiçbir şey silinmez. Aksi halde eski kayıtlar, kayıt başlarken ve her saat kalıcı olarak silinir: yalnızca bu klasörde olup 1.5.19 sürümünden beri burada yapılanlar.',
+
+  'recording.onEvent': 'Yalnızca olaylarda',
+  'recording.eventSeconds': 'Olaydan sonraki saniye:',
+  'recording.eventWait': 'Olay bekleniyor…',
+  'recording.eventHint': 'Olaylar, ⚙️ Ayarlar\'daki konu filtresine uyan kameranın kendi olayları (ONVIF) ve video analizinin gerçekleşen kurallarıdır. Önceki 5 saniye de kaydedilir.',
 };

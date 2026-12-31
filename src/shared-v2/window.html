@@ -730,6 +730,10 @@
                       <input type="checkbox" id="recording_scheduled">
                       <label for="recording_scheduled" data-i18n="recording.scheduled">Only at set times</label>
                     </div>
+                    <div class="field">
+                      <input type="checkbox" id="recording_on_event">
+                      <label for="recording_on_event" data-i18n="recording.onEvent">Only on events</label>
+                    </div>
                   </div>
                   <p class="analysis-hint" data-i18n="recording.keepHint">Empty: nothing is deleted. Otherwise old recordings are deleted for good, at the start of a recording and every hour: only those in this folder that were made here since version 1.5.19.</p>
                   <div id="recording_times" class="field-row" hidden>
@@ -738,6 +742,13 @@
                       <input type="time" id="recording_to" aria-label="End" data-i18n-aria-label="recording.to">
                     </div>
                     <div class="field" id="recording_days" role="group" aria-label="Days on which it begins" data-i18n-aria-label="recording.days"></div>
+                  </div>
+                  <div id="recording_events" hidden>
+                    <div class="field">
+                      <label for="recording_event_seconds" class="switch" data-i18n="recording.eventSeconds">Seconds after the event:</label>
+                      <input type="number" id="recording_event_seconds" min="5" max="600">
+                    </div>
+                    <p class="analysis-hint" data-i18n="recording.eventHint">Events are the camera's own (ONVIF) that fit the topic filter in ⚙️ Settings, and met rules of the video analysis. The 5 seconds before are saved too.</p>
                   </div>
                   </fieldset>
                   <div class="field-row">

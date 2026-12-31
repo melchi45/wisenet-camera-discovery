@@ -13,7 +13,7 @@ import { setupDialog, type DialogController } from './dialog';
 import { checkUserAccount, createEl } from './helpers';
 import { chosenCameras, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickFullProfile, pickTileProfile, rememberChoice, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
 import { setupTilePlayer } from './playerEvents';
-import { isRecordingView, recordTile, releaseTile, setupMultiViewRecording, stopRecordingView, wantsLargePicture } from './recording/multiViewRecording';
+import { isRecordingView, noteTileMetadata, recordTile, releaseTile, setupMultiViewRecording, stopRecordingView, wantsLargePicture } from './recording/multiViewRecording';
 import { savedAccounts } from './savedAccounts';
 import { loginToDevice } from './sunapiLogin';
 import { attachSunapiClient } from './playerSunapiClient';
@@ -183,6 +183,7 @@ class Tile {
           clearTimeout(this.timer);
           this.show('playing');
         },
+        meta: (event) => noteTileMetadata(this, event.detail?.xml),
         error: (event) => {
           if (run === this.run && isLoginRefused(event.detail?.error)) this.fail('multi.refused', event.detail.error);
         },

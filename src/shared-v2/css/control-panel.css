@@ -764,7 +764,12 @@
   width: 80px;
 }
 
+#recording_event_seconds {
+  width: 80px;
+}
+
 #recording_settings + .field-row,
+#recording_events,
 #recording_times {
   margin-top: 8px;
 }

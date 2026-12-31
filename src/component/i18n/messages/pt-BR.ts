@@ -541,4 +541,9 @@ export const ptBR: Record<MessageKey, string> = {
   'recording.noDay': 'Escolha pelo menos um dia',
   'recording.deleted': 'Gravações antigas excluídas: {count} · {size} MB',
   'recording.keepHint': 'Vazio: nada é excluído. Caso contrário, as gravações antigas são excluídas definitivamente, no início de uma gravação e a cada hora: somente as desta pasta feitas aqui desde a versão 1.5.19.',
+
+  'recording.onEvent': 'Somente em eventos',
+  'recording.eventSeconds': 'Segundos após o evento:',
+  'recording.eventWait': 'Aguardando um evento…',
+  'recording.eventHint': 'Os eventos são os da própria câmera (ONVIF) que correspondem ao filtro de tópicos em ⚙️ Configurações, e as regras atendidas da análise de vídeo. Os 5 segundos anteriores também são salvos.',
 };

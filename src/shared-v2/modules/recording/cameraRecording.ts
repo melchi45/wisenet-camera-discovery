@@ -2,6 +2,9 @@
 // player can be replaced meanwhile (multi-camera view, after a lost stream).
 
 import type { NativeHttp } from '../nativeHttp';
+import { getOnvifToastSettings } from '../../../component/settings-dashboard/settings-dashboard';
+import { describeOnvifEvent, matchesTopicFilter, parseOnvifEventNotifications } from '../onvifEvents';
+import { BeforeBuffer, EventWatch } from './eventWatch';
 import type { FileEnd } from './mp4Writer';
 import { fileNameOf, Recorder, type Format, type Storage } from './recorder';
 import type { MediaData } from './samples';
@@ -16,6 +19,8 @@ export interface RecordingSettings {
   audio: boolean;
   /** null: always. */
   schedule: Schedule | null;
+  /** Records only on events, until this many seconds after one; 0: always. */
+  eventSeconds: number;
   /** Old recordings are deleted; 0: no such limit. */
   keepDays: number;
   keepGigabytes: number;
@@ -86,16 +91,20 @@ export class CameraRecording {
   private isTaking = false;
   private readonly timer: number;
   private readonly schedule: Schedule | null;
+  private readonly watch: EventWatch | null;
+  private readonly before = new BeforeBuffer();
 
   /** `onTick`: about twice a second. `onError`: it ended by itself, see `recorder.failure`; stop() is still needed. */
-  constructor(http: NativeHttp, { format, folder, minutes, audio, schedule }: RecordingSettings, onTick: () => void, onError: () => void) {
+  constructor(http: NativeHttp, { format, folder, minutes, audio, schedule, eventSeconds }: RecordingSettings, onTick: () => void, onError: () => void) {
     this.schedule = schedule;
+    this.watch = eventSeconds > 0 ? new EventWatch(eventSeconds * 1000) : null;
     this.recorder = new Recorder((format === 'dash' ? folderStorageIn : storageIn)(http, folder), {
       format, withAudio: audio, minutesPerFile: minutes,
       nameOf: () => fileNameOf(String(this.player?.hostname ?? ''), String(this.player?.channel ?? '1'), new Date()),
     }, onError);
     this.timer = window.setInterval(() => {
-      if (this.isTaking && !(this.isReceiving && this.isDue)) this.pause();
+      if (this.isTaking && !(this.isReceiving && this.isDue && !this.isWaitingForEvent)) this.pause();
+      if (!this.isReceiving) this.before.clear();
       onTick();
     }, TICK_MS);
   }
@@ -103,6 +112,24 @@ export class CameraRecording {
   /** Now is one of the times at which it records. */
   get isDue(): boolean {
     return this.schedule === null || isDue(this.schedule, new Date());
+  }
+
+  get isWaitingForEvent(): boolean {
+    return this.watch !== null && !this.watch.isActive(performance.now());
+  }
+
+  /** A rule of the video analysis was met. */
+  noteEvent(): void {
+    this.watch?.note(performance.now());
+  }
+
+  /** The camera's metadata. Its events count when the topic filter of the settings lets them pass. */
+  noteMetadata(xml: unknown): void {
+    if (this.watch === null || typeof xml !== 'string') return;
+    const { topicFilter } = getOnvifToastSettings();
+    for (const notification of parseOnvifEventNotifications(xml)) {
+      if (matchesTopicFilter(topicFilter, notification, describeOnvifEvent(notification).label)) this.watch.noteOnvif(notification, performance.now());
+    }
   }
 
   get isReceiving(): boolean {
@@ -118,13 +145,23 @@ export class CameraRecording {
     this.detach();
     this.player = player;
     player.mediaCallback = (media: MediaData): void => {
-      if (media.type !== 'init') {
-        if (!isLive(player) || !this.isDue) return;
-        if (media.type === 'video') {
-          this.heard = performance.now();
-          this.isTaking = true;
-        }
+      if (media.type === 'init') {
+        if (!this.recorder.isKnownInit(media.data)) this.before.clear();
+        this.recorder.take(media);
+        return;
       }
+      if (!isLive(player) || !this.isDue) {
+        this.before.clear();
+        return;
+      }
+      if (media.type === 'video') this.heard = performance.now();
+      if (this.isWaitingForEvent) {
+        if (this.isTaking) this.pause();
+        this.before.add(media);
+        return;
+      }
+      this.before.take().forEach(this.recorder.take);
+      if (media.type === 'video') this.isTaking = true;
       this.recorder.take(media);
     };
   }
@@ -133,6 +170,7 @@ export class CameraRecording {
   detach(): void {
     if (this.player === null) return;
     this.player.mediaCallback = null;
+    this.before.clear();
     this.pause();
     this.player = null;
     this.heard = -Infinity;

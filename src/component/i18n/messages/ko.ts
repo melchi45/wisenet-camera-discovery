@@ -543,4 +543,9 @@ export const ko: Record<MessageKey, string> = {
   'recording.noDay': '요일을 하나 이상 선택하세요',
   'recording.deleted': '오래된 녹화 삭제: {count}개 · {size} MB',
   'recording.keepHint': '비워 두면 아무것도 지우지 않습니다. 값을 넣으면 녹화를 시작할 때와 한 시간마다 오래된 녹화를 완전히 지웁니다. 버전 1.5.19부터 여기서 만든, 이 폴더의 녹화만 지웁니다.',
+
+  'recording.onEvent': '이벤트가 있을 때만',
+  'recording.eventSeconds': '이벤트 후 초:',
+  'recording.eventWait': '이벤트를 기다리는 중…',
+  'recording.eventHint': '이벤트는 ⚙️ 설정의 토픽 필터에 맞는 카메라 자체 이벤트(ONVIF)와, 영상 분석에서 충족된 규칙입니다. 직전 5초도 함께 저장합니다.',
 };

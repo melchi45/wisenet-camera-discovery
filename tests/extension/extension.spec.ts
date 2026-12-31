@@ -895,6 +895,36 @@ test('TC-EXT-16: recording goes to files through the native host', async () => {
   expect(kept).toMatchObject({ keepDays: 30, keepGigabytes: 0, schedule: { from: clock(inTwoHours), days: [1, 2, 3, 4, 5, 6, 0] } });
   await page.locator('#recording_scheduled').uncheck();
 
+  // Only on events: 5 s from before a motion event, while it lasts, and the set seconds after it.
+  const events = path.join(path.dirname(folder), 'events');
+  await page.locator('#recording_folder').fill(events);
+  await page.locator('#recording_on_event').check();
+  await page.locator('#recording_event_seconds').fill('5');
+  const motion = (value: string, operation = 'Changed') => page.evaluate(([state, op]) => {
+    (document.querySelector('rtsp-over-websocket') as any).dispatch('meta', { xml: `<tt:MetadataStream xmlns:tt="t" xmlns:wsnt="w" xmlns:tns1="n"><tt:Event><wsnt:NotificationMessage><wsnt:Topic>tns1:VideoSource/MotionAlarm</wsnt:Topic>
+      <wsnt:Message><tt:Message UtcTime="2026-12-31T00:00:00Z" PropertyOperation="${op}"><tt:Source><tt:SimpleItem Name="Source" Value="V1"/></tt:Source><tt:Data><tt:SimpleItem Name="State" Value="${state}"/></tt:Data></tt:Message></wsnt:Message>
+      </wsnt:NotificationMessage></tt:Event></tt:MetadataStream>` });
+  }, [value, operation]);
+  await page.locator('#recording_start').click();
+  await motion('true', 'Initialized');
+  await feed(0, 10);
+  await expect(stateLine).toHaveText('Waiting for an event…');
+  expect(fs.existsSync(events)).toBe(false);
+  await motion('true');
+  await feed(10, 2);
+  await expect(stateLine).toContainText(/^00:00:0[78] · /);
+  await motion('false');
+  await feed(12, 1);
+  await expect(stateLine).toContainText(/^00:00:0[89] · /);
+  await page.waitForTimeout(5200);
+  await feed(13, 1);
+  await expect(stateLine).toHaveText('Waiting for an event…');
+  await page.locator('#recording_stop').click();
+  await expect(stateLine).toHaveText(/^Saved files: 1 · /);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-recording')!).eventSeconds)).toBe(5);
+  await page.locator('#recording_on_event').uncheck();
+  await page.locator('#recording_folder').fill(later);
+
   // Clean-up through the host: a recording that is older than the limit goes, the user's own file stays.
   const old = path.join(later, fs.readdirSync(later)[0]);
   const own = path.join(later, 'own.mp4');

@@ -588,6 +588,12 @@ export const en = {
   'recording.noDay': 'Choose at least one day',
   'recording.deleted': 'Old recordings deleted: {count} · {size} MB',
   'recording.keepHint': 'Empty: nothing is deleted. Otherwise old recordings are deleted for good, at the start of a recording and every hour: only those in this folder that were made here since version 1.5.19.',
+
+  // Recording on events (docs/recording/ FR-9)
+  'recording.onEvent': 'Only on events',
+  'recording.eventSeconds': 'Seconds after the event:',
+  'recording.eventWait': 'Waiting for an event…',
+  'recording.eventHint': 'Events are the camera\'s own (ONVIF) that fit the topic filter in ⚙️ Settings, and met rules of the video analysis. The 5 seconds before are saved too.',
 } as const;
 
 export type MessageKey = keyof typeof en;
