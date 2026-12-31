@@ -83,4 +83,4 @@ each have a host process of their own while they record (`NativeHttp`), which en
 
 ## Not verified
 
-Real cameras, hours of recording, Windows drives and network folders. Whether the browser slows the video of a minimized window enough to lose pictures.
+Sound of real cameras, several cameras at once, hours of recording, and network folders ([TC.md](TC.md) has what was tried with real cameras). Whether the browser slows the video of a minimized window enough to lose pictures.
