@@ -281,20 +281,13 @@ Undecided: whether phase 4 is wanted, since the PC then works as a recorder; and
 
 ### F42. Layout buttons for the channel grid
 
-Requested by the owner. While **Several channels** plays, buttons at the video pane on the left (above or below the picture) choose how the
-channels are arranged. Today the grid is always 2×2, four channels on a page (SRS FR-5.5); only one channel can be enlarged. Plan:
+Requested by the owner. **Done, v1.5.17**: while **Several channels** plays, 1×1, 2×2 and 3×3 in the bar below the video choose how many channels
+are on a page (SRS FR-5.5 v3.57). The selected channel stays, channels that stay on the page play on, and the choice is remembered.
 
-- The buttons go into the grid's own bar, `#channel_grid_bar`, which is already below the video in `#stage`, beside Previous, Next and
-  Enlarge. Not inside `#video-panel`: its size is locked to the video.
-- Layouts to start with: 1×1, 2×2 and 3×3. Candidates after that: 1×2, 2×1, and one large channel with small ones beside it.
-- The layout sets the number of channels on a page, so Previous and Next follow it. The selected channel stays on the page and selected.
-- Channels that stay on the page play on: their players are not moved in the document, because a moved player stops. Only the streams of
-  added or removed channels open or close.
-- The choice is remembered in the browser. A layout with more places than the camera has channels is not offered.
+Decided while building: the buttons are below the video, where the bar is; 1×1 stays apart from Enlarge, which keeps the other streams; nine
+streams at most, and no 3×3 in a window up to 600px wide or for a camera with four channels or fewer.
 
-Undecided: above or below the video (below is proposed, as the bar is there); which layouts beyond the first three; whether 1×1 replaces
-Enlarge; the most streams at once (four were measured in the grid, nine only in the 3×3 view of F5); and narrow windows, where the 3×3
-view of F5 falls back to four. Needs an update of SRS FR-5.5, DESIGN and TC in `docs/window-ui/` first.
+Not done: 1×2, 2×1, and one large channel with small ones beside it. Nine channels were not tried with a real camera.
 
 ## Maintenance
 

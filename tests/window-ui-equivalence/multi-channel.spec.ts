@@ -248,6 +248,87 @@ test('TC-126: another password ends the grid and is used', async ({ page }) => {
   await expect(page.locator('#connection_status')).toHaveAttribute('data-phase', 'connected', { timeout: 15000 });
 });
 
+const layout = (page: Page, size: number) => page.locator(`label[for="channel_grid_layout_${size}"]`);
+
+test('TC-126: 1×1, 2×2 and 3×3; what stays on the page plays on', async ({ page }) => {
+  const { errors } = await connect(page, 10);
+  await openGrid(page);
+  await expect(page.locator('#channel_grid_layout_4')).toBeChecked();
+  await tile(page, 3).click();
+  let count = (await calls(page)).length;
+
+  // Nine: only the five others start.
+  await layout(page, 9).click();
+  await expect(playing(page)).toHaveCount(9);
+  expect((await callsSince(page, count)).sort((a, b) => a[0] - b[0])).toEqual([5, 6, 7, 8, 9].map((n) => [n, 'play', `small${n - 1}`]));
+  await expect(tile(page, 3)).toHaveClass(/is-selected/);
+  await expect(page.locator('#player_list')).toHaveValue('rtsp-over-websocket4');
+  await expect(page.locator('#channel_grid_count')).toHaveText('Channels 1–9 of 10');
+  const boxOf = async (n: number) => (await tile(page, n).boundingBox())!;
+  expect((await boxOf(9)).y).toBeGreaterThan((await boxOf(6)).y);
+  expect((await boxOf(6)).y).toBe((await boxOf(4)).y);
+  const panel = (await page.locator('#video-panel').boundingBox())!;
+  expect((await boxOf(9)).y + (await boxOf(9)).height).toBeLessThanOrEqual(panel.y + panel.height + 1);
+  const ids = await page.locator('.channel-tile-player').evaluateAll((players) => players.map(({ id }) => id));
+  expect(new Set(ids).size).toBe(9);
+
+  // One: the selected channel with its large picture; the others stop.
+  await tile(page, 7).click();
+  count = (await calls(page)).length;
+  await layout(page, 1).click();
+  await expect(page.locator('.channel-tile')).toHaveCount(1);
+  await expect.poll(async () => (await calls(page)).pop()).toEqual([7, 'play', 'big6']);
+  expect((await callsSince(page, count)).filter(([, call]) => call === 'stop')).toHaveLength(9);
+  await expect(page.locator('#profile')).toHaveValue('big6');
+  await expect(page.locator('#channel_grid_enlarge')).toBeHidden();
+  await expect(page.locator('#channel_grid_count')).toHaveText('Channels 7 of 10');
+  await expect(playing(page)).toHaveCount(1);
+  await tile(page, 7).dblclick();
+  await expect(page.locator('#channel_grid')).not.toHaveClass(/is-enlarged/);
+  await page.locator('#channel_grid_next').click();
+  await expect(page.locator('#channel')).toHaveValue('8');
+  await expect.poll(async () => (await calls(page)).pop()).toEqual([8, 'play', 'big7']);
+
+  // Four again: the page with channel 8, in the order of the channels.
+  await layout(page, 4).click();
+  await expect(playing(page)).toHaveCount(4);
+  await expect(page.locator('#channel_grid_count')).toHaveText('Channels 5–8 of 10');
+  await expect(page.locator('#profile')).toHaveValue('small7');
+  expect((await boxOf(5)).x).toBeLessThan((await boxOf(6)).x);
+  expect((await boxOf(7)).y).toBeGreaterThan((await boxOf(5)).y);
+  expect(await page.locator('#player_list option').count()).toBe(4);
+
+  // Remembered.
+  await layout(page, 9).click();
+  await page.locator('#multi_channels').click();
+  await openGrid(page, 9);
+  expect(errors).toEqual([]);
+});
+
+test('TC-126: 3×3 only where it shows more; sound and Enlarge across a change', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wisenet-channel-grid-layout', '9'));
+  const { errors } = await connect(page, 4);
+  await openGrid(page);
+  await expect(layout(page, 9)).toBeHidden();
+  await expect(page.locator('#channel_grid_layout_4')).toBeChecked();
+  await page.locator('#control_tab_audio_button').click();
+  await tile(page, 2).click();
+  await page.locator('#unmute').click();
+  await page.locator('#channel_grid_enlarge').click();
+  await expect.poll(async () => (await calls(page)).pop()).toEqual([2, 'play', 'big1']);
+  const heard = () => page.locator('#rtsp-over-websocket3').evaluate((player: any) => player.ismute === false);
+  await expect.poll(heard).toBe(true);
+  const count = (await calls(page)).length;
+  await layout(page, 1).click(); // the large picture already plays
+  await expect(page.locator('.channel-tile')).toHaveCount(1);
+  expect((await callsSince(page, count)).filter(([channel]) => channel === 2)).toEqual([]);
+  await layout(page, 4).click();
+  await expect(playing(page)).toHaveCount(4);
+  await expect(tile(page, 1)).toBeVisible();
+  await expect.poll(heard).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('TC-126: no button for a camera with one channel', async ({ page }) => {
   await connect(page, 1);
   await expect(page.locator('#multi_channels')).toBeHidden();

@@ -198,6 +198,7 @@
 | 3.54 | 2026-12-31 | Youngho Kim | Tools tab: `#analysis_control`, video analysis (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md). |
 | 3.55 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_control`, recording (extension only), specified in [`docs/recording/`](../recording/SRS.md). |
 | 3.56 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_format` and `#recording_dash_hint`, MPEG-DASH ([`docs/recording/`](../recording/SRS.md) FR-5). |
+| 3.57 | 2026-12-31 | Youngho Kim | FR-5.5: layouts 1×1, 2×2 and 3×3 in the bar of the channel grid (ROADMAP F42). |
 
 ## Conventions
 
@@ -792,9 +793,15 @@
   - Number of channels: `attributes.cgi`'s `System/Limit/MaxChannel`, also when the answer is kept as XML text; without it the
     number of video sources. At most 64. Device Type Camera only: an NVR's Live URL has no profile, so four channels would be four
     full streams (ROADMAP F16).
-  - **Four on a page**, starting with the page of the current channel. `#channel_grid_previous` / `#channel_grid_next` close the
-    streams of one page and open those of the other.
-  - Each channel has its own player (`rtsp-over-websocket2` to `5`, by its place on the page) and plays the small profile of
+  - **One, four or nine on a page** (v3.57), chosen with `#channel_grid_layout` in the bar below the video: 1×1, 2×2 (at first) and 3×3. The
+    choice is remembered (localStorage `wisenet-channel-grid-layout`). 3×3 is offered only for more than four channels and in a window
+    wider than 600px; without it, 2×2 shows and the choice is kept. A page with fewer channels uses fewer columns.
+  - A change of the layout shows the page that has the selected channel, which stays selected. Channels that stay on the page play on; only
+    the streams of the others start or stop. **1×1** plays the large picture, as Enlarge does, and has no Enlarge: the streams of the other
+    channels are closed, whereas Enlarge keeps them for a quick return.
+  - It starts with the page of the current channel. `#channel_grid_previous` / `#channel_grid_next` close the streams of one page and open
+    those of the other.
+  - Each channel has its own player (`rtsp-over-websocket2` to `10`; a channel that stays on the page keeps its own) and plays the small profile of
     FR-2.18. The page's own player (`rtsp-over-websocket1`) stops and is hidden.
   - **One channel is selected**, marked with a border: by a click, by `#channel` or by `#player_list`. It is the page's selected
     player, so every control is about it: profile, Capture, audio, Talk, the right-click menu, time readout, status, ONVIF popups and

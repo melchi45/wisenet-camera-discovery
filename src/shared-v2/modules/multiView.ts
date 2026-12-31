@@ -3,8 +3,16 @@
 
 /** 2x2. */
 export const TILE_COUNT = 4;
-/** 3x3, multi-camera view only. */
+/** 3x3. */
 export const LARGE_TILE_COUNT = 9;
+
+/** How many channels the grid can show at once: 1x1, 2x2, and 3x3 where it shows
+ *  more than 2x2. `narrow`: nine would be too small there. */
+export const gridLayouts = (channels: number, narrow: boolean): number[] =>
+  [1, TILE_COUNT, ...(channels > TILE_COUNT && !narrow ? [LARGE_TILE_COUNT] : [])];
+
+/** Columns for the tiles of a page, which can be fewer than the layout has. */
+export const gridColumns = (tiles: number): number => Math.max(1, Math.ceil(Math.sqrt(tiles)));
 
 /** The start of the page that has `index` on it. */
 export function pageStart(index: number, perPage: number): number {
