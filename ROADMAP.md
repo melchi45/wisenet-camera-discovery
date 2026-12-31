@@ -26,11 +26,12 @@ unusable does not wait.
 | **3. Seeing the state of a site** ✅ v1.5.22 | Read only, nothing is changed on a device | F13 status dashboard; F16 channels of a recorder, Live; F25 bandwidth per stream; F14 clock and sync type (since v1.5.0) | Not tried with real devices, F16 not with a real recorder |
 | **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ merged, its confirmation is for the others too; F23 video settings ✅ merged; F21 wizard; F18 backup and restore ✅ merged for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
-| **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs | Decisions of the owner; a certificate for D1 |
-| **7. Running a site** | Keeping many cameras right, day by day | F43 compatibility check, first, as its results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
+| **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
+| **7. Running a site** | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
 | **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse | Nothing to build them; recordings of real cameras to judge F49 and F50 |
+| **9. Better video analysis** (now, by the owner's wish of 2027-01-01) | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras; F62 the analysis server; F63 unusual behavior | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
 
-The numbers of the stages are not an order any more: 7 and 8 need no device to be built, so they can come before 5 and 6, and while stage 4
+The numbers of the stages are not an order any more: 7 to 9 need no device to be built, so they can come before 5 and 6, and while stage 4
 waits for a test camera.
 
 Without a stage, until it is decided whether they are wanted: F35 (desktop app) and F41 phase 4 (recording with the window closed). Both make the PC program into something else.
@@ -276,6 +277,7 @@ and design: [docs/video-analysis/SRS.md](docs/video-analysis/SRS.md), [docs/vide
 - Done, v1.5.16: phase 2, zones and lines with rules, told in the event history and as popups.
 - Done, v1.5.21: phase 4, the cameras of the multi-camera view take turns.
 - Open: 3 the camera's own boxes (needs a camera with AI analytics); and a check on real cameras.
+- Finding more, and a choice of models: F57 and F58.
 
 ### F41. Recording to MP4 or MPEG-DASH
 
@@ -368,6 +370,101 @@ Undecided: which standard's limits, and lens distortion.
 ### F55. Time-lapse
 
 A snapshot at set intervals, for days or months, and a short video of them. For building sites. Undecided: with the window closed, and how the video is made (WebCodecs).
+
+### F56. Update to a new version
+
+Requested by the owner. Nothing tells today that there is a new release. For an extension that was loaded unpacked, in Chrome and Edge:
+
+1. **Tell**: ask GitHub for the latest release at most once a day, can be switched off; show the version, what is new and the download link. Works without the native host.
+2. **Update with a button**: an extension can't write its own files, so the native host downloads the zip for this system, checks it, keeps the old folder, replaces the files, and the page calls `chrome.runtime.reload()`.
+   If something fails, the old folder comes back. Only on a click, and not while something records.
+3. With a store listing (D2) the browser updates the extension by itself; then only the native host is left.
+
+- **Tried on 2027-01-01** with a small extension in Chromium 159 on Linux: after its files were replaced, `reload()` gave the new version and kept the ID. **Developer mode must be on**: without it the browser switched
+  the extension off. Between replacing and reloading, new files run with the old manifest, so the two must follow each other at once. Not tried in Edge or on Windows.
+- **Check**: GitHub tells a SHA-256 of each file, which finds a damaged download but not a stolen account. So phase 2 needs a signature: the owner makes the key and keeps it as a secret of the repository; the host has the public part.
+- On Windows a running `wisenet-udp-host.exe` can't be overwritten; it has to be renamed first, or replaced by a second process.
+
+Undecided: phase 2 before or after a store listing.
+
+### F57. Find more in crowded and distant pictures
+
+Requested by the owner: with many people or vehicles little is found. **Cause**: the whole picture is made 416 pixels wide for the smallest model, so what is small in it is gone. Measured on 2027-01-01, on one thread
+of a cloud PC with ONNX Runtime for Python, confidence 50%: a photo of a motorway (1068×580), and nine pictures of a street in one (2304×1728), in which the same model finds 67 when each is analyzed alone.
+
+| | Motorway | Street | Time |
+|---|---|---|---|
+| YOLOX-Nano, whole picture (**now**) | 3 | 12 | 0.03 s |
+| the same, confidence 30% | 6 | 19 | 0.03 s |
+| YOLOX-Tiny, whole picture | 5 | 8 | 0.07 s |
+| YOLOX-S 640, whole picture | 12 | 24 | 0.24 s |
+| **Nano, in 2×2 overlapping parts** | 11 | 48 | 0.09 to 0.16 s |
+| Nano, in 3×2 parts | 15 | 62 | 0.13 to 0.17 s |
+| Tiny, in 2×2 parts | 15 | 54 | 0.3 s |
+| S, in 2×2 parts | 18 | 65 | 1.1 to 1.2 s |
+
+**So parts help more than a larger model.** On the motorway the boxes of 2×2 with Nano and with S were looked at: all are on vehicles. The numbers are counts, not an accuracy; in the browser it is slower.
+
+1. **Parts**: 2×2 or 3×2 with overlap and the whole picture for what is large; boxes of the same object in two parts become one. As many parts as the PC can do within FR-5, and only where something moves or a zone is.
+2. **Following in crowds**: weak boxes (30%) continue an object that is already known, but begin none; positions are predicted. Fewer lost and doubled people in *enters*, *stays* and *crosses*.
+3. **Graphics card**: F59.
+4. A test set of the owner's cameras, to measure instead of guess.
+
+People who hide each other stay hard: this helps for small ones first. Undecided: how much load is allowed (half of a core today), and the view of several cameras, which shares one model.
+
+### F58. Choice of the analysis model
+
+Requested by the owner. In the settings: **Fast** (YOLOX-Nano, now), **Balanced** and **Accurate**, with the measured time per picture on this PC and a warning when it is too slow; back to Fast when a model can't run.
+
+- Candidates, with licences that fit (Apache-2.0): YOLOX-Tiny (20 MB), YOLOX-S (36 MB), and RF-DETR Nano or Small with a graphics card. Not Ultralytics YOLO (AGPL-3.0). By F57's numbers Tiny alone gains little, so parts come first.
+- Models differ in input and output, so each needs its own reader next to `detections.ts`; the rest of the analysis stays.
+- **Undecided**: how a model gets to the PC. In the zip each one makes it larger for everybody; downloaded on a click it breaks "nothing is downloaded" (video-analysis FR-6) and needs a checksum; a file chosen by the user works
+  without internet. And whether own models of the user are allowed.
+
+### F59. Video analysis on the graphics card
+
+Requested by the owner, with CUDA as a setting: **Automatic, Graphics card, Processor**, and which one is used now with its time per picture.
+
+- **In the browser: WebGPU.** An extension can't call CUDA itself, but WebGPU uses the same NVIDIA card, also AMD and Intel ones, on Windows without installing anything. Falls back to the processor. First step.
+- **Through the native host: CUDA.** The npm package `onnxruntime-node` has CUDA ready-made for **Linux x64 only** (CUDA 12); on Windows it has DirectML and WebGPU. CUDA on Windows needs a build of its own, or the analysis server
+  (F62), which has instructions for it. Pictures would go to the host over native messaging. Second step, only if WebGPU turns out too slow.
+- A cloud PC has no graphics card, so speed is to be measured on the owner's PC; here only that it starts, falls back and finds the same.
+
+### F60. The same person on several cameras
+
+Requested by the owner: is someone on camera B the one who was on camera A? **Possible, as a likeness and not as an identity**: a second small model makes a list of numbers from the clothes and shape of each person, and
+similar ones are suggested with a percentage. `loitering_tracking` (F62) does this with OSNet.
+
+- It fails with other clothes, uniforms, poor light and views from above, and is worse on cameras that it was not trained for. So it **suggests, and a person decides**; never an automatic rule.
+- **This changes video-analysis FR-2**, which rules out comparing people between cameras. Off at first; no faces and no names; numbers are kept in memory for at most an hour and never leave the PC; a text says that a notice, consent or a
+  legal ground can be needed (in Korea the Personal Information Protection Act). Faces stay ruled out: they are biometric data.
+
+Undecided: the model's licence and training data, which must allow this use; needs F59 for several cameras.
+
+### F61. Results of the video analysis for AI apps
+
+Requested by the owner: hand the results to an AI app over MCP while it runs. **Possible**: the MCP server and its events exist (F37, F39).
+
+- A tool `get_analysis`: what is seen now per camera, as counts and boxes with the time, and the last met rules; and an event when a rule is met. Text only, no pictures; those keep their own switch (snapshots, FR-12.16).
+- Off at first, as the other results for AI apps. The page hands the numbers to the native host about once a second. An AI app asks or gets events; it is not a video stream.
+- Only while the window analyzes.
+
+### F62. Connect to the analysis server (`loitering_tracking`)
+
+The owner's server ([loitering_tracking](https://github.com/melchi45/loitering_tracking), MIT) already analyzes RTSP streams with CUDA, follows people with ByteTrack, tells loitering, compares people between cameras and has an MCP server
+of its own. The extension could hand it the cameras that it found, and show its boxes and alerts at the video and in the event history. **For CUDA on Windows and analysis with the window closed this is the shorter way.**
+Undecided: how the two know each other (address, token), and which one owns zones. Its YOLOv8 models are AGPL-3.0 and are not copied into this extension.
+
+### F63. Unusual behavior, with models from `NN_Analysis`
+
+The owner's [NN_Analysis](https://github.com/melchi45/NN_Analysis) is an engine that trains perceptrons and language models in C++ (with CUDA). It has no image layers, so it **can't find people in pictures**, but it can learn from what the analysis
+found:
+
+- **Unusual counts**: a small network learns how many people and vehicles are normal at each hour of the week, and tells what is not.
+- **Ways of walking**: from the points of a track: passes, waits, wanders, runs. Needs labelled tracks.
+- **Order of events**: its small GPT on codes such as "Gate enters, 14:00", to tell sequences that never came before.
+
+Trained there, a file of weights here; such small networks need no ONNX Runtime. First needed: the kept results of F49 as training data. Undecided: the file format, and whether simple statistics do the first one as well.
 
 ## Maintenance
 
