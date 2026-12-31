@@ -484,8 +484,8 @@
   - What the player's connection received: video, sound, metadata and RTSP (`statistics` with `type: 'recv'`, player 1.1.27). So it is more than the bitrate of the profile.
   - The mean of the last 10 seconds, because a key frame makes one second far larger. In kbps or Mbps (1 Mbps = 1,000,000 bits).
   - Empty before the first second and after the stream ended. The page's own player has it in its statistics panel.
-- **FR-2.23** (v3.69): **Channels of a recorder.** A row whose name is that of a Wisenet recorder (`XRN-`, `PRN-`, `QRN-`, `SRN-`, `HRX-`, `SRD-`, `TRM-` and a number; the
-  discovery does not tell what a device is) has a button that opens a line with its channels below it.
+- **FR-2.23** (v3.69): **Channels of a recorder.** A device that says in the discovery that it is a recorder (`nModelType` 3), or whose name is that of a Wisenet one (`XRN-`, `PRN-`,
+  `QRN-`, `SRN-`, `HRX-`, `SRD-`, `TRM-` and a number; for saved devices and short answers), has a button that opens a line with its channels below it.
   - Read when it is opened, with one login: the saved account, else the connection card's. `attributes.cgi` tells the number, `media.cgi` `videosource` the names.
     A refused login is not repeated by itself; opened again after closing, the recorder is asked again. Without an account nothing is asked.
   - A click on a channel selects the row, sets Device Type NVR and the channel, connects and plays it Live. In the Star Topology the channels of an opened recorder hang on it.

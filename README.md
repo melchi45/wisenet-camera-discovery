@@ -271,7 +271,7 @@ Stage 3 of the [release stages](ROADMAP.md#release-stages), seeing the state of 
 
 - **Device status** (ROADMAP F13, [PR #186](https://github.com/melchi45/wisenet-camera-discovery/pull/186), extension only): a dialog that reads storage, recording setup and clock of all listed devices with a saved account every few minutes and shows the ones with a problem first, with the time since when.
 - **Bandwidth per stream** (ROADMAP F25, [PR #187](https://github.com/melchi45/wisenet-camera-discovery/pull/187)): behind the name of each camera in the multi-camera view and of each channel in the channel grid, and for all together. It counts what really arrives, with sound and metadata. With `@melchi45/rtsp-over-websocket` 1.1.27.
-- **Channels of a recorder** (ROADMAP F16, [PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)): a row of an NVR (XRN, PRN, QRN, …) opens to its channels, and a click plays one Live. **Play** now also works with Device Type NVR. Not tested with a real recorder yet.
+- **Channels of a recorder** (ROADMAP F16, [PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)): the row of an NVR opens to its channels, and a click plays one Live. **Play** now also works with Device Type NVR. Not tested with a real recorder yet.
 - **Fix:** a channel typed before **Connect** was shown as channel 1 afterwards, while the typed one played ([PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)).
 
 ### v1.5.21 (2026-12-31)

@@ -14,9 +14,13 @@ type Row = string[];
 export interface Channel { number: number; name: string }
 type Reading = { state: 'reading' } | { state: 'failed'; key: MessageKey } | { state: 'ok'; channels: Channel[] };
 
-/** Discovery does not tell what a device is, so its name has to: Wisenet's
- *  recorders are XRN-, PRN-, QRN-, SRN-, HRX-, SRD- and TRM- models. */
-export const isRecorder = (name: unknown): boolean => /^(?:[A-Z]R[ND]|HRX|TRM)-\d/i.test(String(name ?? '').trim());
+/** `DEVICE_TYPE.RECORDER` of src/sunapi/protocol.ts. */
+const RECORDER = 3;
+
+/** `type`: what the device told in the discovery, if it did. Else its name has to
+ *  do, as for a saved device: Wisenet's recorders are XRN-, PRN-, QRN-, SRN-,
+ *  HRX-, SRD- and TRM- models. */
+export const isRecorder = (type: unknown, name: unknown): boolean => type === RECORDER || /^(?:[A-Z]R[ND]|HRX|TRM)-\d/i.test(String(name ?? '').trim());
 
 /** `sources`: of `media.cgi` `videosource`, from 0. A recorder may name fewer than it has. */
 export function channelsOf(attributes: unknown, sources: unknown): Channel[] {

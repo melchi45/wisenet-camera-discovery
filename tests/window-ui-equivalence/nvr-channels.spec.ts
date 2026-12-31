@@ -113,3 +113,16 @@ test('TC-141: recordings of a recorder do not play, and the page says so', async
   await play('LIVE');
   expect((await played(page)).length).toBe(1);
 });
+
+test('TC-141: a recorder is known by the type that it tells, whatever its name', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => [['Shop', 3], ['Door', 0], ['Speaker', 5], ['Old', undefined]].forEach(([chDeviceName, modelType], i) => (window as any).socket.displayResult({
+    chDeviceName, modelType, chIP: `10.0.0.${i + 20}`, chMac: `AA:BB:CC:00:01:0${i}`, httpType: 0, nHttpPort: 80, nHttpsPort: 443, DDNSURL: '',
+  })));
+  await expect(row(page, 'Shop').locator('.row-channels')).toBeVisible();
+  await expect(page.locator('.row-channels')).toHaveCount(3); // and the two by name
+  await row(page, 'Shop').locator('td').nth(1).click();
+  await expect(page.locator('#device_type')).toHaveValue('nvr');
+  await row(page, 'Door').locator('td').nth(1).click();
+  await expect(page.locator('#device_type')).toHaveValue('camera');
+});
