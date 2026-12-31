@@ -146,6 +146,8 @@ export abstract class SampleWriter<Piece> {
   protected readonly tracks: Track[];
   /** The player's time that is 0 in the file; null before the first key frame. */
   protected origin: number | null = null;
+  /** The first picture's own offset. It is shown at 0, so all pictures get theirs without it. */
+  private firstOffset = 0;
 
   constructor(init: Uint8Array, withAudio: boolean, created: Date) {
     const { ftyp, mvhd, tracks } = readTracks(init);
@@ -181,14 +183,18 @@ export abstract class SampleWriter<Piece> {
     const track = this.tracks.find(({ id }) => id === (media.type === 'video' ? VIDEO : AUDIO));
     if (track === undefined || (this.origin === null && media.type === 'audio')) return [];
     const pieces: Piece[] = [];
-    let time = media.decodeTime - (this.origin ?? 0);
+    // Sound that was placed by the presentation clock moves with the pictures; from a player that let
+    // the clocks drift apart (before 1.1.26) it was placed by the decode clock.
+    const moved = media.type === 'audio' && Math.abs(this.firstOffset) <= media.timescale / 2 ? this.firstOffset : 0;
+    let time = media.decodeTime - (this.origin ?? 0) - moved;
     for (const sample of media.samples) {
       const start = time;
       time += sample.duration;
       if (this.origin === null) {
         if (!sample.isKeyFrame) continue;
         this.origin = start;
-        this.append(track, sample, 0);
+        this.firstOffset = sample.compositionTimeOffset;
+        this.append(track, this.shown(sample), 0);
         time = sample.duration;
         continue;
       }
@@ -197,9 +203,13 @@ export abstract class SampleWriter<Piece> {
       const at = Math.max(start, track.nextTime);
       this.stretch(track, at);
       if (media.type === 'video' && track.waiting.length > 0 && this.isEnd(sample, (at - track.waiting[0].time) / track.timescale)) pieces.push(...this.flush());
-      this.append(track, sample, at);
+      this.append(track, media.type === 'video' ? this.shown(sample) : sample, at);
     }
     return pieces;
+  }
+
+  private shown(sample: MediaSample): MediaSample {
+    return this.firstOffset === 0 ? sample : { ...sample, compositionTimeOffset: sample.compositionTimeOffset - this.firstOffset };
   }
 
   /** After a gap: the sample before lasts until `time`. */

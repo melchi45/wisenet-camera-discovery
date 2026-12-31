@@ -1,6 +1,6 @@
 'use strict';
 
-// docs/recording/TC.md REC-1 to REC-10 (src/shared-v2/modules/recording/, native-host/recordingFiles.ts).
+// docs/recording/TC.md REC-1 to REC-11 (src/shared-v2/modules/recording/, native-host/recordingFiles.ts).
 
 require('./temp-home'); // the list of made recordings
 const test = require('node:test');
@@ -146,6 +146,24 @@ function play(recorder, start, count) {
   return all;
 }
 const countOf = ({ bytes }) => samplesInFinalTable(Uint8Array.from(bytes), boxesOf(find(Uint8Array.from(bytes), 'moov')).find(({ name }) => name === 'trak').content).samples.length;
+
+test('REC-11: the first picture is shown at 0, however long the video played before', () => {
+  const played = (firstOffset) => {
+    const writer = new Mp4Writer(INIT, true, new Date());
+    const offsets = [0, 30, -20, 200, -200, 10].map((offset) => offset + firstOffset);
+    const pieces = [writer.head, ...writer.add(video(30000000, ...offsets.map((offset, i) => sample(i === 0, 400, offset))))];
+    for (let i = 0; i < 3; i++) pieces.push(...writer.add(audio(30001000 + i * 640, sample(true, 640))));
+    const end = writer.finish();
+    const file = joinAll([...pieces, end.append]);
+    const sounds = samplesInPieces(file, 2).map(({ time }) => time);
+    file.set(end.patch, end.offset);
+    const [first] = boxesOf(find(file, 'moov')).filter(({ name }) => name === 'trak');
+    return { offsets: tableOf(find(samplesInFinalTable(file, first.content).stbl, 'ctts'), 2).map(([, offset]) => offset | 0), sounds };
+  };
+  assert.deepStrictEqual(played(0), { offsets: [0, 30, -20, 200, -200, 10], sounds: [1000, 1640, 2280] });
+  assert.deepStrictEqual(played(900), { offsets: [0, 30, -20, 200, -200, 10], sounds: [100, 740, 1380] }); // the sound moves with the picture
+  assert.deepStrictEqual(played(357000), { offsets: [0, 30, -20, 200, -200, 10], sounds: [1000, 1640, 2280] }); // player before 1.1.26
+});
 
 test('REC-2: files end at a key frame, and at a break of the video', async () => {
   const errors = [];
