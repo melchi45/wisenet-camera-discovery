@@ -273,6 +273,7 @@ Run `install-host` again after updating.
   10 minutes. A file plays up to the last second after a power cut. Sound is off at first; old files are not deleted. With `@melchi45/rtsp-over-websocket` 1.1.24, which hands out the video for it. [Details](docs/recording/SRS.md).
 - **Recording as MPEG-DASH** (ROADMAP F41, [PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)): the same button, with **Format** set to MPEG-DASH. Each recording is a folder with `manifest.mpd`, for playing from a web server with a player such as
   dash.js. To watch on the PC, keep MP4.
+- **1×1, 2×2 and 3×3 for the channels of one camera** (ROADMAP F42, [PR #167](https://github.com/melchi45/wisenet-camera-discovery/pull/167)): while **Several channels** plays, buttons below the video choose how many channels show at once. What stays on the page plays on.
 
 ### v1.5.16 (2026-12-31)
 
@@ -535,7 +536,7 @@ Run `install-host` again after updating.
 
 | Version | Date | Highlights |
 |---|---|---|
-| v1.5.17 | 2026-12-31 | **Recording to MP4** of the live video ([PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163)), or MPEG-DASH ([PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)). Details above |
+| v1.5.17 | 2026-12-31 | **Recording to MP4** of the live video ([PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163)), or MPEG-DASH ([PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)); 1×1, 2×2 and 3×3 for the channels of one camera ([PR #167](https://github.com/melchi45/wisenet-camera-discovery/pull/167)). Details above |
 | v1.5.16 | 2026-12-31 | **Zones and lines in the video analysis**: enters, stays, too many, crosses ([PR #162](https://github.com/melchi45/wisenet-camera-discovery/pull/162)). Details above |
 | v1.5.15 | 2026-12-31 | **Video analysis**: boxes and counts of people and vehicles in the video that plays (PR #161). Cameras of other vendors (ONVIF) are in the discovery list, with a badge; nothing signs in to them (PR #159). Details above |
 | v1.5.14 | 2026-12-31 | **Search IP range** finds possible cameras in networks that the automatic search does not reach, up to 65536 addresses (PR #157). Details above |
@@ -641,7 +642,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F39](ROADMAP.md#f39-tell-ai-apps-about-changed-cameras) | Feature | Integration | AI apps learn over MCP which cameras were added, disappeared or changed | Serial number and firmware need a login | 🔶 Tool `list_changes` and MCP events done, v1.5.4 ([PR #113](https://github.com/melchi45/wisenet-camera-discovery/pull/113)); changes from while nothing was watching, v1.5.6 ([PR #128](https://github.com/melchi45/wisenet-camera-discovery/pull/128)); desktop notification, v1.5.6 ([PR #129](https://github.com/melchi45/wisenet-camera-discovery/pull/129)); rest proposed |
 | [F40](ROADMAP.md#f40-video-analysis) | Feature | Monitoring | Video analysis on the PC: people, vehicles, zones, lines, rules ([requirements](docs/video-analysis/SRS.md), [design](docs/video-analysis/DESIGN.md)) | A camera with AI analytics for phase 3 | 🔶 Boxes and counts (v1.5.15), zones and rules (v1.5.16, [PR #162](https://github.com/melchi45/wisenet-camera-discovery/pull/162)) done ([PR #161](https://github.com/melchi45/wisenet-camera-discovery/pull/161)) |
 | [F41](ROADMAP.md#f41-recording-to-mp4-or-mpeg-dash) | Feature | Monitoring | Recording video and audio of chosen cameras to a folder, as MP4 or MPEG-DASH ([requirements](docs/recording/SRS.md)) | Recording with the window closed | 🔶 MP4 ([PR #163](https://github.com/melchi45/wisenet-camera-discovery/pull/163)) and MPEG-DASH ([PR #166](https://github.com/melchi45/wisenet-camera-discovery/pull/166)) of the live video done, v1.5.17 |
-| [F42](ROADMAP.md#f42-layout-buttons-for-the-channel-grid) | Feature | Monitoring | Layout buttons at the video while Several channels plays: 1×1, 2×2, 3×3 and others | Above or below the video; which layouts; most streams at once | Proposed |
+| [F42](ROADMAP.md#f42-layout-buttons-for-the-channel-grid) | Feature | Monitoring | Layout buttons at the video while Several channels plays: 1×1, 2×2, 3×3 | 1×2, 2×1, one large with small ones | ✅ Done, v1.5.17 ([PR #167](https://github.com/melchi45/wisenet-camera-discovery/pull/167)); nine channels not tried with a real camera |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69), [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |

@@ -1,5 +1,5 @@
 // Channel grid -- SRS FR-5.5 (ROADMAP F38): the channels of the connected
-// camera at once in #video-panel, four on a page, Live only.
+// camera at once in #video-panel, one, four or nine on a page, Live only.
 //
 // Each channel has its own <rtsp-over-websocket>. Selecting one makes it the
 // page's selected player (state.selectedPlayerId), so every control works on it
@@ -20,7 +20,10 @@ import { getConnectionPhase, subscribeConnectionPhase, syncStreamIndicator } fro
 import { applyChannelCapabilities } from './device';
 import { setChannelGridLayout } from './dynamicLayout';
 import { createEl } from './helpers';
-import { channelCount, isLoginRefused, LoginTurns, pickFullProfile, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS, type StreamProfile } from './multiView';
+import {
+  channelCount, gridColumns, gridLayouts, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickFullProfile, pickTileProfile, TILE_COUNT, TILE_TIMEOUT_MS,
+  type StreamProfile,
+} from './multiView';
 import { registerPlayer } from './playerEvents';
 import { subscribePlayerEvent } from './playerEventHub';
 import { state } from './state';
@@ -34,6 +37,9 @@ declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: any;
 
 const OPEN_KEY = 'wisenet-channel-grid';
+const LAYOUT_KEY = 'wisenet-channel-grid-layout';
+/** As the multi-camera view. */
+const narrow = window.matchMedia('(max-width: 600px)');
 /** How long a stream may take to stop before it starts with another profile. */
 const STOP_TIMEOUT_MS = 5000;
 /** Chosen by the user on the page's own player: a new player starts with them. */
@@ -52,10 +58,14 @@ let selected: Tile | null = null;
 let enlarged: Tile | null = null;
 /** Index in `channels` of the first tile. */
 let first = 0;
+/** The layout that the user chose, and the one in use: this camera or window may not offer it. */
+let wantedLayout = TILE_COUNT;
+let perPage = TILE_COUNT;
 let turns = new LoginTurns();
 /** The player that gets the sound with its next picture. */
 let soundFor: any = null;
 let scopeSwitch: SwitchController;
+let layoutSwitch: SwitchController;
 
 const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const mainPlayer = (): any => document.getElementById(mainPlayerId);
@@ -88,7 +98,7 @@ class Tile {
   /** Raised by every start and stop: an answer to an older one is dropped. */
   private run = 0;
 
-  /** `slot`: 2 to 5, for the player's id; 1 is the page's own player. */
+  /** `slot`: 2 to 10, for the player's id; 1 is the page's own player. */
   constructor(readonly channel: Channel, readonly slot: number) {
     const main = mainPlayer();
     const { player } = this;
@@ -97,7 +107,7 @@ class Tile {
       channel: String(channel.number), username: main.username, password: main.password, https: String(main.https === true),
       width: '100%', height: '100%',
     }).forEach(([name, value]) => player.setAttribute(name, value));
-    setProfile(player, channel.small);
+    setProfile(player, profileFor(channel));
     registerPlayer(player);
     COPIED_SETTINGS.forEach((name) => {
       if (main[name] !== undefined && main[name] !== null) player[name] = main[name];
@@ -342,6 +352,9 @@ function unmute(player: any): void {
   } catch { /* a stream without audio */ }
 }
 
+/** Alone on its page, a channel shows its large picture, as when it is enlarged. */
+const profileFor = (channel: Channel): string => (perPage === 1 ? channel.full : channel.small);
+
 function select(tile: Tile): void {
   if (tile === selected || !tiles.includes(tile)) return;
   const sound = selected !== null && silence(selected.player);
@@ -355,7 +368,7 @@ function select(tile: Tile): void {
 
 /** `tile` fills the panel with its large picture; null: all of them again. */
 function setEnlarged(tile: Tile | null): void {
-  if (tile === enlarged) return;
+  if (tile === enlarged || perPage === 1) return;
   const before = enlarged;
   enlarged = tile;
   before?.useProfile(before.channel.small);
@@ -376,11 +389,12 @@ function setEnlarged(tile: Tile | null): void {
 
 function render(): void {
   const grid = byId('channel_grid');
-  const single = enlarged !== null || tiles.length === 1;
-  grid.dataset.tiles = String(tiles.length);
+  const columns = gridColumns(tiles.length);
+  const shape = enlarged !== null ? 1 : columns / Math.ceil(tiles.length / columns);
+  grid.style.setProperty('--grid-columns', String(columns));
   grid.classList.toggle('is-enlarged', enlarged !== null);
   // As .video's: split-layout.css fits the grid into the panel with it.
-  grid.style.setProperty('--video-aspect', String((!single && tiles.length === 2 ? 32 : 16) / 9));
+  grid.style.setProperty('--video-aspect', String((shape * 16) / 9));
   tiles.forEach((tile) => {
     tile.element.classList.toggle('is-selected', tile === selected);
     tile.element.classList.toggle('is-enlarged', tile === enlarged);
@@ -388,7 +402,8 @@ function render(): void {
   const from = first + 1;
   const last = first + tiles.length;
   byId('channel_grid_count').textContent = t('grid.count', { channels: from === last ? from : `${from}–${last}`, total: channels.length });
-  byId('channel_grid_pages').hidden = channels.length <= TILE_COUNT;
+  byId('channel_grid_pages').hidden = channels.length <= perPage;
+  byId('channel_grid_enlarge').hidden = perPage === 1;
   byId<HTMLButtonElement>('channel_grid_previous').disabled = first === 0;
   byId<HTMLButtonElement>('channel_grid_next').disabled = last >= channels.length;
   translateElement(byId('channel_grid_enlarge'), enlarged === null ? 'grid.enlarge' : 'grid.shrink');
@@ -427,23 +442,58 @@ export function gridTransport(command: Command, button = false): boolean {
 
 /** Shows the page with `channel`, which gets selected. */
 function showPage(channel: number): void {
-  const page = Math.floor((channel - 1) / TILE_COUNT) * TILE_COUNT;
-  if (selected === null || page !== first) {
-    const sound = selected !== null && silence(selected.player);
-    const before = tiles;
-    first = page;
-    enlarged = null;
-    tiles = channels.slice(first, first + TILE_COUNT).map((entry, index) => new Tile(entry, index + 2));
-    selected = null; // the old player goes away
-    before.forEach((tile) => tile.dispose());
-    byId('channel_grid').replaceChildren(...tiles.map((tile) => tile.element));
-    byId('player_list').replaceChildren(...tiles.map((tile) => createEl('option', { value: tile.player.id, text: tile.player.id })));
+  const page = pageStart(channel - 1, perPage);
+  if (selected === null || page !== first) fillPage(page, channel);
+  else select(tiles.find((tile) => tile.channel.number === channel)!);
+}
+
+/** A channel that stays on the page plays on; only the others start or stop. */
+function fillPage(page: number, channel: number): void {
+  const shown = channels.slice(page, page + perPage);
+  const before = tiles;
+  const kept = before.filter((tile) => shown.includes(tile.channel));
+  const staysSelected = selected !== null && selected.channel.number === channel && kept.includes(selected);
+  const sound = !staysSelected && selected !== null && silence(selected.player);
+  if (!staysSelected) selected = null; // that player may go away
+  enlarged = null;
+  first = page;
+  const slots = Array.from({ length: LARGE_TILE_COUNT }, (_, index) => index + 2).filter((slot) => !kept.some((tile) => tile.slot === slot));
+  tiles = shown.map((entry) => kept.find((tile) => tile.channel === entry) ?? new Tile(entry, slots.shift()!));
+  before.filter((tile) => !kept.includes(tile)).forEach((tile) => tile.dispose());
+  kept.forEach((tile) => tile.useProfile(profileFor(tile.channel)));
+  tiles.forEach((tile, index) => { tile.element.style.order = String(index); }); // never moved: it would stop
+  const added = tiles.filter((tile) => !kept.includes(tile));
+  byId('channel_grid').append(...added.map((tile) => tile.element));
+  byId('player_list').replaceChildren(...tiles.map((tile) => createEl('option', { value: tile.player.id, text: tile.player.id })));
+  if (staysSelected) {
+    showPlayer(selected!.player.id);
+    render();
+  } else {
     select(tiles.find((tile) => tile.channel.number === channel)!);
-    tiles.forEach((tile) => tile.play());
-    if (sound) soundFor = selected!.player;
-    return;
   }
-  select(tiles.find((tile) => tile.channel.number === channel)!);
+  added.forEach((tile) => tile.play());
+  if (sound) {
+    if (kept.includes(selected!)) giveSound(selected!.player);
+    else soundFor = selected!.player;
+  }
+}
+
+function offerLayouts(): void {
+  const offered = gridLayouts(channels.length, narrow.matches);
+  perPage = offered.includes(wantedLayout) ? wantedLayout : TILE_COUNT;
+  byId('channel_grid_layout').querySelectorAll('input').forEach((radio) => {
+    radio.disabled = !offered.includes(Number(radio.value));
+    byId('channel_grid_layout').querySelector<HTMLElement>(`label[for="${radio.id}"]`)!.hidden = radio.disabled;
+  });
+  layoutSwitch.setValue(String(perPage));
+}
+
+/** The selected channel stays on the page. */
+function applyLayout(): void {
+  if (selected === null) return;
+  const before = perPage;
+  offerLayouts();
+  if (perPage !== before) fillPage(pageStart(selected.channel.number - 1, perPage), selected.channel.number);
 }
 
 function openChannelGrid(): void {
@@ -460,6 +510,7 @@ function openChannelGrid(): void {
   main.player = null; // built for its channel and profile of now
   turns = new LoginTurns();
   first = 0;
+  offerLayouts();
   scopeSwitch.setValue('selected');
   setVisible(true);
   showPage(Math.min(Math.max(1, Number(main.channel) || 1), channels.length));
@@ -551,8 +602,8 @@ export function setupChannelGrid(): void {
   };
   subscribeConnectionPhase(renderButton);
   document.querySelectorAll('input[name="play_type"]').forEach((radio) => radio.addEventListener('change', renderButton));
-  byId('channel_grid_previous').addEventListener('click', () => showPage(first + 1 - TILE_COUNT));
-  byId('channel_grid_next').addEventListener('click', () => showPage(first + 1 + TILE_COUNT));
+  byId('channel_grid_previous').addEventListener('click', () => showPage(first + 1 - perPage));
+  byId('channel_grid_next').addEventListener('click', () => showPage(first + 1 + perPage));
   byId('channel_grid_enlarge').addEventListener('click', () => setEnlarged(enlarged === null ? selected : null));
   scopeSwitch = mountSwitch({
     containerId: 'channel_grid_scope',
@@ -560,6 +611,21 @@ export function setupChannelGrid(): void {
     options: [{ value: 'selected', label: t('grid.scopeSelected') }, { value: 'all', label: t('grid.scopeAll') }],
     onChange: renderTransport,
   });
+  try {
+    const stored = Number(localStorage.getItem(LAYOUT_KEY));
+    if ([1, TILE_COUNT, LARGE_TILE_COUNT].includes(stored)) wantedLayout = stored;
+  } catch { /* storage blocked */ }
+  layoutSwitch = mountSwitch({
+    containerId: 'channel_grid_layout',
+    variant: 'segmented',
+    options: [{ value: '1', label: '1×1' }, { value: '4', label: '2×2' }, { value: '9', label: '3×3' }],
+    onChange: (value) => {
+      wantedLayout = Number(value);
+      try { localStorage.setItem(LAYOUT_KEY, value); } catch { /* storage blocked */ }
+      applyLayout();
+    },
+  });
+  narrow.addEventListener('change', applyLayout);
   document.addEventListener('keydown', onKeyDown);
 
   const tileOf = (event: any): Tile | undefined => tiles.find((tile) => tile.player === event?.target);

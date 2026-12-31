@@ -98,3 +98,9 @@ test('chosen cameras', () => {
   assert.deepStrictEqual(rememberChoice(['a', 'b', 'c'], ['b'], new Set(['a', 'x'])), ['x', 'b']); // x is not listed now
   assert.deepStrictEqual(rememberChoice(['a', 'b'], ['a', 'b'], new Set(['a', 'x'])), ['x']); // all is no choice
 });
+
+test('layouts of the channel grid', () => {
+  const { gridLayouts, gridColumns } = mod.exports;
+  assert.deepStrictEqual([gridLayouts(4, false), gridLayouts(5, false), gridLayouts(5, true)], [[1, 4], [1, 4, 9], [1, 4]]);
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7, 9].map(gridColumns), [1, 2, 2, 2, 3, 3, 3, 3]);
+});
