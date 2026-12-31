@@ -700,6 +700,7 @@
                 </div>
                 <!-- docs/recording/, extension only (modules/recording/). -->
                 <div id="recording_control" hidden>
+                  <fieldset id="recording_settings">
                   <div class="field-row">
                     <div class="field">
                       <label for="recording_folder" class="switch" data-i18n="recording.folder">Recording folder:</label>
@@ -718,12 +719,36 @@
                       <label for="recording_audio" data-i18n="recording.audio">With sound</label>
                     </div>
                     <div class="field">
+                      <label for="recording_keep_days" class="switch" data-i18n="recording.keepDays">Delete after days:</label>
+                      <input type="number" id="recording_keep_days" min="1" placeholder="–">
+                    </div>
+                    <div class="field">
+                      <label for="recording_keep_gigabytes" class="switch" data-i18n="recording.keepGigabytes">Keep at most GB:</label>
+                      <input type="number" id="recording_keep_gigabytes" min="1" placeholder="–">
+                    </div>
+                    <div class="field">
+                      <input type="checkbox" id="recording_scheduled">
+                      <label for="recording_scheduled" data-i18n="recording.scheduled">Only at set times</label>
+                    </div>
+                  </div>
+                  <p class="analysis-hint" data-i18n="recording.keepHint">Empty: nothing is deleted. Otherwise old recordings are deleted for good, at the start of a recording and every hour: only those in this folder that were made here since version 1.5.19.</p>
+                  <div id="recording_times" class="field-row" hidden>
+                    <div class="field">
+                      <input type="time" id="recording_from" aria-label="Start" data-i18n-aria-label="recording.from"> –
+                      <input type="time" id="recording_to" aria-label="End" data-i18n-aria-label="recording.to">
+                    </div>
+                    <div class="field" id="recording_days" role="group" aria-label="Days on which it begins" data-i18n-aria-label="recording.days"></div>
+                  </div>
+                  </fieldset>
+                  <div class="field-row">
+                    <div class="field">
                       <button type="button" id="recording_start" data-i18n="recording.start">Record</button>
                       <button type="button" id="recording_stop" data-i18n="player.stop" disabled>Stop</button>
                     </div>
                   </div>
                   <p id="recording_dash_hint" class="analysis-hint" data-i18n="recording.dashHint" hidden>MPEG-DASH makes a folder with many small files and manifest.mpd, for playing from a web server. To watch on this PC, choose MP4.</p>
                   <div id="recording_state" class="analysis-state"></div>
+                  <div id="recording_cleaned" class="analysis-hint" role="status"></div>
                   <p class="analysis-hint" data-i18n="recording.hint">Saves the live video that plays as MP4 files, just as the camera sends it. Sound is off at first: the law can forbid recording it.</p>
                 </div>
                 <!-- docs/video-analysis/, extension only (modules/analysis/). -->

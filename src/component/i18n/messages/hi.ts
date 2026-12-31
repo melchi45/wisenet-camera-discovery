@@ -530,4 +530,15 @@ export const hi: Record<MessageKey, string> = {
   'multi.recording': '{total} में से {count} रिकॉर्ड हो रहे हैं · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'की-फ़्रेम की प्रतीक्षा…',
+
+  'recording.keepDays': 'इतने दिनों बाद हटाएँ:',
+  'recording.keepGigabytes': 'अधिकतम रखें (GB):',
+  'recording.scheduled': 'केवल तय समय पर',
+  'recording.from': 'आरंभ',
+  'recording.to': 'समाप्ति',
+  'recording.days': 'जिन दिनों यह शुरू होता है',
+  'recording.next': 'अगली रिकॉर्डिंग: {time}',
+  'recording.noDay': 'कम से कम एक दिन चुनें',
+  'recording.deleted': 'पुरानी रिकॉर्डिंग हटाई गईं: {count} · {size} MB',
+  'recording.keepHint': 'खाली: कुछ नहीं हटाया जाता। अन्यथा पुरानी रिकॉर्डिंग, रिकॉर्डिंग की शुरुआत में और हर घंटे, हमेशा के लिए हटाई जाती हैं: केवल इस फ़ोल्डर की वे जो संस्करण 1.5.19 से यहाँ बनीं।',
 };

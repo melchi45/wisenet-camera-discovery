@@ -530,4 +530,15 @@ export const cs: Record<MessageKey, string> = {
   'multi.recording': 'Nahrává se {count} z {total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'Čeká se na klíčový snímek…',
+
+  'recording.keepDays': 'Smazat po dnech:',
+  'recording.keepGigabytes': 'Ponechat nejvýše GB:',
+  'recording.scheduled': 'Jen v nastavených časech',
+  'recording.from': 'Začátek',
+  'recording.to': 'Konec',
+  'recording.days': 'Dny, kdy začíná',
+  'recording.next': 'Další nahrávání: {time}',
+  'recording.noDay': 'Vyberte aspoň jeden den',
+  'recording.deleted': 'Smazané staré nahrávky: {count} · {size} MB',
+  'recording.keepHint': 'Prázdné: nic se nemaže. Jinak se staré nahrávky mažou natrvalo, na začátku nahrávání a každou hodinu: jen ty v této složce, které zde vznikly od verze 1.5.19.',
 };

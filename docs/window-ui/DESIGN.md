@@ -202,6 +202,7 @@
 | 2.85 | 2026-12-31 | Youngho Kim | SRS.md v3.57 (FR-5.5): `fillPage()`, `offerLayouts()` and `applyLayout()` in `channelGrid.ts`; `gridLayouts()` and `gridColumns()` in `multiView.ts`. |
 | 2.86 | 2026-12-31 | Youngho Kim | SRS.md v3.58: `multiViewDialog.ts` hands its tiles to `recording/multiViewRecording.ts`; `#multi_view_changes` is a fieldset, so one attribute locks it. |
 | 2.87 | 2026-12-31 | Youngho Kim | SRS.md v3.59: `lastTestCallState` in `sipCall.ts` is null until the connected device has reported one. |
+| 2.88 | 2026-12-31 | Youngho Kim | SRS.md v3.60: `#recording_settings` is a fieldset, locked while it records; `#recording_days` is filled from the browser's day names. |
 
 ## `src/shared-v2/` module structure
 

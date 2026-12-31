@@ -845,3 +845,11 @@ ROADMAP F41, [docs/recording/](../recording/DESIGN.md) FR-6, TC-EXT-17.
 
 - The retry was first set only when a stream failed **during** the recording; a camera that had failed before Record was pressed was never tried. `start()` now calls `retry()`.
 - Closing the view while it recorded skipped the unlock, so the buttons stayed disabled the next time. `closed()` calls `lock(false)` itself.
+
+## Recording: old files are deleted by a list, not by their names (2026-12-31)
+
+ROADMAP F41, [docs/recording/](../recording/DESIGN.md) FR-8, REC-8.
+
+- A name like `192.168.0.10_ch1_…mp4` proves nothing: the user may have put a copy there. The host therefore notes path, device and file number (`dev:ino`) of what it makes.
+- The list is one file a day that is only appended to. Two host processes can record at once (Tools tab, multi-camera view), and a rewritten list would lose entries.
+- The test ages files with `utimes` and moves `now`: the time in the list counts too.

@@ -4,7 +4,7 @@
 import { onLocaleChanged, t, translateElement } from '../../../component/i18n/i18n';
 import { NativeHttp } from '../nativeHttp';
 import { CameraRecording, canRecord } from './cameraRecording';
-import { megabytes, offerRecordingFolder, readRecordingSettings, reasonOf, timeText } from './recordingControl';
+import { megabytes, nextText, offerRecordingFolder, readRecordingSettings, reasonOf, startCleanUp, timeText } from './recordingControl';
 
 declare var IS_EXTENSION: boolean;
 
@@ -27,7 +27,7 @@ interface View {
   lock(locked: boolean): void;
 }
 
-interface Session { http: NativeHttp; folder: string; since: number; recordings: Map<RecordedTile, CameraRecording>; isLarge: boolean }
+interface Session { http: NativeHttp; folder: string; since: number; recordings: Map<RecordedTile, CameraRecording>; isLarge: boolean; endCleanUp: () => void }
 
 let view: View;
 let session: Session | null = null;
@@ -52,13 +52,14 @@ function render(): void {
     let receiving = 0;
     let bytes = 0;
     let trouble = '';
+    const isWaiting = [...recordings.values()].every(({ isDue }) => !isDue);
     recordings.forEach(({ recorder, isRecording }, { element, name }) => {
       element.classList.toggle('is-recording', isRecording);
       if (isRecording) receiving++;
       bytes += recorder.bytes;
       if (recorder.failure !== null) trouble ||= ` · ${name}: ${reasonOf(recorder.failure)}`;
     });
-    text = t('multi.recording', { count: receiving, total: recordings.size, time: timeText((performance.now() - since) / 1000), size: megabytes(bytes), folder }) + trouble;
+    text = isWaiting ? nextText() + trouble : t('multi.recording', { count: receiving, total: recordings.size, time: timeText((performance.now() - since) / 1000), size: megabytes(bytes), folder }) + trouble;
   }
   const line = byId('multi_view_record_state');
   if (line.textContent !== text) line.textContent = text;
@@ -86,14 +87,14 @@ async function start(): Promise<void> {
     return;
   }
   const settings = readRecordingSettings();
-  if (settings === null) {
-    outcome = () => t('recording.folderMissing');
+  if (typeof settings === 'string') {
+    outcome = () => t(settings);
     render();
     return;
   }
   const http = new NativeHttp(); // one process for all of them, for as long as the recording
   const recordings = new Map<RecordedTile, CameraRecording>();
-  session = { http, folder: settings.folder, since: performance.now(), recordings, isLarge: byId('multi_view_record_large').checked };
+  session = { http, folder: settings.folder, since: performance.now(), recordings, isLarge: byId('multi_view_record_large').checked, endCleanUp: startCleanUp(http, settings) };
   tiles.forEach((tile) => recordings.set(tile, new CameraRecording(http, settings, render, () => {
     // The others go on, unless it was the last one.
     if ([...recordings.values()].every(({ recorder }) => recorder.failure !== null)) void stopRecordingView();
@@ -113,8 +114,9 @@ async function start(): Promise<void> {
 /** `isClosing`: the tiles go away, so their streams do not start again. */
 export async function stopRecordingView(isClosing = false): Promise<void> {
   if (session === null) return;
-  const { http, recordings, isLarge } = session;
+  const { http, recordings, isLarge, endCleanUp } = session;
   session = null;
+  endCleanUp();
   isBusy = true;
   recordings.forEach((_, { element }) => element.classList.remove('is-recording'));
   const written = Promise.all([...recordings.values()].map((recording) => recording.stop()));

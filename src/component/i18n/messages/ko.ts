@@ -532,4 +532,15 @@ export const ko: Record<MessageKey, string> = {
   'multi.recording': '녹화 중 {count}/{total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': '키 프레임을 기다리는 중…',
+
+  'recording.keepDays': '삭제까지 일수:',
+  'recording.keepGigabytes': '최대 보관 용량(GB):',
+  'recording.scheduled': '정한 시간에만',
+  'recording.from': '시작',
+  'recording.to': '끝',
+  'recording.days': '시작하는 요일',
+  'recording.next': '다음 녹화: {time}',
+  'recording.noDay': '요일을 하나 이상 선택하세요',
+  'recording.deleted': '오래된 녹화 삭제: {count}개 · {size} MB',
+  'recording.keepHint': '비워 두면 아무것도 지우지 않습니다. 값을 넣으면 녹화를 시작할 때와 한 시간마다 오래된 녹화를 완전히 지웁니다. 버전 1.5.19부터 여기서 만든, 이 폴더의 녹화만 지웁니다.',
 };

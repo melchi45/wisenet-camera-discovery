@@ -274,7 +274,7 @@ Requested by the owner. Settings per camera that can be reached, and video and a
 Done, v1.5.17: phase 1, MP4 of the live video that plays, with a Record button ([docs/recording/](docs/recording/SRS.md)). Old files are not deleted yet.
 Phase 2, MPEG-DASH, with the same button.
 
-Done, v1.5.18: of phase 3, several cameras: **Record** in the multi-camera view. Schedule and clean-up are open.
+Done, v1.5.18: of phase 3, several cameras: **Record** in the multi-camera view. v1.5.19: set times, and deleting old recordings after days or by size, off at first.
 
 Phases: 1. MP4 of the camera that plays, with a Record button. 2. MPEG-DASH. 3. Several cameras, schedule and clean-up, with the window open.
 4. With the window closed: the native host connects by itself with the saved account (F11). 5. Start on an event or a rule of F40.

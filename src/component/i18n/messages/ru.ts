@@ -530,4 +530,15 @@ export const ru: Record<MessageKey, string> = {
   'multi.recording': 'Запись {count} из {total} · {time} · {size} МБ · {folder}',
 
   'recording.keyFrame': 'Ожидание ключевого кадра…',
+
+  'recording.keepDays': 'Удалять через (дней):',
+  'recording.keepGigabytes': 'Хранить не более (ГБ):',
+  'recording.scheduled': 'Только в заданное время',
+  'recording.from': 'Начало',
+  'recording.to': 'Конец',
+  'recording.days': 'Дни начала',
+  'recording.next': 'Следующая запись: {time}',
+  'recording.noDay': 'Выберите хотя бы один день',
+  'recording.deleted': 'Удалено старых записей: {count} · {size} МБ',
+  'recording.keepHint': 'Пусто: ничего не удаляется. Иначе старые записи удаляются навсегда, в начале записи и каждый час: только те в этой папке, что созданы здесь начиная с версии 1.5.19.',
 };

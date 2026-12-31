@@ -142,6 +142,7 @@
 | 3.09 | 2026-12-31 | Youngho Kim | TC-126: the layouts of the channel grid (FR-5.5, SRS v3.57). |
 | 3.10 | 2026-12-31 | Youngho Kim | Record in the multi-camera view: TC-EXT-17, see [`docs/recording/TC.md`](../recording/TC.md). |
 | 3.11 | 2026-12-31 | Youngho Kim | Added TC-137 (FR-8.7, issue #170). |
+| 3.12 | 2026-12-31 | Youngho Kim | Set times and deleting old recordings: see [`docs/recording/TC.md`](../recording/TC.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 

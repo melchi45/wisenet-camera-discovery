@@ -576,6 +576,18 @@ export const en = {
 
   // Recording: no file has begun yet (issue #169)
   'recording.keyFrame': 'Waiting for a key frame…',
+
+  // Recording: set times, and deleting old ones (docs/recording/ FR-7, FR-8)
+  'recording.keepDays': 'Delete after days:',
+  'recording.keepGigabytes': 'Keep at most GB:',
+  'recording.scheduled': 'Only at set times',
+  'recording.from': 'Start',
+  'recording.to': 'End',
+  'recording.days': 'Days on which it begins',
+  'recording.next': 'Next recording: {time}',
+  'recording.noDay': 'Choose at least one day',
+  'recording.deleted': 'Old recordings deleted: {count} · {size} MB',
+  'recording.keepHint': 'Empty: nothing is deleted. Otherwise old recordings are deleted for good, at the start of a recording and every hour: only those in this folder that were made here since version 1.5.19.',
 } as const;
 
 export type MessageKey = keyof typeof en;

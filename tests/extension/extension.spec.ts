@@ -859,6 +859,60 @@ test('TC-EXT-16: recording goes to files through the native host', async () => {
   await page.locator('#recording_format').selectOption('mp4');
   await page.locator('#recording_folder').fill(folder);
 
+  // Only at set times: nothing is saved before, and a file begins when the time comes. Settings survive a new window.
+  const later = path.join(path.dirname(folder), 'later');
+  await page.locator('#recording_folder').fill(later);
+  await expect(page.locator('#recording_times')).toBeHidden();
+  await page.locator('#recording_scheduled').check();
+  await expect(page.locator('#recording_days input:checked')).toHaveCount(7);
+  await expect(page.locator('#recording_days label').first()).toHaveText('Mon');
+  const inTwoHours = new Date(Date.now() + 2 * 3600000);
+  const clock = (time: Date) => time.toTimeString().slice(0, 5);
+  await page.locator('#recording_from').fill(clock(inTwoHours));
+  await page.locator('#recording_to').fill(clock(new Date(inTwoHours.getTime() + 3600000)));
+  await page.locator('#recording_keep_days').fill('30');
+  for (const box of await page.locator('#recording_days input').all()) await box.uncheck();
+  await page.locator('#recording_start').click();
+  await expect(stateLine).toHaveText('Choose at least one day');
+  for (const box of await page.locator('#recording_days input').all()) await box.check();
+  await page.locator('#recording_start').click();
+  await expect(page.locator('#recording_keep_days')).toBeDisabled();
+  await feed(0, 3);
+  await expect(stateLine).toHaveText(/^Next recording: \w{3}.* \d\d:\d\d/);
+  expect(fs.existsSync(later)).toBe(false);
+  await page.evaluate(() => {
+    const RealDate = Date;
+    (window as any).Date = class extends RealDate { constructor(...args: []) { if (args.length === 0) super(RealDate.now() + 2.5 * 3600000); else super(...args); } };
+    (window as any).restoreDate = () => { window.Date = RealDate; };
+  });
+  await feed(3, 3);
+  await expect(stateLine).toContainText('00:00:03');
+  await page.evaluate(() => (window as any).restoreDate());
+  await expect(stateLine).toHaveText(/^Next recording/);
+  await page.locator('#recording_stop').click();
+  await expect(stateLine).toHaveText('Saved files: 1 · 1.5 MB');
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-recording')!));
+  expect(kept).toMatchObject({ keepDays: 30, keepGigabytes: 0, schedule: { from: clock(inTwoHours), days: [1, 2, 3, 4, 5, 6, 0] } });
+  await page.locator('#recording_scheduled').uncheck();
+
+  // Clean-up through the host: a recording that is older than the limit goes, the user's own file stays.
+  const old = path.join(later, fs.readdirSync(later)[0]);
+  const own = path.join(later, 'own.mp4');
+  fs.writeFileSync(own, 'mine');
+  const longAgo = Date.now() / 1000 - 90 * 86400;
+  for (const file of [old, own]) fs.utimesSync(file, longAgo, longAgo);
+  const lists = path.join(browser.dataHome, 'WisenetIPInstaller', 'recordings');
+  for (const list of fs.readdirSync(lists)) { // made long ago
+    const lines = fs.readFileSync(path.join(lists, list), 'utf8').trim().split('\n').map((line) => ({ ...JSON.parse(line), at: longAgo * 1000 }));
+    fs.writeFileSync(path.join(lists, list), lines.map((line) => `${JSON.stringify(line)}\n`).join(''));
+  }
+  await page.locator('#recording_start').click();
+  await expect(page.locator('#recording_cleaned')).toHaveText('Old recordings deleted: 1 · 1.5 MB');
+  await page.locator('#recording_stop').click();
+  expect(fs.readdirSync(later)).toEqual(['own.mp4']);
+  await page.locator('#recording_keep_days').fill('');
+  await page.locator('#recording_folder').fill(folder);
+
   // A window that closes while it records leaves a file that plays up to there.
   await page.locator('#recording_start').click();
   await feed(0, 3);

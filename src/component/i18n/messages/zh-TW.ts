@@ -530,4 +530,15 @@ export const zhTW: Record<MessageKey, string> = {
   'multi.recording': '正在錄影 {count}/{total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': '正在等待關鍵影格…',
+
+  'recording.keepDays': '幾天後刪除:',
+  'recording.keepGigabytes': '最多保留 (GB):',
+  'recording.scheduled': '僅在設定的時間',
+  'recording.from': '開始',
+  'recording.to': '結束',
+  'recording.days': '開始的日期',
+  'recording.next': '下次錄影: {time}',
+  'recording.noDay': '請至少選擇一天',
+  'recording.deleted': '已刪除舊錄影: {count} · {size} MB',
+  'recording.keepHint': '留空: 不刪除任何內容。否則在錄影開始時和每小時永久刪除舊錄影: 僅限此資料夾中自 1.5.19 版起在此處產生的錄影。',
 };

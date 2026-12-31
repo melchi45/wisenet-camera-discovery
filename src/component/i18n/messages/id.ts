@@ -530,4 +530,15 @@ export const id: Record<MessageKey, string> = {
   'multi.recording': 'Merekam {count} dari {total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'Menunggu frame kunci…',
+
+  'recording.keepDays': 'Hapus setelah (hari):',
+  'recording.keepGigabytes': 'Simpan paling banyak (GB):',
+  'recording.scheduled': 'Hanya pada waktu yang ditentukan',
+  'recording.from': 'Mulai',
+  'recording.to': 'Selesai',
+  'recording.days': 'Hari mulainya',
+  'recording.next': 'Perekaman berikutnya: {time}',
+  'recording.noDay': 'Pilih setidaknya satu hari',
+  'recording.deleted': 'Rekaman lama dihapus: {count} · {size} MB',
+  'recording.keepHint': 'Kosong: tidak ada yang dihapus. Jika diisi, rekaman lama dihapus permanen, saat perekaman dimulai dan setiap jam: hanya yang ada di folder ini dan dibuat di sini sejak versi 1.5.19.',
 };

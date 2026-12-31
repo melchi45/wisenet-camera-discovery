@@ -109,6 +109,11 @@ export class NativeHttp {
     return this.send({ command: 'recordingCloseFolder', id }, 'recordingDone', () => {});
   }
 
+  /** Deletes old recordings that the host made in `folder`. 0: no such limit. */
+  cleanUpRecordings(folder: string, days: number, gigabytes: number): Promise<{ deleted: number; bytes: number }> {
+    return this.send({ command: 'recordingCleanUp', folder, days, gigabytes }, 'recordingDone', (message) => ({ deleted: Number(message.deleted), bytes: Number(message.bytes) }));
+  }
+
   closeRecording(id: string, patch: string, offset: number): Promise<void> {
     return this.send({ command: 'recordingClose', id, patch, offset }, 'recordingDone', () => {});
   }

@@ -1,10 +1,13 @@
 // Recording (docs/recording/): writes the files for the extension page. A file, or
 // for MPEG-DASH a folder, is always a new one below the folder that the user set, and
-// only written while it is open here: no command can change or delete what exists.
+// only written while it is open here. Only cleanUpRecordings() deletes, and only what
+// the list of made recordings names.
 
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+
+const { dataFolder } = require('../../nodejs/localServerFile');
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.mp4$/;
 const FOLDER_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,150}$/;
@@ -42,6 +45,7 @@ export async function openRecording(root: unknown, name: unknown): Promise<{ id:
       const handle = await fs.promises.open(path.join(folder, free), 'wx'); // never over an existing file
       const id = `recording-${++counter}`;
       files.set(id, { handle, folder, size: 0 });
+      await remember(path.join(folder, free));
       return { id, name: free };
     } catch (error: any) {
       if (error.code !== 'EEXIST') throw error;
@@ -103,6 +107,7 @@ export async function openRecordingFolder(root: unknown, name: unknown): Promise
       await fs.promises.mkdir(path.join(folder, free)); // fails when it exists
       const id = `folder-${++counter}`;
       folders.set(id, { path: path.join(folder, free), hasManifest: false, part: null });
+      await remember(path.join(folder, free));
       return { id, name: free };
     } catch (error: any) {
       if (error.code !== 'EEXIST') throw error;
@@ -144,4 +149,104 @@ export async function closeRecordingFolder(id: unknown): Promise<void> {
   if (folder === undefined) throw new Error('not an open recording');
   folders.delete(String(id));
   await folder.part?.handle.close();
+}
+
+// ---- The list of made recordings, and deleting old ones ----
+
+/** Written to within this time: it may still be going on, in another host process. */
+const BUSY_MS = 10 * 60 * 1000;
+
+interface Made { path: string; /** Device and file number: another file of the same name has another one. */ key: string; at: number }
+
+/** One file for each day, only ever appended to, so that several host processes can write. */
+const listFolder = (): string => path.join(dataFolder(), 'recordings');
+const dayOf = (at: number): string => new Date(at).toISOString().slice(0, 10);
+
+async function keyOf(file: string): Promise<{ key: string; isDirectory: boolean; isFile: boolean } | null> {
+  const stat = await fs.promises.lstat(file, { bigint: true }).catch(() => null); // a link is neither
+  return stat === null ? null : { key: `${stat.dev}:${stat.ino}`, isDirectory: stat.isDirectory(), isFile: stat.isFile() };
+}
+
+/** Without the list a recording is only never deleted, so this does not fail it. */
+async function remember(file: string): Promise<void> {
+  try {
+    const found = await keyOf(file);
+    if (found === null || found.key.endsWith(':0')) return; // a network drive without file numbers
+    const at = Date.now();
+    await fs.promises.mkdir(listFolder(), { recursive: true, mode: 0o700 });
+    await fs.promises.appendFile(path.join(listFolder(), `${dayOf(at)}.jsonl`), `${JSON.stringify({ path: file, key: found.key, at })}\n`, { mode: 0o600 });
+  } catch { /* see above */ }
+}
+
+async function madeRecordings(): Promise<{ list: string; made: Made[] }[]> {
+  const names = await fs.promises.readdir(listFolder()).catch(() => [] as string[]);
+  return Promise.all(names.filter((name) => /^\d{4}-\d\d-\d\d\.jsonl$/.test(name)).map(async (name) => {
+    const list = path.join(listFolder(), name);
+    const made: Made[] = [];
+    for (const line of (await fs.promises.readFile(list, 'utf8')).split('\n')) {
+      try {
+        const entry = JSON.parse(line);
+        if (typeof entry.path === 'string' && typeof entry.key === 'string' && Number.isFinite(entry.at)) made.push(entry);
+      } catch { /* the end of a line that a power cut left out */ }
+    }
+    return { list, made };
+  }));
+}
+
+/** The parts of a recording that this program writes, with their size and last change; null for anything else. */
+async function partsOf({ path: recording, key }: Made): Promise<{ files: string[]; isFolder: boolean; size: number; changed: number } | null> {
+  const found = await keyOf(recording);
+  if (found === null || found.key !== key || !(found.isFile || found.isDirectory)) return null;
+  if (found.isFile && !NAME.test(path.basename(recording))) return null;
+  const files = found.isFile ? [recording]
+    : (await fs.promises.readdir(recording)).filter((name) => name === MANIFEST || DASH_NAME.test(name)).map((name) => path.join(recording, name));
+  let size = 0;
+  let changed = 0;
+  for (const file of files) {
+    const stat = await fs.promises.lstat(file);
+    if (!stat.isFile()) return null;
+    size += stat.size;
+    changed = Math.max(changed, stat.mtimeMs);
+  }
+  return { files, isFolder: found.isDirectory, size, changed };
+}
+
+const isLimit = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+/** Deletes recordings that this program made directly in `root`: those older than `days`, then the oldest until the rest has at most
+ *  `gigabytes`. Without a limit it does nothing. */
+export async function cleanUpRecordings(root: unknown, days: unknown, gigabytes: unknown, now = Date.now()): Promise<{ deleted: number; bytes: number }> {
+  const folder = path.resolve(checkFolder(root));
+  const result = { deleted: 0, bytes: 0 };
+  if (!isLimit(days) && !isLimit(gigabytes)) return result;
+  if (!(await keyOf(folder))?.isDirectory) return result; // a drive that is not connected now
+  const lists = await madeRecordings();
+  const here: { made: Made; parts: NonNullable<Awaited<ReturnType<typeof partsOf>>> }[] = [];
+  for (const made of lists.flatMap((list) => list.made)) {
+    if (path.dirname(path.resolve(made.path)) !== folder) continue;
+    const parts = await partsOf(made).catch(() => null);
+    if (parts !== null) here.push({ made, parts });
+  }
+  here.sort((a, b) => a.made.at - b.made.at);
+  let total = here.reduce((sum, { parts }) => sum + parts.size, 0);
+  for (const { made, parts } of here) {
+    if (now - Math.max(parts.changed, made.at) < BUSY_MS) continue;
+    const isOld = isLimit(days) && now - Math.max(parts.changed, made.at) > days * 86400000;
+    if (!isOld && !(isLimit(gigabytes) && total > gigabytes * 1e9)) continue;
+    try {
+      for (const file of parts.files) await fs.promises.unlink(file);
+      if (parts.isFolder) await fs.promises.rmdir(made.path).catch(() => {}); // stays when something else is in it
+    } catch {
+      continue; // open in a player, or no permission: the next time
+    }
+    total -= parts.size;
+    result.deleted++;
+    result.bytes += parts.size;
+  }
+  // A day of which nothing is left. Another folder may only not be connected now.
+  for (const { list, made } of lists) {
+    if (path.basename(list, '.jsonl') >= dayOf(now - 2 * 86400000) || made.some((entry) => path.dirname(path.resolve(entry.path)) !== folder)) continue;
+    if ((await Promise.all(made.map((entry) => keyOf(entry.path)))).every((found) => found === null)) await fs.promises.rm(list, { force: true });
+  }
+  return result;
 }

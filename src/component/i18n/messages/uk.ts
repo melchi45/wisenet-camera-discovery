@@ -530,4 +530,15 @@ export const uk: Record<MessageKey, string> = {
   'multi.recording': 'Запис {count} із {total} · {time} · {size} МБ · {folder}',
 
   'recording.keyFrame': 'Очікування ключового кадру…',
+
+  'recording.keepDays': 'Видаляти через (днів):',
+  'recording.keepGigabytes': 'Зберігати не більше (ГБ):',
+  'recording.scheduled': 'Лише у заданий час',
+  'recording.from': 'Початок',
+  'recording.to': 'Кінець',
+  'recording.days': 'Дні початку',
+  'recording.next': 'Наступний запис: {time}',
+  'recording.noDay': 'Виберіть принаймні один день',
+  'recording.deleted': 'Видалено старих записів: {count} · {size} МБ',
+  'recording.keepHint': 'Порожньо: нічого не видаляється. Інакше старі записи видаляються назавжди, на початку запису та щогодини: лише ті в цій папці, що створені тут від версії 1.5.19.',
 };

@@ -530,4 +530,15 @@ export const fr: Record<MessageKey, string> = {
   'multi.recording': 'Enregistrement {count} sur {total} · {time} · {size} Mo · {folder}',
 
   'recording.keyFrame': 'En attente d’une image clé…',
+
+  'recording.keepDays': 'Supprimer après (jours) :',
+  'recording.keepGigabytes': 'Conserver au plus (Go) :',
+  'recording.scheduled': 'Seulement aux heures fixées',
+  'recording.from': 'Début',
+  'recording.to': 'Fin',
+  'recording.days': 'Jours où il commence',
+  'recording.next': 'Prochain enregistrement : {time}',
+  'recording.noDay': 'Choisissez au moins un jour',
+  'recording.deleted': 'Anciens enregistrements supprimés : {count} · {size} Mo',
+  'recording.keepHint': 'Vide : rien n’est supprimé. Sinon, les anciens enregistrements sont supprimés définitivement, au début d’un enregistrement et toutes les heures : seulement ceux de ce dossier créés ici depuis la version 1.5.19.',
 };

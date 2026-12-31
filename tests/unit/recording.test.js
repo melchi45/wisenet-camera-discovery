@@ -1,7 +1,8 @@
 'use strict';
 
-// docs/recording/TC.md REC-1 to REC-6 (src/shared-v2/modules/recording/, native-host/recordingFiles.ts).
+// docs/recording/TC.md REC-1 to REC-8 (src/shared-v2/modules/recording/, native-host/recordingFiles.ts).
 
+require('./temp-home'); // the list of made recordings
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -9,12 +10,14 @@ const os = require('node:os');
 const path = require('node:path');
 const esbuild = require('esbuild');
 
-const load = (file, platform = 'browser') => {
-  const { outputFiles } = esbuild.buildSync({ entryPoints: [path.join(__dirname, '..', '..', 'src', file)], bundle: true, write: false, format: 'cjs', target: 'es2020', platform });
+const load = (file) => {
+  const { outputFiles } = esbuild.buildSync({ entryPoints: [path.join(__dirname, '..', '..', 'src', file)], bundle: true, write: false, format: 'cjs', target: 'es2020', platform: 'browser' });
   const mod = { exports: {} };
   new Function('module', 'exports', 'require', outputFiles[0].text)(mod, mod.exports, require);
   return mod.exports;
 };
+/** Built by `npm run test:unit`. */
+const HOST_FILES = path.join(__dirname, '..', '..', 'build', 'node', 'chrome-extension', 'native-host', 'recordingFiles.js');
 const { Mp4Writer, boxesOf } = { ...load('shared-v2/modules/recording/mp4Writer.ts'), ...load('shared-v2/modules/recording/samples.ts') };
 const { Recorder, fileNameOf, MIN_FREE } = load('shared-v2/modules/recording/recorder.ts');
 
@@ -206,7 +209,7 @@ test('REC-3: file names', () => {
 });
 
 test('REC-4: the native host writes new files only, in the folder', async () => {
-  const { openRecording, writeRecording, closeRecording, defaultFolder } = load('chrome-extension/native-host/recordingFiles.ts', 'node');
+  const { openRecording, writeRecording, closeRecording, defaultFolder } = require(HOST_FILES);
   const folder = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'wisenet-rec-')), 'new', 'folder');
   const text = (value) => Buffer.from(value).toString('base64');
   try {
@@ -278,7 +281,7 @@ test('REC-5: codecs', () => {
 });
 
 test('REC-6: the native host makes a new folder; only the manifest is replaced', async () => {
-  const { openRecordingFolder, writeRecordingFile, closeRecordingFolder } = load('chrome-extension/native-host/recordingFiles.ts', 'node');
+  const { openRecordingFolder, writeRecordingFile, closeRecordingFolder } = require(HOST_FILES);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wisenet-rec-'));
   const text = (value) => Buffer.from(value).toString('base64');
   try {
@@ -302,6 +305,86 @@ test('REC-6: the native host makes a new folder; only the manifest is replaced',
     await closeRecordingFolder(id);
     await assert.rejects(writeRecordingFile(id, 'video-00002.m4s', '', false), /not an open recording/);
     assert.strictEqual(fs.readFileSync(path.join(root, 'cam', 'manifest.mpd'), 'utf8'), 'mine');
+  } finally {
+    fs.rmSync(root, { recursive: true });
+  }
+});
+
+test('REC-7: the set times', () => {
+  const { isDue, nextStart, isTime } = load('shared-v2/modules/recording/schedule.ts');
+  const at = (day, hour, minute = 0) => new Date(2026, 0, 4 + day, hour, minute); // day 0 is a Sunday
+  const office = { from: '09:00', to: '17:30', days: [1, 2] };
+  assert.deepStrictEqual([at(1, 8, 59), at(1, 9), at(1, 17, 29), at(1, 17, 30), at(3, 12)].map((time) => isDue(office, time)), [false, true, true, false, false]);
+  // Friday night goes on into Saturday, and Saturday night does not begin.
+  const night = { from: '18:00', to: '08:00', days: [5] };
+  assert.deepStrictEqual([at(5, 7), at(5, 18), at(6, 7, 59), at(6, 8), at(6, 18), at(7, 7)].map((time) => isDue(night, time)), [false, true, true, false, false, false]);
+  const wholeDay = { from: '06:00', to: '06:00', days: [0] };
+  assert.deepStrictEqual([at(0, 5), at(0, 6), at(1, 5, 59), at(1, 6)].map((time) => isDue(wholeDay, time)), [false, true, true, false]);
+  assert.deepStrictEqual(nextStart(office, at(1, 8)), at(1, 9));
+  assert.deepStrictEqual(nextStart(office, at(2, 9)), at(8, 9)); // from Tuesday to the next Monday
+  assert.strictEqual(nextStart({ ...office, days: [] }, at(1, 8)), null);
+  assert.deepStrictEqual(['24:00', '9:00', '23:59', null].map(isTime), [false, false, true, false]);
+});
+
+test('REC-8: old recordings are deleted, and nothing else', async () => {
+  const host = require(HOST_FILES);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wisenet-rec-'));
+  const folder = path.join(root, 'cam');
+  const other = path.join(root, 'other');
+  const DAY = 86400000;
+  const now = Date.now();
+  const age = (file, days) => { const time = (now - days * DAY) / 1000; fs.utimesSync(file, time, time); };
+  const listing = () => fs.readdirSync(folder).sort();
+  const record = async (name, days, size = 1000, into = folder) => {
+    const { id } = await host.openRecording(into, name);
+    await host.writeRecording(id, Buffer.alloc(size).toString('base64'));
+    await host.closeRecording(id, '', 0);
+    age(path.join(into, name), days);
+  };
+  // `later`: the recordings were all begun just now, which counts too.
+  const clean = (days, gigabytes, later = 0, into = folder) => host.cleanUpRecordings(into, days, gigabytes, now + later * DAY);
+  try {
+    await record('a.mp4', 9);
+    await record('b.mp4', 5);
+    await record('replaced.mp4', 9);
+    await record('elsewhere.mp4', 9, 1000, other);
+    await record('below.mp4', 9, 1000, path.join(folder, 'sub'));
+    // The user's own files: one of the same kind, one in the place of a recording, a link in the place of another.
+    fs.writeFileSync(path.join(folder, 'own_ch1_20200101-000000.mp4'), 'mine');
+    age(path.join(folder, 'own_ch1_20200101-000000.mp4'), 900);
+    fs.writeFileSync(path.join(root, 'draft'), 'mine too');
+    fs.renameSync(path.join(root, 'draft'), path.join(folder, 'replaced.mp4'));
+    age(path.join(folder, 'replaced.mp4'), 900);
+    await record('link.mp4', 9);
+    fs.rmSync(path.join(folder, 'link.mp4'));
+    fs.symlinkSync(path.join(folder, 'own_ch1_20200101-000000.mp4'), path.join(folder, 'link.mp4'));
+    // A folder with something of the user in it.
+    const { id, name } = await host.openRecordingFolder(folder, 'dash');
+    for (const file of ['video-init.mp4', 'video-00001.m4s', 'manifest.mpd']) {
+      await host.writeRecordingFile(id, file, Buffer.alloc(500).toString('base64'), false);
+      age(path.join(folder, name, file), 9);
+    }
+    await host.closeRecordingFolder(id);
+    fs.writeFileSync(path.join(folder, name, 'notes.txt'), 'mine');
+    const all = ['a.mp4', 'b.mp4', 'dash', 'link.mp4', 'own_ch1_20200101-000000.mp4', 'replaced.mp4', 'sub'];
+
+    for (const limits of [[0, 0], [undefined, null], ['1', '1'], [-1, NaN]]) assert.deepStrictEqual(await clean(...limits, 30), { deleted: 0, bytes: 0 });
+    assert.deepStrictEqual(await clean(1, 1e-9), { deleted: 0, bytes: 0 }); // just begun: perhaps not finished
+    assert.deepStrictEqual(listing(), all);
+    await assert.rejects(host.cleanUpRecordings('cam', 1, 0), /not an absolute/);
+    assert.deepStrictEqual(await clean(1, 0, 30, path.join(root, 'missing')), { deleted: 0, bytes: 0 });
+
+    // By size: the oldest first, until the rest fits. a (1000), b (1000) and dash (1500) are 3500 bytes.
+    assert.deepStrictEqual(await clean(0, 2600 / 1e9, 1), { deleted: 1, bytes: 1000 });
+    assert.deepStrictEqual(listing(), all.slice(1));
+    // By age, a day apart: the rest of the list, and not the user's files.
+    assert.deepStrictEqual(await clean(2, 0, 1), { deleted: 0, bytes: 0 });
+    assert.deepStrictEqual(await clean(2, 0, 3), { deleted: 2, bytes: 2500 });
+    assert.deepStrictEqual(listing(), ['dash', 'link.mp4', 'own_ch1_20200101-000000.mp4', 'replaced.mp4', 'sub']);
+    assert.deepStrictEqual(fs.readdirSync(path.join(folder, 'dash')), ['notes.txt']);
+    assert.strictEqual(fs.readFileSync(path.join(folder, 'replaced.mp4'), 'utf8'), 'mine too');
+    assert.strictEqual(fs.readFileSync(path.join(folder, 'own_ch1_20200101-000000.mp4'), 'utf8'), 'mine');
+    assert.ok(fs.existsSync(path.join(other, 'elsewhere.mp4')) && fs.existsSync(path.join(folder, 'sub', 'below.mp4')));
   } finally {
     fs.rmSync(root, { recursive: true });
   }

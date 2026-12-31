@@ -1,6 +1,6 @@
 # Recording: requirements
 
-ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player, as MP4 or MPEG-DASH; of phase 3, several cameras at once. The rest is planned. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
+ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player, as MP4 or MPEG-DASH. Phase 3 too: several cameras at once, set times, deleting old recordings. The rest is planned. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 
 | Version | Date | Author | Description |
 |---|---|---|---|
@@ -9,6 +9,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.2 | 2026-12-31 | Youngho Kim | FR-6: the cameras of the multi-camera view. |
 | 1.3 | 2026-12-31 | Youngho Kim | FR-1: waiting for a key frame. |
 | 1.4 | 2026-12-31 | Youngho Kim | FR-1: known limit with MJPEG. |
+| 1.5 | 2026-12-31 | Youngho Kim | FR-7, FR-8: set times, deleting old recordings. Phase 3 is complete. |
 
 ## FR-1: Record
 
@@ -40,9 +41,9 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 
 ## FR-4: Disk
 
-- Only new files, only in the set folder, which is made when it is missing. Nothing that exists is changed or deleted.
+- Only new files, only in the set folder, which is made when it is missing. Nothing that exists is changed, and nothing is deleted but by FR-8.
 - It ends, with a file that plays, when less than 1 GB is free, or when the disk is slower than the video.
-- **Old files are not deleted.** At 4 Mbit/s one hour needs 1.8 GB.
+- Old files are deleted only when that is set (FR-8). At 4 Mbit/s one hour needs 1.8 GB.
 
 ## FR-5: MPEG-DASH
 
@@ -63,8 +64,24 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 - **A camera without a stream is tried again every 30 s**, also one that was down when Record was pressed. Never after a refused login.
 - An error of one camera's files does not end the others. Stop, or closing the view, finishes all files; the streams go on after Stop.
 
+## FR-7: Set times
+
+- **Only at set times**: start, end and the days on which the period begins, in the PC's time. An end that is not after the start is on the next day; the same time twice is a whole day.
+- It works for the Tools tab and the multi-camera view. **Record has to be pressed, and the window stays open**; the video plays on in between, only nothing is saved.
+  The line tells when the next recording begins.
+- A file ends at the end of the period, and one begins at the first key frame after its start.
+- At least one day has to be chosen.
+
+## FR-8: Deleting old recordings
+
+- **Off at first.** *Delete after days* and *Keep at most GB*, each empty for no limit. By size, the oldest go first. Deleted for good, not to the recycle bin.
+- At the start of a recording and every hour while it goes on. A line tells how many were deleted.
+- **Only recordings that this program made, directly in the set folder**, and that are in its own list, which begins with version 1.5.19. Older recordings, files that the user
+  put there, a file that took the place of a recording, links, and files in other folders are never deleted. A folder of MPEG-DASH stays when it has anything else in it.
+- What was written to in the last 10 minutes stays: it may still be going on.
+- On a drive without file numbers (some network drives) nothing is listed, and so nothing is deleted.
+
 ## Later phases
 
-3. A schedule, days or GB to keep; with the window open.
 4. With the window closed: the native host connects by itself with the saved account.
 5. Start on an event or a rule of the video analysis.
