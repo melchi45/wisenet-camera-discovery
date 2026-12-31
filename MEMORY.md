@@ -229,3 +229,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Video analysis: what the measurement decided (2026-12-31)](docs/memory/player-and-camera-features.md#video-analysis-what-the-measurement-decided-2026-12-31)
 - [Recording: why the native host writes, and why the file changes at its end (2026-12-31)](docs/memory/player-and-camera-features.md#recording-why-the-native-host-writes-and-why-the-file-changes-at-its-end-2026-12-31)
 - [Recording as MPEG-DASH: a static manifest, and codecs from the SPS (2026-12-31)](docs/memory/player-and-camera-features.md#recording-as-mpeg-dash-a-static-manifest-and-codecs-from-the-sps-2026-12-31)
+- [Recording several cameras: two gaps that only a test with a camera that is down showed (2026-12-31)](docs/memory/player-and-camera-features.md#recording-several-cameras-two-gaps-that-only-a-test-with-a-camera-that-is-down-showed-2026-12-31)

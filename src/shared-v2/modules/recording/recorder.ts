@@ -39,6 +39,10 @@ export class Recorder {
     return this.finishedSeconds + (this.writer?.seconds ?? 0);
   }
   fileName = '';
+  /** Whether a file is being written. Between two, the next key frame is waited for. */
+  get hasFile(): boolean {
+    return this.writer !== null;
+  }
   /** Why it ended by itself, or why the end could not be written. */
   failure: { error: RecorderError; reason: string } | null = null;
   files = 0;

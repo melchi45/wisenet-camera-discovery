@@ -199,6 +199,9 @@
 | 2.82 | 2026-12-31 | Youngho Kim | Tools tab: `#analysis_control`, video analysis (extension only), specified in [`docs/video-analysis/`](../video-analysis/SRS.md). |
 | 2.83 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_control`, recording (extension only), specified in [`docs/recording/`](../recording/SRS.md). |
 | 2.84 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_format` and `#recording_dash_hint`, MPEG-DASH ([`docs/recording/`](../recording/SRS.md) FR-5). |
+| 2.85 | 2026-12-31 | Youngho Kim | SRS.md v3.57 (FR-5.5): `fillPage()`, `offerLayouts()` and `applyLayout()` in `channelGrid.ts`; `gridLayouts()` and `gridColumns()` in `multiView.ts`. |
+| 2.86 | 2026-12-31 | Youngho Kim | SRS.md v3.58: `multiViewDialog.ts` hands its tiles to `recording/multiViewRecording.ts`; `#multi_view_changes` is a fieldset, so one attribute locks it. |
+| 2.87 | 2026-12-31 | Youngho Kim | SRS.md v3.59: `lastTestCallState` in `sipCall.ts` is null until the connected device has reported one. |
 
 ## `src/shared-v2/` module structure
 
@@ -305,6 +308,8 @@ switch/`, `src/component/disclosure/`; `src/sunapi/` (only indirectly, via the v
 - **Another profile**: stop, wait for `STOPPED` (5 s at most), drop the `StreamPlayer`, set the profile, play.
 - **Layout**: `#channel_grid` is fitted like `.video` (`--video-aspect`, split-layout.css). It is the video itself, not page chrome; its bar
   is outside `#video-panel`, in `#stage`, and counts for the log dock's height. Enlarging is CSS only (`visibility`).
+- **Another number of channels** (`fillPage()`): tiles whose channel stays are kept where they are in the document, since a moved player
+  stops; CSS `order` puts them in the order of the channels, and new ones take the free player ids. `--grid-columns` is the root of the number of tiles, rounded up.
 
 ## Mobile layout
 

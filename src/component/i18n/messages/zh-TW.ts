@@ -523,4 +523,11 @@ export const zhTW: Record<MessageKey, string> = {
 
   'recording.format': '格式:',
   'recording.dashHint': 'MPEG-DASH 會建立一個包含許多小檔案和 manifest.mpd 的資料夾，用於從網頁伺服器播放。若要在這台電腦上觀看，請選擇 MP4。',
+
+  'multi.recordTitle': '使用「工具」分頁中的資料夾和其他設定錄製這些攝影機。關閉此視窗會結束錄影。',
+  'multi.recordLarge': '大畫面',
+  'multi.recordLargeTitle': '否則錄製此處顯示的小畫面',
+  'multi.recording': '正在錄影 {count}/{total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': '正在等待關鍵影格…',
 };

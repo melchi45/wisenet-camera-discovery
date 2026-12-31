@@ -523,4 +523,11 @@ export const ru: Record<MessageKey, string> = {
 
   'recording.format': 'Формат:',
   'recording.dashHint': 'MPEG-DASH создаёт папку со множеством небольших файлов и manifest.mpd для воспроизведения с веб-сервера. Чтобы смотреть на этом ПК, выберите MP4.',
+
+  'multi.recordTitle': 'Записывать эти камеры с папкой и другими настройками вкладки «Инструменты». Закрытие этого окна завершает запись.',
+  'multi.recordLarge': 'Большое изображение',
+  'multi.recordLargeTitle': 'Иначе записывается маленькое изображение, показанное здесь',
+  'multi.recording': 'Запись {count} из {total} · {time} · {size} МБ · {folder}',
+
+  'recording.keyFrame': 'Ожидание ключевого кадра…',
 };

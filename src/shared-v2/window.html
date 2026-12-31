@@ -87,6 +87,14 @@
             <button type="button" id="channel_grid_previous" data-i18n="multi.previous">Previous</button>
             <button type="button" id="channel_grid_next" data-i18n="multi.next">Next</button>
           </span>
+          <span id="channel_grid_layout" role="radiogroup" aria-label="Layout" data-i18n-aria-label="multi.layout">
+            <input type="radio" name="channel_grid_layout" id="channel_grid_layout_1" value="1">
+            <label for="channel_grid_layout_1">1×1</label>
+            <input type="radio" name="channel_grid_layout" id="channel_grid_layout_4" value="4" checked>
+            <label for="channel_grid_layout_4">2×2</label>
+            <input type="radio" name="channel_grid_layout" id="channel_grid_layout_9" value="9">
+            <label for="channel_grid_layout_9">3×3</label>
+          </span>
           <button type="button" id="channel_grid_enlarge" title="Or double-click the channel" data-i18n="grid.enlarge" data-i18n-title="grid.enlargeTitle">Enlarge</button>
           <span class="channel-grid-scope">
             <span data-i18n="grid.scope">Play, Stop, Pause and Resume:</span>
@@ -1024,14 +1032,20 @@
         <h2 id="multi_view_title" data-i18n="multi.title">Multi-camera view</h2>
         <div class="multi-view-toolbar">
           <span id="multi_view_count" role="status"></span>
-          <button type="button" id="multi_view_choose" aria-expanded="false" aria-controls="multi_view_chooser" data-i18n="multi.choose">Choose cameras</button>
-          <select id="multi_view_layout" aria-label="Layout" data-i18n-aria-label="multi.layout">
-            <option value="4">2×2</option>
-            <option value="9">3×3</option>
-          </select>
-          <span id="multi_view_pages" hidden>
-            <button type="button" id="multi_view_previous" data-i18n="multi.previous">Previous</button>
-            <button type="button" id="multi_view_next" data-i18n="multi.next">Next</button>
+          <fieldset id="multi_view_changes">
+            <button type="button" id="multi_view_choose" aria-expanded="false" aria-controls="multi_view_chooser" data-i18n="multi.choose">Choose cameras</button>
+            <select id="multi_view_layout" aria-label="Layout" data-i18n-aria-label="multi.layout">
+              <option value="4">2×2</option>
+              <option value="9">3×3</option>
+            </select>
+            <span id="multi_view_pages" hidden>
+              <button type="button" id="multi_view_previous" data-i18n="multi.previous">Previous</button>
+              <button type="button" id="multi_view_next" data-i18n="multi.next">Next</button>
+            </span>
+          </fieldset>
+          <span id="multi_view_recording" hidden>
+            <button type="button" id="multi_view_record" aria-pressed="false" data-i18n="recording.start" title="Record these cameras, with the folder and the other settings of the Tools tab. Closing this window ends it." data-i18n-title="multi.recordTitle">Record</button>
+            <label title="Otherwise the small picture that shows here is recorded" data-i18n-title="multi.recordLargeTitle"><input type="checkbox" id="multi_view_record_large"> <span data-i18n="multi.recordLarge">Large picture</span></label>
           </span>
         </div>
         <form id="multi_view_chooser" hidden>
@@ -1039,6 +1053,7 @@
           <div id="multi_view_choices"></div>
           <button type="submit" id="multi_view_show" data-i18n="multi.showChosen">Show chosen cameras</button>
         </form>
+        <div id="multi_view_record_state" role="status"></div>
         <div id="multi_view_grid"></div>
       </div>
     </div>

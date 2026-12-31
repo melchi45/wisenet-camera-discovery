@@ -523,4 +523,11 @@ export const cs: Record<MessageKey, string> = {
 
   'recording.format': 'Formát:',
   'recording.dashHint': 'MPEG-DASH vytvoří složku s mnoha malými soubory a manifest.mpd pro přehrávání z webového serveru. Pro sledování na tomto PC zvolte MP4.',
+
+  'multi.recordTitle': 'Nahrávat tyto kamery se složkou a dalším nastavením z karty Nástroje. Zavření tohoto okna nahrávání ukončí.',
+  'multi.recordLarge': 'Velký obraz',
+  'multi.recordLargeTitle': 'Jinak se nahrává malý obraz, který je zde vidět',
+  'multi.recording': 'Nahrává se {count} z {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Čeká se na klíčový snímek…',
 };

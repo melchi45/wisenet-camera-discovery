@@ -523,4 +523,11 @@ export const hi: Record<MessageKey, string> = {
 
   'recording.format': 'प्रारूप:',
   'recording.dashHint': 'MPEG-DASH वेब सर्वर से चलाने के लिए कई छोटी फ़ाइलों और manifest.mpd वाला फ़ोल्डर बनाता है। इस PC पर देखने के लिए MP4 चुनें।',
+
+  'multi.recordTitle': 'इन कैमरों को टूल टैब के फ़ोल्डर और अन्य सेटिंग्स के साथ रिकॉर्ड करें। यह विंडो बंद करने पर रिकॉर्डिंग समाप्त हो जाती है।',
+  'multi.recordLarge': 'बड़ा चित्र',
+  'multi.recordLargeTitle': 'अन्यथा यहाँ दिखने वाला छोटा चित्र रिकॉर्ड होता है',
+  'multi.recording': '{total} में से {count} रिकॉर्ड हो रहे हैं · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'की-फ़्रेम की प्रतीक्षा…',
 };

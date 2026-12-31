@@ -523,4 +523,11 @@ export const de: Record<MessageKey, string> = {
 
   'recording.format': 'Format:',
   'recording.dashHint': 'MPEG-DASH legt einen Ordner mit vielen kleinen Dateien und manifest.mpd an, zur Wiedergabe von einem Webserver. Zum Ansehen auf diesem PC MP4 wählen.',
+
+  'multi.recordTitle': 'Diese Kameras aufnehmen, mit dem Ordner und den übrigen Einstellungen des Tabs Tools. Das Schließen dieses Fensters beendet die Aufnahme.',
+  'multi.recordLarge': 'Großes Bild',
+  'multi.recordLargeTitle': 'Sonst wird das kleine Bild aufgenommen, das hier zu sehen ist',
+  'multi.recording': 'Aufnahme {count} von {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Warten auf ein Schlüsselbild…',
 };

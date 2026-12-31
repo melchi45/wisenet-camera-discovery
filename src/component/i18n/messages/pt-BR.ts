@@ -523,4 +523,11 @@ export const ptBR: Record<MessageKey, string> = {
 
   'recording.format': 'Formato:',
   'recording.dashHint': 'O MPEG-DASH cria uma pasta com muitos arquivos pequenos e manifest.mpd, para reprodução a partir de um servidor web. Para assistir neste PC, escolha MP4.',
+
+  'multi.recordTitle': 'Gravar estas câmeras com a pasta e as demais configurações da guia Ferramentas. Fechar esta janela encerra a gravação.',
+  'multi.recordLarge': 'Imagem grande',
+  'multi.recordLargeTitle': 'Caso contrário, é gravada a imagem pequena mostrada aqui',
+  'multi.recording': 'Gravando {count} de {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'Aguardando um quadro-chave…',
 };

@@ -4,7 +4,8 @@
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: REC-5, REC-6. |
-| 1.2 | 2026-12-31 | Youngho Kim | Tests with real cameras. |
+| 1.2 | 2026-12-31 | Youngho Kim | TC-EXT-17. |
+| 1.3 | 2026-12-31 | Youngho Kim | Tests with real cameras. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -14,7 +15,8 @@
 | REC-4 | FR-4 | same | The host's file functions: names and folders that are refused, a taken name, changes only within its own bytes |
 | REC-5 | FR-5 | same | Segments begin at a key frame and hold every sample; the manifest before and after Stop; `codecs` for H.264, H.265 and AAC |
 | REC-6 | FR-4, FR-5 | same | The host's folder functions: a new folder, refused names, no file replaced but the manifest |
-| TC-EXT-16 | FR-1, FR-2, FR-5 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; a window that closes while it records; an MPEG-DASH folder |
+| TC-EXT-16 | FR-1, FR-2, FR-5 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder |
+| TC-EXT-17 | FR-6 | same | Three cameras, one down at first: two recorded, the third after 30 s by itself; locks; one finished file each; large picture and back; closing the view |
 
 By hand on 2026-12-31: the player's `VideoTagPlayer` fed with H.264, H.265 and AAC from ffmpeg, recorded with and without sound, in several files, with a
 recording that never ended, and with late sound. ffmpeg decoded every file without an error; Chrome played the H.264 ones and could seek in them.
@@ -38,4 +40,4 @@ folder without an error, and each began with a key frame.
   ([issue #169](https://github.com/melchi45/wisenet-camera-discovery/issues/169)).
 - TNM-C2712TDR answered its H.265 profile with RTSP 503, so there was no video to record.
 
-Still open, by hand: sound from a real camera (AAC, G.711), an hour or more, a network folder, a minimized window.
+Still open, by hand: four and nine cameras at once, sound from a real camera (AAC, G.711), an hour or more, a network folder, a minimized window.

@@ -523,4 +523,11 @@ export const zhCN: Record<MessageKey, string> = {
 
   'recording.format': '格式:',
   'recording.dashHint': 'MPEG-DASH 会创建一个包含许多小文件和 manifest.mpd 的文件夹，用于从 Web 服务器播放。要在此电脑上观看，请选择 MP4。',
+
+  'multi.recordTitle': '使用“工具”选项卡中的文件夹和其他设置录制这些摄像机。关闭此窗口会结束录制。',
+  'multi.recordLarge': '大画面',
+  'multi.recordLargeTitle': '否则录制此处显示的小画面',
+  'multi.recording': '正在录制 {count}/{total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': '正在等待关键帧…',
 };

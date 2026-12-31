@@ -523,4 +523,11 @@ export const fr: Record<MessageKey, string> = {
 
   'recording.format': 'Format :',
   'recording.dashHint': 'MPEG-DASH crée un dossier contenant de nombreux petits fichiers et manifest.mpd, pour la lecture depuis un serveur web. Pour regarder sur ce PC, choisissez MP4.',
+
+  'multi.recordTitle': 'Enregistrer ces caméras avec le dossier et les autres réglages de l’onglet Outils. Fermer cette fenêtre met fin à l’enregistrement.',
+  'multi.recordLarge': 'Grande image',
+  'multi.recordLargeTitle': 'Sinon, la petite image affichée ici est enregistrée',
+  'multi.recording': 'Enregistrement {count} sur {total} · {time} · {size} Mo · {folder}',
+
+  'recording.keyFrame': 'En attente d’une image clé…',
 };

@@ -523,4 +523,11 @@ export const th: Record<MessageKey, string> = {
 
   'recording.format': 'รูปแบบ:',
   'recording.dashHint': 'MPEG-DASH สร้างโฟลเดอร์ที่มีไฟล์ขนาดเล็กจำนวนมากและ manifest.mpd สำหรับเล่นจากเว็บเซิร์ฟเวอร์ หากต้องการดูบนพีซีนี้ ให้เลือก MP4',
+
+  'multi.recordTitle': 'บันทึกกล้องเหล่านี้โดยใช้โฟลเดอร์และการตั้งค่าอื่น ๆ ในแท็บเครื่องมือ การปิดหน้าต่างนี้จะสิ้นสุดการบันทึก',
+  'multi.recordLarge': 'ภาพขนาดใหญ่',
+  'multi.recordLargeTitle': 'หากไม่เลือก จะบันทึกภาพขนาดเล็กที่แสดงอยู่ที่นี่',
+  'multi.recording': 'กำลังบันทึก {count} จาก {total} · {time} · {size} MB · {folder}',
+
+  'recording.keyFrame': 'กำลังรอคีย์เฟรม…',
 };

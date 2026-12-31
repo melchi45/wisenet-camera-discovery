@@ -727,6 +727,39 @@
   color: #fff;
 }
 
+.multi-view-tile.is-recording::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #e5484d;
+}
+
+#multi_view_changes,
+#multi_view_recording:not([hidden]) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#multi_view_record_state {
+  overflow-wrap: anywhere;
+}
+
+#multi_view_record[aria-pressed="true"] {
+  border-color: #e5484d;
+}
+
 .multi-view-video {
   position: absolute;
   inset: 0;
@@ -782,7 +815,8 @@
 /* FR-5.5: the channels of one camera, in #video-panel. */
 #video-panel > .video[hidden],
 #channel_grid[hidden],
-#channel_grid_bar[hidden] {
+#channel_grid_bar[hidden],
+#channel_grid_layout label[hidden] {
   display: none;
 }
 
@@ -790,13 +824,9 @@
   position: relative;
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(var(--grid-columns, 2), 1fr);
   gap: 4px;
   width: 100%;
-}
-
-#channel_grid[data-tiles="1"] {
-  grid-template-columns: 1fr;
 }
 
 .channel-tile {

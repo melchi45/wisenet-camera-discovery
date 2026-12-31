@@ -185,7 +185,7 @@ reach the shared controls; a `subscribePlayerEvent()` handler gets the events of
 `docs/window-ui/DESIGN.md` "FR-5.5: Channel grid"). `state.getSelectedPlayer()` is then a player of the grid, and it can go away:
 do not keep it across a change of the connection. A stream starts and stops through `videoControl.ts`'s `play()` / `onStopClick()`,
 never `player.play()`: a refused login must not be repeated. Never move a player in the document; it stops. `player.ismute` throws for a
-stream without audio: use `audio.ts`'s `hasSound()`. The 2×2 view of the discovery list (FR-2.18) is separate: its players are not
+stream without audio: use `audio.ts`'s `hasSound()`. Never move a tile for its place either: `fillPage()` uses CSS `order`. The 2×2 view of the discovery list (FR-2.18) is separate: its players are not
 connected to the page's controls.
 
 ## Video analysis
@@ -196,7 +196,7 @@ WebAssembly file and the model are built by `scripts/build.js` into `analysis/` 
 ## Recording
 
 MP4 files or MPEG-DASH folders of the live video, extension only (`modules/recording/`, native host `recordingFiles.ts`): read [`docs/recording/`](recording/) first.
-The native host may only write new files that it opened itself. Sound stays off at first.
+It also records the cameras of the multi-camera view (`multiViewRecording.ts`). The native host may only write new files that it opened itself. Sound stays off at first.
 
 ## Fisheye dewarp
 
