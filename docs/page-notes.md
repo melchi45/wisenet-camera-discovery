@@ -196,7 +196,7 @@ WebAssembly file and the model are built by `scripts/build.js` into `analysis/` 
 ## Recording
 
 MP4 files or MPEG-DASH folders of the live video, extension only (`modules/recording/`, native host `recordingFiles.ts`): read [`docs/recording/`](recording/) first.
-The native host may only write new files that it opened itself. Sound stays off at first.
+It also records the cameras of the multi-camera view (`multiViewRecording.ts`). The native host may only write new files that it opened itself. Sound stays off at first.
 
 ## Fisheye dewarp
 

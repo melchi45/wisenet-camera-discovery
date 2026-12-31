@@ -523,4 +523,9 @@ export const it: Record<MessageKey, string> = {
 
   'recording.format': 'Formato:',
   'recording.dashHint': 'MPEG-DASH crea una cartella con molti piccoli file e manifest.mpd, per la riproduzione da un server web. Per guardare su questo PC, scegliere MP4.',
+
+  'multi.recordTitle': 'Registra queste telecamere con la cartella e le altre impostazioni della scheda Strumenti. La chiusura di questa finestra termina la registrazione.',
+  'multi.recordLarge': 'Immagine grande',
+  'multi.recordLargeTitle': 'Altrimenti viene registrata l’immagine piccola mostrata qui',
+  'multi.recording': 'Registrazione {count} di {total} · {time} · {size} MB · {folder}',
 };

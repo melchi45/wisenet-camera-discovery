@@ -523,4 +523,9 @@ export const tr: Record<MessageKey, string> = {
 
   'recording.format': 'Biçim:',
   'recording.dashHint': 'MPEG-DASH, bir web sunucusundan oynatmak için çok sayıda küçük dosya ve manifest.mpd içeren bir klasör oluşturur. Bu bilgisayarda izlemek için MP4\'ü seçin.',
+
+  'multi.recordTitle': 'Bu kameraları Araçlar sekmesindeki klasör ve diğer ayarlarla kaydedin. Bu pencereyi kapatmak kaydı sonlandırır.',
+  'multi.recordLarge': 'Büyük görüntü',
+  'multi.recordLargeTitle': 'Aksi halde burada görünen küçük görüntü kaydedilir',
+  'multi.recording': 'Kaydediliyor {count}/{total} · {time} · {size} MB · {folder}',
 };

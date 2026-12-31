@@ -200,6 +200,7 @@
 | 2.83 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_control`, recording (extension only), specified in [`docs/recording/`](../recording/SRS.md). |
 | 2.84 | 2026-12-31 | Youngho Kim | Tools tab: `#recording_format` and `#recording_dash_hint`, MPEG-DASH ([`docs/recording/`](../recording/SRS.md) FR-5). |
 | 2.85 | 2026-12-31 | Youngho Kim | SRS.md v3.57 (FR-5.5): `fillPage()`, `offerLayouts()` and `applyLayout()` in `channelGrid.ts`; `gridLayouts()` and `gridColumns()` in `multiView.ts`. |
+| 2.86 | 2026-12-31 | Youngho Kim | SRS.md v3.58: `multiViewDialog.ts` hands its tiles to `recording/multiViewRecording.ts`; `#multi_view_changes` is a fieldset, so one attribute locks it. |
 
 ## `src/shared-v2/` module structure
 

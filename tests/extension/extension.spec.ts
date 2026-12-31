@@ -862,3 +862,113 @@ test('TC-EXT-16: recording goes to files through the native host', async () => {
   expect(second.toString('latin1', ftyp + 16 + 4, ftyp + 16 + 8)).toBe('moov');
   fs.rmSync(path.dirname(folder), { recursive: true });
 });
+
+test('TC-EXT-17: the multi-camera view records every camera to its own files', async () => {
+  test.setTimeout(120000);
+  const CAMERAS = ['127.0.0.1', '127.0.0.2', '127.0.0.3'];
+  const DOWN = '127.0.0.3';
+  let isDown = true;
+  const profiles = [{ Profile: 1, Name: 'big', EncodingType: 'H264', Resolution: '1920x1080' }, { Profile: 2, Name: 'small', EncodingType: 'H264', Resolution: '640x360' }];
+  const server = http.createServer((req, res) => {
+    if (isDown && req.socket.localAddress!.endsWith(DOWN)) { req.socket.destroy(); return; }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify(req.url!.includes('attributes.cgi') ? { Initialized: true, MaxChannel: 1 }
+      : req.url!.includes('videoprofile&') ? { VideoProfiles: [{ Channel: 0, Profiles: profiles }] } : {}));
+  });
+  await new Promise<void>((resolve) => server.listen(0, '0.0.0.0', resolve));
+  const port = String((server.address() as AddressInfo).port);
+  const root = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wisenet-rec-'));
+  const page = await browser.openWindow();
+  try {
+    await page.evaluate(([ips, at]) => {
+      localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: (ips as string[]).map((ip) => (
+        { name: `REC-${ip}`, ip, mac: '', port: at, url: '', protocol: 'http', site: '', note: '' })) }));
+    }, [CAMERAS, port]);
+    await page.reload();
+    // Each player gives 25 pictures a second, with a key frame each second.
+    const init = fs.readFileSync(path.join(__dirname, 'fixtures', 'init.mp4')).toString('base64');
+    await page.evaluate((base64) => {
+      const w = window as any;
+      w.played = [];
+      const proto = customElements.get('rtsp-over-websocket')!.prototype as any;
+      Object.defineProperty(proto, 'mediaCallback', { configurable: true, get() { return this.given ?? null; }, set(value) { this.given = value; } });
+      proto.play = function () {
+        w.played.push([this.hostname, this.getAttribute('profile')]);
+        this.dispatch('statechange', { readyState: w.RTSPOverWebSocketPlayState.PLAYING });
+        this.dispatch('timestamp', {});
+        let i = 0;
+        const timer = setInterval(() => {
+          if (!this.isConnected) { clearInterval(timer); return; }
+          if (this.given === null || this.given === undefined) return;
+          if (this.given !== this.told) this.given({ type: 'init', data: Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)) });
+          this.told = this.given;
+          this.given({ type: 'video', timescale: 10000, decodeTime: i * 400, samples: [{ data: new Uint8Array(4000).fill(i), duration: 400, compositionTimeOffset: 0, isKeyFrame: i % 25 === 0 }] });
+          i++;
+        }, 40);
+      };
+    }, init);
+    for (const [id, value] of [['username', 'admin'], ['password', 'test-password']]) {
+      await page.locator(`#${id}`).fill(value);
+      await page.locator(`#${id}`).dispatchEvent('change');
+    }
+    await page.locator('#control_tab_tools_button').click();
+    await page.locator('#recording_folder').fill(path.join(root, 'small'));
+    await page.locator('#datatable_search').fill('REC-');
+    await page.locator('#discovery_multi').click();
+    await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(2);
+    await expect(page.locator('.multi-view-tile[data-phase="failed"]')).toHaveCount(1, { timeout: 15000 });
+
+    // Two of three; what would end their streams is locked. The third comes back by itself.
+    const line = page.locator('#multi_view_record_state');
+    const button = page.locator('#multi_view_record');
+    await button.click();
+    await expect(line).toContainText(/^Recording 2 of 3 · 00:00:0\d · /);
+    await expect(page.locator('.multi-view-tile.is-recording')).toHaveCount(2);
+    await expect(page.locator('#multi_view_choose')).toBeDisabled();
+    await expect(page.locator('#multi_view_layout')).toBeDisabled();
+    isDown = false;
+    await expect(line).toContainText('Recording 3 of 3', { timeout: 45000 });
+    await page.waitForTimeout(1500);
+    await button.click();
+    await expect(line).toHaveText(/^Saved files: 3 · \d\.\d MB$/);
+    await expect(button).toHaveText('Record');
+    await expect(page.locator('#multi_view_choose')).toBeEnabled();
+    await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(3); // they play on
+    const names = fs.readdirSync(path.join(root, 'small')).sort();
+    expect(names.map((name) => name.split('_ch1_')[0])).toEqual(CAMERAS);
+    for (const name of names) {
+      const file = fs.readFileSync(path.join(root, 'small', name));
+      const ftyp = file.readUInt32BE(0);
+      const moov = ftyp + Number(file.readBigUInt64BE(ftyp + 8));
+      expect(file.toString('latin1', moov + 4, moov + 8)).toBe('moov');
+    }
+
+    // The large picture: the streams start again with it, and with the small one afterwards. Closing ends it.
+    const played = () => page.evaluate(() => (window as any).played.splice(0).sort());
+    await played();
+    await page.locator('#multi_view_record_large').check();
+    await button.click();
+    await expect(line).toContainText('Recording 3 of 3');
+    expect(await played()).toEqual(CAMERAS.map((ip) => [ip, 'big']));
+    await button.click();
+    await expect(line).toHaveText(/^Saved files: 3/);
+    await expect.poll(async () => (await page.evaluate(() => (window as any).played.length))).toBe(3);
+    expect(await played()).toEqual(CAMERAS.map((ip) => [ip, 'small']));
+    await button.click();
+    await expect(line).toContainText('Recording 3 of 3');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#multi_view_modal')).toBeHidden();
+    await expect.poll(() => fs.readdirSync(path.join(root, 'small')).length).toBe(9);
+    await expect(line).toHaveText(/^Saved files: 3/);
+    await expect(button).toBeEnabled();
+    await page.locator('#discovery_multi').click();
+    await expect(page.locator('#multi_view_choose')).toBeEnabled();
+    await expect(page.locator('.multi-view-tile.is-recording')).toHaveCount(0);
+  } finally {
+    await page.evaluate(() => { localStorage.removeItem('wisenet-saved-devices'); localStorage.removeItem('wisenet-recording'); });
+    await page.close();
+    server.close();
+    server.closeAllConnections();
+    fs.rmSync(root, { recursive: true });
+  }
+});

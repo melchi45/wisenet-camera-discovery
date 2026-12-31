@@ -523,4 +523,9 @@ export const vi: Record<MessageKey, string> = {
 
   'recording.format': 'Định dạng:',
   'recording.dashHint': 'MPEG-DASH tạo một thư mục gồm nhiều tệp nhỏ và manifest.mpd để phát từ máy chủ web. Để xem trên PC này, hãy chọn MP4.',
+
+  'multi.recordTitle': 'Ghi hình các camera này với thư mục và các cài đặt khác của thẻ Công cụ. Đóng cửa sổ này sẽ kết thúc việc ghi.',
+  'multi.recordLarge': 'Hình lớn',
+  'multi.recordLargeTitle': 'Nếu không, hình nhỏ hiển thị tại đây sẽ được ghi',
+  'multi.recording': 'Đang ghi {count}/{total} · {time} · {size} MB · {folder}',
 };
