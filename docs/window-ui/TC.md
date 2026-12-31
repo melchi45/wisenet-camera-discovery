@@ -150,7 +150,7 @@
 | 3.17 | 2026-12-31 | Youngho Kim | Analyze video in the multi-camera view: VA-9, see [`docs/video-analysis/TC.md`](../video-analysis/TC.md). |
 | 3.18 | 2026-12-31 | Youngho Kim | Event alerts: TC-EXT-19, see [`docs/event-alerts/TC.md`](../event-alerts/TC.md). |
 | 3.19 | 2026-12-31 | Youngho Kim | Added TC-138 and TC-139 (FR-2.21, SRS v3.67). |
-| 3.20 | 2026-12-31 | Youngho Kim | Added TC-140 (FR-2.22, SRS v3.68); TC-EXT-17 also looks at the bandwidth of the real player. |
+| 3.20 | 2026-12-31 | Youngho Kim | Added TC-140 (FR-2.22, SRS v3.68); TC-EXT-13 also looks at the bandwidth that the real player tells. |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 
