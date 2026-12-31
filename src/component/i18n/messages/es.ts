@@ -530,4 +530,15 @@ export const es: Record<MessageKey, string> = {
   'multi.recording': 'Grabando {count} de {total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'Esperando un fotograma clave…',
+
+  'recording.keepDays': 'Eliminar tras (días):',
+  'recording.keepGigabytes': 'Conservar como máximo (GB):',
+  'recording.scheduled': 'Solo a las horas fijadas',
+  'recording.from': 'Inicio',
+  'recording.to': 'Fin',
+  'recording.days': 'Días en que empieza',
+  'recording.next': 'Próxima grabación: {time}',
+  'recording.noDay': 'Elija al menos un día',
+  'recording.deleted': 'Grabaciones antiguas eliminadas: {count} · {size} MB',
+  'recording.keepHint': 'Vacío: no se elimina nada. Si no, las grabaciones antiguas se eliminan definitivamente, al empezar una grabación y cada hora: solo las de esta carpeta hechas aquí desde la versión 1.5.19.',
 };

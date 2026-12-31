@@ -530,4 +530,15 @@ export const vi: Record<MessageKey, string> = {
   'multi.recording': 'Đang ghi {count}/{total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'Đang chờ khung hình chính…',
+
+  'recording.keepDays': 'Xóa sau (ngày):',
+  'recording.keepGigabytes': 'Giữ tối đa (GB):',
+  'recording.scheduled': 'Chỉ vào giờ đã đặt',
+  'recording.from': 'Bắt đầu',
+  'recording.to': 'Kết thúc',
+  'recording.days': 'Những ngày bắt đầu',
+  'recording.next': 'Lần ghi tiếp theo: {time}',
+  'recording.noDay': 'Chọn ít nhất một ngày',
+  'recording.deleted': 'Đã xóa bản ghi cũ: {count} · {size} MB',
+  'recording.keepHint': 'Để trống: không xóa gì. Nếu không, các bản ghi cũ bị xóa vĩnh viễn khi bắt đầu ghi và mỗi giờ: chỉ những bản trong thư mục này được tạo tại đây từ phiên bản 1.5.19.',
 };

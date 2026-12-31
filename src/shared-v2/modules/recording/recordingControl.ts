@@ -1,12 +1,14 @@
 // Recording (ROADMAP F41, docs/recording/), extension only: the controls in the
 // Tools tab. The selected player's samples go to files through the native host.
 
-import { onLocaleChanged, t } from '../../../component/i18n/i18n';
+import { getLocale, onLocaleChanged, t } from '../../../component/i18n/i18n';
+import type { MessageKey } from '../../../component/i18n/i18n';
 import { NativeHttp } from '../nativeHttp';
 import { OldHostError } from '../networkTest';
 import { state } from '../state';
 import { CameraRecording, canRecord, isLive, type RecordingSettings } from './cameraRecording';
 import { FORMATS, type RecorderError } from './recorder';
+import { isTime, nextStart, type Schedule } from './schedule';
 
 declare var IS_EXTENSION: boolean;
 declare var RTSPOverWebSocketPlayState: { STOPPED: number };
@@ -14,13 +16,16 @@ declare var RTSPOverWebSocketPlayState: { STOPPED: number };
 const SETTINGS_KEY = 'wisenet-recording';
 /** A video that plays and gives no samples: the player draws it on a <canvas>. */
 const UNSUPPORTED_MS = 10000;
+const CLEAN_UP_MS = 60 * 60 * 1000;
 
-interface Session { player: any; recording: CameraRecording; http: NativeHttp; since: number }
+interface Session { player: any; recording: CameraRecording; http: NativeHttp; since: number; endCleanUp: () => void }
 
 let session: Session | null = null;
-let settings: RecordingSettings = { format: 'mp4', folder: '', minutes: 10, audio: false };
+let settings: RecordingSettings = { format: 'mp4', folder: '', minutes: 10, audio: false, schedule: null, keepDays: 0, keepGigabytes: 0 };
 /** Shown while nothing is recorded; a function, for another language. */
 let outcome: () => string = () => '';
+/** What was deleted. */
+let cleaned: () => string = () => '';
 
 const byId = <T extends HTMLElement = HTMLInputElement>(id: string): T => document.getElementById(id) as T;
 export const megabytes = (bytes: number): string => (bytes / 1e6).toFixed(1);
@@ -34,13 +39,15 @@ function render(): void {
   const isRecording = session !== null;
   byId<HTMLButtonElement>('recording_start').disabled = isRecording;
   byId<HTMLButtonElement>('recording_stop').disabled = !isRecording;
-  for (const id of ['recording_format', 'recording_folder', 'recording_minutes', 'recording_audio']) byId(id).disabled = isRecording;
+  byId('recording_settings').toggleAttribute('disabled', isRecording);
+  byId('recording_times').hidden = !byId('recording_scheduled').checked;
   byId('recording_dash_hint').hidden = byId('recording_format').value !== 'dash';
   const line = byId('recording_state');
   let text = outcome();
   if (session !== null) {
     const { recording: { recorder, heard, isReceiving, isRecording: isWriting }, player, since } = session;
     if (isWriting) text = t('recording.running', { time: timeText(recorder.seconds), size: megabytes(recorder.bytes), file: recorder.fileName });
+    else if (!session.recording.isDue) text = nextText();
     else if (!isLive(player)) text = t('recording.liveOnly');
     else if (isReceiving) text = t('recording.keyFrame');
     else if (player.readyState !== RTSPOverWebSocketPlayState.STOPPED && performance.now() - Math.max(heard, since) > UNSUPPORTED_MS) text = t('recording.unsupported');
@@ -50,20 +57,86 @@ function render(): void {
   if (line.textContent !== text) line.textContent = text;
 }
 
+const dayInputs = (): HTMLInputElement[] => Array.from(document.querySelectorAll<HTMLInputElement>('#recording_days input'));
+
+/** While it waits for the next of the set times. */
+export function nextText(): string {
+  const next = settings.schedule === null ? null : nextStart(settings.schedule, new Date());
+  return t('recording.next', { time: next === null ? '-' : next.toLocaleString(getLocale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }) });
+}
+
+/** Monday first; the names come from the browser. */
+function renderDays(): void {
+  const before = dayInputs();
+  const chosen = before.length > 0 ? before.filter(({ checked }) => checked).map(({ value }) => Number(value)) : settings.schedule?.days ?? [0, 1, 2, 3, 4, 5, 6];
+  byId('recording_days').replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map((day) => {
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = String(day);
+    input.checked = chosen.includes(day);
+    const label = document.createElement('label');
+    label.append(input, ` ${new Date(2026, 0, 4 + day).toLocaleDateString(getLocale(), { weekday: 'short' })}`); // 4 January 2026 is a Sunday
+    return label;
+  }));
+}
+
+/** Deletes old recordings now and once an hour, when the settings say so. Returns what ends it. */
+export function startCleanUp(http: NativeHttp, { folder, keepDays, keepGigabytes }: RecordingSettings): () => void {
+  if (keepDays === 0 && keepGigabytes === 0) return () => {};
+  let deleted = 0;
+  let bytes = 0;
+  let isRunning = false;
+  const clean = (): void => {
+    if (isRunning) return;
+    isRunning = true;
+    http.cleanUpRecordings(folder, keepDays, keepGigabytes).then((result) => {
+      deleted += result.deleted;
+      bytes += result.bytes;
+      cleaned = () => (deleted === 0 ? '' : t('recording.deleted', { count: deleted, size: megabytes(bytes) }));
+    }, (error) => {
+      const reason = String((error as Error)?.message ?? error);
+      cleaned = () => reasonOf({ error: 'failed', reason });
+    }).finally(() => {
+      isRunning = false;
+      byId('recording_cleaned').textContent = cleaned();
+    });
+  };
+  clean();
+  const timer = window.setInterval(clean, CLEAN_UP_MS);
+  return () => window.clearInterval(timer);
+}
+
 export function reasonOf({ error, reason }: { error: RecorderError; reason: string }): string {
   if (error === 'failed') return /^unknown command/.test(reason) ? t('network.oldHost') : t('recording.failed', { reason });
   return t(`recording.${error}`);
 }
 
-/** The settings of the Tools tab, kept for the next time; null when the folder is not a full path. */
-export function readRecordingSettings(): RecordingSettings | null {
+/** Null when the box is not ticked. */
+function readSchedule(): Schedule | null {
+  for (const id of ['recording_from', 'recording_to']) if (!isTime(byId(id).value)) byId(id).value = '00:00';
+  if (!byId('recording_scheduled').checked) return null;
+  return { from: byId('recording_from').value, to: byId('recording_to').value, days: dayInputs().filter(({ checked }) => checked).map(({ value }) => Number(value)) };
+}
+
+/** Empty or not a number: no limit. */
+function readLimit(id: string): number {
+  const value = Math.floor(Number(byId(id).value));
+  const limit = value >= 1 ? value : 0;
+  byId(id).value = limit === 0 ? '' : String(limit);
+  return limit;
+}
+
+/** The settings of the Tools tab, kept for the next time; a text when something is missing in them. */
+export function readRecordingSettings(): RecordingSettings | MessageKey {
   settings = {
     format: byId('recording_format').value === 'dash' ? 'dash' : 'mp4', folder: byId('recording_folder').value.trim(),
     minutes: Math.min(120, Math.max(1, Math.round(Number(byId('recording_minutes').value)) || 10)), audio: byId('recording_audio').checked,
+    schedule: readSchedule(), keepDays: readLimit('recording_keep_days'), keepGigabytes: readLimit('recording_keep_gigabytes'),
   };
   byId('recording_minutes').value = String(settings.minutes);
   // The host says the same; here the message is clearer.
-  if (!/^([A-Za-z]:[\\/]|[\\/])/.test(settings.folder)) return null;
+  if (!/^([A-Za-z]:[\\/]|[\\/])/.test(settings.folder)) return 'recording.folderMissing';
+  if (settings.schedule?.days.length === 0) return 'recording.noDay';
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage blocked */ }
   return settings;
 }
@@ -84,10 +157,10 @@ function start(): void {
   if (session !== null) return;
   const player = state.getSelectedPlayer() as any;
   const chosen = readRecordingSettings();
-  if (chosen === null) {
-    outcome = () => t('recording.folderMissing');
+  if (typeof chosen === 'string') {
+    outcome = () => t(chosen);
     render();
-    byId('recording_folder').focus();
+    if (chosen === 'recording.folderMissing') byId('recording_folder').focus();
     return;
   }
   if (!canRecord(player)) {
@@ -96,15 +169,16 @@ function start(): void {
     return;
   }
   const http = new NativeHttp(); // its own process, for as long as the recording
-  session = { player, http, since: performance.now(), recording: new CameraRecording(http, chosen, render, () => void end()) };
+  session = { player, http, since: performance.now(), endCleanUp: startCleanUp(http, chosen), recording: new CameraRecording(http, chosen, render, () => void end()) };
   session.recording.attach(player);
   render();
 }
 
 async function end(): Promise<void> {
   if (session === null) return;
-  const { recording, http } = session;
+  const { recording, http, endCleanUp } = session;
   session = null;
+  endCleanUp();
   byId<HTMLButtonElement>('recording_start').disabled = true;
   await recording.stop();
   http.close();
@@ -123,12 +197,22 @@ export function setupRecording(): void {
     if (Number.isInteger(stored?.minutes)) settings.minutes = stored.minutes;
     settings.audio = stored?.audio === true;
     if (FORMATS.includes(stored?.format)) settings.format = stored.format;
+    for (const key of ['keepDays', 'keepGigabytes'] as const) if (Number.isInteger(stored?.[key]) && stored[key] > 0) settings[key] = stored[key];
+    const { from, to, days } = stored?.schedule ?? {};
+    if (isTime(from) && isTime(to) && Array.isArray(days)) settings.schedule = { from, to, days: days.filter((day) => [0, 1, 2, 3, 4, 5, 6].includes(day)) };
   } catch { /* storage blocked, or damaged */ }
   byId('recording_format').value = settings.format;
   byId('recording_format').addEventListener('change', render);
   byId('recording_folder').value = settings.folder;
   byId('recording_minutes').value = String(settings.minutes);
   byId('recording_audio').checked = settings.audio;
+  byId('recording_keep_days').value = settings.keepDays === 0 ? '' : String(settings.keepDays);
+  byId('recording_keep_gigabytes').value = settings.keepGigabytes === 0 ? '' : String(settings.keepGigabytes);
+  byId('recording_scheduled').checked = settings.schedule !== null;
+  byId('recording_from').value = settings.schedule?.from ?? '18:00';
+  byId('recording_to').value = settings.schedule?.to ?? '08:00';
+  byId('recording_scheduled').addEventListener('change', render);
+  renderDays();
   byId('recording_start').addEventListener('click', start);
   byId('recording_stop').addEventListener('click', () => void end());
   // The folder that the host offers, once someone looks.
@@ -139,6 +223,10 @@ export function setupRecording(): void {
       render();
     });
   });
-  onLocaleChanged(render);
+  onLocaleChanged(() => {
+    renderDays();
+    byId('recording_cleaned').textContent = cleaned();
+    render();
+  });
   render();
 }

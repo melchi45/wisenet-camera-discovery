@@ -530,4 +530,15 @@ export const zhCN: Record<MessageKey, string> = {
   'multi.recording': '正在录制 {count}/{total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': '正在等待关键帧…',
+
+  'recording.keepDays': '多少天后删除:',
+  'recording.keepGigabytes': '最多保留 (GB):',
+  'recording.scheduled': '仅在设定的时间',
+  'recording.from': '开始',
+  'recording.to': '结束',
+  'recording.days': '开始的日期',
+  'recording.next': '下次录制: {time}',
+  'recording.noDay': '请至少选择一天',
+  'recording.deleted': '已删除旧录像: {count} · {size} MB',
+  'recording.keepHint': '留空: 不删除任何内容。否则在录制开始时和每小时永久删除旧录像: 仅限此文件夹中自 1.5.19 版起在此处生成的录像。',
 };

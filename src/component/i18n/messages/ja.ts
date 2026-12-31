@@ -530,4 +530,15 @@ export const ja: Record<MessageKey, string> = {
   'multi.recording': '録画中 {count}/{total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'キーフレームを待っています…',
+
+  'recording.keepDays': '削除までの日数:',
+  'recording.keepGigabytes': '最大保存量 (GB):',
+  'recording.scheduled': '指定した時間だけ',
+  'recording.from': '開始',
+  'recording.to': '終了',
+  'recording.days': '開始する曜日',
+  'recording.next': '次の録画: {time}',
+  'recording.noDay': '曜日を1つ以上選んでください',
+  'recording.deleted': '古い録画を削除しました: {count} 件 · {size} MB',
+  'recording.keepHint': '空欄: 何も削除しません。入力すると、録画の開始時と1時間ごとに古い録画を完全に削除します。対象は、バージョン 1.5.19 以降にここで作成された、このフォルダー内の録画だけです。',
 };

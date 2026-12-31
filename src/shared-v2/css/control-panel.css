@@ -752,6 +752,32 @@
   border: 0;
 }
 
+#recording_settings {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#recording_keep_days,
+#recording_keep_gigabytes {
+  width: 80px;
+}
+
+#recording_settings + .field-row,
+#recording_times {
+  margin-top: 8px;
+}
+
+#recording_times[hidden] {
+  display: none;
+}
+
+#recording_days {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
 #multi_view_record_state {
   overflow-wrap: anywhere;
 }

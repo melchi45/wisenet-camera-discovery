@@ -99,7 +99,7 @@ import type { Socket as UdpSocket } from 'dgram';
 import type { ClientRequest, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
 import {
-  closeRecording, closeRecordingFolder, defaultFolder, openRecording, openRecordingFolder, writeRecording, writeRecordingFile,
+  cleanUpRecordings, closeRecording, closeRecordingFolder, defaultFolder, openRecording, openRecordingFolder, writeRecording, writeRecordingFile,
 } from './recordingFiles';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
 import type { LocalServer } from '../../nodejs/localServerFile';
@@ -1059,7 +1059,7 @@ function handleDeviceChecks({ command, requestId, checks, snapshot }: HostMessag
 }
 
 /** Recording: see recordingFiles.ts. */
-async function handleRecording({ command, requestId, id, folder, name, data, patch, offset, more }: HostMessage) {
+async function handleRecording({ command, requestId, id, folder, name, data, patch, offset, more, days, gigabytes }: HostMessage) {
   try {
     const answer = command === 'recordingFolder' ? { folder: defaultFolder() }
       : command === 'recordingOpen' ? await openRecording(folder, name)
@@ -1067,7 +1067,8 @@ async function handleRecording({ command, requestId, id, folder, name, data, pat
           : command === 'recordingClose' ? await closeRecording(id, patch, offset)
             : command === 'recordingOpenFolder' ? await openRecordingFolder(folder, name)
               : command === 'recordingWriteFile' ? { free: await writeRecordingFile(id, name, data, more === true) }
-                : await closeRecordingFolder(id);
+                : command === 'recordingCloseFolder' ? await closeRecordingFolder(id)
+                  : await cleanUpRecordings(folder, days, gigabytes);
     sendMessage({ type: 'recordingDone', requestId, ...answer });
   } catch (err: any) {
     sendMessage({ type: 'recordingError', requestId, message: String(err && err.message ? err.message : err) });
@@ -1132,6 +1133,7 @@ function handleMessage(message: HostMessage) {
     case 'recordingOpenFolder':
     case 'recordingWriteFile':
     case 'recordingCloseFolder':
+    case 'recordingCleanUp':
       void handleRecording(message);
       break;
     case 'accountEncrypt':

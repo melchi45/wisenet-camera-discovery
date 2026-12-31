@@ -51,6 +51,7 @@
 | 1.35 | 2026-12-31 | Youngho Kim | ONVIF WS-Discovery (ROADMAP F8): `src/nodejs/onvifDiscovery.ts` in the native host, commands `onvifStart` / `onvifStop`, message `onvifDevice`. `socket.ts` keeps the results in `knownOnvif`, not in `knownDevices`; the background answers `wisenet-request-known-devices` with both and sends new ones as `wisenet-onvif-result`. The web demo, the player extensions, the local server and MCP do not get them. |
 | 1.36 | 2026-12-31 | Youngho Kim | Recording (ROADMAP F41): `recordingFiles.ts` in the native host, commands `recordingFolder`, `recordingOpen`, `recordingWrite`, `recordingClose`, answers `recordingDone` / `recordingError`. See [`docs/recording/`](recording/DESIGN.md). |
 | 1.37 | 2026-12-31 | Youngho Kim | Recording as MPEG-DASH: commands `recordingOpenFolder`, `recordingWriteFile`, `recordingCloseFolder` in `recordingFiles.ts`. |
+| 1.38 | 2026-12-31 | Youngho Kim | Recording: command `recordingCleanUp`, and the list of made recordings in the host's data folder. |
 
 ## Why this exists
 

@@ -530,4 +530,15 @@ export const th: Record<MessageKey, string> = {
   'multi.recording': 'กำลังบันทึก {count} จาก {total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'กำลังรอคีย์เฟรม…',
+
+  'recording.keepDays': 'ลบหลังจาก (วัน):',
+  'recording.keepGigabytes': 'เก็บไว้ไม่เกิน (GB):',
+  'recording.scheduled': 'เฉพาะเวลาที่กำหนด',
+  'recording.from': 'เริ่ม',
+  'recording.to': 'สิ้นสุด',
+  'recording.days': 'วันที่เริ่ม',
+  'recording.next': 'การบันทึกครั้งถัดไป: {time}',
+  'recording.noDay': 'เลือกอย่างน้อยหนึ่งวัน',
+  'recording.deleted': 'ลบการบันทึกเก่าแล้ว: {count} · {size} MB',
+  'recording.keepHint': 'เว้นว่าง: ไม่ลบสิ่งใด หากใส่ค่า การบันทึกเก่าจะถูกลบถาวรเมื่อเริ่มบันทึกและทุกชั่วโมง เฉพาะรายการในโฟลเดอร์นี้ที่สร้างที่นี่ตั้งแต่เวอร์ชัน 1.5.19',
 };

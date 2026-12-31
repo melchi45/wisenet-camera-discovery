@@ -530,4 +530,15 @@ export const ptBR: Record<MessageKey, string> = {
   'multi.recording': 'Gravando {count} de {total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'Aguardando um quadro-chave…',
+
+  'recording.keepDays': 'Excluir após (dias):',
+  'recording.keepGigabytes': 'Manter no máximo (GB):',
+  'recording.scheduled': 'Somente em horários definidos',
+  'recording.from': 'Início',
+  'recording.to': 'Fim',
+  'recording.days': 'Dias em que começa',
+  'recording.next': 'Próxima gravação: {time}',
+  'recording.noDay': 'Escolha pelo menos um dia',
+  'recording.deleted': 'Gravações antigas excluídas: {count} · {size} MB',
+  'recording.keepHint': 'Vazio: nada é excluído. Caso contrário, as gravações antigas são excluídas definitivamente, no início de uma gravação e a cada hora: somente as desta pasta feitas aqui desde a versão 1.5.19.',
 };

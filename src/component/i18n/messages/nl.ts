@@ -530,4 +530,15 @@ export const nl: Record<MessageKey, string> = {
   'multi.recording': 'Opname {count} van {total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'Wachten op een sleutelbeeld…',
+
+  'recording.keepDays': 'Verwijderen na dagen:',
+  'recording.keepGigabytes': 'Hoogstens bewaren (GB):',
+  'recording.scheduled': 'Alleen op ingestelde tijden',
+  'recording.from': 'Begin',
+  'recording.to': 'Einde',
+  'recording.days': 'Dagen waarop het begint',
+  'recording.next': 'Volgende opname: {time}',
+  'recording.noDay': 'Kies minstens één dag',
+  'recording.deleted': 'Oude opnamen verwijderd: {count} · {size} MB',
+  'recording.keepHint': 'Leeg: er wordt niets verwijderd. Anders worden oude opnamen definitief verwijderd, bij het begin van een opname en elk uur: alleen die in deze map die hier sinds versie 1.5.19 zijn gemaakt.',
 };

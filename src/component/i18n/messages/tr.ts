@@ -530,4 +530,15 @@ export const tr: Record<MessageKey, string> = {
   'multi.recording': 'Kaydediliyor {count}/{total} · {time} · {size} MB · {folder}',
 
   'recording.keyFrame': 'Anahtar kare bekleniyor…',
+
+  'recording.keepDays': 'Şu kadar gün sonra sil:',
+  'recording.keepGigabytes': 'En fazla sakla (GB):',
+  'recording.scheduled': 'Yalnızca belirlenen saatlerde',
+  'recording.from': 'Başlangıç',
+  'recording.to': 'Bitiş',
+  'recording.days': 'Başladığı günler',
+  'recording.next': 'Sonraki kayıt: {time}',
+  'recording.noDay': 'En az bir gün seçin',
+  'recording.deleted': 'Silinen eski kayıtlar: {count} · {size} MB',
+  'recording.keepHint': 'Boş: hiçbir şey silinmez. Aksi halde eski kayıtlar, kayıt başlarken ve her saat kalıcı olarak silinir: yalnızca bu klasörde olup 1.5.19 sürümünden beri burada yapılanlar.',
 };

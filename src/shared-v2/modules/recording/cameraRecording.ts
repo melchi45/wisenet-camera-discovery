@@ -5,10 +5,21 @@ import type { NativeHttp } from '../nativeHttp';
 import type { FileEnd } from './mp4Writer';
 import { fileNameOf, Recorder, type Format, type Storage } from './recorder';
 import type { MediaData } from './samples';
+import { isDue, type Schedule } from './schedule';
 
 declare var RTSPOverWebSocketPlayType: { LIVE: unknown };
 
-export interface RecordingSettings { format: Format; folder: string; minutes: number; audio: boolean }
+export interface RecordingSettings {
+  format: Format;
+  folder: string;
+  minutes: number;
+  audio: boolean;
+  /** null: always. */
+  schedule: Schedule | null;
+  /** Old recordings are deleted; 0: no such limit. */
+  keepDays: number;
+  keepGigabytes: number;
+}
 
 /** The native host takes one message at a time; a larger one holds it up. */
 const MAX_WRITE = 512 * 1024;
@@ -74,17 +85,24 @@ export class CameraRecording {
   private player: any = null;
   private isTaking = false;
   private readonly timer: number;
+  private readonly schedule: Schedule | null;
 
   /** `onTick`: about twice a second. `onError`: it ended by itself, see `recorder.failure`; stop() is still needed. */
-  constructor(http: NativeHttp, { format, folder, minutes, audio }: RecordingSettings, onTick: () => void, onError: () => void) {
+  constructor(http: NativeHttp, { format, folder, minutes, audio, schedule }: RecordingSettings, onTick: () => void, onError: () => void) {
+    this.schedule = schedule;
     this.recorder = new Recorder((format === 'dash' ? folderStorageIn : storageIn)(http, folder), {
       format, withAudio: audio, minutesPerFile: minutes,
       nameOf: () => fileNameOf(String(this.player?.hostname ?? ''), String(this.player?.channel ?? '1'), new Date()),
     }, onError);
     this.timer = window.setInterval(() => {
-      if (this.isTaking && !this.isReceiving) this.pause();
+      if (this.isTaking && !(this.isReceiving && this.isDue)) this.pause();
       onTick();
     }, TICK_MS);
+  }
+
+  /** Now is one of the times at which it records. */
+  get isDue(): boolean {
+    return this.schedule === null || isDue(this.schedule, new Date());
   }
 
   get isReceiving(): boolean {
@@ -93,7 +111,7 @@ export class CameraRecording {
 
   /** Pictures go into a file: it has begun, with a key frame (issue #169). */
   get isRecording(): boolean {
-    return this.isReceiving && this.recorder.hasFile;
+    return this.isReceiving && this.isDue && this.recorder.hasFile;
   }
 
   attach(player: any): void {
@@ -101,7 +119,7 @@ export class CameraRecording {
     this.player = player;
     player.mediaCallback = (media: MediaData): void => {
       if (media.type !== 'init') {
-        if (!isLive(player)) return;
+        if (!isLive(player) || !this.isDue) return;
         if (media.type === 'video') {
           this.heard = performance.now();
           this.isTaking = true;

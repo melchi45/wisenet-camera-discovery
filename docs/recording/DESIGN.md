@@ -7,6 +7,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: MPEG-DASH. |
 | 1.2 | 2026-12-31 | Youngho Kim | Several cameras. |
+| 1.3 | 2026-12-31 | Youngho Kim | Set times; the list of made recordings. |
 
 ```mermaid
 flowchart LR
@@ -22,6 +23,7 @@ flowchart LR
 | `src/shared-v2/modules/recording/mp4Writer.ts` | Samples to an MP4 file | no |
 | `src/shared-v2/modules/recording/dashWriter.ts` | Samples to MPEG-DASH files | no |
 | `src/shared-v2/modules/recording/recorder.ts` | Begins and ends files, the queue to the disk, file names | no |
+| `src/shared-v2/modules/recording/schedule.ts` | Whether now is a set time, and the next one | no |
 | `src/shared-v2/modules/recording/cameraRecording.ts` | One camera: player, `Recorder`, storage in the host | player only |
 | `src/shared-v2/modules/recording/multiViewRecording.ts` | Every camera of the multi-camera view | yes |
 | `src/shared-v2/modules/recording/recordingControl.ts` | The controls in the Tools tab | yes |
@@ -80,6 +82,17 @@ each have a host process of their own while they record (`NativeHttp`), which en
   manifest that this recording made, and `recordingCloseFolder` forgets it. `more` splits a file over several messages.
 - The commands come over native messaging only, not over the local discovery server or MCP.
 - `recordingWrite` answers with the free bytes. The page sends the next piece after the answer; more than 128 MB waiting ends the recording.
+
+## Which files may be deleted
+
+Deleting by name pattern could hit a file of the user. So the host keeps a list, `recordings/<day>.jsonl` in its data folder: path, device and file number, and time of each file or
+folder that it made. `cleanUpRecordings()` (command `recordingCleanUp`) takes a file only when all of it still fits: same path, same numbers, directly in the asked folder, no link, a
+name of our kind.
+
+- **One file a day, only appended to.** Several host processes write at the same time, and none ever rewrites it. A day of which nothing is left is removed, once it is two days old.
+- The time is the later one of the list and the last change, so a file that goes on is never old.
+- With many MPEG-DASH folders each run looks at every segment for its size; that is why it runs only once an hour.
+- The limits come from the page with each call. The host keeps no settings and deletes nothing by itself.
 
 ## Not verified
 
