@@ -520,4 +520,7 @@ export const hi: Record<MessageKey, string> = {
   'recording.diskFull': 'डिस्क पर 1 GB से कम जगह बची है',
   'recording.tooSlow': 'इस वीडियो के लिए डिस्क बहुत धीमी है',
   'recording.failed': 'रिकॉर्डिंग विफल: {reason}',
+
+  'recording.format': 'प्रारूप:',
+  'recording.dashHint': 'MPEG-DASH वेब सर्वर से चलाने के लिए कई छोटी फ़ाइलों और manifest.mpd वाला फ़ोल्डर बनाता है। इस PC पर देखने के लिए MP4 चुनें।',
 };

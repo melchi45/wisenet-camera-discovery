@@ -520,4 +520,7 @@ export const uk: Record<MessageKey, string> = {
   'recording.diskFull': 'На диску залишилося менше 1 ГБ',
   'recording.tooSlow': 'Диск надто повільний для цього відео',
   'recording.failed': 'Помилка запису: {reason}',
+
+  'recording.format': 'Формат:',
+  'recording.dashHint': 'MPEG-DASH створює папку з багатьма невеликими файлами та manifest.mpd для відтворення з вебсервера. Щоб дивитися на цьому ПК, виберіть MP4.',
 };

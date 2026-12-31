@@ -520,4 +520,7 @@ export const fr: Record<MessageKey, string> = {
   'recording.diskFull': 'Il reste moins de 1 Go sur le disque',
   'recording.tooSlow': 'Le disque est trop lent pour cette vidéo',
   'recording.failed': 'Échec de l\'enregistrement : {reason}',
+
+  'recording.format': 'Format :',
+  'recording.dashHint': 'MPEG-DASH crée un dossier contenant de nombreux petits fichiers et manifest.mpd, pour la lecture depuis un serveur web. Pour regarder sur ce PC, choisissez MP4.',
 };

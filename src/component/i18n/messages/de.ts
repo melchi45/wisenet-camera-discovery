@@ -520,4 +520,7 @@ export const de: Record<MessageKey, string> = {
   'recording.diskFull': 'Auf dem Datenträger ist weniger als 1 GB frei',
   'recording.tooSlow': 'Der Datenträger ist zu langsam für dieses Video',
   'recording.failed': 'Aufnahme fehlgeschlagen: {reason}',
+
+  'recording.format': 'Format:',
+  'recording.dashHint': 'MPEG-DASH legt einen Ordner mit vielen kleinen Dateien und manifest.mpd an, zur Wiedergabe von einem Webserver. Zum Ansehen auf diesem PC MP4 wählen.',
 };

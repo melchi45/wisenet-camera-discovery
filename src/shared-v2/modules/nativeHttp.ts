@@ -95,6 +95,20 @@ export class NativeHttp {
     return this.send({ command: 'recordingWrite', id, data }, 'recordingDone', (message) => Number(message.free));
   }
 
+  /** For MPEG-DASH. The folder in it is a new one. */
+  openRecordingFolder(folder: string, name: string): Promise<{ id: string; name: string }> {
+    return this.send({ command: 'recordingOpenFolder', folder, name }, 'recordingDone', (message) => ({ id: String(message.id), name: String(message.name) }));
+  }
+
+  /** `more`: the next call goes on with the same file. */
+  writeRecordingFile(id: string, name: string, data: string, more: boolean): Promise<number> {
+    return this.send({ command: 'recordingWriteFile', id, name, data, more }, 'recordingDone', (message) => Number(message.free));
+  }
+
+  closeRecordingFolder(id: string): Promise<void> {
+    return this.send({ command: 'recordingCloseFolder', id }, 'recordingDone', () => {});
+  }
+
   closeRecording(id: string, patch: string, offset: number): Promise<void> {
     return this.send({ command: 'recordingClose', id, patch, offset }, 'recordingDone', () => {});
   }

@@ -1,14 +1,15 @@
 # Recording: requirements
 
-ROADMAP F41. **Phase 1 is built**: the live video of the selected player, as MP4. The rest is planned. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
+ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player, as MP4 or MPEG-DASH. The rest is planned. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. |
+| 1.1 | 2026-12-31 | Youngho Kim | Phase 2: FR-5, MPEG-DASH. |
 
 ## FR-1: Record
 
-- Control panel → **Tools**: folder, minutes per file (1 to 120, 10 at first), **With sound**, **Record**, **Stop**. The settings are kept in this browser.
+- Control panel → **Tools**: folder, format (MP4 at first), minutes per file (1 to 120, 10 at first), **With sound**, **Record**, **Stop**. The settings are kept in this browser.
 - Extension only, with the native host, and a player from version 1.1.24.
 - **The live video of the player that is selected when Record is pressed**, as the camera sends it: nothing is encoded again. H.264 and H.265.
   Playback and instant playback are not recorded.
@@ -36,9 +37,17 @@ ROADMAP F41. **Phase 1 is built**: the live video of the selected player, as MP4
 - It ends, with a file that plays, when less than 1 GB is free, or when the disk is slower than the video.
 - **Old files are not deleted.** At 4 Mbit/s one hour needs 1.8 GB.
 
+## FR-5: MPEG-DASH
+
+- For playing from a web server. A browser or an ordinary player does not open `manifest.mpd` by a double click, so MP4 is the default; a hint says so.
+- Each recording is a new folder, named as an MP4 file would be, with `manifest.mpd`, `video-init.mp4`, `video-00001.m4s` and so on; with sound also
+  `audio-…`. FR-1 to FR-4 hold, with "folder" for "file": a new one after the set minutes, on another format, after a break.
+- A segment ends at the first key frame after 2 s, so a player can seek to each.
+- The manifest is written again with each segment. After a power cut or a closed window the folder plays up to the last segment.
+- The folder is a finished recording for a player, also while it is written (`type="static"`): this is not live streaming.
+
 ## Later phases
 
-2. MPEG-DASH: `init.mp4`, `.m4s` pieces and a `manifest.mpd`.
 3. Several cameras, a schedule, days or GB to keep; with the window open.
 4. With the window closed: the native host connects by itself with the saved account.
 5. Start on an event or a rule of the video analysis.

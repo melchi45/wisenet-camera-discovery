@@ -1,19 +1,26 @@
 // Recording (docs/recording/): which file a sample goes into. DOM-free.
 
-import { Mp4Writer, type FileEnd, type MediaData } from './mp4Writer';
+import { DashWriter, type DashFile } from './dashWriter';
+import { Mp4Writer, type FileEnd } from './mp4Writer';
+import type { MediaData } from './samples';
+
+export const FORMATS = ['mp4', 'dash'] as const;
+export type Format = (typeof FORMATS)[number];
 
 /** The native host's side. Each call is made after the one before has ended. */
 export interface Storage {
   /** Returns the file's name; the host adds a number when it is taken. */
   open(name: string): Promise<string>;
-  /** Returns the bytes that are free on the disk. */
-  write(data: Uint8Array): Promise<number>;
+  /** Returns the bytes that are free on the disk. `file`: for MPEG-DASH, the one in the folder. */
+  write(data: Uint8Array, file?: string): Promise<number>;
   close(end: FileEnd | null): Promise<void>;
 }
 
 export interface RecorderOptions {
+  format: Format;
   withAudio: boolean;
   minutesPerFile: number;
+  /** Without an extension. */
   nameOf(): string;
 }
 
@@ -37,7 +44,7 @@ export class Recorder {
   files = 0;
   private finishedSeconds = 0;
   private init: Uint8Array | null = null;
-  private writer: Mp4Writer | null = null;
+  private writer: Mp4Writer | DashWriter | null = null;
   private work: Promise<void> = Promise.resolve();
   private waitingBytes = 0;
   private isEnded = false;
@@ -88,7 +95,8 @@ export class Recorder {
 
   private startFile(): void {
     try {
-      this.writer = new Mp4Writer(this.init!, this.options.withAudio, new Date());
+      const { format, withAudio } = this.options;
+      this.writer = new (format === 'dash' ? DashWriter : Mp4Writer)(this.init!, withAudio, new Date());
     } catch (error) {
       this.fail('failed', error);
       return;
@@ -98,7 +106,7 @@ export class Recorder {
       this.fileName = await this.storage.open(name);
       this.files++;
     });
-    this.put([this.writer.head]);
+    this.put(this.writer instanceof DashWriter ? this.writer.head : [this.writer.head]);
   }
 
   private endFile(): void {
@@ -106,22 +114,30 @@ export class Recorder {
     if (writer === null) return;
     this.writer = null;
     this.finishedSeconds += writer.seconds;
+    if (writer instanceof DashWriter) {
+      this.put(writer.finish(), true);
+      this.queue(() => this.storage.close(null));
+      return;
+    }
     const end = writer.finish();
     this.bytes += end?.append.length ?? 0;
     this.queue(() => this.storage.close(end));
   }
 
-  private put(pieces: readonly Uint8Array[]): void {
+  /** `isLast`: a full or slow disk must not end what is ending. */
+  private put(pieces: readonly (Uint8Array | DashFile)[], isLast = false): void {
     for (const piece of pieces) {
-      this.bytes += piece.length;
-      this.waitingBytes += piece.length;
+      const [data, file] = piece instanceof Uint8Array ? [piece] : [piece.data, piece.file];
+      // Each manifest replaces the one before.
+      if (file !== 'manifest.mpd') this.bytes += data.length;
+      this.waitingBytes += data.length;
       this.queue(async () => {
-        const free = await this.storage.write(piece);
-        this.waitingBytes -= piece.length;
-        if (free < MIN_FREE) this.fail('diskFull', '');
+        const free = await this.storage.write(data, file);
+        this.waitingBytes -= data.length;
+        if (free < MIN_FREE && !isLast) this.fail('diskFull', '');
       });
     }
-    if (this.waitingBytes > MAX_WAITING) this.fail('tooSlow', '');
+    if (this.waitingBytes > MAX_WAITING && !isLast) this.fail('tooSlow', '');
   }
 
   private queue(task: () => Promise<void>): void {
@@ -141,9 +157,9 @@ export class Recorder {
 
 const two = (value: number): string => String(value).padStart(2, '0');
 
-/** "192.168.0.10_ch1_20261231-103000.mp4", with the PC's time. */
+/** "192.168.0.10_ch1_20261231-103000", with the PC's time. */
 export function fileNameOf(host: string, channel: string, at: Date): string {
   const safe = (text: string): string => text.replace(/[^A-Za-z0-9.-]+/g, '-').replace(/^[.-]+/, '').slice(0, 60);
   return `${safe(host) || 'camera'}_ch${safe(channel) || '1'}_${at.getFullYear()}${two(at.getMonth() + 1)}${two(at.getDate())}-`
-    + `${two(at.getHours())}${two(at.getMinutes())}${two(at.getSeconds())}.mp4`;
+    + `${two(at.getHours())}${two(at.getMinutes())}${two(at.getSeconds())}`;
 }

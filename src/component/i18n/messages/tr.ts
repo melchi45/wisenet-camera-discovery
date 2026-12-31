@@ -520,4 +520,7 @@ export const tr: Record<MessageKey, string> = {
   'recording.diskFull': 'Diskte 1 GB\'tan az boş alan var',
   'recording.tooSlow': 'Disk bu video için çok yavaş',
   'recording.failed': 'Kayıt başarısız: {reason}',
+
+  'recording.format': 'Biçim:',
+  'recording.dashHint': 'MPEG-DASH, bir web sunucusundan oynatmak için çok sayıda küçük dosya ve manifest.mpd içeren bir klasör oluşturur. Bu bilgisayarda izlemek için MP4\'ü seçin.',
 };

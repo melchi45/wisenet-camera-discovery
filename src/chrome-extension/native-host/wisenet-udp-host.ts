@@ -98,7 +98,9 @@
 import type { Socket as UdpSocket } from 'dgram';
 import type { ClientRequest, IncomingMessage, Server as HttpServer, ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
-import { closeRecording, defaultFolder, openRecording, writeRecording } from './recordingFiles';
+import {
+  closeRecording, closeRecordingFolder, defaultFolder, openRecording, openRecordingFolder, writeRecording, writeRecordingFile,
+} from './recordingFiles';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
 import type { LocalServer } from '../../nodejs/localServerFile';
 import type { BroadcastResult, McpHttp } from './mcpHttp';
@@ -1057,12 +1059,15 @@ function handleDeviceChecks({ command, requestId, checks, snapshot }: HostMessag
 }
 
 /** Recording: see recordingFiles.ts. */
-async function handleRecording({ command, requestId, id, folder, name, data, patch, offset }: HostMessage) {
+async function handleRecording({ command, requestId, id, folder, name, data, patch, offset, more }: HostMessage) {
   try {
     const answer = command === 'recordingFolder' ? { folder: defaultFolder() }
       : command === 'recordingOpen' ? await openRecording(folder, name)
         : command === 'recordingWrite' ? { free: await writeRecording(id, data) }
-          : await closeRecording(id, patch, offset);
+          : command === 'recordingClose' ? await closeRecording(id, patch, offset)
+            : command === 'recordingOpenFolder' ? await openRecordingFolder(folder, name)
+              : command === 'recordingWriteFile' ? { free: await writeRecordingFile(id, name, data, more === true) }
+                : await closeRecordingFolder(id);
     sendMessage({ type: 'recordingDone', requestId, ...answer });
   } catch (err: any) {
     sendMessage({ type: 'recordingError', requestId, message: String(err && err.message ? err.message : err) });
@@ -1124,6 +1129,9 @@ function handleMessage(message: HostMessage) {
     case 'recordingOpen':
     case 'recordingWrite':
     case 'recordingClose':
+    case 'recordingOpenFolder':
+    case 'recordingWriteFile':
+    case 'recordingCloseFolder':
       void handleRecording(message);
       break;
     case 'accountEncrypt':

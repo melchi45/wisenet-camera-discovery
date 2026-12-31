@@ -520,4 +520,7 @@ export const zhTW: Record<MessageKey, string> = {
   'recording.diskFull': '磁碟剩餘空間不足 1 GB',
   'recording.tooSlow': '磁碟速度跟不上此影像',
   'recording.failed': '錄影失敗：{reason}',
+
+  'recording.format': '格式:',
+  'recording.dashHint': 'MPEG-DASH 會建立一個包含許多小檔案和 manifest.mpd 的資料夾，用於從網頁伺服器播放。若要在這台電腦上觀看，請選擇 MP4。',
 };

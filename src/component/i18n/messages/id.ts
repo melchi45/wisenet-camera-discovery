@@ -520,4 +520,7 @@ export const id: Record<MessageKey, string> = {
   'recording.diskFull': 'Sisa ruang disk kurang dari 1 GB',
   'recording.tooSlow': 'Disk terlalu lambat untuk video ini',
   'recording.failed': 'Perekaman gagal: {reason}',
+
+  'recording.format': 'Format:',
+  'recording.dashHint': 'MPEG-DASH membuat folder berisi banyak file kecil dan manifest.mpd, untuk diputar dari server web. Untuk menonton di PC ini, pilih MP4.',
 };
