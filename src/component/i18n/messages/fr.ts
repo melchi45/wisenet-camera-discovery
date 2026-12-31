@@ -567,4 +567,6 @@ export const fr: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Choisissez d’abord « Enregistrement », puis un début et une fin dans la chronologie',
   'evidence.rangeStart': 'Lecture de',
   'evidence.rangeEnd': 'Lecture à',
+
+  'multi.analyzeTitle': 'Trouve les personnes et les véhicules avec les réglages et les zones de l’onglet Outils. Les caméras passent à tour de rôle : plus il y en a, moins il y a d’images de chacune',
 };

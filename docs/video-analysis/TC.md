@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | First version, phase 1. |
 | 1.1 | 2026-12-31 | Youngho Kim | VA-5 to VA-8, phase 2. |
+| 1.2 | 2026-12-31 | Youngho Kim | VA-9, phase 4. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -15,8 +16,11 @@
 | VA-6 | FR-3 | same | Each rule: once per object, at the start, at an edge, one wrong box, classes, seconds, directions, beside the end of a line |
 | VA-7 | FR-3 | same | Typed points, damaged stored rules, limits |
 | VA-8 | FR-3, FR-4 | `video-analysis.spec.ts` | Draw a zone and a line, Esc; a person who walks through both gives two popups and two history entries; wrong typed points; rules of another camera; delete |
+| VA-9 | FR-7 | same | Three cameras: a box in each, one request at a time, a zone of one camera only and one entry for it, a camera that stops, the Tools tab's analysis waits and goes on, closing |
 | TC-EXT-15 | FR-1, FR-6 | `tests/extension/extension.spec.ts` | The real model runs in the extension; every file comes from the extension; no worker before the switch is on, and none after |
 
 With `ANALYSIS_PICTURE=<png with people>` TC-EXT-15 expects people in that picture. No such picture is in the repository.
 
-By hand, still open: real cameras by day and night, 30 minutes with and without analysis (dropped pictures, memory), H.265 and the canvas mode.
+By hand on 2026-12-31: the real model in the view with two tiles that showed a street picture: 4 people and 2 vehicles in each, 4.8 pictures a second together.
+
+By hand, still open: real cameras in the view, real cameras by day and night, 30 minutes with and without analysis (dropped pictures, memory), H.265 and the canvas mode.

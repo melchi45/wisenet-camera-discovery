@@ -567,4 +567,6 @@ export const de: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Zuerst „Aufzeichnung“ wählen, dann Anfang und Ende in der Zeitleiste',
   'evidence.rangeStart': 'Wiedergabe von',
   'evidence.rangeEnd': 'Wiedergabe bis',
+
+  'multi.analyzeTitle': 'Findet Personen und Fahrzeuge, mit den Einstellungen und Zonen des Tabs Tools. Die Kameras wechseln sich ab: je mehr es sind, desto weniger Bilder von jeder',
 };

@@ -1099,6 +1099,7 @@
               <button type="button" id="multi_view_next" data-i18n="multi.next">Next</button>
             </span>
           </fieldset>
+          <label id="multi_view_analyze_field" title="Finds people and vehicles, with the settings and the zones of the Tools tab. The cameras take turns: the more there are, the fewer pictures of each" data-i18n-title="multi.analyzeTitle" hidden><input type="checkbox" id="multi_view_analyze"> <span data-i18n="analysis.enable">Analyze video</span></label>
           <span id="multi_view_recording" hidden>
             <button type="button" id="multi_view_record" aria-pressed="false" data-i18n="recording.start" title="Record these cameras, with the folder and the other settings of the Tools tab. Closing this window ends it." data-i18n-title="multi.recordTitle">Record</button>
             <label title="Otherwise the small picture that shows here is recorded" data-i18n-title="multi.recordLargeTitle"><input type="checkbox" id="multi_view_record_large"> <span data-i18n="multi.recordLarge">Large picture</span></label>
@@ -1109,6 +1110,7 @@
           <div id="multi_view_choices"></div>
           <button type="submit" id="multi_view_show" data-i18n="multi.showChosen">Show chosen cameras</button>
         </form>
+        <div id="multi_view_analysis_state" role="status"></div>
         <div id="multi_view_record_state" role="status"></div>
         <div id="multi_view_grid"></div>
       </div>

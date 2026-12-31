@@ -569,4 +569,6 @@ export const ko: Record<MessageKey, string> = {
   'recording.rangeMissing': '먼저 “녹화 재생”을 선택하고 타임라인에서 시작과 끝 시간을 고르세요',
   'evidence.rangeStart': '재생 시작 시각',
   'evidence.rangeEnd': '재생 끝 시각',
+
+  'multi.analyzeTitle': '도구 탭의 설정과 구역으로 사람과 차량을 찾습니다. 카메라를 번갈아 분석하므로, 카메라가 많을수록 한 대당 분석하는 화면이 줄어듭니다',
 };

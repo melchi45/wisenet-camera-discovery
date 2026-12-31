@@ -2,6 +2,7 @@
 // worker instead of the model and a drawn video.
 
 import { test, expect, type Page } from '@playwright/test';
+import { MOCK_SUNAPI_PORT } from '../../playwright.config';
 import { openPage } from './support';
 
 const WORKER = `
@@ -201,4 +202,87 @@ test('VA-8: draw a zone and a line; what enters and crosses is told', async ({ p
   await rows.first().getByRole('button', { name: 'Delete' }).click();
   await expect(rows).toHaveCount(0);
   expect(await stored()).toEqual({});
+});
+
+test('VA-9: the cameras of the multi-camera view take turns', async ({ page }) => {
+  await page.route(/^http:\/\/10\.0\.0\.\d+(:80)?\/stw-cgi\//, async (route) => {
+    const { pathname, search } = new URL(route.request().url());
+    await route.fulfill({ response: await route.fetch({ url: `http://127.0.0.1:${MOCK_SUNAPI_PORT}${pathname}${search}` }) });
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem('wisenet-saved-devices', JSON.stringify({ kind: 'wisenet-saved-devices', version: 1, devices: [1, 2, 3].map((n) => ({
+      name: `CAM-${n}`, ip: `10.0.0.${n}`, mac: '', port: '80', url: '', protocol: 'http', site: '', note: '' })) }));
+    localStorage.setItem('wisenet-analysis', JSON.stringify({ classes: ['person'], minConfidence: 0.7, boxes: true }));
+    // The right half of the second camera only.
+    localStorage.setItem('wisenet-analysis-rules', JSON.stringify({ '10.0.0.2/1': [{ id: 'a', name: 'Gate', kind: 'enter', object: 'person', limit: 1,
+      points: [{ x: 0.5, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0.5, y: 1 }] }] }));
+  });
+  await openAsExtension(page);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.evaluate(() => {
+    const w = window as any;
+    // The native host, for the cameras' SUNAPI.
+    w.chrome.runtime.connectNative = () => {
+      let tell: (message: unknown) => void = () => {};
+      return {
+        onMessage: { addListener: (listener: typeof tell) => { tell = listener; }, removeListener() {} }, onDisconnect: { addListener() {}, removeListener() {} }, disconnect() {},
+        postMessage: async ({ command, requestId, url }: any) => {
+          if (command !== 'httpRequest') return;
+          const response = await fetch(url);
+          tell({ type: 'httpResponse', requestId, status: response.status, statusText: 'OK', headers: { 'content-type': 'application/json' }, body: await response.text() });
+        },
+      };
+    };
+    (customElements.get('rtsp-over-websocket')!.prototype as any).play = function () {
+      Object.defineProperty(this, 'readyState', { configurable: true, get: () => (this.gone ? 0 : 1) });
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [320, 160];
+      const context = canvas.getContext('2d')!;
+      let n = 0;
+      setInterval(() => { context.fillStyle = `hsl(${n++ % 360} 50% 50%)`; context.fillRect(0, 0, 320, 160); }, 40);
+      const video = document.createElement('video');
+      [video.muted, video.autoplay] = [true, true];
+      video.srcObject = canvas.captureStream(25);
+      const wrapper = document.createElement('div');
+      wrapper.append(video);
+      this.replaceChildren(wrapper);
+      this.dispatch('statechange', { readyState: w.RTSPOverWebSocketPlayState.PLAYING });
+      this.dispatch('timestamp', {});
+    };
+  });
+  await page.locator('#password').fill('admin1234');
+  await page.locator('#password').dispatchEvent('change');
+  // The page's own analysis waits meanwhile.
+  await showVideo(page);
+  await page.locator('#analysis_enabled').check();
+  await expect(page.locator('#analysis_state')).toHaveText(/pictures\/s · Person 1$/);
+  await page.locator('#datatable_search').fill('CAM-');
+  await page.locator('#discovery_multi').click();
+  await expect(page.locator('.multi-view-tile[data-phase="playing"]')).toHaveCount(3);
+  await expect(page.locator('.multi-view-tile .analysis-overlay')).toHaveCount(0);
+
+  await page.locator('#multi_view_analyze').check();
+  const line = page.locator('#multi_view_analysis_state');
+  await expect(line).toHaveText(/^\d+\.\d pictures\/s · Person 3/);
+  await expect(page.locator('.multi-view-tile .analysis-overlay rect')).toHaveCount(3);
+  await expect(page.locator('.multi-view-tile').nth(1).locator('.analysis-rule-name')).toHaveText('Gate');
+  await expect(page.locator('.multi-view-tile .analysis-rule-name')).toHaveCount(1);
+  await expect(line).toContainText(/CAM-2 \(10\.0\.0\.2\): Gate$/, { timeout: 15000 });
+
+  // A camera that stops loses its box; the others go on.
+  await page.locator('#multi_view_player1').evaluate((player: any) => { player.gone = true; });
+  await expect(line).toContainText('Person 2');
+  await expect(page.locator('.multi-view-tile .analysis-overlay')).toHaveCount(2);
+  expect(page.workers()).toHaveLength(2);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.workers().length).toBe(1);
+  await expect(page.locator('#analysis_state')).toHaveText(/pictures\/s · Person 1$/);
+  await expect(line).toHaveText('');
+  await expect(page.locator('#multi_view_analyze')).not.toBeChecked();
+  await page.locator('#onvif_disclosure summary').click();
+  await page.locator('#event_history_button').click();
+  await expect(page.locator('#event_history_table tbody tr')).toHaveCount(1); // once, and only the camera with the zone
+  await expect(page.locator('#event_history_table tbody tr')).toContainText('10.0.0.2');
+  expect(errors).toEqual([]);
 });

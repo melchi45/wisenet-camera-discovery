@@ -1,12 +1,13 @@
 # Video analysis: design
 
-Requirements: [SRS.md](SRS.md). **Phases 1 and 2 are built**; parts marked with a later phase are planned.
+Requirements: [SRS.md](SRS.md). **Phases 1, 2 and 4 are built**; parts marked with a later phase are planned.
 
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 0.1 | 2026-12-31 | Youngho Kim | First draft, for review. |
 | 1.0 | 2026-12-31 | Youngho Kim | Phases 0 and 1: measured, WebAssembly only, YOLOX-Nano only. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: tracker, rules, editor. Size of the zip corrected. |
+| 1.2 | 2026-12-31 | Youngho Kim | Phase 4. |
 
 ## Flow
 
@@ -28,6 +29,8 @@ All in `src/shared-v2/modules/analysis/`, except the worker's own bundle.
 | File | Does | DOM |
 |---|---|---|
 | `analysisControl.ts` | Switch, settings, state line; takes the pictures, one at a time | yes |
+| `multiViewAnalysis.ts` | The same for the tiles of the multi-camera view | yes |
+| `pictureSource.ts` | The `<video>` or `<canvas>` of a player | yes |
 | `analysisWorker.ts` | Loads the model, prepares a picture, runs it | worker |
 | `detections.ts` | Classes, picture to model input, model output to boxes, overlap filter | no |
 | `analysisSettings.ts` | Reads stored settings; the pace | no |
@@ -89,6 +92,14 @@ Measured on 2026-12-31 in Chrome, one thread of a 2-core cloud PC, ten pictures 
 - Checked with 200 pictures of the real model (40 s of the street video, 4 to 9 people): 28 ids. 14 of them started in the middle of the picture, where
   someone was hidden for a while; waiting 6 s instead of 3 made it 11.
 
+## Several cameras
+
+- `multiViewAnalysis.ts` keeps for each tile its overlay, tracker and rules, and asks the one worker for the tile whose turn is the longest ago and that has a new picture. A tile that stopped takes no turn.
+- **The tracker must not forget an object between two turns.** With nine cameras these can be more than the usual 3 s apart, and each picture would bring "new" objects that enter a zone. So `update()` gets
+  a longer time: two and a half turns, as measured for that camera.
+- A tile gets a new player when its stream starts again; the state goes with the `<video>` it was made for.
+- `pauseForView()` stops the Tools tab's analysis from asking its worker, which stays loaded.
+
 ## Boxes from the camera (phase 3)
 
 The player already draws them from the ONVIF metadata, and the `meta` event brings the XML to the page (`onvifEvents.ts` reads events from it). Phase 3
@@ -108,7 +119,7 @@ Points are 0 to 1 of the picture. What does not fit the format is left out when 
 | 1 | Done: one camera, boxes, counts, classes and confidence | a check on real cameras |
 | 2 | Done: zones, lines, rules, history, popup | a check on real cameras |
 | 3 | The camera's own boxes | a camera with AI analytics |
-| 4 | Multi-camera view | – |
+| 4 | Done: several cameras in the multi-camera view | a check on real cameras |
 
 Then MCP: "what did the analysis find" as a read-only tool, text only.
 

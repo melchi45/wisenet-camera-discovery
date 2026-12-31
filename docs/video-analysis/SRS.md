@@ -1,6 +1,6 @@
 # Video analysis: requirements
 
-ROADMAP F40. **Phases 1 and 2 are built**: one camera, boxes and counts, zones, lines and rules. The rest is planned. Design: [DESIGN.md](DESIGN.md).
+ROADMAP F40. **Phases 1, 2 and 4 are built**: one camera, boxes and counts, zones, lines and rules; and the cameras of the multi-camera view. The rest is planned. Design: [DESIGN.md](DESIGN.md).
 Tests: [TC.md](TC.md).
 
 | Version | Date | Author | Description |
@@ -8,6 +8,7 @@ Tests: [TC.md](TC.md).
 | 0.1 | 2026-12-31 | Youngho Kim | First draft, for review. |
 | 1.0 | 2026-12-31 | Youngho Kim | Phase 1. After the measurement the processor does the work, without the graphics card. The switch stays on while no video plays. |
 | 1.1 | 2026-12-31 | Youngho Kim | Phase 2: zones, lines, rules, history. A zone or line has one rule. Kept by address and channel. No desktop notification: the analysis only runs while the window can be seen. |
+| 1.2 | 2026-12-31 | Youngho Kim | Phase 4: FR-7, the cameras of the multi-camera view. |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -75,7 +76,14 @@ Rules, results and settings are the same for both.
 
 ## FR-7: Several cameras (phase 4)
 
-- The tiles of the multi-camera view share one model and take turns. The rate per camera is what is left.
+- **Analyze video** in the multi-camera view (2×2 / 3×3), off each time the view opens. Boxes, zones and lines show in every tile; the line below the buttons has the pictures per second and the counts of all
+  cameras together, and the last met rule with its camera.
+- Classes, confidence, boxes and the zones of each camera are those of the Tools tab. A zone is drawn there, on channel 1 of that camera.
+- **The cameras take turns** with one model, which works at most half of the time (FR-5): about 5 pictures a second for all of them. With four cameras each gets about one a second, with nine about one in two
+  seconds, less on a slow PC. **So someone who walks through a zone or over a line quickly can be missed**; *stays* and *more objects than* suit it best.
+- A met rule goes into the event history with the camera's address. There is no popup: the view covers it. With recording *only on events* in the view it starts that camera's recording.
+- The analysis of the Tools tab waits meanwhile. Closing the view ends the one in the view.
+- A fisheye camera is not recognized here, and little is found in its picture.
 
 ## Not planned
 

@@ -147,6 +147,7 @@
 | 3.14 | 2026-12-31 | Youngho Kim | Evidence files: see [`docs/recording/TC.md`](../recording/TC.md). |
 | 3.15 | 2026-12-31 | Youngho Kim | A range of Playback: TC-EXT-18, see [`docs/recording/TC.md`](../recording/TC.md). |
 | 3.16 | 2026-12-31 | Youngho Kim | TC-126: 1×2, 2×1, 1+3 and 1+5 (FR-5.5, SRS v3.64). |
+| 3.17 | 2026-12-31 | Youngho Kim | Analyze video in the multi-camera view: VA-9, see [`docs/video-analysis/TC.md`](../video-analysis/TC.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 

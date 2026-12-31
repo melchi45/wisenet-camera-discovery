@@ -19,15 +19,21 @@ subscribePlayerEvent('timestamp', (event) => {
   if (!Number.isNaN(at.getTime())) pictureTime = { player: event.target, at, heard: performance.now() };
 });
 
-export function reportRule({ rule, detection }: RuleEvent): void {
-  const player = state.getSelectedPlayer() as any;
-  noteRuleEvent(player);
-  const isFresh = pictureTime !== null && pictureTime.player === player && performance.now() - pictureTime.heard < MAX_AGE_MS;
-  const at = isFresh ? pictureTime!.at : new Date();
+/** Into the event history. Returns its title and text. */
+export function recordRule({ rule, detection }: RuleEvent, device: string, at: Date): { event: string; source: string } {
   const event = t('analysis.ruleEvent', { rule: rule.name });
   const limit = rule.kind === 'stay' || rule.kind === 'count' ? ` ${rule.limit}` : '';
   const source = `${t(`analysis.rule_${rule.kind}`)}${limit} · ${t(`analysis.${detection.className}`)} ${Math.round(detection.confidence * 100)}%`;
-  addOnvifHistoryEntry({ at, device: String(player?.hostname ?? ''), event, source, topic: `analysis/${rule.kind}` });
+  addOnvifHistoryEntry({ at, device, event, source, topic: `analysis/${rule.kind}` });
+  return { event, source };
+}
+
+/** A rule of the selected player's camera. */
+export function reportRule(met: RuleEvent): void {
+  const player = state.getSelectedPlayer() as any;
+  noteRuleEvent(player);
+  const isFresh = pictureTime !== null && pictureTime.player === player && performance.now() - pictureTime.heard < MAX_AGE_MS;
+  const { event, source } = recordRule(met, String(player?.hostname ?? ''), isFresh ? pictureTime!.at : new Date());
   const { enabled, durationSec } = getOnvifToastSettings();
   if (enabled) showEventToast({ title: event, message: source, tone: 'warn', durationMs: durationSec * 1000 });
 }

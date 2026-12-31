@@ -800,6 +800,10 @@
   gap: 4px 10px;
 }
 
+#multi_view_analyze_field[hidden] {
+  display: none;
+}
+
 #multi_view_record_state {
   overflow-wrap: anywhere;
 }

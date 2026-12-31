@@ -567,4 +567,6 @@ export const tr: Record<MessageKey, string> = {
   'recording.rangeMissing': 'Önce “Kayıt”ı, sonra zaman çizelgesinde başlangıç ve bitiş zamanını seçin',
   'evidence.rangeStart': 'Oynatma başlangıcı',
   'evidence.rangeEnd': 'Oynatma bitişi',
+
+  'multi.analyzeTitle': 'Araçlar sekmesindeki ayarlar ve bölgelerle insanları ve araçları bulur. Kameralar sırayla işlenir: ne kadar çoksa, her birinden o kadar az görüntü alınır',
 };

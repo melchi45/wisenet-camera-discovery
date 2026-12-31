@@ -18,7 +18,7 @@ export interface Track {
 }
 
 /** A track that is not found again for this long has ended. */
-const MAX_LOST_S = 3;
+export const MAX_LOST_S = 3;
 /** Without overlap: how far it may have moved, in sizes of its box. */
 const MAX_DISTANCE = 1;
 
@@ -49,9 +49,9 @@ export class Tracker {
   private tracks: (Track & { lastSeen: number })[] = [];
   private nextId = 1;
 
-  /** `time` in seconds of the video. */
-  update(detections: readonly Detection[], time: number): readonly Track[] {
-    this.tracks = this.tracks.filter(({ lastSeen }) => time - lastSeen <= MAX_LOST_S);
+  /** `time` in seconds of the video. `maxLost`: more where pictures are far apart. */
+  update(detections: readonly Detection[], time: number, maxLost = MAX_LOST_S): readonly Track[] {
+    this.tracks = this.tracks.filter(({ lastSeen }) => time - lastSeen <= maxLost);
     const pairs = this.tracks.flatMap((track) => detections.map((detection) => ({ track, detection, score: likeness(track.detection, detection) })))
       .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score);

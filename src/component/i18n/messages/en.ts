@@ -617,6 +617,9 @@ export const en = {
   'recording.rangeMissing': 'First choose Playback, and a start and an end time in the timeline',
   'evidence.rangeStart': 'Playback from',
   'evidence.rangeEnd': 'Playback to',
+
+  // Video analysis in the multi-camera view (docs/video-analysis/ FR-7)
+  'multi.analyzeTitle': 'Finds people and vehicles, with the settings and the zones of the Tools tab. The cameras take turns: the more there are, the fewer pictures of each',
 } as const;
 
 export type MessageKey = keyof typeof en;
