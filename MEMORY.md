@@ -236,3 +236,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [Saving a range of Playback: what STOPPED does to it (2026-12-31)](docs/memory/player-and-camera-features.md#saving-a-range-of-playback-what-stopped-does-to-it-2026-12-31)
 - [Video analysis of several cameras: the time between two turns (2026-12-31)](docs/memory/player-and-camera-features.md#video-analysis-of-several-cameras-the-time-between-two-turns-2026-12-31)
 - [Event alerts: polling, and an account that is refused (2026-12-31)](docs/memory/player-and-camera-features.md#event-alerts-polling-and-an-account-that-is-refused-2026-12-31)
+- [Recorded files that did not play: the player's decode clock ran slow (2026-12-31)](docs/memory/player-and-camera-features.md#recorded-files-that-did-not-play-the-players-decode-clock-ran-slow-2026-12-31)

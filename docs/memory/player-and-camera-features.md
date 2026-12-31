@@ -891,3 +891,11 @@ ROADMAP F12, [docs/event-alerts/](../event-alerts/DESIGN.md), EA-1 to EA-4, TC-E
 - A watch that signs in every 3 seconds would lock a camera at once after a changed password. The first refusal of a new challenge ends it, and `background.ts` marks the account in the page's `savedAccounts`.
 - `chrome.notifications.create()` with an id that is still shown updates it without a popup, so the old one is cleared first.
 - `extension.spec.ts` counts `notifications.create()` calls: those with an id are event alerts, those without are changed cameras (F39).
+
+## Recorded files that did not play: the player's decode clock ran slow (2026-12-31)
+
+ROADMAP M13, issue #183, player 1.1.26 (REQ-PLY-155), REC-11, [docs/recording/DESIGN.md](../recording/DESIGN.md).
+
+- The tests with real cameras recorded soon after connecting, when the offset is still small. **Test a recording after a long time of playing too.**
+- Simulated with pictures 33 or 67 ms apart: 29.7 s after an hour, as in the issue.
+- Taking away the first offset in the recorder alone is not enough: it grows on during the file, and sound follows the slow clock.

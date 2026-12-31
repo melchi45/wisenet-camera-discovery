@@ -10,6 +10,7 @@
 | 1.5 | 2026-12-31 | Youngho Kim | REC-9. |
 | 1.6 | 2026-12-31 | Youngho Kim | REC-10. |
 | 1.7 | 2026-12-31 | Youngho Kim | TC-EXT-18. |
+| 1.8 | 2026-12-31 | Youngho Kim | REC-11. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -23,6 +24,7 @@
 | REC-8 | FR-8 | same | What is deleted by age and by size, oldest first; what is not: the user's own files, a replaced one, a link, other folders, one just begun, without a limit |
 | REC-9 | FR-9 | same | Which events count and for how long; the seconds before one: key frames, sound, size, a clock that was set |
 | REC-10 | FR-10 | same | SHA-256 against Node.js's; one changed byte, a shorter file, a missing one, a forged checksum, another key; MPEG-DASH; an existing file; deleting with the recording |
+| REC-11 | FR-1 | same | An offset that the player had at the start of the file: none, 90 ms and 35.7 s. The first picture is at 0, the others keep their differences, sound stays with the picture |
 | TC-EXT-16 | FR-1, FR-2, FR-5, FR-7 to FR-10 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder; set times; an old recording is deleted and an own file is not; a motion event with the video before it; an evidence file and its check, also of a changed video |
 | TC-EXT-17 | FR-6 | same | Three cameras, one down at first: two recorded, the third after 30 s by itself; locks; one finished file each; large picture and back; closing the view |
 | TC-EXT-18 | FR-11 | same | A range with a stand-in player: start and end again after the stop, normal speed, one file in spite of 1 minute per file and a pause, its name, evidence, not in the list; a stream that ends early |

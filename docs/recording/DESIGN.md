@@ -11,6 +11,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.4 | 2026-12-31 | Youngho Kim | Events. |
 | 1.5 | 2026-12-31 | Youngho Kim | Evidence files. |
 | 1.6 | 2026-12-31 | Youngho Kim | A range of Playback. |
+| 1.7 | 2026-12-31 | Youngho Kim | The time of the first picture. |
 
 ```mermaid
 flowchart LR
@@ -105,6 +106,12 @@ each have a host process of their own while they record (`NativeHttp`), which en
 - `startRange()` stops what plays, sets the start and end times again, since STOPPED clears them (window-ui SRS FR-6.9), and plays. `followRange()` ends it: by the `timestamp` event of a
   shown picture, which comes after its samples; by STOPPED that lasts for 1 s, since the player also stops to connect again; or by `getSelectionVersion()`.
 - The player's backup mode (`Rate-Control: no`) would be faster, but it gives no samples to `mediaCallback`.
+
+## The time of the first picture
+
+A picture is shown at its decode time plus an offset. The player's decode clock ran about 1 % slow for pictures that come unevenly, and the offset grew with it: 36 s after some 50 minutes, so a file
+began with 36 s of nothing ([#183](https://github.com/melchi45/wisenet-camera-discovery/issues/183)). Player 1.1.26 keeps the difference within about 100 ms (its REQ-PLY-155). `SampleWriter` also takes the first picture's offset from all
+pictures of a file, so that it begins at 0 exactly, and moves the sound by the same. By more than 0.5 s, from an older player, the sound is not moved: there it was placed by the decode clock.
 
 ## Evidence files
 
