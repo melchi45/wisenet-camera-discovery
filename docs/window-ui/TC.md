@@ -157,7 +157,6 @@
 | 3.24 | 2027-01-01 | Youngho Kim | Added TC-144 (FR-2.26, SRS v3.72). |
 | 3.25 | 2027-01-01 | Youngho Kim | Video analysis: VA-10 to VA-12 and TC-EXT-22, see [`docs/video-analysis/TC.md`](../video-analysis/TC.md). |
 | 3.26 | 2027-01-01 | Youngho Kim | Video analysis: VA-15, VA-16 and TC-EXT-23, see [`docs/video-analysis/TC.md`](../video-analysis/TC.md). |
-| 3.27 | 2027-01-01 | Youngho Kim | Analysis server: VA-17, VA-18 and TC-EXT-24, see [`docs/video-analysis/TC.md`](../video-analysis/TC.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 

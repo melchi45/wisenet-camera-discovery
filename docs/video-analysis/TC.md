@@ -9,7 +9,6 @@
 | 1.4 | 2027-01-01 | Youngho Kim | TC-EXT-22 also shares the results; `tests/unit/mcp-server.test.js` has the tool. |
 | 1.5 | 2027-01-01 | Youngho Kim | VA-13, VA-14; TC-EXT-22 has a picture that stands still. |
 | 1.6 | 2027-01-01 | Youngho Kim | VA-15, VA-16, TC-EXT-23. |
-| 1.7 | 2027-01-01 | Youngho Kim | VA-17, VA-18, TC-EXT-24. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -30,9 +29,6 @@
 | VA-15 | FR-10 | same | Who can be compared (size, border, behind somebody); only other cameras; several pictures together; whose picture is next; an hour; forget all |
 | VA-16 | FR-10 | `video-analysis.spec.ts`, a stand-in worker that compares colors | Off at first and without a worker; the model is missing; three cameras; likeness; keyboard focus while pictures come in; the list of one camera; nothing stored; off forgets |
 | TC-EXT-23 | FR-10 | `tests/extension/extension.spec.ts`, only with `ANALYSIS_PEOPLE=<folder>` | The real model in the extension, from a file or with `ANALYSIS_DOWNLOAD=1` from github.com; no request while it compares |
-| VA-17 | FR-11 | `tests/unit/video-analysis.test.js` | Address; answers that are wrong, long or not from such a server; only new alerts |
-| VA-18 | FR-11 | `video-analysis.spec.ts`, a stand-in server | Wrong address; cameras; names are text; old and new alerts; login wanted, refused and not tried again; password not stored; only reads |
-| TC-EXT-24 | FR-11 | `tests/extension/extension.spec.ts`, a server on 127.0.0.1 without CORS | Login, a token that ends, an alert in the history |
 | TC-EXT-15 | FR-1, FR-6 | `tests/extension/extension.spec.ts` | The real model runs in the extension; every file comes from the extension; no worker before the switch is on, and none after |
 
 With `ANALYSIS_PICTURE=<png with people>` TC-EXT-15 expects people in that picture. No such picture is in the repository.
