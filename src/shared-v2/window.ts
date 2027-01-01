@@ -17,6 +17,7 @@ import { setupInstantPlayback } from './modules/instantPlayback';
 import { setupScreen } from './modules/screen';
 import { setupDebugPanels } from './modules/debugPanels';
 import { setupOnvifEventToast } from './modules/onvifEventToast';
+import { setupUpdateNotice } from './modules/updateNotice';
 import { setupAgentPanel } from './modules/agent/agentPanel';
 import { setupOnvifEventHistory } from './modules/onvifEventHistory';
 import { setupShortcuts } from './modules/shortcuts';
@@ -77,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // popup click opens it).
   setupOnvifEventToast();
   setupOnvifEventHistory(); // FR-12.13
+  setupUpdateNotice(); // FR-12.17, extension only
   setupAgentPanel(); // docs/ai-requests/, extension only
   setupShortcuts(); // FR-6.16
   // FR-2.8: after setupDebugPanels() (the four <details> it mounts are the

@@ -218,6 +218,7 @@
 | 3.74 | 2027-01-01 | Youngho Kim | ⚙️ Settings: **Let AI apps read the results of the video analysis** (FR-12.16 has the others for AI apps), see [`docs/mcp-server.md`](../mcp-server.md#what-the-video-analysis-sees). |
 | 3.75 | 2027-01-01 | Youngho Kim | **People seen…** in the Tools tab and the multi-camera view, and a switch in ⚙️ Settings: [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-10. |
 | 3.76 | 2027-01-01 | Youngho Kim | **Ask about the cameras** in the header and the panel at the right edge: [`docs/ai-requests/SRS.md`](../ai-requests/SRS.md). |
+| 3.77 | 2027-01-01 | Youngho Kim | Added FR-12.17: tells that there is a new version (ROADMAP F56, step 1). |
 
 ## Conventions
 
@@ -2201,6 +2202,9 @@
   `shareDeviceChecks`). On, the devices that **Check devices** (FR-2.15) reads go to the native host after each check: name, IP and MAC address,
   time, model, firmware, serial number, storage, recording setup and clock. Never the account or the snapshot. Its MCP server gives them to AI
   apps (`docs/mcp-server.md`). Turning it off deletes them; when that fails, the section says so.
+- **FR-12.17** (v3.77, extension only, and not when a store installed it): **New version.** At most once a day, 5 seconds after the window opened or while it is open, the page asks `api.github.com` for the latest release, without cookies or a referrer.
+  A newer one shows `#update_button` in the header; its dialog has both versions, the steps, **Download** (the Windows zip on Windows), **What is new** and **Skip this version**. Without an answer it tries again after an hour and says nothing. Drafts, beta versions, releases
+  without a file and links outside this repository are not offered. ⚙️ Settings → **Updates** switches it off (on by default), has **Check now** and tells the own version. Nothing is installed. A build from source has the version of `package.json` too (`scripts/build.js`), or it would always look old. Kept in `localStorage` `wisenet-update-check`.
 - **FR-12.16** (v3.48, extension only): **Snapshots for AI apps** (`#settings_share_snapshots_enabled`, off by default, `chrome.storage.local`
   `shareDeviceSnapshots`), independent of FR-12.15. On, **Check devices** shows **For AI apps** (`#device_check_snapshot_ai`) beside Snapshot,
   usable only with Snapshot ticked and never ticked when the dialog opens. Only the pictures of a check with both ticked go to the native

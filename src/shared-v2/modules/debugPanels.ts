@@ -14,6 +14,7 @@ import { mountLogArchive } from '../../component/log-archive/log-archive';
 import { mountSettingsDashboardTrigger, mountSettingsForm } from '../../component/settings-dashboard/settings-dashboard';
 import { mountSwitch } from '../../component/switch/switch';
 import { mountLocalDiscoveryServerSettings } from './localDiscoveryServerSettings';
+import { mountUpdateSettings } from './updateNotice';
 import { mountStartupWindowSettings } from './startupWindowSettings';
 import { mountOnvifDiscoverySettings, setupOnvifDevices } from './onvifDevices';
 import { mountEngineSettings } from './analysis/analysisControl';
@@ -243,6 +244,7 @@ export function setupDebugPanels(): void {
   mountEngineSettings('settings_form');
   mountCheckSharingSettings('settings_form');
   mountLocalDiscoveryServerSettings('settings_form');
+  mountUpdateSettings('settings_form');
   // FR-4.12.6: every page (extension, nodejs, GitHub Pages).
   mountCameraCertificateSettings('settings_form');
 }
