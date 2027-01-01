@@ -1432,3 +1432,74 @@ test('TC-EXT-18: a range of Playback is played once and saved as one recording',
     fs.rmSync(root, { recursive: true });
   }
 });
+
+// With ANALYSIS_PEOPLE=<folder with a.png and b.png, the same people on two cameras, and the model>.
+test('TC-EXT-23: the real model that compares people', async ({}, testInfo) => {
+  const folder = process.env.ANALYSIS_PEOPLE ?? '';
+  testInfo.skip(folder === '', 'needs pictures of people and a model of 29 MB');
+  testInfo.setTimeout(180000);
+  const page = await browser.openWindow();
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  try {
+    await page.locator('#control_tab_tools_button').click();
+    await page.evaluate((pictures) => {
+      const w = window as any;
+      const player = document.querySelector('rtsp-over-websocket') as any;
+      Object.defineProperty(player, 'readyState', { configurable: true, get: () => 1 });
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [1536, 1152];
+      const context = canvas.getContext('2d')!;
+      const images = pictures.map((data) => Object.assign(new Image(), { src: 'data:image/png;base64,' + data }));
+      w.watch = (i: number) => { [w.shown, player.hostname] = [i, `10.0.0.${i + 1}`]; };
+      w.watch(0);
+      let n = 0;
+      setInterval(() => {
+        if (images[w.shown].complete) context.drawImage(images[w.shown], 0, 0);
+        context.fillStyle = n++ % 2 === 0 ? '#567' : '#568';
+        context.fillRect(0, 0, 4, 4);
+      }, 200);
+      const video = document.createElement('video');
+      [video.muted, video.autoplay] = [true, true];
+      video.style.cssText = 'width:100%;height:100%;object-fit:contain';
+      video.srcObject = canvas.captureStream(5);
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:relative;width:100%;height:100%';
+      wrapper.append(video);
+      player.replaceChildren(wrapper);
+    }, ['a.png', 'b.png'].map((name) => fs.readFileSync(path.join(folder, name)).toString('base64')));
+    await page.locator('#settings_people_enabled').evaluate((box: HTMLInputElement) => {
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+    });
+    const state = page.locator('#settings_people_state');
+    await expect(state).toHaveText(/^Not on this PC yet/);
+    if (process.env.ANALYSIS_DOWNLOAD) {
+      await page.locator('#settings_people_download').evaluate((button: HTMLElement) => button.click());
+      expect(requests.length).toBeGreaterThan(0);
+    } else await page.locator('#settings_people_file').setInputFiles(path.join(folder, 'person_reid_youtu_2021nov_int8bq.onnx'));
+    await expect(state).toHaveText('On this PC (29 MB)', { timeout: 90000 });
+    requests.length = 0;
+    await page.locator('#analysis_enabled').check();
+    await page.locator('#analysis_people').click();
+    const cards = page.locator('#people_list .person-card');
+    await expect.poll(() => cards.count(), { timeout: 30000 }).toBeGreaterThan(2);
+    await page.waitForTimeout(12000);
+    const first = await cards.count();
+    await page.evaluate(() => (window as any).watch(1));
+    await expect.poll(() => cards.count(), { timeout: 30000 }).toBeGreaterThan(first + 2);
+    await page.waitForTimeout(12000);
+    await expect(page.locator('#people_message')).toHaveText('');
+    const similar = page.locator('#people_similar_list .person-card');
+    for (let i = 0; i < await cards.count(); i++) {
+      await cards.nth(i).click();
+      await testInfo.attach(`person-${i}`, { body: await page.locator('#people_modal .modal-content-popup').screenshot({ path: path.join(testInfo.outputDir, `person-${i}.png`) }), contentType: 'image/png' });
+    }
+    await cards.last().click();
+    await expect(similar.first()).toContainText(/\d+% alike/);
+    expect(requests.filter((url) => !/^(chrome-extension|blob|data):/.test(url))).toEqual([]);
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-analysis'));
+    await page.close();
+  }
+});

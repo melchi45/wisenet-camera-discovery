@@ -802,6 +802,7 @@
                   <div id="analysis_classes" class="analysis-classes" role="group" aria-label="What to look for" data-i18n-aria-label="analysis.classes"></div>
                   <div id="analysis_state" class="analysis-state"></div>
                   <div id="analysis_engine" class="analysis-hint"></div>
+                  <button type="button" id="analysis_people" data-i18n="people.open" hidden>People seen…</button>
                   <div class="field-row">
                     <span data-i18n="analysis.rules">Zones and lines:</span>
                     <button type="button" id="analysis_draw_zone" data-i18n="analysis.drawZone">Draw a zone</button>
@@ -1215,6 +1216,7 @@
             </span>
           </fieldset>
           <label id="multi_view_analyze_field" title="Finds people and vehicles, with the settings and the zones of the Tools tab. The cameras take turns: the more there are, the fewer pictures of each" data-i18n-title="multi.analyzeTitle" hidden><input type="checkbox" id="multi_view_analyze"> <span data-i18n="analysis.enable">Analyze video</span></label>
+          <button type="button" id="multi_view_people" data-i18n="people.open" hidden>People seen…</button>
           <span id="multi_view_recording" hidden>
             <button type="button" id="multi_view_record" aria-pressed="false" data-i18n="recording.start" title="Record these cameras, with the folder and the other settings of the Tools tab. Closing this window ends it." data-i18n-title="multi.recordTitle">Record</button>
             <label title="Otherwise the small picture that shows here is recorded" data-i18n-title="multi.recordLargeTitle"><input type="checkbox" id="multi_view_record_large"> <span data-i18n="multi.recordLarge">Large picture</span></label>
@@ -1228,6 +1230,26 @@
         <div id="multi_view_analysis_state" role="status"></div>
         <div id="multi_view_record_state" role="status"></div>
         <div id="multi_view_grid"></div>
+      </div>
+    </div>
+
+    <!-- docs/video-analysis/ FR-10 (modules/analysis/peopleDialog.ts), extension only. After the multi-camera view: it opens over it. -->
+    <div id="people_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="people_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="people_title" data-i18n="people.title">People seen in the last hour</h2>
+        <p data-i18n="people.intro">Choose a person to see who looks alike on the other cameras. The percentage tells how alike clothes and shape are, not how sure it is: you decide whether it is the same person.</p>
+        <div class="event-history-toolbar">
+          <label><span data-i18n="people.camera">Camera:</span> <select id="people_camera"></select></label>
+          <button type="button" id="people_forget" data-i18n="people.forget">Forget all</button>
+        </div>
+        <div id="people_message" class="dialog-message" role="status"></div>
+        <section id="people_similar" aria-live="polite" hidden>
+          <h3 data-i18n="people.similar">Alike on other cameras</h3>
+          <p id="people_no_similar" data-i18n="people.noSimilar">Nobody on another camera looks alike</p>
+          <div id="people_similar_list" class="person-list"></div>
+        </section>
+        <div id="people_list" class="person-list"></div>
       </div>
     </div>
 

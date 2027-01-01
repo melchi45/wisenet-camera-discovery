@@ -192,6 +192,7 @@ connected to the page's controls.
 
 Boxes and counts in the video, extension only (`modules/analysis/`): read [`docs/video-analysis/`](video-analysis/) first. The worker, its
 WebAssembly file and the model are built by `scripts/build.js` into `analysis/` of the extension. No picture may be saved or sent.
+People are compared between cameras only with the switch of FR-10 on. What it knows stays in memory (`people.ts`): never give it to storage, rules, the history or MCP.
 
 ## Recording
 

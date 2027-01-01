@@ -20,6 +20,12 @@ subscribePlayerEvent('timestamp', (event) => {
   if (!Number.isNaN(at.getTime())) pictureTime = { player: event.target, at, heard: performance.now() };
 });
 
+/** Of the picture that a player shows; the PC's when the player tells none. */
+export function timeOf(player: unknown): Date {
+  const isFresh = pictureTime !== null && pictureTime.player === player && performance.now() - pictureTime.heard < MAX_AGE_MS;
+  return isFresh ? pictureTime!.at : new Date();
+}
+
 /** Into the event history. Returns its title and text. */
 export function recordRule({ rule, detection }: RuleEvent, device: string, at: Date): { event: string; source: string } {
   const event = t('analysis.ruleEvent', { rule: rule.name });
@@ -34,8 +40,7 @@ export function recordRule({ rule, detection }: RuleEvent, device: string, at: D
 export function reportRule(met: RuleEvent): void {
   const player = state.getSelectedPlayer() as any;
   noteRuleEvent(player);
-  const isFresh = pictureTime !== null && pictureTime.player === player && performance.now() - pictureTime.heard < MAX_AGE_MS;
-  const { event, source } = recordRule(met, String(player?.hostname ?? ''), isFresh ? pictureTime!.at : new Date());
+  const { event, source } = recordRule(met, String(player?.hostname ?? ''), timeOf(player));
   const { enabled, durationSec } = getOnvifToastSettings();
   if (enabled) showEventToast({ title: event, message: source, tone: 'warn', durationMs: durationSec * 1000 });
 }

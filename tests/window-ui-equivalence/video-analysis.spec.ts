@@ -63,6 +63,33 @@ const showVideo = (page: Page) => page.evaluate(() => {
   player.replaceChildren(wrapper);
 });
 
+async function standInForPeople(page: Page): Promise<void> {
+  // The stand-in compares the color in the middle of a person.
+  await page.route('**/analysis/people.js', (route) => route.fulfill({ contentType: 'text/javascript', body: `
+    onmessage = ({ data }) => {
+      const context = new OffscreenCanvas(128, 256).getContext('2d');
+      context.drawImage(data, 0, 0);
+      const color = context.getImageData(64, 128, 1, 1).data.slice(0, 3);
+      const length = Math.hypot(...color) || 1;
+      postMessage({ type: 'vector', vector: Float32Array.from(color, (value) => value / length), ms: 1, size: [data.width, data.height] });
+    };` }));
+}
+
+/** A file of the right size in the browser's storage. */
+async function putPeopleModel(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle('analysis-models', { create: true });
+    const file = await (await folder.getFileHandle('person_reid_youtu_2021nov_int8bq.onnx', { create: true })).createWritable();
+    await file.truncate(29203236);
+    await file.close();
+  });
+}
+
+const turnPeople = (page: Page, on: boolean) => page.locator('#settings_people_enabled').evaluate((input: HTMLInputElement, value) => {
+  input.checked = value;
+  input.dispatchEvent(new Event('change'));
+}, on);
+
 test('VA-3: boxes and counts for the video that plays', async ({ page }) => {
   await openAsExtension(page);
   const line = page.locator('#analysis_state');
@@ -97,7 +124,7 @@ test('VA-3: boxes and counts for the video that plays', async ({ page }) => {
   await expect(boxes).toHaveCount(0);
   await page.getByRole('group', { name: 'What to look for' }).getByLabel('Person').check();
   await expect(boxes).toHaveCount(1);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toEqual({ classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.3, boxes: true, model: 'nano', device: 'auto', detail: 'auto' });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toEqual({ classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.3, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false });
 
   // A stop takes the boxes away, also when an answer comes late; the next video brings them back.
   await page.evaluate(() => { (window as any).playState = 0; });
@@ -218,6 +245,7 @@ test('VA-9: the cameras of the multi-camera view take turns', async ({ page }) =
     localStorage.setItem('wisenet-analysis-rules', JSON.stringify({ '10.0.0.2/1': [{ id: 'a', name: 'Gate', kind: 'enter', object: 'person', limit: 1,
       points: [{ x: 0.5, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0.5, y: 1 }] }] }));
   });
+  await standInForPeople(page);
   await openAsExtension(page);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -271,6 +299,18 @@ test('VA-9: the cameras of the multi-camera view take turns', async ({ page }) =
   await expect(page.locator('.multi-view-tile .analysis-rule-name')).toHaveCount(1);
   await expect(line).toContainText(/CAM-2 \(10\.0\.0\.2\): Gate$/, { timeout: 15000 });
 
+  // FR-10 in the view: everybody with the camera's name, over the view.
+  await expect(page.locator('#multi_view_people')).toBeHidden();
+  await putPeopleModel(page);
+  await turnPeople(page, true);
+  await page.locator('#multi_view_people').click();
+  await expect(page.locator('#people_list .person-card')).toHaveCount(3, { timeout: 15000 });
+  for (const n of [1, 2, 3]) await expect(page.locator('#people_list .person-card', { hasText: `CAM-${n} (10.0.0.${n})` })).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#people_modal')).toBeHidden();
+  await expect(page.locator('#multi_view_modal')).toBeVisible();
+  await turnPeople(page, false);
+
   // A camera that stops loses its box; the others go on.
   await page.locator('#multi_view_player1').evaluate((player: any) => { player.gone = true; });
   await expect(line).toContainText('Person 2');
@@ -311,4 +351,89 @@ test('VA-12: the engine\'s settings start a running analysis again, and are kept
   await page.locator('#analysis_enabled').uncheck();
   await expect(engine).toHaveText('');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toMatchObject({ model: 'small', device: 'gpu', detail: '3x2' });
+});
+
+test('VA-16: who looks alike on another camera', async ({ page }) => {
+  await standInForPeople(page);
+  await openAsExtension(page);
+  const people = page.locator('#analysis_people');
+  const box = page.locator('#settings_people_enabled');
+  const turn = (on: boolean) => turnPeople(page, on);
+  // Off at first: no button, no worker.
+  await expect(box).not.toBeChecked();
+  await expect(people).toBeHidden();
+  await showVideo(page);
+  // The person's box is filled with one color for each camera address.
+  await page.evaluate(() => {
+    const w = window as any;
+    const player = document.querySelector('rtsp-over-websocket') as any;
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [640, 320];
+    const context = canvas.getContext('2d')!;
+    let n = 0;
+    setInterval(() => {
+      context.fillStyle = n++ % 2 === 0 ? '#555' : '#565656';
+      context.fillRect(0, 0, 640, 320);
+      context.fillStyle = w.coat;
+      context.fillRect(150, 140, 110, 170);
+    }, 40);
+    w.watch = (address: string, coat: string) => { [player.hostname, w.coat] = [address, coat]; };
+    w.watch('10.0.0.1', '#c00000');
+    player.querySelector('video').srcObject = canvas.captureStream(25);
+  });
+  await page.locator('#analysis_enabled').check();
+  await expect(page.locator('#analysis_state')).toHaveText(/Person 1$/);
+  expect(page.workers()).toHaveLength(1);
+
+  // On, without the model: it says where to get it.
+  await turn(true);
+  await expect(page.locator('#settings_people_state')).toHaveText('Not on this PC yet (29 MB). Until then, nobody is compared.');
+  await people.click();
+  const message = page.locator('#people_message');
+  await expect(message).toHaveText(/^The model for comparing people is not on this PC yet/);
+  await page.keyboard.press('Escape');
+  await putPeopleModel(page);
+  await turn(true);
+  await expect(page.locator('#settings_people_state')).toHaveText('On this PC (29 MB)');
+
+  await people.click();
+  const cards = page.locator('#people_list .person-card');
+  await expect(cards).toHaveCount(1, { timeout: 15000 });
+  await expect(cards).toContainText('10.0.0.1');
+  await expect(message).toHaveText('');
+  const watch = (address: string, coat: string) => page.evaluate(([a, c]) => (window as any).watch(a, c), [address, coat]);
+  await watch('10.0.0.2', '#b01010');
+  await expect(cards).toHaveCount(2, { timeout: 15000 });
+  await watch('10.0.0.3', '#0000c0');
+  await expect(cards).toHaveCount(3, { timeout: 15000 });
+
+  // Newest first. The first camera's person looks like the second's, and not like the third's.
+  await cards.nth(2).click();
+  await expect(cards.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  const similar = page.locator('#people_similar_list .person-card');
+  await expect(similar).toHaveCount(1);
+  await expect(similar).toContainText('10.0.0.2');
+  await expect(similar).toContainText(/(9\d|100)% alike/);
+  await cards.nth(0).click();
+  await expect(similar).toHaveCount(0);
+  await expect(page.locator('#people_no_similar')).toBeVisible();
+  // More pictures come in, and the keyboard stays where it is.
+  await cards.nth(1).focus();
+  await page.waitForTimeout(2500);
+  await expect(cards.nth(1)).toBeFocused();
+  await page.locator('#people_camera').selectOption('10.0.0.2/1');
+  await expect(cards).toHaveCount(1);
+  await page.locator('#people_camera').selectOption('');
+  await expect(cards).toHaveCount(3);
+
+  // Nothing of it is stored, and off forgets everybody.
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }).includes('10.0.0.2'))).toBe(false);
+  await page.locator('#analysis_enabled').evaluate((input: HTMLInputElement) => input.click());
+  await page.locator('#people_forget').click();
+  await expect(cards).toHaveCount(0);
+  await expect(message).toHaveText(/^Nobody yet/);
+  await page.keyboard.press('Escape');
+  await turn(false);
+  await expect(people).toBeHidden();
+  await expect.poll(() => page.workers().length).toBe(0);
 });

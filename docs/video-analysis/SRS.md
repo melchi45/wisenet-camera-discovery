@@ -12,6 +12,7 @@ Tests: [TC.md](TC.md).
 | 1.3 | 2027-01-01 | Youngho Kim | FR-8 and FR-9: choice of the model, the graphics card, parts (ROADMAP F57, F58, F59). FR-5, FR-6 follow. |
 | 1.4 | 2027-01-01 | Youngho Kim | FR-6: results for AI apps, off at first (ROADMAP F61). |
 | 1.5 | 2027-01-01 | Youngho Kim | FR-9: what stands still is not looked at again. FR-3: weak boxes go on with a known object. |
+| 1.6 | 2027-01-01 | Youngho Kim | FR-10: who looks alike on another camera, off at first (ROADMAP F60). FR-2 and FR-6 follow: until now comparing people between cameras was ruled out. |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -42,7 +43,7 @@ Rules, results and settings are the same for both.
 - Person, bicycle, car, motorcycle, bus, truck, dog, cat, backpack, handbag, suitcase. The user chooses which; person and the vehicles at first.
 - A lowest confidence of 30, 50 or 70%, 50% at first.
 - Boxes with name and confidence over the video, also with digital zoom. They can be switched off without stopping the analysis.
-- **No face recognition, no number plate reading, no telling who a person is, and no comparing of people between cameras.**
+- **No face recognition, no number plate reading, no telling who a person is.** People are compared between cameras only with FR-10, which is off at first.
 
 ## FR-3: Zones, lines and rules
 
@@ -74,9 +75,9 @@ Rules, results and settings are the same for both.
 
 ## FR-6: Privacy
 
-- Pictures are analyzed on this PC only. Nothing is sent anywhere. Nothing is downloaded, except a model of FR-8 when the user clicks **Download**.
+- Pictures are analyzed on this PC only. Nothing is sent anywhere. Nothing is downloaded, except a model of FR-8 or FR-10 when the user clicks **Download**.
 - With **Let AI apps read the results of the video analysis** on (off at first), counts, boxes and met rules go to the AI app and its provider, as text: [`docs/mcp-server.md`](../mcp-server.md#what-the-video-analysis-sees).
-- No picture is saved. An entry has text only. (Recording on a met rule has its own switch: [`docs/recording/`](../recording/SRS.md) FR-9.)
+- No picture is saved. With FR-10 on, small pictures of people stay in the memory of the window for at most an hour. An entry has text only. (Recording on a met rule has its own switch: [`docs/recording/`](../recording/SRS.md) FR-9.)
 - A text below the switch says this, that objects can be missed, and that watching people may need a notice or consent.
 
 ## FR-7: Several cameras (phase 4)
@@ -106,6 +107,19 @@ Rules, results and settings are the same for both.
 - A part of the picture where nothing has changed since the model looked at it keeps its result, for 5 s at most. **This helps where little goes on; on a busy street every part changes, and only the graphics card makes it faster.**
 - A line in the Tools tab tells what computes, the model, the parts and the time of the last picture.
 - **Not measured on a real graphics card yet.** Tried with one made of software: it finds the same as the processor.
+
+## FR-10: Who looks alike on another camera
+
+- ⚙️ Settings → **Video analysis** → **Suggest the same person on other cameras**, off at first. A text says what is compared, how long it is kept, and that comparing people can need a notice, consent or another legal ground.
+- Its model (YoutuReID of the OpenCV Model Zoo, Apache 2.0, 29 MB) is downloaded on a click or taken from a file, as in FR-8. Without it nobody is compared.
+- While on, each person that is followed in the Tools tab or the multi-camera view is compared by clothes and shape: up to 5 pictures, at least a second apart, when the person can be seen whole, is at least 64 pixels high and not behind
+  somebody. **No faces.**
+- **People seen…** in both places opens the people of the last hour, newest first, with a small picture, camera and time; the list can be limited to one camera. Choosing one shows up to 6 people of *other* cameras who are at least 50% alike,
+  the most alike first. **It only suggests; the user decides.** No rule, popup, entry in the history or AI app uses it.
+- Kept in the memory of the window only: an hour after somebody was last seen, at most 300 people, until **Forget all**, until it is switched off, or until the window closes. Never in the browser's storage, and never sent.
+- Someone who was hidden for a while is there twice. Uniforms, other clothes, other light and a view from above make it wrong. What the analysis took for a person is listed too.
+- **Not measured with two real cameras.** In 40 s of a street video with 24 tracks, the start and the end of a walk were compared, 5 pictures each, with everybody who was in the picture at the same time: in 83% the same person was the
+  most alike, in all of them among the first three. That is one camera in one light; two cameras are harder.
 
 ## Not planned
 

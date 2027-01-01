@@ -931,3 +931,13 @@ ROADMAP F57 to F59, [docs/video-analysis/DESIGN.md](../video-analysis/DESIGN.md)
 - Chromium has WebGPU without a card with `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`. That proves the way and the result, never the speed.
 - A real street picture for TC-EXT-22: `ANALYSIS_CROWD=<png>`, `ANALYSIS_MODEL_TINY=<onnx>`, `ANALYSIS_DOWNLOAD=1`; CI runs it with an empty picture.
 - Skipping parts that stand still looked like the answer to "slow with many people" and is not: measured on a busy street, 96% of the parts still change. Measure an idea on the case that was complained about.
+
+## Comparing people between cameras: the picture, the model file, the limits (2027-01-01)
+
+ROADMAP F60, [docs/video-analysis/SRS.md](../video-analysis/SRS.md) FR-10, VA-15, VA-16, TC-EXT-23.
+
+- Cut a person out of the picture that was analyzed, never out of the `<video>`: half a second later the box is beside the person.
+- The first model that was looked at (Intel `person-reidentification-retail-0287`, 3.5 MB, Apache 2.0) is on a host that the cloud PC may not reach, so it was not tried. It is ten times smaller: worth a look if 29 MB is too much.
+- A first measurement with 5 tracks said 40% and meant nothing. With 24 tracks, compared only with people who were in the picture at the same time (who are surely others), it was 83%.
+- Real pictures for TC-EXT-23: `ANALYSIS_PEOPLE=<folder with a.png, b.png and the model>`; CI skips it.
+- `rulesOf()` gave a new `[]` each time, and the multi-camera view compares it with `!==`: a camera without zones got a new tracker with every picture. Nothing showed it until somebody had to be followed there.

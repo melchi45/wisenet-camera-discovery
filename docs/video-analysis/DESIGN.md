@@ -10,6 +10,7 @@ Requirements: [SRS.md](SRS.md). **Phases 1, 2 and 4 are built**; parts marked wi
 | 1.2 | 2026-12-31 | Youngho Kim | Phase 4. |
 | 1.3 | 2027-01-01 | Youngho Kim | Engine, parts, models, WebGPU (FR-8, FR-9). |
 | 1.4 | 2027-01-01 | Youngho Kim | `stillParts.ts`, weak boxes. |
+| 1.5 | 2027-01-01 | Youngho Kim | FR-10: `people.ts`, `peopleSeen.ts`, `peopleWorker.ts`, `peopleDialog.ts`; `modelFile.ts` for both model rows. |
 
 ## Flow
 
@@ -123,6 +124,18 @@ Measured on 2027-01-01 in the extension, on one thread of a 2-core cloud PC, wit
 - A tile gets a new player when its stream starts again; the state goes with the `<video>` it was made for.
 - `pauseForView()` stops the Tools tab's analysis from asking its worker, which stays loaded.
 
+## Who looks alike (FR-10)
+
+- `people.ts` (DOM-free) decides who can be compared and whose picture is next, adds up the vectors of a person and compares them (cosine). The key is the tracker's `Track` object, so nothing has to be told when a tracker starts again.
+- `peopleSeen.ts` owns the list and the worker (`analysis/people.js`), which starts with the first picture and ends after a minute without one. One person at a time, at most half of the time, on the processor: about one person a second on
+  a 2-core cloud PC beside the analysis itself.
+- **The person is cut out of the picture that was analyzed**, not of the video, which has gone on when the boxes are known. `copyForPeople()` makes that copy before the analysis worker takes the picture, only when it can be used;
+  `notePeople()` closes it.
+- The model takes 128×256 pixels, red, green, blue, normalized as for ImageNet, and gives 768 numbers. Its file with weights in 8-bit blocks (29 MB) gave the same results as the full one (107 MB). The address has the commit, since a changed file
+  would not fit the SHA-256; `raw.githubusercontent.com` has only the pointer of Git LFS.
+- Colors alone (histograms of the upper and lower half) were as good on one camera in one light. They are not used: another camera changes them first.
+- **Training data:** the makers don't name it. The licence of the file allows the use; whether everybody in those pictures agreed can't be told from here.
+
 ## Boxes from the camera (phase 3)
 
 The player already draws them from the ONVIF metadata, and the `meta` event brings the XML to the page (`onvifEvents.ts` reads events from it). Phase 3
@@ -131,7 +144,7 @@ reads the objects from the same XML into the box type above. Their `ObjectId` re
 
 ## Settings
 
-`localStorage['wisenet-analysis']`: classes, lowest confidence, boxes on or off. `localStorage['wisenet-analysis-rules']`: `{ [address + '/' + channel]: Rule[] }`, as in `rules.ts`.
+`localStorage['wisenet-analysis']`: classes, lowest confidence, boxes on or off, model, device, parts, comparing people on or off. `localStorage['wisenet-analysis-rules']`: `{ [address + '/' + channel]: Rule[] }`, as in `rules.ts`.
 Points are 0 to 1 of the picture. What does not fit the format is left out when read.
 
 ## Phases
