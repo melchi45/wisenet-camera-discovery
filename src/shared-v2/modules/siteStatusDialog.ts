@@ -11,7 +11,7 @@ import { NativeHttp } from './nativeHttp';
 import { OldHostError } from './networkTest';
 import { featuresOf, keepReferences, keptReferences, pictureProblems, referenceOf, type PictureFeatures, type PictureProblem, type PictureReference } from './pictureCheck';
 import { accountKey, savedAccounts, type Account } from './savedAccounts';
-import { readSite, SiteStatus, type DeviceState, type Problem } from './siteStatus';
+import { readSite, SiteStatus, type DeviceState, type Level, type Problem } from './siteStatus';
 import { readPicture } from './snapshot';
 
 declare var IS_EXTENSION: boolean;
@@ -30,6 +30,8 @@ let notAsked = 0;
 let checkedAt: Date | null = null;
 let run: { controller: AbortController; http: NativeHttp } | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
+/** The floor plan (FR-2.32) shows the state too, while it is open. */
+let follower: (() => void) | null = null;
 
 /** FR-2.30, by MAC address, while the dialog is open. `before`: old enough to have changed. */
 interface Picture { features: PictureFeatures; takenAt: number; small: string; problems: PictureProblem[]; before: PictureFeatures | null }
@@ -130,14 +132,17 @@ function render(): void {
   for (const id of ['site_status_picture_column', 'site_status_picture_hint', 'site_status_accept']) byId(id).hidden = !withPictures();
   byId<HTMLInputElement>('site_status_pictures').disabled = run !== null; // a round has pictures of all devices, or of none
   byId<HTMLButtonElement>('site_status_accept').disabled = acceptable().length === 0;
+  follower?.();
 }
+
+const isWatched = (): boolean => dialog.isOpen() || follower !== null;
 
 const interval = (): number => Number(byId<HTMLSelectElement>('site_status_interval').value) * 60000;
 
 function plan(): void {
   clearTimeout(timer);
   // After many refusals in a row somebody has to look first.
-  if (dialog.isOpen() && run === null && notAsked === 0 && keys.length > 0) timer = setTimeout(() => void check(), interval());
+  if (isWatched() && run === null && notAsked === 0 && keys.length > 0) timer = setTimeout(() => void check(), interval());
 }
 
 async function check(): Promise<void> {
@@ -218,6 +223,35 @@ function onClosed(): void {
   pictures.clear();
 }
 
+function begin(): void {
+  site = new SiteStatus();
+  checkedAt = null;
+  references = keptReferences();
+  hasNoRoom = false;
+  void check();
+}
+
+/** Reads the devices again and again as the dialog does, until unfollowSiteStatus(). Nothing outside the extension. */
+export function followSiteStatus(changed: () => void): void {
+  if (dialog === undefined) return;
+  follower = changed;
+  begin();
+}
+
+export function unfollowSiteStatus(): void {
+  if (follower === null) return;
+  follower = null;
+  onClosed();
+}
+
+/** Null when nothing is known about the device. */
+export function statusOf(mac: string): { level: Level; text: string } | null {
+  const device = site.devices.get(accountKey(mac));
+  if (device === undefined || accountKey(mac) === '') return null;
+  const { level, problems } = device.condition;
+  return { level, text: level === 'ok' ? t('check.ok') : problems.map(problemText).join(', ') };
+}
+
 /** `listed`: the rows the discovery list shows now. */
 export function setupSiteStatus(listed: () => CheckTarget[]): void {
   if (!IS_EXTENSION) return; // the button stays hidden
@@ -247,12 +281,8 @@ export function setupSiteStatus(listed: () => CheckTarget[]): void {
   const opener = byId('discovery_status');
   opener.hidden = false;
   opener.addEventListener('click', () => {
-    site = new SiteStatus();
-    checkedAt = null;
-    references = keptReferences();
-    hasNoRoom = false;
     dialog.open(byId('site_status_now'));
-    void check();
+    begin();
   });
   byId('site_status_now').addEventListener('click', () => void check());
   onLocaleChanged(() => {

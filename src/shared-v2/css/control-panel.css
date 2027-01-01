@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -1481,4 +1481,81 @@
 #outage_table tr:is([data-level="down"], [data-level="attention"]) td:nth-child(3),
 #outage_table tr[data-level="down"] td:last-child {
   font-weight: 600;
+}
+
+/* FR-2.32: floor plan */
+.modal-popup[role="dialog"]#plan_modal .modal-content-popup {
+  max-width: 1200px;
+}
+
+#plan_select,
+#plan_camera {
+  max-width: 260px;
+}
+
+#plan_picture {
+  position: relative;
+}
+
+#plan_image {
+  display: block;
+  width: 100%;
+}
+
+#plan_picture.arranging {
+  cursor: crosshair;
+}
+
+.plan-camera {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #6b7280;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.plan-camera[data-level="ok"] { background: #2e7d46; }
+.plan-camera[data-level="attention"] { background: #a86400; }
+.plan-camera[data-level="down"] { background: #c0392b; }
+
+.plan-camera span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  max-width: 140px;
+  margin-top: 4px;
+  padding: 1px 5px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 75%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-camera:is(.chosen, :focus-visible) {
+  z-index: 1;
+  outline: 3px solid #3b82f6;
+}
+
+.arranging .plan-camera {
+  cursor: move;
+  touch-action: none;
 }
