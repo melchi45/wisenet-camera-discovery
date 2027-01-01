@@ -535,7 +535,7 @@ test('REC-10: an evidence file tells whether a recording was changed', async () 
 });
 
 // ---- The list of recordings (FR-12) ----
-const { chosen, nextOf, sorted } = load('shared-v2/modules/recording/recordedFiles.ts');
+const { chosen, isBusy, nextOf, sorted } = load('shared-v2/modules/recording/recordedFiles.ts');
 const { parseDash, segmentAt } = load('shared-v2/modules/recording/dashPlayer.ts');
 
 test('REC-12: what the names of recordings tell', () => {
@@ -545,6 +545,7 @@ test('REC-12: what the names of recordings tell', () => {
   assert.deepStrictEqual(list.map(({ id }) => id), ['2', '3', '4', '1']);
   assert.deepStrictEqual([list[2].address, list[2].channel, list[2].day, list[2].time], ['gate_1.local', '2', '2027-01-01', '00:00:00']);
   assert.deepStrictEqual(chosen(list, '10.0.0.1/1', '2027-01-01').map(({ id }) => id), ['2', '3']);
+  assert.deepStrictEqual([0, 20_000, -20_000].map((age) => isBusy({ changed: 1e12 - age }, 1e12)), [true, false, false]); // also after a wrong clock
   assert.strictEqual(nextOf(list, list[3]).id, '3');
   assert.strictEqual(nextOf(list, list[0]), undefined);
 });

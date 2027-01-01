@@ -7,7 +7,7 @@ export interface RecordedFile { id: string; name: string; folder: string; isFold
 /** `day` and `time`: the PC's, or the camera's for a saved range of Playback, as the file is named. */
 export interface Recorded extends RecordedFile { address: string; channel: string; day: string; time: string; order: string }
 
-/** Written to within this time: it may still be going on. */
+/** Written to within this time: it may still be going on. Not one from the future: a clock was wrong then. */
 const BUSY_MS = 15_000;
 
 /** Null for another name. */
@@ -22,7 +22,7 @@ export function recordedOf(file: RecordedFile): Recorded | null {
 }
 
 export const cameraOf = ({ address, channel }: Pick<Recorded, 'address' | 'channel'>): string => `${address}/${channel}`;
-export const isBusy = ({ changed }: RecordedFile, now: number): boolean => now - changed < BUSY_MS;
+export const isBusy = ({ changed }: RecordedFile, now: number): boolean => Math.abs(now - changed) < BUSY_MS;
 
 /** Newest first. */
 export function sorted(files: readonly RecordedFile[]): Recorded[] {

@@ -564,10 +564,9 @@ test('VA-19: recordings are analyzed for the search', async ({ page }) => {
   await openAsExtension(page);
   const [fixture, dash] = ['video.mp4', 'video-00001.m4s'].map((name) => path.join(__dirname, '..', 'extension', 'fixtures', 'vp9', name));
   expect(existsSync(dash)).toBe(true);
-  const at = (hour: number) => new Date(2027, 0, 1, hour).getTime();
-  const file = (id: string, name: string, more: object) => ({ id, name, folder: '/r', isFolder: false, size: 15000, changed: at(23), hasEvidence: false, isMade: true, ...more });
+  const file = (id: string, name: string, more: object) => ({ id, name, folder: '/r', isFolder: false, size: 15000, changed: new Date(2027, 0, 1, 23).getTime(), hasEvidence: false, isMade: true, ...more });
   const list = [file('1', '10.1.2.3_ch1_20270101-100000.mp4', {}), file('2', '10.1.2.3_ch1_20270101-110000', { isFolder: true, size: null }), file('3', '10.1.2.3_ch1_20270101-120000.mp4', {}),
-    file('4', '10.1.2.3_ch1_20270101-130000.mp4', { changed: Date.now() + 60_000 })]; // still being recorded
+    file('4', '10.1.2.3_ch1_20270101-130000.mp4', { changed: Date.now() + 5000 })]; // still being recorded
   await page.route('**/recorded/**', (route) => {
     const [id, name] = new URL(route.request().url()).pathname.split('/').slice(2);
     if (id === 'list') return route.fulfill({ json: list });
