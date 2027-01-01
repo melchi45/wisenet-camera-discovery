@@ -39,6 +39,11 @@ interface Entry {
   account?: Account;
 }
 
+/** While the page is open, for the checklist (FR-2.33). */
+const lastChecks = new Map<string, CheckResult>();
+const targetKey = ({ mac, ip }: { mac: string; ip: string }): string => mac.toUpperCase() || ip;
+export const lastCheckOf = (target: { mac: string; ip: string }): CheckResult | undefined => lastChecks.get(targetKey(target));
+
 const CLOCK_CELL = 9;
 const NETWORK_CELL = 10;
 const SNAPSHOT_CELL = 11;
@@ -287,6 +292,7 @@ async function start(): Promise<void> {
       if (run !== current) return; // the dialog was closed
       const entry = chosen.find((candidate) => candidate.target === target)!;
       entry.result = result;
+      if (result.state === 'ok' || result.state === 'unreachable') lastChecks.set(targetKey(target), result);
       entry.account = result.state === 'ok' ? accounts.get(target) : undefined;
       if (result.state === 'ok' && remember) {
         saving.push(savedAccounts.save(target.mac, { username, password }).then((saved) => { if (!saved) throw new Error(t('account.noMac')); }));
