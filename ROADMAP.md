@@ -28,7 +28,7 @@ unusable does not wait.
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
 | **7. Running a site** ✅ v1.5.24 | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Built with stand-ins; not tried with real cameras. The owner runs F43 on real ones |
-| **8. Using recordings** (now) | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual behavior, which learns from the kept results of F49 | Nothing to build them; recordings of real cameras to judge F49 and F50 |
+| **8. Using recordings** (now) | Finding and passing on what was recorded | F46 recorded files ✅ merged, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual behavior, which learns from the kept results of F49 | Nothing to build them; recordings of real cameras to judge F49 and F50 |
 | **9. Better video analysis** ✅ v1.5.23 | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras. F64 went to stage 10, F63 to stage 8 | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
 | **10. Asking an AI about the cameras** ✅ v1.5.23 | Type a request; the answer comes from the pictures and data of the cameras | F65 the prompt panel, with `NN_Analysis` on this PC (and F64, the C++ program behind it); F66 a choice of other AI services | Not tried with real services, on Windows, with CUDA or with real cameras |
 
@@ -334,8 +334,9 @@ Undecided: thresholds, day and night, and how often a snapshot is taken.
 
 ### F46. Recorded files
 
+Merged, for the release of stage 8 (`docs/recording/` FR-12, FR-13).
+
 A list of the recordings that this program made (F41), by camera and day, to play them, save a part, and check an evidence file (F31). The native host reads only its own list and the set folder.
-Undecided: how a page plays large files from the host.
 
 ### F47. Storage calculator
 

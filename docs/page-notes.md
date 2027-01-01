@@ -203,6 +203,7 @@ No message to the native host may name a program to start. No picture may go to 
 
 MP4 files or MPEG-DASH folders of the live video or a range of Playback, extension only (`modules/recording/`, native host `recordingFiles.ts`): read [`docs/recording/`](recording/) first.
 It also records the cameras of the multi-camera view (`multiViewRecording.ts`). The native host may only write new files that it opened itself, and delete only what its own list names (DESIGN "Which files may be deleted"). Sound stays off at first.
+The list of recordings (`recordingsDialog.ts`) plays over HTTP from `recordingLibrary.ts`: read DESIGN "Playing large files" before changing what it gives out.
 
 ## Event alerts
 

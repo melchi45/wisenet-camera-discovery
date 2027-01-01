@@ -13,8 +13,8 @@ const { dataFolder } = require('../../nodejs/localServerFile');
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.mp4$/;
 const FOLDER_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,150}$/;
-const MANIFEST = 'manifest.mpd';
-const DASH_NAME = /^(video|audio)-(init\.mp4|\d{5,9}\.m4s)$/;
+export const MANIFEST = 'manifest.mpd';
+export const DASH_NAME = /^(video|audio)-(init\.mp4|\d{5,9}\.m4s)$/;
 const MAX_OPEN = 32;
 const MAX_SAME_NAME = 99;
 
@@ -26,7 +26,7 @@ let counter = 0;
 /** Offered to the user, not used by itself. */
 export const defaultFolder = (): string => path.join(os.homedir(), 'Videos', 'Wisenet');
 
-function checkFolder(folder: unknown): string {
+export function checkFolder(folder: unknown): string {
   if (typeof folder !== 'string' || !path.isAbsolute(folder) || folder.includes('\0')) throw new Error('not an absolute folder path');
   return folder;
 }
@@ -179,7 +179,7 @@ interface Made { path: string; /** Device and file number: another file of the s
 const listFolder = (): string => path.join(dataFolder(), 'recordings');
 const dayOf = (at: number): string => new Date(at).toISOString().slice(0, 10);
 
-async function keyOf(file: string): Promise<{ key: string; isDirectory: boolean; isFile: boolean } | null> {
+export async function keyOf(file: string): Promise<{ key: string; isDirectory: boolean; isFile: boolean } | null> {
   const stat = await fs.promises.lstat(file, { bigint: true }).catch(() => null); // a link is neither
   return stat === null ? null : { key: `${stat.dev}:${stat.ino}`, isDirectory: stat.isDirectory(), isFile: stat.isFile() };
 }
@@ -195,7 +195,7 @@ async function remember(file: string): Promise<void> {
   } catch { /* see above */ }
 }
 
-async function madeRecordings(): Promise<{ list: string; made: Made[] }[]> {
+export async function madeRecordings(): Promise<{ list: string; made: Made[] }[]> {
   const names = await fs.promises.readdir(listFolder()).catch(() => [] as string[]);
   return Promise.all(names.filter((name) => /^\d{4}-\d\d-\d\d\.jsonl$/.test(name)).map(async (name) => {
     const list = path.join(listFolder(), name);

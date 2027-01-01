@@ -3,11 +3,11 @@
 
 import { onLocaleChanged, t } from '../../../component/i18n/i18n';
 import { NativeHttp } from '../nativeHttp';
-import { checkEvidence, EVIDENCE_ENDING, fingerprintOf, parseEvidence, type CheckResult } from './evidence';
+import { checkEvidence, EVIDENCE_ENDING, fingerprintOf, openChosen, parseEvidence, type CheckResult, type OpenFile } from './evidence';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
-type Shown = { text: () => string; tone: 'good' | 'bad' | '' };
+export type Shown = { text: () => string; tone: 'good' | 'bad' | '' };
 let shown: Shown = { text: () => '', tone: '' };
 /** Raised by each check: an older one does not write over a newer one. */
 let run = 0;
@@ -31,6 +31,7 @@ function detailsText(details: Record<string, unknown>): string {
     [t('device.address'), String(details.address ?? '')], [t('multi.channel', { channel: '' }).trim(), String(details.channel ?? '')], [t('device.model'), String(details.model ?? '')],
     [t('device.serial'), String(details.serialNumber ?? '')], ['MAC', String(details.macAddress ?? '')],
     ...([['recording.from', 'startedAt'], ['recording.to', 'endedAt'], ['evidence.cameraTime', 'cameraTime'], ['evidence.rangeStart', 'rangeStart'], ['evidence.rangeEnd', 'rangeEnd']] as const).map(([key, name]): [string, string] => [t(key), timeText(String(details[name] ?? ''))]),
+    [t('recordings.cutFrom'), String(details.cutFrom ?? '')],
   ];
   return lines.filter(([, value]) => value !== '').map(([label, value]) => `${label}: ${value}`).join(' · ');
 }
@@ -68,24 +69,27 @@ function resultOf({ isSigned, files, evidence }: CheckResult, fingerprint: strin
   };
 }
 
+/** Checks the files that `text`, an evidence file, names. */
+export async function checkRecording(text: string | null, open: OpenFile, onProgress: (shown: Shown) => void): Promise<Shown> {
+  const evidence = text === null ? null : parseEvidence(text);
+  if (evidence === null) return { text: () => t('evidence.none'), tone: 'bad' };
+  const progress = (part: number): void => onProgress({ text: () => t('evidence.checking', { percent: Math.floor(part * 100) }), tone: '' });
+  progress(0);
+  try {
+    const result = await checkEvidence(evidence, open, progress);
+    const [fingerprint, isOwn] = result.isSigned ? [await fingerprintOf(evidence.publicKey), await isOwnKey(evidence.publicKey)] : ['', null];
+    return resultOf(result, fingerprint, isOwn);
+  } catch (error) { // a file that went away
+    return { text: () => String((error as Error)?.message ?? error), tone: 'bad' };
+  }
+}
+
 async function check(files: File[]): Promise<void> {
   const own = ++run;
   const evidenceFile = files.find(({ name }) => name.endsWith(EVIDENCE_ENDING));
-  const evidence = evidenceFile === undefined || evidenceFile.size > 64 * 1024 ** 2 ? null : parseEvidence(await evidenceFile.text());
-  if (own !== run) return;
-  if (evidence === null) {
-    show({ text: () => t('evidence.none'), tone: 'bad' });
-    return;
-  }
-  const progress = (part: number): void => { if (own === run) show({ text: () => t('evidence.checking', { percent: Math.floor(part * 100) }), tone: '' }); };
-  progress(0);
-  try {
-    const result = await checkEvidence(evidence, files, progress);
-    const [fingerprint, isOwn] = result.isSigned ? [await fingerprintOf(evidence.publicKey), await isOwnKey(evidence.publicKey)] : ['', null];
-    if (own === run) show(resultOf(result, fingerprint, isOwn));
-  } catch (error) { // a file that went away
-    if (own === run) show({ text: () => String((error as Error)?.message ?? error), tone: 'bad' });
-  }
+  const text = evidenceFile === undefined || evidenceFile.size > 64 * 1024 ** 2 ? null : await evidenceFile.text();
+  const result = await checkRecording(text, openChosen(files), (progress) => { if (own === run) show(progress); });
+  if (own === run) show(result);
 }
 
 export function setupEvidenceCheck(): void {

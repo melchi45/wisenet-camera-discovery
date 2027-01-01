@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -1593,3 +1593,22 @@
 #density_table tr[data-enough="false"] {
   color: var(--text-subtle);
 }
+
+/* docs/recording/ FR-12 */
+#recordings_video {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  margin: 8px 0;
+  background: #000;
+}
+
+#recordings_video[hidden] { display: none; }
+#recordings_message { white-space: pre-line; }
+:is(#recordings_message, #recordings_saved)[data-tone="good"] { color: #3c9d5b; }
+:is(#recordings_message, #recordings_saved)[data-tone="bad"] { color: #d9534f; }
+#recordings_table tr.playing td { font-weight: 600; }
+#recordings_table button { margin-right: 6px; }
+#recordings_part[hidden],
+#recordings_save_stop[hidden] { display: none; }
+#recordings_part_time { align-self: center; font-variant-numeric: tabular-nums; }

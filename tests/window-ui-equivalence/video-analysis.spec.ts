@@ -447,6 +447,7 @@ test('TC-158: pixel density of something marked in the picture', async ({ page }
   await measure.click();
   await expect(message).toHaveText('Play a video first');
   await showVideo(page);
+  await page.waitForFunction(() => (document.querySelector('rtsp-over-websocket video') as HTMLVideoElement).readyState >= 2); // its first picture
   const clickAt = async (px: number, py: number) => {
     const { x, y, scale } = await page.evaluate(() => {
       const video = document.querySelector('rtsp-over-websocket video')!.getBoundingClientRect();

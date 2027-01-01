@@ -265,6 +265,12 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### Not released yet: stage 8, using recordings
+
+Merged, for the next release.
+
+- **List of recordings** (ROADMAP F46, [PR #216](https://github.com/melchi45/wisenet-camera-discovery/pull/216), extension only): **Tools → Recordings…** finds the recordings of this program by camera and day and plays them, also files of several GB and MPEG-DASH, one after the other. **Check evidence file** tells whether a recording was changed, and **Save this part** cuts a part out into a new MP4 file without changing the picture. Run `install-host` again for it.
+
 ### v1.5.24 (2027-01-02)
 
 Stage 7 of the [release stages](ROADMAP.md#release-stages), running a site. Run `install-host` again after updating. Built with stand-ins for the cameras; not tried with real ones yet.
@@ -739,7 +745,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F43](ROADMAP.md#f43-compatibility-check-with-real-cameras) | Feature | Installer | Compatibility check: what works on a real camera, read only, with a file to pass on | Which answers can hold personal data | ✅ Done, v1.5.24 ([PR #207](https://github.com/melchi45/wisenet-camera-discovery/pull/207)); reports of real cameras are awaited |
 | [F44](ROADMAP.md#f44-standard-settings) | Feature | Installer | Standard settings: which cameras differ from it, and setting them right | Standards for groups or models | ✅ Done, v1.5.24 ([PR #208](https://github.com/melchi45/wisenet-camera-discovery/pull/208)) |
 | [F45](ROADMAP.md#f45-picture-problems) | Feature | Monitoring | Picture problems: black, blurred, frozen or turned cameras | Thresholds; day and night | ✅ Done, v1.5.24 ([PR #209](https://github.com/melchi45/wisenet-camera-discovery/pull/209)); real cameras by day and night to try |
-| [F46](ROADMAP.md#f46-recorded-files) | Feature | Monitoring | Recorded files: find, play, save a part, check evidence | Playing large files from the host | Proposed; stage 8 |
+| [F46](ROADMAP.md#f46-recorded-files) | Feature | Monitoring | Recorded files: find, play, save a part, check evidence | Recordings of real cameras to try | ✅ Merged ([PR #216](https://github.com/melchi45/wisenet-camera-discovery/pull/216)); stage 8 |
 | [F47](ROADMAP.md#f47-storage-calculator) | Feature | Installer | Storage calculator: days on a disk, or the disk for the days | — | ✅ Done, v1.5.24 ([PR #206](https://github.com/melchi45/wisenet-camera-discovery/pull/206)) |
 | [F48](ROADMAP.md#f48-outage-history-and-reports) | Feature | Monitoring | Outage history and weekly or monthly reports | A report made by itself each week | ✅ Done, v1.5.24 ([PR #211](https://github.com/melchi45/wisenet-camera-discovery/pull/211)) |
 | [F49](ROADMAP.md#f49-search-for-people-and-vehicles) | Feature | Playback | Search recordings for people and vehicles by time, zone and camera | How long it is kept; older files | Proposed; stage 8 |

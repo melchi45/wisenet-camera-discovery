@@ -12,6 +12,8 @@
 | 1.7 | 2026-12-31 | Youngho Kim | TC-EXT-18. |
 | 1.8 | 2026-12-31 | Youngho Kim | REC-11. |
 | 1.9 | 2027-01-01 | Youngho Kim | TC-EXT-21. |
+| 1.10 | 2027-01-02 | Youngho Kim | REC-12, REC-13, TC-EXT-28. |
+| 1.11 | 2027-01-02 | Youngho Kim | REC-14; TC-EXT-28 extended. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -26,10 +28,14 @@
 | REC-9 | FR-9 | same | Which events count and for how long; the seconds before one: key frames, sound, size, a clock that was set |
 | REC-10 | FR-10 | same | SHA-256 against Node.js's; one changed byte, a shorter file, a missing one, a forged checksum, another key; MPEG-DASH; an existing file; deleting with the recording |
 | REC-11 | FR-1 | same | An offset that the player had at the start of the file: none, 90 ms and 35.7 s. The first picture is at 0, the others keep their differences, sound stays with the picture |
+| REC-12 | FR-12 | same; a manifest in `tests/extension/fixtures/vp9/` | Names, order, camera, day, the next one; segments of a manifest by time; changed manifests are refused |
+| REC-13 | FR-12 | same, `recordingLibrary.ts` | What is listed and what not (other files, links, replaced ones, a folder without manifest); ranges; wrong path, name, host, method and number; a link that came later |
+| REC-14 | FR-13 | same | Parts of a finished file, a cut-off one and MPEG-DASH: the same samples, from the key frame that is shown before, with sound at its place; the whole; a part of a part; what is read; stopped; damaged files |
 | TC-EXT-16 | FR-1, FR-2, FR-5, FR-7 to FR-10 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder; set times; an old recording is deleted and an own file is not; a motion event with the video before it; an evidence file and its check, also of a changed video |
 | TC-EXT-17 | FR-6 | same | Three cameras, one down at first: two recorded, the third after 30 s by itself; locks; one finished file each; large picture and back; closing the view |
 | TC-EXT-18 | FR-11 | same | A range with a stand-in player: start and end again after the stop, normal speed, one file in spite of 1 minute per file and a pause, its name, evidence, not in the list; a stream that ends early |
 | TC-EXT-21 | FR-1 | same | The host's folder comes between choosing the field and typing: only the typed one is there; left empty, it is offered the next time |
+| TC-EXT-28 | FR-12 | same, with made-up VP9 recordings | Camera and day; an MP4 file plays, is moved and goes on with an MPEG-DASH one; evidence unchanged and changed; parts of both, which play and name their origin; read again during a check; a file that is no video; closed, the address is dead |
 
 By hand on 2026-12-31: the player's `VideoTagPlayer` fed with H.264, H.265 and AAC from ffmpeg, recorded with and without sound, in several files, with a
 recording that never ended, and with late sound. ffmpeg decoded every file without an error; Chrome played the H.264 ones and could seek in them.

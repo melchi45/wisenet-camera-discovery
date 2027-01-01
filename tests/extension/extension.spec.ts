@@ -3,6 +3,7 @@
 
 import { test, expect, Page, Worker } from '@playwright/test';
 import { execFileSync, spawn } from 'child_process';
+import crypto from 'crypto';
 import dgram from 'dgram';
 import fs from 'fs';
 import http from 'http';
@@ -1764,5 +1765,128 @@ test('TC-EXT-27: the native host keeps the outage history', async () => {
     await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.set({ outageHistory: false }));
     await page.close();
     fs.rmSync(file, { force: true });
+  }
+});
+
+test('TC-EXT-28: recordings are listed, played and checked', async () => {
+  test.setTimeout(90000);
+  const page = await browser.openWindow();
+  const folder = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wisenet-rec-'));
+  const fixtures = path.join(__dirname, 'fixtures', 'vp9');
+  const first = path.join(folder, '10.1.2.3_ch1_20270101-100000.mp4');
+  fs.copyFileSync(path.join(fixtures, 'video.mp4'), first);
+  const second = path.join(folder, '10.1.2.3_ch1_20270101-101000');
+  fs.cpSync(fixtures, second, { recursive: true });
+  fs.copyFileSync(path.join(fixtures, 'video.mp4'), path.join(folder, '10.1.2.9_ch2_20261230-090000.mp4'));
+  const broken = path.join(folder, '10.1.2.8_ch1_20261229-090000.mp4');
+  fs.writeFileSync(broken, 'no video');
+  const old = new Date(Date.now() - 3600_000);
+  for (const file of [first, broken, path.join(folder, '10.1.2.9_ch2_20261230-090000.mp4'), path.join(second, 'manifest.mpd')]) fs.utimesSync(file, old, old);
+  // Signed by another PC: that is told.
+  const pair = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const bytes = fs.readFileSync(first);
+  const signed = { recording: path.basename(first), details: { address: '10.1.2.3' }, files: [{ name: path.basename(first), size: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') }], signedAt: old.toISOString() };
+  const signature = crypto.sign('sha256', Buffer.from(JSON.stringify(signed)), { key: pair.privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64');
+  fs.writeFileSync(`${first}.evidence.json`, JSON.stringify({ kind: 'wisenet-recording-evidence', version: 1, signed, publicKey: pair.publicKey.export({ type: 'spki', format: 'der' }).toString('base64'), signature }));
+  try {
+    await page.locator('#control_tab_tools_button').click();
+    await page.locator('#recording_folder').fill(folder);
+    await page.locator('#recordings_open').click();
+    const rows = page.locator('#recordings_table tbody tr');
+    const ours = page.locator('#recordings_table tbody tr', { hasText: '10.1.2.' });
+    const message = page.locator('#recordings_message');
+    const video = page.locator('#recordings_video');
+    const at = () => video.evaluate((one: HTMLVideoElement) => one.currentTime);
+    const seek = (second: number) => video.evaluate((one: HTMLVideoElement, to) => { one.currentTime = to; }, second);
+    await expect(ours.nth(3)).toBeVisible();
+    await expect(ours.first()).toContainText('MPEG-DASH');
+    await page.locator('#recordings_day').fill('2027-01-01');
+    await expect(ours).toHaveCount(2);
+    await page.locator('#recordings_day').fill('');
+    await page.locator('#recordings_camera').selectOption('10.1.2.3/1');
+    await expect(rows).toHaveCount(2);
+
+    // The MP4 file: plays, can be seeked, and at its end the next one of the camera comes: MPEG-DASH.
+    await video.evaluate((one: HTMLVideoElement) => { one.muted = true; });
+    await rows.nth(1).getByRole('button', { name: 'Play' }).click();
+    await expect.poll(at).toBeGreaterThan(0.3);
+    expect(await video.evaluate((one: HTMLVideoElement) => one.duration)).toBeCloseTo(4, 1);
+    await page.screenshot({ path: test.info().outputPath('recordings.png') });
+    await seek(3.5);
+    await expect(rows.nth(0)).toHaveClass(/playing/, { timeout: 15000 });
+    await expect.poll(at).toBeGreaterThan(0.3);
+    await seek(3.2);
+    await expect.poll(() => video.evaluate((one: HTMLVideoElement) => one.ended), { timeout: 15000 }).toBe(true);
+    await seek(1);
+    await video.evaluate((one: HTMLVideoElement) => one.play());
+    await expect.poll(at).toBeGreaterThan(1.2);
+    await expect(message).not.toContainText("can't");
+
+    // A part of the folder and of the file: new files, from the key frame before, which play.
+    await page.locator('#recording_evidence').evaluate((one: HTMLInputElement) => { one.checked = true; });
+    const save = page.locator('#recordings_save');
+    for (const n of [0, 1]) {
+      await rows.nth(n).getByRole('button', { name: 'Play' }).click();
+      await expect.poll(at).toBeGreaterThan(0);
+      await video.evaluate((one: HTMLVideoElement) => one.pause());
+      await expect(save).toBeDisabled();
+      for (const [second, button] of [[1.5, 'from'], [2.9, 'to']] as const) {
+        await seek(second);
+        await expect.poll(at).toBeCloseTo(second, 1);
+        await page.locator(`#recordings_${button}`).click();
+      }
+      await expect(page.locator('#recordings_part_time')).toHaveText('00:00:01 – 00:00:02');
+      await save.click();
+      await expect(page.locator('#recordings_saved')).toContainText(/Saved: .*10\.1\.2\.3_ch1_20270101-10[01]001\.mp4 · 00:00:01 · 0\.0 MB/);
+    }
+    await page.screenshot({ path: test.info().outputPath('part.png') });
+    const cut = path.join(folder, '10.1.2.3_ch1_20270101-100001.mp4');
+    expect(JSON.parse(fs.readFileSync(`${cut}.evidence.json`, 'utf8')).signed.details).toMatchObject({ cutFrom: path.basename(first), address: '10.1.2.3' });
+    await page.locator('#recordings_again').click();
+    await expect(rows).toHaveCount(4);
+    await rows.nth(2).getByRole('button', { name: 'Play' }).click();
+    await expect.poll(at).toBeGreaterThan(0.2);
+    expect(await video.evaluate((one: HTMLVideoElement) => one.duration)).toBeCloseTo(1.9, 1);
+    await rows.nth(2).getByRole('button', { name: 'Check evidence file' }).click();
+    await expect(message).toContainText(`Cut from: ${path.basename(first)}`);
+    fs.rmSync(cut);
+    fs.rmSync(path.join(folder, '10.1.2.3_ch1_20270101-101001.mp4'));
+    await page.locator('#recordings_again').click();
+    await expect(rows).toHaveCount(2);
+
+    await expect(rows.nth(0).getByRole('button')).toHaveCount(1);
+    await rows.nth(1).getByRole('button', { name: 'Check evidence file' }).click();
+    await expect(message).toContainText(`Unchanged: ${path.basename(first)}`);
+    await expect(message).toContainText('Compare this key with the PC that recorded');
+    bytes[bytes.length - 1] ^= 1;
+    fs.writeFileSync(first, bytes);
+    await rows.nth(1).getByRole('button', { name: 'Check evidence file' }).click();
+    await expect(message).toContainText('Changed since it was recorded');
+
+    // Shorter than the evidence file says, and read again during a check: no "missing".
+    fs.writeFileSync(first, bytes.subarray(0, 100));
+    await rows.nth(1).getByRole('button', { name: 'Check evidence file' }).click();
+    await expect(message).toContainText('Changed since it was recorded');
+    await page.evaluate(() => {
+      document.querySelectorAll<HTMLElement>('#recordings_table tbody tr')[1].querySelectorAll('button')[1].click();
+      document.getElementById('recordings_again')!.click();
+    });
+    await expect(message).toHaveText('');
+    await page.waitForTimeout(500);
+    await expect(message).toHaveText('');
+
+    await page.locator('#recordings_camera').selectOption('10.1.2.8/1');
+    await rows.first().getByRole('button', { name: 'Play' }).click();
+    await expect(message).toContainText("10.1.2.8_ch1_20261229-090000.mp4 can't be played here.");
+
+    // Closed: the files can't be reached any more.
+    const url = await video.evaluate((one: HTMLVideoElement) => one.src);
+    expect(await page.evaluate((one) => fetch(one).then((answer) => answer.status, () => 0), url)).toBe(200);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => page.evaluate((one) => fetch(one).then((answer) => answer.status, () => 0), url)).toBe(0);
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-recording'));
+    await page.close();
+    fs.rmSync(folder, { recursive: true });
   }
 });

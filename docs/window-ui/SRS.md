@@ -228,6 +228,7 @@
 | 3.84 | 2027-01-01 | Youngho Kim | Added FR-2.32: floor plan (ROADMAP F51). |
 | 3.85 | 2027-01-01 | Youngho Kim | Added FR-2.33: installation checklist (ROADMAP F53). |
 | 3.86 | 2027-01-02 | Youngho Kim | Added FR-6.17: pixel density (ROADMAP F54). |
+| 3.87 | 2027-01-02 | Youngho Kim | The Tools tab has **Recordings…** (`#recordings_open`, `#recordings_modal`, extension only): see [`docs/recording/SRS.md`](../recording/SRS.md) FR-12 and FR-13 (ROADMAP F46). |
 
 ## Conventions
 

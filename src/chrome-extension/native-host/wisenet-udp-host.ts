@@ -112,6 +112,7 @@ import {
   cleanUpRecordings, closeRecording, closeRecordingFolder, defaultFolder, openRecording, openRecordingFolder, writeRecording, writeRecordingFile,
 } from './recordingFiles';
 import { evidenceKey } from './recordingEvidence';
+import { listRecordings } from './recordingLibrary';
 import { EventWatch } from './eventWatch';
 import fs from 'fs';
 import { OutageLog, readLog } from '../../nodejs/outageLog';
@@ -1138,6 +1139,7 @@ async function handleRecording({ command, requestId, id, folder, name, data, pat
               : command === 'recordingWriteFile' ? { free: await writeRecordingFile(id, name, data, more === true) }
                 : command === 'recordingCloseFolder' ? await closeRecordingFolder(id, details)
                   : command === 'recordingKey' ? { publicKey: evidenceKey() }
+                    : command === 'recordingList' ? await listRecordings(folder)
                     : await cleanUpRecordings(folder, days, gigabytes);
     sendMessage({ type: 'recordingDone', requestId, ...answer });
   } catch (err: any) {
@@ -1250,6 +1252,7 @@ function handleMessage(message: HostMessage) {
     case 'recordingCloseFolder':
     case 'recordingCleanUp':
     case 'recordingKey':
+    case 'recordingList':
       void handleRecording(message);
       break;
     case 'agentCheck':

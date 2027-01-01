@@ -8,6 +8,7 @@
 // account of a network storage in it. Nothing is logged here.
 
 import type { Log } from '../../nodejs/outageLog';
+import type { RecordedFile } from './recording/recordedFiles';
 import type { HttpAnswer } from './deviceCheck';
 import { OldHostError, type PortAnswer } from './networkTest';
 
@@ -123,6 +124,12 @@ export class NativeHttp {
   /** The public key with which the host signs evidence files. */
   evidenceKey(): Promise<string> {
     return this.send({ command: 'recordingKey' }, 'recordingDone', ({ publicKey }) => String(publicKey));
+  }
+
+  /** The recordings in `folder` ('' for none) and all that this program made. Their files are below `url` until close(). */
+  async recordings(folder: string): Promise<{ url: string; recordings: RecordedFile[] }> {
+    const url = await this.send({ command: 'recordingList', folder }, 'recordingDone', (message) => String(message.url));
+    return { url, recordings: await (await fetch(`${url}list`)).json() };
   }
 
   /** Deletes old recordings that the host made in `folder`. 0: no such limit. */

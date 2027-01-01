@@ -100,6 +100,11 @@ export class Recorder {
     this.endFile();
   }
 
+  /** When all that was taken so far is on the disk, or it failed. */
+  written(): Promise<void> {
+    return this.work;
+  }
+
   async stop(): Promise<void> {
     this.endFile();
     this.isEnded = true;
