@@ -973,4 +973,11 @@ export const hi: Record<MessageKey, string> = {
   'seen.notRecorded': 'रिकॉर्ड नहीं',
   'seen.forget': 'सब भूल जाएँ',
   'seen.forgetAsk': 'खोज के लिए रखा सब मिटाएँ? रिकॉर्डिंग रहेंगी।',
+
+  'seen.analyze': 'विश्लेषण करें',
+  'seen.analyzed': 'फिर विश्लेषण करें',
+  'seen.analyzeAll': 'खोज के लिए विश्लेषण करें',
+  'seen.analyzeTitle': 'दिखाई गई रिकॉर्डिंग के हर सेकंड का एक चित्र देखता है, ताकि खोज उनमें लोग और वाहन ढूँढ सके',
+  'seen.analyzing': 'विश्लेषण {count} में से {n}: {file} … {percent}%',
+  'seen.analyzedAll': 'विश्लेषित: {count} में से {done} रिकॉर्डिंग। मिले: {found}',
 };

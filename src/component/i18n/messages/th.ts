@@ -973,4 +973,11 @@ export const th: Record<MessageKey, string> = {
   'seen.notRecorded': 'ไม่ได้บันทึก',
   'seen.forget': 'ลืมทั้งหมด',
   'seen.forgetAsk': 'ลบทุกอย่างที่เก็บไว้สำหรับค้นหาหรือไม่ การบันทึกยังอยู่',
+
+  'seen.analyze': 'วิเคราะห์',
+  'seen.analyzed': 'วิเคราะห์อีกครั้ง',
+  'seen.analyzeAll': 'วิเคราะห์สำหรับค้นหา',
+  'seen.analyzeTitle': 'ดูหนึ่งภาพต่อวินาทีของการบันทึกที่แสดง เพื่อให้ค้นหาคนและรถในนั้นได้',
+  'seen.analyzing': 'กำลังวิเคราะห์ {n} จาก {count}: {file} … {percent}%',
+  'seen.analyzedAll': 'วิเคราะห์แล้ว: {done} จาก {count} รายการ พบ: {found}',
 };

@@ -973,4 +973,11 @@ export const zhTW: Record<MessageKey, string> = {
   'seen.notRecorded': '未錄影',
   'seen.forget': '全部忘記',
   'seen.forgetAsk': '要刪除為搜尋保留的全部內容嗎？錄影會保留。',
+
+  'seen.analyze': '分析',
+  'seen.analyzed': '重新分析',
+  'seen.analyzeAll': '分析供搜尋',
+  'seen.analyzeTitle': '對顯示的錄影每秒查看一張，使搜尋能找到其中的人和車輛',
+  'seen.analyzing': '正在分析 {n}/{count}：{file} … {percent}%',
+  'seen.analyzedAll': '已分析：{count} 段錄影中的 {done} 段。找到：{found}',
 };

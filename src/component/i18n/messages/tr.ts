@@ -973,4 +973,11 @@ export const tr: Record<MessageKey, string> = {
   'seen.notRecorded': 'Kaydedilmedi',
   'seen.forget': 'Hepsini unut',
   'seen.forgetAsk': 'Arama için saklanan her şey silinsin mi? Kayıtlar kalır.',
+
+  'seen.analyze': 'Çözümle',
+  'seen.analyzed': 'Yeniden çözümle',
+  'seen.analyzeAll': 'Arama için çözümle',
+  'seen.analyzeTitle': 'Gösterilen kayıtların her saniyesinden bir görüntüye bakar; böylece arama içlerindeki kişileri ve araçları bulur',
+  'seen.analyzing': 'Çözümleniyor {n}/{count}: {file} … %{percent}',
+  'seen.analyzedAll': 'Çözümlenen: {count} kaydın {done} tanesi. Bulunan: {found}',
 };

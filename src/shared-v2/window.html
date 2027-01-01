@@ -1391,6 +1391,7 @@
           <label><span data-i18n="recordings.day">Day</span> <input type="date" id="recordings_day"></label>
           <span id="recordings_times" hidden><span data-i18n="seen.time">Time of day</span> <input type="time" id="recordings_after"> – <input type="time" id="recordings_before"></span>
           <button type="button" id="recordings_again" data-i18n="recordings.again">Read again</button>
+          <button type="button" id="recordings_analyze" title="Looks at one picture of each second of the shown recordings, so that Search finds people and vehicles in them" data-i18n="seen.analyzeAll" data-i18n-title="seen.analyzeTitle">Analyze for the search</button>
           <button type="button" id="recordings_forget" data-i18n="seen.forget">Forget all</button>
           <span id="recordings_count"></span>
         </div>
@@ -1401,8 +1402,8 @@
           <button type="button" id="recordings_to" data-i18n="recordings.to">To here</button>
           <span id="recordings_part_time"></span>
           <button type="button" id="recordings_save" data-i18n="recordings.save">Save this part</button>
-          <button type="button" id="recordings_save_stop" data-i18n="player.stop" hidden>Stop</button>
         </div>
+        <button type="button" id="recordings_save_stop" data-i18n="player.stop" hidden>Stop</button>
         <div id="recordings_saved" class="dialog-message" role="status"></div>
         <div id="recordings_message" class="dialog-message" role="status"></div>
         <p id="recordings_empty" hidden data-i18n="recordings.empty">No recordings found.</p>

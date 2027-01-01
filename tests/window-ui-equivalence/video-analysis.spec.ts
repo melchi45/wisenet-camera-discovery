@@ -1,6 +1,8 @@
 // docs/video-analysis/TC.md VA-3, VA-4: the page as an extension, with a stand-in
 // worker instead of the model and a drawn video.
 
+import { existsSync, readFileSync } from 'fs';
+import path from 'path';
 import { test, expect, type Page } from '@playwright/test';
 import { MOCK_SUNAPI_PORT } from '../../playwright.config';
 import { openPage } from './support';
@@ -556,4 +558,55 @@ test('VA-18: when somebody was seen is kept and found', async ({ page }) => {
   page.once('dialog', (ask) => void ask.accept());
   await page.locator('#recordings_forget').click();
   await expect(rows).toHaveCount(0);
+});
+
+test('VA-19: recordings are analyzed for the search', async ({ page }) => {
+  await openAsExtension(page);
+  const [fixture, dash] = ['video.mp4', 'video-00001.m4s'].map((name) => path.join(__dirname, '..', 'extension', 'fixtures', 'vp9', name));
+  expect(existsSync(dash)).toBe(true);
+  const file = (id: string, name: string, more: object) => ({ id, name, folder: '/r', isFolder: false, size: 15000, changed: new Date(2027, 0, 1, 23).getTime(), hasEvidence: false, isMade: true, ...more });
+  const list = [file('1', '10.1.2.3_ch1_20270101-100000.mp4', {}), file('2', '10.1.2.3_ch1_20270101-110000', { isFolder: true, size: null }), file('3', '10.1.2.3_ch1_20270101-120000.mp4', {}),
+    file('4', '10.1.2.3_ch1_20270101-130000.mp4', { changed: Date.now() + 5000 })]; // still being recorded
+  await page.route('**/recorded/**', (route) => {
+    const [id, name] = new URL(route.request().url()).pathname.split('/').slice(2);
+    if (id === 'list') return route.fulfill({ json: list });
+    if (id === '3') return route.fulfill({ contentType: 'video/mp4', body: 'no video' });
+    const body = readFileSync(name === 'video' ? fixture : path.join(path.dirname(fixture), name));
+    const [, from, to] = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? '') ?? [];
+    if (from === undefined) return route.fulfill({ contentType: 'video/mp4', body, headers: { 'Accept-Ranges': 'bytes' } });
+    const end = to === '' ? body.length - 1 : Math.min(Number(to), body.length - 1);
+    return route.fulfill({ status: 206, contentType: 'video/mp4', body: body.subarray(Number(from), end + 1), headers: { 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${from}-${end}/${body.length}` } });
+  });
+  await page.evaluate(() => {
+    (window as any).chrome.runtime.connectNative = () => {
+      let listener: (message: unknown) => void = () => {};
+      return { onMessage: { addListener: (one: typeof listener) => { listener = one; } }, onDisconnect: { addListener() {} }, disconnect() {},
+        postMessage: ({ command, requestId }: any) => setTimeout(() => listener({ type: 'recordingDone', requestId, ...(command === 'recordingList' ? { url: `${location.origin}/recorded/` } : { folder: '/r' }) }), 0) };
+    };
+  });
+  const line = page.locator('#recordings_saved');
+  const seen = page.locator('#recordings_seen_table tbody tr');
+  const rows = page.locator('#recordings_table tbody tr');
+  await page.locator('#recordings_open').click();
+  await expect(rows).toHaveCount(4);
+  await page.locator('#recordings_analyze').click();
+  await expect(page.locator('#recordings_save_stop')).toBeVisible();
+  await expect(line).toContainText('Analyzed: 2 of 3 recordings. Found: 2', { timeout: 30000 });
+  await expect(line).toContainText('10.1.2.3_ch1_20270101-120000.mp4: ');
+  await expect(rows.nth(3).getByRole('button', { name: 'Analyze again' })).toBeVisible();
+  await expect(rows.nth(1).getByRole('button', { name: 'Analyze', exact: true })).toBeVisible();
+
+  await page.locator('#recordings_show').selectOption('person');
+  await page.locator('#recordings_day').fill('2027-01-01');
+  await expect(seen).toHaveCount(2);
+  await expect(seen.nth(1)).toContainText('1/1/2027, 10:00:00 AM – 10:00:03 AM');
+  await seen.nth(1).getByRole('button', { name: 'Play' }).click();
+  await expect.poll(() => page.locator('#recordings_video').evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0.2);
+
+  // Again: nothing is there twice. Stop keeps what came until then.
+  await page.locator('#recordings_show').selectOption('recordings');
+  await rows.nth(3).getByRole('button', { name: 'Analyze again' }).click();
+  await expect(line).toContainText('Analyzed: 1 of 1 recordings. Found: 1');
+  await page.locator('#recordings_show').selectOption('person');
+  await expect(seen).toHaveCount(2);
 });

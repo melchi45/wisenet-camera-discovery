@@ -973,4 +973,11 @@ export const nl: Record<MessageKey, string> = {
   'seen.notRecorded': 'Niet opgenomen',
   'seen.forget': 'Alles vergeten',
   'seen.forgetAsk': 'Alles wissen wat voor het zoeken is bewaard? Opnamen blijven.',
+
+  'seen.analyze': 'Analyseren',
+  'seen.analyzed': 'Opnieuw analyseren',
+  'seen.analyzeAll': 'Analyseren voor het zoeken',
+  'seen.analyzeTitle': 'Bekijkt één beeld per seconde van de getoonde opnamen, zodat het zoeken er personen en voertuigen in vindt',
+  'seen.analyzing': 'Analyseren {n} van {count}: {file} … {percent}%',
+  'seen.analyzedAll': 'Geanalyseerd: {done} van {count} opnamen. Gevonden: {found}',
 };

@@ -973,4 +973,11 @@ export const pl: Record<MessageKey, string> = {
   'seen.notRecorded': 'Nie nagrano',
   'seen.forget': 'Zapomnij wszystko',
   'seen.forgetAsk': 'Usunąć wszystko, co zachowano do wyszukiwania? Nagrania zostaną.',
+
+  'seen.analyze': 'Analizuj',
+  'seen.analyzed': 'Analizuj ponownie',
+  'seen.analyzeAll': 'Analizuj do wyszukiwania',
+  'seen.analyzeTitle': 'Ogląda jeden obraz z każdej sekundy pokazanych nagrań, aby wyszukiwanie znalazło w nich osoby i pojazdy',
+  'seen.analyzing': 'Analiza {n} z {count}: {file} … {percent}%',
+  'seen.analyzedAll': 'Przeanalizowano: {done} z {count} nagrań. Znaleziono: {found}',
 };

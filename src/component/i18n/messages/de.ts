@@ -973,4 +973,11 @@ export const de: Record<MessageKey, string> = {
   'seen.notRecorded': 'Nicht aufgezeichnet',
   'seen.forget': 'Alles vergessen',
   'seen.forgetAsk': 'Alles löschen, was für die Suche behalten wurde? Aufzeichnungen bleiben.',
+
+  'seen.analyze': 'Analysieren',
+  'seen.analyzed': 'Erneut analysieren',
+  'seen.analyzeAll': 'Für die Suche analysieren',
+  'seen.analyzeTitle': 'Sieht sich ein Bild je Sekunde der gezeigten Aufzeichnungen an, damit die Suche Personen und Fahrzeuge darin findet',
+  'seen.analyzing': 'Analyse {n} von {count}: {file} … {percent} %',
+  'seen.analyzedAll': 'Analysiert: {done} von {count} Aufzeichnungen. Gefunden: {found}',
 };

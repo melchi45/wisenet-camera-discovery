@@ -973,4 +973,11 @@ export const vi: Record<MessageKey, string> = {
   'seen.notRecorded': 'Không được ghi',
   'seen.forget': 'Quên tất cả',
   'seen.forgetAsk': 'Xóa mọi thứ đã giữ để tìm kiếm? Các bản ghi vẫn còn.',
+
+  'seen.analyze': 'Phân tích',
+  'seen.analyzed': 'Phân tích lại',
+  'seen.analyzeAll': 'Phân tích để tìm kiếm',
+  'seen.analyzeTitle': 'Xem một hình mỗi giây của các bản ghi đang hiện, để tìm kiếm thấy người và xe trong đó',
+  'seen.analyzing': 'Đang phân tích {n}/{count}: {file} … {percent}%',
+  'seen.analyzedAll': 'Đã phân tích: {done} trên {count} bản ghi. Tìm thấy: {found}',
 };

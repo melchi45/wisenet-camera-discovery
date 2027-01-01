@@ -1613,3 +1613,5 @@
 #recordings_times[hidden],
 #recordings_save_stop[hidden] { display: none; }
 #recordings_part_time { align-self: center; font-variant-numeric: tabular-nums; }
+
+#recordings_saved { white-space: pre-line; }
