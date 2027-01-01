@@ -13,6 +13,9 @@ export type Device = (typeof DEVICES)[number];
 export const DETAILS = ['auto', 'whole', '2x2', '3x2'] as const;
 export type Detail = (typeof DETAILS)[number];
 
+/** 0: nothing is kept. */
+export const KEEP_DAYS = [0, 7, 30, 90] as const;
+
 export interface AnalysisSettings {
   classes: ClassName[];
   minConfidence: number;
@@ -22,9 +25,11 @@ export interface AnalysisSettings {
   detail: Detail;
   /** FR-10: who looks alike on other cameras. */
   people: boolean;
+  /** FR-11: for how many days it is kept when something was seen; 0 for not. */
+  keepDays: number;
 }
 
-const DEFAULTS: AnalysisSettings = { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false };
+const DEFAULTS: AnalysisSettings = { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0 };
 
 /** What doesn't fit is replaced by the default. */
 export function parseSettings(stored: string | null): AnalysisSettings {
@@ -38,6 +43,7 @@ export function parseSettings(stored: string | null): AnalysisSettings {
     device: DEVICES.includes(told?.device) ? told.device : DEFAULTS.device,
     detail: DETAILS.includes(told?.detail) ? told.detail : DEFAULTS.detail,
     people: told?.people === true,
+    keepDays: (KEEP_DAYS as readonly number[]).includes(told?.keepDays) ? told.keepDays : DEFAULTS.keepDays,
   };
 }
 

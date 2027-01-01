@@ -9,6 +9,7 @@
 | 1.4 | 2027-01-01 | Youngho Kim | TC-EXT-22 also shares the results; `tests/unit/mcp-server.test.js` has the tool. |
 | 1.5 | 2027-01-01 | Youngho Kim | VA-13, VA-14; TC-EXT-22 has a picture that stands still. |
 | 1.6 | 2027-01-01 | Youngho Kim | VA-15, VA-16, TC-EXT-23. |
+| 1.7 | 2027-01-02 | Youngho Kim | VA-17, VA-18; TC-EXT-28 plays from a found entry. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -28,6 +29,8 @@
 | VA-14 | FR-3 | same | A weak box goes on with a known object for as long as it takes, begins none, and is no second box of someone who was found |
 | VA-15 | FR-10 | same | Who can be compared (size, border, behind somebody); only other cameras; several pictures together; whose picture is next; an hour; forget all |
 | VA-16 | FR-10 | `video-analysis.spec.ts`, a stand-in worker that compares colors | Off at first and without a worker; the model is missing; three cameras; likeness; keyboard focus while pictures come in; the list of one camera; nothing stored; off forgets |
+| VA-17 | FR-11 | `tests/unit/video-analysis.test.js` | Visits: once only, a break, a rule, another camera's turn, the end; searching over midnight and what began before; the recording of a moment, not a part that was cut out later |
+| VA-18 | FR-11 | `video-analysis.spec.ts` | Off at first; kept, found by class and day; not recorded; kept after a reload, without a picture; forgotten |
 | TC-EXT-23 | FR-10 | `tests/extension/extension.spec.ts`, only with `ANALYSIS_PEOPLE=<folder>` | The real model in the extension, from a file or with `ANALYSIS_DOWNLOAD=1` from github.com; no request while it compares |
 | TC-EXT-15 | FR-1, FR-6 | `tests/extension/extension.spec.ts` | The real model runs in the extension; every file comes from the extension; no worker before the switch is on, and none after |
 

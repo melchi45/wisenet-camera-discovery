@@ -1875,6 +1875,33 @@ test('TC-EXT-28: recordings are listed, played and checked', async () => {
     await page.waitForTimeout(500);
     await expect(message).toHaveText('');
 
+    // What the video analysis saw leads to the place in the recording (video-analysis FR-11).
+    fs.copyFileSync(path.join(fixtures, 'video.mp4'), first);
+    fs.utimesSync(first, old, old);
+    await page.evaluate(() => new Promise<void>((resolve) => {
+      const request = indexedDB.open('wisenet-seen', 1);
+      request.onupgradeneeded = () => { request.result.createObjectStore('seen', { keyPath: 'id' }).createIndex('from', 'from'); };
+      request.onsuccess = () => {
+        const from = new Date(2027, 0, 1, 10, 0, 4, 500).getTime();
+        const change = request.result.transaction('seen', 'readwrite');
+        change.objectStore('seen').put({ id: 'x', camera: '10.1.2.3/1', className: 'person', from, to: from + 9000, most: 2, rules: ['Gate'] });
+        change.objectStore('seen').put({ id: 'y', camera: '10.1.2.3/1', className: 'car', from: from - 3600_000, to: from - 3600_000, most: 1, rules: [] });
+        change.oncomplete = () => { request.result.close(); resolve(); };
+      };
+    }));
+    await page.locator('#recordings_show').selectOption('any');
+    await page.locator('#recordings_day').fill('2027-01-01');
+    const seen = page.locator('#recordings_seen_table tbody tr');
+    await expect(seen).toHaveCount(2);
+    await expect(seen.nth(0)).toContainText('Person × 2 · Gate');
+    await expect(seen.nth(1)).toContainText('Not recorded');
+    await seen.nth(0).getByRole('button', { name: 'Play' }).click();
+    await expect.poll(at).toBeGreaterThan(1.4);
+    await expect(seen.nth(0)).toHaveClass(/playing/);
+    await page.locator('#recordings_forget').evaluate(() => new Promise((resolve) => { const request = indexedDB.open('wisenet-seen'); request.onsuccess = () => { const change = request.result.transaction('seen', 'readwrite'); change.objectStore('seen').clear(); change.oncomplete = () => { request.result.close(); resolve(null); }; }; }));
+    await page.locator('#recordings_day').fill('');
+    await page.locator('#recordings_show').selectOption('recordings');
+
     await page.locator('#recordings_camera').selectOption('10.1.2.8/1');
     await rows.first().getByRole('button', { name: 'Play' }).click();
     await expect(message).toContainText("10.1.2.8_ch1_20261229-090000.mp4 can't be played here.");

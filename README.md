@@ -270,6 +270,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 Merged, for the next release.
 
 - **List of recordings** (ROADMAP F46, [PR #216](https://github.com/melchi45/wisenet-camera-discovery/pull/216), extension only): **Tools → Recordings…** finds the recordings of this program by camera and day and plays them, also files of several GB and MPEG-DASH, one after the other. **Check evidence file** tells whether a recording was changed, and **Save this part** cuts a part out into a new MP4 file without changing the picture. Run `install-host` again for it.
+- **Search for people and vehicles** (ROADMAP F49, [PR #217](https://github.com/melchi45/wisenet-camera-discovery/pull/217), extension only, off by default): **Tools → Keep for the search** keeps when the video analysis saw a person, a car and so on, and **Search…** lists it by camera, day and time of day and plays the recording at that moment. In this browser only, without pictures, and nobody is told apart. Only what was analyzed while the window was open.
 
 ### v1.5.24 (2027-01-02)
 
@@ -748,7 +749,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F46](ROADMAP.md#f46-recorded-files) | Feature | Monitoring | Recorded files: find, play, save a part, check evidence | Recordings of real cameras to try | ✅ Merged ([PR #216](https://github.com/melchi45/wisenet-camera-discovery/pull/216)); stage 8 |
 | [F47](ROADMAP.md#f47-storage-calculator) | Feature | Installer | Storage calculator: days on a disk, or the disk for the days | — | ✅ Done, v1.5.24 ([PR #206](https://github.com/melchi45/wisenet-camera-discovery/pull/206)) |
 | [F48](ROADMAP.md#f48-outage-history-and-reports) | Feature | Monitoring | Outage history and weekly or monthly reports | A report made by itself each week | ✅ Done, v1.5.24 ([PR #211](https://github.com/melchi45/wisenet-camera-discovery/pull/211)) |
-| [F49](ROADMAP.md#f49-search-for-people-and-vehicles) | Feature | Playback | Search recordings for people and vehicles by time, zone and camera | How long it is kept; older files | Proposed; stage 8 |
+| [F49](ROADMAP.md#f49-search-for-people-and-vehicles) | Feature | Playback | Search recordings for people and vehicles by time, zone and camera | Files that were recorded without the analysis | 🔶 Merged ([PR #217](https://github.com/melchi45/wisenet-camera-discovery/pull/217)) for what was seen live; stage 8 |
 | [F50](ROADMAP.md#f50-copies-with-people-hidden) | Feature | Playback | Copies of recordings with people hidden, checked by the user before saving | Encoding on the PC; number plates | Proposed; stage 8 |
 | [F51](ROADMAP.md#f51-floor-plan) | Feature | Monitoring | Floor plan with the cameras and their state | The direction a camera looks in | ✅ Done, v1.5.24 ([PR #212](https://github.com/melchi45/wisenet-camera-discovery/pull/212)) |
 | [F52](ROADMAP.md#f52-live-of-other-onvif-cameras) | Feature | Monitoring | Live of other vendors' ONVIF cameras | Relaying RTSP in the native host; a camera of another vendor | Proposed; stage 5 |

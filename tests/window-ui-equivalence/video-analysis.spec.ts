@@ -124,7 +124,7 @@ test('VA-3: boxes and counts for the video that plays', async ({ page }) => {
   await expect(boxes).toHaveCount(0);
   await page.getByRole('group', { name: 'What to look for' }).getByLabel('Person').check();
   await expect(boxes).toHaveCount(1);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toEqual({ classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.3, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toEqual({ classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.3, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0 });
 
   // A stop takes the boxes away, also when an answer comes late; the next video brings them back.
   await page.evaluate(() => { (window as any).playState = 0; });
@@ -504,4 +504,56 @@ test('TC-158: pixel density of something marked in the picture', async ({ page }
   });
   await expect(page.locator('.analysis-editor')).toHaveCount(0);
   await expect(message).toHaveText('');
+});
+
+test('VA-18: when somebody was seen is kept and found', async ({ page }) => {
+  await openAsExtension(page);
+  await showVideo(page);
+  await page.evaluate(() => { (document.querySelector('rtsp-over-websocket') as any).hostname = '192.168.7.7'; });
+  const line = page.locator('#analysis_state');
+  const rows = page.locator('#recordings_seen_table tbody tr');
+  const count = page.locator('#recordings_count');
+  // Off at first: nothing is kept.
+  await expect(page.locator('#analysis_keep')).toHaveValue('0');
+  await page.locator('#analysis_enabled').check();
+  await expect(line).toContainText('Person 1');
+  await page.locator('#analysis_search').click();
+  await expect(page.locator('#recordings_show')).toHaveValue('any');
+  await expect(count).toHaveText('Found: 0');
+  await page.keyboard.press('Escape');
+
+  await page.locator('#analysis_keep').selectOption('30');
+  await page.waitForTimeout(1500);
+  await page.locator('#analysis_search').click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('192.168.7.7 · Channel ');
+  await expect(rows.first()).toContainText('Person');
+  await expect(rows.first()).toContainText('Not recorded');
+  await page.screenshot({ path: test.info().outputPath('seen.png') });
+  await page.locator('#recordings_show').selectOption('car');
+  await expect(rows).toHaveCount(0);
+  await page.locator('#recordings_show').selectOption('person');
+  await page.locator('#recordings_day').fill('2026-01-01');
+  await expect(rows).toHaveCount(0);
+  await page.locator('#recordings_day').fill(''); // the last 7 days
+  await expect(rows).toHaveCount(1);
+  await page.locator('#recordings_show').selectOption('recordings');
+  await expect(page.locator('#recordings_seen_table')).toBeHidden();
+  await expect(page.locator('#recordings_times')).toBeHidden();
+  await page.keyboard.press('Escape');
+
+  // Kept after a reload, no picture among it, and deleted on request.
+  await page.reload();
+  await page.locator('#control_tab_tools_button').click();
+  await expect(page.locator('#analysis_keep')).toHaveValue('30');
+  await page.locator('#analysis_search').click();
+  await expect(rows).toHaveCount(1);
+  const kept = await page.evaluate(() => new Promise<any[]>((resolve) => {
+    const request = indexedDB.open('wisenet-seen');
+    request.onsuccess = () => { request.result.transaction('seen').objectStore('seen').getAll().onsuccess = (event) => resolve((event.target as IDBRequest).result); };
+  }));
+  expect(Object.keys(kept[0]).sort()).toEqual(['camera', 'className', 'from', 'id', 'most', 'rules', 'to']);
+  page.once('dialog', (ask) => void ask.accept());
+  await page.locator('#recordings_forget').click();
+  await expect(rows).toHaveCount(0);
 });

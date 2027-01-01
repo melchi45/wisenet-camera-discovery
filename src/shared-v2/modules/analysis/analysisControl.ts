@@ -6,7 +6,9 @@ import { state } from '../state';
 import { BoxOverlay } from './analysisOverlay';
 import { engineText, startEngine, type AnalysisEngine } from './analysisEngine';
 import { CLASS_NAMES, countByClass, type ClassName, type Detection } from './detections';
-import { parseSettings, SETTINGS_KEY, type AnalysisSettings } from './analysisSettings';
+import { KEEP_DAYS, parseSettings, SETTINGS_KEY, type AnalysisSettings } from './analysisSettings';
+import { isLive } from '../recording/cameraRecording';
+import { openSeenSearch } from '../recording/recordingsDialog';
 import { noteObjects } from '../agent/observations';
 import { setupAnalysisSharing, shareFound } from './analysisSharing';
 import { mountAnalysisSettings } from './engineSettings';
@@ -17,6 +19,7 @@ import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { reportRule, timeOf } from './ruleReport';
 import { classesToFind, RuleWatch } from './rules';
 import { rulesOf, selectedCamera, setupRulesPanel, syncRulesPanel } from './rulesPanel';
+import { endSeen, noteSeen, setKeepDays } from './seenStore';
 import { MAX_LOST_S, seenIn, Tracker } from './tracker';
 
 declare var IS_EXTENSION: boolean;
@@ -147,8 +150,10 @@ function followRules({ camera, time, copy }: NonNullable<typeof pending>, detect
   const player = state.getSelectedPlayer() as any;
   notePeople(copy, tracks, { camera, name: camera.replace(/\/1$/, ''), at: timeOf(player) });
   noteObjects(camera, tracks);
+  const seen = seenIn(tracks);
+  if (isLive(player)) noteSeen(camera, seen.map(({ className }) => className)); // the time of Playback is another one
   watch.rules.update(tracks, time, settings.classes).forEach(reportRule);
-  return seenIn(tracks);
+  return seen;
 }
 
 function onDetections(found: Detection[], weak: Detection[]): void {
@@ -191,6 +196,7 @@ function start(): void {
 function stop(reason = ''): void {
   engine?.stop();
   engine = null;
+  endSeen();
   window.clearTimeout(timer);
   dropPending();
   failure = reason;
@@ -235,6 +241,24 @@ function renderClasses(): void {
   }));
 }
 
+/** FR-11: keeping when something was seen, and the way to search in it. */
+function setupSeen(): void {
+  const keep = byId<HTMLSelectElement>('analysis_keep');
+  const fill = (): void => {
+    keep.replaceChildren(...KEEP_DAYS.map((days) => new Option(days === 0 ? t('seen.off') : t('seen.days', { n: days }), String(days))));
+    keep.value = String(settings.keepDays);
+  };
+  fill();
+  onLocaleChanged(fill);
+  setKeepDays(settings.keepDays);
+  keep.addEventListener('change', () => {
+    changeSettings({ keepDays: Number(keep.value) });
+    setKeepDays(settings.keepDays);
+  });
+  window.addEventListener('pagehide', endSeen);
+  byId('analysis_search').addEventListener('click', openSeenSearch);
+}
+
 export function setupVideoAnalysis(): void {
   if (!IS_EXTENSION) return;
   let stored: string | null = null;
@@ -244,6 +268,7 @@ export function setupVideoAnalysis(): void {
   setupAnalysisSharing();
   setupPeopleDialog();
   setPeople(settings.people);
+  setupSeen();
   byId('analysis_enabled').addEventListener('change', function (this: HTMLInputElement) { if (this.checked) start(); else stop(); });
   const boxes = byId('analysis_boxes');
   boxes.checked = settings.boxes;

@@ -10,6 +10,7 @@ import { noteRuleEvent } from '../recording/recordingControl';
 import { state } from '../state';
 import { shareRule } from './analysisSharing';
 import type { RuleEvent } from './rules';
+import { noteSeenRule } from './seenStore';
 
 /** The camera's time of the picture, from the player's last event. */
 let pictureTime: { player: unknown; at: Date; heard: number } | null = null;
@@ -27,10 +28,11 @@ export function timeOf(player: unknown): Date {
 }
 
 /** Into the event history. Returns its title and text. */
-export function recordRule({ rule, detection }: RuleEvent, device: string, at: Date): { event: string; source: string } {
+export function recordRule({ rule, detection }: RuleEvent, device: string, channel: string, at: Date): { event: string; source: string } {
   const event = t('analysis.ruleEvent', { rule: rule.name });
   const limit = rule.kind === 'stay' || rule.kind === 'count' ? ` ${rule.limit}` : '';
   const source = `${t(`analysis.rule_${rule.kind}`)}${limit} · ${t(`analysis.${detection.className}`)} ${Math.round(detection.confidence * 100)}%`;
+  noteSeenRule(`${device}/${channel}`, detection.className, rule.name);
   shareRule(device, { rule: rule.name, kind: rule.kind, object: detection.className, confidence: detection.confidence });
   addOnvifHistoryEntry({ at, device, event, source, topic: `analysis/${rule.kind}` });
   return { event, source };
@@ -40,7 +42,7 @@ export function recordRule({ rule, detection }: RuleEvent, device: string, at: D
 export function reportRule(met: RuleEvent): void {
   const player = state.getSelectedPlayer() as any;
   noteRuleEvent(player);
-  const { event, source } = recordRule(met, String(player?.hostname ?? ''), timeOf(player));
+  const { event, source } = recordRule(met, String(player?.hostname ?? ''), String(player?.channel ?? '1'), timeOf(player));
   const { enabled, durationSec } = getOnvifToastSettings();
   if (enabled) showEventToast({ title: event, message: source, tone: 'warn', durationMs: durationSec * 1000 });
 }

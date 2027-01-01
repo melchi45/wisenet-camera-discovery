@@ -1028,6 +1028,25 @@ export const en = {
   'recordings.saving': 'Saving… {percent}%',
   'recordings.saved': 'Saved: {file} · {time} · {size} MB',
   'recordings.cutFrom': 'Cut from',
+
+  // Search for what was seen (docs/video-analysis/ FR-11)
+  'seen.keep': 'Keep for the search:',
+  'seen.keepTitle': 'Keeps when which kind of object was seen by which camera, in this browser: no pictures, and nobody is told apart',
+  'seen.off': 'Off',
+  'seen.days': '{n} days',
+  'seen.search': 'Search…',
+  'seen.searchTitle': 'When somebody or something was seen, and the recording of it',
+  'seen.show': 'Show',
+  'seen.recordings': 'Recordings',
+  'seen.any': 'Seen: anything',
+  'seen.time': 'Time of day',
+  'seen.seenAt': 'Seen',
+  'seen.what': 'What',
+  'seen.hint': 'What the video analysis saw in Live while "Keep for the search" was on, of the chosen day or the last 7 days. It can miss things. Without a recording of that time there is nothing to play.',
+  'seen.count': 'Found: {count}',
+  'seen.notRecorded': 'Not recorded',
+  'seen.forget': 'Forget all',
+  'seen.forgetAsk': 'Delete everything that was kept for the search? Recordings stay.',
 } as const;
 
 export type MessageKey = keyof typeof en;

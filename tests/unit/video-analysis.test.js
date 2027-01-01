@@ -77,9 +77,9 @@ test('VA-1: only wanted classes above the confidence, one box per object', () =>
 
 test('VA-2: settings and pace', () => {
   const defaults = parseSettings(null);
-  assert.deepStrictEqual(defaults, { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false });
+  assert.deepStrictEqual(defaults, { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0 });
   for (const damaged of ['{', '5', '[]', '{"classes":"person","minConfidence":2,"boxes":"no"}']) assert.deepStrictEqual(parseSettings(damaged), defaults, damaged);
-  assert.deepStrictEqual(parseSettings('{"classes":["dog","tiger"],"minConfidence":0.7,"boxes":false}'), { classes: ['dog'], minConfidence: 0.7, boxes: false, model: 'nano', device: 'auto', detail: 'auto', people: false });
+  assert.deepStrictEqual(parseSettings('{"classes":["dog","tiger"],"minConfidence":0.7,"boxes":false}'), { classes: ['dog'], minConfidence: 0.7, boxes: false, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0 });
   assert.deepStrictEqual(parseSettings('{"classes":[]}').classes, []);
   assert.strictEqual(waitAfter(50), 150); // 5 a second
   assert.strictEqual(waitAfter(400), 400); // half of the time
@@ -305,4 +305,60 @@ test('VA-15: who can be compared, and who looks alike on another camera', () => 
   add(red, 'a/1', [1, 0, 0]);
   people.forgetAll();
   assert.strictEqual(people.list().length, 0);
+});
+
+// ---- When something was seen (FR-11) ----
+test('VA-17: one entry for each visit', () => {
+  const { SeenLog } = load('seenLog.ts');
+  const log = new SeenLog();
+  const T0 = new Date(2027, 0, 1, 14, 0).getTime();
+  const saved = new Map();
+  const note = (camera, names, second) => log.note(camera, names, T0 + second * 1000).forEach((entry) => saved.set(entry.id, entry));
+  const list = () => [...saved.values()].map(({ camera, className, from, to, most, rules }) => [camera, className, (from - T0) / 1000, (to - T0) / 1000, most, rules.join()]);
+  note('a/1', ['person'], 0);
+  assert.strictEqual(saved.size, 0); // once can be a mistake
+  note('a/1', ['person', 'car', 'person'], 1);
+  assert.deepStrictEqual(list(), [['a/1', 'person', 0, 1, 2, '']]);
+  log.rule('a/1', 'person', 'Gate');
+  log.rule('a/1', 'person', 'Gate');
+  log.rule('a/1', 'dog', 'Gate');
+  for (let second = 2; second < 30; second++) note('a/1', second === 5 ? [] : ['person'], second);
+  note('b/1', [], 40); // another camera's turn
+  assert.deepStrictEqual(list(), [['a/1', 'person', 0, 21, 2, 'Gate']]); // every 10 s
+  note('b/1', [], 60);
+  assert.deepStrictEqual(list(), [['a/1', 'person', 0, 29, 2, 'Gate']]); // and at its end; the car was seen once only
+  note('a/1', ['person'], 61);
+  note('a/1', ['person'], 62);
+  note('a/1', ['person'], 63);
+  log.flush(T0 + 64000).forEach((entry) => saved.set(entry.id, entry));
+  assert.deepStrictEqual(list()[1], ['a/1', 'person', 61, 63, 1, '']);
+  assert.deepStrictEqual(log.flush(T0 + 65000), []);
+});
+
+test('VA-17: searching by camera, class and time of day', () => {
+  const { searched } = load('seenLog.ts');
+  const at = (day, hour, minute) => new Date(2027, 0, day, hour, minute).getTime();
+  const entry = (id, from, to, more = {}) => ({ id, camera: 'a/1', className: 'person', from, to, most: 1, rules: [], ...more });
+  const list = [entry('noon', at(1, 12, 0), at(1, 12, 5)), entry('evening', at(1, 17, 50), at(1, 18, 10)), entry('night', at(1, 23, 50), at(2, 0, 30)), entry('car', at(2, 9, 0), at(2, 9, 1), { className: 'car', camera: 'b/2' })];
+  const find = (search) => searched(list, { camera: '', className: '', after: '', before: '', ...search }).map(({ id }) => id);
+  assert.deepStrictEqual(find({}), ['car', 'night', 'evening', 'noon']);
+  assert.deepStrictEqual(find({ camera: 'a/1', className: 'person', after: '12:00', before: '18:00' }), ['evening', 'noon']);
+  assert.deepStrictEqual(find({ after: '18:00', before: '18:30' }), ['evening']); // it was still there
+  assert.deepStrictEqual(find({ after: '22:00', before: '06:00' }), ['night']);
+  assert.deepStrictEqual(find({ after: '00:10', before: '00:20' }), ['night']);
+  assert.deepStrictEqual(find({ after: '18:10', before: '' }), ['night', 'evening']);
+  assert.deepStrictEqual(find({ camera: 'c/1' }), []);
+});
+
+test('VA-17: the recording of that moment', () => {
+  const { sorted, recordingAt } = load('../recording/recordedFiles.ts');
+  const at = (hour, minute, second = 0) => new Date(2027, 0, 1, hour, minute, second).getTime();
+  const file = (id, time, changed, isMade = true) => ({ id, name: `10.0.0.1_ch1_20270101-${time}.mp4`, folder: '/r', isFolder: false, size: 1, changed, hasEvidence: false, isMade });
+  const list = sorted([file('1', '100000', at(10, 10)), file('2', '101000', at(10, 15)), file('part', '100500', at(18, 0), false)]);
+  const find = (...time) => { const found = recordingAt(list, '10.0.0.1/1', at(...time)); return found && [found.recording.id, found.second]; };
+  assert.deepStrictEqual(find(10, 6, 30), ['1', 390]); // not the part that was cut out later
+  assert.deepStrictEqual(find(10, 10), ['2', 0]);
+  assert.strictEqual(find(9, 59), null);
+  assert.deepStrictEqual(find(12, 0), ['part', 6900]); // the dialog sees that it is shorter
+  assert.strictEqual(recordingAt(list, '10.0.0.2/1', at(10, 6)), null);
 });
