@@ -531,7 +531,7 @@
   - *another view than the reference*: the edges run in other directions. Found from about 6% of the width or a zoom of 1.1 on; people in front, darkness, gray pictures and 2 to 4% of shaking are not.
   - **Accept** takes the present picture as the reference of the device, **Accept all without a reference** those of all without a problem. Kept in `localStorage` `wisenet-picture-references` by MAC address, 500 at most: an outline of 80 cells in width with direction and strength of the edges. No picture is
     kept or sent. A snapshot that can't be read is no problem by itself.
-- **FR-2.31** (v3.82, extension only): **Outages** (`#discovery_outages`) opens `#outage_modal`: when cameras stopped and began to answer, in the last 24 hours, 7, 30, 90 or 365 days.
+- **FR-2.31** (v3.83, extension only): **Outages** (`#discovery_outages`) opens `#outage_modal`: when cameras stopped and began to answer, in the last 24 hours, 7, 30, 90 or 365 days.
   - **Keep the history** (`#outage_keep`, `chrome.storage.local` `outageHistory`, off at first). The native host then searches once a minute while the browser runs, also with this window closed, and keeps the history in `outages.json` in its data folder, readable by this user only, for 400 days. It needs the automatic discovery.
   - An outage is three searches in a row without an answer, and at least two minutes. Its time begins with the last answer.
   - **Time in which nothing was watched is not counted and is no outage**: browser closed, PC asleep (a pause of more than 4 minutes), or no device answers at all, which is the PC's own network. An outage that reaches the edge of watched time says *before* or *or later*. A device of another network than the watched one is not missed.
