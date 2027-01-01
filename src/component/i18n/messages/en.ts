@@ -853,6 +853,28 @@ export const en = {
   'storage.nothing': 'Select cameras that accepted the login in "Check devices", or type a number of other cameras.',
   'storage.invalid': 'Check the numbers: 1 to 24 hours, whole days and cameras.',
   'storage.unknown': '{n} without a known bitrate are not counted.',
+
+  // Compatibility check (FR-2.28)
+  'compat.button': 'Compatibility…',
+  'compat.buttonTitle': 'Asks one selected device that accepted the login for everything that this program reads, and tells what works',
+  'compat.title': 'Compatibility check',
+  'compat.hint': 'Only reads; no setting is changed. The report below has the model, the firmware and the form of the answers, and no address, serial number, name, account or picture. Look at it before you pass it on.',
+  'compat.item': 'What is read',
+  'compat.missing': 'Missing',
+  'compat.deviceinfo': 'Model and firmware',
+  'compat.date': 'Clock',
+  'compat.storage': 'Storage',
+  'compat.recording': 'Recording setup',
+  'compat.profiles': 'Video profiles',
+  'compat.snapshot': 'Snapshot',
+  'compat.events': 'Event status',
+  'compat.attributes': 'List of functions',
+  'compat.fisheye': 'Fisheye lens',
+  'compat.partial': 'In part',
+  'compat.unreadable': 'Answered in an unknown form',
+  'compat.summary': '{model}: {ok} of {total} work.',
+  'compat.optional': 'Not on every model',
+  'compat.stopped': 'The device no longer accepts the login. The rest was not asked.',
 } as const;
 
 export type MessageKey = keyof typeof en;
