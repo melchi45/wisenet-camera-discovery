@@ -114,6 +114,7 @@ there, not here: this file is loaded into every session. `npm run test:unit` che
 | Several channels at once | [Channel grid](docs/page-notes.md#channel-grid) |
 | Player events, ONVIF toasts, Dewarp | [Player events](docs/page-notes.md#player-events), [Toasts](docs/page-notes.md#onvif-event-toasts), [Fisheye](docs/page-notes.md#fisheye-dewarp) |
 | Video analysis (boxes, counts) | [Video analysis](docs/page-notes.md#video-analysis) |
+| Ask about the cameras (NN_Analysis, AI services) | [Questions about the cameras](docs/page-notes.md#questions-about-the-cameras) |
 | Recording | [Recording](docs/page-notes.md#recording) |
 | Event alerts with the window closed | [Event alerts](docs/page-notes.md#event-alerts) |
 | Settings of devices (time, video, backup) | [Changing settings of devices](docs/page-notes.md#changing-settings-of-devices) |

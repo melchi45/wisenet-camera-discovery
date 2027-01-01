@@ -532,3 +532,10 @@ only the index is read by default.
 Publishing a release there creates the tag, and the tag starts `release.yml`. Its last step ran
 `gh release create`, which fails when the release exists, after the npm package was already published. It now
 uploads to an existing release and creates one only when there is none.
+
+## A callback that the bundler took out (2027-01-01)
+
+The MCP client never got an answer in the built extension, while its unit test passed. `hostTransport.ts` made an object with `onLine: () => {}`, gave it to a promise with `resolve(transport)`, and the client put its own function there. Rollup did not see that assignment, took
+the field for an empty function and removed the call `transport.onLine(line)` from the bundle. The unit test bundles with esbuild, which doesn't do this.
+
+So a listener is handed over with a method (`listen({ onLine, onEnd })`) and kept in a variable, not put into a field that starts as an empty function. When something works in a unit test and not in the page, look at the code in `dist/`.

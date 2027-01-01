@@ -134,6 +134,11 @@ export class NativeHttp {
     return this.send({ command: 'recordingClose', id, patch, offset, details }, 'recordingDone', ({ evidenceError }) => evidenceError ?? null);
   }
 
+  /** Whether nn_mcp is on this PC (modules/agent/), and the folder where it belongs. */
+  findAgent(): Promise<{ found: boolean; folder: string }> {
+    return this.send({ command: 'agentCheck' }, 'agentFound', ({ found, folder }) => ({ found: found === true, folder: String(folder) }));
+  }
+
   private send<T>(command: object, answerType: string, read: (message: any, parts: string[]) => T): Promise<T> {
     return new Promise((resolve, reject) => {
       const requestId = `deviceCheck-${++counter}`;

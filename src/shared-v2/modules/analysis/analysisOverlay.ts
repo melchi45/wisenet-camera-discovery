@@ -37,7 +37,7 @@ export class BoxOverlay {
   private overlay: SVGSVGElement | null = null;
 
   /** `source`: the player's <video> or <canvas>. Its parent is what digital zoom moves. */
-  draw(source: HTMLElement, width: number, height: number, detections: readonly Detection[], rules: readonly Rule[]): void {
+  draw(source: HTMLElement, width: number, height: number, detections: readonly Detection[], rules: readonly Rule[], onlyColor?: string): void {
     const parent = source.parentElement;
     if (parent === null) return;
     const overlay = this.overlay ??= element('svg', { class: 'analysis-overlay', 'aria-hidden': 'true' }) as SVGSVGElement;
@@ -47,7 +47,7 @@ export class BoxOverlay {
     const text = Math.max(12, height / 36);
     overlay.replaceChildren(...rules.flatMap((rule) => shapesOf(rule, width, height, line, text)), ...detections.flatMap((detection) => {
       const [x, y] = [detection.x * width, detection.y * height];
-      const color = COLORS[detection.className] ?? OTHER_COLOR;
+      const color = onlyColor ?? COLORS[detection.className] ?? OTHER_COLOR;
       const label = element('text', { x, y: y > text * 1.3 ? y - text * 0.3 : y + text, fill: color, 'font-size': text });
       label.textContent = `${t(`analysis.${detection.className}`)} ${Math.round(detection.confidence * 100)}%`;
       return [element('rect', { x, y, width: detection.width * width, height: detection.height * height, stroke: color, 'stroke-width': line, fill: 'none' }), label];

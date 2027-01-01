@@ -1503,3 +1503,163 @@ test('TC-EXT-23: the real model that compares people', async ({}, testInfo) => {
     await page.close();
   }
 });
+
+/** A player that shows `picture` (or a plain one) at the address 10.0.0.1. */
+const showPicture = (page: Page, picture = '') => page.evaluate((data) => {
+  const player = document.querySelector('rtsp-over-websocket') as any;
+  Object.defineProperty(player, 'readyState', { configurable: true, get: () => 1 });
+  player.hostname = '10.0.0.1';
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [1024, 768];
+  const context = canvas.getContext('2d')!;
+  const image = new Image();
+  if (data !== '') image.src = 'data:image/png;base64,' + data;
+  let n = 0;
+  setInterval(() => {
+    context.fillStyle = n++ % 2 === 0 ? '#567' : '#568';
+    context.fillRect(0, 0, 1024, 768);
+    if (image.complete && image.naturalWidth > 0) context.drawImage(image, 0, 0, 1024, 764);
+  }, 100);
+  const video = document.createElement('video');
+  [video.muted, video.autoplay] = [true, true];
+  video.srcObject = canvas.captureStream(10);
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = 'position:relative;width:100%;height:100%';
+  wrapper.append(video);
+  player.replaceChildren(wrapper);
+}, picture);
+
+// With NN_MCP=<folder with nn_mcp, requests.ckpt and a .onnx> and ASK_PICTURE=<png with people>: the real program.
+test('TC-EXT-25: requests to NN_Analysis over MCP', async ({}, testInfo) => {
+  testInfo.setTimeout(120000);
+  const real = process.env.NN_MCP ?? '';
+  const folder = path.join(process.env.WISENET_TEST_DATA_HOME || browser.dataHome, 'WisenetIPInstaller', 'nn-analysis');
+  let page = await browser.openWindow();
+  try {
+    // Not installed: the panel stays closed, and tells where the program belongs.
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#ai_panel')).toBeHidden();
+    await page.locator('#ai_button').click();
+    await expect(page.locator('#ai_program_state')).toContainText('nn-analysis');
+    await showPicture(page);
+    const ask = async (request: string) => {
+      await page.locator('#ai_request').fill(request);
+      await page.locator('#ai_request').press('Enter');
+    };
+    await expect(page.locator('#ai_cameras')).toHaveText('A: 10.0.0.1');
+    await ask('Which cameras show people?');
+    await expect(page.locator('.ai-problem')).toContainText('is not installed');
+    await page.evaluate(() => localStorage.removeItem('wisenet-ai-panel'));
+    await page.close();
+
+    fs.mkdirSync(folder, { recursive: true });
+    if (real === '') {
+      fs.copyFileSync(path.join(__dirname, 'fake-nn-mcp.js'), path.join(folder, 'nn_mcp'));
+      fs.chmodSync(path.join(folder, 'nn_mcp'), 0o755);
+    } else for (const name of fs.readdirSync(real)) fs.copyFileSync(path.join(real, name), path.join(folder, name));
+
+    // Installed: it shows by itself.
+    page = await browser.openWindow();
+    await expect(page.locator('#ai_panel')).toBeVisible();
+    await showPicture(page, process.env.ASK_PICTURE ? fs.readFileSync(process.env.ASK_PICTURE).toString('base64') : '');
+    await expect(page.locator('#ai_cameras')).toHaveText('A: 10.0.0.1');
+    await page.waitForTimeout(500);
+    await ask('Which cameras show people?');
+    const answers = page.locator('.ai-answer');
+    await expect(answers.first()).toContainText(/^Person: \d+ found\. 10\.0\.0\.1: \d+/, { timeout: 30000 });
+    expect(await answers.first().locator('canvas').count()).toBeGreaterThan(0);
+    await expect(page.locator('.analysis-overlay rect').first()).toBeVisible();
+    await expect(page.locator('#ai_program_state')).toContainText('Connected to nn-analysis');
+
+    await ask(real === '' ? 'stay' : 'Tell me if somebody stays for more than 3 seconds');
+    await expect(answers.nth(1)).toContainText(/^Watching: Person that stays for more than/, { timeout: 30000 });
+    await expect(answers.nth(2)).toContainText(/10\.0\.0\.1: Person · there for/, { timeout: 30000 });
+    await page.locator('#event_history_button').evaluate((button: HTMLElement) => button.click());
+    await expect(page.locator('#event_history_table tbody tr').first()).toContainText('AI request');
+    await page.keyboard.press('Escape');
+    await testInfo.attach('panel', { body: await page.screenshot({ path: path.join(testInfo.outputDir, 'panel.png') }), contentType: 'image/png' });
+    await page.locator('.ai-stop').click();
+    await expect(page.locator('.ai-stop')).toHaveCount(0);
+    const count = await answers.count();
+    await page.waitForTimeout(5000);
+    expect(await answers.count()).toBe(count);
+
+    if (real === '') { // a program that ends
+      await ask('stay');
+      await expect(page.locator('.ai-stop')).toBeVisible();
+      await ask('crash');
+      await expect(page.locator('.ai-problem').last()).toContainText(/ended \(3\)/);
+      await expect(page.locator('.ai-stop')).toHaveCount(0);
+      await ask('Which cameras show people?'); // and is started again
+      await expect(answers.last()).toContainText('Person: 1 found');
+    } else {
+      await ask('What is the weather like?');
+      await expect(page.locator('.ai-problem')).toContainText('I did not understand that');
+    }
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-ai-panel'));
+    await page.close();
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('TC-EXT-26: requests to another AI service', async () => {
+  const seen: { headers: http.IncomingHttpHeaders; body: any }[] = [];
+  const server = http.createServer((request, response) => {
+    let text = '';
+    request.on('data', (part) => { text += part; }).on('end', () => {
+      seen.push({ headers: request.headers, body: JSON.parse(text) });
+      const isRight = request.headers.authorization === 'Bearer right-key';
+      response.writeHead(isRight ? 200 : 401, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(isRight ? { choices: [{ message: { content: 'Nobody on <b>camera</b> A.' } }] } : { error: { message: 'bad key' } }));
+    });
+  });
+  await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+  const page = await browser.openWindow();
+  try {
+    await page.locator('#ai_button').click();
+    await showPicture(page);
+    await expect(page.locator('#ai_cameras')).toHaveText('A: 10.0.0.1');
+    await page.locator('#ai_service').selectOption('claude');
+    await expect(page.locator('#ai_url')).toBeHidden();
+    await expect(page.locator('#ai_allow')).not.toBeChecked();
+    await page.locator('#ai_service').selectOption('other');
+    await page.locator('#ai_url').fill('http://10.0.0.9/v1/chat/completions');
+    await page.locator('#ai_model').fill('test-model');
+    const problem = page.locator('.ai-problem').last();
+    const ask = async () => {
+      await page.locator('#ai_request').fill('Who is there?');
+      await page.locator('#ai_send').click();
+    };
+    await ask();
+    await expect(problem).toHaveText('This is not an address that begins with https://');
+    await page.locator('#ai_url').fill(`http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/chat/completions`);
+    await ask();
+    await expect(problem).toHaveText('Allow sending pictures to 127.0.0.1 first.');
+    expect(seen).toHaveLength(0); // nothing has left
+    await page.locator('#ai_allow').check();
+    await page.locator('#ai_key').fill('wrong-key');
+    await ask();
+    await expect(problem).toHaveText('127.0.0.1 did not accept the API key.');
+    await page.locator('#ai_key').fill('right-key');
+    await ask();
+    const answer = page.locator('.ai-answer').last();
+    await expect(answer).toContainText('Nobody on <b>camera</b> A.');
+    await expect(answer).toContainText('127.0.0.1, from 1 pictures. An AI can be wrong.');
+    expect(seen[1].body.model).toBe('test-model');
+    expect(Buffer.from(seen[1].body.messages[1].content[1].image_url.url.split(',')[1], 'base64').subarray(0, 2).toString('hex')).toBe('ffd8');
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toMatch(/right-key|wrong-key/);
+    // Another window asks again for the permission.
+    await page.reload();
+    await page.locator('#ai_button').click();
+    if (await page.locator('#ai_panel').isHidden()) await page.locator('#ai_button').click();
+    await expect(page.locator('#ai_service')).toHaveValue('other');
+    await expect(page.locator('#ai_allow')).not.toBeChecked();
+    await expect(page.locator('#ai_key')).toHaveValue('');
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-ai-panel'));
+    await page.close();
+    server.closeAllConnections();
+    server.close();
+  }
+});

@@ -265,9 +265,15 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
-### Not released yet: stage 4, setting up devices
+### v1.5.23 (2027-01-01)
 
-Merged, for the next release. These change settings of devices, always after a confirmation. Not tried with real devices yet.
+Stages 9 and 10 of the [release stages](ROADMAP.md#release-stages), better video analysis and asking an AI about the cameras, and what is finished of stage 4, setting up devices. Run `install-host` again after updating.
+What changes settings of devices does so only after a confirmation. Not tried with real devices yet.
+
+- **Ask about the cameras** (ROADMAP F65, [PR #204](https://github.com/melchi45/wisenet-camera-discovery/pull/204), extension only): a panel at the right takes requests in plain words, in Korean or English: "which cameras show people", "tell me if somebody stays for more than 5 minutes", "is the person of camera A on another camera". The program `nn_mcp` of
+  [NN_Analysis](https://github.com/melchi45/nn_analysis/releases) answers on this PC, connected over the Model Context Protocol. Results show in the panel, as boxes in the video, in the event history and as popups. Put the files of its package into
+  `%LOCALAPPDATA%\WisenetIPInstaller\nn-analysis` (Linux: `~/.local/share/WisenetIPInstaller/nn-analysis`). [Details](docs/ai-requests/SRS.md).
+- **Or ask another AI** (ROADMAP F66, [PR #204](https://github.com/melchi45/wisenet-camera-discovery/pull/204), extension only): Claude, Gemini, ChatGPT, Muse or a service in the format of OpenAI, with your own API key. Pictures of the cameras then leave the PC, so you have to allow it for each service. The key is not stored. Tested with a stand-in only.
 
 - **Set time** (ROADMAP F14, [PR #190](https://github.com/melchi45/wisenet-camera-discovery/pull/190), extension only): **Check devices**, select devices that accepted the login, **Set time…**. Sets NTP servers, or once the time of this PC, which switches NTP off.
   You see the present and the new setting of each device first, and nothing is sent before you confirm it. The devices are changed one after the other and asked afterwards whether it worked.
@@ -646,7 +652,7 @@ Run `install-host` again after updating.
 
 ### Next
 
-v1.5.22 is the latest version. **The next release comes when stage 4 of the [release stages](ROADMAP.md#release-stages) is complete**, not with each merged change. It is cut by bumping
+v1.5.23 is the latest version. **The next release comes when another stage of the [release stages](ROADMAP.md#release-stages) is complete**, not with each merged change. It is cut by bumping
 `package.json` in a PR and, after the merge, creating the `v<version>` tag on `main` in one of two ways:
 
 - **On github.com** (works on a phone): **Releases → Draft a new release**, type the new tag `v<version>`,
@@ -690,12 +696,12 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F15 | Feature | Installer | Installation report (HTML/PDF) with device details and a snapshot | — | ✅ Done: report v1.4.1 ([PR #83](https://github.com/melchi45/wisenet-camera-discovery/pull/83)), snapshot v1.5.4 ([PR #110](https://github.com/melchi45/wisenet-camera-discovery/pull/110)) |
 | [F16](ROADMAP.md#f16-nvr-channels-in-the-discovery-views) | Feature | Monitoring | NVR channels in the table and Star Topology | A real recorder to check with | 🔶 Live, v1.5.22 ([PR #188](https://github.com/melchi45/wisenet-camera-discovery/pull/188)), not checked with a real recorder; recordings proposed; stage 5 |
 | [F17](ROADMAP.md#f17-ai-metadata-search-in-playback) | Feature | Monitoring | AI metadata search in Playback (person, vehicle, …) | Supported models; SUNAPI calls (unconfirmed) | Proposed; stage 5 |
-| [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | Full backup by the device (`configbackup`, not documented); a real device | 🔶 Time and video merged ([PR #192](https://github.com/melchi45/wisenet-camera-discovery/pull/192)); stage 4 |
+| [F18](ROADMAP.md#f18-device-configuration-backup-and-restore) | Feature | Installer | Device configuration backup and restore | Full backup by the device (`configbackup`, not documented); a real device | 🔶 Time and video done, v1.5.23 ([PR #192](https://github.com/melchi45/wisenet-camera-discovery/pull/192)); stage 4 |
 | F19 | Feature | Common | Device favorites and groups by site, kept when not discovered | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F20 | Feature | Common | Player keyboard shortcuts | — | ✅ Done, v1.4.0 ([PR #62](https://github.com/melchi45/wisenet-camera-discovery/pull/62)) |
 | [F21](ROADMAP.md#f21-new-device-setup-wizard) | Feature | Installer | New device setup wizard: password → IP → time → profile | Required steps; skipping | Proposed; stage 4 |
 | [F22](ROADMAP.md#f22-focus-and-zoom-assist) | Feature | Installer | Focus and zoom assist for motorized lenses | Supported models; SUNAPI calls (unconfirmed) | Proposed; stage 5 |
-| [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Real camera; ranges of each model | 🔶 Merged ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)); stage 4 |
+| [F23](ROADMAP.md#f23-batch-video-settings) | Feature | Installer | Batch video settings: codec, resolution, bitrate, frame rate | Real camera; ranges of each model | 🔶 Done, v1.5.23 ([PR #191](https://github.com/melchi45/wisenet-camera-discovery/pull/191)); stage 4 |
 | [F24](ROADMAP.md#f24-firmware-check-and-batch-upgrade) | Feature | Installer | Firmware check and batch upgrade | Firmware source; failure recovery | Proposed; stage 4 |
 | [F25](ROADMAP.md#f25-network-diagnostics) | Feature | Installer | Network diagnostics: response time, port reachability, bandwidth | — | ✅ Ports and response time done, v1.5.1 ([PR #91](https://github.com/melchi45/wisenet-camera-discovery/pull/91)); bandwidth per stream, v1.5.22 ([PR #187](https://github.com/melchi45/wisenet-camera-discovery/pull/187)), not compared on a real camera |
 | [F26](ROADMAP.md#f26-security-check-report) | Feature | Installer | Security check report: no password, HTTP only, old firmware | Services that could be off; list of released firmware | 🔶 Checks without a login done, v1.5.1 ([PR #90](https://github.com/melchi45/wisenet-camera-discovery/pull/90)); the rest proposed; stage 5 |
@@ -730,15 +736,15 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F55](ROADMAP.md#f55-time-lapse) | Feature | Playback | Time-lapse from snapshots at set intervals | With the window closed; making the video | Proposed; stage 8 |
 | [F56](ROADMAP.md#f56-update-to-a-new-version) | Feature | Common | Tell about a new version, and update with a button through the native host | Signing key; Edge and Windows; before or after a store listing | Proposed; stage 7 (tell), 6 (button) |
 | [F57](ROADMAP.md#f57-find-more-in-crowded-and-distant-pictures) | Feature | Monitoring | Video analysis: find more people and vehicles in crowded and distant pictures | Allowed load; a test set of real cameras | 🔶 Parts merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); stage 9 |
-| [F58](ROADMAP.md#f58-choice-of-the-analysis-model) | Feature | Monitoring | Video analysis: choice of the model in the settings | How a model gets to the PC | 🔶 Merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); stage 9 |
-| [F59](ROADMAP.md#f59-video-analysis-on-the-graphics-card) | Feature | Monitoring | Video analysis on the graphics card: WebGPU, later CUDA through the native host | Speed on a real PC; CUDA on Windows | 🔶 WebGPU merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); CUDA proposed; stage 9 |
-| [F60](ROADMAP.md#f60-the-same-person-on-several-cameras) | Feature | Monitoring | Suggest the same person on several cameras, by clothes and shape, without faces | A check with two real cameras | 🔶 Merged ([PR #199](https://github.com/melchi45/wisenet-camera-discovery/pull/199)); stage 9 |
-| [F61](ROADMAP.md#f61-results-of-the-video-analysis-for-ai-apps) | Feature | Monitoring | Results of the video analysis for AI apps over MCP, while it runs | As MCP events (beta) | 🔶 Tool merged ([PR #197](https://github.com/melchi45/wisenet-camera-discovery/pull/197)); stage 9 |
+| [F58](ROADMAP.md#f58-choice-of-the-analysis-model) | Feature | Monitoring | Video analysis: choice of the model in the settings | How a model gets to the PC | 🔶 Done, v1.5.23 ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); stage 9 |
+| [F59](ROADMAP.md#f59-video-analysis-on-the-graphics-card) | Feature | Monitoring | Video analysis on the graphics card: WebGPU, later CUDA through the native host | Speed on a real PC; CUDA on Windows | 🔶 WebGPU done, v1.5.23 ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); CUDA proposed; stage 9 |
+| [F60](ROADMAP.md#f60-the-same-person-on-several-cameras) | Feature | Monitoring | Suggest the same person on several cameras, by clothes and shape, without faces | A check with two real cameras | 🔶 Done, v1.5.23 ([PR #199](https://github.com/melchi45/wisenet-camera-discovery/pull/199)); stage 9 |
+| [F61](ROADMAP.md#f61-results-of-the-video-analysis-for-ai-apps) | Feature | Monitoring | Results of the video analysis for AI apps over MCP, while it runs | As MCP events (beta) | 🔶 Done, v1.5.23 ([PR #197](https://github.com/melchi45/wisenet-camera-discovery/pull/197)); stage 9 |
 | [F62](ROADMAP.md#f62-connect-to-the-analysis-server-loitering_tracking) | Feature | Monitoring | Connect to the analysis server `loitering_tracking` (CUDA, loitering) | – | ❌ Dropped (2027-01-01) |
 | [F63](ROADMAP.md#f63-unusual-behavior-with-models-from-nn_analysis) | Feature | Monitoring | Unusual behavior, with models trained by `NN_Analysis` | Training data; file format | Proposed; stage 8 |
-| [F64](ROADMAP.md#f64-a-c-program-behind-the-extension-edge-and-chrome) | Feature | Monitoring | A C++ program behind the extension in Edge and Chrome, e.g. `NN_Analysis` with CUDA | A Windows PC to try it; a signature for the program | In work with F65; stage 10 |
-| [F65](ROADMAP.md#f65-ask-an-ai-on-this-pc-about-the-cameras-nn_analysis) | Feature | Monitoring | A prompt panel: requests in plain words, answered by `NN_Analysis` on this PC | – | In work; stage 10 |
-| [F66](ROADMAP.md#f66-ask-another-ai-service) | Feature | Monitoring | The same with Claude, Gemini, ChatGPT, Muse or another service | Keys of the owner to try them | In work; stage 10 |
+| [F64](ROADMAP.md#f64-a-c-program-behind-the-extension-edge-and-chrome) | Feature | Monitoring | A C++ program behind the extension in Edge and Chrome, e.g. `NN_Analysis` with CUDA | A Windows PC to try it; a signature for the program | ✅ Done with F65, v1.5.23 |
+| [F65](ROADMAP.md#f65-ask-an-ai-on-this-pc-about-the-cameras-nn_analysis) | Feature | Monitoring | A prompt panel: requests in plain words, answered by `NN_Analysis` on this PC | – | ✅ Done, v1.5.23 ([PR #204](https://github.com/melchi45/wisenet-camera-discovery/pull/204)) |
+| [F66](ROADMAP.md#f66-ask-another-ai-service) | Feature | Monitoring | The same with Claude, Gemini, ChatGPT, Muse or another service | Keys of the owner to try them | ✅ Done, v1.5.23 ([PR #204](https://github.com/melchi45/wisenet-camera-discovery/pull/204)), tested with a stand-in |
 | M1 | Maintenance | Foundation | Retire `src/shared/`, the page that `src/shared-v2/` replaced | — | ✅ Done, v1.4.0 ([PR #73](https://github.com/melchi45/wisenet-camera-discovery/pull/73), [PR #74](https://github.com/melchi45/wisenet-camera-discovery/pull/74), [PR #75](https://github.com/melchi45/wisenet-camera-discovery/pull/75)) |
 | M2 | Maintenance | Foundation | Extension-target Playwright tests (native host, `chrome.*`, web demo bridge) | — | ✅ Done, v1.4.0 ([PR #70](https://github.com/melchi45/wisenet-camera-discovery/pull/70)) |
 | M3 | Maintenance | Foundation | Split `MEMORY.md` and `CLAUDE.md` | — | ✅ Done, v1.4.0 ([PR #69](https://github.com/melchi45/wisenet-camera-discovery/pull/69), [PR #77](https://github.com/melchi45/wisenet-camera-discovery/pull/77)) |

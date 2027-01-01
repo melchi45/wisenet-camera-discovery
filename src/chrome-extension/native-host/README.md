@@ -237,6 +237,8 @@ Extension → host:
 | `{ "command": "onvifStart" }` / `{ "command": "onvifStop" }` | also searches for cameras of any vendor over ONVIF, once a minute; each answer is `{ "type": "onvifDevice", "device": { name, model, ip, url } }` |
 | `{ "command": "changeWatchStart" }` / `{ "command": "changeWatchStop" }` | searches once a minute and tells changed devices, for the extension's desktop notifications |
 | `{ "command": "eventWatchSet", "cameras": [{ "mac", "url", "account" }] }` | asks these cameras for their events every 3 seconds, see [docs/event-alerts/](../../../docs/event-alerts/DESIGN.md) |
+| `{ "command": "agentCheck" }` | `agentFound`: is the program of NN_Analysis installed, and in which folder it belongs |
+| `{ "command": "agentStart" }`, `{ "command": "agentSend", "data": "<one line>" }`, `{ "command": "agentStop" }` | starts that program and passes lines of the Model Context Protocol on, see [docs/ai-requests/](../../../docs/ai-requests/DESIGN.md). The place of the program is fixed: no message can name another |
 | `{ "command": "discoveryServerStop" }` | stops it and closes every client |
 
 Host → extension:

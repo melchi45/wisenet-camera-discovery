@@ -109,6 +109,7 @@ import {
 } from './recordingFiles';
 import { evidenceKey } from './recordingEvidence';
 import { EventWatch } from './eventWatch';
+import { agentFolder, isAgentInstalled, sendToAgent, startAgent, stopAgent } from './agentProgram';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
 import type { LocalServer } from '../../nodejs/localServerFile';
 import type { BroadcastResult, McpHttp } from './mcpHttp';
@@ -1102,6 +1103,33 @@ async function handleRecording({ command, requestId, id, folder, name, data, pat
   }
 }
 
+/** See agentProgram.ts. */
+function handleAgent({ command, requestId, data }: HostMessage) {
+  if (command === 'agentStop') {
+    stopAgent();
+    return;
+  }
+  if (command === 'agentCheck') {
+    sendMessage({ type: 'agentFound', requestId, found: isAgentInstalled(), folder: agentFolder() });
+    return;
+  }
+  try {
+    if (command === 'agentSend') {
+      sendToAgent(data);
+      return;
+    }
+    startAgent({
+      onPart: (part, isLast) => sendMessage({ type: 'agentMessage', data: part, more: !isLast }),
+      onEnd: (reason) => sendMessage({ type: 'agentEnded', message: reason }),
+    });
+    sendMessage({ type: 'agentStarted', requestId });
+  } catch (err: any) {
+    const isMissing = err && err.code === 'ENOENT';
+    if (command === 'agentSend') sendMessage({ type: 'agentEnded', message: String(err.message) });
+    else sendMessage({ type: 'agentError', requestId, missing: isMissing, folder: agentFolder(), message: String(err && err.message ? err.message : err) });
+  }
+}
+
 function handleMessage(message: HostMessage) {
   switch (message.command) {
     case 'start':
@@ -1169,6 +1197,12 @@ function handleMessage(message: HostMessage) {
     case 'recordingKey':
       void handleRecording(message);
       break;
+    case 'agentCheck':
+    case 'agentStart':
+    case 'agentSend':
+    case 'agentStop':
+      handleAgent(message);
+      break;
     case 'accountEncrypt':
     case 'accountDecrypt':
       handleAccount(message);
@@ -1206,6 +1240,7 @@ function runNativeMessaging() {
     stopDiscovery();
     stopDiscoveryServer(false);
     eventWatch.stop();
+    stopAgent();
     wsConnections.forEach((ws) => {
       try { ws.terminate(); } catch (err: any) { /* already gone */ }
     });

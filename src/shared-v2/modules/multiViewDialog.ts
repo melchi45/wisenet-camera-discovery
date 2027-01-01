@@ -14,6 +14,7 @@ import { setupDialog, type DialogController } from './dialog';
 import { checkUserAccount, createEl } from './helpers';
 import { chosenCameras, isLoginRefused, LARGE_TILE_COUNT, LoginTurns, pageStart, pickFullProfile, pickTileProfile, rememberChoice, TILE_COUNT, TILE_TIMEOUT_MS } from './multiView';
 import { setupTilePlayer } from './playerEvents';
+import { setViewTiles } from './agent/agentCameras';
 import { isRecordingView, noteTileMetadata, noteTileTime, recordTile, releaseTile, setupMultiViewRecording, stopRecordingView, wantsLargePicture } from './recording/multiViewRecording';
 import { savedAccounts } from './savedAccounts';
 import { rateText, StreamRate } from './streamRate';
@@ -399,6 +400,7 @@ export function setupMultiView(listed: () => Row[], targetOf: (row: Row) => Conn
     showChosen();
   });
   setupMultiViewAnalysis(() => tiles);
+  setViewTiles(() => tiles);
   setupMultiViewRecording({ tiles: () => tiles, restart: () => tiles.forEach((tile) => { void tile.start(); }), lock });
   const layout = layoutSelect();
   let stored: string | null = null;

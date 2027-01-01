@@ -7,6 +7,7 @@ import { BoxOverlay } from './analysisOverlay';
 import { engineText, startEngine, type AnalysisEngine } from './analysisEngine';
 import { CLASS_NAMES, countByClass, type ClassName, type Detection } from './detections';
 import { parseSettings, SETTINGS_KEY, type AnalysisSettings } from './analysisSettings';
+import { noteObjects } from '../agent/observations';
 import { setupAnalysisSharing, shareFound } from './analysisSharing';
 import { mountAnalysisSettings } from './engineSettings';
 import { setupPeopleDialog } from './peopleDialog';
@@ -145,6 +146,7 @@ function followRules({ camera, time, copy }: NonNullable<typeof pending>, detect
   const tracks = watch.tracker.update(detections, time, MAX_LOST_S, weak);
   const player = state.getSelectedPlayer() as any;
   notePeople(copy, tracks, { camera, name: camera.replace(/\/1$/, ''), at: timeOf(player) });
+  noteObjects(camera, tracks);
   watch.rules.update(tracks, time, settings.classes).forEach(reportRule);
   return seenIn(tracks);
 }
