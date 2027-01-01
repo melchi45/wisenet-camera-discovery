@@ -789,3 +789,9 @@ ROADMAP F16, window-ui SRS FR-2.23, FR-6.1, TC-141.
 - `play()` did nothing for Device Type NVR, while the multi-camera view played one. Live now goes to the player for both.
 - The player's `playType` is `null` until someone sets it, and that means Live. Compare with `PLAYBACK`, never with "not `LIVE`".
 - No real recorder was asked. The player's NVR address has a query (`/LiveChannel/0/media.smp?device=nvr&…`); if a recorder refuses it, look there first (the player's `generateRTSPURL()`).
+
+## Outages: what silence means (2027-01-01)
+
+A device that does not answer a search is not always down. `outageLog.ts` (F48) therefore counts an outage only after three missed searches, and only while at least one device of the same network answered. When all are
+silent, the PC lost its network or was carried elsewhere, and that time is not watched. Without this rule a laptop that goes home in the evening gives an outage of every camera each night. The cost: when a site has one
+camera, or the switch of all cameras fails, no outage is counted; the watched time is shorter instead, which the dialog shows.

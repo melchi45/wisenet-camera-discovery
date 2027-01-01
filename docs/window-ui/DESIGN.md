@@ -224,6 +224,7 @@
 | 2.107 | 2027-01-01 | Youngho Kim | SRS.md v3.79 (FR-2.28): `modules/compatCheck.ts` (DOM-free: the requests, what counts as read, the shape of an answer) and `modules/compatCheckDialog.ts`. A new request to a device that this program reads belongs into `CHECKS`. |
 | 2.108 | 2027-01-01 | Youngho Kim | SRS.md v3.80 (FR-2.29): `modules/standardSettings.ts` (DOM-free) and `modules/standardSettingsDialog.ts`, on `setupSettingsDialog()`, with the `Difference` of `settingsBackup.ts`. |
 | 2.109 | 2027-01-01 | Youngho Kim | SRS.md v3.81 (FR-2.30): `modules/pictureCheck.ts` (DOM-free), `readPicture()` in `snapshot.ts`, and `siteStatusDialog.ts`. Likeness of two outlines: sum over the cells of strength × strength × cos(2 × difference of the directions), divided by the strengths, at the best of 25 shifts. Measured with three street pictures: darker, gray, with noise or 15 rectangles in front 0.69 to 0.99; turned by 4% 0.38 to 0.40, by 6% 0.21 to 0.25, zoomed by 1.1 0.25 to 0.31, another place 0.03; the limit is 0.35. Real cameras by day and night were not tried: lamps and shadows at night make other edges. |
+| 2.110 | 2027-01-01 | Youngho Kim | SRS.md v3.82 (FR-2.31): `modules/outageDialog.ts`, `outageReport.ts` (DOM-free, style of `installationReport.ts`). The history itself is `src/nodejs/outageLog.ts`, used by the native host and, for the sums, by the page. |
 
 ## `src/shared-v2/` module structure
 
@@ -252,6 +253,7 @@ src/shared-v2/
     deviceCheckDialog.ts         (FR-2.15 — its dialog)
     siteStatus.ts                (FR-2.21 — device status: problems, since when, one round)
     siteStatusDialog.ts          (FR-2.21 — its dialog and timer)
+    outageDialog.ts, outageReport.ts  (FR-2.31 — outage history and its report)
     streamRate.ts                (FR-2.22 — bandwidth per stream)
     nvrChannels.ts               (FR-2.23 — channels of a recorder in the list)
     settingsChange.ts            (FR-2.24 — changes one setting of several devices, and looks at the result)

@@ -7,6 +7,7 @@
 // end the requests in progress, and logs every answer -- a storage answer has the
 // account of a network storage in it. Nothing is logged here.
 
+import type { Log } from '../../nodejs/outageLog';
 import type { HttpAnswer } from './deviceCheck';
 import { OldHostError, type PortAnswer } from './networkTest';
 
@@ -132,6 +133,11 @@ export class NativeHttp {
   /** `details`: for an evidence file. Returns why there is none, null when all is well. */
   closeRecording(id: string, patch: string, offset: number, details: object | null): Promise<string | null> {
     return this.send({ command: 'recordingClose', id, patch, offset, details }, 'recordingDone', ({ evidenceError }) => evidenceError ?? null);
+  }
+
+  /** The outage history of the host (SRS FR-2.31), or what is left after it was deleted. */
+  outages(isClearing: boolean): Promise<Log> {
+    return this.send({ command: isClearing ? 'outagesClear' : 'outagesRead' }, 'outages', ({ log }) => log);
   }
 
   /** Whether nn_mcp is on this PC (modules/agent/), and the folder where it belongs. */

@@ -1715,3 +1715,39 @@ test('TC-145: tells that there is a new version', async () => {
     await page.close();
   }
 });
+
+test('TC-EXT-27: the native host keeps the outage history', async () => {
+  test.setTimeout(90000);
+  const file = path.join(process.env.WISENET_TEST_DATA_HOME || browser.dataHome, 'WisenetIPInstaller', 'outages.json');
+  const now = Date.now();
+  const page = await browser.openWindow();
+  try {
+    // From an earlier run: this camera, and one that is gone since.
+    const device = (name: string, ip: string) => ({ name, ip, network: 4, firstSeen: now - 5 * 3600_000, lastSeen: now - 3600_000, outages: [], addresses: [] });
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ version: 1, periods: [[now - 5 * 3600_000, now - 3600_000, 4]], devices: { [(camera.mac || '00:09:18:AA:BB:' + camera.ip.split('.')[3].padStart(2, '0')).toUpperCase()]: device('XNV-TEST', '192.168.77.5'), '00:09:18:00:00:77': device('GONE', '192.168.77.77') } }));
+    await page.locator('#discovery_outages').click();
+    await expect(page.locator('#outage_keep')).not.toBeChecked();
+    await expect(page.locator('#outage_message')).toContainText('Watched 4 h 0 min');
+    await page.locator('#outage_keep').check();
+    const log = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+    await expect.poll(() => log().periods.length, { timeout: 40000 }).toBe(2);
+    expect(log().periods[1][2]).toBe(4); // the same network, by the camera that answered
+    const entry: any = Object.values(log().devices).find((one: any) => one.name === 'XNV-TEST');
+    expect(entry.addresses).toMatchObject([{ from: '192.168.77.5', to: camera.ip }]);
+    expect(fs.statSync(file).mode & 0o077).toBe(0);
+    // Off: nothing is written any more.
+    await page.locator('#outage_keep').uncheck();
+    await page.waitForTimeout(6000);
+    const { mtimeMs } = fs.statSync(file);
+    await page.waitForTimeout(8000);
+    expect(fs.statSync(file).mtimeMs).toBe(mtimeMs);
+    page.once('dialog', (ask) => void ask.accept());
+    await page.locator('#outage_clear').click();
+    await expect.poll(() => fs.existsSync(file)).toBe(false);
+  } finally {
+    await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.set({ outageHistory: false }));
+    await page.close();
+    fs.rmSync(file, { force: true });
+  }
+});

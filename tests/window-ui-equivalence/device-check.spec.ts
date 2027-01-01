@@ -75,6 +75,11 @@ async function openAsExtension(page: Page): Promise<void> {
                 setTimeout(() => listener({ type: 'agentFound', requestId: message.requestId, found: false, folder: '' }), 0);
                 return;
               }
+              if (message.command === 'outagesRead' || message.command === 'outagesClear') { // TC-152
+                if (message.command === 'outagesClear') w.outages = { version: 1, periods: [], devices: {} };
+                setTimeout(() => listener(w.outages === undefined ? { type: 'error', message: 'unknown command: outagesRead' } : { type: 'outages', requestId: message.requestId, log: w.outages }), 0);
+                return;
+              }
               if (message.command === 'tcpProbe') {
                 const reply = w.oldHost ? { type: 'error', message: 'unknown command: tcpProbe' } : {
                   type: 'tcpProbeResult', requestId: message.requestId,
@@ -684,4 +689,53 @@ test('TC-148: standard settings', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   const box = (await page.locator('#standard_modal .modal-content-popup').boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(390);
+});
+
+test('TC-152: outage history and its report', async ({ page }) => {
+  await openAsExtension(page);
+  const open = page.locator('#discovery_outages');
+  const message = page.locator('#outage_message');
+  await open.click();
+  await expect(message).toContainText('native host is older');
+  await expect(page.locator('#outage_report')).toBeDisabled();
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => {
+    const [now, hour] = [Date.now(), 3600_000];
+    const device = (name: string, ip: string, outages: object[], addresses: object[] = []) => ({ name, ip, network: 1, firstSeen: now - 200 * hour, lastSeen: now, outages, addresses });
+    (window as any).outages = { version: 1, periods: [[now - 100 * hour, now - 50 * hour, 1], [now - 20 * hour, now, 1]], devices: {
+      a: device('GOOD', '10.0.0.1', []),
+      b: device('<img src=x>GATE', '10.0.0.2', [{ from: now - 90 * hour, to: now - 88 * hour }, { from: now - hour, to: null }]),
+      c: device('YARD', '10.0.0.3', [{ from: now - 51 * hour, to: now - 50 * hour, isOpenEnd: true }], [{ at: now - 10 * hour, from: '10.0.0.9', to: '10.0.0.3' }]),
+    } };
+  });
+  await open.click();
+  const rows = page.locator('#outage_table tbody tr');
+  await expect(message).toHaveText('Watched 70 h 0 min of 168 h 0 min. Cameras: 3, with outages: 2.');
+  await expect(rows.nth(0).locator('td')).toHaveText(['<img src=x>GATE', '10.0.0.2', /^95\.71\d%$/, '2', '3 h 0 min', '2 h 0 min', 'No answer now']);
+  await expect(rows.nth(2).locator('td')).toHaveText(['GOOD', '10.0.0.1', '100%', '0', '', '', 'No outage']);
+  const list = page.locator('#outage_list tbody tr');
+  await expect(list).toHaveCount(4);
+  await expect(list.nth(0).locator('td').nth(3)).toHaveText('goes on');
+  await expect(list.nth(1).locator('td').nth(3)).toHaveText('Address: 10.0.0.9 → 10.0.0.3');
+  await expect(list.nth(2).locator('td').nth(3)).toContainText('(or later)');
+  await page.screenshot({ path: test.info().outputPath('outages.png') });
+
+  await page.locator('#outage_time').selectOption('1');
+  await expect(message).toHaveText('Watched 20 h 0 min of 24 h 0 min. Cameras: 3, with outages: 1.');
+  const save = async (id: string) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator(id).click()]);
+    return { name: download.suggestedFilename(), text: readFileSync(await download.path(), 'utf8') };
+  };
+  const report = await save('#outage_report');
+  expect(report.name).toMatch(/^wisenet-outages-.*\.html$/);
+  expect(report.text).toContain('Outage report');
+  expect(report.text).not.toContain('<img');
+  const csv = await save('#outage_csv');
+  expect(csv.text.trim().split('\r\n')).toHaveLength(3);
+
+  page.once('dialog', (ask) => void ask.accept());
+  await page.locator('#outage_clear').click();
+  await expect(message).toHaveText('Nothing was watched in this time yet.');
+  await expect(rows).toHaveCount(0);
 });

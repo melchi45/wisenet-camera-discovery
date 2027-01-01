@@ -13,6 +13,7 @@ import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExp
 import { setupAccountCheck } from './accountCheckControl';
 import type { CheckTarget } from './deviceCheck';
 import { setupDeviceCheck } from './deviceCheckDialog';
+import { setupOutages } from './outageDialog';
 import { setupSiteStatus } from './siteStatusDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
 import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './savedAccountLogin';
@@ -786,6 +787,7 @@ export function setupDiscovery(): void {
   });
   setupDeviceCheck(() => visibleRows().map(checkTargetOf));
   setupSiteStatus(() => visibleRows().map(checkTargetOf));
+  setupOutages();
   setupAccountCheck(() => state.dataSet.filter((row) => !undiscoveredIps.has(row[1])).map(checkTargetOf));
 
   setupCameraTour(visibleRows, (row) => void connectRow(row, applyDiscoveredDeviceSelection));

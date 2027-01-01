@@ -57,6 +57,9 @@
 //     also searches for cameras of any vendor over ONVIF, see onvifDiscovery.ts
 //   { command: "changeWatchStart" } / { command: "changeWatchStop" }
 //     tells changed devices, see startChangeWatch()
+//   { command: "outageWatchStart" } / { command: "outageWatchStop" }
+//     keeps when devices stopped and began to answer, in a file, see startOutageWatch()
+//   { command: "outagesRead", requestId } / { command: "outagesClear", requestId }
 //   { command: "eventWatchSet", cameras: [{ mac, url, account }] }
 //     asks these cameras for their events from now on, see eventWatch.ts
 //   { command: "discoveryServerStop" }
@@ -84,6 +87,7 @@
 //                                                    `path` is that of the MCP server over HTTP;
 //                                                    `tokenFile`: the program finds the token itself
 //   { type: "onvifDevice", device: { name, model, ip, url } }   only to the extension
+//   { type: "outages", requestId, log }              see nodejs/outageLog.ts
 //   { type: "deviceChange", change }                 as in the MCP tool list_changes
 //   { type: "cameraEvent", mac, event: { name, channel } }   an event began
 //   { type: "eventWatchState", mac, state }          see WatchState in eventWatch.ts
@@ -109,8 +113,11 @@ import {
 } from './recordingFiles';
 import { evidenceKey } from './recordingEvidence';
 import { EventWatch } from './eventWatch';
+import fs from 'fs';
+import { OutageLog, readLog } from '../../nodejs/outageLog';
 import { agentFolder, isAgentInstalled, sendToAgent, startAgent, stopAgent } from './agentProgram';
 import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
+import type { DeviceSummary } from '../../nodejs/deviceSummary';
 import type { LocalServer } from '../../nodejs/localServerFile';
 import type { BroadcastResult, McpHttp } from './mcpHttp';
 
@@ -180,7 +187,7 @@ const { saveAnalysis, clearAnalysis } = require('../../nodejs/analysisResults');
 const { readSnapshots, saveSnapshot, clearSnapshots } = require('../../nodejs/deviceSnapshots');
 const { OnvifDiscovery } = require('../../nodejs/onvifDiscovery');
 const { forModel } = require('../../nodejs/mcpDevices');
-const { dataFolder, writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
+const { dataFolder, writePrivate, writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
 const { isPrivateAddress, probePort } = require('../../nodejs/portTest');
 
 // §3.4.1 "Request" — nMode = DEF_REQ_SCAN_EXT (6), the spec-documented
@@ -929,6 +936,41 @@ const discoveryForWatch = {
 // background.ts asks for the watch and shows what it tells. With a list of its
 // own, so that an AI app that asked before does not take changes away.
 let changeWatch: import('../../nodejs/mcpWatch').Watch | null = null;
+/** What the one watch is for. */
+const watchedFor = { changes: false, outages: false };
+let outageLog: OutageLog | null = null;
+
+const outageFile = (): string => path.join(dataFolder(), 'outages.json');
+
+function readOutages() {
+  try {
+    return readLog(fs.readFileSync(outageFile(), 'utf8'));
+  } catch {
+    return readLog(null);
+  }
+}
+
+// The outage history of the extension (ROADMAP F48, SRS FR-2.31). The page asks another process of this
+// program for the file, so that is written after each search.
+function onWatchRound(answers: any[]) {
+  if (!watchedFor.outages) return;
+  if (outageLog === null || !fs.existsSync(outageFile())) outageLog = new OutageLog(readOutages()); // the page deleted it
+  const devices = answers.map((answer): DeviceSummary | null => forModel(answer)).filter((device): device is DeviceSummary => device !== null)
+    .map((device) => ({ key: /[1-9a-f]/i.test(String(device.mac ?? '')) ? String(device.mac).toUpperCase() : String(device.ip), name: String(device.name ?? ''), ip: String(device.ip) }));
+  if (!outageLog.round(devices, Date.now())) return;
+  try {
+    writePrivate(outageFile(), JSON.stringify(outageLog.log));
+  } catch (err: any) {
+    console.error('outages.json could not be written: ' + err);
+  }
+}
+
+function setWatch(purpose: 'changes' | 'outages', isOn: boolean) {
+  watchedFor[purpose] = isOn;
+  if (purpose === 'outages') outageLog = null;
+  if (watchedFor.changes || watchedFor.outages) startChangeWatch();
+  else stopChangeWatch();
+}
 
 function stopChangeWatch() {
   changeWatch?.stop();
@@ -939,8 +981,8 @@ function startChangeWatch() {
   if (changeWatch !== null) return;
   const devices = new HostDevices(discoveryForWatch);
   const store = lastDevicesFile(path.join(dataFolder(), 'last-devices-extension.json'));
-  const watch: import('../../nodejs/mcpWatch').Watch = new McpWatch(() => devices.scan(), forModel, { store });
-  watch.subscribe(({ id: _id, ...change }) => { if (changeWatch === watch) sendMessage({ type: 'deviceChange', change }); });
+  const watch: import('../../nodejs/mcpWatch').Watch = new McpWatch(() => devices.scan(), forModel, { store, onRound: (answers: any[]) => { if (changeWatch === watch) onWatchRound(answers); } });
+  watch.subscribe(({ id: _id, ...change }) => { if (changeWatch === watch && watchedFor.changes) sendMessage({ type: 'deviceChange', change }); });
   changeWatch = watch;
   watch.start();
 }
@@ -1164,10 +1206,23 @@ function handleMessage(message: HostMessage) {
       stopOnvif();
       break;
     case 'changeWatchStart':
-      startChangeWatch();
+      setWatch('changes', true);
       break;
     case 'changeWatchStop':
-      stopChangeWatch();
+      setWatch('changes', false);
+      break;
+    case 'outageWatchStart':
+      setWatch('outages', true);
+      break;
+    case 'outageWatchStop':
+      setWatch('outages', false);
+      break;
+    case 'outagesRead':
+      sendMessage({ type: 'outages', requestId: message.requestId, log: readOutages() });
+      break;
+    case 'outagesClear':
+      fs.rmSync(outageFile(), { force: true });
+      sendMessage({ type: 'outages', requestId: message.requestId, log: readOutages() });
       break;
     case 'eventWatchSet':
       eventWatch.set(message.cameras);
