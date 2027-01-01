@@ -437,3 +437,70 @@ test('VA-16: who looks alike on another camera', async ({ page }) => {
   await expect(people).toBeHidden();
   await expect.poll(() => page.workers().length).toBe(0);
 });
+
+// docs/window-ui/TC.md TC-158 (FR-6.17).
+test('TC-158: pixel density of something marked in the picture', async ({ page }) => {
+  await openAsExtension(page);
+  const message = page.locator('#density_message');
+  const measure = page.locator('#density_measure');
+  const enough = page.locator('#density_table tr[data-enough="true"]');
+  await measure.click();
+  await expect(message).toHaveText('Play a video first');
+  await showVideo(page);
+  const clickAt = async (px: number, py: number) => {
+    const { x, y, scale } = await page.evaluate(() => {
+      const video = document.querySelector('rtsp-over-websocket video')!.getBoundingClientRect();
+      const size = Math.min(video.width / 640, video.height / 320);
+      return { x: video.x + (video.width - 640 * size) / 2, y: video.y + (video.height - 320 * size) / 2, scale: size };
+    });
+    await page.mouse.click(x + px * scale, y + py * scale);
+  };
+  const numbers = async () => (await message.textContent())!.match(/About (\d+) pixels per meter; one pixel is ([\d.]+) mm\. Measured in the 640 × 320 picture/)!.slice(1).map(Number);
+
+  await expect(page.locator('#density_length')).toHaveValue('0.9');
+  await measure.click();
+  await expect(message).toContainText('Click both ends');
+  await page.keyboard.press('Escape');
+  await expect(message).toHaveText('');
+  await measure.click();
+  await clickAt(200, 160);
+  await clickAt(317, 160); // 117 pixels for 0.9 m
+  const [density, mm] = await numbers();
+  expect(Math.abs(density - 130)).toBeLessThan(4);
+  expect(Math.abs(mm - 7.7)).toBeLessThan(0.3);
+  await expect(enough).toHaveCount(4);
+  await expect(enough.last()).toContainText('Perceive');
+  await expect(page.locator('.analysis-editor')).toHaveCount(0);
+  await page.locator('#density_control').screenshot({ path: test.info().outputPath('density.png') });
+
+  // Another length, with a comma; a short line; no length.
+  await page.locator('#density_length').fill('0,2');
+  await expect(page.locator('#density_object')).toHaveValue('own');
+  await measure.click();
+  await clickAt(200, 160);
+  await clickAt(317, 160);
+  expect(Math.abs((await numbers())[0] - 585)).toBeLessThan(15);
+  await expect(enough).toHaveCount(6);
+  await measure.click();
+  await clickAt(200, 160);
+  await clickAt(208, 160);
+  await expect(message).toHaveText('The line is too short. Choose something larger.');
+  await expect(page.locator('#density_table')).toBeHidden();
+  await page.locator('#density_length').fill('a door');
+  await measure.click();
+  await expect(message).toContainText('between 0.05 and 50 m');
+
+  // When the video stops, a line that is being drawn goes too.
+  await page.locator('#density_object').selectOption('person');
+  await expect(page.locator('#density_length')).toHaveValue('1.7');
+  await measure.click();
+  await expect(page.locator('.analysis-editor')).toHaveCount(1);
+  await page.evaluate(() => {
+    const w = window as any;
+    w.playState = w.RTSPOverWebSocketPlayState.STOPPED;
+    const player = document.querySelector('rtsp-over-websocket')!;
+    player.dispatchEvent(new CustomEvent('statechange', { detail: { elementId: player.id, readyState: w.playState } }));
+  });
+  await expect(page.locator('.analysis-editor')).toHaveCount(0);
+  await expect(message).toHaveText('');
+});

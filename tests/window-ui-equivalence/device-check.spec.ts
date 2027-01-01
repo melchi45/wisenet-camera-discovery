@@ -739,3 +739,59 @@ test('TC-152: outage history and its report', async ({ page }) => {
   await expect(message).toHaveText('Nothing was watched in this time yet.');
   await expect(rows).toHaveCount(0);
 });
+
+test('TC-156: installation checklist', async ({ page }) => {
+  await openAsExtension(page);
+  const line = (ip: string) => page.locator('#checklist_table tbody tr', { hasText: ip });
+  const item = (ip: string, name: string) => line(ip).locator(`select[data-item="${name}"]`);
+  const message = page.locator('#checklist_message');
+  const report = async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#discovery_report').click()]);
+    return readFileSync(await download.path(), 'utf8');
+  };
+  expect(await report()).not.toContain('Checklist');
+
+  // What the device check read is filled in; that alone puts nothing into the report.
+  await page.locator('#discovery_check').click();
+  await row(page, '10.0.0.1').locator('input').check();
+  await page.locator('#device_check_password').fill('first');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.1').locator('td').nth(3)).toHaveText('OK');
+  await page.keyboard.press('Escape');
+  await page.locator('#discovery_checklist').click();
+  await expect(message).toHaveText('Complete: 0 of 4, with a problem: 0');
+  for (const name of ['recording', 'time', 'network']) await expect(item('10.0.0.1', name)).toHaveValue('ok');
+  await expect(item('10.0.0.1', 'time')).toHaveAttribute('title', /^Check devices, /);
+  await expect(item('10.0.0.1', 'view')).toHaveValue('');
+  await expect(item('10.0.0.2', 'network')).toHaveValue('');
+  await page.keyboard.press('Escape');
+  expect(await report()).not.toContain('Checklist');
+
+  await page.locator('#discovery_checklist').click();
+  await page.locator('#checklist_by').fill('Kim <b>');
+  await item('10.0.0.1', 'view').selectOption('ok');
+  await item('10.0.0.1', 'focus').selectOption('ok');
+  await item('10.0.0.2', 'view').selectOption('problem');
+  await line('10.0.0.2').locator('input').fill('Needs a <longer> arm');
+  await line('10.0.0.2').locator('input').blur();
+  await expect(message).toHaveText('Complete: 1 of 4, with a problem: 1');
+  await expect(line('10.0.0.1').locator('.checklist-by')).toContainText('Kim <b>, ');
+  await expect(line('10.0.0.1')).toHaveAttribute('data-state', 'done');
+  await page.screenshot({ path: test.info().outputPath('checklist.png') });
+  await page.keyboard.press('Escape');
+  const text = await report();
+  expect(text).toContain('Checklist – Complete: 1 of 4, with a problem: 1');
+  expect(text).toContain('<td class="nowrap">View: OK<br>Focus: OK<br>Recording: OK<br>Time: OK<br>Network: OK<br>Kim &#60;b&#62;, ');
+  expect(text).toContain('<td class="nowrap issue">View: Problem<br>Focus: –');
+  expect(text).toContain('Needs a &#60;longer&#62; arm');
+
+  // Kept for the next time.
+  await page.reload();
+  await page.locator('#discovery_checklist').click();
+  await expect(message).toHaveText('Complete: 1 of 4, with a problem: 1');
+  await expect(page.locator('#checklist_by')).toHaveValue('Kim <b>');
+  await expect(line('10.0.0.2').locator('input')).toHaveValue('Needs a <longer> arm');
+  page.once('dialog', (ask) => void ask.accept());
+  await page.locator('#checklist_clear').click();
+  await expect(message).toHaveText('Complete: 0 of 4, with a problem: 0');
+});

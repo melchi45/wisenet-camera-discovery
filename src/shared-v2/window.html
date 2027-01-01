@@ -270,6 +270,7 @@
                 <button type="button" id="discovery_check" aria-haspopup="dialog" title="Read model, firmware, storage, recording setup and clock of several devices at once" data-i18n="check.button" data-i18n-title="check.buttonTitle" hidden disabled>Check devices</button>
                 <button type="button" id="discovery_status" aria-haspopup="dialog" title="Reads storage, recording setup and clock of the listed devices again and again, with their saved accounts, and shows problems first" data-i18n="site.button" data-i18n-title="site.buttonTitle" hidden>Device status</button>
                 <button type="button" id="discovery_outages" aria-haspopup="dialog" title="When cameras stopped and began to answer, and a report of it" data-i18n="outage.button" data-i18n-title="outage.buttonTitle" hidden>Outages</button>
+                <button type="button" id="discovery_checklist" aria-haspopup="dialog" title="What was checked on site for each listed camera, by whom and when; for the installation report" data-i18n="checklist.button" data-i18n-title="checklist.buttonTitle" disabled>Checklist</button>
                 <button type="button" id="discovery_plan" aria-haspopup="dialog" title="The cameras on a picture of the building, with their state; a click plays one" data-i18n="plan.button" data-i18n-title="plan.buttonTitle">Floor plan</button>
                 <!-- FR-2.18: up to four cameras at once (modules/multiViewDialog.ts). -->
                 <button type="button" id="discovery_multi" aria-haspopup="dialog" title="Show the live video of the first four listed cameras at once. Signs in to each with the user and password of the connection card" data-i18n="multi.button" data-i18n-title="multi.buttonTitle" disabled>2×2 view</button>
@@ -816,6 +817,32 @@
                   <div id="analysis_rules"></div>
                   <p class="analysis-hint" data-i18n="analysis.hint">Runs on this PC only: no picture is saved or sent. It can miss objects, so do not rely on it for safety. Watching people may need a notice or their consent.</p>
                 </div>
+                <!-- FR-6.17 (modules/pixelDensityControl.ts). -->
+                <div id="density_control">
+                  <div class="field-row">
+                    <span data-i18n="density.title">Pixel density:</span>
+                    <div class="field">
+                      <label for="density_object" data-i18n="density.object">Measured on</label>
+                      <select id="density_object">
+                        <option value="door" data-i18n="density.door">Door width, 0.9 m</option>
+                        <option value="person" data-i18n="density.person">Person, 1.7 m</option>
+                        <option value="car" data-i18n="density.car">Car width, 1.8 m</option>
+                        <option value="own" data-i18n="density.own">Other</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="density_length" data-i18n="density.length">Real length (m)</label>
+                      <input type="text" id="density_length" inputmode="decimal" size="5">
+                    </div>
+                    <button type="button" id="density_measure" data-i18n="density.measure">Measure</button>
+                  </div>
+                  <div id="density_message" role="status"></div>
+                  <table id="density_table" class="dialog-table" hidden>
+                    <thead><tr><th data-i18n="density.level">IEC 62676-4:2025</th><th data-i18n="density.needed">Pixels per meter</th><th data-i18n="check.result">Result</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                  <p class="analysis-hint" data-i18n="density.hint">Holds only at this distance, and best for something that lies across the view, near the middle of the picture. Light, focus and compression count too: look at a recorded picture as well. A recording with a smaller profile has fewer pixels.</p>
+                </div>
                 <div id="screen">
                   <div class="field-row">
                     <input type="checkbox" id="fullscreen" title="Shortcut: F" aria-keyshortcuts="F" data-i18n-title="player.shortcutF">
@@ -1320,6 +1347,26 @@
             <img id="plan_image" alt="" draggable="false">
             <div id="plan_cameras"></div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FR-2.33: installation checklist (modules/checklistDialog.ts). -->
+    <div id="checklist_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="checklist_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="checklist_title" data-i18n="checklist.button">Checklist</h2>
+        <p data-i18n="checklist.hint">Mark what you checked. Recording, time and network are filled in from "Check devices" where nobody marked them. The installation report then has the checklist. It stays in this browser.</p>
+        <div class="event-history-toolbar">
+          <label><span data-i18n="checklist.by">Checked by</span> <input type="text" id="checklist_by" maxlength="60"></label>
+          <button type="button" id="checklist_clear" data-i18n="checklist.clear">Clear all marks</button>
+        </div>
+        <div id="checklist_message" class="dialog-message" role="status"></div>
+        <div class="event-history-scroll">
+          <table id="checklist_table" class="dialog-table">
+            <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th id="checklist_picture_column" data-i18n="check.snapshot" hidden>Snapshot</th><th data-i18n="checklist.view">View</th><th data-i18n="checklist.focus">Focus</th><th data-i18n="checklist.recording">Recording</th><th data-i18n="checklist.time">Time</th><th data-i18n="checklist.network">Network</th><th data-i18n="checklist.last">Checked by, when</th><th data-i18n="saved.note">Note</th></tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
     </div>

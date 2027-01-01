@@ -29,6 +29,7 @@ import { setupDiscovery } from './modules/discovery';
 import { setupSavedAccounts } from './modules/savedAccounts';
 import { setupRecording } from './modules/recording/recordingControl';
 import { setupVideoAnalysis } from './modules/analysis/analysisControl';
+import { setupPixelDensity } from './modules/pixelDensityControl';
 import { setupModals } from './modules/modals';
 import { setupSplitLayout } from './modules/dynamicLayout';
 import { setupStaticDemoBanner } from './modules/staticDemo';
@@ -72,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupInstantPlayback();
   setupRecording(); // docs/recording/, extension only
   setupVideoAnalysis(); // docs/video-analysis/, extension only
+  setupPixelDensity(); // FR-6.17
   setupScreen();
   setupDebugPanels();
   // FR-12.9: after setupDebugPanels(), which mounts #onvif_disclosure (a
