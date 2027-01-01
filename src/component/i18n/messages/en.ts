@@ -887,6 +887,23 @@ export const en = {
   'standard.empty': 'Type NTP servers or a profile with its name, or take them from a device.',
   'standard.invalidProfile': 'Profile {n}: enter a name and at least one value, a resolution like 1920x1080, up to 120 frames per second and a bitrate up to 100000 kbps.',
   'standard.differ': '{count} of {total} devices differ',
+
+  // Picture problems (FR-2.30)
+  'picture.check': 'Check the pictures',
+  'picture.checkTitle': 'Also takes a snapshot of channel 1 of each device in every round',
+  'picture.hint': 'Finds pictures that are black, empty, blurred, frozen or turned to another place. For the last one, and for a small blur, accept a good picture of each camera first. Only its coarse outline is kept in this browser; no picture is kept or sent. In the dark a blur is not found.',
+  'picture.column': 'Picture',
+  'picture.accept': 'Accept',
+  'picture.acceptTitle': 'This picture is as it should be. Later ones are compared with it.',
+  'picture.acceptAll': 'Accept all without a reference',
+  'picture.reference': 'Reference: {time}',
+  'picture.noReference': 'No reference',
+  'picture.dark': 'Picture: black',
+  'picture.uniform': 'Picture: empty or covered',
+  'picture.blurred': 'Picture: blurred',
+  'picture.frozen': 'Picture: frozen',
+  'picture.moved': 'Picture: another view than the reference',
+  'picture.noRoom': 'The browser has no room for more references.',
 } as const;
 
 export type MessageKey = keyof typeof en;

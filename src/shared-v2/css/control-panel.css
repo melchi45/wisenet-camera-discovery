@@ -1469,3 +1469,10 @@
   width: 100%;
   min-width: 70px;
 }
+
+/* FR-2.30 */
+#site_status_table img {
+  display: block;
+  width: 160px;
+  border-radius: 4px;
+}
