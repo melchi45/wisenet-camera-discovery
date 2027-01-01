@@ -224,6 +224,7 @@
 | 3.80 | 2027-01-01 | Youngho Kim | Added FR-2.29: standard settings (ROADMAP F44). |
 | 3.81 | 2027-01-01 | Youngho Kim | Added FR-2.30: picture problems in the device status (ROADMAP F45). |
 | 3.82 | 2027-01-01 | Youngho Kim | Ask about the cameras: sentences and calculations, see [`docs/ai-requests/SRS.md`](../ai-requests/SRS.md) v1.1. |
+| 3.83 | 2027-01-01 | Youngho Kim | Added FR-2.31: outage history (ROADMAP F48). |
 
 ## Conventions
 
@@ -530,6 +531,13 @@
   - *another view than the reference*: the edges run in other directions. Found from about 6% of the width or a zoom of 1.1 on; people in front, darkness, gray pictures and 2 to 4% of shaking are not.
   - **Accept** takes the present picture as the reference of the device, **Accept all without a reference** those of all without a problem. Kept in `localStorage` `wisenet-picture-references` by MAC address, 500 at most: an outline of 80 cells in width with direction and strength of the edges. No picture is
     kept or sent. A snapshot that can't be read is no problem by itself.
+- **FR-2.31** (v3.83, extension only): **Outages** (`#discovery_outages`) opens `#outage_modal`: when cameras stopped and began to answer, in the last 24 hours, 7, 30, 90 or 365 days.
+  - **Keep the history** (`#outage_keep`, `chrome.storage.local` `outageHistory`, off at first). The native host then searches once a minute while the browser runs, also with this window closed, and keeps the history in `outages.json` in its data folder, readable by this user only, for 400 days. It needs the automatic discovery.
+  - An outage is three searches in a row without an answer, and at least two minutes. Its time begins with the last answer.
+  - **Time in which nothing was watched is not counted and is no outage**: browser closed, PC asleep (a pause of more than 4 minutes), or no device answers at all, which is the PC's own network. An outage that reaches the edge of watched time says *before* or *or later*. A device of another network than the watched one is not missed.
+  - Per camera: available (watched time without outage, never rounded up to 100%), outages, outage time, the longest, and whether it does not answer now; the worst first. Below, each outage and each changed address, newest first (300 rows shown; the files have all).
+  - **Export CSV** saves the outages and changed addresses; **Report** saves both tables as one HTML file without scripts, in the page's language. **Delete the history** asks first and deletes the file.
+  - A native host that is older says so in the dialog.
 - **FR-2.29** (v3.80, extension only): **Standard settings** (`#device_check_standard` in "Check devices"). One standard for all cameras: NTP servers, and up to 4 video profiles by name with codec, resolution, frame rate and bitrate. An empty field is not compared. It can be typed or taken
   from one of the selected devices (its first channel, H.264 and H.265 profiles), and is kept in `localStorage` `wisenet-standard-settings`, without accounts or addresses of cameras.
   The table shows what differs on the selected devices that accepted the login, a profile on every channel that has it; capital letters in its name don't count. A device without the profile is told and left alone. After the confirmation of FR-2.24, which every edit takes away, only what

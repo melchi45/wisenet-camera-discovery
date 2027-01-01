@@ -95,11 +95,11 @@ export function findNewerFirmware(devices: (DeviceDetails | undefined)[]): (stri
 }
 
 /** Device names come from the network, notes and sites from imported files. */
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
-const STYLE = `
+export const REPORT_STYLE = `
 @page { size: A4 landscape; margin: 12mm; }
 body { font: 13px/1.45 system-ui, "Malgun Gothic", sans-serif; color: #1a1a1a; background: #fff; margin: 24px; }
 h1 { font-size: 22px; margin: 0 0 4px; }
@@ -147,7 +147,7 @@ export function buildReportHtml(rows: ReportRow[], texts: ReportTexts): string {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(texts.title)}</title>
-<style>${STYLE}</style>
+<style>${REPORT_STYLE}</style>
 </head>
 <body>
 <h1>${escapeHtml(texts.title)}</h1>

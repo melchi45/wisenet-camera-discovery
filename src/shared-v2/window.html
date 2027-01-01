@@ -269,6 +269,7 @@
                 <!-- FR-2.15: extension only (modules/deviceCheckDialog.ts shows it). -->
                 <button type="button" id="discovery_check" aria-haspopup="dialog" title="Read model, firmware, storage, recording setup and clock of several devices at once" data-i18n="check.button" data-i18n-title="check.buttonTitle" hidden disabled>Check devices</button>
                 <button type="button" id="discovery_status" aria-haspopup="dialog" title="Reads storage, recording setup and clock of the listed devices again and again, with their saved accounts, and shows problems first" data-i18n="site.button" data-i18n-title="site.buttonTitle" hidden>Device status</button>
+                <button type="button" id="discovery_outages" aria-haspopup="dialog" title="When cameras stopped and began to answer, and a report of it" data-i18n="outage.button" data-i18n-title="outage.buttonTitle" hidden>Outages</button>
                 <!-- FR-2.18: up to four cameras at once (modules/multiViewDialog.ts). -->
                 <button type="button" id="discovery_multi" aria-haspopup="dialog" title="Show the live video of the first four listed cameras at once. Signs in to each with the user and password of the connection card" data-i18n="multi.button" data-i18n-title="multi.buttonTitle" disabled>2×2 view</button>
                 <!-- FR-2.17: camera tour (modules/cameraTourControl.ts). -->
@@ -1253,6 +1254,36 @@
             <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="site.state">State</th><th data-i18n="site.since">Since</th><th data-i18n="check.storage">Storage</th><th data-i18n="check.recording">Recording setup (normal / event)</th><th data-i18n="check.clock">Clock difference from this PC</th><th data-i18n="site.answered">Last answer</th><th id="site_status_picture_column" data-i18n="picture.column" hidden>Picture</th></tr></thead>
             <tbody></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FR-2.31: outage history (modules/outageDialog.ts), extension only. -->
+    <div id="outage_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="outage_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="outage_title" data-i18n="outage.button">Outages</h2>
+        <p data-i18n="outage.hint">Searches once a minute while the browser runs, also with this window closed, and keeps on this PC when a camera stopped and began to answer. Needs the automatic discovery. Time in which nothing was watched is not counted and is no outage.</p>
+        <div class="event-history-toolbar">
+          <label><input type="checkbox" id="outage_keep"> <span data-i18n="outage.keep">Keep the history</span></label>
+          <label><span data-i18n="outage.time">Time</span> <select id="outage_time"></select></label>
+          <button type="button" id="outage_report" data-i18n="report.button">Report</button>
+          <button type="button" id="outage_csv" data-i18n="list.exportCsv">Export CSV</button>
+          <button type="button" id="outage_clear" data-i18n="outage.clear">Delete the history</button>
+        </div>
+        <div id="outage_message" class="dialog-message" role="status"></div>
+        <div class="event-history-scroll">
+          <table id="outage_table" class="dialog-table">
+            <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="outage.availability">Available</th><th data-i18n="outage.count">Outages</th><th data-i18n="outage.total">Outage time</th><th data-i18n="outage.longest">Longest</th><th data-i18n="site.state">State</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div id="outage_list_part" hidden>
+            <h3 data-i18n="outage.list">Single outages and changed addresses</h3>
+            <table id="outage_list" class="dialog-table">
+              <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="outage.from">From</th><th data-i18n="outage.to">To</th><th data-i18n="outage.duration">Duration</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

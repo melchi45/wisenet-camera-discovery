@@ -20,8 +20,8 @@ export type KeptChange = DeviceChange & { id: string };
  *  have been older ones that are not known any more. */
 export type ChangesSince = { changes: KeptChange[]; start: string; truncated: boolean };
 
-/** `store`: where the devices are kept for the next run; nowhere without it. */
-export type McpWatchOptions = { intervalMs?: number; freshMs?: number; maxKept?: number; store?: LastDevicesStore };
+/** `store`: where the devices are kept for the next run; nowhere without it. `onRound`: the answers of each search that could be sent. */
+export type McpWatchOptions = { intervalMs?: number; freshMs?: number; maxKept?: number; store?: LastDevicesStore; onRound?: (answers: WisenetDevice[]) => void };
 
 /** Watches the discovered devices for the MCP server (ROADMAP F39), from the
  *  first time somebody asks for changes until stop() or the end of the program. */
@@ -144,6 +144,7 @@ class McpWatch {
       this.devices.roundFinished(this.regular);
       this.problem = null;
       this.save();
+      this.options.onRound?.(answers);
     }, (error) => {
       this.problem = String(error?.message ?? error);
     }).finally(() => {

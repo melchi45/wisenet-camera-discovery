@@ -162,6 +162,7 @@ socket.onHostMessage = function (message: any) {
   originalSocketOnHostMessage.call(socket, message);
   if (message && message.type === 'started') {
     startChangeWatchIfEnabled(); // a new host process, now able to search
+    startOutageWatchIfEnabled();
     isEventWatchOn = false;
     setEventAlertStates({});
     updateEventWatch();
@@ -263,6 +264,26 @@ chrome.notifications.onClicked.addListener(function (id) {
 chrome.storage.onChanged.addListener(function (changes, areaName) {
   if (areaName === 'local' && CHANGE_NOTIFICATION_SETTING_KEY in changes) {
     postToNativeHost({ command: changes[CHANGE_NOTIFICATION_SETTING_KEY].newValue === true ? 'changeWatchStart' : 'changeWatchStop' });
+  }
+});
+
+// --- Outage history (docs/window-ui/SRS.md FR-2.31, opt-in) ---
+//
+// The native host keeps it in a file while this service worker holds its port
+// (src/nodejs/outageLog.ts). Switched on in the "Outages" dialog of the page.
+const OUTAGE_HISTORY_SETTING_KEY = 'outageHistory';
+
+function startOutageWatchIfEnabled(): void {
+  chrome.storage.local.get({ [OUTAGE_HISTORY_SETTING_KEY]: false }, function (data) {
+    if (data[OUTAGE_HISTORY_SETTING_KEY] === true) {
+      postToNativeHost({ command: 'outageWatchStart' });
+    }
+  });
+}
+
+chrome.storage.onChanged.addListener(function (changes, areaName) {
+  if (areaName === 'local' && OUTAGE_HISTORY_SETTING_KEY in changes) {
+    postToNativeHost({ command: changes[OUTAGE_HISTORY_SETTING_KEY].newValue === true ? 'outageWatchStart' : 'outageWatchStop' });
   }
 });
 

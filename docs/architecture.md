@@ -58,6 +58,7 @@
 | 1.42 | 2027-01-01 | Youngho Kim | MCP tool `get_analysis` (ROADMAP F61): `src/nodejs/analysisResults.ts` keeps results of the video analysis in `analysis-results.json`; the native host writes it on `analysisSave` and deletes it on `analysisClear`, `mcpServer.ts` reads it. The page sends them from `modules/analysis/analysisSharing.ts`. |
 | 1.43 | 2027-01-01 | Youngho Kim | A program of `NN_Analysis` behind the native host (ROADMAP F65, [`docs/ai-requests/`](ai-requests/DESIGN.md)): `agentProgram.ts` starts `nn_mcp` from a fixed folder and passes its MCP lines on; commands `agentCheck`, `agentStart`, `agentSend`, `agentStop`, messages `agentFound`, `agentStarted`, `agentError`, `agentMessage`, `agentEnded`. |
 | 1.44 | 2027-01-01 | Youngho Kim | `agentProgram.ts` starts `nn_mcp` with `--chat` when `tools.ckpt` is in its folder. |
+| 1.45 | 2027-01-01 | Youngho Kim | The native host keeps the outage history (ROADMAP F48, SRS.md FR-2.31): `nodejs/outageLog.ts`, fed by each round of `mcpWatch.ts` (option `onRound`); commands `outageWatchStart`, `outageWatchStop`, `outagesRead`, `outagesClear`, message `outages`. `background.ts` starts it when `outageHistory` is on. It shares one watch with the change notifications. |
 
 ## Why this exists
 
