@@ -11,6 +11,7 @@ Requirements: [SRS.md](SRS.md). **Phases 1, 2 and 4 are built**; parts marked wi
 | 1.3 | 2027-01-01 | Youngho Kim | Engine, parts, models, WebGPU (FR-8, FR-9). |
 | 1.4 | 2027-01-01 | Youngho Kim | `stillParts.ts`, weak boxes. |
 | 1.5 | 2027-01-01 | Youngho Kim | FR-10: `people.ts`, `peopleSeen.ts`, `peopleWorker.ts`, `peopleDialog.ts`; `modelFile.ts` for both model rows. |
+| 1.6 | 2027-01-01 | Youngho Kim | FR-11: `modules/analysisServer/`. |
 
 ## Flow
 
@@ -135,6 +136,20 @@ Measured on 2027-01-01 in the extension, on one thread of a 2-core cloud PC, wit
   would not fit the SHA-256; `raw.githubusercontent.com` has only the pointer of Git LFS.
 - Colors alone (histograms of the upper and lower half) were as good on one camera in one light. They are not used: another camera changes them first.
 - **Training data:** the makers don't name it. The licence of the file allows the use; whether everybody in those pictures agreed can't be told from here.
+
+## Analysis server (FR-11)
+
+`src/shared-v2/modules/analysisServer/`: `serverAnswers.ts` (DOM-free) checks what the server sends and tells which alerts are new; `analysisServer.ts` asks and reports; `analysisServerSettings.ts` is the section of the settings.
+
+| Request | Of the server's code (136ce16) |
+|---|---|
+| `GET /api/alerts?limit=200` | `{ success, data: [{ id, cameraId, type: 'LOITERING', zoneName, dwellTime, timestamp }] }`, newest first. One per camera and zone a minute |
+| `GET /api/cameras` | `{ success, data: [{ id, name, ip, rtspUrl, status }] }`; `live` and `streaming` are online |
+| `POST /auth/login` | `{ email, password }` → `{ accessToken }`, valid for 15 minutes |
+
+- The extension logs in when it gets a 401, and again when its token has ended. Nothing else decides whether an account is needed.
+- Asking instead of Socket.IO: alerts are rare, and it needs no library. Boxes will need Socket.IO.
+- The service worker isn't used: with the window closed nothing is asked.
 
 ## Boxes from the camera (phase 3)
 
