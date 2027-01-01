@@ -1042,6 +1042,7 @@
           <button type="button" id="device_check_time" title="Sets the NTP servers or the time of the selected devices that accepted the login. You see the changes first." data-i18n="time.button" data-i18n-title="time.buttonTitle">Set time…</button>
           <button type="button" id="device_check_video" title="Changes codec, resolution, frame rate or bitrate of a video profile on the selected cameras that accepted the login. You see the changes first." data-i18n="video.button" data-i18n-title="video.buttonTitle">Video settings…</button>
           <button type="button" id="device_check_backup" title="Saves the NTP servers and video profiles of the selected devices that accepted the login to a file, or sets them back from one." data-i18n="backup.button" data-i18n-title="backup.buttonTitle">Back up…</button>
+          <button type="button" id="device_check_storage" title="How much disk the recordings of the selected cameras need, or how many days fit on a disk" data-i18n="storage.button" data-i18n-title="storage.buttonTitle">Storage…</button>
           <button type="button" id="device_check_stop" data-i18n="player.stop">Stop</button>
           <button type="button" id="device_check_export" data-i18n="list.exportCsv">Export CSV</button>
         </form>
@@ -1118,6 +1119,32 @@
             <button type="button" id="video_setting_stop" data-i18n="player.stop">Stop</button>
           </div>
           <div id="video_setting_message" class="dialog-message" role="status"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FR-2.27: storage calculator (modules/storageCalcDialog.ts), above "Check devices". -->
+    <div id="storage_calc_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="storage_calc_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="storage_calc_title" data-i18n="storage.title">Storage calculator</h2>
+        <p data-i18n="storage.hint">From the bitrate that is set in each camera. With a variable bitrate the real amount can differ. Nothing is changed.</p>
+        <form id="storage_calc_form" autocomplete="off">
+          <div class="event-history-toolbar">
+            <label><span data-i18n="video.profile">Profile</span> <select id="storage_calc_profile"><option value="" data-i18n="storage.highest">Highest bitrate of each</option></select></label>
+            <label><span data-i18n="storage.hours">Hours per day</span> <input type="text" inputmode="decimal" id="storage_calc_hours" maxlength="8" size="6" value="24"></label>
+            <label><span data-i18n="storage.days">Days to keep</span> <input type="text" inputmode="decimal" id="storage_calc_days" maxlength="8" size="6" value="30"></label>
+            <label><span data-i18n="storage.disk">Disk (TB)</span> <input type="text" inputmode="decimal" id="storage_calc_disk" maxlength="8" size="6" value=""></label>
+            <label><span data-i18n="storage.others">Other cameras</span> <input type="text" inputmode="decimal" id="storage_calc_others" maxlength="8" size="6" value=""></label>
+            <label><span data-i18n="storage.othersRate">kbps each</span> <input type="text" inputmode="decimal" id="storage_calc_othersRate" maxlength="8" size="6" value="4096"></label>
+          </div>
+          <div class="event-history-scroll">
+            <table id="storage_calc_table" class="dialog-table">
+              <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="bookmark.channel">Channel</th><th data-i18n="video.profile">Profile</th><th data-i18n="storage.perDay">GB per day</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="storage_calc_result" class="dialog-message" role="status"></p>
         </form>
       </div>
     </div>

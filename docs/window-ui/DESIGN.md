@@ -220,6 +220,7 @@
 | 2.103 | 2027-01-01 | Youngho Kim | SRS.md v3.75: `#people_modal` (`modules/analysis/peopleDialog.ts`) stands after `#multi_view_modal`, as it opens over it. |
 | 2.104 | 2027-01-01 | Youngho Kim | `modules/agent/`: [`docs/ai-requests/DESIGN.md`](../ai-requests/DESIGN.md). The panel is a fixed child of `<body>`; `.has-ai-panel` keeps its width free. |
 | 2.105 | 2027-01-01 | Youngho Kim | SRS.md v3.77 (FR-12.17): `modules/updateCheck.ts` (DOM-free: versions, the answer of GitHub, when to ask) and `modules/updateNotice.ts` (button, dialog, settings). |
+| 2.106 | 2027-01-01 | Youngho Kim | SRS.md v3.78 (FR-2.27): `modules/storageCalc.ts` (DOM-free) and `modules/storageCalcDialog.ts`; profiles are read with `readSetting()` of `settingsChange.ts`. |
 
 ## `src/shared-v2/` module structure
 

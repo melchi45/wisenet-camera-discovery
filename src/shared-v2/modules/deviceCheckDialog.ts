@@ -19,6 +19,7 @@ import { isIpv4 } from './savedDevices';
 import { deviceUrl } from './settingsDialog';
 import { openSettingsBackup, setupSettingsBackup, type BackupTarget } from './settingsBackupDialog';
 import { shrinkPicture } from './snapshot';
+import { openStorageCalc, setupStorageCalc } from './storageCalcDialog';
 import { openTimeSetting, setupTimeSetting, type TimeTarget } from './timeSettingDialog';
 import { openVideoSetting, setupVideoSetting, type VideoTarget } from './videoSettingDialog';
 
@@ -207,6 +208,7 @@ function renderControls(): void {
   button('device_check_time').disabled = run !== null || timeTargets().length === 0;
   button('device_check_video').disabled = run !== null || videoTargets().length === 0;
   button('device_check_backup').disabled = run !== null || backupTargets().length === 0;
+  button('device_check_storage').disabled = run !== null;
   button('device_check_stop').disabled = run === null;
   button('device_check_export').disabled = run !== null || !entries.some(hasResult);
 }
@@ -462,6 +464,8 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
     entry.result = { ...entry.result, readings: { ...entry.result.readings, clock: { state: 'ok', value } } };
     renderEntry(entry);
   });
+  setupStorageCalc();
+  button('device_check_storage').addEventListener('click', () => void openStorageCalc(videoTargets()));
   button('device_check_time').addEventListener('click', () => openTimeSetting(timeTargets()));
   setupVideoSetting();
   setupSettingsBackup();
