@@ -27,9 +27,9 @@ export class NativeHttp {
   private pending = new Map<string, Pending>();
 
   /** GET with Digest; the host answers the challenge, once. */
-  get(url: string, username: string, password: string): Promise<HttpAnswer> {
+  get(url: string, username: string, password: string, accept: string | null = 'application/json'): Promise<HttpAnswer> {
     return this.send(
-      { command: 'httpRequest', method: 'GET', url, headers: { Accept: 'application/json' }, username, password },
+      { command: 'httpRequest', method: 'GET', url, headers: accept === null ? {} : { Accept: accept }, username, password },
       'httpResponse', (message) => ({ status: Number(message.status), body: String(message.body ?? '') }),
     );
   }

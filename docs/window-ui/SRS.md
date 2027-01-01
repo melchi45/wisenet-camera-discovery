@@ -220,6 +220,7 @@
 | 3.76 | 2027-01-01 | Youngho Kim | **Ask about the cameras** in the header and the panel at the right edge: [`docs/ai-requests/SRS.md`](../ai-requests/SRS.md). |
 | 3.77 | 2027-01-01 | Youngho Kim | Added FR-12.17: tells that there is a new version (ROADMAP F56, step 1). |
 | 3.78 | 2027-01-01 | Youngho Kim | Added FR-2.27: storage calculator (ROADMAP F47). |
+| 3.79 | 2027-01-01 | Youngho Kim | Added FR-2.28: compatibility check (ROADMAP F43). |
 
 ## Conventions
 
@@ -518,6 +519,11 @@
   - After a refused login (401, 490) the other channels of that camera are left out.
   - The dialog says that the video of the profile stops for a moment and recordings can have a gap.
   - **Not checked with a real camera.** Not here: adding or removing profiles, bitrate control, GOP length, WiseStream, and which profile is recorded.
+- **FR-2.28** (v3.79, extension only): **Compatibility check** (`#device_check_compat` in "Check devices", with one selected device that accepted the login). Asks the device for what this program reads, one request after the other and each as it is asked elsewhere: model and firmware, clock,
+  storage, recording setup, video profiles, snapshot, event status, list of functions (`attributes.cgi`), fisheye lens. Only `view` and `check` requests. Each is told as OK, in part (with the missing fields), in an unknown form, failed or no answer; the fisheye lens counts only where there is one.
+  After a refused login (401, 490), or no answer to the first, nothing more is asked.
+  **The report** is shown first and can then be saved as JSON, to pass it on. It has the version of this program, model, firmware and the shape of each answer: names of fields and the kind of each value. Values only of codec, resolution, frame rate, bitrate, kind of clock, recording modes, kind and state
+  of a storage and numbers of channels and profiles, and not when they look like an address. No address, serial number, name, account or picture. Not checked: live video, Playback, and what the setting dialogs send.
 - **FR-2.27** (v3.78, extension only): **Storage calculator** (`#device_check_storage` in "Check devices"). For the selected devices that accepted the login it reads the video profiles, as FR-2.25, and shows one stream per channel: the profile with the highest bitrate, or one
   chosen by its name. From hours per day, days to keep and the size of a disk it tells GB per day, the space for these days and the days that fit. Other cameras can be added as a number with a bitrate, so it also works without a login. Streams without a known bitrate are counted
   separately. 1 GB is 1000 MB, as on the label of a disk. Nothing is changed on a device. Not in it: what a file system or a recorder keeps for itself, sound and metadata.

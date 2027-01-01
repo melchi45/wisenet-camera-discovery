@@ -576,3 +576,43 @@ test('TC-146: storage calculator', async ({ page }) => {
   await page.locator('#storage_calc_hours').fill('12');
   await page.screenshot({ path: test.info().outputPath('storage.png') });
 });
+
+test('TC-147: compatibility check', async ({ page }) => {
+  await openAsExtension(page);
+  await page.evaluate(() => { (window as any).testPicture = '/9j/' + 'A'.repeat(2000); });
+  await page.locator('#discovery_check').click();
+  const button = page.locator('#device_check_compat');
+  await expect(button).toBeDisabled();
+  await row(page, '10.0.0.1').locator('input').check();
+  await row(page, '10.0.0.2').locator('input').check();
+  await page.locator('#device_check_password').fill('second');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.2').locator('td').nth(3)).toHaveText('OK');
+  await page.locator('#device_check_all').check();
+  await expect(button).toBeDisabled(); // two
+  await page.locator('#device_check_all').uncheck();
+  await row(page, '10.0.0.1').locator('input').check();
+  const before = await page.evaluate(() => (window as any).hostRequests.length);
+  await button.click();
+  const lines = page.locator('#compat_table tbody tr');
+  await expect(lines).toHaveCount(9);
+  await expect(page.locator('#compat_message')).toHaveText('XNV-10.0.0.1: 7 of 8 work.');
+  await expect(lines.nth(4).locator('td')).toHaveText(['Video profiles', 'OK', '']);
+  await expect(lines.nth(6).locator('td').nth(1)).toHaveText('Answered in an unknown form');
+  const report = page.locator('#compat_report');
+  await expect(report).toContainText('"kind": "wisenet-compatibility"');
+  await expect(report).not.toContainText('SN10.0.0.1');
+  await expect(report).not.toContainText('nas-user');
+  await expect(report).not.toContainText('GATE');
+  const urls: string[] = await page.evaluate((from) => (window as any).hostRequests.slice(from).map(({ url }: { url: string }) => url), before);
+  expect(urls).toHaveLength(9);
+  expect(urls.every((url) => url.startsWith('http://10.0.0.1') && !/action=(set|update)/.test(url))).toBe(true);
+  const waiting = page.waitForEvent('download');
+  await page.locator('#compat_save').click();
+  const saved = readFileSync(await (await waiting).path(), 'utf8');
+  expect(saved.replace(/^\ufeff/, '')).toBe(await report.textContent());
+  await page.screenshot({ path: test.info().outputPath('compat.png') });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#compat_modal')).toBeHidden();
+  await expect(page.locator('#device_check_modal')).toBeVisible();
+});

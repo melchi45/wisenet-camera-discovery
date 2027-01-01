@@ -19,6 +19,7 @@ import { isIpv4 } from './savedDevices';
 import { deviceUrl } from './settingsDialog';
 import { openSettingsBackup, setupSettingsBackup, type BackupTarget } from './settingsBackupDialog';
 import { shrinkPicture } from './snapshot';
+import { openCompatCheck, setupCompatCheck, type CompatTarget } from './compatCheckDialog';
 import { openStorageCalc, setupStorageCalc } from './storageCalcDialog';
 import { openTimeSetting, setupTimeSetting, type TimeTarget } from './timeSettingDialog';
 import { openVideoSetting, setupVideoSetting, type VideoTarget } from './videoSettingDialog';
@@ -190,6 +191,12 @@ function videoTargets(): VideoTarget[] {
     checkbox.checked && account !== undefined && result?.state === 'ok' && !isRecorder(undefined, result.readings.model) ? [{ target, account }] : []));
 }
 
+/** FR-2.28: one device at a time. */
+function compatTargets(): CompatTarget[] {
+  return entries.flatMap(({ checkbox, target, account, result }) => (
+    checkbox.checked && account !== undefined && result?.state === 'ok' ? [{ target, account, model: result.readings.model, firmware: result.readings.firmware }] : []));
+}
+
 function renderControls(): void {
   renderHttpWarning();
   const selected = entries.filter((entry) => entry.checkbox.checked).length;
@@ -209,6 +216,7 @@ function renderControls(): void {
   button('device_check_video').disabled = run !== null || videoTargets().length === 0;
   button('device_check_backup').disabled = run !== null || backupTargets().length === 0;
   button('device_check_storage').disabled = run !== null;
+  button('device_check_compat').disabled = run !== null || compatTargets().length !== 1;
   button('device_check_stop').disabled = run === null;
   button('device_check_export').disabled = run !== null || !entries.some(hasResult);
 }
@@ -465,6 +473,8 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
     renderEntry(entry);
   });
   setupStorageCalc();
+  setupCompatCheck();
+  button('device_check_compat').addEventListener('click', () => void openCompatCheck(compatTargets()[0]));
   button('device_check_storage').addEventListener('click', () => void openStorageCalc(videoTargets()));
   button('device_check_time').addEventListener('click', () => openTimeSetting(timeTargets()));
   setupVideoSetting();
