@@ -10,6 +10,7 @@
 | 1.5 | 2027-01-01 | Youngho Kim | VA-13, VA-14; TC-EXT-22 has a picture that stands still. |
 | 1.6 | 2027-01-01 | Youngho Kim | VA-15, VA-16, TC-EXT-23. |
 | 1.7 | 2027-01-02 | Youngho Kim | VA-17, VA-18; TC-EXT-28 plays from a found entry. |
+| 1.8 | 2027-01-02 | Youngho Kim | VA-19. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -31,6 +32,7 @@
 | VA-16 | FR-10 | `video-analysis.spec.ts`, a stand-in worker that compares colors | Off at first and without a worker; the model is missing; three cameras; likeness; keyboard focus while pictures come in; the list of one camera; nothing stored; off forgets |
 | VA-17 | FR-11 | `tests/unit/video-analysis.test.js` | Visits: once only, a break, a rule, another camera's turn, the end; searching over midnight and what began before; the recording of a moment, not a part that was cut out later |
 | VA-18 | FR-11 | `video-analysis.spec.ts` | Off at first; kept, found by class and day; not recorded; kept after a reload, without a picture; forgotten |
+| VA-19 | FR-11 | `video-analysis.spec.ts`, a stand-in host with the VP9 recordings of `tests/extension/fixtures/`, a stand-in model | MP4 and MPEG-DASH; one that can't be played; one that is still being recorded; the times; again without doubles |
 | TC-EXT-23 | FR-10 | `tests/extension/extension.spec.ts`, only with `ANALYSIS_PEOPLE=<folder>` | The real model in the extension, from a file or with `ANALYSIS_DOWNLOAD=1` from github.com; no request while it compares |
 | TC-EXT-15 | FR-1, FR-6 | `tests/extension/extension.spec.ts` | The real model runs in the extension; every file comes from the extension; no worker before the switch is on, and none after |
 
@@ -41,3 +43,5 @@ By hand on 2026-12-31: the real model in the view with two tiles that showed a s
 By hand, still open: real cameras in the view, real cameras by day and night, 30 minutes with and without analysis (dropped pictures, memory), H.265 and the canvas mode.
 
 By hand on 2027-01-01 (TC-EXT-23): a street picture on one "camera", the same street a second later, mirrored and darker, on another: each of the 6 people found in the first had the right one as the most alike (51 to 78%). Still open: two real cameras.
+
+By hand on 2027-01-02, with the built extension, the real host and the real model (Fast, processor): a VP9 recording of 35 s in which a street picture with a bus and people shows from second 4 to 10. Found: bus, and person × 3, both from second 4 to 9.

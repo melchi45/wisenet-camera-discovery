@@ -231,6 +231,7 @@
 | 2.114 | 2027-01-02 | Youngho Kim | SRS.md v3.86 (FR-6.17): `modules/pixelDensity.ts` (DOM-free), `pixelDensityControl.ts`, which draws with `analysis/zoneEditor.ts`. The levels are those of IEC 62676-4:2025 as [Axis lists them](https://whitepapers.axis.com/en/pixel-density-based-on-iec-62676-4-2025); the standard itself was not read. |
 | 2.115 | 2027-01-02 | Youngho Kim | `modules/recording/recordingsDialog.ts` and what it uses, see [`docs/recording/DESIGN.md`](../recording/DESIGN.md). |
 | 2.116 | 2027-01-02 | Youngho Kim | `modules/indexedStore.ts`: one IndexedDB store, for the floor plans and for `analysis/seenStore.ts`. |
+| 2.117 | 2027-01-02 | Youngho Kim | `analysis/analyzeRecording.ts`, see [`docs/video-analysis/DESIGN.md`](../video-analysis/DESIGN.md). |
 
 ## `src/shared-v2/` module structure
 

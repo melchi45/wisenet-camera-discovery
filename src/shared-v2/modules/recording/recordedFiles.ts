@@ -40,7 +40,7 @@ export function nextOf(list: readonly Recorded[], current: Recorded): Recorded |
 }
 
 /** The PC's time that the name tells. */
-const startOf = ({ day, time }: Recorded): number => new Date(`${day}T${time}`).getTime();
+export const startOf = ({ day, time }: Recorded): number => new Date(`${day}T${time}`).getTime();
 
 /** Where a camera's picture of this moment is; `second`: from the start of the recording. */
 export function recordingAt(list: readonly Recorded[], camera: string, at: number): { recording: Recorded; second: number } | null {

@@ -975,4 +975,11 @@ export const ko: Record<MessageKey, string> = {
   'seen.notRecorded': '녹화 없음',
   'seen.forget': '모두 지우기',
   'seen.forgetAsk': '검색용으로 남긴 것을 모두 삭제할까요? 녹화는 남습니다.',
+
+  'seen.analyze': '분석',
+  'seen.analyzed': '다시 분석',
+  'seen.analyzeAll': '검색용으로 분석',
+  'seen.analyzeTitle': '보이는 녹화에서 1초에 한 장씩 살펴봐, 그 안의 사람과 차량을 검색할 수 있게 합니다',
+  'seen.analyzing': '분석 중 {n}/{count}: {file} … {percent}%',
+  'seen.analyzedAll': '분석함: 녹화 {count}개 중 {done}개. 찾음: {found}건',
 };

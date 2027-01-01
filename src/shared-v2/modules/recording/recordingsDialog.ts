@@ -8,12 +8,15 @@ import { NativeHttp } from '../nativeHttp';
 import { getSavedDevices } from '../savedDevicesDialog';
 import { state } from '../state';
 import { CLASS_NAMES, type ClassName } from '../analysis/detections';
+import { currentSettings, pauseForView } from '../analysis/analysisControl';
+import { analyzeRecording } from '../analysis/analyzeRecording';
+import { rulesOf } from '../analysis/rulesPanel';
 import { searched, type Seen } from '../analysis/seenLog';
-import { forgetSeen, seenBetween } from '../analysis/seenStore';
+import { forgetSeen, replaceSeen, seenBetween } from '../analysis/seenStore';
 import { storageIn } from './cameraRecording';
 import { parseDash, playDash } from './dashPlayer';
 import { checkRecording, type Shown } from './evidenceControl';
-import { cameraOf, chosen, isBusy, nextOf, recordingAt, sorted, type Recorded } from './recordedFiles';
+import { cameraOf, chosen, isBusy, nextOf, recordingAt, sorted, startOf, type Recorded } from './recordedFiles';
 import { fileNameOf } from './recorder';
 import { evidenceText, reasonOf, timeText } from './recordingControl';
 import { openDash, openMp4, type RecordingReader } from './recordingReader';
@@ -29,6 +32,9 @@ const BEFORE_S = 3;
 const DAY_MS = 86_400_000;
 /** Searched without a day. */
 const SEARCH_DAYS = 7;
+/** Names of the recordings that were analyzed here. */
+const ANALYZED_KEY = 'wisenet-analyzed-recordings';
+const MAX_ANALYZED = 5000;
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -44,12 +50,13 @@ let playing: Recorded | null = null;
 let dash: AbortController | null = null;
 /** Of the recording that plays, in seconds. */
 let part: { from: number; to: number | null } = { from: 0, to: null };
-/** The part that is being saved. */
+/** A part that is being saved, or recordings that are being analyzed. */
 let saving: { controller: AbortController; done: Promise<void> } | null = null;
 /** Raised by each check and by closing: an older one shows nothing any more. */
 let run = 0;
 /** A line of its own: another recording can be played meanwhile. */
 let saved: Shown = { text: () => '', tone: '' };
+let analyzed = new Set<string>();
 let message: Shown = { text: () => '', tone: '' };
 
 function put(id: string, { text, tone }: Shown): void {
@@ -92,7 +99,10 @@ function rowOf(one: Recorded): HTMLTableRowElement {
   for (const text of [cameraText(one), Number.isNaN(isoTime.getTime()) ? `${one.day} ${one.time}` : isoTime.toLocaleString(getLocale()),
     [one.size === null ? 'MPEG-DASH' : `${(one.size / 1e6).toFixed(1)} MB`, isBusy(one, listedAt) ? t('recordings.busy') : ''].filter((part) => part !== '').join(' · ')]) row.insertCell().textContent = text;
   row.cells[0].title = `${one.folder}${one.folder.includes('\\') ? '\\' : '/'}${one.name}`;
-  row.insertCell().append(button(t('player.play'), () => play(one)), ...(one.hasEvidence ? [button(t('recordings.check'), () => void check(one))] : []));
+  const isDone = analyzed.has(one.name);
+  const analyze = button(t(isDone ? 'seen.analyzed' : 'seen.analyze'), () => startAnalysis([one]));
+  analyze.title = t('seen.analyzeTitle');
+  row.insertCell().append(button(t('player.play'), () => play(one)), analyze, ...(one.hasEvidence ? [button(t('recordings.check'), () => void check(one))] : []));
   return row;
 }
 
@@ -158,6 +168,8 @@ function render(): void {
   select.value = cameras.has(before) ? before : '';
   for (const id of ['recordings_seen_table', 'recordings_times', 'recordings_forget', 'recordings_seen_hint']) byId(id).hidden = !isSearch();
   byId('recordings_table').hidden = isSearch();
+  byId('recordings_analyze').hidden = isSearch();
+  byId<HTMLButtonElement>('recordings_analyze').disabled = saving !== null || toAnalyze().length === 0;
   byId('recordings_empty').hidden = isSearch() || list.length > 0 || listedAt === 0;
   if (isSearch()) {
     const count = renderSeen();
@@ -167,6 +179,72 @@ function render(): void {
   const shown = filtered();
   byId<HTMLTableElement>('recordings_table').tBodies[0].replaceChildren(...shown.slice(0, MAX_ROWS).map(rowOf));
   byId('recordings_count').textContent = shown.length > MAX_ROWS ? t('recordings.more', { shown: MAX_ROWS, count: shown.length }) : t('recordings.count', { count: shown.length });
+}
+
+/** Of those that are shown, without the ones that are done or still being recorded. */
+const toAnalyze = (): Recorded[] => filtered().filter((one) => !analyzed.has(one.name) && !isBusy(one, listedAt));
+
+/** A recording in a <video> that nobody sees. */
+async function loadRecording(one: Recorded, signal: AbortSignal): Promise<HTMLVideoElement> {
+  const video = document.createElement('video');
+  video.muted = true;
+  const loaded = new Promise<void>((resolve, reject) => {
+    video.addEventListener('loadedmetadata', () => resolve(), { once: true });
+    video.addEventListener('error', () => reject(new Error(video.error?.message || 'video')), { once: true });
+    if (one.isFolder) playDash(video, baseOf(one), signal, reject).catch(reject);
+    else video.src = `${baseOf(one)}video`;
+  });
+  await loaded;
+  if (!Number.isFinite(video.duration)) throw new Error('duration');
+  return video;
+}
+
+async function analyze(chosenOnes: readonly Recorded[], signal: AbortSignal): Promise<void> {
+  let count = 0;
+  let done = 0;
+  const failed: string[] = [];
+  for (const [i, one] of chosenOnes.entries()) {
+    if (signal.aborted) break;
+    const progress = (part: number): void => show({ text: () => t('seen.analyzing', { n: i + 1, count: chosenOnes.length, file: one.name, percent: Math.floor(part * 100) }), tone: '' });
+    progress(0);
+    const end = new AbortController();
+    let video: HTMLVideoElement | null = null;
+    try {
+      video = await loadRecording(one, end.signal);
+      const camera = cameraOf(one);
+      const from = startOf(one);
+      const { seen: entries, seconds } = await analyzeRecording(video, camera, from, currentSettings(), rulesOf(camera), signal, progress);
+      await replaceSeen(camera, from, from + seconds * 1000, entries);
+      count += entries.length;
+      if (signal.aborted) break;
+      done += 1;
+      analyzed.add(one.name);
+      try { localStorage.setItem(ANALYZED_KEY, JSON.stringify([...analyzed].slice(-MAX_ANALYZED))); } catch { /* storage blocked */ }
+    } catch (error) {
+      console.error('[analyze]', one.name, error);
+      failed.push(`${one.name}: ${String((error as Error)?.message ?? error)}`);
+    } finally {
+      end.abort();
+      video?.removeAttribute('src');
+      video?.load();
+    }
+  }
+  show({ text: () => [t('seen.analyzedAll', { done, count: chosenOnes.length, found: count }), ...failed.slice(0, 5)].join('\n'), tone: failed.length > 0 ? 'bad' : 'good' });
+}
+
+function startAnalysis(chosenOnes: readonly Recorded[]): void {
+  if (saving !== null || chosenOnes.length === 0) return;
+  const controller = new AbortController();
+  pauseForView(true); // two at once would take a whole processor core
+  const done = analyze(chosenOnes, controller.signal).finally(() => {
+    pauseForView(false);
+    saving = null;
+    renderPart();
+    void readSeen();
+  });
+  saving = { controller, done };
+  renderPart();
+  render();
 }
 
 function renderPart(): void {
@@ -346,12 +424,17 @@ export function setupRecordings(): void {
     listedAt = 0;
     show({ text: () => '', tone: '' });
   });
+  try { analyzed = new Set((JSON.parse(localStorage.getItem(ANALYZED_KEY) ?? '[]') as unknown[]).filter((name) => typeof name === 'string')); } catch { /* storage blocked, or damaged */ }
   byId('recordings_open').addEventListener('click', () => {
     byId<HTMLSelectElement>('recordings_show').value = 'recordings';
     open();
   });
   byId('recordings_forget').addEventListener('click', () => {
-    if (window.confirm(t('seen.forgetAsk'))) void forgetSeen().then(readSeen);
+    if (window.confirm(t('seen.forgetAsk'))) {
+      analyzed.clear();
+      try { localStorage.removeItem(ANALYZED_KEY); } catch { /* storage blocked */ }
+      void forgetSeen().then(readSeen);
+    }
   });
   byId('recordings_from').addEventListener('click', () => {
     const { currentTime } = byId<HTMLVideoElement>('recordings_video');
@@ -362,6 +445,7 @@ export function setupRecordings(): void {
     part.to = byId<HTMLVideoElement>('recordings_video').currentTime;
     renderPart();
   });
+  byId('recordings_analyze').addEventListener('click', () => startAnalysis(toAnalyze()));
   byId('recordings_save').addEventListener('click', startSaving);
   byId('recordings_save_stop').addEventListener('click', () => saving?.controller.abort());
   byId('recordings_again').addEventListener('click', () => {

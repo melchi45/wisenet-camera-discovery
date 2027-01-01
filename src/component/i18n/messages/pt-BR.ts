@@ -973,4 +973,11 @@ export const ptBR: Record<MessageKey, string> = {
   'seen.notRecorded': 'Não gravado',
   'seen.forget': 'Esquecer tudo',
   'seen.forgetAsk': 'Excluir tudo o que foi guardado para a busca? As gravações ficam.',
+
+  'seen.analyze': 'Analisar',
+  'seen.analyzed': 'Analisar de novo',
+  'seen.analyzeAll': 'Analisar para a busca',
+  'seen.analyzeTitle': 'Olha uma imagem por segundo das gravações mostradas, para a busca achar pessoas e veículos nelas',
+  'seen.analyzing': 'Analisando {n} de {count}: {file} … {percent}%',
+  'seen.analyzedAll': 'Analisadas: {done} de {count} gravações. Encontrados: {found}',
 };

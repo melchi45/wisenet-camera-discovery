@@ -65,6 +65,19 @@ export async function seenBetween(from: number, to: number): Promise<Seen[]> {
   return found.slice(-MAX_FOUND);
 }
 
+/** A recording was looked at: in place of what was known of that camera and time, so that nothing is there twice. */
+export async function replaceSeen(camera: string, from: number, to: number, entries: readonly Seen[]): Promise<void> {
+  await writing;
+  await ask('readwrite', (store) => {
+    const known = store.index('from').getAll(IDBKeyRange.bound(from, to));
+    known.onsuccess = () => {
+      (known.result as Seen[]).filter((one) => one.camera === camera).forEach(({ id }) => store.delete(id));
+      entries.forEach((entry) => store.put(entry));
+    };
+    return known;
+  });
+}
+
 export async function forgetSeen(): Promise<void> {
   log.clear();
   await writing;

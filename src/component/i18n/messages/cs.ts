@@ -973,4 +973,11 @@ export const cs: Record<MessageKey, string> = {
   'seen.notRecorded': 'Nenahráno',
   'seen.forget': 'Zapomenout vše',
   'seen.forgetAsk': 'Smazat vše, co bylo uchováno pro hledání? Nahrávky zůstanou.',
+
+  'seen.analyze': 'Analyzovat',
+  'seen.analyzed': 'Analyzovat znovu',
+  'seen.analyzeAll': 'Analyzovat pro hledání',
+  'seen.analyzeTitle': 'Prohlédne jeden snímek z každé sekundy zobrazených nahrávek, aby v nich hledání našlo osoby a vozidla',
+  'seen.analyzing': 'Analýza {n} z {count}: {file} … {percent} %',
+  'seen.analyzedAll': 'Analyzováno: {done} z {count} nahrávek. Nalezeno: {found}',
 };

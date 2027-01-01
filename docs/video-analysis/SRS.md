@@ -14,6 +14,7 @@ Tests: [TC.md](TC.md).
 | 1.5 | 2027-01-01 | Youngho Kim | FR-9: what stands still is not looked at again. FR-3: weak boxes go on with a known object. |
 | 1.6 | 2027-01-01 | Youngho Kim | FR-10: who looks alike on another camera, off at first (ROADMAP F60). FR-2 and FR-6 follow: until now comparing people between cameras was ruled out. |
 | 1.7 | 2027-01-02 | Youngho Kim | FR-11: search for when something was seen, off at first (ROADMAP F49). FR-6 follows. |
+| 1.8 | 2027-01-02 | Youngho Kim | FR-11: recordings can be analyzed for the search. |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -130,8 +131,11 @@ Rules, results and settings are the same for both.
 - **Search…** there, and **Show** in **Tools → Recordings…** ([`docs/recording/`](../recording/SRS.md) FR-12), list the visits by class or all, by camera, day (without one the last 7 days) and time of day, also over midnight. A visit counts when it
   was there at any moment of that time. Newest first, 500 rows at most.
 - **Play** opens the recording of that camera and moment, 3 seconds earlier. Without one the row says **Not recorded**. Of several that fit, one that was recorded live goes before a part that was cut out later.
-- **It finds only what the analysis saw**: with the window open and visible, and not what it missed. Recordings from before, or without the analysis, can't be searched.
-- Kept in this browser only (IndexedDB `wisenet-seen`), by the PC's clock. Entries older than the chosen days are deleted once an hour while it is on, and when the window opens. **Off** keeps no more; what there is stays until **Forget all** in the list, which leaves the recordings.
+- **Analyze** on a recording, or **Analyze for the search** for all that the list shows, looks at one picture of each second of it, with the classes, confidence, model and zones of the Tools tab, and keeps the visits in place of what was known of that
+  camera and time. So recordings that were made without the analysis can be searched too, also with **Keep for the search** off. Recordings that are done are left out the next time, as well as one that is still being recorded; **Analyze again** does one once more.
+  The video need not play or be visible, and the analysis of Live waits meanwhile. **Stop**, or closing the dialog, keeps what was seen until then. A recording that can't be played here can't be analyzed; the line names it, and the others go on.
+- **It finds only what the analysis saw**, live with the window open and visible, and not what it missed. At one picture a second a person who runs through the picture or over a line can be missed.
+- Kept in this browser only (IndexedDB `wisenet-seen`), by the PC's clock. Entries older than the chosen days are deleted once an hour while it is on, and when the window opens, also those of old recordings. **Off** keeps no more; what there is stays until **Forget all** in the list, which leaves the recordings.
 
 ## Not planned
 

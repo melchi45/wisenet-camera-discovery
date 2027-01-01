@@ -973,4 +973,11 @@ export const id: Record<MessageKey, string> = {
   'seen.notRecorded': 'Tidak direkam',
   'seen.forget': 'Lupakan semua',
   'seen.forgetAsk': 'Hapus semua yang disimpan untuk pencarian? Rekaman tetap ada.',
+
+  'seen.analyze': 'Analisis',
+  'seen.analyzed': 'Analisis lagi',
+  'seen.analyzeAll': 'Analisis untuk pencarian',
+  'seen.analyzeTitle': 'Melihat satu gambar tiap detik dari rekaman yang ditampilkan, agar pencarian menemukan orang dan kendaraan di dalamnya',
+  'seen.analyzing': 'Menganalisis {n} dari {count}: {file} … {percent}%',
+  'seen.analyzedAll': 'Dianalisis: {done} dari {count} rekaman. Ditemukan: {found}',
 };

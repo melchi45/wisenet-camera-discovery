@@ -973,4 +973,11 @@ export const ja: Record<MessageKey, string> = {
   'seen.notRecorded': '録画なし',
   'seen.forget': 'すべて忘れる',
   'seen.forgetAsk': '検索用に残したものをすべて削除しますか? 録画は残ります。',
+
+  'seen.analyze': '分析',
+  'seen.analyzed': '再分析',
+  'seen.analyzeAll': '検索用に分析',
+  'seen.analyzeTitle': '表示中の録画を 1 秒に 1 枚ずつ調べ、検索で人や車を見つけられるようにします',
+  'seen.analyzing': '分析中 {n}/{count}: {file} … {percent}%',
+  'seen.analyzedAll': '分析済み: {count} 件中 {done} 件。見つかった件数: {found}',
 };

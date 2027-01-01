@@ -1047,6 +1047,14 @@ export const en = {
   'seen.notRecorded': 'Not recorded',
   'seen.forget': 'Forget all',
   'seen.forgetAsk': 'Delete everything that was kept for the search? Recordings stay.',
+
+  // Analyzing recordings (docs/video-analysis/ FR-11)
+  'seen.analyze': 'Analyze',
+  'seen.analyzed': 'Analyze again',
+  'seen.analyzeAll': 'Analyze for the search',
+  'seen.analyzeTitle': 'Looks at one picture of each second of the shown recordings, so that Search finds people and vehicles in them',
+  'seen.analyzing': 'Analyzing {n} of {count}: {file} … {percent}%',
+  'seen.analyzedAll': 'Analyzed: {done} of {count} recordings. Found: {found}',
 } as const;
 
 export type MessageKey = keyof typeof en;

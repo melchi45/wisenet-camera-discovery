@@ -12,6 +12,7 @@ Requirements: [SRS.md](SRS.md). **Phases 1, 2 and 4 are built**; parts marked wi
 | 1.4 | 2027-01-01 | Youngho Kim | `stillParts.ts`, weak boxes. |
 | 1.5 | 2027-01-01 | Youngho Kim | FR-10: `people.ts`, `peopleSeen.ts`, `peopleWorker.ts`, `peopleDialog.ts`; `modelFile.ts` for both model rows. |
 | 1.6 | 2027-01-02 | Youngho Kim | FR-11: `seenLog.ts` (DOM-free), `seenStore.ts`, `../indexedStore.ts`, which the floor plans use too. |
+| 1.7 | 2027-01-02 | Youngho Kim | `analyzeRecording.ts`. |
 
 ## Flow
 
@@ -170,3 +171,6 @@ Then MCP: "what did the analysis find" as a read-only tool, text only.
 `noteSeen()` gets the classes of each analyzed Live picture from both analyses, with what the tracker still follows, so that one missed picture is no break. `SeenLog` has one open entry per camera and class and gives back what has to be written: at the
 second sighting, every 10 s, and at the end. So a closed window loses 10 s at most, and a day of a busy camera is a few hundred entries instead of 100000 pictures. Entries are searched by their begin (index `from`); camera, class and time of day are
 chosen in the page. `recordingAt()` finds the recording by the name's time and the file's last change, as the host does not open the files; the dialog then sees from the video's length whether the moment is really in it.
+
+`analyzeRecording.ts` moves a `<video>` that is not in the page from second to second and waits for `seeked`, so the speed is that of the model and the decoder and not of playing: 35 s of 640x480 took 2 s here on the processor. It has an engine, a tracker and a
+`SeenLog` of its own, whose clock is the start in the file's name plus the place in the video. `replaceSeen()` first deletes what was known of that camera and time, in the same transaction.

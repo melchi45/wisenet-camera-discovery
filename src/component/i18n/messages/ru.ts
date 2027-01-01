@@ -973,4 +973,11 @@ export const ru: Record<MessageKey, string> = {
   'seen.notRecorded': 'Не записано',
   'seen.forget': 'Забыть всё',
   'seen.forgetAsk': 'Удалить всё, что хранится для поиска? Записи останутся.',
+
+  'seen.analyze': 'Анализировать',
+  'seen.analyzed': 'Анализировать снова',
+  'seen.analyzeAll': 'Анализировать для поиска',
+  'seen.analyzeTitle': 'Просматривает по одному кадру каждой секунды показанных записей, чтобы поиск находил в них людей и транспорт',
+  'seen.analyzing': 'Анализ {n} из {count}: {file} … {percent}%',
+  'seen.analyzedAll': 'Проанализировано записей: {done} из {count}. Найдено: {found}',
 };

@@ -973,4 +973,11 @@ export const zhCN: Record<MessageKey, string> = {
   'seen.notRecorded': '未录像',
   'seen.forget': '全部忘记',
   'seen.forgetAsk': '要删除为搜索保留的全部内容吗？录像会保留。',
+
+  'seen.analyze': '分析',
+  'seen.analyzed': '重新分析',
+  'seen.analyzeAll': '分析供搜索',
+  'seen.analyzeTitle': '对显示的录像每秒查看一帧，使搜索能找到其中的人和车辆',
+  'seen.analyzing': '正在分析 {n}/{count}：{file} … {percent}%',
+  'seen.analyzedAll': '已分析：{count} 段录像中的 {done} 段。找到：{found}',
 };
