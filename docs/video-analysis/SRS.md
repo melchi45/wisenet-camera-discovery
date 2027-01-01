@@ -13,6 +13,7 @@ Tests: [TC.md](TC.md).
 | 1.4 | 2027-01-01 | Youngho Kim | FR-6: results for AI apps, off at first (ROADMAP F61). |
 | 1.5 | 2027-01-01 | Youngho Kim | FR-9: what stands still is not looked at again. FR-3: weak boxes go on with a known object. |
 | 1.6 | 2027-01-01 | Youngho Kim | FR-10: who looks alike on another camera, off at first (ROADMAP F60). FR-2 and FR-6 follow: until now comparing people between cameras was ruled out. |
+| 1.7 | 2027-01-02 | Youngho Kim | FR-11: search for when something was seen, off at first (ROADMAP F49). FR-6 follows. |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -77,6 +78,7 @@ Rules, results and settings are the same for both.
 
 - Pictures are analyzed on this PC only. Nothing is sent anywhere. Nothing is downloaded, except a model of FR-8 or FR-10 when the user clicks **Download**.
 - With **Let AI apps read the results of the video analysis** on (off at first), counts, boxes and met rules go to the AI app and its provider, as text: [`docs/mcp-server.md`](../mcp-server.md#what-the-video-analysis-sees).
+- With FR-11 on, it is kept when people were where, as times and numbers, without pictures and without telling anyone apart.
 - No picture is saved. With FR-10 on, small pictures of people stay in the memory of the window for at most an hour. An entry has text only. (Recording on a met rule has its own switch: [`docs/recording/`](../recording/SRS.md) FR-9.)
 - A text below the switch says this, that objects can be missed, and that watching people may need a notice or consent.
 
@@ -120,6 +122,16 @@ Rules, results and settings are the same for both.
 - Someone who was hidden for a while is there twice. Uniforms, other clothes, other light and a view from above make it wrong. What the analysis took for a person is listed too.
 - **Not measured with two real cameras.** In 40 s of a street video with 24 tracks, the start and the end of a walk were compared, 5 pictures each, with everybody who was in the picture at the same time: in 83% the same person was the
   most alike, in all of them among the first three. That is one camera in one light; two cameras are harder.
+
+## FR-11: Search for when something was seen
+
+- **Keep for the search** in the Tools tab: Off (at first), 7, 30 or 90 days. While it is on, the analysis of **Live**, also in the multi-camera view, keeps one entry for each visit: camera, class, from, to, how many at once at most, and the
+  zones and lines whose rule was met. A break of more than 15 seconds begins another visit. What was seen once only is left out: it is often a mistake of the model. Playback is not kept, as its time is another one.
+- **Search…** there, and **Show** in **Tools → Recordings…** ([`docs/recording/`](../recording/SRS.md) FR-12), list the visits by class or all, by camera, day (without one the last 7 days) and time of day, also over midnight. A visit counts when it
+  was there at any moment of that time. Newest first, 500 rows at most.
+- **Play** opens the recording of that camera and moment, 3 seconds earlier. Without one the row says **Not recorded**. Of several that fit, one that was recorded live goes before a part that was cut out later.
+- **It finds only what the analysis saw**: with the window open and visible, and not what it missed. Recordings from before, or without the analysis, can't be searched.
+- Kept in this browser only (IndexedDB `wisenet-seen`), by the PC's clock. Entries older than the chosen days are deleted once an hour while it is on, and when the window opens. **Off** keeps no more; what there is stays until **Forget all** in the list, which leaves the recordings.
 
 ## Not planned
 

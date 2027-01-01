@@ -230,6 +230,7 @@
 | 2.113 | 2027-01-01 | Youngho Kim | SRS.md v3.85 (FR-2.33): `modules/checklist.ts` (DOM-free), `checklistDialog.ts`; `lastCheckOf()` in `deviceCheckDialog.ts`; a column in `installationReport.ts`. |
 | 2.114 | 2027-01-02 | Youngho Kim | SRS.md v3.86 (FR-6.17): `modules/pixelDensity.ts` (DOM-free), `pixelDensityControl.ts`, which draws with `analysis/zoneEditor.ts`. The levels are those of IEC 62676-4:2025 as [Axis lists them](https://whitepapers.axis.com/en/pixel-density-based-on-iec-62676-4-2025); the standard itself was not read. |
 | 2.115 | 2027-01-02 | Youngho Kim | `modules/recording/recordingsDialog.ts` and what it uses, see [`docs/recording/DESIGN.md`](../recording/DESIGN.md). |
+| 2.116 | 2027-01-02 | Youngho Kim | `modules/indexedStore.ts`: one IndexedDB store, for the floor plans and for `analysis/seenStore.ts`. |
 
 ## `src/shared-v2/` module structure
 

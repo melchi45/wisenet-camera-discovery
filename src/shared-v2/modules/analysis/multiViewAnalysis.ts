@@ -12,6 +12,7 @@ import type { Detection } from './detections';
 import { copyForPeople, notePeople } from './peopleSeen';
 import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { recordRule } from './ruleReport';
+import { endSeen, noteSeen } from './seenStore';
 import { classesToFind, RuleWatch, type Rule } from './rules';
 import { rulesOf } from './rulesPanel';
 import { MAX_LOST_S, seenIn, Tracker } from './tracker';
@@ -139,10 +140,11 @@ function follow(tile: AnalyzedTile, known: Watched, time: number, period: number
   known.follow.time = time;
   const tracks = tracker.update(known.detections, time, bridged, weak);
   known.detections = seenIn(tracks);
+  noteSeen(cameraOf(tile), known.detections.map(({ className }) => className));
   notePeople(copy, tracks, { camera: cameraOf(tile), name: tile.name, at: new Date() });
   noteObjects(cameraOf(tile), tracks);
   for (const event of watch.update(tracks, time, currentSettings().classes)) {
-    recordRule(event, tile.host, new Date());
+    recordRule(event, tile.host, '1', new Date());
     noteTileRule(tile);
     lastEvent = `${new Date().toLocaleTimeString()} ${tile.name}: ${event.rule.name}`;
   }
@@ -189,7 +191,10 @@ function start(): void {
 }
 
 function stop(reason = ''): void {
-  if (engine !== null) pauseForView(false);
+  if (engine !== null) {
+    pauseForView(false);
+    endSeen();
+  }
   engine?.stop();
   engine = null;
   window.clearTimeout(timer);

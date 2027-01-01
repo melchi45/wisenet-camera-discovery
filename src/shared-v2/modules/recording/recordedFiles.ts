@@ -1,8 +1,8 @@
 // Recordings that were made (docs/recording/ FR-12): what their names tell, and how
 // they are chosen. DOM-free; recordingsDialog.ts shows them.
 
-/** As the native host lists it (recordingLibrary.ts). `size`: null for MPEG-DASH. */
-export interface RecordedFile { id: string; name: string; folder: string; isFolder: boolean; size: number | null; changed: number; hasEvidence: boolean }
+/** As the native host lists it (recordingLibrary.ts). `size`: null for MPEG-DASH. `isMade`: recorded live, by its own list. */
+export interface RecordedFile { id: string; name: string; folder: string; isFolder: boolean; size: number | null; changed: number; hasEvidence: boolean; isMade?: boolean }
 
 /** `day` and `time`: the PC's, or the camera's for a saved range of Playback, as the file is named. */
 export interface Recorded extends RecordedFile { address: string; channel: string; day: string; time: string; order: string }
@@ -37,4 +37,16 @@ export const chosen = (list: readonly Recorded[], camera: string, day: string): 
 export function nextOf(list: readonly Recorded[], current: Recorded): Recorded | undefined {
   const same = list.filter((one) => cameraOf(one) === cameraOf(current));
   return same[same.findIndex(({ id }) => id === current.id) - 1];
+}
+
+/** The PC's time that the name tells. */
+const startOf = ({ day, time }: Recorded): number => new Date(`${day}T${time}`).getTime();
+
+/** Where a camera's picture of this moment is; `second`: from the start of the recording. */
+export function recordingAt(list: readonly Recorded[], camera: string, at: number): { recording: Recorded; second: number } | null {
+  const fitting = list.filter((one) => cameraOf(one) === camera && startOf(one) <= at && one.changed >= at);
+  // What was cut out or saved later can have a start that fits, and was written long after its end.
+  const made = fitting.filter(({ isMade }) => isMade === true);
+  const [recording] = (made.length > 0 ? made : fitting).sort((a, b) => startOf(b) - startOf(a));
+  return recording === undefined ? null : { recording, second: (at - startOf(recording)) / 1000 };
 }

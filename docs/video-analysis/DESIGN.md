@@ -11,6 +11,7 @@ Requirements: [SRS.md](SRS.md). **Phases 1, 2 and 4 are built**; parts marked wi
 | 1.3 | 2027-01-01 | Youngho Kim | Engine, parts, models, WebGPU (FR-8, FR-9). |
 | 1.4 | 2027-01-01 | Youngho Kim | `stillParts.ts`, weak boxes. |
 | 1.5 | 2027-01-01 | Youngho Kim | FR-10: `people.ts`, `peopleSeen.ts`, `peopleWorker.ts`, `peopleDialog.ts`; `modelFile.ts` for both model rows. |
+| 1.6 | 2027-01-02 | Youngho Kim | FR-11: `seenLog.ts` (DOM-free), `seenStore.ts`, `../indexedStore.ts`, which the floor plans use too. |
 
 ## Flow
 
@@ -163,3 +164,9 @@ Then MCP: "what did the analysis find" as a read-only tool, text only.
 
 1. Which cameras with AI analytics are there for phase 3?
 2. Fisheye cameras: people lie on their side or upside down in the round picture. Analyzing the flat views of Dewarp could solve it.
+
+## When something was seen (FR-11)
+
+`noteSeen()` gets the classes of each analyzed Live picture from both analyses, with what the tracker still follows, so that one missed picture is no break. `SeenLog` has one open entry per camera and class and gives back what has to be written: at the
+second sighting, every 10 s, and at the end. So a closed window loses 10 s at most, and a day of a busy camera is a few hundred entries instead of 100000 pictures. Entries are searched by their begin (index `from`); camera, class and time of day are
+chosen in the page. `recordingAt()` finds the recording by the name's time and the file's last change, as the host does not open the files; the dialog then sees from the video's length whether the moment is really in it.

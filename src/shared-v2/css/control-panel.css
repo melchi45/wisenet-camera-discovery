@@ -1607,8 +1607,9 @@
 #recordings_message { white-space: pre-line; }
 :is(#recordings_message, #recordings_saved)[data-tone="good"] { color: #3c9d5b; }
 :is(#recordings_message, #recordings_saved)[data-tone="bad"] { color: #d9534f; }
-#recordings_table tr.playing td { font-weight: 600; }
+:is(#recordings_table, #recordings_seen_table) tr.playing td { font-weight: 600; }
 #recordings_table button { margin-right: 6px; }
 #recordings_part[hidden],
+#recordings_times[hidden],
 #recordings_save_stop[hidden] { display: none; }
 #recordings_part_time { align-self: center; font-variant-numeric: tabular-nums; }

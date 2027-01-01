@@ -17,6 +17,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.10 | 2027-01-01 | Youngho Kim | FR-1: the offered folder does not get into one that is being typed. |
 | 1.11 | 2027-01-02 | Youngho Kim | FR-12: the list of recordings (ROADMAP F46). |
 | 1.12 | 2027-01-02 | Youngho Kim | FR-13: saving a part of a recording. |
+| 1.13 | 2027-01-02 | Youngho Kim | FR-12: **Show**, for what the video analysis saw. |
 
 ## FR-1: Record
 
@@ -132,6 +133,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 - The camera's name is the one that the list of devices has for the address now. The time is that of the file's name: the PC's, or the camera's for FR-11.
 - **Play** shows the video in the dialog, with its sound, and can be moved to any place, also in files of several GB and in MPEG-DASH. At the end the next recording of the same camera plays. One that is being recorded plays
   as far as it was when it began. H.265 needs a browser and graphics card that decode it; else the line says that it can't be played here.
+- **Show** lists instead when the video analysis saw something, and plays the recording there: [`docs/video-analysis/`](../video-analysis/SRS.md) FR-11.
 - **Check evidence file**, where there is one, does what FR-10's check does, without choosing files.
 - **How the files get to the page**: the native host gives them out over HTTP on 127.0.0.1, at a free port, below a path with 192 random bits, and only while the dialog is open. Only listed recordings, their parts and
   evidence files can be asked for; links, other files and other host names are refused. No other web page can read them.

@@ -16,15 +16,15 @@ const crypto = require('crypto');
 const RECORDED = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}_ch[A-Za-z0-9.-]{1,10}_\d{8}-\d{6}(-\d{1,2})?(\.mp4)?$/;
 const MAX_LISTED = 10000;
 
-/** `size`: null for a folder, whose hundreds of files would have to be asked. */
-export interface Listed { id: string; name: string; folder: string; isFolder: boolean; size: number | null; changed: number; hasEvidence: boolean }
+/** `isMade`: it is in the list of recordings as they were made, so its name has the PC's time. `size`: null for a folder, whose hundreds of files would have to be asked. */
+export interface Listed { id: string; name: string; folder: string; isFolder: boolean; size: number | null; changed: number; hasEvidence: boolean; isMade: boolean }
 
 const known = new Map<string, { path: string; isFolder: boolean }>();
 let listed: Listed[] = [];
 let counter = 0;
 let server: { url: string } | null = null;
 
-async function look(recording: string): Promise<Omit<Listed, 'id'> | null> {
+async function look(recording: string): Promise<Omit<Listed, 'id' | 'isMade'> | null> {
   const name = path.basename(recording);
   const stat = await fs.promises.lstat(recording).catch(() => null); // a link is neither
   const isFolder = stat?.isDirectory() === true;
@@ -39,18 +39,21 @@ async function look(recording: string): Promise<Omit<Listed, 'id'> | null> {
 /** Makes the list, for `<url>list`: what this program recorded, wherever it is, and the recordings in the set folder. */
 export async function listRecordings(root: unknown): Promise<{ url: string }> {
   const paths = new Set<string>();
+  const madeHere = new Set<string>();
   if (root !== '') {
     const folder = path.resolve(checkFolder(root));
     for (const name of await fs.promises.readdir(folder).catch(() => [] as string[])) if (RECORDED.test(name)) paths.add(path.join(folder, name));
   }
   for (const { path: made, key } of (await madeRecordings()).flatMap((list) => list.made)) {
     const full = path.resolve(made);
-    if (!paths.has(full) && (await keyOf(full))?.key === key) paths.add(full);
+    if ((await keyOf(full))?.key !== key) continue;
+    paths.add(full);
+    madeHere.add(full);
   }
   const found: { path: string; told: Omit<Listed, 'id'> }[] = [];
   for (const one of paths) {
     const told = await look(one).catch(() => null);
-    if (told !== null) found.push({ path: one, told });
+    if (told !== null) found.push({ path: one, told: { ...told, isMade: madeHere.has(one) } });
   }
   found.sort((a, b) => b.told.changed - a.told.changed);
   known.clear();

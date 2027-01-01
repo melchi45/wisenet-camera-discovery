@@ -7,10 +7,13 @@ import { setupDialog, type DialogController } from '../dialog';
 import { NativeHttp } from '../nativeHttp';
 import { getSavedDevices } from '../savedDevicesDialog';
 import { state } from '../state';
+import { CLASS_NAMES, type ClassName } from '../analysis/detections';
+import { searched, type Seen } from '../analysis/seenLog';
+import { forgetSeen, seenBetween } from '../analysis/seenStore';
 import { storageIn } from './cameraRecording';
 import { parseDash, playDash } from './dashPlayer';
 import { checkRecording, type Shown } from './evidenceControl';
-import { cameraOf, chosen, isBusy, nextOf, sorted, type Recorded } from './recordedFiles';
+import { cameraOf, chosen, isBusy, nextOf, recordingAt, sorted, type Recorded } from './recordedFiles';
 import { fileNameOf } from './recorder';
 import { evidenceText, reasonOf, timeText } from './recordingControl';
 import { openDash, openMp4, type RecordingReader } from './recordingReader';
@@ -21,6 +24,11 @@ declare var chrome: any;
 /** Drawn at once; the camera and the day choose among the rest. */
 const MAX_ROWS = 500;
 const MIN_PART_S = 0.5;
+/** Begins a little before somebody was seen. */
+const BEFORE_S = 3;
+const DAY_MS = 86_400_000;
+/** Searched without a day. */
+const SEARCH_DAYS = 7;
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -29,6 +37,8 @@ let http: NativeHttp | null = null;
 let url = '';
 let list: Recorded[] = [];
 let listedAt = 0;
+/** What the video analysis saw in the chosen days (docs/video-analysis/ FR-11). */
+let seen: Seen[] = [];
 let playing: Recorded | null = null;
 /** Ends the loading of MPEG-DASH. */
 let dash: AbortController | null = null;
@@ -64,7 +74,7 @@ function nameOf(address: string): string {
   return String(row?.[0] ?? '') || getSavedDevices().find(({ ip }) => ip === address)?.name || '';
 }
 
-const cameraText = ({ address, channel }: Recorded): string => `${[nameOf(address), address].filter((part) => part !== '').join(' ')} · ${t('multi.channel', { channel })}`;
+const cameraText = ({ address, channel }: Pick<Recorded, 'address' | 'channel'>): string => `${[nameOf(address), address].filter((part) => part !== '').join(' ')} · ${t('multi.channel', { channel })}`;
 const filtered = (): Recorded[] => chosen(list, byId<HTMLSelectElement>('recordings_camera').value, byId<HTMLInputElement>('recordings_day').value);
 const baseOf = ({ id }: Recorded): string => `${url}${id}/`;
 
@@ -86,16 +96,77 @@ function rowOf(one: Recorded): HTMLTableRowElement {
   return row;
 }
 
+const isSearch = (): boolean => byId<HTMLSelectElement>('recordings_show').value !== 'recordings';
+
+/** "192.168.0.10/1", as the analysis names a camera. */
+function seenCamera({ camera }: Seen): Pick<Recorded, 'address' | 'channel'> {
+  const at = camera.lastIndexOf('/');
+  return { address: camera.slice(0, at), channel: camera.slice(at + 1) };
+}
+
+function seenRow(one: Seen): HTMLTableRowElement {
+  const row = document.createElement('tr');
+  const [from, to] = [new Date(one.from), new Date(one.to)];
+  const end = from.toDateString() === to.toDateString() ? to.toLocaleTimeString(getLocale()) : to.toLocaleString(getLocale());
+  const what = [t(`analysis.${one.className as ClassName}`) + (one.most > 1 ? ` × ${one.most}` : ''), ...one.rules].join(' · ');
+  for (const text of [cameraText(seenCamera(one)), `${from.toLocaleString(getLocale())} – ${end}`, what]) row.insertCell().textContent = text;
+  const found = recordingAt(list, one.camera, one.from);
+  row.insertCell().append(found === null ? t('seen.notRecorded') : button(t('player.play'), () => {
+    play(found.recording, Math.max(0, found.second - BEFORE_S));
+    document.querySelectorAll('#recordings_seen_table tr.playing').forEach((other) => other.classList.remove('playing'));
+    row.classList.add('playing');
+  }));
+  return row;
+}
+
+function renderSeen(): number {
+  const text = (id: string): string => byId<HTMLInputElement>(id).value;
+  const className = text('recordings_show');
+  const found = searched(seen, { camera: text('recordings_camera'), className: className === 'any' ? '' : className, after: text('recordings_after'), before: text('recordings_before') });
+  byId<HTMLTableElement>('recordings_seen_table').tBodies[0].replaceChildren(...found.slice(0, MAX_ROWS).map(seenRow));
+  return found.length;
+}
+
+/** The chosen day, else the last ones. */
+async function readSeen(): Promise<void> {
+  if (isSearch() && dialog.isOpen()) {
+    const day = byId<HTMLInputElement>('recordings_day').value;
+    const start = new Date(`${day}T00:00`);
+    const now = Date.now();
+    const asked = day === '' ? [now - SEARCH_DAYS * DAY_MS, now] as const : [start.getTime(), new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1).getTime() - 1] as const;
+    try {
+      seen = await seenBetween(...asked);
+    } catch (error) {
+      tell({ text: () => String((error as Error)?.message ?? error), tone: 'bad' });
+    }
+  }
+  render();
+}
+
+function renderShow(): void {
+  const show = byId<HTMLSelectElement>('recordings_show');
+  const before = show.value;
+  show.replaceChildren(new Option(t('seen.recordings'), 'recordings'), new Option(t('seen.any'), 'any'), ...CLASS_NAMES.map((name) => new Option(t(`analysis.${name}`), name)));
+  show.value = before || 'recordings';
+}
+
 function render(): void {
   const select = byId<HTMLSelectElement>('recordings_camera');
   const before = select.value;
-  const cameras = new Map(list.map((one) => [cameraOf(one), cameraText(one)]));
+  const cameras = new Map([...list, ...(isSearch() ? seen.map(seenCamera) : [])].map((one) => [cameraOf(one), cameraText(one)]));
   select.replaceChildren(new Option(t('recordings.allCameras'), ''), ...[...cameras].sort((a, b) => a[1].localeCompare(b[1], undefined, { numeric: true })).map(([value, text]) => new Option(text, value)));
   select.value = cameras.has(before) ? before : '';
+  for (const id of ['recordings_seen_table', 'recordings_times', 'recordings_forget', 'recordings_seen_hint']) byId(id).hidden = !isSearch();
+  byId('recordings_table').hidden = isSearch();
+  byId('recordings_empty').hidden = isSearch() || list.length > 0 || listedAt === 0;
+  if (isSearch()) {
+    const count = renderSeen();
+    byId('recordings_count').textContent = count > MAX_ROWS ? t('recordings.more', { shown: MAX_ROWS, count }) : t('seen.count', { count });
+    return;
+  }
   const shown = filtered();
   byId<HTMLTableElement>('recordings_table').tBodies[0].replaceChildren(...shown.slice(0, MAX_ROWS).map(rowOf));
   byId('recordings_count').textContent = shown.length > MAX_ROWS ? t('recordings.more', { shown: MAX_ROWS, count: shown.length }) : t('recordings.count', { count: shown.length });
-  byId('recordings_empty').hidden = list.length > 0 || listedAt === 0;
 }
 
 function renderPart(): void {
@@ -124,7 +195,7 @@ function cantPlay(one: Recorded, error: unknown): void {
   tell({ text: () => t('recordings.cantPlay', { file: one.name, reason: String((error as Error)?.message ?? error ?? '') }), tone: 'bad' });
 }
 
-function play(one: Recorded): void {
+function play(one: Recorded, second = 0): void {
   stop();
   run += 1; // the line is for the video now
   playing = one;
@@ -132,6 +203,13 @@ function play(one: Recorded): void {
   tell({ text: () => `${cameraText(one)} · ${one.day} ${one.time}`, tone: '' });
   const video = byId<HTMLVideoElement>('recordings_video');
   video.hidden = false;
+  if (second > 0) {
+    video.addEventListener('loadedmetadata', () => {
+      if (playing !== one) return;
+      if (second < video.duration) video.currentTime = second;
+      else tell({ text: () => t('seen.notRecorded'), tone: 'bad' }); // it ended before, and something wrote to the file later
+    }, { once: true });
+  }
   if (one.isFolder) {
     dash = new AbortController();
     const { signal } = dash;
@@ -236,6 +314,24 @@ async function read(): Promise<void> {
   render();
 }
 
+function open(): void {
+  http = new NativeHttp();
+  renderShow();
+  render();
+  dialog.open(byId('recordings_show'));
+  void readSeen();
+  void read();
+}
+
+/** From the video analysis: whatever it saw today. */
+export function openSeenSearch(): void {
+  const now = new Date();
+  renderShow();
+  byId<HTMLSelectElement>('recordings_show').value = 'any';
+  byId<HTMLInputElement>('recordings_day').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  open();
+}
+
 export function setupRecordings(): void {
   dialog = setupDialog('recordings_modal', () => {
     stop();
@@ -246,14 +342,16 @@ export function setupRecordings(): void {
     saving?.controller.abort();
     void (saving?.done ?? Promise.resolve()).finally(() => from?.close());
     list = [];
+    seen = [];
     listedAt = 0;
     show({ text: () => '', tone: '' });
   });
   byId('recordings_open').addEventListener('click', () => {
-    http = new NativeHttp();
-    render();
-    dialog.open(byId('recordings_camera'));
-    void read();
+    byId<HTMLSelectElement>('recordings_show').value = 'recordings';
+    open();
+  });
+  byId('recordings_forget').addEventListener('click', () => {
+    if (window.confirm(t('seen.forgetAsk'))) void forgetSeen().then(readSeen);
   });
   byId('recordings_from').addEventListener('click', () => {
     const { currentTime } = byId<HTMLVideoElement>('recordings_video');
@@ -270,9 +368,11 @@ export function setupRecordings(): void {
     if (saving !== null) return;
     stop();
     run += 1; // the files get other addresses: a check would miss them
+    void readSeen();
     void read();
   });
-  for (const id of ['recordings_camera', 'recordings_day']) byId(id).addEventListener('change', render);
+  for (const id of ['recordings_camera', 'recordings_after', 'recordings_before']) byId(id).addEventListener('change', render);
+  for (const id of ['recordings_show', 'recordings_day']) byId(id).addEventListener('change', () => void readSeen());
   const video = byId<HTMLVideoElement>('recordings_video');
   video.addEventListener('error', () => { if (playing !== null && video.hasAttribute('src')) cantPlay(playing, video.error?.message); });
   video.addEventListener('ended', () => {
@@ -282,6 +382,7 @@ export function setupRecordings(): void {
   });
   onLocaleChanged(() => {
     if (!dialog.isOpen()) return;
+    renderShow();
     render();
     tell(message);
     show(saved);

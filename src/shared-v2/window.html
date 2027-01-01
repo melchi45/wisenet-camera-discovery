@@ -805,6 +805,13 @@
                       <select id="analysis_confidence"><option value="0.3">30%</option><option value="0.5">50%</option><option value="0.7">70%</option></select>
                     </div>
                   </div>
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="analysis_keep" class="switch" title="Keeps when which kind of object was seen by which camera, in this browser: no pictures, and nobody is told apart" data-i18n-title="seen.keepTitle" data-i18n="seen.keep">Keep for the search:</label>
+                      <select id="analysis_keep"></select>
+                    </div>
+                    <button type="button" id="analysis_search" aria-haspopup="dialog" title="When somebody or something was seen, and the recording of it" data-i18n-title="seen.searchTitle" data-i18n="seen.search">Search…</button>
+                  </div>
                   <div id="analysis_classes" class="analysis-classes" role="group" aria-label="What to look for" data-i18n-aria-label="analysis.classes"></div>
                   <div id="analysis_state" class="analysis-state"></div>
                   <div id="analysis_engine" class="analysis-hint"></div>
@@ -1379,11 +1386,15 @@
         <h2 id="recordings_title" data-i18n="recordings.open">Recordings…</h2>
         <p data-i18n="recordings.hint">Recordings that this program made, and those in the folder of the Tools tab. At its end, the next one of the same camera plays.</p>
         <div class="event-history-toolbar">
+          <label><span data-i18n="seen.show">Show</span> <select id="recordings_show"></select></label>
           <label><span data-i18n="recordings.camera">Camera</span> <select id="recordings_camera"></select></label>
           <label><span data-i18n="recordings.day">Day</span> <input type="date" id="recordings_day"></label>
+          <span id="recordings_times" hidden><span data-i18n="seen.time">Time of day</span> <input type="time" id="recordings_after"> – <input type="time" id="recordings_before"></span>
           <button type="button" id="recordings_again" data-i18n="recordings.again">Read again</button>
+          <button type="button" id="recordings_forget" data-i18n="seen.forget">Forget all</button>
           <span id="recordings_count"></span>
         </div>
+        <p id="recordings_seen_hint" class="analysis-hint" data-i18n="seen.hint">What the video analysis saw in Live while "Keep for the search" was on, of the chosen day or the last 7 days. It can miss things. Without a recording of that time there is nothing to play.</p>
         <video id="recordings_video" controls playsinline hidden></video>
         <div id="recordings_part" class="event-history-toolbar" title="Saved as a new MP4 file in the folder of the Tools tab, without changing the picture. It can begin a little earlier, at the key frame before." data-i18n-title="recordings.partHint" hidden>
           <button type="button" id="recordings_from" data-i18n="recordings.from">Part: from here</button>
@@ -1398,6 +1409,10 @@
         <div class="event-history-scroll">
           <table id="recordings_table" class="dialog-table">
             <thead><tr><th data-i18n="recordings.camera">Camera</th><th data-i18n="recordings.start">Begins</th><th data-i18n="recordings.size">Size</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <table id="recordings_seen_table" class="dialog-table" hidden>
+            <thead><tr><th data-i18n="recordings.camera">Camera</th><th data-i18n="seen.seenAt">Seen</th><th data-i18n="seen.what">What</th><th></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
