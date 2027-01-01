@@ -817,6 +817,23 @@ export const en = {
   'ai.needsAllow': 'Allow sending pictures to {service} first.',
   'ai.refused': '{service} did not accept the API key.',
   'ai.failed': 'That did not work: {reason}',
+
+  // New version (FR-12.17)
+  'update.button': 'New version {version}',
+  'update.title': 'New version',
+  'update.text': 'Version {version} is out. You have {own}.',
+  'update.steps': 'Unpack the zip over the folder of the extension, press Reload for it in the browser\'s list of extensions, and run install-host again.',
+  'update.download': 'Download',
+  'update.news': 'What is new',
+  'update.skip': 'Skip this version',
+  'update.heading': 'Updates',
+  'update.enabled': 'Tell when there is a new version',
+  'update.hint': 'Asks github.com once a day, while this window is open. Nothing about you or your cameras is sent, and nothing is installed.',
+  'update.now': 'Check now',
+  'update.checking': 'Checking…',
+  'update.failed': 'github.com could not be reached.',
+  'update.none': 'No newer one, checked {time}.',
+  'update.own': 'Version {version}.',
 } as const;
 
 export type MessageKey = keyof typeof en;

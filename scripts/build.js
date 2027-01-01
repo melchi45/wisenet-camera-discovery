@@ -122,6 +122,8 @@ function copyManifestWithPlayerIds(src, dest) {
     throw new Error(`copyManifestWithPlayerIds: ${path.relative(ROOT, src)} has no externally_connectable object to populate`);
   }
   manifest.externally_connectable.ids = ids;
+  // The committed one is a placeholder until a release. The page compares its version with the latest release (SRS FR-12.17).
+  manifest.version = require('../package.json').version;
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   retryOnTransientFsError(
     () => fs.writeFileSync(dest, JSON.stringify(manifest, null, 2) + '\n'),

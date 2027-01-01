@@ -265,6 +265,12 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### Not released yet: stage 7, running a site
+
+Merged, for the next release.
+
+- **New version** (ROADMAP F56, [PR #205](https://github.com/melchi45/wisenet-camera-discovery/pull/205), extension only): a button in the header tells when a newer release is on GitHub, with the download and the steps. It asks github.com once a day while the window is open; ⚙️ **Settings → Updates** switches it off. Nothing is installed by itself.
+
 ### v1.5.23 (2027-01-01)
 
 Stages 9 and 10 of the [release stages](ROADMAP.md#release-stages), better video analysis and asking an AI about the cameras, and what is finished of stage 4, setting up devices. Run `install-host` again after updating.
@@ -734,7 +740,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F53](ROADMAP.md#f53-installation-checklist) | Feature | Installer | Installation checklist per camera, in the installation report | Own checklist items | Proposed; stage 7 |
 | [F54](ROADMAP.md#f54-pixel-density) | Feature | Installer | Pixel density: is it enough to identify a person or read a plate | Limits of which standard; lens distortion | Proposed; stage 7 |
 | [F55](ROADMAP.md#f55-time-lapse) | Feature | Playback | Time-lapse from snapshots at set intervals | With the window closed; making the video | Proposed; stage 8 |
-| [F56](ROADMAP.md#f56-update-to-a-new-version) | Feature | Common | Tell about a new version, and update with a button through the native host | Signing key; Edge and Windows; before or after a store listing | Proposed; stage 7 (tell), 6 (button) |
+| [F56](ROADMAP.md#f56-update-to-a-new-version) | Feature | Common | Tell about a new version, and update with a button through the native host | Signing key; Edge and Windows; before or after a store listing | 🔶 Tells, merged ([PR #205](https://github.com/melchi45/wisenet-camera-discovery/pull/205)); the button is stage 6 |
 | [F57](ROADMAP.md#f57-find-more-in-crowded-and-distant-pictures) | Feature | Monitoring | Video analysis: find more people and vehicles in crowded and distant pictures | Allowed load; a test set of real cameras | 🔶 Parts merged ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); stage 9 |
 | [F58](ROADMAP.md#f58-choice-of-the-analysis-model) | Feature | Monitoring | Video analysis: choice of the model in the settings | How a model gets to the PC | 🔶 Done, v1.5.23 ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); stage 9 |
 | [F59](ROADMAP.md#f59-video-analysis-on-the-graphics-card) | Feature | Monitoring | Video analysis on the graphics card: WebGPU, later CUDA through the native host | Speed on a real PC; CUDA on Windows | 🔶 WebGPU done, v1.5.23 ([PR #196](https://github.com/melchi45/wisenet-camera-discovery/pull/196)); CUDA proposed; stage 9 |

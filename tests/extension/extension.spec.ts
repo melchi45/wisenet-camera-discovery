@@ -1663,3 +1663,47 @@ test('TC-EXT-26: requests to another AI service', async () => {
     server.close();
   }
 });
+
+test('TC-145: tells that there is a new version', async () => {
+  const page = await browser.context.newPage();
+  const download = 'https://github.com/melchi45/wisenet-camera-discovery/releases/download/v99.0.0/wisenet-99.0.0.zip';
+  let asked = 0;
+  let isDown = false;
+  await page.route('https://api.github.com/**', (route) => {
+    asked++;
+    expect(route.request().headers()).not.toHaveProperty('cookie');
+    return isDown ? route.abort() : route.fulfill({ json: { tag_name: 'v99.0.0', assets: [{ browser_download_url: download }] } });
+  });
+  try {
+    await page.goto(`chrome-extension://${EXTENSION_ID}/window.html`);
+    await page.evaluate(() => localStorage.removeItem('wisenet-update-check'));
+    await page.reload();
+    const button = page.locator('#update_button');
+    await expect(button).toHaveText('New version 99.0.0', { timeout: 15000 });
+    await button.click();
+    await expect(page.locator('#update_text')).toHaveText(`Version 99.0.0 is out. You have ${require('../../package.json').version}.`);
+    await expect(page.locator('#update_download')).toHaveAttribute('href', download);
+    await page.screenshot({ path: test.info().outputPath('update.png') });
+    await page.locator('#update_skip').click();
+    await expect(button).toBeHidden();
+    // Asked once; a skipped one is not told again, also after opening the window again.
+    await page.reload();
+    await page.waitForTimeout(6000);
+    await expect(button).toBeHidden();
+    expect(asked).toBe(1);
+    // Asked for by hand.
+    await page.locator('#settings_button').click();
+    const status = page.locator('#settings_update_status');
+    await page.locator('#settings_update_now').click();
+    await expect(status).toContainText('New version 99.0.0');
+    await expect(button).toBeVisible();
+    isDown = true;
+    await page.locator('#settings_update_now').click();
+    await expect(status).toContainText('github.com could not be reached.');
+    await page.locator('#settings_update_enabled').uncheck();
+    await expect(button).toBeHidden();
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-update-check'));
+    await page.close();
+  }
+});

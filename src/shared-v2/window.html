@@ -56,6 +56,7 @@
          already). See docs/settings-dashboard-component/. -->
     <header id="app_header">
       <h1>Wisenet IP Installer</h1>
+      <button id="update_button" type="button" aria-haspopup="dialog" hidden></button>
       <button id="ai_button" type="button" aria-controls="ai_panel" aria-expanded="false" data-i18n="ai.open" hidden>Ask about the cameras</button>
       <button id="settings_button" type="button" aria-label="Settings" title="Settings" data-i18n-aria-label="header.settings" data-i18n-title="header.settings">⚙️</button>
     </header>
@@ -982,6 +983,20 @@
     </div>
 
     <!-- FR-2.20: search of an IP range (modules/ipRangeDialog.ts). -->
+    <!-- FR-12.17, extension only -->
+    <div id="update_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="update_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="update_title" data-i18n="update.title">New version</h2>
+        <p id="update_text"></p>
+        <p data-i18n="update.steps">Unpack the zip over the folder of the extension, press Reload for it in the browser's list of extensions, and run install-host again.</p>
+        <div class="event-history-toolbar">
+          <a id="update_download" target="_blank" rel="noopener noreferrer" data-i18n="update.download">Download</a>
+          <a id="update_news" target="_blank" rel="noopener noreferrer" data-i18n="update.news">What is new</a>
+          <button type="button" id="update_skip" data-i18n="update.skip">Skip this version</button>
+        </div>
+      </div>
+    </div>
     <div id="ip_range_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="ip_range_title">
       <div class="modal-content-popup">
         <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>

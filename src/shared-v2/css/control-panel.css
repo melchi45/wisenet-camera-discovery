@@ -1430,3 +1430,14 @@
   resize: none;
   box-sizing: border-box;
 }
+
+/* FR-12.17 */
+#update_button {
+  border-color: var(--accent, #3b82f6);
+  font-weight: 600;
+}
+
+#update_modal .event-history-toolbar a {
+  align-self: center;
+  color: var(--accent, #3b82f6);
+}
