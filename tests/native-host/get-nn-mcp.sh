@@ -16,7 +16,11 @@ get() { # address, file, sha256
 mkdir -p "$2/program"
 cd "$2"
 get "https://github.com/melchi45/NN_Analysis/releases/download/$VERSION/nn_mcp-$1-x64.zip" nn_mcp.zip "$sum"
-unzip -q -o nn_mcp.zip -d program
-if [ "$1" = linux ]; then chmod +x program/nn_mcp; fi
+if [ "$1" = windows ]; then
+  7z x -bd -y -oprogram nn_mcp.zip > /dev/null # Git Bash has no unzip
+else
+  unzip -q -o nn_mcp.zip -d program
+  chmod +x program/nn_mcp
+fi
 # Of darknet, which is in the public domain: a person, a dog and a horse.
 get https://raw.githubusercontent.com/pjreddie/darknet/f6afaabcdf85f77e7aff2ec55c020c0e297c77f9/data/person.jpg person.jpg cdcbab947e46110fc2b77784ac54ddbbab2640f1e44cb5e91fc8984a9793a7d1
