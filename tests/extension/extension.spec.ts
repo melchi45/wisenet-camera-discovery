@@ -1854,7 +1854,7 @@ test('TC-EXT-28: recordings are listed, played and checked', async () => {
     await page.locator('#recordings_again').click();
     await expect(rows).toHaveCount(2);
 
-    await expect(rows.nth(0).getByRole('button')).toHaveCount(1);
+    await expect(rows.nth(0).getByRole('button', { name: 'Check evidence file' })).toHaveCount(0);
     await rows.nth(1).getByRole('button', { name: 'Check evidence file' }).click();
     await expect(message).toContainText(`Unchanged: ${path.basename(first)}`);
     await expect(message).toContainText('Compare this key with the PC that recorded');
@@ -1868,7 +1868,7 @@ test('TC-EXT-28: recordings are listed, played and checked', async () => {
     await rows.nth(1).getByRole('button', { name: 'Check evidence file' }).click();
     await expect(message).toContainText('Changed since it was recorded');
     await page.evaluate(() => {
-      document.querySelectorAll<HTMLElement>('#recordings_table tbody tr')[1].querySelectorAll('button')[1].click();
+      Array.from(document.querySelectorAll<HTMLElement>('#recordings_table tbody tr')[1].querySelectorAll('button')).find(({ textContent }) => textContent === 'Check evidence file')!.click();
       document.getElementById('recordings_again')!.click();
     });
     await expect(message).toHaveText('');
