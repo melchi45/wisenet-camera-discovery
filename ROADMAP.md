@@ -27,7 +27,7 @@ unusable does not wait.
 | **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ v1.5.23, its confirmation is for the others too; F23 video settings ✅ v1.5.23; F21 wizard; F18 backup and restore ✅ v1.5.23 for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
-| **7. Running a site** (now) | Keeping many cameras right, day by day | F56 phase 1, telling about a new version ✅ merged; F43 compatibility check ✅ merged, whose results help stages 2 to 5; F44 standard settings ✅ merged; F45 picture problems ✅ merged; F47 storage calculator ✅ merged; F48 outage history and reports ✅ merged; F51 floor plan ✅ merged; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
+| **7. Running a site** (now) | Keeping many cameras right, day by day | F56 phase 1, telling about a new version ✅ merged; F43 compatibility check ✅ merged, whose results help stages 2 to 5; F44 standard settings ✅ merged; F45 picture problems ✅ merged; F47 storage calculator ✅ merged; F48 outage history and reports ✅ merged; F51 floor plan ✅ merged; F53 installation checklist ✅ merged; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
 | **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual behavior, which learns from the kept results of F49 | Nothing to build them; recordings of real cameras to judge F49 and F50 |
 | **9. Better video analysis** ✅ v1.5.23 | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras. F64 went to stage 10, F63 to stage 8 | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
 | **10. Asking an AI about the cameras** ✅ v1.5.23 | Type a request; the answer comes from the pictures and data of the cameras | F65 the prompt panel, with `NN_Analysis` on this PC (and F64, the C++ program behind it); F66 a choice of other AI services | Not tried with real services, on Windows, with CUDA or with real cameras |
@@ -372,7 +372,9 @@ player speaks RTSP over the camera's own WebSocket, which others do not have: th
 
 ### F53. Installation checklist
 
-Per camera: view, focus, recording, time and network checked, by whom and when, with a note and the snapshot, in the installation report (F15). What the device check already knows is filled in. Undecided: own checklist items.
+Done, merged, for the release of stage 7 (window-ui SRS FR-2.33). Open: own checklist items.
+
+Per camera: view, focus, recording, time and network checked, by whom and when, with a note and the snapshot, in the installation report (F15). What the device check already knows is filled in.
 
 ### F54. Pixel density
 

@@ -13,6 +13,7 @@ import { csvFileName, downloadCsv, downloadText, fileName } from './discoveryExp
 import { setupAccountCheck } from './accountCheckControl';
 import type { CheckTarget } from './deviceCheck';
 import { setupDeviceCheck } from './deviceCheckDialog';
+import { checklistText, setupChecklist } from './checklistDialog';
 import { setupFloorPlan } from './floorPlanDialog';
 import { setupOutages } from './outageDialog';
 import { setupSiteStatus } from './siteStatusDialog';
@@ -424,6 +425,7 @@ export function renderDiscoveryTable(): void {
   (document.getElementById('discovery_export_csv') as HTMLButtonElement).disabled = filtered.length === 0;
   (document.getElementById('discovery_report') as HTMLButtonElement).disabled = isNoCamera;
   (document.getElementById('discovery_check') as HTMLButtonElement).disabled = isNoCamera;
+  (document.getElementById('discovery_checklist') as HTMLButtonElement).disabled = isNoCamera;
   (document.getElementById('discovery_status') as HTMLButtonElement).disabled = isNoCamera;
   (document.getElementById('discovery_tour') as HTMLButtonElement).disabled = isNoCamera && !isTourRunning();
   (document.getElementById('discovery_multi') as HTMLButtonElement).disabled = isNoCamera;
@@ -466,13 +468,15 @@ function saveInstallationReport(): void {
     const issues = flagTexts(row).filter((flag) => flag.kind !== 'new' && flag.kind !== 'site').map((flag) => flag.label);
     // Not badges in the list: many sites use HTTP on purpose.
     if (unencryptedWebIps.has(row[1]) && !undiscoveredIps.has(row[1])) issues.push(t('report.http'));
+    const checklist = checklistText({ mac: String(row[2] ?? ''), ip: row[1] });
     const newest = newestFirmware[index];
     if (newest !== undefined) issues.push(t('report.olderFirmware', { newest }));
     return {
       name: String(row[0] ?? ''), ip: row[1], mac: String(row[2] ?? ''), port: String(row[3] ?? ''), protocol: String(row[5] ?? ''),
       site: saved?.site ?? '',
-      note: saved?.note ?? '',
+      note: [saved?.note ?? '', checklist?.note ?? ''].filter((text) => text !== '').join(' / '),
       issues,
+      checklist,
       details: findDeviceDetails(row[1], row[2]),
     };
   });
@@ -482,13 +486,14 @@ function saveInstallationReport(): void {
     created: t('report.created', { date: now.toLocaleString(getLocale()) }),
     count: t('report.count', { count: rows.length }),
     attention: t('report.attention', { count: rows.filter((row) => row.issues.length > 0).length }),
+    checklists: `${t('checklist.button')} – ${t('checklist.summary', { done: rows.filter((row) => row.checklist?.state === 'done').length, total: rows.length, problems: rows.filter((row) => row.checklist?.state === 'problem').length })}`,
     checksHint: t('report.checksHint'),
     detailsHint: t('report.detailsHint'),
     headers: {
       name: t('device.name'), ip: t('list.ipAddress'), mac: t('list.macAddress'), port: t('connection.port'),
       model: t('device.model'), firmware: t('device.firmware'), serial: t('device.serial'),
       site: t('saved.site'), checks: t('report.checks'), note: t('saved.note'),
-      snapshot: t('check.snapshot'),
+      snapshot: t('check.snapshot'), checklist: t('checklist.button'),
     },
   });
   downloadText(fileName('wisenet-report', 'html', now), html, 'text/html');
@@ -789,6 +794,7 @@ export function setupDiscovery(): void {
   setupDeviceCheck(() => visibleRows().map(checkTargetOf));
   setupSiteStatus(() => visibleRows().map(checkTargetOf));
   setupOutages();
+  setupChecklist(() => visibleRows().map(checkTargetOf));
   setupFloorPlan(() => state.dataSet.map(checkTargetOf), ({ mac, ip }) => {
     const row = visibleRows().find((one) => isSameDevice({ mac: String(one[2] ?? ''), ip: one[1] }, { mac, ip }));
     if (row !== undefined) playRecorderChannel(row, 1);

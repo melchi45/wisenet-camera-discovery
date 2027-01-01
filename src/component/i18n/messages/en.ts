@@ -960,6 +960,22 @@ export const en = {
   'plan.unknown': 'State not known (no saved account)',
   'plan.notListed': 'Not in the list now',
   'plan.cantPlay': '{name} is not in the list now. Check the search and the site filter.',
+
+  // Installation checklist (FR-2.33)
+  'checklist.button': 'Checklist',
+  'checklist.buttonTitle': 'What was checked on site for each listed camera, by whom and when; for the installation report',
+  'checklist.hint': 'Mark what you checked. Recording, time and network are filled in from "Check devices" where nobody marked them. The installation report then has the checklist. It stays in this browser.',
+  'checklist.by': 'Checked by',
+  'checklist.view': 'View',
+  'checklist.focus': 'Focus',
+  'checklist.recording': 'Recording',
+  'checklist.time': 'Time',
+  'checklist.network': 'Network',
+  'checklist.problem': 'Problem',
+  'checklist.last': 'Checked by, when',
+  'checklist.summary': 'Complete: {done} of {total}, with a problem: {problems}',
+  'checklist.clear': 'Clear all marks',
+  'checklist.clearAsk': 'Clear the marks and notes of these {count} cameras? This can\'t be undone.',
 } as const;
 
 export type MessageKey = keyof typeof en;

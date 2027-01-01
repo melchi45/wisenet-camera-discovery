@@ -226,6 +226,7 @@
 | 3.82 | 2027-01-01 | Youngho Kim | Ask about the cameras: sentences and calculations, see [`docs/ai-requests/SRS.md`](../ai-requests/SRS.md) v1.1. |
 | 3.83 | 2027-01-01 | Youngho Kim | Added FR-2.31: outage history (ROADMAP F48). |
 | 3.84 | 2027-01-01 | Youngho Kim | Added FR-2.32: floor plan (ROADMAP F51). |
+| 3.85 | 2027-01-01 | Youngho Kim | Added FR-2.33: installation checklist (ROADMAP F53). |
 
 ## Conventions
 
@@ -546,6 +547,12 @@
   - **State**: green ✓, amber !, red ✕, gray ? with the problems in its title, read as FR-2.21 does while the dialog is open, with its interval and its choice of pictures. Without a saved account, and outside the extension, it is gray.
   - Without **Arrange**, a click closes the dialog and plays the camera Live, as its row does. One that the list does not show now is told.
   - Plans are kept in this browser (IndexedDB `wisenet-floor-plans`). **Export plans** / **Import plans** is one JSON file of all; the same plan is replaced. It has names, addresses and the pictures, never an account.
+- **FR-2.33** (v3.85): **Checklist** (`#discovery_checklist`) opens `#checklist_modal`: for each camera that the list shows, View, Focus, Recording, Time and Network are open, OK or a problem, with a note.
+  - A mark keeps the name in **Checked by** (kept for the next time) and the time. A camera is complete when all five are OK.
+  - **Recording, Time and Network are filled in from "Check devices"** (FR-2.15, while the page is open) where nobody marked them, and follow its later results: it answers or not; the clock differs by more than a minute or not; the storage has a problem, or works and recording is set. A camera without storage or without recording is left open: a recorder may record it.
+  - The picture of a check with **Snapshot** is shown, to judge view and focus.
+  - The installation report (FR-2.14) gets a **Checklist** column, its notes and a line with the number of complete cameras, as soon as somebody marked or noted something for a camera in it. What only the device check filled in does not count.
+  - Kept in `localStorage` `wisenet-checklists`, by MAC address, or by IP address when that is unknown. **Clear all marks** is for the cameras shown, after a question.
 - **FR-2.29** (v3.80, extension only): **Standard settings** (`#device_check_standard` in "Check devices"). One standard for all cameras: NTP servers, and up to 4 video profiles by name with codec, resolution, frame rate and bitrate. An empty field is not compared. It can be typed or taken
   from one of the selected devices (its first channel, H.264 and H.265 profiles), and is kept in `localStorage` `wisenet-standard-settings`, without accounts or addresses of cameras.
   The table shows what differs on the selected devices that accepted the login, a profile on every channel that has it; capital letters in its name don't count. A device without the profile is told and left alone. After the confirmation of FR-2.24, which every edit takes away, only what

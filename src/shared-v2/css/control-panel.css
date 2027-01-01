@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -1484,7 +1484,7 @@
 }
 
 /* FR-2.32: floor plan */
-.modal-popup[role="dialog"]#plan_modal .modal-content-popup {
+.modal-popup[role="dialog"]:is(#plan_modal, #checklist_modal) .modal-content-popup {
   max-width: 1200px;
 }
 
@@ -1558,4 +1558,24 @@
 .arranging .plan-camera {
   cursor: move;
   touch-action: none;
+}
+
+/* FR-2.33: installation checklist */
+#checklist_table {
+  min-width: 900px;
+}
+
+#checklist_table td:has(> select) {
+  padding-right: 4px;
+  padding-left: 4px;
+}
+
+#checklist_table select[data-state="ok"] { border-color: #3c9d5b; }
+#checklist_table select[data-state="problem"] { border-color: #d9534f; font-weight: 600; }
+#checklist_table tr[data-state="done"] td:first-child { box-shadow: inset 4px 0 #3c9d5b; }
+#checklist_table tr[data-state="problem"] td:first-child { box-shadow: inset 4px 0 #d9534f; }
+
+#checklist_table img {
+  display: block;
+  width: 160px;
 }

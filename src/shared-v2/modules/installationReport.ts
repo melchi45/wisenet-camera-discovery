@@ -19,6 +19,8 @@ export interface ReportRow {
   note: string;
   /** The problems found (SRS FR-2.14); empty when none was. */
   issues: string[];
+  /** FR-2.33, only when somebody used it for the device. */
+  checklist?: { lines: string[]; state: 'done' | 'problem' | 'open' };
   details?: DeviceDetails;
 }
 
@@ -29,11 +31,13 @@ export interface ReportTexts {
   created: string;
   count: string;
   attention: string;
+  /** How many checklists are complete. */
+  checklists?: string;
   checksHint: string;
   detailsHint: string;
   headers: {
     name: string; ip: string; mac: string; port: string; model: string;
-    firmware: string; serial: string; site: string; checks: string; note: string; snapshot: string;
+    firmware: string; serial: string; site: string; checks: string; note: string; snapshot: string; checklist?: string;
   };
 }
 
@@ -121,6 +125,8 @@ export function buildReportHtml(rows: ReportRow[], texts: ReportTexts): string {
   const { headers } = texts;
   const cell = (text: string, className = '') => `<td${className === '' ? '' : ` class="${className}"`}>${escapeHtml(text)}</td>`;
   const withSnapshots = rows.some((row) => row.details?.snapshot !== undefined);
+  const withChecklists = rows.some((row) => row.checklist !== undefined);
+  const checklist = ({ checklist }: ReportRow) => `<td class="nowrap${checklist?.state === 'problem' ? ' issue' : ''}">${(checklist?.lines ?? []).map(escapeHtml).join('<br>')}</td>`;
   const picture = (row: ReportRow) => (row.details?.snapshot === undefined ? '<td></td>'
     : `<td><img src="${escapeHtml(row.details.snapshot)}" alt="${escapeHtml(row.name)}"></td>`);
   const body = rows.map((row, index) => '<tr>' + [
@@ -134,11 +140,12 @@ export function buildReportHtml(rows: ReportRow[], texts: ReportTexts): string {
     cell(row.details?.serial ?? ''),
     cell(row.site),
     cell(row.issues.join(', '), row.issues.length > 0 ? 'issue' : ''),
+    withChecklists ? checklist(row) : '',
     cell(row.note),
     withSnapshots ? picture(row) : '',
   ].join('') + '</tr>').join('\n');
   const head = ['#', headers.name, headers.ip, headers.mac, headers.port, headers.model, headers.firmware,
-    headers.serial, headers.site, headers.checks, headers.note, ...(withSnapshots ? [headers.snapshot] : [])];
+    headers.serial, headers.site, headers.checks, ...(withChecklists ? [headers.checklist ?? ''] : []), headers.note, ...(withSnapshots ? [headers.snapshot] : [])];
   const needsAttention = rows.some((row) => row.issues.length > 0);
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(texts.lang)}">
@@ -154,6 +161,7 @@ export function buildReportHtml(rows: ReportRow[], texts: ReportTexts): string {
 <p>${escapeHtml(texts.created)}</p>
 <p>${escapeHtml(texts.count)}</p>
 ${needsAttention ? `<p class="attention">${escapeHtml(texts.attention)}</p>` : ''}
+${withChecklists ? `<p>${escapeHtml(texts.checklists ?? '')}</p>` : ''}
 <table>
 <thead><tr>${head.map((text) => `<th>${escapeHtml(text)}</th>`).join('')}</tr></thead>
 <tbody>
