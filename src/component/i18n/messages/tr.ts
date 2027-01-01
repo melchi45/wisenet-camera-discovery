@@ -947,4 +947,12 @@ export const tr: Record<MessageKey, string> = {
   'recordings.more': '{count} kaydın {shown} tanesi gösteriliyor. Bir kamera veya gün seçin.',
   'recordings.empty': 'Kayıt bulunamadı.',
   'recordings.cantPlay': '{file} burada oynatılamıyor. {reason}',
+
+  'recordings.from': 'Bölüm: buradan',
+  'recordings.to': 'Buraya kadar',
+  'recordings.save': 'Bu bölümü kaydet',
+  'recordings.partHint': 'Görüntü değiştirilmeden Araçlar sekmesindeki klasöre yeni bir MP4 dosyası olarak kaydedilir. Önceki anahtar kareden, biraz daha erken başlayabilir.',
+  'recordings.saving': 'Kaydediliyor… %{percent}',
+  'recordings.saved': 'Kaydedildi: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Kesildiği kayıt',
 };

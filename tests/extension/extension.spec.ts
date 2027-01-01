@@ -1820,6 +1820,38 @@ test('TC-EXT-28: recordings are listed, played and checked', async () => {
     await expect.poll(at).toBeGreaterThan(1.2);
     await expect(message).not.toContainText("can't");
 
+    // A part of the folder and of the file: new files, from the key frame before, which play.
+    await page.locator('#recording_evidence').evaluate((one: HTMLInputElement) => { one.checked = true; });
+    const save = page.locator('#recordings_save');
+    for (const n of [0, 1]) {
+      await rows.nth(n).getByRole('button', { name: 'Play' }).click();
+      await expect.poll(at).toBeGreaterThan(0);
+      await video.evaluate((one: HTMLVideoElement) => one.pause());
+      await expect(save).toBeDisabled();
+      for (const [second, button] of [[1.5, 'from'], [2.9, 'to']] as const) {
+        await seek(second);
+        await expect.poll(at).toBeCloseTo(second, 1);
+        await page.locator(`#recordings_${button}`).click();
+      }
+      await expect(page.locator('#recordings_part_time')).toHaveText('00:00:01 – 00:00:02');
+      await save.click();
+      await expect(page.locator('#recordings_saved')).toContainText(/Saved: .*10\.1\.2\.3_ch1_20270101-10[01]001\.mp4 · 00:00:01 · 0\.0 MB/);
+    }
+    await page.screenshot({ path: test.info().outputPath('part.png') });
+    const cut = path.join(folder, '10.1.2.3_ch1_20270101-100001.mp4');
+    expect(JSON.parse(fs.readFileSync(`${cut}.evidence.json`, 'utf8')).signed.details).toMatchObject({ cutFrom: path.basename(first), address: '10.1.2.3' });
+    await page.locator('#recordings_again').click();
+    await expect(rows).toHaveCount(4);
+    await rows.nth(2).getByRole('button', { name: 'Play' }).click();
+    await expect.poll(at).toBeGreaterThan(0.2);
+    expect(await video.evaluate((one: HTMLVideoElement) => one.duration)).toBeCloseTo(1.9, 1);
+    await rows.nth(2).getByRole('button', { name: 'Check evidence file' }).click();
+    await expect(message).toContainText(`Cut from: ${path.basename(first)}`);
+    fs.rmSync(cut);
+    fs.rmSync(path.join(folder, '10.1.2.3_ch1_20270101-101001.mp4'));
+    await page.locator('#recordings_again').click();
+    await expect(rows).toHaveCount(2);
+
     await expect(rows.nth(0).getByRole('button')).toHaveCount(1);
     await rows.nth(1).getByRole('button', { name: 'Check evidence file' }).click();
     await expect(message).toContainText(`Unchanged: ${path.basename(first)}`);
@@ -1828,6 +1860,18 @@ test('TC-EXT-28: recordings are listed, played and checked', async () => {
     fs.writeFileSync(first, bytes);
     await rows.nth(1).getByRole('button', { name: 'Check evidence file' }).click();
     await expect(message).toContainText('Changed since it was recorded');
+
+    // Shorter than the evidence file says, and read again during a check: no "missing".
+    fs.writeFileSync(first, bytes.subarray(0, 100));
+    await rows.nth(1).getByRole('button', { name: 'Check evidence file' }).click();
+    await expect(message).toContainText('Changed since it was recorded');
+    await page.evaluate(() => {
+      document.querySelectorAll<HTMLElement>('#recordings_table tbody tr')[1].querySelectorAll('button')[1].click();
+      document.getElementById('recordings_again')!.click();
+    });
+    await expect(message).toHaveText('');
+    await page.waitForTimeout(500);
+    await expect(message).toHaveText('');
 
     await page.locator('#recordings_camera').selectOption('10.1.2.8/1');
     await rows.first().getByRole('button', { name: 'Play' }).click();
@@ -1839,6 +1883,7 @@ test('TC-EXT-28: recordings are listed, played and checked', async () => {
     await page.keyboard.press('Escape');
     await expect.poll(() => page.evaluate((one) => fetch(one).then((answer) => answer.status, () => 0), url)).toBe(0);
   } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-recording'));
     await page.close();
     fs.rmSync(folder, { recursive: true });
   }

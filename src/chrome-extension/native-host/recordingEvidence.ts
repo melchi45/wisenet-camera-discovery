@@ -47,7 +47,7 @@ async function checksumOf(file: string): Promise<{ size: number; sha256: string 
   return { size, sha256: hash.digest('hex') };
 }
 
-const TEXTS = ['address', 'channel', 'name', 'model', 'serialNumber', 'macAddress', 'firmware', 'startedAt', 'endedAt', 'cameraTime', 'rangeStart', 'rangeEnd', 'format', 'program'];
+const TEXTS = ['address', 'channel', 'name', 'model', 'serialNumber', 'macAddress', 'firmware', 'startedAt', 'endedAt', 'cameraTime', 'rangeStart', 'rangeEnd', 'cutFrom', 'format', 'program'];
 
 /** What the page tells about the recording; only what is known here, as short text. */
 function detailsFrom(told: any): Record<string, string | number | boolean> {

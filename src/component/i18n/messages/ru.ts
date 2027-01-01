@@ -947,4 +947,12 @@ export const ru: Record<MessageKey, string> = {
   'recordings.more': 'Показано {shown} из {count} записей. Выберите камеру или день.',
   'recordings.empty': 'Записи не найдены.',
   'recordings.cantPlay': '{file} нельзя воспроизвести здесь. {reason}',
+
+  'recordings.from': 'Фрагмент: отсюда',
+  'recordings.to': 'Досюда',
+  'recordings.save': 'Сохранить фрагмент',
+  'recordings.partHint': 'Сохраняется как новый файл MP4 в папке с вкладки «Инструменты», без изменения изображения. Может начаться чуть раньше, с предыдущего ключевого кадра.',
+  'recordings.saving': 'Сохранение… {percent}%',
+  'recordings.saved': 'Сохранено: {file} · {time} · {size} МБ',
+  'recordings.cutFrom': 'Вырезано из',
 };

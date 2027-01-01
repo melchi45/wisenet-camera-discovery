@@ -123,6 +123,7 @@ async function answer(request: IncomingMessage, response: ServerResponse, token:
       response.end();
       return;
     }
+    if (response.destroyed) return; // a player drops a request when it is moved: 'close' would not come again
     const stream = handle.createReadStream({ start, end, autoClose: false, highWaterMark: 256 * 1024 });
     await new Promise<void>((resolve) => {
       response.on('close', resolve); // also when the player asks for another place

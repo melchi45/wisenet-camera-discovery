@@ -1385,6 +1385,14 @@
           <span id="recordings_count"></span>
         </div>
         <video id="recordings_video" controls playsinline hidden></video>
+        <div id="recordings_part" class="event-history-toolbar" title="Saved as a new MP4 file in the folder of the Tools tab, without changing the picture. It can begin a little earlier, at the key frame before." data-i18n-title="recordings.partHint" hidden>
+          <button type="button" id="recordings_from" data-i18n="recordings.from">Part: from here</button>
+          <button type="button" id="recordings_to" data-i18n="recordings.to">To here</button>
+          <span id="recordings_part_time"></span>
+          <button type="button" id="recordings_save" data-i18n="recordings.save">Save this part</button>
+          <button type="button" id="recordings_save_stop" data-i18n="player.stop" hidden>Stop</button>
+        </div>
+        <div id="recordings_saved" class="dialog-message" role="status"></div>
         <div id="recordings_message" class="dialog-message" role="status"></div>
         <p id="recordings_empty" hidden data-i18n="recordings.empty">No recordings found.</p>
         <div class="event-history-scroll">

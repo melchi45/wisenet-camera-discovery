@@ -947,4 +947,12 @@ export const ptBR: Record<MessageKey, string> = {
   'recordings.more': 'Mostrando {shown} de {count} gravações. Escolha uma câmera ou um dia.',
   'recordings.empty': 'Nenhuma gravação encontrada.',
   'recordings.cantPlay': '{file} não pode ser reproduzido aqui. {reason}',
+
+  'recordings.from': 'Trecho: a partir daqui',
+  'recordings.to': 'Até aqui',
+  'recordings.save': 'Salvar este trecho',
+  'recordings.partHint': 'Salvo como um novo arquivo MP4 na pasta da aba Ferramentas, sem mudar a imagem. Pode começar um pouco antes, no quadro-chave anterior.',
+  'recordings.saving': 'Salvando… {percent}%',
+  'recordings.saved': 'Salvo: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Cortado de',
 };

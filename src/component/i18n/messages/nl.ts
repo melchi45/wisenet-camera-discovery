@@ -947,4 +947,12 @@ export const nl: Record<MessageKey, string> = {
   'recordings.more': '{shown} van {count} opnamen getoond. Kies een camera of een dag.',
   'recordings.empty': 'Geen opnamen gevonden.',
   'recordings.cantPlay': '{file} kan hier niet worden afgespeeld. {reason}',
+
+  'recordings.from': 'Deel: vanaf hier',
+  'recordings.to': 'Tot hier',
+  'recordings.save': 'Dit deel opslaan',
+  'recordings.partHint': 'Wordt als nieuw MP4-bestand in de map van het tabblad Hulpmiddelen opgeslagen, zonder het beeld te veranderen. Het kan iets eerder beginnen, bij het sleutelbeeld ervoor.',
+  'recordings.saving': 'Opslaan… {percent}%',
+  'recordings.saved': 'Opgeslagen: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Geknipt uit',
 };

@@ -947,4 +947,12 @@ export const zhTW: Record<MessageKey, string> = {
   'recordings.more': '顯示 {count} 段錄影中的 {shown} 段。請選擇攝影機或日期。',
   'recordings.empty': '找不到錄影。',
   'recordings.cantPlay': '無法在此播放 {file}。{reason}',
+
+  'recordings.from': '片段：從此處',
+  'recordings.to': '到此處',
+  'recordings.save': '儲存此片段',
+  'recordings.partHint': '在不改變畫面的情況下，以新的 MP4 檔案儲存到「工具」分頁的資料夾。會從前一個關鍵影格開始，因此可能稍早一些。',
+  'recordings.saving': '正在儲存… {percent}%',
+  'recordings.saved': '已儲存：{file} · {time} · {size} MB',
+  'recordings.cutFrom': '剪輯自',
 };

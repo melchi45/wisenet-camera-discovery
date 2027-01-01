@@ -16,6 +16,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.9 | 2026-12-31 | Youngho Kim | FR-9: rules of the analysis in the multi-camera view. |
 | 1.10 | 2027-01-01 | Youngho Kim | FR-1: the offered folder does not get into one that is being typed. |
 | 1.11 | 2027-01-02 | Youngho Kim | FR-12: the list of recordings (ROADMAP F46). |
+| 1.12 | 2027-01-02 | Youngho Kim | FR-13: saving a part of a recording. |
 
 ## FR-1: Record
 
@@ -134,6 +135,14 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 - **Check evidence file**, where there is one, does what FR-10's check does, without choosing files.
 - **How the files get to the page**: the native host gives them out over HTTP on 127.0.0.1, at a free port, below a path with 192 random bits, and only while the dialog is open. Only listed recordings, their parts and
   evidence files can be asked for; links, other files and other host names are refused. No other web page can read them.
+
+## FR-13: Saving a part
+
+- While a recording of FR-12 is open: **Part: from here** and **To here** take the place where the video is, **Save this part** writes a new MP4 file into the folder of the Tools tab, or else beside the recording.
+- The pictures and the sound are those of the recording, not encoded again. So the part begins at the last key frame at or before the chosen place, usually up to a second or two earlier.
+- It works for MP4, also a file that was cut off by a power failure, and for MPEG-DASH; only what is needed is read. The video can go on meanwhile, also another one. **Stop**, or closing the dialog, ends the file with what came until then.
+- It is named as a recording that began at that time. Like FR-11 it is not in the list of FR-8, so it is never deleted as an old recording.
+- With **Evidence file** in the Tools tab, the part gets its own, which names the recording it was cut from and the chosen times. It proves the part; the recording's own evidence file is not changed.
 
 ## Later phases
 

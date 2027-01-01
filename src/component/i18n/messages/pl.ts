@@ -947,4 +947,12 @@ export const pl: Record<MessageKey, string> = {
   'recordings.more': 'Pokazano {shown} z {count} nagrań. Wybierz kamerę lub dzień.',
   'recordings.empty': 'Nie znaleziono nagrań.',
   'recordings.cantPlay': 'Nie można tu odtworzyć {file}. {reason}',
+
+  'recordings.from': 'Fragment: odtąd',
+  'recordings.to': 'Dotąd',
+  'recordings.save': 'Zapisz ten fragment',
+  'recordings.partHint': 'Zapisywany jako nowy plik MP4 w folderze z karty Narzędzia, bez zmiany obrazu. Może zacząć się nieco wcześniej, od poprzedniej klatki kluczowej.',
+  'recordings.saving': 'Zapisywanie… {percent}%',
+  'recordings.saved': 'Zapisano: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Wycięto z',
 };

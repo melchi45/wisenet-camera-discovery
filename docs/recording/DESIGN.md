@@ -13,6 +13,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.6 | 2026-12-31 | Youngho Kim | A range of Playback. |
 | 1.7 | 2026-12-31 | Youngho Kim | The time of the first picture. |
 | 1.8 | 2027-01-02 | Youngho Kim | The list of recordings. |
+| 1.9 | 2027-01-02 | Youngho Kim | Saving a part. |
 
 ```mermaid
 flowchart LR
@@ -38,6 +39,8 @@ flowchart LR
 | `src/chrome-extension/native-host/recordingLibrary.ts` | Lists recordings, and gives their files out on 127.0.0.1 | – |
 | `src/shared-v2/modules/recording/recordedFiles.ts` | What the names tell; camera, day, the next one | no |
 | `src/shared-v2/modules/recording/dashPlayer.ts` | Plays a folder of `dashWriter.ts` in a `<video>` with Media Source Extensions | yes |
+| `src/shared-v2/modules/recording/recordingReader.ts` | The samples of a recording: by the tables of a finished MP4, by the pieces of MPEG-DASH and of a file that was cut off | no |
+| `src/shared-v2/modules/recording/savePart.ts` | From the reader into `recorder.ts` | no |
 | `src/shared-v2/modules/recording/recordingsDialog.ts` | The dialog | yes |
 | `src/chrome-extension/native-host/recordingFiles.ts` | Opens, appends, finishes | – |
 

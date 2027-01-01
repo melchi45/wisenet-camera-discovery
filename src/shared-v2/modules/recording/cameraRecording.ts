@@ -44,7 +44,7 @@ function base64(data: Uint8Array): string {
   return btoa(text);
 }
 
-function storageIn(http: NativeHttp, folder: string, isKept: boolean): Storage {
+export function storageIn(http: NativeHttp, folder: string, isKept: boolean): Storage {
   let id = '';
   const write = async (data: Uint8Array): Promise<number> => {
     let free = Infinity;

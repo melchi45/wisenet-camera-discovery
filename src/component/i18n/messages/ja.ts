@@ -947,4 +947,12 @@ export const ja: Record<MessageKey, string> = {
   'recordings.more': '{count} 件中 {shown} 件を表示。カメラか日付を選んでください。',
   'recordings.empty': '録画が見つかりません。',
   'recordings.cantPlay': '{file} はここでは再生できません。{reason}',
+
+  'recordings.from': '範囲: ここから',
+  'recordings.to': 'ここまで',
+  'recordings.save': 'この範囲を保存',
+  'recordings.partHint': '映像を変えずに、「ツール」タブのフォルダーへ新しい MP4 ファイルとして保存します。直前のキーフレームから始まるため、少し早く始まることがあります。',
+  'recordings.saving': '保存中… {percent}%',
+  'recordings.saved': '保存しました: {file} · {time} · {size} MB',
+  'recordings.cutFrom': '切り出し元',
 };

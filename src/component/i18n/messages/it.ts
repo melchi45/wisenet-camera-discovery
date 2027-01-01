@@ -947,4 +947,12 @@ export const it: Record<MessageKey, string> = {
   'recordings.more': 'Mostrate {shown} registrazioni su {count}. Scegli una telecamera o un giorno.',
   'recordings.empty': 'Nessuna registrazione trovata.',
   'recordings.cantPlay': '{file} non si può riprodurre qui. {reason}',
+
+  'recordings.from': 'Parte: da qui',
+  'recordings.to': 'Fino a qui',
+  'recordings.save': 'Salva questa parte',
+  'recordings.partHint': 'Salvata come nuovo file MP4 nella cartella della scheda Strumenti, senza cambiare l’immagine. Può iniziare poco prima, dal fotogramma chiave precedente.',
+  'recordings.saving': 'Salvataggio… {percent}%',
+  'recordings.saved': 'Salvato: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Tagliato da',
 };

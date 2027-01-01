@@ -49,7 +49,7 @@ export async function fingerprintOf(publicKey: string): Promise<string> {
 const PIECE = 4 * 1024 ** 2;
 
 /** A file to check; null when there is none of this name. */
-export type OpenFile = (name: string) => Promise<{ size: number; pieces: AsyncIterable<Uint8Array> } | null>;
+export type OpenFile = (name: string) => Promise<{ size: number; pieces: AsyncIterable<Uint8Array>; close?(): void } | null>;
 
 async function* piecesOf(file: File): AsyncGenerator<Uint8Array> {
   for (let at = 0; at < file.size; at += PIECE) yield new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
@@ -82,6 +82,7 @@ export async function checkEvidence(evidence: Evidence, open: OpenFile, onProgre
         }
         if (hash.digest() === sha256) result = 'same';
       }
+      file.close?.(); // also when it was not read, for its size
     }
     done += size;
     results.push({ name, result });

@@ -947,4 +947,12 @@ export const uk: Record<MessageKey, string> = {
   'recordings.more': 'Показано {shown} із {count} записів. Виберіть камеру або день.',
   'recordings.empty': 'Записів не знайдено.',
   'recordings.cantPlay': '{file} не можна відтворити тут. {reason}',
+
+  'recordings.from': 'Фрагмент: звідси',
+  'recordings.to': 'Досюди',
+  'recordings.save': 'Зберегти фрагмент',
+  'recordings.partHint': 'Зберігається як новий файл MP4 у папці з вкладки «Інструменти», без зміни зображення. Може початися трохи раніше, з попереднього ключового кадру.',
+  'recordings.saving': 'Збереження… {percent}%',
+  'recordings.saved': 'Збережено: {file} · {time} · {size} МБ',
+  'recordings.cutFrom': 'Вирізано з',
 };

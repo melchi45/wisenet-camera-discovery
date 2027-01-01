@@ -947,4 +947,12 @@ export const zhCN: Record<MessageKey, string> = {
   'recordings.more': '显示 {count} 段录像中的 {shown} 段。请选择摄像机或日期。',
   'recordings.empty': '未找到录像。',
   'recordings.cantPlay': '无法在此播放 {file}。{reason}',
+
+  'recordings.from': '片段：从此处',
+  'recordings.to': '到此处',
+  'recordings.save': '保存此片段',
+  'recordings.partHint': '在不改变画面的情况下，作为新的 MP4 文件保存到“工具”选项卡的文件夹。会从前一个关键帧开始，因此可能稍早一些。',
+  'recordings.saving': '正在保存… {percent}%',
+  'recordings.saved': '已保存：{file} · {time} · {size} MB',
+  'recordings.cutFrom': '剪切自',
 };

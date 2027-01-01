@@ -947,4 +947,12 @@ export const id: Record<MessageKey, string> = {
   'recordings.more': '{shown} dari {count} rekaman ditampilkan. Pilih kamera atau hari.',
   'recordings.empty': 'Tidak ada rekaman.',
   'recordings.cantPlay': '{file} tidak dapat diputar di sini. {reason}',
+
+  'recordings.from': 'Bagian: dari sini',
+  'recordings.to': 'Sampai sini',
+  'recordings.save': 'Simpan bagian ini',
+  'recordings.partHint': 'Disimpan sebagai berkas MP4 baru di folder tab Alat, tanpa mengubah gambar. Bisa mulai sedikit lebih awal, pada bingkai kunci sebelumnya.',
+  'recordings.saving': 'Menyimpan… {percent}%',
+  'recordings.saved': 'Tersimpan: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Dipotong dari',
 };

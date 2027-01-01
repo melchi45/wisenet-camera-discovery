@@ -947,4 +947,12 @@ export const cs: Record<MessageKey, string> = {
   'recordings.more': 'Zobrazeno {shown} z {count} nahrávek. Vyberte kameru nebo den.',
   'recordings.empty': 'Nebyly nalezeny žádné nahrávky.',
   'recordings.cantPlay': '{file} zde nelze přehrát. {reason}',
+
+  'recordings.from': 'Část: odtud',
+  'recordings.to': 'Až sem',
+  'recordings.save': 'Uložit tuto část',
+  'recordings.partHint': 'Uloží se jako nový soubor MP4 do složky z karty Nástroje, beze změny obrazu. Může začínat o něco dříve, u předchozího klíčového snímku.',
+  'recordings.saving': 'Ukládání… {percent} %',
+  'recordings.saved': 'Uloženo: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Vystřiženo z',
 };

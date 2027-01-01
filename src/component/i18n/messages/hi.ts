@@ -947,4 +947,12 @@ export const hi: Record<MessageKey, string> = {
   'recordings.more': '{count} में से {shown} रिकॉर्डिंग दिख रही हैं। कैमरा या दिन चुनें।',
   'recordings.empty': 'कोई रिकॉर्डिंग नहीं मिली।',
   'recordings.cantPlay': '{file} यहाँ नहीं चल सकती। {reason}',
+
+  'recordings.from': 'भाग: यहाँ से',
+  'recordings.to': 'यहाँ तक',
+  'recordings.save': 'यह भाग सहेजें',
+  'recordings.partHint': 'टूल टैब के फ़ोल्डर में नई MP4 फ़ाइल के रूप में, चित्र बदले बिना सहेजा जाता है। यह थोड़ा पहले, पिछले कीफ़्रेम से शुरू हो सकता है।',
+  'recordings.saving': 'सहेज रहे हैं… {percent}%',
+  'recordings.saved': 'सहेजा गया: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'इससे काटा गया',
 };

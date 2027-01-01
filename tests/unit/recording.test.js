@@ -606,6 +606,17 @@ test('REC-13: the native host lists recordings and gives out nothing else', asyn
     const part = await ask(`${file}video`, { headers: { Range: 'bytes=2-4', Origin: 'https://example.com' } });
     assert.deepStrictEqual([part.status, part.body, part.headers['content-range'], part.headers['access-control-allow-origin']], [206, '234', 'bytes 2-4/10', undefined]);
     assert.strictEqual((await ask(`${file}video`, { headers: { Range: 'bytes=10-' } })).status, 416);
+    // A player that is moved drops its requests: no file stays open.
+    await Promise.all(Array.from({ length: 30 }, (_, i) => new Promise((resolve) => {
+      const request = http.get(`${file}video`, { agent: false });
+      request.on('error', () => {}).on('close', resolve);
+      request.on('socket', (socket) => socket.on('connect', () => setTimeout(() => request.destroy(), i % 3)));
+    })));
+    if (process.platform === 'linux') {
+      const open = () => fs.readdirSync('/proc/self/fd').filter((fd) => { try { return fs.readlinkSync(`/proc/self/fd/${fd}`).endsWith('10.0.0.1_ch1_20270101-100000.mp4'); } catch { return false; } }).length;
+      for (let i = 0; i < 50 && open() > 0; i++) await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.strictEqual(open(), 0);
+    }
     assert.strictEqual((await ask(`${file}evidence`)).body, '{}');
     assert.strictEqual((await ask(`${dash}video-00001.m4s`)).body, 'segment');
     for (const name of ['notes.txt', 'evidence', 'video', '../secret.txt', 'video-00002.m4s', '%2e%2e/secret.txt', '']) assert.strictEqual((await ask(dash + name)).status, 404, name);
@@ -625,4 +636,76 @@ test('REC-13: the native host lists recordings and gives out nothing else', asyn
   } finally {
     fs.rmSync(root, { recursive: true });
   }
+});
+
+// ---- A part of a recording (FR-13) ----
+const reading = { ...load('shared-v2/modules/recording/recordingReader.ts'), ...load('shared-v2/modules/recording/savePart.ts') };
+
+test('REC-14: a part has the same samples, from the key frame before it', async () => {
+  // 6 s with a key frame each second, pictures that are shown 200 later than they are decoded, and sound from 0.3 s on.
+  const [pictures, sounds] = [Array.from({ length: 60 }, (_, i) => sample(i % 10 === 0, 1000, 200 + (i % 3) * 100)), Array.from({ length: 57 }, () => sample(true, 1000))];
+  const feed = (writer) => pictures.flatMap((picture, i) => [...writer.add(video(i * 1000, picture)), ...(i < 3 ? [] : writer.add(audio(i * 1000 + 200, sounds[i - 3])))]);
+  const writer = new Mp4Writer(INIT, true, new Date());
+  const cutOff = joinAll([writer.head, ...feed(writer)]);
+  const { append, patch, offset } = writer.finish();
+  const finished = joinAll([cutOff, append]);
+  finished.set(patch, offset);
+  const folder = new DashWriter(REAL_INIT, false, new Date());
+  const files = new Map();
+  const put = (list) => list.forEach(({ file, data }) => files.set(file, data));
+  put(folder.head);
+  pictures.forEach((picture, i) => put(folder.add(video(i * 1000, picture))));
+  put(folder.finish());
+  const { tracks } = parseDash(Buffer.from(files.get('manifest.mpd')).toString());
+
+  const reads = [];
+  const from = (data) => reading.openMp4(async (a, b) => { reads.push(b - a); return data.slice(a, b); });
+  const save = async (reader, begin, end, signal = new AbortController().signal) => {
+    const pieces = [];
+    let close = null;
+    const recorder = await reading.savePart(reader, begin, end, { open: async (name) => `${name}.mp4`, write: async (data) => { pieces.push(data); return 2 ** 40; }, close: async (last, details) => { close = { last, details }; return null; } }, 'part', { cutFrom: 'x' }, signal, () => {});
+    if (close === null) return { recorder, file: null };
+    const file = joinAll([...pieces, close.last.append]);
+    file.set(close.last.patch, close.last.offset);
+    const traks = boxesOf(find(file, 'moov')).filter(({ name }) => name === 'trak').map(({ content }) => samplesInFinalTable(file, content));
+    return { recorder, file, traks, details: close.details };
+  };
+  const data = (list) => list.map((one) => [...one.data]);
+  const checkPictures = ({ traks }, first, last, name) => assert.deepStrictEqual(traks[0].samples, data(pictures.slice(first, last)), name);
+
+  for (const [name, source] of [['finished', finished], ['cut off', cutOff]]) {
+    const part = await save(await from(source), 2.55, 4.25);
+    checkPictures(part, 20, 43, name);
+    // Sound from the first picture on; its place to the picture stays.
+    assert.ok(part.traks[1].samples.length >= 20, name);
+    const begins = data(sounds).findIndex((one) => String(one) === String(part.traks[1].samples[0]));
+    assert.ok(Math.abs(begins + 3 - 20) <= 1, `${name}: sound ${begins}`);
+    assert.deepStrictEqual(part.traks[1].samples, data(sounds.slice(begins, begins + part.traks[1].samples.length)), name);
+    assert.deepStrictEqual(part.details, { cutFrom: 'x' });
+    assert.ok(Math.abs(part.recorder.seconds - 2.3) < 0.01, name);
+  }
+  // The start exactly at a key frame, as it is shown; the whole; only the end.
+  checkPictures(await save(await from(finished), 3, 3.5), 30, 35, 'at a key frame');
+  const whole = await save(await from(finished), 0, 99);
+  checkPictures(whole, 0, 60, 'all');
+  assert.strictEqual(whole.traks[1].samples.length, 57);
+  checkPictures(await save(await from(finished), 5.95, 99), 50, 60, 'end');
+  // A part of a part: picture 20 is shown after 2 s, so the first part begins with picture 10.
+  checkPictures(await save(await from((await save(await from(finished), 2, 5)).file), 1.2, 1.5), 20, 25, 'twice');
+  // Only what is needed is read: never the whole of a large file.
+  reads.length = 0;
+  await save(await from(finished), 2.55, 2.6);
+  assert.ok(reads.every((size) => size < finished.length / 2));
+
+  const loads = [];
+  const dash = await reading.openDash(tracks, async (file) => { loads.push(file); return files.get(file); });
+  checkPictures(await save(dash, 4.1, 5), 40, 50, 'MPEG-DASH');
+  assert.ok(!loads.includes('video-00001.m4s'), loads.join());
+  checkPictures(await save(dash, 0, 99), 0, 60, 'MPEG-DASH, all');
+
+  const stopped = new AbortController();
+  stopped.abort();
+  assert.strictEqual((await save(await from(finished), 0, 5, stopped.signal)).file, null);
+  for (const bad of [new Uint8Array(0), Uint8Array.from(Buffer.from('no video at all, only text')), finished.subarray(0, 100)]) await assert.rejects(from(bad), /./);
+  await assert.rejects(save(await from(finished.slice()), 0, 1).then(async () => { const short = finished.slice(); const reader = await reading.openMp4(async (a, b) => (b - a > 20 && a > 0 && b < finished.length - append.length ? short.slice(a, a + 5) : short.slice(a, b))); await save(reader, 0, 2); }), /shorter/);
 });

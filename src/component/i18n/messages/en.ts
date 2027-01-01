@@ -1019,6 +1019,15 @@ export const en = {
   'recordings.more': '{shown} of {count} recordings shown. Choose a camera or a day.',
   'recordings.empty': 'No recordings found.',
   'recordings.cantPlay': '{file} can\'t be played here. {reason}',
+
+  // A part of a recording (docs/recording/ FR-13)
+  'recordings.from': 'Part: from here',
+  'recordings.to': 'To here',
+  'recordings.save': 'Save this part',
+  'recordings.partHint': 'Saved as a new MP4 file in the folder of the Tools tab, without changing the picture. It can begin a little earlier, at the key frame before.',
+  'recordings.saving': 'Saving… {percent}%',
+  'recordings.saved': 'Saved: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Cut from',
 } as const;
 
 export type MessageKey = keyof typeof en;

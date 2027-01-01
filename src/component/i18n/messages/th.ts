@@ -947,4 +947,12 @@ export const th: Record<MessageKey, string> = {
   'recordings.more': 'แสดง {shown} จาก {count} รายการ เลือกกล้องหรือวัน',
   'recordings.empty': 'ไม่พบการบันทึก',
   'recordings.cantPlay': 'เล่น {file} ที่นี่ไม่ได้ {reason}',
+
+  'recordings.from': 'ช่วง: จากตรงนี้',
+  'recordings.to': 'ถึงตรงนี้',
+  'recordings.save': 'บันทึกช่วงนี้',
+  'recordings.partHint': 'บันทึกเป็นไฟล์ MP4 ใหม่ในโฟลเดอร์ของแท็บเครื่องมือ โดยไม่เปลี่ยนภาพ อาจเริ่มก่อนเล็กน้อยที่คีย์เฟรมก่อนหน้า',
+  'recordings.saving': 'กำลังบันทึก… {percent}%',
+  'recordings.saved': 'บันทึกแล้ว: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'ตัดจาก',
 };

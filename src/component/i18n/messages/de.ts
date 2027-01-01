@@ -947,4 +947,12 @@ export const de: Record<MessageKey, string> = {
   'recordings.more': '{shown} von {count} Aufzeichnungen angezeigt. Wählen Sie eine Kamera oder einen Tag.',
   'recordings.empty': 'Keine Aufzeichnungen gefunden.',
   'recordings.cantPlay': '{file} lässt sich hier nicht abspielen. {reason}',
+
+  'recordings.from': 'Teil: ab hier',
+  'recordings.to': 'Bis hier',
+  'recordings.save': 'Diesen Teil speichern',
+  'recordings.partHint': 'Wird als neue MP4-Datei im Ordner aus dem Reiter „Werkzeuge“ gespeichert, ohne das Bild zu verändern. Er kann etwas früher beginnen, beim Schlüsselbild davor.',
+  'recordings.saving': 'Speichern… {percent} %',
+  'recordings.saved': 'Gespeichert: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Ausgeschnitten aus',
 };

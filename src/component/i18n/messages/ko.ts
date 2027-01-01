@@ -949,4 +949,12 @@ export const ko: Record<MessageKey, string> = {
   'recordings.more': '녹화 {count}개 중 {shown}개를 보여 줍니다. 카메라나 날짜를 고르세요.',
   'recordings.empty': '녹화를 찾지 못했습니다.',
   'recordings.cantPlay': '{file}은(는) 여기에서 재생할 수 없습니다. {reason}',
+
+  'recordings.from': '구간: 여기부터',
+  'recordings.to': '여기까지',
+  'recordings.save': '이 구간 저장',
+  'recordings.partHint': '화질 변화 없이 도구 탭의 폴더에 새 MP4 파일로 저장합니다. 바로 앞 키 프레임부터 저장하므로 조금 일찍 시작할 수 있습니다.',
+  'recordings.saving': '저장 중… {percent}%',
+  'recordings.saved': '저장함: {file} · {time} · {size} MB',
+  'recordings.cutFrom': '잘라 낸 원본',
 };

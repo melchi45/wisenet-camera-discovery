@@ -947,4 +947,12 @@ export const vi: Record<MessageKey, string> = {
   'recordings.more': 'Hiển thị {shown} trên {count} bản ghi. Hãy chọn camera hoặc ngày.',
   'recordings.empty': 'Không tìm thấy bản ghi.',
   'recordings.cantPlay': 'Không phát được {file} ở đây. {reason}',
+
+  'recordings.from': 'Đoạn: từ đây',
+  'recordings.to': 'Đến đây',
+  'recordings.save': 'Lưu đoạn này',
+  'recordings.partHint': 'Lưu thành tệp MP4 mới trong thư mục ở thẻ Công cụ, không thay đổi hình. Có thể bắt đầu sớm hơn một chút, tại khung hình chính phía trước.',
+  'recordings.saving': 'Đang lưu… {percent}%',
+  'recordings.saved': 'Đã lưu: {file} · {time} · {size} MB',
+  'recordings.cutFrom': 'Cắt từ',
 };

@@ -1605,7 +1605,10 @@
 
 #recordings_video[hidden] { display: none; }
 #recordings_message { white-space: pre-line; }
-#recordings_message[data-tone="good"] { color: #3c9d5b; }
-#recordings_message[data-tone="bad"] { color: #d9534f; }
+:is(#recordings_message, #recordings_saved)[data-tone="good"] { color: #3c9d5b; }
+:is(#recordings_message, #recordings_saved)[data-tone="bad"] { color: #d9534f; }
 #recordings_table tr.playing td { font-weight: 600; }
 #recordings_table button { margin-right: 6px; }
+#recordings_part[hidden],
+#recordings_save_stop[hidden] { display: none; }
+#recordings_part_time { align-self: center; font-variant-numeric: tabular-nums; }
