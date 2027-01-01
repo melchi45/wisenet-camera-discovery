@@ -90,6 +90,18 @@ jobs:
         if: matrix.node == 22
         run: npm run test:extension
 
+      # The same questions to the published program of NN_Analysis instead of the
+      # stand-in (docs/ai-requests/TC.md).
+      - name: Questions to the published nn_mcp
+        if: matrix.node == 22
+        env:
+          NN_MCP: ${{ runner.temp }}/nn-mcp/program
+          ASK_PICTURE: ${{ runner.temp }}/nn-mcp/person.jpg
+        run: |
+          bash tests/native-host/get-nn-mcp.sh linux "$RUNNER_TEMP/nn-mcp"
+          node --test tests/native-host/agent.test.js
+          npm run test:extension -- -g TC-EXT-25
+
   # The platform most users install on (ROADMAP M6): a native Windows build,
   # the unit tests (native host included), and install-host.ps1 -> the .bat
   # launcher -> uninstall-host.ps1 against the runner's own registry.
@@ -117,6 +129,16 @@ jobs:
       - run: npm run test:unit
 
       - run: npm run test:native-host
+
+      # The published program of NN_Analysis for Windows, behind the native host.
+      - name: Questions to the published nn_mcp
+        shell: bash
+        env:
+          NN_MCP: ${{ runner.temp }}\nn-mcp\program
+          ASK_PICTURE: ${{ runner.temp }}\nn-mcp\person.jpg
+        run: |
+          bash tests/native-host/get-nn-mcp.sh windows "$(cygpath -u "$RUNNER_TEMP")/nn-mcp"
+          node --test tests/native-host/agent.test.js
 
       # The same again with the executable of the Windows release zip, started
       # without a Node.js in PATH (ROADMAP D1).

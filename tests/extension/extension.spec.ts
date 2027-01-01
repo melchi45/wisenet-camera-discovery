@@ -1538,7 +1538,7 @@ const showPicture = (page: Page, picture = '') => page.evaluate((data) => {
   player.replaceChildren(wrapper);
 }, picture);
 
-// With NN_MCP=<folder with nn_mcp, requests.ckpt, a .onnx and maybe tools.ckpt> and ASK_PICTURE=<png with people>: the real program.
+// With NN_MCP=<folder with nn_mcp, requests.ckpt, a .onnx and maybe tools.ckpt> and ASK_PICTURE=<png or jpg with people>: the real program.
 test('TC-EXT-25: requests to NN_Analysis over MCP', async ({}, testInfo) => {
   testInfo.setTimeout(120000);
   const real = process.env.NN_MCP ?? '';
@@ -1614,6 +1614,8 @@ test('TC-EXT-25: requests to NN_Analysis over MCP', async ({}, testInfo) => {
     } else if (fs.existsSync(path.join(folder, 'tools.ckpt'))) {
       await ask('What is 17 times 23?');
       await expect(answers.last()).toContainText('391');
+      await ask('8 나누기 5은?'); // the model of `analyze` once took it for a search
+      await expect(answers.last()).toContainText('8/5 = 1.6');
     } else {
       await ask('What is the weather like?');
       await expect(page.locator('.ai-problem')).toContainText('I did not understand that');

@@ -522,7 +522,7 @@ A panel in the right column takes a request in plain words, e.g. "which cameras 
 - **Requests that go on** (staying, the same person) are sent again every 2 seconds with new pictures until **Stop** or until the window closes.
 - **The answer**: text in the panel, boxes at the video, and an entry in the event history when something new is found.
 - Needs the video analysis for boxes; without it `nn_mcp` looks itself, if built with ONNX.
-- **Sentences** (v1.5.24): what is no search, count or watch goes to the tool `ask` of `nn_mcp` (`--chat tools.ckpt`), which calculates and tells what it can do. Needs `nn_mcp` 0.1.1, not released yet.
+- **Sentences** (v1.5.24): what is no search, count or watch goes to the tool `ask` of `nn_mcp` (`--chat tools.ckpt`), which calculates and tells what it can do. Needs `nn_mcp` 0.1.1. CI asks the published program, on Linux and Windows.
 
 ### F66. Ask another AI service
 

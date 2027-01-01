@@ -23,7 +23,7 @@ or an AI service that the user chose answers from the pictures and data of the c
 - The extension is a client of the Model Context Protocol, and `nn_mcp` the server. The native host starts it at the first request and passes the lines on. Nothing leaves the PC.
 - The program stands at one fixed place: `nn-analysis` in the data folder of the native host (`%LOCALAPPDATA%\WisenetIPInstaller\nn-analysis\nn_mcp.exe` on Windows). **No message can name another program.** When it is missing, the panel names the folder.
 - `requests.ckpt` in the same folder is its language model; an `.onnx` file there replaces the detector of the extension.
-- `tools.ckpt` there is the language model of its tool `ask`. Without it, or with a program that has no such tool (0.1.0), everything else works as before.
+- `tools.ckpt` there is the language model of its tool `ask`. Without it, or with a program that has no such tool (before 0.1.1), everything else works as before.
 
 ## FR-3: What is sent
 
