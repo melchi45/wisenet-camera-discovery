@@ -1264,3 +1264,169 @@
 .person-likeness {
   font-weight: 700;
 }
+
+/* docs/ai-requests/: the panel at the right edge. Everything else, dialogs too, keeps out of its way. */
+#ai_panel {
+  position: fixed;
+  z-index: 10010;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 340px;
+  max-width: 100vw;
+  padding: 12px;
+  background: var(--surface, #1f232b);
+  color: var(--font-color, #e6e8ec);
+  border-left: 1px solid var(--border-color, #444);
+}
+
+#ai_panel[hidden] {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .has-ai-panel {
+    box-sizing: border-box;
+    padding-right: 340px;
+  }
+
+  .has-ai-panel .modal-popup {
+    width: calc(100% - 340px);
+  }
+
+  .has-ai-panel .modal-popup[role="dialog"] .modal-content-popup {
+    max-width: calc(100% - 24px);
+  }
+}
+
+#ai_panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#ai_panel h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+#ai_close {
+  border: 0;
+  background: none;
+  font-size: 22px;
+}
+
+#ai_access:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-row[hidden] {
+  display: none;
+}
+
+.ai-row select,
+.ai-row input {
+  box-sizing: border-box;
+  width: 200px;
+}
+
+.ai-allow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ai-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+#ai_log {
+  flex: 1 1 0;
+  min-height: 80px;
+  overflow-y: auto;
+}
+
+.ai-entry {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+}
+
+.ai-entry p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.ai-entry .ai-by {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.ai-request {
+  margin-left: 32px;
+  background: #2563eb;
+  color: #fff;
+}
+
+.ai-problem {
+  border-left: 3px solid #f59e0b;
+}
+
+.ai-crops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.ai-crops canvas {
+  height: 72px;
+  max-width: 100%;
+}
+
+.ai-stop {
+  margin-top: 6px;
+}
+
+#ai_examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#ai_examples button {
+  padding: 3px 8px;
+  font-size: 1.05rem;
+  text-align: left;
+}
+
+.ai-send {
+  display: flex;
+  gap: 6px;
+}
+
+.ai-send textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  resize: none;
+  box-sizing: border-box;
+}

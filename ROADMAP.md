@@ -24,13 +24,13 @@ unusable does not wait.
 | **1. Recording complete** ✅ v1.5.20 | Save video and show later that it was not changed | F31 evidence files; F7 a range of Playback to a file | Events, set times, evidence files and a Playback range were not tried with a real camera |
 | **2. Watching several cameras** ✅ v1.5.21 | More from the views with several cameras | F42 the other layouts; F40 phase 4 (video analysis there); F12 alerts with the window closed | Not tried with real cameras |
 | **3. Seeing the state of a site** ✅ v1.5.22 | Read only, nothing is changed on a device | F13 status dashboard; F16 channels of a recorder, Live; F25 bandwidth per stream; F14 clock and sync type (since v1.5.0) | Not tried with real devices, F16 not with a real recorder |
-| **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ merged, its confirmation is for the others too; F23 video settings ✅ merged; F21 wizard; F18 backup and restore ✅ merged for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
+| **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ v1.5.23, its confirmation is for the others too; F23 video settings ✅ v1.5.23; F21 wizard; F18 backup and restore ✅ v1.5.23 for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
 | **7. Running a site** | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
 | **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual behavior, which learns from the kept results of F49 | Nothing to build them; recordings of real cameras to judge F49 and F50 |
-| **9. Better video analysis** ✅ released with stage 10 | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras. F64 went to stage 10, F63 to stage 8 | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
-| **10. Asking an AI about the cameras** (now, by the owner's wish of 2027-01-01) | Type a request; the answer comes from the pictures and data of the cameras | F65 the prompt panel, with `NN_Analysis` on this PC (and F64, the C++ program behind it); F66 a choice of other AI services | Built with virtual cameras and stand-in services; keys of the owner to try the real services |
+| **9. Better video analysis** ✅ v1.5.23 | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras. F64 went to stage 10, F63 to stage 8 | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
+| **10. Asking an AI about the cameras** ✅ v1.5.23 | Type a request; the answer comes from the pictures and data of the cameras | F65 the prompt panel, with `NN_Analysis` on this PC (and F64, the C++ program behind it); F66 a choice of other AI services | Not tried with real services, on Windows, with CUDA or with real cameras |
 
 The numbers of the stages are not an order any more: 7 to 9 need no device to be built, so they can come before 5 and 6, and while stage 4
 waits for a test camera.
@@ -132,7 +132,7 @@ Also the words that a broken storage tells: only `Active` was seen on a real dev
 ### F14. Time synchronization check
 
 The batch check (window-ui SRS FR-2.15) shows each device's clock offset from the PC and its sync type. **Set time…** in it sets the NTP servers or the time of the PC after a
-confirmation (FR-2.24, merged, for the release of stage 4). It was built before F1, so **the confirmation of the other items of this stage is this one** (`settingsChange.ts`).
+confirmation (FR-2.24, v1.5.23). It was built before F1, so **the confirmation of the other items of this stage is this one** (`settingsChange.ts`).
 
 **Open: a check with a real device**, as the parameters come from other projects; the time zone and daylight saving; devices of which only the discovery is known.
 
@@ -154,7 +154,7 @@ Export a device's settings to a file and apply it again after a replacement or f
 The PNM-C20000QB, PNM-C32083RVQ and TID-600R list `configbackup` and `configrestore` (not run). Undecided: which other models,
 and restoring to a different model.
 
-Check devices → **Back up…** does it for the settings that this program can change: NTP servers and video profiles (SRS FR-2.26, merged, for the release of stage 4). It also finds a device that
+Check devices → **Back up…** does it for the settings that this program can change: NTP servers and video profiles (SRS FR-2.26, v1.5.23). It also finds a device that
 took the place of another by address and model.
 
 **Open: a check with a real device**, and the full backup of the devices, whose commands are not documented here.
@@ -417,7 +417,7 @@ People who hide each other stay hard: this helps for small ones first. Undecided
 
 Requested by the owner. In the settings: **Fast** (YOLOX-Nano, now), **Balanced** and **Accurate**, with the measured time per picture on this PC and a warning when it is too slow; back to Fast when a model can't run.
 
-**Merged** with YOLOX-Tiny and YOLOX-S, downloaded on a click or from a file (video-analysis FR-8). Open: RF-DETR for a graphics card, own models of the user.
+**Done, v1.5.23**, with YOLOX-Tiny and YOLOX-S, downloaded on a click or from a file (video-analysis FR-8). Open: RF-DETR for a graphics card, own models of the user.
 
 - Candidates, with licences that fit (Apache-2.0): YOLOX-Tiny (20 MB), YOLOX-S (36 MB), and RF-DETR Nano or Small with a graphics card. Not Ultralytics YOLO (AGPL-3.0). By F57's numbers Tiny alone gains little, so parts come first.
 - Models differ in input and output, so each needs its own reader next to `detections.ts`; the rest of the analysis stays.
@@ -428,7 +428,7 @@ Requested by the owner. In the settings: **Fast** (YOLOX-Nano, now), **Balanced*
 
 Requested by the owner, with CUDA as a setting: **Automatic, Graphics card, Processor**, and which one is used now with its time per picture.
 
-- **In the browser: WebGPU.** An extension can't call CUDA itself, but WebGPU uses the same NVIDIA card, also AMD and Intel ones, on Windows without installing anything. Falls back to the processor. **Merged** (video-analysis FR-9), not measured on a real card.
+- **In the browser: WebGPU.** An extension can't call CUDA itself, but WebGPU uses the same NVIDIA card, also AMD and Intel ones, on Windows without installing anything. Falls back to the processor. **Done, v1.5.23** (video-analysis FR-9), not measured on a real card.
 - **Through the native host: CUDA.** The npm package `onnxruntime-node` has CUDA ready-made for **Linux x64 only** (CUDA 12); on Windows it has DirectML and WebGPU. CUDA on Windows needs a build of its own. Pictures would go to the host over native messaging. Second step, only if WebGPU turns out too slow.
 - A cloud PC has no graphics card, so speed is to be measured on the owner's PC; here only that it starts, falls back and finds the same.
 
@@ -437,7 +437,7 @@ Requested by the owner, with CUDA as a setting: **Automatic, Graphics card, Proc
 Requested by the owner: is someone on camera B the one who was on camera A? **Possible, as a likeness and not as an identity**: a second small model makes a list of numbers from the clothes and shape of each person, and
 similar ones are suggested with a percentage.
 
-**Merged** (video-analysis FR-10), with YoutuReID of the OpenCV Model Zoo (Apache 2.0, 29 MB) instead of OSNet. Open: a check with two real cameras, and whether a limit of 50% is right there.
+**Done, v1.5.23** (video-analysis FR-10), with YoutuReID of the OpenCV Model Zoo (Apache 2.0, 29 MB) instead of OSNet. Open: a check with two real cameras, and whether a limit of 50% is right there.
 
 - It fails with other clothes, uniforms, poor light and views from above, and is worse on cameras that it was not trained for. So it **suggests, and a person decides**; never an automatic rule.
 - **This changes video-analysis FR-2**, which rules out comparing people between cameras. Off at first; no faces and no names; numbers are kept in memory for at most an hour and never leave the PC; a text says that a notice, consent or a
@@ -449,7 +449,7 @@ The licence of the model file allows the use; its makers don't name the training
 
 Requested by the owner: hand the results to an AI app over MCP while it runs. **Possible**: the MCP server and its events exist (F37, F39).
 
-**Merged**: the tool, which can also wait up to 25 s for the next met rule, so it follows with every AI app. Open: met rules as MCP events (beta).
+**Done, v1.5.23**: the tool, which can also wait up to 25 s for the next met rule, so it follows with every AI app. Open: met rules as MCP events (beta).
 
 - A tool `get_analysis`: what is seen now per camera, as counts and boxes with the time, and the last met rules; and an event when a rule is met. Text only, no pictures; those keep their own switch (snapshots, FR-12.16).
 - Off at first, as the other results for AI apps. The page hands the numbers to the native host about once a second. An AI app asks or gets events; it is not a video stream.
@@ -483,7 +483,7 @@ An extension can't load a DLL or start a program. There are three ways; the firs
 Checked on 2027-01-01 with a C++ program of 20 lines, linked with the library of `NN_Analysis`, and Chromium on Linux: a small network answered over native messaging. A message of 300 KB (a JPEG) came back in 1.7 ms, one of 11 MB (an unpacked
 Full HD picture) in 68 ms. So pictures go as JPEG. **Not tried**: Edge on Windows, CUDA, WebAssembly.
 
-What to build:
+Built with F65 in another way: the present host starts the program, so steps 1 and 2 were not needed. The first plan:
 
 1. A program of its own beside `com.wisenet.ipinstaller`, e.g. `com.wisenet.analysis`, so that a crash there doesn't stop the discovery. Each message is a length of 4 bytes and JSON in UTF-8. **On Windows stdin and stdout must be set to binary
    (`_setmode`)**, or a byte 0x0A in the length breaks the connection; nothing else may be printed to stdout.
@@ -496,10 +496,12 @@ Undecided: whether the small networks of F63 need it at all, as WebAssembly woul
 
 ### F65. Ask an AI on this PC about the cameras (`NN_Analysis`)
 
+Done, v1.5.23: [`docs/ai-requests/`](docs/ai-requests/SRS.md). Not tried on Windows, with a graphics card or with real cameras.
+
 A panel in the right column takes a request in plain words, e.g. "which cameras show people", "tell me if somebody stays for more than 5 minutes", "is the person of camera A on another camera". It is shown when the analysis program of
 [NN_Analysis](https://github.com/melchi45/NN_Analysis) (its milestone M8) is installed.
 
-- **The way**: page → native host → `nn_mcp`, a C++ program that is an MCP server over stdin and stdout. The host is the MCP client and starts it. So F64 needs no second registration in the browser.
+- **The way**: page → native host → `nn_mcp`, a C++ program that is an MCP server over stdin and stdout. The page is the MCP client; the host starts the program and passes the lines on. So F64 needs no second registration in the browser.
 - **The program stands at a fixed place** (`nn-analysis` in the data folder of the host). The page can't name a program to start: otherwise a fault in the page could start any.
 - **What is sent**: the request and, for each camera shown, a JPEG and JSON with what the video analysis found (boxes, tracks and, with F60 on, the vectors of clothes and shape). Nothing leaves the PC.
 - **Requests that go on** (staying, the same person) are sent again every 2 seconds with new pictures until **Stop** or until the window closes.
@@ -507,6 +509,8 @@ A panel in the right column takes a request in plain words, e.g. "which cameras 
 - Needs the video analysis for boxes; without it `nn_mcp` looks itself, if built with ONNX.
 
 ### F66. Ask another AI service
+
+Done, v1.5.23, tested with a stand-in only: no real service was asked, as that needs a key.
 
 The same panel with a choice of who answers. What is possible (looked up on 2027-01-01):
 

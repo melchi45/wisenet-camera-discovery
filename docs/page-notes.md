@@ -194,6 +194,11 @@ Boxes and counts in the video, extension only (`modules/analysis/`): read [`docs
 WebAssembly file and the model are built by `scripts/build.js` into `analysis/` of the extension. No picture may be saved or sent.
 People are compared between cameras only with the switch of FR-10 on. What it knows stays in memory (`people.ts`): never give it to storage, rules, the history or MCP.
 
+## Questions about the cameras
+
+The panel **Ask about the cameras**, extension only (`modules/agent/`, native host `agentProgram.ts`): read [`docs/ai-requests/`](ai-requests/) first.
+No message to the native host may name a program to start. No picture may go to a service before the user allowed it for that service, and no key may be stored or logged. Test services only with a stand-in on 127.0.0.1.
+
 ## Recording
 
 MP4 files or MPEG-DASH folders of the live video or a range of Playback, extension only (`modules/recording/`, native host `recordingFiles.ts`): read [`docs/recording/`](recording/) first.

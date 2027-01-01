@@ -218,6 +218,7 @@
 | 2.101 | 2027-01-01 | Youngho Kim | SRS.md v3.73: `modules/analysis/engineSettings.ts`, mounted by `debugPanels.ts`; see [`docs/video-analysis/DESIGN.md`](../video-analysis/DESIGN.md). |
 | 2.102 | 2027-01-01 | Youngho Kim | SRS.md v3.74: `modules/analysis/analysisSharing.ts` sends what the two analyses find, at most once a second for each camera; the setting is a third row of `checkSharingSettings.ts`. |
 | 2.103 | 2027-01-01 | Youngho Kim | SRS.md v3.75: `#people_modal` (`modules/analysis/peopleDialog.ts`) stands after `#multi_view_modal`, as it opens over it. |
+| 2.104 | 2027-01-01 | Youngho Kim | `modules/agent/`: [`docs/ai-requests/DESIGN.md`](../ai-requests/DESIGN.md). The panel is a fixed child of `<body>`; `.has-ai-panel` keeps its width free. |
 
 ## `src/shared-v2/` module structure
 

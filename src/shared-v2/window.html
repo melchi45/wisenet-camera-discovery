@@ -56,6 +56,7 @@
          already). See docs/settings-dashboard-component/. -->
     <header id="app_header">
       <h1>Wisenet IP Installer</h1>
+      <button id="ai_button" type="button" aria-controls="ai_panel" aria-expanded="false" data-i18n="ai.open" hidden>Ask about the cameras</button>
       <button id="settings_button" type="button" aria-label="Settings" title="Settings" data-i18n-aria-label="header.settings" data-i18n-title="header.settings">⚙️</button>
     </header>
     <div id="container" class="container">
@@ -1266,5 +1267,38 @@
         <img id="capture" style="border:1px solid #ccc;padding: 5px 5px 5px 5px;min-height:50px;margin: 0px auto;" alt="Capture Image" width="640" height="480">
       </div>
     </div>
+
+    <!-- docs/ai-requests/ (modules/agent/agentPanel.ts), extension only. Over the dialogs and beside them: the multi-camera view is one. -->
+    <aside id="ai_panel" aria-labelledby="ai_title" hidden>
+      <header>
+        <h2 id="ai_title" data-i18n="ai.title">Ask about the cameras</h2>
+        <button type="button" id="ai_close" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+      </header>
+      <label class="ai-row"><span data-i18n="ai.service">Answered by</span>
+        <select id="ai_service">
+          <option value="program" data-i18n="ai.program">NN_Analysis (this PC)</option>
+          <option value="claude">Claude</option>
+          <option value="gemini">Gemini</option>
+          <option value="chatgpt">ChatGPT</option>
+          <option value="muse">Muse</option>
+          <option value="other" data-i18n="ai.other">Another service</option>
+        </select>
+      </label>
+      <div id="ai_program_hint" class="ai-hint"><span data-i18n="ai.programHint">The pictures stay on this PC.</span> <span id="ai_program_state" role="status"></span></div>
+      <div id="ai_access" hidden>
+        <label class="ai-row" id="ai_url_row"><span data-i18n="ai.url">Address</span> <input type="text" id="ai_url" placeholder="https://…/v1/chat/completions" autocomplete="off"></label>
+        <label class="ai-row"><span data-i18n="ai.model">Model</span> <input type="text" id="ai_model" autocomplete="off"></label>
+        <label class="ai-row"><span data-i18n="ai.key">API key</span> <input type="password" id="ai_key" autocomplete="new-password"></label>
+        <p class="ai-hint" data-i18n="ai.keyHint">The key stays in the memory of this window only. The service charges you for each request. Asked once about the pictures of now, it can't watch on.</p>
+        <label class="ai-allow"><input type="checkbox" id="ai_allow"> <span id="ai_allow_text"></span></label>
+      </div>
+      <div id="ai_log" role="log"></div>
+      <div id="ai_examples"></div>
+      <p class="ai-hint"><span data-i18n="ai.cameras">Cameras:</span> <span id="ai_cameras"></span></p>
+      <div class="ai-send">
+        <textarea id="ai_request" rows="2" maxlength="300" aria-label="Request" data-i18n-aria-label="ai.request" data-i18n-placeholder="ai.request"></textarea>
+        <button type="button" id="ai_send" data-i18n="ai.send">Ask</button>
+      </div>
+    </aside>
   </body>
 </html>

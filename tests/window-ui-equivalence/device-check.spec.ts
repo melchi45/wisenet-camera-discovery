@@ -71,6 +71,10 @@ async function openAsExtension(page: Page): Promise<void> {
             onDisconnect: event(),
             disconnect() { w.openPorts--; },
             postMessage(message: any) {
+              if (message.command === 'agentCheck') { // docs/ai-requests/, asked when the page opens
+                setTimeout(() => listener({ type: 'agentFound', requestId: message.requestId, found: false, folder: '' }), 0);
+                return;
+              }
               if (message.command === 'tcpProbe') {
                 const reply = w.oldHost ? { type: 'error', message: 'unknown command: tcpProbe' } : {
                   type: 'tcpProbeResult', requestId: message.requestId,

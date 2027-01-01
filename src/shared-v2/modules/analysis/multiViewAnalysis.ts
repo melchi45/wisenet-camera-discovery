@@ -6,6 +6,7 @@ import { noteTileRule, type RecordedTile } from '../recording/multiViewRecording
 import { currentSettings, foundText, pauseForView } from './analysisControl';
 import { BoxOverlay } from './analysisOverlay';
 import { engineText, startEngine, type AnalysisEngine } from './analysisEngine';
+import { noteObjects } from '../agent/observations';
 import { shareFound } from './analysisSharing';
 import type { Detection } from './detections';
 import { copyForPeople, notePeople } from './peopleSeen';
@@ -139,6 +140,7 @@ function follow(tile: AnalyzedTile, known: Watched, time: number, period: number
   const tracks = tracker.update(known.detections, time, bridged, weak);
   known.detections = seenIn(tracks);
   notePeople(copy, tracks, { camera: cameraOf(tile), name: tile.name, at: new Date() });
+  noteObjects(cameraOf(tile), tracks);
   for (const event of watch.update(tracks, time, currentSettings().classes)) {
     recordRule(event, tile.host, new Date());
     noteTileRule(tile);

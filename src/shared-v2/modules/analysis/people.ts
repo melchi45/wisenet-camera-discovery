@@ -108,6 +108,12 @@ export class People<Picture> {
     if (area > known.area) Object.assign(known, { picture, area });
   }
 
+  /** Of somebody who was compared: the mean of the vectors. */
+  vectorOf(track: Track): Float32Array | null {
+    const known = this.byTrack.get(track);
+    return known === undefined ? null : known.sum.map((value) => value / known.pictures);
+  }
+
   /** On other cameras only, the most alike first. */
   similar(id: number): { seen: Seen<Picture>; likeness: number }[] {
     const chosen = this.seen.find((one) => one.id === id);

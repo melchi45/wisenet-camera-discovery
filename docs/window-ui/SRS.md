@@ -217,6 +217,7 @@
 | 3.73 | 2027-01-01 | Youngho Kim | ⚙️ Settings has a section **Video analysis**, and the Tools tab a line `#analysis_engine`: [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-8, FR-9. |
 | 3.74 | 2027-01-01 | Youngho Kim | ⚙️ Settings: **Let AI apps read the results of the video analysis** (FR-12.16 has the others for AI apps), see [`docs/mcp-server.md`](../mcp-server.md#what-the-video-analysis-sees). |
 | 3.75 | 2027-01-01 | Youngho Kim | **People seen…** in the Tools tab and the multi-camera view, and a switch in ⚙️ Settings: [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-10. |
+| 3.76 | 2027-01-01 | Youngho Kim | **Ask about the cameras** in the header and the panel at the right edge: [`docs/ai-requests/SRS.md`](../ai-requests/SRS.md). |
 
 ## Conventions
 
