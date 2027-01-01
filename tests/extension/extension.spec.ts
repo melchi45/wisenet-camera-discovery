@@ -1537,7 +1537,7 @@ const showPicture = (page: Page, picture = '') => page.evaluate((data) => {
   player.replaceChildren(wrapper);
 }, picture);
 
-// With NN_MCP=<folder with nn_mcp, requests.ckpt and a .onnx> and ASK_PICTURE=<png with people>: the real program.
+// With NN_MCP=<folder with nn_mcp, requests.ckpt, a .onnx and maybe tools.ckpt> and ASK_PICTURE=<png with people>: the real program.
 test('TC-EXT-25: requests to NN_Analysis over MCP', async ({}, testInfo) => {
   testInfo.setTimeout(120000);
   const real = process.env.NN_MCP ?? '';
@@ -1600,6 +1600,19 @@ test('TC-EXT-25: requests to NN_Analysis over MCP', async ({}, testInfo) => {
       await expect(page.locator('.ai-stop')).toHaveCount(0);
       await ask('Which cameras show people?'); // and is started again
       await expect(answers.last()).toContainText('Person: 1 found');
+      await ask('What is the weather like?'); // without tools.ckpt the program has no tool `ask`
+      await expect(page.locator('.ai-problem').last()).toContainText('I did not understand that');
+      fs.writeFileSync(path.join(folder, 'tools.ckpt'), '');
+      await ask('crash');
+      await expect(page.locator('.ai-problem').last()).toContainText(/ended \(3\)/);
+      await ask('What is 17 times 23?');
+      await expect(answers.last()).toContainText('17 times 23 is <b>391</b>.'); // as text
+      await expect(answers.last().locator('.ai-by')).toHaveText('10.0.0.1 · 17*23 = 391');
+      await ask('times, but too long');
+      await expect(page.locator('.ai-problem').last()).toContainText('I did not understand that');
+    } else if (fs.existsSync(path.join(folder, 'tools.ckpt'))) {
+      await ask('What is 17 times 23?');
+      await expect(answers.last()).toContainText('391');
     } else {
       await ask('What is the weather like?');
       await expect(page.locator('.ai-problem')).toContainText('I did not understand that');

@@ -5,6 +5,7 @@ ROADMAP F65 and F66. Design: [DESIGN.md](DESIGN.md). Tests: [TC.md](TC.md).
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2027-01-01 | Youngho Kim | First version: `NN_Analysis` on this PC, and other AI services. |
+| 1.1 | 2027-01-01 | Youngho Kim | FR-2, FR-4: the tool `ask` for what `analyze` does not understand. |
 
 The user types what they want to know about the cameras, in plain words. A program on this PC (`nn_mcp` of [NN_Analysis](https://github.com/melchi45/nn_analysis), its chapter 10)
 or an AI service that the user chose answers from the pictures and data of the cameras that are shown. Extension only.
@@ -22,6 +23,7 @@ or an AI service that the user chose answers from the pictures and data of the c
 - The extension is a client of the Model Context Protocol, and `nn_mcp` the server. The native host starts it at the first request and passes the lines on. Nothing leaves the PC.
 - The program stands at one fixed place: `nn-analysis` in the data folder of the native host (`%LOCALAPPDATA%\WisenetIPInstaller\nn-analysis\nn_mcp.exe` on Windows). **No message can name another program.** When it is missing, the panel names the folder.
 - `requests.ckpt` in the same folder is its language model; an `.onnx` file there replaces the detector of the extension.
+- `tools.ckpt` there is the language model of its tool `ask`. Without it, or with a program that has no such tool (0.1.0), everything else works as before.
 
 ## FR-3: What is sent
 
@@ -38,7 +40,8 @@ or an AI service that the user chose answers from the pictures and data of the c
 | how many | number per camera |
 | somebody stays longer than a time | goes on: each one once, when the time is reached |
 | who is also on another camera | goes on: each one once, with the other camera and a likeness. Needs FR-10 of the video analysis. A suggestion, no identification |
-| something else | "I did not understand that", never a guess |
+| a calculation, with `ask` | a sentence, and below it what was calculated ("17*23 = 391") |
+| something else | with `ask`, a sentence that says what the program can do; otherwise "I did not understand that". Never a guess |
 
 - Boxes show in the video for 5 seconds.
 - Kinds of objects: person, car, truck, bus, motorcycle, bicycle; "vehicle" is any of the last five.
