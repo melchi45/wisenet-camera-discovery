@@ -5,6 +5,7 @@ Requirements: [SRS.md](SRS.md). The other side: [chapter 10 of NN_Analysis](http
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2027-01-01 | Youngho Kim | First version. |
+| 1.1 | 2027-01-01 | Youngho Kim | `ask` after `analyze`. |
 
 ```mermaid
 sequenceDiagram
@@ -51,6 +52,8 @@ In `src/shared-v2/modules/agent/`:
 - **Parts of 700 K characters**, as Chrome ends the connection at a message over 1 MB from a host. In the other direction 64 MiB are allowed: nine JPEGs of 1280 pixels are about 3 MB.
 - **Objects instead of pictures** when the analysis runs. It finds more (parts, tracks), and the program then needs no time for pictures.
 - **Answers are data.** They go into the page as text and numbers in a range, never as HTML. What they can cause is a line, a box, an entry and a popup.
+- **`analyze` first, `ask` only when it understood nothing.** `analyze` gives boxes, pieces of the picture and requests that go on; a sentence has none of these. `ask` is called when `tools/list` has it. An error of it reads as "not understood".
+- **The calculation stands below the sentence.** A small model words the result and may copy it wrong (`nn_mcp` checks that since 0.1.1); the line comes from the calculator.
 - **Fetch without cookies and without redirects** for the services: a redirect could carry the key and the pictures elsewhere.
 
 ## Limits

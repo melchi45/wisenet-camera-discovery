@@ -224,6 +224,7 @@
 | 2.107 | 2027-01-01 | Youngho Kim | SRS.md v3.79 (FR-2.28): `modules/compatCheck.ts` (DOM-free: the requests, what counts as read, the shape of an answer) and `modules/compatCheckDialog.ts`. A new request to a device that this program reads belongs into `CHECKS`. |
 | 2.108 | 2027-01-01 | Youngho Kim | SRS.md v3.80 (FR-2.29): `modules/standardSettings.ts` (DOM-free) and `modules/standardSettingsDialog.ts`, on `setupSettingsDialog()`, with the `Difference` of `settingsBackup.ts`. |
 | 2.109 | 2027-01-01 | Youngho Kim | SRS.md v3.81 (FR-2.30): `modules/pictureCheck.ts` (DOM-free), `readPicture()` in `snapshot.ts`, and `siteStatusDialog.ts`. Likeness of two outlines: sum over the cells of strength × strength × cos(2 × difference of the directions), divided by the strengths, at the best of 25 shifts. Measured with three street pictures: darker, gray, with noise or 15 rectangles in front 0.69 to 0.99; turned by 4% 0.38 to 0.40, by 6% 0.21 to 0.25, zoomed by 1.1 0.25 to 0.31, another place 0.03; the limit is 0.35. Real cameras by day and night were not tried: lamps and shadows at night make other edges. |
+| 2.110 | 2027-01-01 | Youngho Kim | `modules/agent/`: `ask` after `analyze`, see [`docs/ai-requests/DESIGN.md`](../ai-requests/DESIGN.md) v1.1. |
 
 ## `src/shared-v2/` module structure
 

@@ -27,6 +27,29 @@ export interface ProgramAnswer {
   cameras: { id: string; count: number; matches: ProgramMatch[] }[];
 }
 
+/** What the tool `ask` says to a question that `analyze` is not for. */
+export interface ProgramSentence {
+  text: string;
+  /** Ids of the cameras that it looked at. */
+  cameras: string[];
+  /** What was calculated, "17*23 = 391": the small model words it, and may get it wrong. */
+  sums: string[];
+}
+
+const MAX_SENTENCE_CHARS = 2000;
+const MAX_SUM_CHARS = 200;
+const MAX_SUMS = 5;
+
+/** Null without a sentence. */
+export function readSentence(raw: any): ProgramSentence | null {
+  const text = typeof raw?.answer === 'string' ? raw.answer.trim().slice(0, MAX_SENTENCE_CHARS) : '';
+  if (text === '') return null;
+  const calls: any[] = Array.isArray(raw.calls) ? raw.calls : [];
+  const cameras = calls.map((call) => call?.camera).filter((id) => typeof id === 'string');
+  const sums = calls.filter((call) => call?.tool === 'calc' && typeof call.input === 'string' && typeof call.result === 'string').map(({ input, result }) => `${input} = ${result}`.slice(0, MAX_SUM_CHARS));
+  return { text, cameras: [...new Set<string>(cameras)], sums: sums.slice(0, MAX_SUMS) };
+}
+
 const KINDS: readonly string[] = ['find', 'count', 'loiter', 'same'];
 const number = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 const part = (value: unknown): number => Math.min(1, Math.max(0, number(value)));
