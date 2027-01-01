@@ -810,4 +810,15 @@ export const ptBR: Record<MessageKey, string> = {
   'compat.summary': '{model}: {ok} de {total} funcionam.',
   'compat.optional': 'Não em todos os modelos',
   'compat.stopped': 'O dispositivo não aceita mais o login. O restante não foi perguntado.',
+
+  'standard.button': 'Padrão…',
+  'standard.buttonTitle': 'Mostra quais dos dispositivos selecionados que aceitaram o login diferem do seu padrão e os corrige. Você vê as alterações antes.',
+  'standard.title': 'Configurações padrão',
+  'standard.hint': 'Um padrão para todas as câmeras, guardado neste navegador. Campos vazios não são comparados. Só muda o que difere, um dispositivo após o outro; o vídeo e as gravações podem parar por um momento.',
+  'standard.from': 'Copiar de um dispositivo…',
+  'standard.name': 'Nome do perfil',
+  'standard.column': 'Padrão',
+  'standard.empty': 'Digite servidores NTP ou um perfil com seu nome, ou copie-os de um dispositivo.',
+  'standard.invalidProfile': 'Perfil {n}: digite um nome e pelo menos um valor, uma resolução como 1920x1080, até 120 quadros por segundo e uma taxa de até 100000 kbps.',
+  'standard.differ': '{count} de {total} dispositivos diferem',
 };

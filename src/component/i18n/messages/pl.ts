@@ -810,4 +810,15 @@ export const pl: Record<MessageKey, string> = {
   'compat.summary': '{model}: działa {ok} z {total}.',
   'compat.optional': 'Nie w każdym modelu',
   'compat.stopped': 'Urządzenie nie przyjmuje już logowania. O resztę nie zapytano.',
+
+  'standard.button': 'Standard…',
+  'standard.buttonTitle': 'Pokazuje, które z wybranych urządzeń z przyjętym logowaniem różnią się od Twojego standardu, i je poprawia. Zmiany widać najpierw.',
+  'standard.title': 'Ustawienia standardowe',
+  'standard.hint': 'Jeden standard dla wszystkich kamer, przechowywany w tej przeglądarce. Puste pola nie są porównywane. Zmieniane jest tylko to, co się różni, urządzenie po urządzeniu; wideo i nagrania mogą na chwilę się zatrzymać.',
+  'standard.from': 'Pobierz z urządzenia…',
+  'standard.name': 'Nazwa profilu',
+  'standard.column': 'Standard',
+  'standard.empty': 'Wpisz serwery NTP lub profil z nazwą albo pobierz je z urządzenia.',
+  'standard.invalidProfile': 'Profil {n}: wpisz nazwę i co najmniej jedną wartość, rozdzielczość jak 1920x1080, do 120 klatek na sekundę i przepływność do 100000 kbps.',
+  'standard.differ': 'Różni się {count} z {total} urządzeń',
 };

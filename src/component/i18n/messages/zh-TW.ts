@@ -810,4 +810,15 @@ export const zhTW: Record<MessageKey, string> = {
   'compat.summary': '{model}：{total} 項中 {ok} 項可用。',
   'compat.optional': '並非所有型號都有',
   'compat.stopped': '裝置不再接受登入。其餘內容未詢問。',
+
+  'standard.button': '標準…',
+  'standard.buttonTitle': '顯示已登入成功的所選裝置中哪些與您的標準不同，並將其改正。會先顯示變更內容。',
+  'standard.title': '標準設定',
+  'standard.hint': '所有攝影機共用一個標準，保存在此瀏覽器中。空白欄位不作比較。只變更不同之處，逐台進行；視訊和錄影可能會短暫停止。',
+  'standard.from': '從裝置取得…',
+  'standard.name': '設定檔名稱',
+  'standard.column': '標準',
+  'standard.empty': '請輸入 NTP 伺服器或帶名稱的設定檔，或從裝置取得。',
+  'standard.invalidProfile': '設定檔 {n}：請輸入名稱和至少一個值，解析度如 1920x1080，每秒最多 120 格，位元率最高 100000 kbps。',
+  'standard.differ': '{total} 台裝置中有 {count} 台不同',
 };

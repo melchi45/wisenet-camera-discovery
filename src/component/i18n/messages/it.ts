@@ -810,4 +810,15 @@ export const it: Record<MessageKey, string> = {
   'compat.summary': '{model}: funzionano {ok} su {total}.',
   'compat.optional': 'Non su tutti i modelli',
   'compat.stopped': 'Il dispositivo non accetta più l’accesso. Il resto non è stato chiesto.',
+
+  'standard.button': 'Standard…',
+  'standard.buttonTitle': 'Mostra quali dei dispositivi selezionati che hanno accettato l’accesso differiscono dal tuo standard e li corregge. Vedi prima le modifiche.',
+  'standard.title': 'Impostazioni standard',
+  'standard.hint': 'Uno standard per tutte le telecamere, conservato in questo browser. I campi vuoti non vengono confrontati. Viene modificato solo ciò che differisce, un dispositivo alla volta; video e registrazioni possono fermarsi un momento.',
+  'standard.from': 'Prendi da un dispositivo…',
+  'standard.name': 'Nome del profilo',
+  'standard.column': 'Standard',
+  'standard.empty': 'Inserisci server NTP o un profilo con il suo nome, oppure prendili da un dispositivo.',
+  'standard.invalidProfile': 'Profilo {n}: inserisci un nome e almeno un valore, una risoluzione come 1920x1080, fino a 120 fotogrammi al secondo e un bitrate fino a 100000 kbps.',
+  'standard.differ': '{count} dispositivi su {total} differiscono',
 };

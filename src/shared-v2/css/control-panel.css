@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -648,7 +648,7 @@
 }
 
 /* FR-2.24, FR-2.25: above "Check devices". */
-:is(#time_setting_form, #video_setting_form, #storage_calc_form, #compat_form, #backup_setting_form) {
+:is(#time_setting_form, #video_setting_form, #storage_calc_form, #compat_form, #standard_form, #backup_setting_form) {
   flex-direction: column;
   gap: 10px;
   border: 0;
@@ -660,7 +660,7 @@
   min-width: 200px;
 }
 
-:is(#time_setting_table, #video_setting_table, #storage_calc_table, #compat_table, #backup_setting_table) tr:is([data-state="failed"], [data-state="notConfirmed"], [data-state="unknown"], [data-state="unreachable"], [data-state="notPossible"]) td:last-child {
+:is(#time_setting_table, #video_setting_table, #storage_calc_table, #compat_table, #standard_table, #backup_setting_table) tr:is([data-state="failed"], [data-state="notConfirmed"], [data-state="unknown"], [data-state="unreachable"], [data-state="notPossible"]) td:last-child {
   font-weight: 600;
 }
 
@@ -1453,4 +1453,19 @@
   font-size: 11px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* FR-2.29 */
+#standard_servers {
+  width: 220px;
+}
+
+#standard_form .event-history-scroll {
+  flex: 0 1 auto;
+}
+
+#standard_profiles input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 70px;
 }

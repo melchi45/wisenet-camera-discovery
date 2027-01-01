@@ -875,6 +875,18 @@ export const en = {
   'compat.summary': '{model}: {ok} of {total} work.',
   'compat.optional': 'Not on every model',
   'compat.stopped': 'The device no longer accepts the login. The rest was not asked.',
+
+  // Standard settings (FR-2.29)
+  'standard.button': 'Standard…',
+  'standard.buttonTitle': 'Shows which of the selected devices that accepted the login differ from your standard, and sets those right. You see the changes first.',
+  'standard.title': 'Standard settings',
+  'standard.hint': 'One standard for all cameras, kept in this browser. Empty fields are not compared. Only what differs is changed, one device after the other; video and recordings can stop for a moment.',
+  'standard.from': 'Take from a device…',
+  'standard.name': 'Profile name',
+  'standard.column': 'Standard',
+  'standard.empty': 'Type NTP servers or a profile with its name, or take them from a device.',
+  'standard.invalidProfile': 'Profile {n}: enter a name and at least one value, a resolution like 1920x1080, up to 120 frames per second and a bitrate up to 100000 kbps.',
+  'standard.differ': '{count} of {total} devices differ',
 } as const;
 
 export type MessageKey = keyof typeof en;

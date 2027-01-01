@@ -810,4 +810,15 @@ export const nl: Record<MessageKey, string> = {
   'compat.summary': '{model}: {ok} van {total} werken.',
   'compat.optional': 'Niet op elk model',
   'compat.stopped': 'Het apparaat accepteert de aanmelding niet meer. De rest is niet gevraagd.',
+
+  'standard.button': 'Standaard…',
+  'standard.buttonTitle': 'Toont welke van de gekozen apparaten die de aanmelding accepteerden afwijken van uw standaard, en zet die recht. U ziet de wijzigingen eerst.',
+  'standard.title': 'Standaardinstellingen',
+  'standard.hint': 'Eén standaard voor alle camera’s, bewaard in deze browser. Lege velden worden niet vergeleken. Alleen wat afwijkt wordt gewijzigd, apparaat voor apparaat; video en opnamen kunnen even stoppen.',
+  'standard.from': 'Overnemen van een apparaat…',
+  'standard.name': 'Profielnaam',
+  'standard.column': 'Standaard',
+  'standard.empty': 'Typ NTP-servers of een profiel met zijn naam, of neem ze over van een apparaat.',
+  'standard.invalidProfile': 'Profiel {n}: typ een naam en minstens één waarde, een resolutie als 1920x1080, tot 120 beelden per seconde en een bitrate tot 100000 kbps.',
+  'standard.differ': '{count} van {total} apparaten wijken af',
 };

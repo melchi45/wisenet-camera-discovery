@@ -19,7 +19,8 @@ async function openNewPage(browser: any): Promise<Page> {
 async function connectForPlayback(page: Page): Promise<void> {
   await page.goto(NEW_URL);
   await page.waitForTimeout(200);
-  await page.locator('#init').click();
+  // Disabled while another test has the automatic discovery of the shared server on; the rows come then too.
+  await page.locator('#init').evaluate((button: HTMLButtonElement) => button.click());
   await page.waitForSelector('#datatable tbody tr:nth-child(1)');
   await page.locator('#datatable tbody tr').first().click();
   await page.locator('#port').fill(String(MOCK_SUNAPI_PORT));

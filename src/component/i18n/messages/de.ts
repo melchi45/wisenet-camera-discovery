@@ -810,4 +810,15 @@ export const de: Record<MessageKey, string> = {
   'compat.summary': '{model}: {ok} von {total} funktionieren.',
   'compat.optional': 'Nicht bei jedem Modell',
   'compat.stopped': 'Das Gerät nimmt die Anmeldung nicht mehr an. Der Rest wurde nicht abgefragt.',
+
+  'standard.button': 'Standard…',
+  'standard.buttonTitle': 'Zeigt, welche der gewählten Geräte mit angenommener Anmeldung von Ihrem Standard abweichen, und gleicht sie an. Sie sehen die Änderungen vorher.',
+  'standard.title': 'Standardeinstellungen',
+  'standard.hint': 'Ein Standard für alle Kameras, in diesem Browser gespeichert. Leere Felder werden nicht verglichen. Geändert wird nur, was abweicht, ein Gerät nach dem anderen; Video und Aufnahmen können kurz anhalten.',
+  'standard.from': 'Von einem Gerät übernehmen…',
+  'standard.name': 'Profilname',
+  'standard.column': 'Standard',
+  'standard.empty': 'Geben Sie NTP-Server oder ein Profil mit Namen ein, oder übernehmen Sie sie von einem Gerät.',
+  'standard.invalidProfile': 'Profil {n}: Geben Sie einen Namen und mindestens einen Wert ein, eine Auflösung wie 1920x1080, bis 120 Bilder pro Sekunde und eine Bitrate bis 100000 kbps.',
+  'standard.differ': '{count} von {total} Geräten weichen ab',
 };

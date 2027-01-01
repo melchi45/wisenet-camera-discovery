@@ -810,4 +810,15 @@ export const id: Record<MessageKey, string> = {
   'compat.summary': '{model}: {ok} dari {total} berfungsi.',
   'compat.optional': 'Tidak ada di setiap model',
   'compat.stopped': 'Perangkat tidak lagi menerima login. Sisanya tidak ditanyakan.',
+
+  'standard.button': 'Standar…',
+  'standard.buttonTitle': 'Menampilkan perangkat terpilih yang menerima login mana yang berbeda dari standar Anda, lalu menyesuaikannya. Perubahan ditampilkan dahulu.',
+  'standard.title': 'Setelan standar',
+  'standard.hint': 'Satu standar untuk semua kamera, disimpan di browser ini. Kolom kosong tidak dibandingkan. Hanya yang berbeda yang diubah, satu per satu; video dan rekaman dapat berhenti sejenak.',
+  'standard.from': 'Ambil dari perangkat…',
+  'standard.name': 'Nama profil',
+  'standard.column': 'Standar',
+  'standard.empty': 'Ketik server NTP atau profil dengan namanya, atau ambil dari perangkat.',
+  'standard.invalidProfile': 'Profil {n}: isi nama dan setidaknya satu nilai, resolusi seperti 1920x1080, hingga 120 frame per detik dan bitrate hingga 100000 kbps.',
+  'standard.differ': '{count} dari {total} perangkat berbeda',
 };
