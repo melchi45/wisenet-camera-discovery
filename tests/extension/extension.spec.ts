@@ -983,9 +983,17 @@ test('TC-EXT-22: video analysis with another model, on the graphics card and in 
     await expect(engine).toHaveText(/^Processor · Fast · 2×2 · \d+ ms$/, { timeout: 30000 });
     if (pictureFile) expect(await people()).toBeGreaterThan(whole * 2);
     // Nothing moves here, so the model rests until it looks again after 5 s.
-    const time = async () => Number(/(\d+) ms/.exec(await engine.innerText())?.[1]);
-    const first = await time();
-    await expect.poll(time, { timeout: 20000 }).toBeLessThan(first / 3);
+    // It may rest already when the first time is read, so every time that is shown counts.
+    await engine.evaluate((line) => {
+      const times: number[] = (window as any).engineTimes = [];
+      const read = () => times.push(Number(/(\d+) ms/.exec(line.textContent ?? '')?.[1]));
+      read();
+      new MutationObserver(read).observe(line, { childList: true, characterData: true, subtree: true });
+    });
+    await expect.poll(() => page.evaluate(() => {
+      const times = (window as any).engineTimes as number[];
+      return Math.min(...times) / Math.max(...times);
+    }), { timeout: 20000 }).toBeLessThan(1 / 3);
     if (pictureFile) expect(await people()).toBeGreaterThan(whole * 2);
 
     // For AI apps, with the setting on, through the real native host.
