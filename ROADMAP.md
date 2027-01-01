@@ -437,11 +437,13 @@ Requested by the owner, with CUDA as a setting: **Automatic, Graphics card, Proc
 Requested by the owner: is someone on camera B the one who was on camera A? **Possible, as a likeness and not as an identity**: a second small model makes a list of numbers from the clothes and shape of each person, and
 similar ones are suggested with a percentage. `loitering_tracking` (F62) does this with OSNet.
 
+**Merged** (video-analysis FR-10), with YoutuReID of the OpenCV Model Zoo (Apache 2.0, 29 MB) instead of OSNet. Open: a check with two real cameras, and whether a limit of 50% is right there.
+
 - It fails with other clothes, uniforms, poor light and views from above, and is worse on cameras that it was not trained for. So it **suggests, and a person decides**; never an automatic rule.
 - **This changes video-analysis FR-2**, which rules out comparing people between cameras. Off at first; no faces and no names; numbers are kept in memory for at most an hour and never leave the PC; a text says that a notice, consent or a
   legal ground can be needed (in Korea the Personal Information Protection Act). Faces stay ruled out: they are biometric data.
 
-Undecided: the model's licence and training data, which must allow this use; needs F59 for several cameras.
+The licence of the model file allows the use; its makers don't name the training data.
 
 ### F61. Results of the video analysis for AI apps
 

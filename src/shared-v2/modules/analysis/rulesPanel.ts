@@ -24,7 +24,9 @@ export function selectedCamera(): string {
   return player?.hostname ? `${player.hostname}/${player.channel ?? '1'}` : '';
 }
 
-export const rulesOf = (camera: string): readonly Rule[] => all[camera] ?? [];
+const NO_RULES: readonly Rule[] = [];
+/** The same array until the rules change: multiViewAnalysis.ts starts to follow again with another one. */
+export const rulesOf = (camera: string): readonly Rule[] => all[camera] ?? NO_RULES;
 
 function store(camera: string, rules: Rule[]): void {
   all = { ...all, [camera]: rules };

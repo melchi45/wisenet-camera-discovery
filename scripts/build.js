@@ -220,6 +220,17 @@ function buildAnalysis(outDir) {
     });
     copyFile(path.join(runtime, 'dist', wasm), path.join(outDir, wasm));
   }
+  // Compares people (FR-10), on the processor; its model is not in the extension.
+  require('esbuild').buildSync({
+    entryPoints: [path.join(ROOT, 'src', 'shared-v2', 'modules', 'analysis', 'peopleWorker.ts')],
+    outfile: path.join(outDir, 'people.js'),
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    target: 'chrome116',
+    define: { 'import.meta.url': 'self.location.href' },
+    logLevel: 'warning',
+  });
   copyDir(modelDir, outDir);
 }
 

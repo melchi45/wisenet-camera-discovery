@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #backup_setting_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #backup_setting_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -1222,4 +1222,45 @@
   margin-right: 0.5em;
   border-radius: 50%;
   background: #ef4444;
+}
+
+/* docs/video-analysis/ FR-10: people seen. */
+.person-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+#people_list {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.person-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 132px;
+  padding: 6px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: 12px;
+}
+
+.person-card canvas {
+  height: 120px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.person-card[aria-pressed='true'] {
+  outline: 3px solid #2563eb;
+  outline-offset: -3px;
+}
+
+.person-likeness {
+  font-weight: 700;
 }

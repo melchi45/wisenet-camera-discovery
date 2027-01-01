@@ -753,6 +753,23 @@ export const en = {
   'settings.shareAnalysis.enabled': 'Let AI apps read the results of the video analysis',
   'settings.shareAnalysis.hint': 'While a video is analyzed, AI apps get counts, boxes and met rules of each camera, about once a second, as text without pictures. They go to the provider of the AI app. Met rules are kept for an hour. Turning this off deletes them.',
   'settings.shareAnalysis.notDeleted': 'The kept results could not be deleted: {message}',
+
+  // People seen on other cameras (docs/video-analysis/ FR-10)
+  'people.enable': 'Suggest the same person on other cameras',
+  'people.hint': 'Compares clothes and shape, not faces, and only suggests. The pictures and numbers of the people seen stay in the memory of this window for an hour at most and are never sent. Comparing people can need a notice, their consent or another legal ground. Its model is downloaded once from github.com (YoutuReID, Apache 2.0) when you click, or taken from a file.',
+  'people.missing': 'Not on this PC yet ({size} MB). Until then, nobody is compared.',
+  'people.open': 'People seen…',
+  'people.title': 'People seen in the last hour',
+  'people.intro': 'Choose a person to see who looks alike on the other cameras. The percentage tells how alike clothes and shape are, not how sure it is: you decide whether it is the same person.',
+  'people.camera': 'Camera:',
+  'people.allCameras': 'All cameras',
+  'people.forget': 'Forget all',
+  'people.similar': 'Alike on other cameras',
+  'people.noSimilar': 'Nobody on another camera looks alike',
+  'people.likeness': '{percent}% alike',
+  'people.none': 'Nobody yet. People are listed while the video is analyzed, when they can be seen whole and large enough.',
+  'people.noModel': 'The model for comparing people is not on this PC yet. Get it in ⚙️ Settings, under Video analysis.',
+  'people.failed': 'Comparing people failed: {reason}',
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -20,9 +20,11 @@ export interface AnalysisSettings {
   model: ModelName;
   device: Device;
   detail: Detail;
+  /** FR-10: who looks alike on other cameras. */
+  people: boolean;
 }
 
-const DEFAULTS: AnalysisSettings = { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto' };
+const DEFAULTS: AnalysisSettings = { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false };
 
 /** What doesn't fit is replaced by the default. */
 export function parseSettings(stored: string | null): AnalysisSettings {
@@ -35,6 +37,7 @@ export function parseSettings(stored: string | null): AnalysisSettings {
     model: MODEL_NAMES.includes(told?.model) ? told.model : DEFAULTS.model,
     device: DEVICES.includes(told?.device) ? told.device : DEFAULTS.device,
     detail: DETAILS.includes(told?.detail) ? told.detail : DEFAULTS.detail,
+    people: told?.people === true,
   };
 }
 

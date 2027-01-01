@@ -9,8 +9,11 @@ import { CLASS_NAMES, countByClass, type ClassName, type Detection } from './det
 import { parseSettings, SETTINGS_KEY, type AnalysisSettings } from './analysisSettings';
 import { setupAnalysisSharing, shareFound } from './analysisSharing';
 import { mountAnalysisSettings } from './engineSettings';
+import { setupPeopleDialog } from './peopleDialog';
+import { copyForPeople, notePeople, setPeople } from './peopleSeen';
+import { mountPeopleSettings } from './peopleSettings';
 import { pictureSourceOf, type PictureSource } from './pictureSource';
-import { reportRule } from './ruleReport';
+import { reportRule, timeOf } from './ruleReport';
 import { classesToFind, RuleWatch } from './rules';
 import { rulesOf, selectedCamera, setupRulesPanel, syncRulesPanel } from './rulesPanel';
 import { MAX_LOST_S, seenIn, Tracker } from './tracker';
@@ -109,30 +112,39 @@ async function takePicture(): Promise<void> {
   }
   try {
     const picture = await createImageBitmap(source);
-    if (engine !== asked) {
+    const copy = await copyForPeople(picture);
+    if (engine !== asked) { // stopped meanwhile
       picture.close();
+      copy?.close();
       return;
     }
     analyzedTime = time;
-    pending = { source, width: picture.width, height: picture.height, camera: selectedCamera(), time: time ?? performance.now() / 1000 };
+    pending = { source, width: picture.width, height: picture.height, camera: selectedCamera(), time: time ?? performance.now() / 1000, copy };
     asked.analyze(picture, pending.camera, classesToFind(settings.classes, rulesOf(pending.camera)), settings.minConfidence);
   } catch {
     next(IDLE_MS); // the source went away or has no picture yet
   }
 }
 
-let pending: { source: PictureSource; width: number; height: number; camera: string; time: number } | null = null;
+let pending: { source: PictureSource; width: number; height: number; camera: string; time: number; copy: ImageBitmap | null } | null = null;
+
+function dropPending(): void {
+  pending?.copy?.close();
+  pending = null;
+}
 
 /** A jump in the video (seek, reconnect) starts again: nobody walked that far. */
 const MAX_GAP_S = 5;
 
 /** Returns what is seen. */
-function followRules(camera: string, time: number, detections: readonly Detection[], weak: readonly Detection[]): Detection[] {
+function followRules({ camera, time, copy }: NonNullable<typeof pending>, detections: readonly Detection[], weak: readonly Detection[]): Detection[] {
   if (watch === null || watch.camera !== camera || time < watch.time || time - watch.time > MAX_GAP_S) {
     watch = { camera, tracker: new Tracker(), rules: new RuleWatch(rulesOf(camera)), time };
   }
   watch.time = time;
   const tracks = watch.tracker.update(detections, time, MAX_LOST_S, weak);
+  const player = state.getSelectedPlayer() as any;
+  notePeople(copy, tracks, { camera, name: camera.replace(/\/1$/, ''), at: timeOf(player) });
   watch.rules.update(tracks, time, settings.classes).forEach(reportRule);
   return seenIn(tracks);
 }
@@ -140,13 +152,15 @@ function followRules(camera: string, time: number, detections: readonly Detectio
 function onDetections(found: Detection[], weak: Detection[]): void {
   // The player can have stopped, or changed, while the model ran.
   if (pending !== null && pending.source === currentSource() && pending.camera === selectedCamera() && !isFisheye()) {
-    const detections = followRules(pending.camera, pending.time, found, weak);
-    last = { ...pending, detections };
+    const detections = followRules(pending, found, weak);
+    pending.copy = null; // closed
+    const { source, width, height } = pending;
+    last = { source, width, height, detections };
     answerTimes = [...answerTimes, performance.now()].slice(-10);
     const player = state.getSelectedPlayer() as any;
     shareFound(String(player?.hostname ?? ''), Number(player?.channel) || 1, detections);
   } else forgetPicture();
-  pending = null;
+  dropPending();
   renderBoxes();
   renderState();
 }
@@ -157,7 +171,7 @@ function start(): void {
   const started = engine = startEngine(settings, {
     onReady() {
       isReady = true;
-      pending = null;
+      dropPending();
       analyzedTime = null;
       next(0);
       renderState();
@@ -176,7 +190,7 @@ function stop(reason = ''): void {
   engine?.stop();
   engine = null;
   window.clearTimeout(timer);
-  pending = null;
+  dropPending();
   failure = reason;
   byId('analysis_enabled').checked = false;
   forgetPicture();
@@ -192,7 +206,13 @@ function changeEngine(change: Partial<AnalysisSettings>): void {
   start();
 }
 
-export const mountEngineSettings = (containerId: string): void => mountAnalysisSettings(containerId, () => settings, changeEngine);
+export function mountEngineSettings(containerId: string): void {
+  mountAnalysisSettings(containerId, () => settings, changeEngine);
+  mountPeopleSettings('settings_analysis', () => settings.people, (people) => {
+    changeSettings({ people });
+    setPeople(people);
+  });
+}
 
 function changeSettings(change: Partial<AnalysisSettings>): void {
   settings = { ...settings, ...change };
@@ -220,6 +240,8 @@ export function setupVideoAnalysis(): void {
   settings = parseSettings(stored);
   byId('analysis_control').hidden = false;
   setupAnalysisSharing();
+  setupPeopleDialog();
+  setPeople(settings.people);
   byId('analysis_enabled').addEventListener('change', function (this: HTMLInputElement) { if (this.checked) start(); else stop(); });
   const boxes = byId('analysis_boxes');
   boxes.checked = settings.boxes;

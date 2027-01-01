@@ -8,6 +8,7 @@ import { BoxOverlay } from './analysisOverlay';
 import { engineText, startEngine, type AnalysisEngine } from './analysisEngine';
 import { shareFound } from './analysisSharing';
 import type { Detection } from './detections';
+import { copyForPeople, notePeople } from './peopleSeen';
 import { pictureSourceOf, type PictureSource } from './pictureSource';
 import { recordRule } from './ruleReport';
 import { classesToFind, RuleWatch, type Rule } from './rules';
@@ -42,8 +43,13 @@ let timer = 0;
 let isReady = false;
 let failure = '';
 const watched = new Map<AnalyzedTile, Watched>();
-let pending: { tile: AnalyzedTile; source: PictureSource; width: number; height: number; time: number; period: number } | null = null;
+let pending: { tile: AnalyzedTile; source: PictureSource; width: number; height: number; time: number; period: number; copy: ImageBitmap | null } | null = null;
 let answerTimes: number[] = [];
+
+function dropPending(): void {
+  pending?.copy?.close();
+  pending = null;
+}
 /** The last met rule. */
 let lastEvent = '';
 
@@ -106,12 +112,14 @@ async function takePicture(): Promise<void> {
   watched.set(tile, known);
   try {
     const picture = await createImageBitmap(source);
+    const copy = await copyForPeople(picture);
     if (engine !== asked) {
       picture.close();
+      copy?.close();
       return;
     }
     known.time = source instanceof HTMLVideoElement ? source.currentTime : null;
-    pending = { tile, source, width: picture.width, height: picture.height, time: known.time ?? now / 1000, period };
+    pending = { tile, source, width: picture.width, height: picture.height, time: known.time ?? now / 1000, period, copy };
     const { classes, minConfidence } = currentSettings();
     asked.analyze(picture, cameraOf(tile), classesToFind(classes, rulesOf(cameraOf(tile))), minConfidence, tilesOf().length);
   } catch {
@@ -120,7 +128,7 @@ async function takePicture(): Promise<void> {
 }
 
 /** `period`: seconds since the camera's last turn, which grows with the number of cameras. */
-function follow(tile: AnalyzedTile, known: Watched, time: number, period: number, weak: readonly Detection[]): void {
+function follow(tile: AnalyzedTile, known: Watched, time: number, period: number, weak: readonly Detection[], copy: ImageBitmap | null): void {
   const rules = rulesOf(cameraOf(tile));
   const bridged = Math.max(MAX_LOST_S, period * BRIDGED_TURNS);
   if (known.follow === null || known.follow.rules !== rules || time < known.follow.time || time - known.follow.time > bridged) {
@@ -130,6 +138,7 @@ function follow(tile: AnalyzedTile, known: Watched, time: number, period: number
   known.follow.time = time;
   const tracks = tracker.update(known.detections, time, bridged, weak);
   known.detections = seenIn(tracks);
+  notePeople(copy, tracks, { camera: cameraOf(tile), name: tile.name, at: new Date() });
   for (const event of watch.update(tracks, time, currentSettings().classes)) {
     recordRule(event, tile.host, new Date());
     noteTileRule(tile);
@@ -141,16 +150,17 @@ function onDetections(found: Detection[], weak: Detection[]): void {
   const known = pending === null ? undefined : watched.get(pending.tile);
   // The camera can have stopped, or left the page, while the model ran.
   if (pending !== null && known !== undefined && known.source === pending.source && pictureSourceOf(pending.tile.player) === pending.source) {
-    const { tile, source, width, height, time, period } = pending;
+    const { tile, source, width, height, time, period, copy } = pending;
+    pending.copy = null; // closed by follow()
     known.detections = found;
     answerTimes = [...answerTimes, performance.now()].slice(-10);
-    follow(tile, known, time, period, weak);
+    follow(tile, known, time, period, weak, copy);
     const { detections } = known;
     shareFound(tile.host, 1, detections);
     if (currentSettings().boxes) known.overlay.draw(source, width, height, detections, rulesOf(cameraOf(tile)));
     else known.overlay.remove();
   }
-  pending = null;
+  dropPending();
   render();
 }
 
@@ -163,7 +173,7 @@ function start(): void {
   const started = engine = startEngine(currentSettings(), {
     onReady() {
       isReady = true;
-      pending = null;
+      dropPending();
       next(0);
       render();
     },
@@ -181,7 +191,7 @@ function stop(reason = ''): void {
   engine?.stop();
   engine = null;
   window.clearTimeout(timer);
-  pending = null;
+  dropPending();
   failure = reason;
   byId('multi_view_analyze').checked = false;
   [...watched.keys()].forEach(forget);

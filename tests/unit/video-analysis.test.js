@@ -77,9 +77,9 @@ test('VA-1: only wanted classes above the confidence, one box per object', () =>
 
 test('VA-2: settings and pace', () => {
   const defaults = parseSettings(null);
-  assert.deepStrictEqual(defaults, { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto' });
+  assert.deepStrictEqual(defaults, { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false });
   for (const damaged of ['{', '5', '[]', '{"classes":"person","minConfidence":2,"boxes":"no"}']) assert.deepStrictEqual(parseSettings(damaged), defaults, damaged);
-  assert.deepStrictEqual(parseSettings('{"classes":["dog","tiger"],"minConfidence":0.7,"boxes":false}'), { classes: ['dog'], minConfidence: 0.7, boxes: false, model: 'nano', device: 'auto', detail: 'auto' });
+  assert.deepStrictEqual(parseSettings('{"classes":["dog","tiger"],"minConfidence":0.7,"boxes":false}'), { classes: ['dog'], minConfidence: 0.7, boxes: false, model: 'nano', device: 'auto', detail: 'auto', people: false });
   assert.deepStrictEqual(parseSettings('{"classes":[]}').classes, []);
   assert.strictEqual(waitAfter(50), 150); // 5 a second
   assert.strictEqual(waitAfter(400), 400); // half of the time
@@ -254,4 +254,55 @@ test('VA-14: a weak box goes on with a known object, and begins none', () => {
   two.update([at(0.5), at(0.56)], 0.2);
   assert.strictEqual(seenIn(two.update([at(0.5)], 0.4, 3, [at(0.505, 0.35)])).length, 1);
   assert.strictEqual(seenIn(two.update([at(0.5)], 0.6, 3, [at(0.56, 0.35)])).length, 2); // half behind another
+});
+
+test('VA-15: who can be compared, and who looks alike on another camera', () => {
+  const { People, comparable, KEPT_MS } = load('people.ts');
+  const track = (x, y, width, height, more = {}) => ({ id: 0, isSeen: true, isSure: true, detection: { className: 'person', confidence: 0.9, x, y, width, height }, ...more });
+  const good = track(0.2, 0.2, 0.05, 0.3);
+  const left = [good,
+    track(0.4, 0.2, 0.05, 0.05), // 54 pixels high
+    track(0, 0.2, 0.05, 0.3), track(0.6, 0.71, 0.05, 0.29), // cut by the border
+    track(0.7, 0.2, 0.3, 0.3), // wider than high
+    track(0.5, 0.2, 0.05, 0.3, { isSeen: false }), track(0.5, 0.6, 0.05, 0.3, { isSure: false })];
+  assert.deepStrictEqual(comparable(left, 1920, 1080), [good]);
+  const behind = track(0.22, 0.25, 0.05, 0.3);
+  assert.deepStrictEqual(comparable([good, behind], 1920, 1080), []);
+  assert.deepStrictEqual(comparable([good, { ...behind, detection: { ...behind.detection, className: 'car' } }], 1920, 1080), [good]);
+
+  const people = new People();
+  const at = new Date(0);
+  const add = (who, camera, vector, now = 0, area = 1) => people.add(who, { camera, name: camera, at }, Float32Array.from(vector), `picture ${area}`, area, now);
+  const [red, redToo, blue, sameCamera] = [track(0, 0, 0.1, 0.3), track(0, 0, 0.1, 0.3), track(0, 0, 0.1, 0.3), track(0, 0, 0.1, 0.3)];
+  add(red, 'a/1', [1, 0, 0]);
+  add(redToo, 'b/1', [0.8, 0.6, 0]);
+  add(blue, 'b/1', [0, 0, 1]);
+  add(sameCamera, 'a/1', [1, 0, 0]);
+  const similar = people.similar(1);
+  assert.deepStrictEqual(similar.map(({ seen }) => seen.id), [2]); // not on its own camera, and not who is different
+  near(similar[0].likeness, 0.8);
+  // More pictures of one person count together, and the largest is shown.
+  add(redToo, 'b/1', [0.8, -0.6, 0], 0, 5);
+  near(people.similar(1)[0].likeness, 1);
+  const [known] = people.list().filter(({ id }) => id === 2);
+  assert.deepStrictEqual([known.pictures, known.picture], [2, 'picture 5']);
+
+  // Whose picture is next: who has the fewest; not one just asked for; five are enough.
+  const fresh = track(0, 0, 0.1, 0.2);
+  assert.strictEqual(people.next([red, redToo, fresh], 0), fresh);
+  people.ask(fresh, 0);
+  assert.strictEqual(people.next([red, redToo, fresh], 500), red);
+  assert.strictEqual(people.next([fresh], 1000), fresh);
+  for (let i = 0; i < 4; i++) add(red, 'a/1', [1, 0, 0]);
+  assert.strictEqual(people.next([red], 9e9), null);
+
+  // An hour after someone was last seen nothing is left.
+  people.stay([red], new Date(5000), 5000);
+  people.forgetOld(KEPT_MS);
+  assert.deepStrictEqual(people.list().map(({ id, last }) => [id, last.getTime()]), [[1, 5000]]);
+  people.forgetOld(KEPT_MS + 5000);
+  assert.deepStrictEqual(people.list(), []);
+  add(red, 'a/1', [1, 0, 0]);
+  people.forgetAll();
+  assert.strictEqual(people.list().length, 0);
 });

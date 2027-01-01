@@ -217,6 +217,7 @@
 | 2.100 | 2027-01-01 | Youngho Kim | SRS.md v3.72 (FR-2.26): `modules/settingsBackup.ts` (DOM-free: the file, which entry belongs to a device, the differences) and `settingsBackupDialog.ts`. A difference has the `SettingChange` of `timeSetting.ts` or `videoSetting.ts`, or null. The dialog keeps the last answers of each device, also those after a change, so that another comparison and *Save to file* use the new settings. `settingsDialog.ts` has `onRender`. |
 | 2.101 | 2027-01-01 | Youngho Kim | SRS.md v3.73: `modules/analysis/engineSettings.ts`, mounted by `debugPanels.ts`; see [`docs/video-analysis/DESIGN.md`](../video-analysis/DESIGN.md). |
 | 2.102 | 2027-01-01 | Youngho Kim | SRS.md v3.74: `modules/analysis/analysisSharing.ts` sends what the two analyses find, at most once a second for each camera; the setting is a third row of `checkSharingSettings.ts`. |
+| 2.103 | 2027-01-01 | Youngho Kim | SRS.md v3.75: `#people_modal` (`modules/analysis/peopleDialog.ts`) stands after `#multi_view_modal`, as it opens over it. |
 
 ## `src/shared-v2/` module structure
 
