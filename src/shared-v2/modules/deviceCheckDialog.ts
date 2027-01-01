@@ -20,6 +20,7 @@ import { deviceUrl } from './settingsDialog';
 import { openSettingsBackup, setupSettingsBackup, type BackupTarget } from './settingsBackupDialog';
 import { shrinkPicture } from './snapshot';
 import { openCompatCheck, setupCompatCheck, type CompatTarget } from './compatCheckDialog';
+import { openStandardSettings, setupStandardSettings } from './standardSettingsDialog';
 import { openStorageCalc, setupStorageCalc } from './storageCalcDialog';
 import { openTimeSetting, setupTimeSetting, type TimeTarget } from './timeSettingDialog';
 import { openVideoSetting, setupVideoSetting, type VideoTarget } from './videoSettingDialog';
@@ -215,6 +216,7 @@ function renderControls(): void {
   button('device_check_time').disabled = run !== null || timeTargets().length === 0;
   button('device_check_video').disabled = run !== null || videoTargets().length === 0;
   button('device_check_backup').disabled = run !== null || backupTargets().length === 0;
+  button('device_check_standard').disabled = run !== null || backupTargets().length === 0;
   button('device_check_storage').disabled = run !== null;
   button('device_check_compat').disabled = run !== null || compatTargets().length !== 1;
   button('device_check_stop').disabled = run === null;
@@ -472,6 +474,8 @@ export function setupDeviceCheck(listed: () => CheckTarget[]): void {
     entry.result = { ...entry.result, readings: { ...entry.result.readings, clock: { state: 'ok', value } } };
     renderEntry(entry);
   });
+  setupStandardSettings();
+  button('device_check_standard').addEventListener('click', () => void openStandardSettings(backupTargets()));
   setupStorageCalc();
   setupCompatCheck();
   button('device_check_compat').addEventListener('click', () => void openCompatCheck(compatTargets()[0]));

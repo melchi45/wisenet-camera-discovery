@@ -810,4 +810,15 @@ export const vi: Record<MessageKey, string> = {
   'compat.summary': '{model}: {ok} trên {total} hoạt động.',
   'compat.optional': 'Không có ở mọi model',
   'compat.stopped': 'Thiết bị không còn chấp nhận đăng nhập. Phần còn lại chưa được hỏi.',
+
+  'standard.button': 'Tiêu chuẩn…',
+  'standard.buttonTitle': 'Cho biết thiết bị đã chọn và đã chấp nhận đăng nhập nào khác với tiêu chuẩn của bạn, rồi chỉnh lại. Bạn xem thay đổi trước.',
+  'standard.title': 'Cài đặt tiêu chuẩn',
+  'standard.hint': 'Một tiêu chuẩn cho mọi camera, lưu trong trình duyệt này. Ô trống không được so sánh. Chỉ thay đổi những gì khác, từng thiết bị một; video và bản ghi có thể dừng trong chốc lát.',
+  'standard.from': 'Lấy từ một thiết bị…',
+  'standard.name': 'Tên hồ sơ',
+  'standard.column': 'Tiêu chuẩn',
+  'standard.empty': 'Nhập máy chủ NTP hoặc hồ sơ kèm tên, hoặc lấy từ một thiết bị.',
+  'standard.invalidProfile': 'Hồ sơ {n}: nhập tên và ít nhất một giá trị, độ phân giải như 1920x1080, tối đa 120 khung hình mỗi giây và bitrate tối đa 100000 kbps.',
+  'standard.differ': '{count} trên {total} thiết bị khác biệt',
 };

@@ -810,4 +810,15 @@ export const fr: Record<MessageKey, string> = {
   'compat.summary': '{model} : {ok} sur {total} fonctionnent.',
   'compat.optional': 'Pas sur tous les modèles',
   'compat.stopped': 'L’appareil n’accepte plus la connexion. Le reste n’a pas été demandé.',
+
+  'standard.button': 'Standard…',
+  'standard.buttonTitle': 'Montre quels appareils choisis ayant accepté la connexion diffèrent de votre standard, et les corrige. Vous voyez d’abord les changements.',
+  'standard.title': 'Réglages standard',
+  'standard.hint': 'Un seul standard pour toutes les caméras, conservé dans ce navigateur. Les champs vides ne sont pas comparés. Seul ce qui diffère est modifié, un appareil après l’autre ; la vidéo et les enregistrements peuvent s’arrêter un instant.',
+  'standard.from': 'Reprendre d’un appareil…',
+  'standard.name': 'Nom du profil',
+  'standard.column': 'Standard',
+  'standard.empty': 'Saisissez des serveurs NTP ou un profil avec son nom, ou reprenez-les d’un appareil.',
+  'standard.invalidProfile': 'Profil {n} : saisissez un nom et au moins une valeur, une résolution comme 1920x1080, jusqu’à 120 images par seconde et un débit jusqu’à 100000 kbps.',
+  'standard.differ': '{count} appareils sur {total} diffèrent',
 };

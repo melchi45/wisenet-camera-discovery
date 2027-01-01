@@ -810,4 +810,15 @@ export const tr: Record<MessageKey, string> = {
   'compat.summary': '{model}: {total} taneden {ok} tanesi çalışıyor.',
   'compat.optional': 'Her modelde yok',
   'compat.stopped': 'Cihaz artık oturumu kabul etmiyor. Gerisi sorulmadı.',
+
+  'standard.button': 'Standart…',
+  'standard.buttonTitle': 'Oturumu kabul eden seçili cihazlardan hangilerinin standardınızdan farklı olduğunu gösterir ve onları düzeltir. Değişiklikleri önce görürsünüz.',
+  'standard.title': 'Standart ayarlar',
+  'standard.hint': 'Tüm kameralar için tek standart, bu tarayıcıda saklanır. Boş alanlar karşılaştırılmaz. Yalnızca farklı olan, cihaz cihaz değiştirilir; video ve kayıtlar kısa süre durabilir.',
+  'standard.from': 'Bir cihazdan al…',
+  'standard.name': 'Profil adı',
+  'standard.column': 'Standart',
+  'standard.empty': 'NTP sunucularını veya adıyla bir profil yazın ya da bir cihazdan alın.',
+  'standard.invalidProfile': 'Profil {n}: bir ad ve en az bir değer yazın; 1920x1080 gibi bir çözünürlük, saniyede en çok 120 kare ve en çok 100000 kbps bit hızı.',
+  'standard.differ': '{total} cihazdan {count} tanesi farklı',
 };

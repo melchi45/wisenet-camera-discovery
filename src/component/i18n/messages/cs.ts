@@ -810,4 +810,15 @@ export const cs: Record<MessageKey, string> = {
   'compat.summary': '{model}: funguje {ok} z {total}.',
   'compat.optional': 'Není u každého modelu',
   'compat.stopped': 'Zařízení už přihlášení nepřijímá. Na zbytek se neptalo.',
+
+  'standard.button': 'Standard…',
+  'standard.buttonTitle': 'Ukáže, která z vybraných zařízení s přijatým přihlášením se liší od vašeho standardu, a srovná je. Změny uvidíte předem.',
+  'standard.title': 'Standardní nastavení',
+  'standard.hint': 'Jeden standard pro všechny kamery, uložený v tomto prohlížeči. Prázdná pole se neporovnávají. Mění se jen to, co se liší, jedno zařízení po druhém; video a záznamy se mohou na chvíli zastavit.',
+  'standard.from': 'Převzít ze zařízení…',
+  'standard.name': 'Název profilu',
+  'standard.column': 'Standard',
+  'standard.empty': 'Zadejte servery NTP nebo profil s názvem, nebo je převezměte ze zařízení.',
+  'standard.invalidProfile': 'Profil {n}: zadejte název a alespoň jednu hodnotu, rozlišení jako 1920x1080, nejvýše 120 snímků za sekundu a tok do 100000 kbps.',
+  'standard.differ': 'Liší se {count} z {total} zařízení',
 };

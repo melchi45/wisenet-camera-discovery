@@ -810,4 +810,15 @@ export const zhCN: Record<MessageKey, string> = {
   'compat.summary': '{model}：{total} 项中 {ok} 项可用。',
   'compat.optional': '并非所有型号都有',
   'compat.stopped': '设备不再接受登录。其余内容未询问。',
+
+  'standard.button': '标准…',
+  'standard.buttonTitle': '显示已登录成功的所选设备中哪些与您的标准不同，并将其改正。会先显示更改内容。',
+  'standard.title': '标准设置',
+  'standard.hint': '所有摄像机共用一个标准，保存在此浏览器中。空白字段不作比较。只更改不同之处，逐台进行；视频和录像可能会短暂停止。',
+  'standard.from': '从设备获取…',
+  'standard.name': '配置文件名称',
+  'standard.column': '标准',
+  'standard.empty': '请输入 NTP 服务器或带名称的配置文件，或从设备获取。',
+  'standard.invalidProfile': '配置文件 {n}：请输入名称和至少一个值，分辨率如 1920x1080，每秒最多 120 帧，码率最高 100000 kbps。',
+  'standard.differ': '{total} 台设备中有 {count} 台不同',
 };

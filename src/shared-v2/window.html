@@ -1042,6 +1042,7 @@
           <button type="button" id="device_check_time" title="Sets the NTP servers or the time of the selected devices that accepted the login. You see the changes first." data-i18n="time.button" data-i18n-title="time.buttonTitle">Set time…</button>
           <button type="button" id="device_check_video" title="Changes codec, resolution, frame rate or bitrate of a video profile on the selected cameras that accepted the login. You see the changes first." data-i18n="video.button" data-i18n-title="video.buttonTitle">Video settings…</button>
           <button type="button" id="device_check_backup" title="Saves the NTP servers and video profiles of the selected devices that accepted the login to a file, or sets them back from one." data-i18n="backup.button" data-i18n-title="backup.buttonTitle">Back up…</button>
+          <button type="button" id="device_check_standard" title="Shows which of the selected devices that accepted the login differ from your standard, and sets those right. You see the changes first." data-i18n="standard.button" data-i18n-title="standard.buttonTitle">Standard…</button>
           <button type="button" id="device_check_storage" title="How much disk the recordings of the selected cameras need, or how many days fit on a disk" data-i18n="storage.button" data-i18n-title="storage.buttonTitle">Storage…</button>
           <button type="button" id="device_check_compat" title="Asks one selected device that accepted the login for everything that this program reads, and tells what works" data-i18n="compat.button" data-i18n-title="compat.buttonTitle">Compatibility…</button>
           <button type="button" id="device_check_stop" data-i18n="player.stop">Stop</button>
@@ -1196,6 +1197,39 @@
             <button type="button" id="backup_setting_stop" data-i18n="player.stop">Stop</button>
           </div>
           <div id="backup_setting_message" class="dialog-message" role="status"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FR-2.29: standard settings (modules/standardSettingsDialog.ts), above "Check devices". -->
+    <div id="standard_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="standard_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="standard_title" data-i18n="standard.title">Standard settings</h2>
+        <p data-i18n="standard.hint">One standard for all cameras, kept in this browser. Empty fields are not compared. Only what differs is changed, one device after the other; video and recordings can stop for a moment.</p>
+        <form id="standard_form" autocomplete="off">
+          <div class="event-history-toolbar">
+            <label><span data-i18n="time.ntp">NTP servers</span> <input type="text" id="standard_servers" maxlength="1300" placeholder="pool.ntp.org"></label>
+            <select id="standard_from" aria-label="Take from a device…" data-i18n-aria-label="standard.from"><option value="" data-i18n="standard.from">Take from a device…</option></select>
+          </div>
+          <div class="event-history-scroll">
+            <table id="standard_profiles" class="dialog-table">
+              <thead><tr><th data-i18n="standard.name">Profile name</th><th data-i18n="video.codec">Codec</th><th data-i18n="video.resolution">Resolution</th><th data-i18n="video.frameRate">Frames per second</th><th data-i18n="video.bitrate">Bitrate (kbps)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="event-history-scroll">
+            <table id="standard_table" class="dialog-table">
+              <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="backup.setting">Setting</th><th data-i18n="time.now">Now</th><th data-i18n="standard.column">Standard</th><th data-i18n="check.result">Result</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="event-history-toolbar">
+            <label><input type="checkbox" id="standard_confirm"> <span data-i18n="time.confirm">I checked the devices and the new setting</span></label>
+            <button type="submit" id="standard_apply">Change devices</button>
+            <button type="button" id="standard_stop" data-i18n="player.stop">Stop</button>
+          </div>
+          <div id="standard_message" class="dialog-message" role="status"></div>
         </form>
       </div>
     </div>

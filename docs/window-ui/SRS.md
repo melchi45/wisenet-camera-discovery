@@ -221,6 +221,7 @@
 | 3.77 | 2027-01-01 | Youngho Kim | Added FR-12.17: tells that there is a new version (ROADMAP F56, step 1). |
 | 3.78 | 2027-01-01 | Youngho Kim | Added FR-2.27: storage calculator (ROADMAP F47). |
 | 3.79 | 2027-01-01 | Youngho Kim | Added FR-2.28: compatibility check (ROADMAP F43). |
+| 3.80 | 2027-01-01 | Youngho Kim | Added FR-2.29: standard settings (ROADMAP F44). |
 
 ## Conventions
 
@@ -519,6 +520,10 @@
   - After a refused login (401, 490) the other channels of that camera are left out.
   - The dialog says that the video of the profile stops for a moment and recordings can have a gap.
   - **Not checked with a real camera.** Not here: adding or removing profiles, bitrate control, GOP length, WiseStream, and which profile is recorded.
+- **FR-2.29** (v3.80, extension only): **Standard settings** (`#device_check_standard` in "Check devices"). One standard for all cameras: NTP servers, and up to 4 video profiles by name with codec, resolution, frame rate and bitrate. An empty field is not compared. It can be typed or taken
+  from one of the selected devices (its first channel, H.264 and H.265 profiles), and is kept in `localStorage` `wisenet-standard-settings`, without accounts or addresses of cameras.
+  The table shows what differs on the selected devices that accepted the login, a profile on every channel that has it; capital letters in its name don't count. A device without the profile is told and left alone. After the confirmation of FR-2.24, which every edit takes away, only what
+  differs is sent, one device after the other; with a new codec also the other values of the standard. Recorders: only the NTP servers.
 - **FR-2.28** (v3.79, extension only): **Compatibility check** (`#device_check_compat` in "Check devices", with one selected device that accepted the login). Asks the device for what this program reads, one request after the other and each as it is asked elsewhere: model and firmware, clock,
   storage, recording setup, video profiles, snapshot, event status, list of functions (`attributes.cgi`), fisheye lens. Only `view` and `check` requests. Each is told as OK, in part (with the missing fields), in an unknown form, failed or no answer; the fisheye lens counts only where there is one.
   After a refused login (401, 490), or no answer to the first, nothing more is asked.

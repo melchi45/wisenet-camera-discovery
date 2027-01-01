@@ -810,4 +810,15 @@ export const es: Record<MessageKey, string> = {
   'compat.summary': '{model}: funcionan {ok} de {total}.',
   'compat.optional': 'No en todos los modelos',
   'compat.stopped': 'El dispositivo ya no acepta el inicio de sesión. No se preguntó el resto.',
+
+  'standard.button': 'Estándar…',
+  'standard.buttonTitle': 'Muestra cuáles de los dispositivos seleccionados que aceptaron el inicio de sesión difieren de su estándar y los corrige. Verá los cambios antes.',
+  'standard.title': 'Ajustes estándar',
+  'standard.hint': 'Un estándar para todas las cámaras, guardado en este navegador. Los campos vacíos no se comparan. Solo se cambia lo que difiere, un dispositivo tras otro; el vídeo y las grabaciones pueden detenerse un momento.',
+  'standard.from': 'Tomar de un dispositivo…',
+  'standard.name': 'Nombre del perfil',
+  'standard.column': 'Estándar',
+  'standard.empty': 'Escriba servidores NTP o un perfil con su nombre, o tómelos de un dispositivo.',
+  'standard.invalidProfile': 'Perfil {n}: escriba un nombre y al menos un valor, una resolución como 1920x1080, hasta 120 fotogramas por segundo y una tasa de hasta 100000 kbps.',
+  'standard.differ': 'Difieren {count} de {total} dispositivos',
 };

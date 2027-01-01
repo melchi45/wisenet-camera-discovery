@@ -812,4 +812,15 @@ export const ko: Record<MessageKey, string> = {
   'compat.summary': '{model}: {total}개 중 {ok}개가 됩니다.',
   'compat.optional': '일부 모델에만 있음',
   'compat.stopped': '장치가 더 이상 로그인을 받아들이지 않습니다. 나머지는 묻지 않았습니다.',
+
+  'standard.button': '표준…',
+  'standard.buttonTitle': '로그인에 성공한 선택 장치 중 표준과 다른 장치를 보여 주고 표준에 맞춥니다. 바뀔 내용을 먼저 보여 줍니다.',
+  'standard.title': '표준 설정',
+  'standard.hint': '모든 카메라에 쓰는 표준 하나를 이 브라우저에 보관합니다. 빈 칸은 비교하지 않습니다. 다른 것만 한 대씩 차례로 바꾸며, 영상과 녹화가 잠시 멈출 수 있습니다.',
+  'standard.from': '장치에서 가져오기…',
+  'standard.name': '프로파일 이름',
+  'standard.column': '표준',
+  'standard.empty': 'NTP 서버나 이름이 있는 프로파일을 입력하거나, 장치에서 가져오세요.',
+  'standard.invalidProfile': '프로파일 {n}: 이름과 값을 하나 이상 입력하세요. 해상도는 1920x1080 형식, 초당 120프레임까지, 비트레이트는 100000 kbps까지입니다.',
+  'standard.differ': '{total}대 중 {count}대가 다름',
 };

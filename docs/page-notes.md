@@ -211,7 +211,7 @@ A refused account must never be tried again: the camera locks after some attempt
 
 ## Changing settings of devices
 
-Every change of a device's setting goes through `settingsChange.ts` and `settingsDialog.ts`, as in `videoSettingDialog.ts` (SRS FR-2.24 to FR-2.26): the present and the new setting of each device, a tick
+Every change of a device's setting goes through `settingsChange.ts` and `settingsDialog.ts`, as in `videoSettingDialog.ts` (SRS FR-2.24 to FR-2.26, FR-2.29): the present and the new setting of each device, a tick
 that any edit takes away, one request per device, one device after the other, and a look at the result. Test with a stand-in only; never change a real device.
 
 ## Fisheye dewarp

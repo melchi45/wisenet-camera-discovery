@@ -222,6 +222,7 @@
 | 2.105 | 2027-01-01 | Youngho Kim | SRS.md v3.77 (FR-12.17): `modules/updateCheck.ts` (DOM-free: versions, the answer of GitHub, when to ask) and `modules/updateNotice.ts` (button, dialog, settings). |
 | 2.106 | 2027-01-01 | Youngho Kim | SRS.md v3.78 (FR-2.27): `modules/storageCalc.ts` (DOM-free) and `modules/storageCalcDialog.ts`; profiles are read with `readSetting()` of `settingsChange.ts`. |
 | 2.107 | 2027-01-01 | Youngho Kim | SRS.md v3.79 (FR-2.28): `modules/compatCheck.ts` (DOM-free: the requests, what counts as read, the shape of an answer) and `modules/compatCheckDialog.ts`. A new request to a device that this program reads belongs into `CHECKS`. |
+| 2.108 | 2027-01-01 | Youngho Kim | SRS.md v3.80 (FR-2.29): `modules/standardSettings.ts` (DOM-free) and `modules/standardSettingsDialog.ts`, on `setupSettingsDialog()`, with the `Difference` of `settingsBackup.ts`. |
 
 ## `src/shared-v2/` module structure
 

@@ -810,4 +810,15 @@ export const ja: Record<MessageKey, string> = {
   'compat.summary': '{model}: {total} 項目中 {ok} 項目が動作します。',
   'compat.optional': '一部のモデルのみ',
   'compat.stopped': 'デバイスがログインを受け付けなくなりました。残りは問い合わせていません。',
+
+  'standard.button': '標準…',
+  'standard.buttonTitle': 'ログインできた選択デバイスのうち、標準と異なるものを表示し、標準に合わせます。変更内容は先に表示します。',
+  'standard.title': '標準設定',
+  'standard.hint': 'すべてのカメラに共通の標準で、このブラウザーに保存します。空欄は比較しません。異なる項目だけを 1 台ずつ変更します。映像と録画が一時的に止まることがあります。',
+  'standard.from': 'デバイスから取り込む…',
+  'standard.name': 'プロファイル名',
+  'standard.column': '標準',
+  'standard.empty': 'NTP サーバー、または名前付きのプロファイルを入力するか、デバイスから取り込んでください。',
+  'standard.invalidProfile': 'プロファイル {n}: 名前と 1 つ以上の値を入力してください。解像度は 1920x1080 の形式、毎秒 120 フレームまで、ビットレートは 100000 kbps までです。',
+  'standard.differ': '{total} 台中 {count} 台が異なります',
 };

@@ -616,3 +616,72 @@ test('TC-147: compatibility check', async ({ page }) => {
   await expect(page.locator('#compat_modal')).toBeHidden();
   await expect(page.locator('#device_check_modal')).toBeVisible();
 });
+
+test('TC-148: standard settings', async ({ page }) => {
+  await openAsExtension(page);
+  await page.locator('#discovery_check').click();
+  await row(page, '10.0.0.1').locator('input').check();
+  await row(page, '10.0.0.2').locator('input').check();
+  await page.locator('#device_check_password').fill('second');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.2').locator('td').nth(3)).toHaveText('OK');
+  await expect(page.locator('#device_check_standard')).toBeDisabled();
+  await page.locator('#device_check_all').check();
+  const open = page.locator('#device_check_standard');
+  await open.click();
+
+  const lines = page.locator('#standard_table tbody tr');
+  const message = page.locator('#standard_message');
+  const confirm = page.locator('#standard_confirm');
+  const apply = page.locator('#standard_apply');
+  const changes = () => page.evaluate(() => (window as any).hostRequests.map(({ url }: { url: string }) => url).filter((url: string) => /action=(set|update)/.test(url)).map((url: string) => new URL(url).hostname + new URL(url).search));
+  await expect(message).toHaveText('Type NTP servers or a profile with its name, or take them from a device.');
+  await expect(confirm).toBeDisabled();
+
+  // From a device: that one has no difference, the other has no such profile.
+  await page.locator('#standard_from').selectOption({ label: '<img src=x>GATE (10.0.0.1)' });
+  await expect(page.locator('#standard_servers')).toHaveValue('old.example');
+  await expect(page.locator('#standard_0_name')).toHaveValue('<b>MJPEG');
+  await expect(page.locator('#standard_1_name')).toHaveValue('H.264');
+  await expect(lines).toHaveCount(3);
+  await expect(lines.nth(0).locator('td').nth(3)).toHaveText('No difference');
+  await expect(lines.nth(1).locator('td')).toHaveText(['CAM-2', '10.0.0.2', 'Profile <b>MJPEG', '', 'H264 · 1920x1080 · 30 fps · 4096 kbps', 'No such profile']);
+  await expect(message).toHaveText('Read: 2 of 2 devices · 1 of 2 devices differ');
+  await expect(confirm).toBeDisabled();
+
+  // Another standard.
+  for (const field of ['name', 'Resolution', 'FrameRate', 'Bitrate']) await page.locator(`#standard_0_${field}`).fill('');
+  await page.locator('#standard_0_EncodingType').selectOption('');
+  await page.locator('#standard_servers').fill('time.example');
+  for (const field of ['Resolution', 'FrameRate', 'Bitrate']) await page.locator(`#standard_1_${field}`).fill('');
+  await page.locator('#standard_1_EncodingType').selectOption('');
+  await expect(message).toContainText('Profile 2: enter a name and at least one value');
+  await expect(confirm).toBeDisabled();
+  await page.locator('#standard_1_FrameRate').fill('10');
+  await expect(lines).toHaveCount(5); // the time and two channels; the time and a missing profile
+  await expect(apply).toHaveText('Change devices: 2');
+  await confirm.check();
+  await page.locator('#standard_1_FrameRate').fill('12');
+  await expect(confirm).not.toBeChecked(); // it was for the other value
+  await confirm.check();
+  expect(await changes()).toEqual([]);
+  await apply.click();
+  await expect(page.locator('#standard_servers')).toBeDisabled();
+  await expect(lines.nth(0).locator('td').nth(5)).toHaveText('Changed');
+  await expect(apply).toBeDisabled();
+  await expect.poll(async () => (await changes()).length, { timeout: 20000 }).toBe(4);
+  expect(await changes()).toEqual([
+    '10.0.0.1?msubmenu=date&action=set&SyncType=NTP&NTPURLList=time.example', '10.0.0.1?msubmenu=videoprofile&action=update&Channel=0&Profile=2&FrameRate=12',
+    '10.0.0.1?msubmenu=videoprofile&action=update&Channel=1&Profile=5&FrameRate=12', '10.0.0.2?msubmenu=date&action=set&SyncType=NTP&NTPURLList=time.example']);
+  await page.screenshot({ path: test.info().outputPath('standard.png') });
+  await expect(page.locator('#standard_stop')).toBeDisabled({ timeout: 20000 });
+  await page.keyboard.press('Escape');
+
+  // Kept, compared again.
+  await open.click();
+  await expect(page.locator('#standard_servers')).toHaveValue('time.example');
+  await expect(message).toHaveText('Read: 2 of 2 devices · 2 of 2 devices differ'); // one that does not do it, and the missing profile
+  await page.setViewportSize({ width: 390, height: 800 });
+  const box = (await page.locator('#standard_modal .modal-content-popup').boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+});
