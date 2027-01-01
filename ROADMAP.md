@@ -28,8 +28,9 @@ unusable does not wait.
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
 | **7. Running a site** | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
-| **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse | Nothing to build them; recordings of real cameras to judge F49 and F50 |
-| **9. Better video analysis** (now, by the owner's wish of 2027-01-01) | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras; F64 a C++ program as a helper, which F63 can use; F63 unusual behavior | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
+| **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual behavior, which learns from the kept results of F49 | Nothing to build them; recordings of real cameras to judge F49 and F50 |
+| **9. Better video analysis** ✅ released with stage 10 | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras. F64 went to stage 10, F63 to stage 8 | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
+| **10. Asking an AI about the cameras** (now, by the owner's wish of 2027-01-01) | Type a request; the answer comes from the pictures and data of the cameras | F65 the prompt panel, with `NN_Analysis` on this PC (and F64, the C++ program behind it); F66 a choice of other AI services | Built with virtual cameras and stand-in services; keys of the owner to try the real services |
 
 The numbers of the stages are not an order any more: 7 to 9 need no device to be built, so they can come before 5 and 6, and while stage 4
 waits for a test camera.
@@ -492,6 +493,35 @@ What to build:
 4. ⚙️ Settings → Video analysis shows whether it is installed.
 
 Undecided: whether the small networks of F63 need it at all, as WebAssembly would do for them; a program is needed for CUDA. A CUDA build needs its DLLs beside it. Windows warns about a program without a signature (D1).
+
+### F65. Ask an AI on this PC about the cameras (`NN_Analysis`)
+
+A panel in the right column takes a request in plain words, e.g. "which cameras show people", "tell me if somebody stays for more than 5 minutes", "is the person of camera A on another camera". It is shown when the analysis program of
+[NN_Analysis](https://github.com/melchi45/NN_Analysis) (its milestone M8) is installed.
+
+- **The way**: page → native host → `nn_mcp`, a C++ program that is an MCP server over stdin and stdout. The host is the MCP client and starts it. So F64 needs no second registration in the browser.
+- **The program stands at a fixed place** (`nn-analysis` in the data folder of the host). The page can't name a program to start: otherwise a fault in the page could start any.
+- **What is sent**: the request and, for each camera shown, a JPEG and JSON with what the video analysis found (boxes, tracks and, with F60 on, the vectors of clothes and shape). Nothing leaves the PC.
+- **Requests that go on** (staying, the same person) are sent again every 2 seconds with new pictures until **Stop** or until the window closes.
+- **The answer**: text in the panel, boxes at the video, and an entry in the event history when something new is found.
+- Needs the video analysis for boxes; without it `nn_mcp` looks itself, if built with ONNX.
+
+### F66. Ask another AI service
+
+The same panel with a choice of who answers. What is possible (looked up on 2027-01-01):
+
+| Service | Possible | How |
+|---|---|---|
+| Claude | yes | Messages API, pictures as input; a key of the user |
+| Gemini | yes | its interface in the format of OpenAI; a key of the user |
+| ChatGPT | yes | Chat Completions; a key of the user |
+| Muse (Meta) | yes | Meta Model API, in the formats of OpenAI and Anthropic; a key of the user |
+| Copilot | not directly | There is no address to call with a key: the SDK of GitHub drives the Copilot program on the PC, and Microsoft 365 Copilot needs a licence and a sign-in of the company. It can use this program's MCP server already |
+| others in the format of OpenAI (also local ones) | yes | address, key and model |
+
+- **Pictures of the cameras leave the PC.** So: off at first, a notice with the name of the service before the first picture, a small picture (1024 pixels at most), and the number of pictures is shown.
+- The key stays in the memory of the window. Requests that go on are only for `NN_Analysis`: each picture costs money elsewhere.
+- No service can be tested without a key; the tests use a stand-in.
 
 ## Maintenance
 
