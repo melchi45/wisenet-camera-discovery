@@ -3,18 +3,22 @@
 // Extension only, as "Check devices". The rules are in siteStatus.ts.
 
 import { onLocaleChanged, t } from '../../component/i18n/i18n';
-import { formatOffset, type CheckTarget } from './deviceCheck';
+import { formatOffset, SNAPSHOT_URI, type CheckResult, type CheckTarget, type Snapshot } from './deviceCheck';
 import { clockText, itemText, recordingText, resultText, storageText } from './deviceCheckDialog';
 import { deviceUrl } from './settingsDialog';
 import { setupDialog, type DialogController } from './dialog';
 import { NativeHttp } from './nativeHttp';
+import { OldHostError } from './networkTest';
+import { featuresOf, keepReferences, keptReferences, pictureProblems, referenceOf, type PictureFeatures, type PictureProblem, type PictureReference } from './pictureCheck';
 import { accountKey, savedAccounts, type Account } from './savedAccounts';
 import { readSite, SiteStatus, type DeviceState, type Problem } from './siteStatus';
+import { readPicture } from './snapshot';
 
 declare var IS_EXTENSION: boolean;
 
 const INTERVAL_KEY = 'wisenet-status-interval';
 const MINUTES = [1, 5, 10, 30];
+const PICTURES_KEY = 'wisenet-status-pictures';
 
 let dialog: DialogController;
 let listedDevices: () => CheckTarget[] = () => [];
@@ -27,12 +31,21 @@ let checkedAt: Date | null = null;
 let run: { controller: AbortController; http: NativeHttp } | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
+/** FR-2.30, by MAC address, while the dialog is open. `before`: old enough to have changed. */
+interface Picture { features: PictureFeatures; takenAt: number; small: string; problems: PictureProblem[]; before: PictureFeatures | null }
+/** A camera can give the same snapshot twice within seconds. */
+const MIN_AGE_MS = 30_000;
+const pictures = new Map<string, Picture>();
+let references = new Map<string, PictureReference>();
+let hasNoRoom = false;
+
 const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 function problemText(problem: Problem): string {
   switch (problem.kind) {
     case 'storage': return t('site.storageProblem', { status: [problem.type, problem.status].filter((part) => part !== '').join(' ') });
     case 'clock': return t('site.clockProblem', { offset: formatOffset(problem.offsetSeconds) });
+    case 'picture': return t(`picture.${problem.picture}`);
     default: return resultText(problem.result).text;
   }
 }
@@ -54,8 +67,54 @@ function rowOf({ target, result, condition, since, answeredAt }: DeviceState): H
   ];
   cells.forEach((text) => { row.insertCell().textContent = text; });
   row.cells[2].title = resultText(result).title;
+  if (withPictures()) row.insertCell().append(...pictureCell(accountKey(target.mac), target.name, result));
   return row;
 }
+
+const withPictures = (): boolean => byId<HTMLInputElement>('site_status_pictures').checked;
+
+function pictureCell(key: string, name: string, result: CheckResult): (Node | string)[] {
+  const picture = pictures.get(key);
+  if (picture === undefined) {
+    const snapshot = result.state === 'ok' ? result.readings.snapshot : undefined;
+    return [snapshot === undefined ? '' : snapshot.state === 'oldHost' ? t('network.oldHost') : snapshot.state === 'noAnswer' ? t('check.unreachable') : t('check.unavailable')];
+  }
+  const image = Object.assign(document.createElement('img'), { src: picture.small, alt: name });
+  const accept = Object.assign(document.createElement('button'), { type: 'button', textContent: t('picture.accept'), title: t('picture.acceptTitle') });
+  accept.dataset.accept = key;
+  accept.addEventListener('click', () => {
+    acceptPictures([key]);
+    // The table was made anew.
+    Array.from(document.querySelectorAll<HTMLElement>('#site_status_table [data-accept]')).find(({ dataset }) => dataset.accept === key)?.focus();
+  });
+  const reference = references.get(key);
+  const line = document.createElement('div');
+  line.textContent = reference === undefined ? t('picture.noReference') : t('picture.reference', { time: timeText(reference.at) });
+  return [image, line, accept];
+}
+
+function judge(key: string): PictureProblem[] {
+  const picture = pictures.get(key);
+  if (picture === undefined) return [];
+  picture.problems = pictureProblems(picture.features, references.get(key) ?? null, picture.before);
+  return picture.problems;
+}
+
+function acceptPictures(chosen: readonly string[]): void {
+  for (const key of chosen) {
+    const picture = pictures.get(key);
+    if (picture !== undefined) references.set(key, referenceOf(picture.features, Date.now()));
+  }
+  hasNoRoom = !keepReferences(references);
+  for (const key of chosen) {
+    const device = site.devices.get(key);
+    if (device !== undefined) site.update(key, device.target, device.result, Date.now(), judge(key));
+  }
+  render();
+}
+
+/** A picture with a problem is no good example; its own button can still take it. */
+const acceptable = (): string[] => [...pictures].filter(([key, { problems }]) => !references.has(key) && problems.length === 0).map(([key]) => key);
 
 function render(): void {
   document.querySelector('#site_status_table tbody')!.replaceChildren(...site.sorted(keys).map(rowOf));
@@ -63,10 +122,14 @@ function render(): void {
     keys.length === 0 ? t('site.none') : t('site.summary', { ok: site.count('ok'), attention: site.count('attention'), down: site.count('down') }),
     keys.length > 0 && withoutAccount > 0 ? t('site.withoutAccount', { count: withoutAccount }) : '',
     notAsked > 0 ? t('accountCheck.bulk', { count: notAsked }) : '',
+    hasNoRoom ? t('picture.noRoom') : '',
     run !== null ? t('check.running') : checkedAt === null ? '' : t('site.checked', { time: timeText(checkedAt.getTime()) }),
   ];
   byId('site_status_message').textContent = lines.filter((line) => line !== '').join(' · ');
   byId<HTMLButtonElement>('site_status_now').disabled = run !== null || keys.length === 0;
+  for (const id of ['site_status_picture_column', 'site_status_picture_hint', 'site_status_accept']) byId(id).hidden = !withPictures();
+  byId<HTMLInputElement>('site_status_pictures').disabled = run !== null; // a round has pictures of all devices, or of none
+  byId<HTMLButtonElement>('site_status_accept').disabled = acceptable().length === 0;
 }
 
 const interval = (): number => Number(byId<HTMLSelectElement>('site_status_interval').value) * 60000;
@@ -91,6 +154,7 @@ async function check(): Promise<void> {
   });
   keys = [...listed.keys()];
   site.keep(keys);
+  [...pictures.keys()].filter((key) => !keys.includes(key)).forEach((key) => pictures.delete(key));
   notAsked = 0;
   if (keys.length === 0) return render();
 
@@ -104,14 +168,36 @@ async function check(): Promise<void> {
     else if (run === current) site.update(key, target, { state: savedAccounts.isLocked(key) ? 'locked' : savedAccounts.isRefused(key) ? 'login' : 'noAccount' }, Date.now());
   }));
   const refusals: Promise<unknown>[] = [];
+  const takePicture = async (target: CheckTarget): Promise<Snapshot> => {
+    const { username, password } = accounts.get(target)!;
+    const key = accountKey(target.mac);
+    try {
+      const answer = await current.http.getBinary(deviceUrl(target, SNAPSHOT_URI), username, password);
+      const picture = answer.status === 200 ? await readPicture(answer.body) : undefined;
+      if (run !== current) return { state: 'noAnswer' };
+      if (picture === undefined) return { state: 'unavailable' };
+      const last = pictures.get(key);
+      const now = Date.now();
+      const before = last === undefined ? null : now - last.takenAt >= MIN_AGE_MS ? last.features : last.before;
+      pictures.set(key, { features: featuresOf(picture.gray), takenAt: now, small: picture.small, problems: [], before });
+      return { state: 'ok', value: '' };
+    } catch (error) {
+      return { state: error instanceof OldHostError ? 'oldHost' : 'noAnswer' };
+    }
+  };
   const left = await readSite(
     accounts, (target, uri, { username, password }) => current.http.get(deviceUrl(target, uri), username, password), current.controller.signal,
     (target, status) => refusals.push(savedAccounts.loginFailed(target.mac, status)),
     (target, result) => {
       if (run !== current) return; // the dialog was closed
-      site.update(accountKey(target.mac), target, result, Date.now());
+      const key = accountKey(target.mac);
+      const isFinal = result.state !== 'waiting' && result.state !== 'running' && result.state !== 'stopped';
+      // An old picture says nothing about a device that does not answer, or whose new one is late.
+      if (isFinal && (result.state !== 'ok' || result.readings.snapshot?.state !== 'ok')) pictures.delete(key);
+      site.update(key, target, result, Date.now(), isFinal ? judge(key) : []);
       render();
     },
+    withPictures() ? takePicture : undefined,
   );
   current.http.close();
   await Promise.allSettled(refusals);
@@ -129,6 +215,7 @@ function onClosed(): void {
   run = null;
   stopped?.controller.abort();
   stopped?.http.close();
+  pictures.clear();
 }
 
 /** `listed`: the rows the discovery list shows now. */
@@ -147,11 +234,23 @@ export function setupSiteStatus(listed: () => CheckTarget[]): void {
     localStorage.setItem(INTERVAL_KEY, select.value);
     plan();
   });
+  const pictureBox = byId<HTMLInputElement>('site_status_pictures');
+  pictureBox.checked = localStorage.getItem(PICTURES_KEY) === 'true';
+  pictureBox.addEventListener('change', () => {
+    localStorage.setItem(PICTURES_KEY, String(pictureBox.checked));
+    pictures.clear();
+    site.devices.forEach((device, key) => site.update(key, device.target, device.result, Date.now()));
+    render();
+    if (pictureBox.checked) void check();
+  });
+  byId('site_status_accept').addEventListener('click', () => acceptPictures(acceptable()));
   const opener = byId('discovery_status');
   opener.hidden = false;
   opener.addEventListener('click', () => {
     site = new SiteStatus();
     checkedAt = null;
+    references = keptReferences();
+    hasNoRoom = false;
     dialog.open(byId('site_status_now'));
     void check();
   });

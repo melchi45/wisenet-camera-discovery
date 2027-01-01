@@ -222,6 +222,7 @@
 | 3.78 | 2027-01-01 | Youngho Kim | Added FR-2.27: storage calculator (ROADMAP F47). |
 | 3.79 | 2027-01-01 | Youngho Kim | Added FR-2.28: compatibility check (ROADMAP F43). |
 | 3.80 | 2027-01-01 | Youngho Kim | Added FR-2.29: standard settings (ROADMAP F44). |
+| 3.81 | 2027-01-01 | Youngho Kim | Added FR-2.30: picture problems in the device status (ROADMAP F45). |
 
 ## Conventions
 
@@ -481,7 +482,7 @@
 - **FR-2.21** (v3.67, extension only): **Device status** (`#discovery_status` beside Check devices, dialog `#site_status_modal`) reads the visible
   devices that have a [saved account](../saved-accounts/SRS.md) when it opens and then every 1, 5 (default), 10 or 30 minutes while it is open
   (`localStorage` `wisenet-status-interval`), or with **Read now**. The list is taken anew each time.
-  - The requests and limits of FR-2.15, without snapshots: four at a time, one login per device and round, read only.
+  - The requests and limits of FR-2.15, without snapshots (but see FR-2.30): four at a time, one login per device and round, read only.
   - **State**, the worst first: *not readable* (no answer, login refused, locked, failed), *attention* (a storage whose status is not
     `Active` or `Normal`; a clock more than 60 s off), *OK*. An item that could not be read is no problem by itself.
   - **Since**: when this state was first seen in this dialog; other seconds of a wrong clock are the same state. **Last answer** stays for a
@@ -520,6 +521,14 @@
   - After a refused login (401, 490) the other channels of that camera are left out.
   - The dialog says that the video of the profile stops for a moment and recordings can have a gap.
   - **Not checked with a real camera.** Not here: adding or removing profiles, bitrate control, GOP length, WiseStream, and which profile is recorded.
+- **FR-2.30** (v3.81, extension only): **Check the pictures** (`#site_status_pictures` in "Device status", off at first, kept in `localStorage` `wisenet-status-pictures`). Each round of FR-2.21 then also takes a snapshot of channel 1 of each device, and the table shows it with what is wrong, which
+  counts as *attention*:
+  - *black*, or *empty or covered*: nearly all of the picture is alike. The time that a camera writes into it does not hide that.
+  - *frozen*: exactly the same pixels as in a snapshot at least 30 seconds older. A camera that goes on writing the time into a picture that stands still is not found.
+  - *blurred*: a third of the sharpness of the reference, or without one a strong blur. Not told of a dark picture, whose noise looks sharp.
+  - *another view than the reference*: the edges run in other directions. Found from about 6% of the width or a zoom of 1.1 on; people in front, darkness, gray pictures and 2 to 4% of shaking are not.
+  - **Accept** takes the present picture as the reference of the device, **Accept all without a reference** those of all without a problem. Kept in `localStorage` `wisenet-picture-references` by MAC address, 500 at most: an outline of 80 cells in width with direction and strength of the edges. No picture is
+    kept or sent. A snapshot that can't be read is no problem by itself.
 - **FR-2.29** (v3.80, extension only): **Standard settings** (`#device_check_standard` in "Check devices"). One standard for all cameras: NTP servers, and up to 4 video profiles by name with codec, resolution, frame rate and bitrate. An empty field is not compared. It can be typed or taken
   from one of the selected devices (its first channel, H.264 and H.265 profiles), and is kept in `localStorage` `wisenet-standard-settings`, without accounts or addresses of cameras.
   The table shows what differs on the selected devices that accepted the login, a profile on every channel that has it; capital letters in its name don't count. A device without the profile is told and left alone. After the confirmation of FR-2.24, which every edit takes away, only what

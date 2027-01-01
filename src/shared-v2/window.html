@@ -1243,11 +1243,14 @@
         <div class="event-history-toolbar">
           <label><span data-i18n="site.every">Read again every</span> <select id="site_status_interval"></select></label>
           <button type="button" id="site_status_now" data-i18n="site.now">Read now</button>
+          <label title="Also takes a snapshot of channel 1 of each device in every round" data-i18n-title="picture.checkTitle"><input type="checkbox" id="site_status_pictures"> <span data-i18n="picture.check">Check the pictures</span></label>
+          <button type="button" id="site_status_accept" data-i18n="picture.acceptAll" hidden>Accept all without a reference</button>
         </div>
+        <p id="site_status_picture_hint" data-i18n="picture.hint" hidden>Finds pictures that are black, empty, blurred, frozen or turned to another place. For the last one, and for a small blur, accept a good picture of each camera first. Only its coarse outline is kept in this browser; no picture is kept or sent. In the dark a blur is not found.</p>
         <div id="site_status_message" class="dialog-message" role="status"></div>
         <div class="event-history-scroll">
           <table id="site_status_table" class="dialog-table">
-            <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="site.state">State</th><th data-i18n="site.since">Since</th><th data-i18n="check.storage">Storage</th><th data-i18n="check.recording">Recording setup (normal / event)</th><th data-i18n="check.clock">Clock difference from this PC</th><th data-i18n="site.answered">Last answer</th></tr></thead>
+            <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="site.state">State</th><th data-i18n="site.since">Since</th><th data-i18n="check.storage">Storage</th><th data-i18n="check.recording">Recording setup (normal / event)</th><th data-i18n="check.clock">Clock difference from this PC</th><th data-i18n="site.answered">Last answer</th><th id="site_status_picture_column" data-i18n="picture.column" hidden>Picture</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>

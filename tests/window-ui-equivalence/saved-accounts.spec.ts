@@ -46,7 +46,8 @@ async function open(page: Page, saved: number[], stale: number[] = []): Promise<
               w.hostRequests.push({ url: m.url, username: m.username, password: m.password });
               const { hostname, search } = new URL(m.url);
               if (hostname === w.silent) return;
-              if (m.password !== `pw-${hostname.at(-1)}`) reply({ type: 'httpResponse', status: 401, headers: {}, body: '' });
+              if (m.responseType === 'base64' && w.pictures !== undefined) reply({ type: 'httpResponse', status: w.pictures[hostname] === undefined ? 404 : 200, headers: {}, body: w.pictures[hostname] ?? '', bodyEncoding: 'base64' });
+              else if (m.password !== `pw-${hostname.at(-1)}`) reply({ type: 'httpResponse', status: 401, headers: {}, body: '' });
               else reply({ type: 'httpResponse', status: 200, headers: {}, body: JSON.stringify(w.readings?.[hostname]?.(search) ?? (search.includes('deviceinfo') ? { Model: `XNV-${hostname}` } : { Initialized: true, MaxChannel: 1 })) });
             },
           };
@@ -399,4 +400,98 @@ test('TC-139: a refused account is asked once', async ({ page }) => {
   await expect(page.locator('#site_status_message')).toContainText('Last read:');
   expect((await login(page)).filter(({ url }) => url.includes('10.0.0.2'))).toHaveLength(1);
   await expect(page.locator('#site_status_table tbody tr').first()).toContainText('Authentication failed (401)');
+});
+
+// docs/window-ui/TC.md TC-150 (FR-2.30).
+test('TC-150: pictures with a problem, and references', async ({ page }) => {
+  await page.clock.install();
+  await open(page, [1, 2]);
+  /** A made-up street; `shift` in parts of the width, `seed` for the noise. */
+  const show = (pictures: Record<string, { shift?: number; blur?: number; light?: number; seed?: number } | null>) => page.evaluate((wanted) => {
+    (window as any).pictures = Object.fromEntries(Object.entries(wanted).filter(([, one]) => one !== null).map(([ip, one]) => {
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [1280, 720];
+      const context = canvas.getContext('2d')!;
+      const { shift = 0, blur = 0, light = 1, seed = 1 } = one!;
+      let state = 7; // the same street each time
+      const random = () => (state = state * 16807 % 2147483647) / 2147483647;
+      context.filter = `blur(${blur}px) brightness(${light})`;
+      context.fillStyle = '#8a9';
+      context.fillRect(0, 0, 1280, 720);
+      for (let i = 0; i < 90; i++) {
+        context.fillStyle = `hsl(${random() * 360} 40% ${20 + random() * 60}%)`;
+        context.fillRect(random() * 2000 - 360 - shift * 1280, random() * 720, 20 + random() * 200, 20 + random() * 200);
+      }
+      context.filter = 'none';
+      state = seed * 1000 + 1;
+      for (let i = 0; i < 300; i++) { // little is left of the noise of a sensor in a picture that was made small
+        context.fillStyle = `rgba(${random() > 0.5 ? '255,255,255' : '0,0,0'},0.04)`;
+        context.fillRect(random() * 1280, random() * 720, 3, 3);
+      }
+      return [ip, canvas.toDataURL('image/jpeg', 0.85).split(',')[1]];
+    }));
+  }, pictures);
+  const line = (n: number) => page.locator('#site_status_table tbody tr', { hasText: `CAM-${n}` });
+  const state = (n: number) => line(n).locator('td').nth(2);
+  const picture = (n: number) => line(n).locator('td').nth(8);
+  const message = page.locator('#site_status_message');
+  const readNow = async () => {
+    await page.clock.fastForward('00:40');
+    await page.locator('#site_status_now').click();
+    await expect(page.locator('#site_status_now')).toBeEnabled();
+  };
+
+  // Off at first: no picture is taken.
+  await show({ '10.0.0.1': {}, '10.0.0.2': null });
+  await page.locator('#discovery_status').click();
+  await expect(message).toContainText('Last read:');
+  await expect(page.locator('#site_status_picture_column')).toBeHidden();
+  expect((await login(page)).some(({ url }) => url.includes('snapshot'))).toBe(false);
+
+  await page.locator('#site_status_pictures').check();
+  await expect(picture(1)).toContainText('No reference');
+  await expect(picture(2)).toHaveText('Not available');
+  await expect(state(2)).toHaveText('OK'); // not read is no problem by itself
+  await show({ '10.0.0.1': { seed: 5 }, '10.0.0.2': {} });
+  await readNow();
+  await expect(state(1)).toHaveText('OK');
+  await page.locator('#site_status_accept').click();
+  await expect(picture(2)).toContainText('Reference: ');
+  await expect(page.locator('#site_status_accept')).toBeDisabled();
+
+  // Darker, and another noise: nothing is wrong. The same picture again: frozen.
+  await show({ '10.0.0.1': { light: 0.5, seed: 2 }, '10.0.0.2': {} });
+  await readNow();
+  await expect(state(1)).toHaveText('OK');
+  await expect(state(2)).toHaveText('Picture: frozen');
+  await expect(message).toContainText('attention: 1');
+
+  await show({ '10.0.0.1': { shift: 0.15, seed: 3 }, '10.0.0.2': { blur: 8, seed: 3 } });
+  await readNow();
+  await expect(state(1)).toHaveText('Picture: another view than the reference');
+  await expect(state(2)).toHaveText('Picture: blurred');
+  await page.screenshot({ path: test.info().outputPath('pictures.png') });
+
+  // Turned on purpose: its own button takes the new view.
+  const accept = line(1).getByRole('button');
+  await accept.click();
+  await expect(state(1)).toHaveText('OK');
+  await expect(accept).toBeFocused();
+
+  await show({ '10.0.0.1': { light: 0, seed: 6 }, '10.0.0.2': { seed: 6 } });
+  await readNow();
+  await expect(state(1)).toHaveText('Picture: black');
+  await expect(state(2)).toHaveText('OK');
+
+  // References stay, pictures don't.
+  const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  expect(kept).not.toContain('data:image');
+  expect(Object.keys(JSON.parse(JSON.parse(kept)['wisenet-picture-references']))).toHaveLength(2);
+  await page.keyboard.press('Escape');
+  await show({ '10.0.0.1': { shift: 0.15, seed: 4 }, '10.0.0.2': { shift: 0.3, seed: 4 } });
+  await page.locator('#discovery_status').click();
+  await expect(state(1)).toHaveText('OK');
+  await expect(state(2)).toHaveText('Picture: another view than the reference');
+  await page.locator('#site_status_pictures').uncheck();
+  await expect(state(2)).toHaveText('OK');
 });
