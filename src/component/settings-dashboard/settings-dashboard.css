@@ -96,6 +96,17 @@
   font-size: 1.05rem;
 }
 
+#settings_server .sd-settings-row input {
+  width: 220px;
+}
+
+#settings_server_cameras {
+  max-height: 160px;
+  margin: 4px 0 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
 /* The Language section (docs/i18n-component/) opens the form, so it has
    no divider above it. */
 .sd-settings-form > .sd-settings-section:first-child {

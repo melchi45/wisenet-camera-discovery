@@ -306,3 +306,31 @@ test('VA-15: who can be compared, and who looks alike on another camera', () => 
   people.forgetAll();
   assert.strictEqual(people.list().length, 0);
 });
+
+test('VA-17: the answers of an analysis server are checked, and only new alerts are told', () => {
+  const { serverAddress, camerasOf, alertsOf, NewAlerts } = load('../analysisServer/serverAnswers.ts');
+  assert.strictEqual(serverAddress(' 10.0.0.5:3080 '), 'http://10.0.0.5:3080');
+  assert.strictEqual(serverAddress('https://lts.local:3443/admin?x=1'), 'https://lts.local:3443');
+  for (const wrong of ['', 'ftp://10.0.0.5', 'http://me:secret@10.0.0.5', 'http://', 'file:///etc/passwd']) assert.strictEqual(serverAddress(wrong), null, wrong);
+
+  assert.deepStrictEqual(camerasOf({ data: [
+    { id: 'a', name: 'Door', ip: '10.0.0.1', status: 'streaming' },
+    { id: 'b', name: 'x'.repeat(500), ip: null, rtspUrl: 'rtsp://u:p@10.0.0.2:554/0/h264', status: 'offline' },
+    { id: 5 }, null,
+  ] }), [{ id: 'a', name: 'Door', address: '10.0.0.1', isOnline: true }, { id: 'b', name: 'x'.repeat(100), address: '10.0.0.2', isOnline: false }]);
+  for (const other of [null, {}, { data: 'no' }, []]) assert.throws(() => camerasOf(other));
+
+  const alert = (id, timestamp, more = {}) => ({ id, cameraId: 'a', type: 'LOITERING', zoneName: 'Gate', dwellTime: 31.6, timestamp, ...more });
+  const [first, second] = alertsOf({ data: [alert('1', 1000), alert('2', '1970-01-01T00:00:02Z', { zoneName: null, dwellTime: 'x' }), alert('3', 'never')] });
+  assert.deepStrictEqual(first, { id: '1', cameraId: 'a', type: 'LOITERING', zone: 'Gate', seconds: 32, at: 1000 });
+  assert.deepStrictEqual([second.at, second.zone, second.seconds], [2000, '', 0]);
+
+  const news = new NewAlerts();
+  const of = (...ids) => ids.map((n) => ({ ...first, id: String(n), at: n }));
+  assert.deepStrictEqual(news.take(of(2, 1)), []); // those from before
+  assert.deepStrictEqual(news.take(of(4, 3, 2, 1)).map(({ id }) => id), ['3', '4']);
+  assert.deepStrictEqual(news.take(of(4, 2)), []);
+  const empty = new NewAlerts();
+  empty.take([]);
+  assert.strictEqual(empty.take(of(1)).length, 1);
+});

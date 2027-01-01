@@ -941,3 +941,11 @@ ROADMAP F60, [docs/video-analysis/SRS.md](../video-analysis/SRS.md) FR-10, VA-15
 - A first measurement with 5 tracks said 40% and meant nothing. With 24 tracks, compared only with people who were in the picture at the same time (who are surely others), it was 83%.
 - Real pictures for TC-EXT-23: `ANALYSIS_PEOPLE=<folder with a.png, b.png and the model>`; CI skips it.
 - `rulesOf()` gave a new `[]` each time, and the multi-camera view compares it with `!==`: a camera without zones got a new tracker with every picture. Nothing showed it until somebody had to be followed there.
+
+## Alerts of the analysis server: asked, not pushed (2027-01-01)
+
+ROADMAP F62, [docs/video-analysis/DESIGN.md](../video-analysis/DESIGN.md), VA-17, VA-18, TC-EXT-24. Read in the code of `loitering_tracking` (136ce16), not tried on a running server.
+
+- Its alerts carry no address, only its own camera id: the cameras are needed to tell which camera it was.
+- A refused login is never repeated by itself, as with cameras: it could lock the account.
+- The server answers a page of another origin only if its `CLIENT_ORIGIN` allows it; the extension's host permission makes that unnecessary. TC-EXT-24's server sends no CORS headers for that reason.

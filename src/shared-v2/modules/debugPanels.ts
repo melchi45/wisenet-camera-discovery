@@ -17,6 +17,7 @@ import { mountLocalDiscoveryServerSettings } from './localDiscoveryServerSetting
 import { mountStartupWindowSettings } from './startupWindowSettings';
 import { mountOnvifDiscoverySettings, setupOnvifDevices } from './onvifDevices';
 import { mountEngineSettings } from './analysis/analysisControl';
+import { mountAnalysisServerSettings } from './analysisServer/analysisServerSettings';
 import { mountCheckSharingSettings } from './checkSharingSettings';
 import { mountChangeNotificationSettings } from './changeNotificationSettings';
 import { mountEventAlertSettings } from './eventAlertSettings';
@@ -241,6 +242,7 @@ export function setupDebugPanels(): void {
   mountChangeNotificationSettings('settings_form');
   mountEventAlertSettings('settings_form');
   mountEngineSettings('settings_form');
+  mountAnalysisServerSettings('settings_form');
   mountCheckSharingSettings('settings_form');
   mountLocalDiscoveryServerSettings('settings_form');
   // FR-4.12.6: every page (extension, nodejs, GitHub Pages).

@@ -13,6 +13,7 @@ Tests: [TC.md](TC.md).
 | 1.4 | 2027-01-01 | Youngho Kim | FR-6: results for AI apps, off at first (ROADMAP F61). |
 | 1.5 | 2027-01-01 | Youngho Kim | FR-9: what stands still is not looked at again. FR-3: weak boxes go on with a known object. |
 | 1.6 | 2027-01-01 | Youngho Kim | FR-10: who looks alike on another camera, off at first (ROADMAP F60). FR-2 and FR-6 follow: until now comparing people between cameras was ruled out. |
+| 1.7 | 2027-01-01 | Youngho Kim | FR-11: alerts of the analysis server `loitering_tracking` (ROADMAP F62, first step). |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -120,6 +121,17 @@ Rules, results and settings are the same for both.
 - Someone who was hidden for a while is there twice. Uniforms, other clothes, other light and a view from above make it wrong. What the analysis took for a person is listed too.
 - **Not measured with two real cameras.** In 40 s of a street video with 24 tracks, the start and the end of a walk were compared, 5 pictures each, with everybody who was in the picture at the same time: in 83% the same person was the
   most alike, in all of them among the first three. That is one camera in one light; two cameras are harder.
+
+## FR-11: Alerts of an analysis server
+
+- ⚙️ Settings → **Analysis server**, extension only, off until **Connect**: address, and email and password of an account on the server [`loitering_tracking`](https://github.com/melchi45/loitering_tracking), which are needed only when it asks for a login.
+- While the window is open, it is asked every 5 seconds for its alerts and every minute for its cameras. The settings list the cameras with address and state.
+- A new alert goes into the event history with the camera's address, its name on the server, zone and time of stay. For the camera that the selected player shows there is also a popup, when the popups of events are on.
+  Alerts from before **Connect** are not shown; those that came while the server didn't answer are.
+- **It only reads.** No camera, address, account of a camera, picture or setting goes to the server, and alerts are not marked as seen there.
+- The password stays in the memory of the window; address and email are stored. After a restart it connects by itself, and asks for the password if the server wants a login. A refused login is not tried again by itself. The account goes only to the
+  address that was typed; a redirect is an error. With `http://` the password travels unencrypted, which the text says.
+- Not yet: boxes over the video (they come over Socket.IO), handing over cameras, zones of the server. Not tried with a running server.
 
 ## Not planned
 

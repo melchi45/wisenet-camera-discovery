@@ -459,7 +459,9 @@ Requested by the owner: hand the results to an AI app over MCP while it runs. **
 
 The owner's server ([loitering_tracking](https://github.com/melchi45/loitering_tracking), MIT) already analyzes RTSP streams with CUDA, follows people with ByteTrack, tells loitering, compares people between cameras and has an MCP server
 of its own. The extension could hand it the cameras that it found, and show its boxes and alerts at the video and in the event history. **For CUDA on Windows and analysis with the window closed this is the shorter way.**
-Undecided: how the two know each other (address, token), and which one owns zones. Its YOLOv8 models are AGPL-3.0 and are not copied into this extension.
+
+**Merged: the alerts** (video-analysis FR-11). The address and, if the server wants one, an account are typed in the settings; its alerts go into the event history. It only reads.
+Open: boxes at the video (Socket.IO, with a login); handing over cameras, which needs an agreement on how their accounts are protected on the way and on the server; which one owns zones; a check with a running server. Its YOLOv8 models are AGPL-3.0 and are not copied into this extension.
 
 ### F63. Unusual behavior, with models from `NN_Analysis`
 
