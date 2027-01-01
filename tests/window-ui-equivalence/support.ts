@@ -34,6 +34,7 @@ export async function openPage(page: Page): Promise<void> {
   // The dark-mode icons are on img.icons8.com: not needed here, and blocked in
   // some environments.
   await page.route('https://img.icons8.com/**', (route) => route.abort());
+  await page.route('https://api.github.com/**', (route) => route.abort()); // FR-12.17, looking for a new version
   await page.goto(NEW_URL);
 }
 
