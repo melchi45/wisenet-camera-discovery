@@ -162,6 +162,7 @@
 | 3.29 | 2027-01-01 | Youngho Kim | Added TC-146 (FR-2.27, SRS v3.78). |
 | 3.30 | 2027-01-01 | Youngho Kim | Added TC-147 (FR-2.28, SRS v3.79). |
 | 3.31 | 2027-01-01 | Youngho Kim | Added TC-148 (FR-2.29, SRS v3.80). |
+| 3.32 | 2027-01-01 | Youngho Kim | AIR-4, TC-EXT-25 extended, see [`docs/ai-requests/TC.md`](../ai-requests/TC.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 

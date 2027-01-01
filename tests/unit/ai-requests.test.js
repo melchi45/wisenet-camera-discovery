@@ -86,6 +86,14 @@ test('AIR-2: an answer of the program is checked', () => {
   assert.strictEqual(readAnswer({ understood: { kind: 'find' }, session: 's1' }).session, ''); // it does not go on
 });
 
+test('AIR-4: a sentence of the program is checked', () => {
+  const { readSentence } = load('programAnswer.ts');
+  for (const nothing of [null, {}, { answer: ' ' }, { answer: 7 }, { calls: [] }]) assert.strictEqual(readSentence(nothing), null);
+  assert.deepStrictEqual(readSentence({ answer: ' 17 times 23 is 391. ', calls: [{ tool: 'calc', input: '17*23', result: '391' }] }), { text: '17 times 23 is 391.', cameras: [], sums: ['17*23 = 391'] });
+  assert.deepStrictEqual(readSentence({ answer: 'I see 3 people.', calls: [{ tool: 'detect', camera: 'a' }, { camera: 'a' }, { camera: 4 }, null, { camera: 'b' }] }).cameras, ['a', 'b']);
+  assert.deepStrictEqual(readSentence({ answer: 'x'.repeat(9000), calls: 'y' }), { text: 'x'.repeat(2000), cameras: [], sums: [] });
+});
+
 test('AIR-3: requests to other services', () => {
   const { makeRequest, textOf, serviceUrl, SERVICES } = load('services.ts');
   const cameras = [{ letter: 'A', name: 'Gate "1"', jpeg: 'AAAA', objects: [{ type: 'person', confidence: 0.9, x: 0, y: 0, width: 1, height: 1, track: 4, vector: [1, 2] }] }, { letter: 'B', name: 'Yard', jpeg: 'BBBB', objects: null }];

@@ -222,6 +222,7 @@
 | 3.78 | 2027-01-01 | Youngho Kim | Added FR-2.27: storage calculator (ROADMAP F47). |
 | 3.79 | 2027-01-01 | Youngho Kim | Added FR-2.28: compatibility check (ROADMAP F43). |
 | 3.80 | 2027-01-01 | Youngho Kim | Added FR-2.29: standard settings (ROADMAP F44). |
+| 3.81 | 2027-01-01 | Youngho Kim | Ask about the cameras: sentences and calculations, see [`docs/ai-requests/SRS.md`](../ai-requests/SRS.md) v1.1. |
 
 ## Conventions
 

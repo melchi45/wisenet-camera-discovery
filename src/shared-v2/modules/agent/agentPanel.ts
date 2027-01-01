@@ -12,7 +12,7 @@ import { showEventToast } from '../onvifEventToast';
 import { camerasNow, jpegOf, letterOf, shownCameras, type AskedCamera } from './agentCameras';
 import { MissingProgramError, NoHostError, openHostTransport } from './hostTransport';
 import { McpClient } from './mcpClient';
-import { readAnswer, type ProgramAnswer, type ProgramMatch } from './programAnswer';
+import { readAnswer, readSentence, type ProgramAnswer, type ProgramMatch, type ProgramSentence } from './programAnswer';
 import { askService, KeyError, SERVICE_IDS, SERVICES, serviceUrl, type ServiceId } from './services';
 
 declare var IS_EXTENSION: boolean;
@@ -38,6 +38,8 @@ const byId = <T extends HTMLElement = HTMLInputElement>(id: string): T => docume
 let client: McpClient | null = null;
 /** nn_mcp can look at pictures itself. */
 let seesPictures = false;
+/** It has the tool `ask`: nn_mcp 0.1.1 with tools.ckpt. */
+let answersQuestions = false;
 /** The request that goes on. */
 let watch: { session: string; timer: number; failures: number; stopButton: HTMLButtonElement } | null = null;
 let asking: AbortController | null = null;
@@ -158,6 +160,7 @@ async function connect(): Promise<McpClient> {
   try {
     const tools = await own.connect(chrome.runtime.getManifest().version);
     if (!tools.some(({ name }) => name === 'analyze')) throw new Error(`${own.server.name}: no tool "analyze"`);
+    answersQuestions = tools.some(({ name }) => name === 'ask');
     const status = await own.call('status', {});
     seesPictures = status?.pictures === true;
     byId('ai_program_state').textContent = t('ai.connected', { name: `${own.server.name} ${own.server.version}` });
@@ -232,6 +235,16 @@ async function goOn(): Promise<void> {
   own.timer = window.setTimeout(() => void goOn(), PERIOD_MS);
 }
 
+/** What is no search, count or watch: a calculation, or what the program can't do. Null when it says nothing. */
+async function sentenceOf(program: McpClient, question: string, cameras: readonly AskedCamera[]): Promise<ProgramSentence | null> {
+  if (!answersQuestions) return null;
+  try {
+    return readSentence(await program.call('ask', { question, cameras: sentCameras(cameras) }));
+  } catch {
+    return null; // e.g. too long for its model: then it was not understood
+  }
+}
+
 async function askProgram(request: string, cameras: readonly AskedCamera[], signal: AbortSignal): Promise<void> {
   const program = await connect();
   if (signal.aborted) return;
@@ -247,8 +260,19 @@ async function askProgram(request: string, cameras: readonly AskedCamera[], sign
   }
   const nameOf = (id: string): string => cameras.find((one) => one.id === id)?.name ?? id;
   const object = answer.kind === 'none' ? '' : objectText(answer.object);
-  if (answer.kind === 'none') addEntry(t('ai.notUnderstood'), 'problem');
-  else if (answer.session === '') {
+  if (answer.kind === 'none') {
+    const sentence = await sentenceOf(program, request, cameras);
+    if (signal.aborted) return;
+    if (sentence === null) return void addEntry(t('ai.notUnderstood'), 'problem');
+    const entry = addEntry(sentence.text, 'answer');
+    const basis = [...sentence.cameras.map(nameOf), ...sentence.sums.filter((sum) => sum !== sentence.text)].join(' · ');
+    if (basis !== '') {
+      const by = document.createElement('p');
+      by.className = 'ai-by';
+      by.textContent = basis;
+      entry.append(by);
+    }
+  } else if (answer.session === '') {
     const found = answer.cameras.filter(({ count }) => count > 0);
     const total = found.reduce((sum, { count }) => sum + count, 0);
     const list = (answer.kind === 'count' ? answer.cameras : found).map(({ id, count }) => `${nameOf(id)}: ${count}`).join(', ');

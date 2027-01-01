@@ -25,9 +25,10 @@ function programArguments(): string[] {
   const folder = agentFolder();
   const names = fs.readdirSync(folder);
   const model = names.includes('requests.ckpt') ? path.join(folder, 'requests.ckpt') : '';
+  const chat = names.includes('tools.ckpt') ? path.join(folder, 'tools.ckpt') : ''; // for its tool `ask`; an older program ignores it
   const own = names.filter((name) => name.endsWith('.onnx')).sort()[0];
   const detector = own !== undefined ? path.join(folder, own) : OWN_DETECTOR.map((file) => path.join(__dirname, file)).find((file) => fs.existsSync(file)) ?? '';
-  return [...(model === '' ? [] : ['--model', model]), ...(detector === '' ? [] : ['--detector', detector])];
+  return [...(model === '' ? [] : ['--model', model]), ...(chat === '' ? [] : ['--chat', chat]), ...(detector === '' ? [] : ['--detector', detector])];
 }
 
 let program: ChildProcess | null = null;
