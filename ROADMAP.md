@@ -27,8 +27,8 @@ unusable does not wait.
 | **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ v1.5.23, its confirmation is for the others too; F23 video settings ✅ v1.5.23; F21 wizard; F18 backup and restore ✅ v1.5.23 for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
-| **7. Running a site** (now) | Keeping many cameras right, day by day | F56 phase 1, telling about a new version ✅ merged; F43 compatibility check ✅ merged, whose results help stages 2 to 5; F44 standard settings ✅ merged; F45 picture problems ✅ merged; F47 storage calculator ✅ merged; F48 outage history and reports ✅ merged; F51 floor plan ✅ merged; F53 installation checklist ✅ merged; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
-| **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual behavior, which learns from the kept results of F49 | Nothing to build them; recordings of real cameras to judge F49 and F50 |
+| **7. Running a site** ✅ v1.5.24 | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Built with stand-ins; not tried with real cameras. The owner runs F43 on real ones |
+| **8. Using recordings** (now) | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual behavior, which learns from the kept results of F49 | Nothing to build them; recordings of real cameras to judge F49 and F50 |
 | **9. Better video analysis** ✅ v1.5.23 | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras. F64 went to stage 10, F63 to stage 8 | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
 | **10. Asking an AI about the cameras** ✅ v1.5.23 | Type a request; the answer comes from the pictures and data of the cameras | F65 the prompt panel, with `NN_Analysis` on this PC (and F64, the C++ program behind it); F66 a choice of other AI services | Not tried with real services, on Windows, with CUDA or with real cameras |
 
@@ -308,7 +308,7 @@ Undecided: whether phase 4 is wanted, since the PC then works as a recorder.
 
 ### F43. Compatibility check with real cameras
 
-Done, merged, for the release of stage 7 (window-ui SRS FR-2.28). Open: a few seconds of live video, Playback, and a look at real reports. The owner runs it on real cameras; the saved files tell what to repair.
+Done, v1.5.24 (window-ui SRS FR-2.28). Open: a few seconds of live video, Playback, and a look at real reports. The owner runs it on real cameras; the saved files tell what to repair.
 
 Most of stages 2 to 4 was tried with stand-ins only. A button in Check devices asks one camera, **read only**, for everything that this program uses and tells what works: which SUNAPI answers came, in which
 form, which fields were missing, the profiles, the event stream, a snapshot, a few seconds of video.
@@ -320,14 +320,14 @@ Undecided: which answers can hold personal data under other names.
 
 ### F44. Standard settings
 
-Done, merged, for the release of stage 7 (window-ui SRS FR-2.29), with one standard. Open: different standards for groups or models.
+Done, v1.5.24 (window-ui SRS FR-2.29), with one standard. Open: different standards for groups or models.
 
 One set of settings for all cameras: NTP servers, and codec, resolution, frame rate and bitrate by profile name. Check devices shows which cameras differ, and sets those right with the confirmation of FR-2.24.
 Builds on F18, whose file is per device. Undecided: different standards for groups or models.
 
 ### F45. Picture problems
 
-Done, merged, for the release of stage 7 (window-ui SRS FR-2.30), in the device status, while it is open. Open: real cameras by day and night, a second reference for the night, other channels than the first.
+Done, v1.5.24 (window-ui SRS FR-2.30), in the device status, while it is open. Open: real cameras by day and night, a second reference for the night, other channels than the first.
 
 Finds cameras whose picture is black, blurred, frozen or turned to another place, from snapshots compared with a reference that the user accepted. Shown in Device status (F13). On the PC, no pictures leave it.
 Undecided: thresholds, day and night, and how often a snapshot is taken.
@@ -339,13 +339,13 @@ Undecided: how a page plays large files from the host.
 
 ### F47. Storage calculator
 
-Done, merged, for the release of stage 7 (window-ui SRS FR-2.27). Uses the bitrate that is set; the measured rate (F25) is open.
+Done, v1.5.24 (window-ui SRS FR-2.27). Uses the bitrate that is set; the measured rate (F25) is open.
 
 Days of recording that fit on a disk, or the disk that is needed, from the profiles that were read (F23) or the measured rate (F25), for all selected cameras and with hours per day.
 
 ### F48. Outage history and reports
 
-Done, merged, for the release of stage 7 (window-ui SRS FR-2.31): kept for 400 days, also with the window closed while the browser runs. Open: a report that is made by itself each week.
+Done, v1.5.24 (window-ui SRS FR-2.31): kept for 400 days, also with the window closed while the browser runs. Open: a report that is made by itself each week.
 
 Keeps when a camera stopped and began to answer (F13, F39), and makes a weekly or monthly report: outages, availability, changed addresses. A gap in which nothing was watching is shown as such and not as an outage.
 
@@ -361,7 +361,7 @@ looks through the result and adds areas by hand before it is saved. Undecided: e
 
 ### F51. Floor plan
 
-Done, merged, for the release of stage 7 (window-ui SRS FR-2.32). Any number of plans up to 100; exported in a file of their own, because of the pictures. Open: the direction a camera looks in.
+Done, v1.5.24 (window-ui SRS FR-2.32). Any number of plans up to 100; exported in a file of their own, because of the pictures. Open: the direction a camera looks in.
 
 Cameras placed on a picture of the building, colored by their state (F13); a click selects the camera and plays it. Kept with the saved devices, by MAC address, and exported with them.
 
@@ -372,14 +372,15 @@ player speaks RTSP over the camera's own WebSocket, which others do not have: th
 
 ### F53. Installation checklist
 
-Done, merged, for the release of stage 7 (window-ui SRS FR-2.33). Open: own checklist items.
+Done, v1.5.24 (window-ui SRS FR-2.33). Open: own checklist items.
 
 Per camera: view, focus, recording, time and network checked, by whom and when, with a note and the snapshot, in the installation report (F15). What the device check already knows is filled in.
 
 ### F54. Pixel density
 
+Done, v1.5.24 (window-ui SRS FR-6.17), with the levels of IEC 62676-4:2025. Open: correcting the lens distortion.
+
 The user marks something of a known size in the picture, such as a door, and sees how many pixels a meter there has, and whether that is enough to detect, recognize or identify a person or to read a number plate.
-Undecided: which standard's limits, and lens distortion.
 
 ### F55. Time-lapse
 
@@ -387,7 +388,7 @@ A snapshot at set intervals, for days or months, and a short video of them. For 
 
 ### F56. Update to a new version
 
-Requested by the owner. **Step 1 is done** (window-ui SRS FR-12.17, merged, for the release of stage 7). For an extension that was loaded unpacked, in Chrome and Edge:
+Requested by the owner. **Step 1 is done** (window-ui SRS FR-12.17, v1.5.24). For an extension that was loaded unpacked, in Chrome and Edge:
 
 1. **Tell**: ask GitHub for the latest release at most once a day, can be switched off; show the version, what is new and the download link. Works without the native host.
 2. **Update with a button**: an extension can't write its own files, so the native host downloads the zip for this system, checks it, keeps the old folder, replaces the files, and the page calls `chrome.runtime.reload()`.
@@ -520,7 +521,7 @@ A panel in the right column takes a request in plain words, e.g. "which cameras 
 - **Requests that go on** (staying, the same person) are sent again every 2 seconds with new pictures until **Stop** or until the window closes.
 - **The answer**: text in the panel, boxes at the video, and an entry in the event history when something new is found.
 - Needs the video analysis for boxes; without it `nn_mcp` looks itself, if built with ONNX.
-- **Sentences** (merged, for the release of stage 7): what is no search, count or watch goes to the tool `ask` of `nn_mcp` (`--chat tools.ckpt`), which calculates and tells what it can do. Needs `nn_mcp` 0.1.1, not released yet.
+- **Sentences** (v1.5.24): what is no search, count or watch goes to the tool `ask` of `nn_mcp` (`--chat tools.ckpt`), which calculates and tells what it can do. Needs `nn_mcp` 0.1.1, not released yet.
 
 ### F66. Ask another AI service
 

@@ -227,6 +227,7 @@
 | 3.83 | 2027-01-01 | Youngho Kim | Added FR-2.31: outage history (ROADMAP F48). |
 | 3.84 | 2027-01-01 | Youngho Kim | Added FR-2.32: floor plan (ROADMAP F51). |
 | 3.85 | 2027-01-01 | Youngho Kim | Added FR-2.33: installation checklist (ROADMAP F53). |
+| 3.86 | 2027-01-02 | Youngho Kim | Added FR-6.17: pixel density (ROADMAP F54). |
 
 ## Conventions
 
@@ -1188,6 +1189,10 @@
   Ignored with a modifier key, in a text field, select, tab or slider, and while a dialog is open;
   Space is also left to a focused button or link. F goes by key position, so it works in a Korean
   input mode. The buttons' tooltips and `aria-keyshortcuts` name the keys.
+- **FR-6.17** (v3.86): **Pixel density** (`#density_control` in the Tools tab): how many pixels a meter has where people or vehicles will be, and what that is enough for.
+  - The user enters a length (or takes a door of 0.9 m, a person of 1.7 m, a car of 1.8 m wide), presses **Measure** and clicks both ends of it on the playing video, as for a line of the video analysis. Esc cancels; stopping the video clears it.
+  - Shown are pixels per meter, millimeters per pixel, the size of the picture it was measured in, and for the seven levels of IEC 62676-4:2025 (20, 40, 80, 125, 250, 500 and 1500 pixels per meter) whether it is enough. Number plates are in *Validate*.
+  - Less than 15 pixels are not measured, as each click can be a pixel or two off. Lens distortion is not corrected: a hint says to measure near the middle, and that it holds at this distance and for this profile only. Not for fisheye cameras.
 
 ## FR-7: Playback
 

@@ -1579,3 +1579,17 @@
   display: block;
   width: 160px;
 }
+
+/* FR-6.17: pixel density */
+#density_table {
+  max-width: 640px;
+  margin-top: 6px;
+}
+
+#density_table tr[data-enough="true"] td:last-child {
+  font-weight: 600;
+}
+
+#density_table tr[data-enough="false"] {
+  color: var(--text-subtle);
+}
