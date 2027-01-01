@@ -29,7 +29,7 @@ unusable does not wait.
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
 | **7. Running a site** | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
 | **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse | Nothing to build them; recordings of real cameras to judge F49 and F50 |
-| **9. Better video analysis** (now, by the owner's wish of 2027-01-01) | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras; F63 unusual behavior | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
+| **9. Better video analysis** (now, by the owner's wish of 2027-01-01) | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras; F64 a C++ program as a helper, which F63 can use; F63 unusual behavior | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
 
 The numbers of the stages are not an order any more: 7 to 9 need no device to be built, so they can come before 5 and 6, and while stage 4
 waits for a test camera.
@@ -468,6 +468,30 @@ found:
 - **Order of events**: its small GPT on codes such as "Gate enters, 14:00", to tell sequences that never came before.
 
 Trained there, a file of weights here; such small networks need no ONNX Runtime. First needed: the kept results of F49 as training data. Undecided: the file format, and whether simple statistics do the first one as well.
+
+### F64. A C++ program behind the extension (Edge and Chrome)
+
+An extension can't load a DLL or start a program. There are three ways; the first is proposed.
+
+| Way | For | Against |
+|---|---|---|
+| **Native messaging**: the browser starts the program and talks to it over stdin and stdout | Works in Edge and Chrome alike; no open port; CUDA and files are possible; the browser ends it with the connection | Has to be installed once on each PC; 1 MB at most from the program to the browser in one message, 64 MiB the other way |
+| **WebAssembly**: the C++ code built into the extension with Emscripten | Nothing to install; the page already may run WebAssembly | No CUDA, no files, no sockets |
+| **WebSocket server** on 127.0.0.1 | Also for other programs | Has to be started by somebody; every web page can reach it, so it needs the Origin and token checks of the local discovery server |
+
+Checked on 2027-01-01 with a C++ program of 20 lines, linked with the library of `NN_Analysis`, and Chromium on Linux: a small network answered over native messaging. A message of 300 KB (a JPEG) came back in 1.7 ms, one of 11 MB (an unpacked
+Full HD picture) in 68 ms. So pictures go as JPEG. **Not tried**: Edge on Windows, CUDA, WebAssembly.
+
+What to build:
+
+1. A program of its own beside `com.wisenet.ipinstaller`, e.g. `com.wisenet.analysis`, so that a crash there doesn't stop the discovery. Each message is a length of 4 bytes and JSON in UTF-8. **On Windows stdin and stdout must be set to binary
+   (`_setmode`)**, or a byte 0x0A in the length breaks the connection; nothing else may be printed to stdout.
+2. A manifest with the path of the program and the extension's ID in `allowed_origins`; the install scripts register it for both browsers (`HKCU\Software\Microsoft\Edge\NativeMessagingHosts` and the one of Chrome), as they do for the present host.
+   An extension from the Edge store can have another ID, which then goes in there too (D2).
+3. First command `hello`: version, and whether CUDA is there. Then `run` with numbers or a JPEG. The extension works as before without the program.
+4. ⚙️ Settings → Video analysis shows whether it is installed.
+
+Undecided: whether the small networks of F63 need it at all, as WebAssembly would do for them; a program is needed for CUDA. A CUDA build needs its DLLs beside it. Windows warns about a program without a signature (D1).
 
 ## Maintenance
 
