@@ -270,6 +270,7 @@ items are in the [Planned (roadmap)](#planned-roadmap) table below, with details
 Merged, for the next release.
 
 - **New version** (ROADMAP F56, [PR #205](https://github.com/melchi45/wisenet-camera-discovery/pull/205), extension only): a button in the header tells when a newer release is on GitHub, with the download and the steps. It asks github.com once a day while the window is open; ⚙️ **Settings → Updates** switches it off. Nothing is installed by itself.
+- **Storage calculator** (ROADMAP F47, @@PR@@, extension only): **Check devices → Storage…** tells how much disk the recordings of the selected cameras need, or how many days fit on a disk, from the bitrate that is set in them. Also for a typed number of cameras, without a login.
 
 ### v1.5.23 (2027-01-01)
 
@@ -731,7 +732,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F44](ROADMAP.md#f44-standard-settings) | Feature | Installer | Standard settings: which cameras differ from it, and setting them right | Standards for groups or models | Proposed; stage 7 |
 | [F45](ROADMAP.md#f45-picture-problems) | Feature | Monitoring | Picture problems: black, blurred, frozen or turned cameras | Thresholds; day and night | Proposed; stage 7 |
 | [F46](ROADMAP.md#f46-recorded-files) | Feature | Monitoring | Recorded files: find, play, save a part, check evidence | Playing large files from the host | Proposed; stage 8 |
-| [F47](ROADMAP.md#f47-storage-calculator) | Feature | Installer | Storage calculator: days on a disk, or the disk for the days | — | Proposed; stage 7 |
+| [F47](ROADMAP.md#f47-storage-calculator) | Feature | Installer | Storage calculator: days on a disk, or the disk for the days | — | ✅ Merged (@@PR@@) |
 | [F48](ROADMAP.md#f48-outage-history-and-reports) | Feature | Monitoring | Outage history and weekly or monthly reports | How long it is kept; with the window closed | Proposed; stage 7 |
 | [F49](ROADMAP.md#f49-search-for-people-and-vehicles) | Feature | Playback | Search recordings for people and vehicles by time, zone and camera | How long it is kept; older files | Proposed; stage 8 |
 | [F50](ROADMAP.md#f50-copies-with-people-hidden) | Feature | Playback | Copies of recordings with people hidden, checked by the user before saving | Encoding on the PC; number plates | Proposed; stage 8 |

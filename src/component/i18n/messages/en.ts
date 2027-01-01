@@ -834,6 +834,25 @@ export const en = {
   'update.failed': 'github.com could not be reached.',
   'update.none': 'No newer one, checked {time}.',
   'update.own': 'Version {version}.',
+
+  // Storage calculator (FR-2.27)
+  'storage.button': 'Storage…',
+  'storage.buttonTitle': 'How much disk the recordings of the selected cameras need, or how many days fit on a disk',
+  'storage.title': 'Storage calculator',
+  'storage.hint': 'From the bitrate that is set in each camera. With a variable bitrate the real amount can differ. Nothing is changed.',
+  'storage.highest': 'Highest bitrate of each',
+  'storage.hours': 'Hours per day',
+  'storage.days': 'Days to keep',
+  'storage.disk': 'Disk (TB)',
+  'storage.others': 'Other cameras',
+  'storage.othersRate': 'kbps each',
+  'storage.perDay': 'GB per day',
+  'storage.total': '{n} streams, {rate} Mbps: {day} GB per day.',
+  'storage.need': '{days} days need {size}.',
+  'storage.fit': '{days} days fit on {size}.',
+  'storage.nothing': 'Select cameras that accepted the login in "Check devices", or type a number of other cameras.',
+  'storage.invalid': 'Check the numbers: 1 to 24 hours, whole days and cameras.',
+  'storage.unknown': '{n} without a known bitrate are not counted.',
 } as const;
 
 export type MessageKey = keyof typeof en;

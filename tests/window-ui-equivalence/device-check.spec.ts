@@ -538,3 +538,41 @@ test('TC-144: saves settings to a file, and sets back what differs from it', asy
   const box = (await page.locator('#backup_setting_modal .modal-content-popup').boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(390);
 });
+
+test('TC-146: storage calculator', async ({ page }) => {
+  await openAsExtension(page);
+  await page.locator('#discovery_check').click();
+  const result = page.locator('#storage_calc_result');
+  // Without a login: typed cameras only.
+  await page.locator('#device_check_storage').click();
+  await expect(result).toContainText('or type a number of other cameras');
+  await expect(page.locator('#storage_calc_others')).toBeFocused();
+  await page.locator('#storage_calc_others').fill('2');
+  await page.locator('#storage_calc_othersRate').fill('4000');
+  await expect(result).toHaveText('2 streams, 8 Mbps: 86.4 GB per day. 30 days need 2.59 TB.');
+  await page.locator('#storage_calc_others').fill('');
+  await page.keyboard.press('Escape');
+
+  await row(page, '10.0.0.1').locator('input').check();
+  await row(page, '10.0.0.2').locator('input').check();
+  await page.locator('#device_check_password').fill('second');
+  await page.locator('#device_check_start').click();
+  await expect(row(page, '10.0.0.2').locator('td').nth(3)).toHaveText('OK');
+  await page.locator('#device_check_all').check();
+  await page.locator('#device_check_storage').click();
+  const lines = page.locator('#storage_calc_table tbody tr');
+  await expect(lines).toHaveCount(3);
+  await expect(lines.nth(0).locator('td')).toHaveText(['<img src=x>GATE', '10.0.0.1', '1', '<b>MJPEG: H264 · 1920x1080 · 30 fps · 4096 kbps', '44.2']);
+  await expect(result).toHaveText('3 streams, 12.3 Mbps: 133 GB per day. 30 days need 3.98 TB.');
+  await page.locator('#storage_calc_disk').fill('2');
+  await page.locator('#storage_calc_hours').fill('12');
+  await expect(result).toHaveText('3 streams, 12.3 Mbps: 66.4 GB per day. 30 days need 1.99 TB. 30 days fit on 2 TB.');
+  await page.locator('#storage_calc_profile').selectOption('h.264');
+  await expect(lines.nth(2).locator('td').nth(3)).toHaveText('No such profile');
+  await expect(result).toContainText('1 without a known bitrate are not counted.');
+  await page.locator('#storage_calc_hours').fill('30');
+  await expect(result).toContainText('Check the numbers');
+  expect(await page.evaluate(() => (window as any).hostRequests.filter(({ url }: { url: string }) => /action=(set|update)/.test(url)).length)).toBe(0);
+  await page.locator('#storage_calc_hours').fill('12');
+  await page.screenshot({ path: test.info().outputPath('storage.png') });
+});
