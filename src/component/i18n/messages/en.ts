@@ -976,6 +976,32 @@ export const en = {
   'checklist.summary': 'Complete: {done} of {total}, with a problem: {problems}',
   'checklist.clear': 'Clear all marks',
   'checklist.clearAsk': 'Clear the marks and notes of these {count} cameras? This can\'t be undone.',
+
+  // Pixel density (FR-6.17)
+  'density.title': 'Pixel density:',
+  'density.measure': 'Measure',
+  'density.length': 'Real length (m)',
+  'density.object': 'Measured on',
+  'density.door': 'Door width, 0.9 m',
+  'density.person': 'Person, 1.7 m',
+  'density.car': 'Car width, 1.8 m',
+  'density.own': 'Other',
+  'density.draw': 'Click both ends of it on the video, where people or vehicles will be. Esc cancels.',
+  'density.short': 'The line is too short. Choose something larger.',
+  'density.badLength': 'Enter a length between 0.05 and 50 m',
+  'density.result': 'About {density} pixels per meter; one pixel is {mm} mm. Measured in the {width} × {height} picture that is playing.',
+  'density.level': 'IEC 62676-4:2025',
+  'density.needed': 'Pixels per meter',
+  'density.overview': 'Overview: something moves',
+  'density.outline': 'Outline: its shape and direction',
+  'density.discern': 'Discern: person, vehicle or animal',
+  'density.perceive': 'Perceive: what happens, without features of a person',
+  'density.characterize': 'Characterize: describe a person, the type of a vehicle',
+  'density.validate': 'Validate: a known person, a number plate',
+  'density.scrutinize': 'Scrutinize: who an unknown person is',
+  'density.enough': 'Enough',
+  'density.notEnough': 'Not enough',
+  'density.hint': 'Holds only at this distance, and best for something that lies across the view, near the middle of the picture. Light, focus and compression count too: look at a recorded picture as well. A recording with a smaller profile has fewer pixels.',
 } as const;
 
 export type MessageKey = keyof typeof en;
