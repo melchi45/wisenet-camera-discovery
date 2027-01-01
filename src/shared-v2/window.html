@@ -778,6 +778,7 @@
                       <button type="button" id="recording_range" title="Plays the time chosen in Playback once, at normal speed, and saves it as one recording" data-i18n="recording.range" data-i18n-title="recording.rangeTitle">Save playback range</button>
                     </div>
                     <div class="field">
+                      <button type="button" id="recordings_open" aria-haspopup="dialog" title="The recordings of this program, by camera and day, to play and to check" data-i18n-title="recordings.openTitle" data-i18n="recordings.open">Recordings…</button>
                       <button type="button" id="evidence_check" title="Choose the evidence file together with its recording" data-i18n="evidence.check" data-i18n-title="evidence.checkTitle">Check a recording…</button>
                       <input type="file" id="evidence_files" multiple hidden>
                     </div>
@@ -1365,6 +1366,30 @@
         <div class="event-history-scroll">
           <table id="checklist_table" class="dialog-table">
             <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th id="checklist_picture_column" data-i18n="check.snapshot" hidden>Snapshot</th><th data-i18n="checklist.view">View</th><th data-i18n="checklist.focus">Focus</th><th data-i18n="checklist.recording">Recording</th><th data-i18n="checklist.time">Time</th><th data-i18n="checklist.network">Network</th><th data-i18n="checklist.last">Checked by, when</th><th data-i18n="saved.note">Note</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- docs/recording/ FR-12 (modules/recording/recordingsDialog.ts), extension only. -->
+    <div id="recordings_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="recordings_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="recordings_title" data-i18n="recordings.open">Recordings…</h2>
+        <p data-i18n="recordings.hint">Recordings that this program made, and those in the folder of the Tools tab. At its end, the next one of the same camera plays.</p>
+        <div class="event-history-toolbar">
+          <label><span data-i18n="recordings.camera">Camera</span> <select id="recordings_camera"></select></label>
+          <label><span data-i18n="recordings.day">Day</span> <input type="date" id="recordings_day"></label>
+          <button type="button" id="recordings_again" data-i18n="recordings.again">Read again</button>
+          <span id="recordings_count"></span>
+        </div>
+        <video id="recordings_video" controls playsinline hidden></video>
+        <div id="recordings_message" class="dialog-message" role="status"></div>
+        <p id="recordings_empty" hidden data-i18n="recordings.empty">No recordings found.</p>
+        <div class="event-history-scroll">
+          <table id="recordings_table" class="dialog-table">
+            <thead><tr><th data-i18n="recordings.camera">Camera</th><th data-i18n="recordings.start">Begins</th><th data-i18n="recordings.size">Size</th><th></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>

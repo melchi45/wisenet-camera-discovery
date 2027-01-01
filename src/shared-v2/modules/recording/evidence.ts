@@ -48,22 +48,37 @@ export async function fingerprintOf(publicKey: string): Promise<string> {
 
 const PIECE = 4 * 1024 ** 2;
 
-/** `chosen`: found by name, as the parts of an MPEG-DASH folder are. `onProgress`: part that is done, 0 to 1. */
-export async function checkEvidence(evidence: Evidence, chosen: readonly File[], onProgress: (part: number) => void): Promise<CheckResult> {
+/** A file to check; null when there is none of this name. */
+export type OpenFile = (name: string) => Promise<{ size: number; pieces: AsyncIterable<Uint8Array> } | null>;
+
+async function* piecesOf(file: File): AsyncGenerator<Uint8Array> {
+  for (let at = 0; at < file.size; at += PIECE) yield new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
+}
+
+/** Files that the user chose, found by name, as the parts of an MPEG-DASH folder are. */
+export const openChosen = (chosen: readonly File[]): OpenFile => async (name) => {
+  const file = chosen.find((one) => one.name === name);
+  return file === undefined ? null : { size: file.size, pieces: piecesOf(file) };
+};
+
+/** `onProgress`: part that is done, 0 to 1. */
+export async function checkEvidence(evidence: Evidence, open: OpenFile, onProgress: (part: number) => void): Promise<CheckResult> {
   const { files } = evidence.signed;
   const total = files.reduce((sum, { size }) => sum + size, 0) || 1;
   let done = 0;
   const results: CheckResult['files'] = [];
   for (const { name, size, sha256 } of files) {
-    const file = chosen.find((one) => one.name === name.split('/').pop());
+    const file = await open(name.split('/').pop()!);
     let result: FileResult = 'missing';
-    if (file !== undefined) {
+    if (file !== null) {
       result = 'changed';
       if (file.size === size) {
         const hash = new Sha256();
-        for (let at = 0; at < size; at += PIECE) {
-          hash.update(new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer()));
-          onProgress((done + Math.min(size, at + PIECE)) / total);
+        let read = 0;
+        for await (const piece of file.pieces) {
+          hash.update(piece);
+          read += piece.length;
+          onProgress((done + read) / total);
         }
         if (hash.digest() === sha256) result = 'same';
       }

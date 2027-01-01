@@ -1,0 +1,40 @@
+// Recordings that were made (docs/recording/ FR-12): what their names tell, and how
+// they are chosen. DOM-free; recordingsDialog.ts shows them.
+
+/** As the native host lists it (recordingLibrary.ts). `size`: null for MPEG-DASH. */
+export interface RecordedFile { id: string; name: string; folder: string; isFolder: boolean; size: number | null; changed: number; hasEvidence: boolean }
+
+/** `day` and `time`: the PC's, or the camera's for a saved range of Playback, as the file is named. */
+export interface Recorded extends RecordedFile { address: string; channel: string; day: string; time: string; order: string }
+
+/** Written to within this time: it may still be going on. */
+const BUSY_MS = 15_000;
+
+/** Null for another name. */
+export function recordedOf(file: RecordedFile): Recorded | null {
+  const match = /^(.+)_ch([^_]+)_(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)(?:-(\d+))?(?:\.mp4)?$/.exec(file.name);
+  if (match === null) return null;
+  const [, address, channel, year, month, day, hour, minute, second, number = '1'] = match;
+  return {
+    ...file, address, channel, day: `${year}-${month}-${day}`, time: `${hour}:${minute}:${second}`,
+    order: `${year}${month}${day}${hour}${minute}${second}${number.padStart(3, '0')}`,
+  };
+}
+
+export const cameraOf = ({ address, channel }: Pick<Recorded, 'address' | 'channel'>): string => `${address}/${channel}`;
+export const isBusy = ({ changed }: RecordedFile, now: number): boolean => now - changed < BUSY_MS;
+
+/** Newest first. */
+export function sorted(files: readonly RecordedFile[]): Recorded[] {
+  return files.map(recordedOf).filter((one): one is Recorded => one !== null).sort((a, b) => (a.order < b.order ? 1 : a.order > b.order ? -1 : a.name.localeCompare(b.name)));
+}
+
+/** '' for every camera, every day. */
+export const chosen = (list: readonly Recorded[], camera: string, day: string): Recorded[] =>
+  list.filter((one) => (camera === '' || cameraOf(one) === camera) && (day === '' || one.day === day));
+
+/** What the same camera recorded after this one; `list` is sorted. */
+export function nextOf(list: readonly Recorded[], current: Recorded): Recorded | undefined {
+  const same = list.filter((one) => cameraOf(one) === cameraOf(current));
+  return same[same.findIndex(({ id }) => id === current.id) - 1];
+}

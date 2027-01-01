@@ -1002,6 +1002,23 @@ export const en = {
   'density.enough': 'Enough',
   'density.notEnough': 'Not enough',
   'density.hint': 'Holds only at this distance, and best for something that lies across the view, near the middle of the picture. Light, focus and compression count too: look at a recorded picture as well. A recording with a smaller profile has fewer pixels.',
+
+  // Recordings (docs/recording/ FR-12)
+  'recordings.open': 'Recordings…',
+  'recordings.openTitle': 'The recordings of this program, by camera and day, to play and to check',
+  'recordings.hint': 'Recordings that this program made, and those in the folder of the Tools tab. At its end, the next one of the same camera plays.',
+  'recordings.camera': 'Camera',
+  'recordings.allCameras': 'All cameras',
+  'recordings.day': 'Day',
+  'recordings.again': 'Read again',
+  'recordings.start': 'Begins',
+  'recordings.size': 'Size',
+  'recordings.busy': 'being recorded',
+  'recordings.check': 'Check evidence file',
+  'recordings.count': 'Recordings: {count}',
+  'recordings.more': '{shown} of {count} recordings shown. Choose a camera or a day.',
+  'recordings.empty': 'No recordings found.',
+  'recordings.cantPlay': '{file} can\'t be played here. {reason}',
 } as const;
 
 export type MessageKey = keyof typeof en;

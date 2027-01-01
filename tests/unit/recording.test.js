@@ -488,7 +488,7 @@ test('REC-10: an evidence file tells whether a recording was changed', async () 
   const { evidenceKey } = require(path.join(path.dirname(HOST_FILES), 'recordingEvidence.js'));
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wisenet-rec-'));
   const fileOf = (...names) => new File([fs.readFileSync(path.join(root, ...names))], names.at(-1));
-  const check = (json, files) => evidence.checkEvidence(json, files, () => {});
+  const check = (json, files) => evidence.checkEvidence(json, evidence.openChosen(files), () => {});
   const results = ({ isSigned, files }) => [isSigned, ...files.map(({ result }) => result)];
   try {
     const { id } = await host.openRecording(root, 'cam.mp4');
@@ -529,6 +529,99 @@ test('REC-10: an evidence file tells whether a recording was changed', async () 
     // Cleaning up takes our evidence files too, and not that one.
     assert.strictEqual((await host.cleanUpRecordings(root, 1, 0, Date.now() + 3 * 86400000)).deleted, 4);
     assert.deepStrictEqual(fs.readdirSync(root), ['taken.mp4.evidence.json']);
+  } finally {
+    fs.rmSync(root, { recursive: true });
+  }
+});
+
+// ---- The list of recordings (FR-12) ----
+const { chosen, nextOf, sorted } = load('shared-v2/modules/recording/recordedFiles.ts');
+const { parseDash, segmentAt } = load('shared-v2/modules/recording/dashPlayer.ts');
+
+test('REC-12: what the names of recordings tell', () => {
+  const file = (id, name, more = {}) => ({ id, name, folder: '/r', isFolder: !name.endsWith('.mp4'), size: 1, changed: 0, hasEvidence: false, ...more });
+  const list = sorted([file('1', '10.0.0.1_ch1_20261231-235959.mp4'), file('2', '10.0.0.1_ch1_20270101-000000-10.mp4'), file('3', '10.0.0.1_ch1_20270101-000000-2'),
+    file('4', 'gate_1.local_ch2_20270101-000000.mp4'), file('5', 'holiday.mp4'), file('6', '10.0.0.1_ch1_2027.mp4')]);
+  assert.deepStrictEqual(list.map(({ id }) => id), ['2', '3', '4', '1']);
+  assert.deepStrictEqual([list[2].address, list[2].channel, list[2].day, list[2].time], ['gate_1.local', '2', '2027-01-01', '00:00:00']);
+  assert.deepStrictEqual(chosen(list, '10.0.0.1/1', '2027-01-01').map(({ id }) => id), ['2', '3']);
+  assert.strictEqual(nextOf(list, list[3]).id, '3');
+  assert.strictEqual(nextOf(list, list[0]), undefined);
+});
+
+test('REC-12: the manifest that this program writes is read again', () => {
+  const text = fs.readFileSync(path.join(__dirname, '..', 'extension', 'fixtures', 'vp9', 'manifest.mpd'), 'utf8');
+  const { duration, tracks: [track, ...others] } = parseDash(text);
+  assert.strictEqual(duration, 4);
+  assert.strictEqual(others.length, 0);
+  assert.match(track.type, /^video\/mp4; codecs="vp09\./);
+  assert.strictEqual(track.segments.length, 4);
+  assert.deepStrictEqual([0, 0.95, 1, 2.5, 4, 9].map((second) => segmentAt(track, second)), [0, 1, 1, 2, -1, -1]);
+  for (const bad of ['', '<MPD/>', text.replace('video-init.mp4', '../../secret'), text.replace('PT4.0S', 'P1D')]) assert.strictEqual(parseDash(bad), null);
+});
+
+const LIBRARY = path.join(path.dirname(HOST_FILES), 'recordingLibrary.js');
+test('REC-13: the native host lists recordings and gives out nothing else', async () => {
+  const http = require('http');
+  const { listRecordings, rangeOf } = require(LIBRARY);
+  const host = require(HOST_FILES);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wisenet-rec-'));
+  const [folder, other] = [path.join(root, 'set'), path.join(root, 'other')];
+  const ask = (url, { headers = {}, method = 'GET' } = {}) => new Promise((resolve, reject) => {
+    const { port, pathname } = new URL(url);
+    http.request({ host: '127.0.0.1', port, path: url.includes('..') ? url.slice(url.indexOf('/', 8)) : pathname, method, headers }, (answer) => {
+      const pieces = [];
+      answer.on('data', (piece) => pieces.push(piece)).on('end', () => resolve({ status: answer.statusCode, headers: answer.headers, body: Buffer.concat(pieces).toString() }));
+    }).on('error', reject).end();
+  });
+  try {
+    for (const one of [folder, other]) fs.mkdirSync(one);
+    const write = (name, text) => fs.writeFileSync(path.join(folder, name), text);
+    write('10.0.0.1_ch1_20270101-100000.mp4', '0123456789');
+    write('10.0.0.1_ch1_20270101-100000.mp4.evidence.json', '{}');
+    write('secret.txt', 'secret');
+    write('holiday.mp4', 'mine');
+    fs.symlinkSync(path.join(folder, 'secret.txt'), path.join(folder, '10.0.0.1_ch1_20270101-110000.mp4'));
+    fs.mkdirSync(path.join(folder, '10.0.0.2_ch1_20270101-100000'));
+    write('10.0.0.2_ch1_20270101-100000/manifest.mpd', '<MPD/>');
+    write('10.0.0.2_ch1_20270101-100000/video-00001.m4s', 'segment');
+    write('10.0.0.2_ch1_20270101-100000/notes.txt', 'mine');
+    fs.mkdirSync(path.join(folder, '10.0.0.3_ch1_20270101-100000')); // no manifest
+    // Made by this program in another folder, and one that was replaced there since.
+    for (const name of ['10.0.0.4_ch1_20270101-100000.mp4', '10.0.0.5_ch1_20270101-100000.mp4']) {
+      const { id } = await host.openRecording(other, name);
+      await host.closeRecording(id, '', 0);
+    }
+    fs.writeFileSync(path.join(root, 'draft'), 'mine too');
+    fs.renameSync(path.join(root, 'draft'), path.join(other, '10.0.0.5_ch1_20270101-100000.mp4'));
+
+    const { url } = await listRecordings(folder);
+    assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/[0-9a-f]{48}\/$/);
+    const list = JSON.parse((await ask(`${url}list`)).body).filter((one) => one.folder.startsWith(root)).sort((a, b) => a.name.localeCompare(b.name));
+    assert.deepStrictEqual(list.map(({ name, size, isFolder, hasEvidence }) => [name.slice(0, 8), size, isFolder, hasEvidence]),
+      [['10.0.0.1', 10, false, true], ['10.0.0.2', null, true, false], ['10.0.0.4', 0, false, false]]);
+    const [file, dash] = list.map(({ id }) => `${url}${id}/`);
+    const whole = await ask(`${file}video`, { headers: { Origin: 'chrome-extension://abc' } });
+    assert.deepStrictEqual([whole.status, whole.body, whole.headers['access-control-allow-origin']], [200, '0123456789', 'chrome-extension://abc']);
+    const part = await ask(`${file}video`, { headers: { Range: 'bytes=2-4', Origin: 'https://example.com' } });
+    assert.deepStrictEqual([part.status, part.body, part.headers['content-range'], part.headers['access-control-allow-origin']], [206, '234', 'bytes 2-4/10', undefined]);
+    assert.strictEqual((await ask(`${file}video`, { headers: { Range: 'bytes=10-' } })).status, 416);
+    assert.strictEqual((await ask(`${file}evidence`)).body, '{}');
+    assert.strictEqual((await ask(`${dash}video-00001.m4s`)).body, 'segment');
+    for (const name of ['notes.txt', 'evidence', 'video', '../secret.txt', 'video-00002.m4s', '%2e%2e/secret.txt', '']) assert.strictEqual((await ask(dash + name)).status, 404, name);
+    assert.strictEqual((await ask(`${file}manifest.mpd`)).status, 404);
+    assert.strictEqual((await ask(url.replace(/[0-9a-f]{48}/, '0'.repeat(48)) + 'list')).status, 403);
+    assert.strictEqual((await ask(`${url}list`, { headers: { Host: 'evil.example' } })).status, 403);
+    assert.strictEqual((await ask(`${file}video`, { method: 'DELETE' })).status, 405);
+    // Replaced by a link after it was listed; and a new list makes the old addresses useless.
+    fs.rmSync(path.join(folder, '10.0.0.1_ch1_20270101-100000.mp4'));
+    fs.symlinkSync(path.join(folder, 'secret.txt'), path.join(folder, '10.0.0.1_ch1_20270101-100000.mp4'));
+    assert.strictEqual((await ask(`${file}video`)).status, 404);
+    await listRecordings('');
+    assert.strictEqual((await ask(`${dash}video-00001.m4s`)).status, 404);
+    await assert.rejects(listRecordings('relative'), /not an absolute/);
+    assert.deepStrictEqual([rangeOf('bytes=-3', 10), rangeOf('bytes=5-99', 10), rangeOf('bytes=0-1,4-5', 10), rangeOf(undefined, 10)],
+      [{ start: 7, end: 9, isPart: true }, { start: 5, end: 9, isPart: true }, { start: 0, end: 9, isPart: false }, { start: 0, end: 9, isPart: false }]);
   } finally {
     fs.rmSync(root, { recursive: true });
   }

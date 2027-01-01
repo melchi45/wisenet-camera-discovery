@@ -12,6 +12,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.5 | 2026-12-31 | Youngho Kim | Evidence files. |
 | 1.6 | 2026-12-31 | Youngho Kim | A range of Playback. |
 | 1.7 | 2026-12-31 | Youngho Kim | The time of the first picture. |
+| 1.8 | 2027-01-02 | Youngho Kim | The list of recordings. |
 
 ```mermaid
 flowchart LR
@@ -34,6 +35,10 @@ flowchart LR
 | `src/shared-v2/modules/recording/recordingControl.ts` | The controls in the Tools tab | yes |
 | `src/shared-v2/modules/recording/evidence.ts`, `sha256.ts`, `evidenceControl.ts` | Checks a recording against its evidence file | the last one |
 | `src/chrome-extension/native-host/recordingEvidence.ts` | Checksums, signature and key | – |
+| `src/chrome-extension/native-host/recordingLibrary.ts` | Lists recordings, and gives their files out on 127.0.0.1 | – |
+| `src/shared-v2/modules/recording/recordedFiles.ts` | What the names tell; camera, day, the next one | no |
+| `src/shared-v2/modules/recording/dashPlayer.ts` | Plays a folder of `dashWriter.ts` in a `<video>` with Media Source Extensions | yes |
+| `src/shared-v2/modules/recording/recordingsDialog.ts` | The dialog | yes |
 | `src/chrome-extension/native-host/recordingFiles.ts` | Opens, appends, finishes | – |
 
 ## From the player
@@ -138,3 +143,10 @@ name of our kind.
 ## Not verified
 
 Sound of real cameras, several cameras at once, hours of recording, and network folders ([TC.md](TC.md) has what was tried with real cameras). Whether the browser slows the video of a minimized window enough to lose pictures.
+
+## Playing large files
+
+A native message holds 1 MB, and a `<video>` asks for parts of a file by HTTP ranges. So `recordingLibrary.ts` has a small HTTP server instead of a message for each part: the browser then seeks and buffers by itself. It is
+created with the first list, listens on 127.0.0.1 only, and ends with the host process, which the page ends by closing the dialog. What keeps others out: the path has 24 random bytes, compared in constant time; the `Host`
+header has to be the address itself (DNS rebinding); only an extension page gets `Access-Control-Allow-Origin`; and a request names a number of the list and a part, never a path. Each file is looked at again when
+it is opened, so a link that took its place is refused. The list itself goes the same way, as thousands of entries are more than one message.
