@@ -29,7 +29,7 @@ unusable does not wait.
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
 | **7. Running a site** | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Nothing to build and test them with stand-ins; the owner runs F43 on real cameras |
 | **8. Using recordings** | Finding and passing on what was recorded | F46 recorded files, first, as the others need it; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse | Nothing to build them; recordings of real cameras to judge F49 and F50 |
-| **9. Better video analysis** (now, by the owner's wish of 2027-01-01) | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras; F62 the analysis server; F63 unusual behavior | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
+| **9. Better video analysis** (now, by the owner's wish of 2027-01-01) | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras; F63 unusual behavior | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
 
 The numbers of the stages are not an order any more: 7 to 9 need no device to be built, so they can come before 5 and 6, and while stage 4
 waits for a test camera.
@@ -428,14 +428,13 @@ Requested by the owner. In the settings: **Fast** (YOLOX-Nano, now), **Balanced*
 Requested by the owner, with CUDA as a setting: **Automatic, Graphics card, Processor**, and which one is used now with its time per picture.
 
 - **In the browser: WebGPU.** An extension can't call CUDA itself, but WebGPU uses the same NVIDIA card, also AMD and Intel ones, on Windows without installing anything. Falls back to the processor. **Merged** (video-analysis FR-9), not measured on a real card.
-- **Through the native host: CUDA.** The npm package `onnxruntime-node` has CUDA ready-made for **Linux x64 only** (CUDA 12); on Windows it has DirectML and WebGPU. CUDA on Windows needs a build of its own, or the analysis server
-  (F62), which has instructions for it. Pictures would go to the host over native messaging. Second step, only if WebGPU turns out too slow.
+- **Through the native host: CUDA.** The npm package `onnxruntime-node` has CUDA ready-made for **Linux x64 only** (CUDA 12); on Windows it has DirectML and WebGPU. CUDA on Windows needs a build of its own. Pictures would go to the host over native messaging. Second step, only if WebGPU turns out too slow.
 - A cloud PC has no graphics card, so speed is to be measured on the owner's PC; here only that it starts, falls back and finds the same.
 
 ### F60. The same person on several cameras
 
 Requested by the owner: is someone on camera B the one who was on camera A? **Possible, as a likeness and not as an identity**: a second small model makes a list of numbers from the clothes and shape of each person, and
-similar ones are suggested with a percentage. `loitering_tracking` (F62) does this with OSNet.
+similar ones are suggested with a percentage.
 
 **Merged** (video-analysis FR-10), with YoutuReID of the OpenCV Model Zoo (Apache 2.0, 29 MB) instead of OSNet. Open: a check with two real cameras, and whether a limit of 50% is right there.
 
@@ -457,11 +456,7 @@ Requested by the owner: hand the results to an AI app over MCP while it runs. **
 
 ### F62. Connect to the analysis server (`loitering_tracking`)
 
-The owner's server ([loitering_tracking](https://github.com/melchi45/loitering_tracking), MIT) already analyzes RTSP streams with CUDA, follows people with ByteTrack, tells loitering, compares people between cameras and has an MCP server
-of its own. The extension could hand it the cameras that it found, and show its boxes and alerts at the video and in the event history. **For CUDA on Windows and analysis with the window closed this is the shorter way.**
-
-**Merged: the alerts** (video-analysis FR-11). The address and, if the server wants one, an account are typed in the settings; its alerts go into the event history. It only reads.
-Open: boxes at the video (Socket.IO, with a login); handing over cameras, which needs an agreement on how their accounts are protected on the way and on the server; which one owns zones; a check with a running server. Its YOLOv8 models are AGPL-3.0 and are not copied into this extension.
+**Dropped by the owner on 2027-01-01**: it will not be used. Its first step (alerts in the event history, PR #200) was merged and taken out again the same day, before any release. The code is in the history of `main` if it is ever wanted.
 
 ### F63. Unusual behavior, with models from `NN_Analysis`
 

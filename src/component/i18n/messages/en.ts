@@ -770,26 +770,6 @@ export const en = {
   'people.none': 'Nobody yet. People are listed while the video is analyzed, when they can be seen whole and large enough.',
   'people.noModel': 'The model for comparing people is not on this PC yet. Get it in ⚙️ Settings, under Video analysis.',
   'people.failed': 'Comparing people failed: {reason}',
-
-  // Analysis server (docs/video-analysis/ FR-11)
-  'server.heading': 'Analysis server',
-  'server.hint': 'Lists the alerts of your loitering_tracking server in the event history while this window is open. It only reads: no camera and no camera password is sent there. An email and password are needed only when the server asks for a login; the password is not stored. With http:// it travels unencrypted.',
-  'server.address': 'Server address',
-  'server.email': 'Email',
-  'server.password': 'Password',
-  'server.connect': 'Connect',
-  'server.disconnect': 'Disconnect',
-  'server.connecting': 'Connecting…',
-  'server.connected': 'Connected. Cameras on the server: {n}',
-  'server.noAnswer': 'The server doesn\'t answer ({reason}). Trying again every 30 seconds. With https:// and a certificate of its own, open the address in a tab once and accept it.',
-  'server.needsLogin': 'The server wants a login. Type the email and password, then Connect.',
-  'server.refused': 'The server refused the login. Check the email and password, then Connect.',
-  'server.wrongAddress': 'This is not an address. Example: http://192.168.0.10:3080',
-  'server.online': 'online',
-  'server.offline': 'offline',
-  'server.event': 'Analysis server: {what}',
-  'server.loitering': 'Loitering',
-  'server.seconds': '{n} s',
 } as const;
 
 export type MessageKey = keyof typeof en;
