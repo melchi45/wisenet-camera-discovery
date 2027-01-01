@@ -415,14 +415,20 @@ test('TC-150: pictures with a problem, and references', async ({ page }) => {
       const { shift = 0, blur = 0, light = 1, seed = 1 } = one!;
       let state = 7; // the same street each time
       const random = () => (state = state * 16807 % 2147483647) / 2147483647;
-      context.filter = `blur(${blur}px) brightness(${light})`;
       context.fillStyle = '#8a9';
       context.fillRect(0, 0, 1280, 720);
       for (let i = 0; i < 90; i++) {
         context.fillStyle = `hsl(${random() * 360} 40% ${20 + random() * 60}%)`;
         context.fillRect(random() * 2000 - 360 - shift * 1280, random() * 720, 20 + random() * 200, 20 + random() * 200);
       }
-      context.filter = 'none';
+      if (blur > 0 || light !== 1) { // once for the whole picture: for each part of it, it took seconds
+        const sharp = document.createElement('canvas');
+        [sharp.width, sharp.height] = [1280, 720];
+        sharp.getContext('2d')!.drawImage(canvas, 0, 0);
+        context.filter = `blur(${blur}px) brightness(${light})`;
+        context.drawImage(sharp, 0, 0);
+        context.filter = 'none';
+      }
       state = seed * 1000 + 1;
       for (let i = 0; i < 300; i++) { // little is left of the noise of a sensor in a picture that was made small
         context.fillStyle = `rgba(${random() > 0.5 ? '255,255,255' : '0,0,0'},0.04)`;
@@ -494,4 +500,98 @@ test('TC-150: pictures with a problem, and references', async ({ page }) => {
   await expect(state(2)).toHaveText('Picture: another view than the reference');
   await page.locator('#site_status_pictures').uncheck();
   await expect(state(2)).toHaveText('OK');
+});
+
+// docs/window-ui/TC.md TC-154 (FR-2.32).
+test('TC-154: cameras on a floor plan', async ({ page }) => {
+  await open(page, [1, 2], [2]); // 2: the saved password is an old one
+  const picture = page.locator('#plan_picture');
+  const marker = (n: number) => page.locator('.plan-camera', { hasText: `CAM-${n}` });
+  const message = page.locator('#plan_message');
+  const openPlan = () => page.locator('#discovery_plan').click();
+  const middle = async (n: number) => { // in parts of the picture
+    const [box, one] = [(await picture.boundingBox())!, (await marker(n).boundingBox())!];
+    return [(one.x + one.width / 2 - box.x) / box.width, (one.y + one.height / 2 - box.y) / box.height].map((part) => Math.round(part * 100) / 100);
+  };
+  const clickAt = async (x: number, y: number) => {
+    const { width, height } = (await picture.boundingBox())!;
+    await picture.click({ position: { x: x * width, y: y * height } });
+  };
+
+  await openPlan();
+  await expect(page.locator('#plan_empty')).toBeVisible();
+  await page.locator('#plan_picture_file').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('no picture') });
+  await expect(message).toHaveText('This file is no picture that can be shown');
+  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500"><rect x="20" y="20" width="960" height="460" fill="none" stroke="#333" stroke-width="8"/>
+    <path d="M400 20v300M400 320h300M700 320v160" stroke="#333" stroke-width="8" fill="none"/><text x="150" y="200" font-size="36">Hall</text><text x="520" y="200" font-size="36">Office</text></svg>`;
+  await page.locator('#plan_picture_file').setInputFiles({ name: 'Floor 1.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(drawing) });
+  await expect(picture).toBeVisible();
+  await expect(page.locator('#plan_name')).toHaveValue('Floor 1');
+  await expect(page.locator('#plan_image')).toHaveAttribute('src', /^data:image\/webp;base64,/);
+
+  // Arranging is on for a new plan. After the first the next camera is ready.
+  await expect(page.locator('#plan_edit')).toBeChecked();
+  await page.locator('#plan_camera').selectOption({ label: 'CAM-1 (10.0.0.1)' });
+  await clickAt(0.2, 0.5);
+  await expect(page.locator('#plan_camera')).toHaveValue('AA:BB:CC:00:00:02');
+  await clickAt(0.6, 0.3);
+  await clickAt(0.8, 0.8);
+  await expect(page.locator('.plan-camera')).toHaveCount(3);
+  expect(await middle(1)).toEqual([0.2, 0.5]);
+  // By mouse, and by keyboard.
+  const box = (await picture.boundingBox())!;
+  const from = (await marker(1).boundingBox())!;
+  await page.mouse.move(from.x + 13, from.y + 13);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.6, { steps: 5 });
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.7, { steps: 5 });
+  await page.mouse.up();
+  expect(await middle(1)).toEqual([0.3, 0.7]);
+  await marker(1).focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(marker(1)).toBeFocused();
+  expect(await middle(1)).toEqual([0.28, 0.7]);
+  await marker(3).click();
+  await page.locator('#plan_remove').click();
+  await expect(marker(3)).toHaveCount(0);
+  expect(await page.locator('#outage_modal').isVisible()).toBe(false);
+
+  // The state, as in Device status, also in words.
+  await expect(marker(1)).toHaveAttribute('data-level', 'ok');
+  await expect(marker(1)).toHaveAttribute('aria-label', 'CAM-1 (10.0.0.1) – OK');
+  await expect(marker(2)).toHaveAttribute('data-level', /down|attention/);
+  await page.screenshot({ path: test.info().outputPath('plan.png') });
+
+  // Kept in this browser; nothing is asked any more once it is closed.
+  await page.locator('#plan_name').fill('Ground floor');
+  await page.locator('#plan_name').press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#plan_modal')).toBeHidden();
+  await openPlan();
+  await expect(page.locator('#plan_edit')).not.toBeChecked();
+  await expect(page.locator('#plan_select option')).toHaveText(['Ground floor']);
+  await expect(page.locator('.plan-camera')).toHaveCount(2);
+
+  // Out and in again: the same plan, not a second one.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#plan_export').click()]);
+  const file = await download.path();
+  await page.locator('#plan_import_file').setInputFiles(file);
+  await expect(message).toHaveText('1 plans imported');
+  await expect(page.locator('#plan_select option')).toHaveCount(1);
+
+  // A click plays it, with its saved account.
+  await marker(1).click();
+  await expect(page.locator('#plan_modal')).toBeHidden();
+  await expect(page.locator('#hostname')).toHaveValue('10.0.0.1');
+  await expect(page.locator('#username')).toHaveValue('user1');
+
+  await page.locator('#datatable_search').fill('CAM-2');
+  await openPlan();
+  await marker(1).click();
+  await expect(message).toHaveText('CAM-1 is not in the list now. Check the search and the site filter.');
+  page.once('dialog', (ask) => void ask.accept());
+  await page.locator('#plan_edit').check();
+  await page.locator('#plan_delete').click();
+  await expect(page.locator('#plan_empty')).toBeVisible();
 });

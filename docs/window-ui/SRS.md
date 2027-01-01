@@ -225,6 +225,7 @@
 | 3.81 | 2027-01-01 | Youngho Kim | Added FR-2.30: picture problems in the device status (ROADMAP F45). |
 | 3.82 | 2027-01-01 | Youngho Kim | Ask about the cameras: sentences and calculations, see [`docs/ai-requests/SRS.md`](../ai-requests/SRS.md) v1.1. |
 | 3.83 | 2027-01-01 | Youngho Kim | Added FR-2.31: outage history (ROADMAP F48). |
+| 3.84 | 2027-01-01 | Youngho Kim | Added FR-2.32: floor plan (ROADMAP F51). |
 
 ## Conventions
 
@@ -538,6 +539,13 @@
   - Per camera: available (watched time without outage, never rounded up to 100%), outages, outage time, the longest, and whether it does not answer now; the worst first. Below, each outage and each changed address, newest first (300 rows shown; the files have all).
   - **Export CSV** saves the outages and changed addresses; **Report** saves both tables as one HTML file without scripts, in the page's language. **Delete the history** asks first and deletes the file.
   - A native host that is older says so in the dialog.
+- **FR-2.32** (v3.84): **Floor plan** (`#discovery_plan`) opens `#plan_modal`: cameras on a picture of the building.
+  - **Add a picture…** takes what the browser can show (PNG, JPEG, WebP, SVG). It is drawn again, at most 2000 pixels wide or high and on white, so no script or hidden data of the file is kept. Up to 100 plans, one for each floor or site, chosen in `#plan_select`; the last shown one is shown first.
+  - **Arrange** (on for a new plan, else off): choose a camera of the list and click its place; the next one is then ready. A placed one is dragged, moved by the arrow keys, or taken off (button or Delete). The plan's name and deleting it are here too. Each change is kept at once.
+  - A camera is on a plan once, by MAC address, or by IP address when that is unknown. Its name and address follow the discovery list.
+  - **State**: green ✓, amber !, red ✕, gray ? with the problems in its title, read as FR-2.21 does while the dialog is open, with its interval and its choice of pictures. Without a saved account, and outside the extension, it is gray.
+  - Without **Arrange**, a click closes the dialog and plays the camera Live, as its row does. One that the list does not show now is told.
+  - Plans are kept in this browser (IndexedDB `wisenet-floor-plans`). **Export plans** / **Import plans** is one JSON file of all; the same plan is replaced. It has names, addresses and the pictures, never an account.
 - **FR-2.29** (v3.80, extension only): **Standard settings** (`#device_check_standard` in "Check devices"). One standard for all cameras: NTP servers, and up to 4 video profiles by name with codec, resolution, frame rate and bitrate. An empty field is not compared. It can be typed or taken
   from one of the selected devices (its first channel, H.264 and H.265 profiles), and is kept in `localStorage` `wisenet-standard-settings`, without accounts or addresses of cameras.
   The table shows what differs on the selected devices that accepted the login, a profile on every channel that has it; capital letters in its name don't count. A device without the profile is told and left alone. After the confirmation of FR-2.24, which every edit takes away, only what

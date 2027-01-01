@@ -270,6 +270,7 @@
                 <button type="button" id="discovery_check" aria-haspopup="dialog" title="Read model, firmware, storage, recording setup and clock of several devices at once" data-i18n="check.button" data-i18n-title="check.buttonTitle" hidden disabled>Check devices</button>
                 <button type="button" id="discovery_status" aria-haspopup="dialog" title="Reads storage, recording setup and clock of the listed devices again and again, with their saved accounts, and shows problems first" data-i18n="site.button" data-i18n-title="site.buttonTitle" hidden>Device status</button>
                 <button type="button" id="discovery_outages" aria-haspopup="dialog" title="When cameras stopped and began to answer, and a report of it" data-i18n="outage.button" data-i18n-title="outage.buttonTitle" hidden>Outages</button>
+                <button type="button" id="discovery_plan" aria-haspopup="dialog" title="The cameras on a picture of the building, with their state; a click plays one" data-i18n="plan.button" data-i18n-title="plan.buttonTitle">Floor plan</button>
                 <!-- FR-2.18: up to four cameras at once (modules/multiViewDialog.ts). -->
                 <button type="button" id="discovery_multi" aria-haspopup="dialog" title="Show the live video of the first four listed cameras at once. Signs in to each with the user and password of the connection card" data-i18n="multi.button" data-i18n-title="multi.buttonTitle" disabled>2×2 view</button>
                 <!-- FR-2.17: camera tour (modules/cameraTourControl.ts). -->
@@ -1283,6 +1284,41 @@
               <thead><tr><th data-i18n="device.name">Name</th><th data-i18n="list.ipAddress">IP Address</th><th data-i18n="outage.from">From</th><th data-i18n="outage.to">To</th><th data-i18n="outage.duration">Duration</th></tr></thead>
               <tbody></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FR-2.32: floor plan (modules/floorPlanDialog.ts). -->
+    <div id="plan_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="plan_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="plan_title" data-i18n="plan.button">Floor plan</h2>
+        <p data-i18n="plan.hint">A click on a camera plays it. The state comes from the saved accounts, as in Device status. Plans stay in this browser.</p>
+        <div class="event-history-toolbar">
+          <label><span data-i18n="plan.plan">Plan</span> <select id="plan_select"></select></label>
+          <label><input type="checkbox" id="plan_edit"> <span data-i18n="plan.edit">Arrange</span></label>
+          <button type="button" id="plan_add" data-i18n="plan.add">Add a picture…</button>
+          <input type="file" id="plan_picture_file" accept="image/*" hidden>
+          <button type="button" id="plan_export" data-i18n="plan.export">Export plans</button>
+          <button type="button" id="plan_import" data-i18n="plan.import">Import plans</button>
+          <input type="file" id="plan_import_file" accept=".json,application/json" hidden>
+        </div>
+        <div id="plan_arrange" hidden>
+          <p data-i18n="plan.editHint">Choose a camera and click its place in the picture. Drag a placed one, or move it with the arrow keys.</p>
+          <div class="event-history-toolbar">
+            <label><span data-i18n="plan.camera">Camera to place</span> <select id="plan_camera"></select></label>
+            <button type="button" id="plan_remove" data-i18n="plan.remove">Take the camera off</button>
+            <label><span data-i18n="plan.name">Plan name</span> <input type="text" id="plan_name" maxlength="100"></label>
+            <button type="button" id="plan_delete" data-i18n="plan.delete">Delete the plan</button>
+          </div>
+        </div>
+        <div id="plan_message" class="dialog-message" role="status"></div>
+        <p id="plan_empty" data-i18n="plan.empty">No plan yet. Add a picture of the building: PNG, JPEG, WebP or SVG. Of a PDF, take a screenshot.</p>
+        <div class="event-history-scroll">
+          <div id="plan_picture" hidden>
+            <img id="plan_image" alt="" draggable="false">
+            <div id="plan_cameras"></div>
           </div>
         </div>
       </div>

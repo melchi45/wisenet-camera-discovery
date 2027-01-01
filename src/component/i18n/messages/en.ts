@@ -934,6 +934,32 @@ export const en = {
   'outage.report': 'Outage report',
   'outage.oldHost': 'The registered native host is older and can\'t keep this. Run install-host in this version\'s folder, then restart the browser.',
   'outage.durationText': '{h} h {m} min',
+
+  // Floor plan (FR-2.32)
+  'plan.button': 'Floor plan',
+  'plan.buttonTitle': 'The cameras on a picture of the building, with their state; a click plays one',
+  'plan.hint': 'A click on a camera plays it. The state comes from the saved accounts, as in Device status. Plans stay in this browser.',
+  'plan.plan': 'Plan',
+  'plan.add': 'Add a picture…',
+  'plan.edit': 'Arrange',
+  'plan.name': 'Plan name',
+  'plan.camera': 'Camera to place',
+  'plan.choose': 'Choose a camera ({count})',
+  'plan.editHint': 'Choose a camera and click its place in the picture. Drag a placed one, or move it with the arrow keys.',
+  'plan.remove': 'Take the camera off',
+  'plan.delete': 'Delete the plan',
+  'plan.deleteAsk': 'Delete the plan "{name}"? This can\'t be undone.',
+  'plan.export': 'Export plans',
+  'plan.import': 'Import plans',
+  'plan.empty': 'No plan yet. Add a picture of the building: PNG, JPEG, WebP or SVG. Of a PDF, take a screenshot.',
+  'plan.noPicture': 'This file is no picture that can be shown',
+  'plan.noFile': 'This file has no floor plans',
+  'plan.imported': '{count} plans imported',
+  'plan.tooMany': 'No more than {count} plans',
+  'plan.notKept': 'The plans could not be read or stored in this browser',
+  'plan.unknown': 'State not known (no saved account)',
+  'plan.notListed': 'Not in the list now',
+  'plan.cantPlay': '{name} is not in the list now. Check the search and the site filter.',
 } as const;
 
 export type MessageKey = keyof typeof en;
