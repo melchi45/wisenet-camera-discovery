@@ -292,7 +292,11 @@ async function open(): Promise<void> {
   await read();
 }
 
+/** Without the extension's storage nobody would take the pictures, and an error here would stop the rest of the page. */
 export function setupTimeLapse(): void {
+  byId('lapse_open').hidden = true;
+  if (!chrome.storage?.local || !chrome.storage.session) return;
+  byId('lapse_open').hidden = false;
   dialog = setupDialog('lapse_modal', () => {
     run += 1;
     const host = http;
