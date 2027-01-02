@@ -3,10 +3,12 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | First version (ROADMAP F12). |
+| 1.1 | 2027-01-02 | Youngho Kim | The login moved to `cameraSession.ts`, shared with the time-lapse. |
 
 | Part | What it does |
 |---|---|
 | `src/chrome-extension/native-host/eventWatch.ts` | Asks the cameras, tells what begins |
+| `src/chrome-extension/native-host/cameraSession.ts` | Digest with a saved account; also for the [time-lapse](../time-lapse/DESIGN.md) |
 | `src/chrome-extension/background.ts`, "Event alerts" | Setting, accounts and addresses to the host; notifications |
 | `src/shared-v2/modules/eventAlertSettings.ts` | The section in the Settings dashboard |
 

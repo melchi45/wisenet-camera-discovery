@@ -117,6 +117,7 @@ there, not here: this file is loaded into every session. `npm run test:unit` che
 | Ask about the cameras (NN_Analysis, AI services) | [Questions about the cameras](docs/page-notes.md#questions-about-the-cameras) |
 | Recording | [Recording](docs/page-notes.md#recording) |
 | Event alerts with the window closed | [Event alerts](docs/page-notes.md#event-alerts) |
+| Time-lapse with the window closed | [Time-lapse](docs/page-notes.md#time-lapse) |
 | Settings of devices (time, video, backup) | [Changing settings of devices](docs/page-notes.md#changing-settings-of-devices) |
 | Local `ws://` discovery server | [Local WebSocket discovery server](docs/page-notes.md#local-websocket-discovery-server) |
 | Any text people see | [Translations](docs/page-notes.md#translations) |

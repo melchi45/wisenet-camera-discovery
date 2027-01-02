@@ -2,7 +2,7 @@
 // video of a recording, and the init segment for video that was encoded here. DOM-free.
 
 import { codecOf } from './dashWriter';
-import { box, boxesOf, find, fullBox, join, readU32, u16, u32, VIDEO, type Box } from './samples';
+import { box, boxesOf, find, fullBox, join, nameOf, readU32, u16, u32, VIDEO, type Box } from './samples';
 
 export interface VideoConfig { codec: string; codedWidth: number; codedHeight: number; description?: Uint8Array }
 
@@ -41,6 +41,19 @@ function entryFor({ codec, codedWidth, codedHeight, description }: VideoConfig):
   if (kind !== 'vp09') throw new Error(codec);
   // 4:2:0, and the colors of BT.709 in the range of television.
   return box('vp09', head, fullBox('vpcC', 1, 0, [Number(profile), Number(level), (Number(depth) << 4) | (1 << 1), 1, 1, 1], u16(0)));
+}
+
+/** For video without a camera's init segment: one track without samples. */
+export function newInit(config: VideoConfig, timescale: number): Uint8Array {
+  const matrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].flatMap(u32);
+  const none = ['stts', 'stsc', 'stco'].map((name) => fullBox(name, 0, 0, u32(0)));
+  const stbl = box('stbl', fullBox('stsd', 0, 0, u32(1), entryFor(config)), ...none, fullBox('stsz', 0, 0, u32(0), u32(0)));
+  const minf = box('minf', fullBox('vmhd', 0, 1, new Uint8Array(8)), box('dinf', fullBox('dref', 0, 0, u32(1), fullBox('url ', 0, 1))), stbl);
+  const hdlr = fullBox('hdlr', 0, 0, u32(0), nameOf('vide'), new Uint8Array(12), nameOf('Video'), [0]);
+  const mdia = box('mdia', fullBox('mdhd', 0, 0, u32(0), u32(0), u32(timescale), u32(0), u16(0x55c4), u16(0)), hdlr, minf);
+  const tkhd = fullBox('tkhd', 0, 3, u32(0), u32(0), u32(VIDEO), u32(0), u32(0), new Uint8Array(16), matrix, u32(config.codedWidth * 65536), u32(config.codedHeight * 65536));
+  const mvhd = fullBox('mvhd', 0, 0, u32(0), u32(0), u32(timescale), u32(0), u32(0x10000), u16(0x100), new Uint8Array(10), matrix, new Uint8Array(24), u32(VIDEO + 1));
+  return join([box('ftyp', nameOf('isom'), u32(0x200), nameOf('isom'), nameOf('iso6'), nameOf('mp41')), box('moov', mvhd, box('trak', tkhd, mdia))]);
 }
 
 /** `init` with other video; its sound only with `withSound`. */

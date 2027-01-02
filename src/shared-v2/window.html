@@ -779,6 +779,7 @@
                     </div>
                     <div class="field">
                       <button type="button" id="recordings_open" aria-haspopup="dialog" title="The recordings of this program, by camera and day, to play and to check" data-i18n-title="recordings.openTitle" data-i18n="recordings.open">Recordings…</button>
+                      <button type="button" id="lapse_open" aria-haspopup="dialog" title="A picture of chosen cameras at set intervals, also without this window, and a video of them" data-i18n-title="lapse.openTitle" data-i18n="lapse.open">Time-lapse…</button>
                       <button type="button" id="evidence_check" title="Choose the evidence file together with its recording" data-i18n="evidence.check" data-i18n-title="evidence.checkTitle">Check a recording…</button>
                       <input type="file" id="evidence_files" multiple hidden>
                     </div>
@@ -1438,6 +1439,48 @@
             <tbody></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- docs/time-lapse/ (modules/timeLapse/timeLapseDialog.ts), extension only. -->
+    <div id="lapse_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="lapse_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="lapse_title" data-i18n="lapse.open">Time-lapse…</h2>
+        <p data-i18n="lapse.hint">Takes a picture of the chosen cameras at set intervals while the browser runs and automatic discovery is on, also without this window. The pictures are kept as JPEG files in the folder. This program never deletes them.</p>
+        <div class="event-history-toolbar">
+          <label><input type="checkbox" id="lapse_enabled"> <span data-i18n="lapse.enabled">Take pictures</span></label>
+          <label><span data-i18n="lapse.every">One every</span> <select id="lapse_seconds"></select></label>
+          <span title="The same time twice: the whole day" data-i18n-title="lapse.hoursTitle"><span data-i18n="lapse.hours">Only from – to</span> <input type="time" id="lapse_from" aria-label="Start" data-i18n-aria-label="recording.from" required> – <input type="time" id="lapse_to" aria-label="End" data-i18n-aria-label="recording.to" required></span>
+          <label><span data-i18n="recording.folder">Recording folder:</span> <input type="text" id="lapse_folder" spellcheck="false"></label>
+        </div>
+        <p id="lapse_per_day" class="analysis-hint"></p>
+        <div id="lapse_cameras"></div>
+        <div class="event-history-toolbar">
+          <button type="button" id="lapse_again" data-i18n="recordings.again">Read again</button>
+        </div>
+        <p id="lapse_empty" data-i18n="lapse.empty" hidden>No pictures in this folder yet.</p>
+        <table id="lapse_table" class="dialog-table">
+          <thead><tr><th data-i18n="recordings.camera">Camera</th><th data-i18n="recordings.day">Day</th><th data-i18n="lapse.pictures">Pictures</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="lapse_make" hidden>
+          <h3 id="lapse_chosen"></h3>
+          <img id="lapse_picture" alt="">
+          <div class="event-history-toolbar">
+            <label><span data-i18n="recording.from">Start</span> <input type="date" id="lapse_first"></label>
+            <label><span data-i18n="recording.to">End</span> <input type="date" id="lapse_last"></label>
+            <label><span data-i18n="lapse.use">One picture of every</span> <select id="lapse_use"></select></label>
+            <label><span data-i18n="lapse.speed">Pictures per second</span> <select id="lapse_speed"><option>5</option><option>10</option><option selected>25</option><option>50</option></select></label>
+            <label><input type="checkbox" id="lapse_time" checked> <span data-i18n="lapse.time">Date and time in the picture</span></label>
+          </div>
+          <div class="event-history-toolbar">
+            <button type="button" id="lapse_save" data-i18n="lapse.save">Save the video</button>
+            <span id="lapse_length"></span>
+          </div>
+        </div>
+        <button type="button" id="lapse_stop" data-i18n="player.stop" hidden>Stop</button>
+        <div id="lapse_message" class="dialog-message" role="status"></div>
       </div>
     </div>
 

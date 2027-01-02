@@ -210,6 +210,11 @@ The list of recordings (`recordingsDialog.ts`) plays over HTTP from `recordingLi
 Desktop notifications of camera events without the window, extension only (`eventAlertSettings.ts`, `background.ts`, native host `eventWatch.ts`): read [`docs/event-alerts/`](event-alerts/) first.
 A refused account must never be tried again: the camera locks after some attempts.
 
+## Time-lapse
+
+Pictures at set intervals without the window, and a video of them, extension only (`modules/timeLapse/`, `background.ts`, native host `timeLapse.ts`): read [`docs/time-lapse/`](time-lapse/) first.
+A refused account must never be tried again, as for event alerts: both go through `cameraSession.ts`. Nothing deletes the pictures.
+
 ## Changing settings of devices
 
 Every change of a device's setting goes through `settingsChange.ts` and `settingsDialog.ts`, as in `videoSettingDialog.ts` (SRS FR-2.24 to FR-2.26, FR-2.29): the present and the new setting of each device, a tick

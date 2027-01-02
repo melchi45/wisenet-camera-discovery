@@ -2003,3 +2003,118 @@ test('TC-EXT-29: a copy of a part of a recording in which areas are hidden', asy
     fs.rmSync(folder, { recursive: true });
   }
 });
+
+test('TC-EXT-30: a time-lapse goes on without a window, and becomes a video', async () => {
+  test.setTimeout(120000);
+  const MAC = '00:09:18:30:30:30';
+  const folder = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wisenet-lapse-'));
+  const own = path.join(folder, 'timelapse_000918303030_ch2');
+  const kept = () => (fs.existsSync(own) ? fs.readdirSync(own, { recursive: true }).map(String).filter((name) => name.endsWith('.jpg')) : []);
+  let picture = Buffer.alloc(0);
+  const asked: string[] = [];
+  const server = http.createServer((req, res) => {
+    if (!req.headers.authorization) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' }).end();
+      return;
+    }
+    asked.push(req.url!);
+    res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(picture);
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.30', resolve));
+  const before = { ip: camera.ip, mac: camera.mac, httpPort: camera.httpPort };
+  try {
+    Object.assign(camera, { ip: '127.0.0.30', mac: MAC, httpPort: (server.address() as AddressInfo).port });
+    let page = await browser.openWindow();
+    const jpeg = async (color: string, width = 640) => Buffer.from(await page.evaluate(([fill, size]) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: Number(size), height: 360 });
+      const context = canvas.getContext('2d')!;
+      context.fillStyle = String(fill);
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg').split(',')[1];
+    }, [color, width] as const), 'base64');
+    picture = await jpeg('rgb(0 0 255)');
+    camera.announce();
+    await expect(page.locator('#datatable tbody tr', { hasText: '127.0.0.30' })).toBeVisible();
+    const data = await page.evaluate((mac) => new Promise<string>((resolve) => {
+      const port = (globalThis as any).chrome.runtime.connectNative('com.wisenet.ipinstaller');
+      port.onMessage.addListener((message: any) => { if (message.type === 'accountEncrypted') { resolve(message.data); port.disconnect(); } });
+      port.postMessage({ command: 'accountEncrypt', requestId: '1', mac, username: 'viewer', password: 'secret' });
+    }), MAC);
+    await browser.worker.evaluate(([mac, text]) => (globalThis as any).chrome.storage.local.set({ savedAccounts: { [mac]: { data: text } } }), [MAC, data]);
+
+    await page.locator('#control_tab_tools_button').click();
+    await page.locator('#lapse_open').click();
+    await page.locator('#lapse_folder').fill(folder);
+    await page.locator('#lapse_folder').press('Tab');
+    await expect(page.locator('#lapse_empty')).toBeVisible();
+    await page.locator('#lapse_seconds').selectOption({ label: '10 seconds' });
+    await expect(page.locator('#lapse_per_day')).toHaveText('About 8640 pictures a day for each camera');
+    const row = page.locator('.lapse-camera', { hasText: 'XNV-TEST (127.0.0.30)' });
+    await row.locator('input[type="number"]').fill('2');
+    await row.locator('input[type="checkbox"]').check();
+    expect(asked).toEqual([]); // chosen, but not on
+    await page.locator('#lapse_enabled').check();
+    await expect(row).toContainText('Last picture: ');
+    await page.close();
+    expect(asked[0]).toBe('/stw-cgi/video.cgi?msubmenu=snapshot&action=view&Channel=1');
+
+    const count = kept().length;
+    expect(count).toBeGreaterThan(0);
+    await expect.poll(() => kept().length, { timeout: 25000 }).toBeGreaterThan(count);
+    await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.remove('timeLapse'));
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    // Pictures of two days before: red and green, one of another shape, and one that is none.
+    page = await browser.openWindow();
+    const old = path.join(own, '2026-12-30');
+    const next = path.join(own, '2026-12-31');
+    fs.mkdirSync(old);
+    fs.mkdirSync(next);
+    for (let i = 0; i < 20; i++) fs.writeFileSync(path.join(old, `1200${String(i).padStart(2, '0')}.jpg`), await jpeg('rgb(255 0 0)'));
+    for (let i = 0; i < 20; i++) fs.writeFileSync(path.join(next, `1200${String(i).padStart(2, '0')}.jpg`), i === 3 ? 'none' : await jpeg('rgb(0 255 0)', i === 5 ? 480 : 640));
+    await page.locator('#control_tab_tools_button').click();
+    await page.locator('#lapse_open').click();
+    await page.locator('#lapse_folder').fill(folder);
+    await page.locator('#lapse_folder').press('Tab');
+    await page.locator('#lapse_table').getByRole('button', { name: 'Make a video…' }).click();
+    await expect.poll(() => page.locator('#lapse_picture').evaluate((one: HTMLImageElement) => one.naturalWidth)).toBe(640);
+    await page.locator('#lapse_last').fill('2026-12-31');
+    await page.locator('#lapse_speed').selectOption('10');
+    await expect(page.locator('#lapse_length')).toHaveText('40 pictures · 00:00:04');
+    await page.locator('#lapse_save').click();
+    const message = page.locator('#lapse_message');
+    await expect(message).toContainText(/Saved: .*127\.0\.0\.30_ch2_20261230-120000_timelapse\.mp4 · 00:00:03 · /, { timeout: 30000 });
+    await expect(message).toContainText('Pictures that could not be read: 1');
+    await page.keyboard.press('Escape');
+
+    // It is among the recordings, and plays.
+    await page.locator('#recording_folder').fill(folder);
+    await page.locator('#recordings_open').click();
+    const made = page.locator('#recordings_table tbody tr', { hasText: '127.0.0.30' });
+    await expect(made).toContainText('Time-lapse');
+    await made.getByRole('button', { name: 'Play' }).click();
+    const video = page.locator('#recordings_video');
+    await expect.poll(() => video.evaluate((one: HTMLVideoElement) => one.readyState)).toBeGreaterThan(1);
+    const colorAt = (second: number) => video.evaluate((one: HTMLVideoElement, to) => new Promise<number[]>((resolve) => {
+      one.pause();
+      one.addEventListener('seeked', () => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+        const context = canvas.getContext('2d')!;
+        context.drawImage(one, one.videoWidth / 2, one.videoHeight / 4, 1, 1, 0, 0, 1, 1);
+        resolve(Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3));
+      }, { once: true });
+      one.currentTime = to;
+    }), second);
+    const [[r1, g1], [r2, g2]] = [await colorAt(1), await colorAt(3)];
+    expect([r1 > 200 && g1 < 60, r2 < 60 && g2 > 200]).toEqual([true, true]);
+    expect(await video.evaluate((one: HTMLVideoElement) => one.duration)).toBeCloseTo(3.9, 1);
+    await page.close();
+  } finally {
+    await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.remove(['timeLapse', 'savedAccounts']));
+    Object.assign(camera, before);
+    await browser.worker.evaluate(() => { delete (globalThis as any).socket.knownDevices['127.0.0.30']; });
+    server.close();
+    server.closeAllConnections();
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});

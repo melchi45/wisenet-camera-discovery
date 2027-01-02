@@ -9,11 +9,12 @@ import path from 'path';
 
 import { EVIDENCE_ENDING } from './recordingEvidence';
 import { checkFolder, DASH_NAME, keyOf, madeRecordings, MANIFEST } from './recordingFiles';
+import { lapseFile, listLapses, type Lapse } from './timeLapse';
 
 const crypto = require('crypto');
 
 /** As the page names them: address, channel, date and time. Nothing else in the folder is listed. */
-const RECORDED = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}_ch[A-Za-z0-9.-]{1,10}_\d{8}-\d{6}(_hidden)?(-\d{1,2})?(\.mp4)?$/;
+const RECORDED = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}_ch[A-Za-z0-9.-]{1,10}_\d{8}-\d{6}(_hidden|_timelapse)?(-\d{1,2})?(\.mp4)?$/;
 const MAX_LISTED = 10000;
 
 /** `isMade`: it is in the list of recordings as they were made, so its name has the PC's time. `size`: null for a folder, whose hundreds of files would have to be asked. */
@@ -66,6 +67,13 @@ export async function listRecordings(root: unknown): Promise<{ url: string }> {
   return server;
 }
 
+/** Time-lapses in the set folder (docs/time-lapse/). Their pictures are below `<url><id>/<day>/`. */
+export async function lapsesIn(root: unknown): Promise<{ url: string; lapses: Lapse[] }> {
+  const lapses = await listLapses(root);
+  server ??= await serve();
+  return { ...server, lapses };
+}
+
 /** The file behind a path; null for everything that is no part of a listed recording. */
 function fileOf(id: string, part: string): { file: string; type: string } | null {
   const recording = known.get(id);
@@ -103,7 +111,12 @@ async function answer(request: IncomingMessage, response: ServerResponse, token:
     response.writeHead(200, { ...headers, 'Content-Type': 'application/json' }).end(JSON.stringify(listed));
     return;
   }
-  const wantedFile = rest.length === 0 ? fileOf(id, part) : null;
+  const lapse = rest.length < 2 ? await lapseFile(id, part, rest[0]) : null;
+  if (Array.isArray(lapse)) {
+    response.writeHead(200, { ...headers, 'Content-Type': 'application/json' }).end(JSON.stringify(lapse));
+    return;
+  }
+  const wantedFile = lapse ?? (rest.length === 0 ? fileOf(id, part) : null);
   if (wantedFile === null) return refuse(404);
   let handle: fs.promises.FileHandle;
   try {

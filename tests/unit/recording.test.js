@@ -759,7 +759,7 @@ test('REC-16: an init segment for WebCodecs and back', () => {
 test('REC-17: the name of a copy with people hidden', () => {
   const file = (id, name, more = {}) => ({ id, name, folder: '/r', isFolder: false, size: 1, changed: new Date(2027, 0, 1, 12).getTime(), hasEvidence: false, ...more });
   const list = sorted([file('1', '10.0.0.1_ch1_20270101-100000.mp4'), file('2', '10.0.0.1_ch1_20270101-100500_hidden.mp4'), file('3', '10.0.0.1_ch1_20270101-100500_hidden-2.mp4'), file('4', '10.0.0.1_ch1_20270101-110000.mp4')]);
-  assert.deepStrictEqual(list.map(({ id, isHidden }) => [id, isHidden]), [['4', false], ['3', true], ['2', true], ['1', false]]);
+  assert.deepStrictEqual(list.map(({ id, kind }) => [id, kind]), [['4', ''], ['3', 'hidden'], ['2', 'hidden'], ['1', '']]);
   assert.strictEqual(nextOf(list, list[3]).id, '4'); // a recording does not go on with a copy
   const { recordingAt } = load('shared-v2/modules/recording/recordedFiles.ts');
   assert.strictEqual(recordingAt(list, '10.0.0.1/1', new Date(2027, 0, 1, 10, 6).getTime()).recording.id, '1');

@@ -1,24 +1,17 @@
 // Event alerts with the window closed (ROADMAP F12, docs/event-alerts/):
 // asks each chosen camera for its event status every few seconds and tells
 // what began. The account comes encrypted and is decrypted here only.
-//
-// A wrong account must never be tried again: the device counts attempts and
-// locks. So 'refused' and 'locked' end a camera's watch until it is started anew.
+// A refused or locked account ends a camera's watch until it is started anew (cameraSession.ts).
 
-export interface Answer { status?: number; headers: Record<string, any>; body: string }
-export interface Account { username: string; password: string }
+import { CameraSession, type NoSession, type SessionTools } from './cameraSession';
+
 /** `account`: the encrypted text of accountVault.ts. */
 export interface WatchedCamera { mac: string; url: string; account: string }
-export type WatchState = 'watching' | 'noAnswer' | 'unsupported' | 'refused' | 'locked' | 'unreadable';
+export type WatchState = 'watching' | 'noAnswer' | NoSession;
 /** `channel` from 1, null for the device itself. */
 export interface CameraEvent { name: string; channel: number | null }
 
-export interface Tools {
-  get(url: string, headers: Record<string, string>): Promise<Answer>;
-  decrypt(mac: string, account: string): Account;
-  /** The Authorization header; `count` is how often this challenge was used. */
-  authorize(uri: string, account: Account, challenge: Record<string, string>, count: number): string;
-  parseChallenge(header: string): Record<string, string>;
+export interface Tools extends SessionTools {
   tell(message: { type: 'cameraEvent'; mac: string; event: CameraEvent } | { type: 'eventWatchState'; mac: string; state: WatchState }): void;
 }
 
@@ -55,19 +48,18 @@ export function eventsIn(body: string): Map<string, CameraEvent & { isOn: boolea
 
 class CameraWatch {
   private timer: NodeJS.Timeout | undefined;
-  private isStopped = false;
-  private challenge: Record<string, string> | null = null;
-  private count = 0;
+  private readonly session: CameraSession;
   /** What was on the last time. Null before the first answer, which tells nothing. */
   private on: Set<string> | null = null;
   private state: WatchState | null = null;
 
   constructor(readonly camera: WatchedCamera, private readonly tools: Tools, private readonly interval: number, private readonly retry: number) {
+    this.session = new CameraSession(camera, tools);
     void this.run();
   }
 
   stop(): void {
-    this.isStopped = true;
+    this.session.isStopped = true;
     clearTimeout(this.timer);
   }
 
@@ -78,7 +70,7 @@ class CameraWatch {
     } catch {
       state = 'noAnswer';
     }
-    if (this.isStopped) return;
+    if (this.session.isStopped) return;
     if (state !== this.state) {
       this.state = state;
       this.tools.tell({ type: 'eventWatchState', mac: this.camera.mac, state });
@@ -88,28 +80,11 @@ class CameraWatch {
   }
 
   private async look(): Promise<WatchState> {
-    let account: Account;
-    try {
-      account = this.tools.decrypt(this.camera.mac, this.camera.account);
-    } catch {
-      return 'unreadable';
-    }
-    let answer = await this.ask(account);
-    if (answer.status === 401) {
-      // No challenge yet, or its time is over: once with a new one.
-      const header = String(answer.headers['www-authenticate'] ?? '');
-      this.challenge = null;
-      if (!/^digest/i.test(header)) return 'unsupported'; // never the password itself, as Basic would send it
-      if (this.isStopped) return 'noAnswer';
-      this.challenge = this.tools.parseChallenge(header);
-      this.count = 0;
-      answer = await this.ask(account);
-      if (answer.status === 401) return 'refused';
-    }
-    if (answer.status === 490) return 'locked';
+    const answer = await this.session.get(URI);
+    if (typeof answer === 'string') return answer;
     const events = answer.status === 200 ? eventsIn(answer.body) : null;
     if (events === null) return 'unsupported';
-    if (this.isStopped) return 'watching';
+    if (this.session.isStopped) return 'watching';
     const before = this.on;
     this.on = new Set([...events].filter(([, event]) => event.isOn).map(([key]) => key));
     if (before !== null) {
@@ -119,12 +94,6 @@ class CameraWatch {
       }
     }
     return 'watching';
-  }
-
-  private ask(account: Account): Promise<Answer> {
-    const headers: Record<string, string> = {};
-    if (this.challenge !== null) headers.Authorization = this.tools.authorize(URI, account, this.challenge, ++this.count);
-    return this.tools.get(this.camera.url + URI, headers);
   }
 }
 

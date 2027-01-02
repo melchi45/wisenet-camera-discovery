@@ -13,6 +13,7 @@ import { onStopClick, play, runAfterStop } from '../videoControl';
 import { CameraRecording, canRecord, isLive, type CameraDetails, type PlaybackRange, type RecordingSettings } from './cameraRecording';
 import { setupEvidenceCheck } from './evidenceControl';
 import { setupRecordings } from './recordingsDialog';
+import { setupTimeLapse } from '../timeLapse/timeLapseDialog';
 import { FORMATS, type RecorderError } from './recorder';
 import { isTime, nextStart, type Schedule } from './schedule';
 
@@ -291,6 +292,7 @@ export function setupRecording(): void {
   if (!IS_EXTENSION) return;
   setupEvidenceCheck();
   setupRecordings();
+  setupTimeLapse();
   byId('recording_control').hidden = false;
   try {
     const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null');
