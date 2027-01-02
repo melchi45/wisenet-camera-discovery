@@ -1615,3 +1615,10 @@
 #recordings_part_time { align-self: center; font-variant-numeric: tabular-nums; }
 
 #recordings_saved { white-space: pre-line; }
+
+/* docs/recording/ FR-14 */
+#recordings_view { position: relative; }
+#hide_canvas { position: absolute; pointer-events: none; }
+#hide_canvas[hidden] { display: none; }
+#hide_canvas.drawing { cursor: crosshair; pointer-events: auto; touch-action: none; }
+#hide_found { margin: 6px 0; font-weight: 600; }

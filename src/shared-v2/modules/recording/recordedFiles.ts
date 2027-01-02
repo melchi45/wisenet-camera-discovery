@@ -4,20 +4,20 @@
 /** As the native host lists it (recordingLibrary.ts). `size`: null for MPEG-DASH. `isMade`: recorded live, by its own list. */
 export interface RecordedFile { id: string; name: string; folder: string; isFolder: boolean; size: number | null; changed: number; hasEvidence: boolean; isMade?: boolean }
 
-/** `day` and `time`: the PC's, or the camera's for a saved range of Playback, as the file is named. */
-export interface Recorded extends RecordedFile { address: string; channel: string; day: string; time: string; order: string }
+/** `day` and `time`: the PC's, or the camera's for a saved range of Playback, as the file is named. `isHidden`: a copy with people hidden (FR-14). */
+export interface Recorded extends RecordedFile { address: string; channel: string; day: string; time: string; order: string; isHidden: boolean }
 
 /** Written to within this time: it may still be going on. Not one from the future: a clock was wrong then. */
 const BUSY_MS = 15_000;
 
 /** Null for another name. */
 export function recordedOf(file: RecordedFile): Recorded | null {
-  const match = /^(.+)_ch([^_]+)_(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)(?:-(\d+))?(?:\.mp4)?$/.exec(file.name);
+  const match = /^(.+)_ch([^_]+)_(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)(_hidden)?(?:-(\d+))?(?:\.mp4)?$/.exec(file.name);
   if (match === null) return null;
-  const [, address, channel, year, month, day, hour, minute, second, number = '1'] = match;
+  const [, address, channel, year, month, day, hour, minute, second, hidden, number = '1'] = match;
   return {
     ...file, address, channel, day: `${year}-${month}-${day}`, time: `${hour}:${minute}:${second}`,
-    order: `${year}${month}${day}${hour}${minute}${second}${number.padStart(3, '0')}`,
+    order: `${year}${month}${day}${hour}${minute}${second}${number.padStart(3, '0')}${hidden ?? ''}`, isHidden: hidden !== undefined,
   };
 }
 
@@ -35,7 +35,7 @@ export const chosen = (list: readonly Recorded[], camera: string, day: string): 
 
 /** What the same camera recorded after this one; `list` is sorted. */
 export function nextOf(list: readonly Recorded[], current: Recorded): Recorded | undefined {
-  const same = list.filter((one) => cameraOf(one) === cameraOf(current));
+  const same = list.filter((one) => cameraOf(one) === cameraOf(current) && one.isHidden === current.isHidden);
   return same[same.findIndex(({ id }) => id === current.id) - 1];
 }
 
@@ -44,7 +44,7 @@ export const startOf = ({ day, time }: Recorded): number => new Date(`${day}T${t
 
 /** Where a camera's picture of this moment is; `second`: from the start of the recording. */
 export function recordingAt(list: readonly Recorded[], camera: string, at: number): { recording: Recorded; second: number } | null {
-  const fitting = list.filter((one) => cameraOf(one) === camera && startOf(one) <= at && one.changed >= at);
+  const fitting = list.filter((one) => !one.isHidden && cameraOf(one) === camera && startOf(one) <= at && one.changed >= at);
   // What was cut out or saved later can have a start that fits, and was written long after its end.
   const made = fitting.filter(({ isMade }) => isMade === true);
   const [recording] = (made.length > 0 ? made : fitting).sort((a, b) => startOf(b) - startOf(a));

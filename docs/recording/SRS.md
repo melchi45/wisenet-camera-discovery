@@ -18,6 +18,7 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 | 1.11 | 2027-01-02 | Youngho Kim | FR-12: the list of recordings (ROADMAP F46). |
 | 1.12 | 2027-01-02 | Youngho Kim | FR-13: saving a part of a recording. |
 | 1.13 | 2027-01-02 | Youngho Kim | FR-12: **Show**, for what the video analysis saw. |
+| 1.14 | 2027-01-02 | Youngho Kim | FR-14: a copy with people hidden (ROADMAP F50). |
 
 ## FR-1: Record
 
@@ -145,6 +146,20 @@ ROADMAP F41. **Phases 1 and 2 are built**: the live video of the selected player
 - It works for MP4, also a file that was cut off by a power failure, and for MPEG-DASH; only what is needed is read. The video can go on meanwhile, also another one. **Stop**, or closing the dialog, ends the file with what came until then.
 - It is named as a recording that began at that time. Like FR-11 it is not in the list of FR-8, so it is never deleted as an old recording.
 - With **Evidence file** in the Tools tab, the part gets its own, which names the recording it was cut from and the chosen times. It proves the part; the recording's own evidence file is not changed.
+
+## FR-14: A copy with people hidden
+
+- For a part as in FR-13, **Hide people…** makes a copy to pass on. The recording and its evidence file stay as they are.
+- **First the analysis looks for people** and vehicles in five pictures of each second, with the model of the Tools tab but a lower confidence (30%, and what it is less sure of). A person is hidden 15% beyond the box, from a second before to a second
+  after the model saw them, and through a gap of up to 3 seconds. Hidden means 7 blocks along the longer side, so that a head is about one; they can't be undone as a blur can.
+- **Then the user looks through it**: the video shows what will be hidden. **Add an area** draws more, for the whole part, from this moment on, or for 2 seconds before and after it; **Remove the last area** takes one back. **Hide vehicles too** is for number plates. **Save the copy** needs the tick
+  that the whole part was looked through and nobody shows; each change takes the tick away.
+- **The analysis misses people**, and somebody can be known by clothes, a car, the place or the time. The dialog says so. Nothing here makes a copy anonymous by itself.
+- **Without sound** unless **Keep the sound** is ticked: voices are not changed.
+- The copy is encoded again, as H.264 or, where the browser has no encoder for it, VP9, in the same size. It begins exactly at the chosen place. Each picture has **People hidden** in its lower left corner, and the file's name ends in `_hidden`, by which the list shows
+  it as such. With **Evidence file**, its own one says what was changed and which recording it was cut from.
+- A copy is not taken for the recording of a moment in the search, and not analyzed with the others.
+- H.265 needs a browser that decodes it; else the line says so. In full screen the video shows without what will be hidden.
 
 ## Later phases
 

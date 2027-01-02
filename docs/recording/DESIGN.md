@@ -14,6 +14,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.7 | 2026-12-31 | Youngho Kim | The time of the first picture. |
 | 1.8 | 2027-01-02 | Youngho Kim | The list of recordings. |
 | 1.9 | 2027-01-02 | Youngho Kim | Saving a part. |
+| 1.10 | 2027-01-02 | Youngho Kim | Copies with people hidden. |
 
 ```mermaid
 flowchart LR
@@ -41,6 +42,10 @@ flowchart LR
 | `src/shared-v2/modules/recording/dashPlayer.ts` | Plays a folder of `dashWriter.ts` in a `<video>` with Media Source Extensions | yes |
 | `src/shared-v2/modules/recording/recordingReader.ts` | The samples of a recording: by the tables of a finished MP4, by the pieces of MPEG-DASH and of a file that was cut off | no |
 | `src/shared-v2/modules/recording/savePart.ts` | From the reader into `recorder.ts` | no |
+| `src/shared-v2/modules/recording/hideAreas.ts` | What is hidden when, from the boxes of the model and the areas of the user | no |
+| `src/shared-v2/modules/recording/videoCodec.ts` | Init segment to decoder configuration, and encoder configuration to init segment | no |
+| `src/shared-v2/modules/recording/hiddenCopy.ts` | Decodes, looks for people, changes the pictures, encodes | yes |
+| `src/shared-v2/modules/recording/hidePanel.ts` | Looking through and drawing, over the video | yes |
 | `src/shared-v2/modules/recording/recordingsDialog.ts` | The dialog | yes |
 | `src/chrome-extension/native-host/recordingFiles.ts` | Opens, appends, finishes | – |
 
@@ -153,3 +158,12 @@ A native message holds 1 MB, and a `<video>` asks for parts of a file by HTTP ra
 created with the first list, listens on 127.0.0.1 only, and ends with the host process, which the page ends by closing the dialog. What keeps others out: the path has 24 random bytes, compared in constant time; the `Host`
 header has to be the address itself (DNS rebinding); only an extension page gets `Access-Control-Allow-Origin`; and a request names a number of the list and a part, never a path. Each file is looked at again when
 it is opened, so a link that took its place is refused. The list itself goes the same way, as thousands of entries are more than one message.
+
+## Copies with people hidden (FR-14)
+
+WebCodecs, because a `<video>` that is moved from picture to picture can skip some, and then one without blocks could come into the copy. `picturesOf()` gives every picture once, in the order they are shown; the same function serves the search for people and the copy, so the
+times are the same. Both sides wait for each other's events and never for a timer, which a hidden window slows down; a decoder has only a few pictures, so each is closed before the next is asked for.
+
+Between two pictures that were looked at, the area around both places is hidden, not a place computed between them: somebody who turns round is still inside. The preview draws with the same `hide()` and `FoundAreas.at()` as the copy.
+
+The encoder's pictures go through `recorder.ts` like those of a camera. Its sample entry is made in `videoCodec.ts`: `avcC` from the encoder, and for VP9 a `vpcC` from the codec's name.

@@ -13,7 +13,7 @@ import { checkFolder, DASH_NAME, keyOf, madeRecordings, MANIFEST } from './recor
 const crypto = require('crypto');
 
 /** As the page names them: address, channel, date and time. Nothing else in the folder is listed. */
-const RECORDED = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}_ch[A-Za-z0-9.-]{1,10}_\d{8}-\d{6}(-\d{1,2})?(\.mp4)?$/;
+const RECORDED = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}_ch[A-Za-z0-9.-]{1,10}_\d{8}-\d{6}(_hidden)?(-\d{1,2})?(\.mp4)?$/;
 const MAX_LISTED = 10000;
 
 /** `isMade`: it is in the list of recordings as they were made, so its name has the PC's time. `size`: null for a folder, whose hundreds of files would have to be asked. */

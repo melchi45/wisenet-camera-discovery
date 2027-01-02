@@ -232,6 +232,7 @@
 | 2.115 | 2027-01-02 | Youngho Kim | `modules/recording/recordingsDialog.ts` and what it uses, see [`docs/recording/DESIGN.md`](../recording/DESIGN.md). |
 | 2.116 | 2027-01-02 | Youngho Kim | `modules/indexedStore.ts`: one IndexedDB store, for the floor plans and for `analysis/seenStore.ts`. |
 | 2.117 | 2027-01-02 | Youngho Kim | `analysis/analyzeRecording.ts`, see [`docs/video-analysis/DESIGN.md`](../video-analysis/DESIGN.md). |
+| 2.118 | 2027-01-02 | Youngho Kim | `recording/hiddenCopy.ts`, `hidePanel.ts` and what they use, see [`docs/recording/DESIGN.md`](../recording/DESIGN.md); `analysis/askEngine.ts` asks the model for single pictures, here and in `analyzeRecording.ts`. |
 
 ## `src/shared-v2/` module structure
 
