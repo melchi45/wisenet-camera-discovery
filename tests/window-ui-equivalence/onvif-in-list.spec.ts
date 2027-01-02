@@ -45,8 +45,12 @@ test('TC-136: a camera of another vendor is listed, and nothing signs in to it',
   for (const id of ['discovery_check', 'discovery_tour', 'discovery_multi', 'discovery_report']) await expect(page.locator('#' + id)).toBeDisabled();
   await expect(page.locator('#discovery_export_csv')).toBeEnabled();
 
-  // Its row connects to nothing, and only its web page opens.
-  await expect(other.locator('.row-action')).toHaveCount(1);
+  // Its row connects to nothing by itself; it has its live video and its web page.
+  await expect(other.locator('.row-action')).toHaveCount(2);
+  await other.locator('.row-connect').click();
+  await expect(page.locator('#onvif_live_title')).toHaveText('Lobby <b>cam (192.168.6.20)');
+  await expect(page.locator('#onvif_live_streams')).toBeHidden();
+  await page.keyboard.press('Escape');
   await other.locator('td').nth(1).click();
   await other.locator('td').nth(1).dblclick();
   await expect(other).not.toHaveClass(/selected/);

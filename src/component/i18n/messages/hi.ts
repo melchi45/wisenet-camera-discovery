@@ -445,7 +445,6 @@ export const hi: Record<MessageKey, string> = {
 
   'onvif.heading': 'अन्य ONVIF डिवाइस',
   'onvif.enabled': 'दूसरे निर्माताओं के कैमरे भी खोजें (ONVIF)',
-  'onvif.hint': 'वे डिवाइस सूची में ONVIF चिह्न और उनके वेब पेज के बटन के साथ दिखते हैं। लॉगिन, वीडियो और डिवाइस जाँच केवल Wisenet कैमरों के साथ काम करते हैं। हर मिनट एक बार खोज होती है।',
   'onvif.found': 'मिले डिवाइस: {count}',
 
   'range.button': 'IP रेंज खोजें',
@@ -1041,4 +1040,18 @@ export const hi: Record<MessageKey, string> = {
   'usual.event': 'विश्लेषण: असामान्य संख्या',
   'usual.more': '{what}: {count}, सामान्य से अधिक ({usual})',
   'usual.fewer': '{what}: {count}, सामान्य से कम ({usual})',
+
+  'onvif.hintLive': 'ये डिवाइस सूची में ONVIF चिह्न और लाइव वीडियो तथा वेब पेज के बटनों के साथ दिखते हैं। बाकी सब, जैसे डिवाइस जाँच, केवल Wisenet कैमरों के साथ काम करता है। हर मिनट एक बार खोजता है।',
+  'onvifLive.open': 'लाइव वीडियो (ONVIF)',
+  'onvifLive.hint': 'किसी अन्य निर्माता के कैमरे का लाइव वीडियो, ONVIF और RTSP से। खाता केवल इस कैमरे को जाता है और यह विंडो बंद होने पर भुला दिया जाता है। ऐसे अधिकांश कैमरों की तरह वीडियो एन्क्रिप्टेड नहीं है: इसे भरोसेमंद नेटवर्क में इस्तेमाल करें।',
+  'onvifLive.login': 'साइन इन करके चलाएँ',
+  'onvifLive.stream': 'स्ट्रीम',
+  'onvifLive.sound': 'ध्वनि',
+  'onvifLive.starting': 'वीडियो की प्रतीक्षा…',
+  'onvifLive.noPicture': 'कोई तस्वीर नहीं',
+  'onvifLive.failed': 'वीडियो विफल: {reason}',
+  'onvifLive.unsupported': 'यह कैमरा ONVIF पर कोई वीडियो स्ट्रीम नहीं बताता। हो सकता है कि इसकी सेटिंग में ONVIF को अलग खाते के साथ चालू करना पड़े।',
+  'onvifLive.basic': 'यह कैमरा पासवर्ड बिना सुरक्षा के माँगता है। वह नहीं भेजा गया।',
+  'onvifLive.notFound': 'कैमरे में यह स्ट्रीम नहीं है।',
+  'onvifLive.noVideo': 'स्ट्रीम में यहाँ चलने योग्य वीडियो नहीं है।',
 };

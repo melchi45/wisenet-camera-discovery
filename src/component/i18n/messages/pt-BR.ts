@@ -445,7 +445,6 @@ export const ptBR: Record<MessageKey, string> = {
 
   'onvif.heading': 'Outros dispositivos ONVIF',
   'onvif.enabled': 'Procurar também câmeras de outros fabricantes (ONVIF)',
-  'onvif.hint': 'Elas aparecem na lista de dispositivos com a marca ONVIF e um botão para a página web. Login, vídeo e verificação de dispositivos funcionam apenas com câmeras Wisenet. Procura uma vez por minuto.',
   'onvif.found': 'Dispositivos encontrados: {count}',
 
   'range.button': 'Procurar em um intervalo de IP',
@@ -1041,4 +1040,18 @@ export const ptBR: Record<MessageKey, string> = {
   'usual.event': 'Análise: número incomum',
   'usual.more': '{what}: {count}, mais que o habitual ({usual})',
   'usual.fewer': '{what}: {count}, menos que o habitual ({usual})',
+
+  'onvif.hintLive': 'Aparecem na lista de dispositivos com a marca ONVIF e botões para o vídeo ao vivo e a página web. Todo o resto, como a verificação de dispositivos, funciona apenas com câmeras Wisenet. Busca uma vez por minuto.',
+  'onvifLive.open': 'Vídeo ao vivo (ONVIF)',
+  'onvifLive.hint': 'Vídeo ao vivo de uma câmera de outro fabricante, por ONVIF e RTSP. A conta vai somente para esta câmera e é esquecida quando esta janela é fechada. O vídeo não é criptografado, como na maioria dessas câmeras: use em uma rede confiável.',
+  'onvifLive.login': 'Entrar e reproduzir',
+  'onvifLive.stream': 'Transmissão',
+  'onvifLive.sound': 'Som',
+  'onvifLive.starting': 'Aguardando o vídeo…',
+  'onvifLive.noPicture': 'sem imagem',
+  'onvifLive.failed': 'O vídeo falhou: {reason}',
+  'onvifLive.unsupported': 'Esta câmera não informa nenhuma transmissão de vídeo por ONVIF. Talvez seja preciso ativar o ONVIF nas configurações dela, com uma conta própria.',
+  'onvifLive.basic': 'Esta câmera quer a senha sem proteção. Ela não foi enviada.',
+  'onvifLive.notFound': 'A câmera não tem esta transmissão.',
+  'onvifLive.noVideo': 'A transmissão não tem vídeo que possa ser reproduzido aqui.',
 };

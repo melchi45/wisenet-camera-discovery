@@ -20,6 +20,7 @@ import { setupSiteStatus } from './siteStatusDialog';
 import { isTourRunning, setupCameraTour } from './cameraTourControl';
 import { connectRow, restoreTypedAccount, setupSavedAccountLogin } from './savedAccountLogin';
 import { setupIpRange } from './ipRangeDialog';
+import { openOnvifLive } from './onvifLiveDialog';
 import { otherOnvifDevice, otherOnvifRows, renderOnvifStatus, setOnvifChangeHandler } from './onvifDevices';
 import { setupMultiView, type ConnectionTarget } from './multiViewDialog';
 import { isRecorder, readChannels, renderChannelRow, setupNvrChannels, toggleChannels } from './nvrChannels';
@@ -532,8 +533,13 @@ function createRowActionsCell(isOther: boolean, hasChannels: boolean): HTMLTable
     translateAttribute(channels, 'aria-label', 'nvr.show');
     td.append(channels);
   }
-  // FR-2.19: another vendor's camera only has its web page.
-  td.append(...(isOther ? [web] : [connect, web, save]));
+  // FR-2.19: another vendor's camera has its web page and its live video.
+  if (isOther) {
+    connect.dataset.action = 'onvif-live';
+    translateAttribute(connect, 'title', 'onvifLive.open');
+    translateAttribute(connect, 'aria-label', 'onvifLive.open');
+  }
+  td.append(...(isOther ? [connect, web] : [connect, web, save]));
   return td;
 }
 
@@ -842,6 +848,9 @@ export function setupDiscovery(): void {
     if (action !== null) {
       if (action.dataset.action === 'web') {
         window.open(deviceWebUrl(rowData(tr)), '_blank', 'noopener');
+      } else if (action.dataset.action === 'onvif-live') {
+        const device = otherOnvifDevice(rowData(tr)[1]);
+        if (device !== null) openOnvifLive(device);
       } else if (action.dataset.action === 'save') {
         saveRow(rowData(tr));
       } else if (action.dataset.action === 'channels') {
@@ -852,7 +861,7 @@ export function setupDiscovery(): void {
       return;
     }
 
-    if (tr.classList.contains('row-onvif')) return; // FR-2.19: nothing connects to it
+    if (tr.classList.contains('row-onvif')) return; // FR-2.19: the page's player can't connect to it
 
     if (tr.classList.contains('selected')) {
       tr.classList.remove('selected');

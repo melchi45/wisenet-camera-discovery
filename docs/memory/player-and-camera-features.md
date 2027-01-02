@@ -949,3 +949,11 @@ ROADMAP F63, [docs/video-analysis/SRS.md](../video-analysis/SRS.md) FR-12, VA-20
 - The kept visits of F49 can't tell what is usual: an hour without a visit is either empty or was never looked at. So the watched time is kept beside each number. The same question came up for outages.
 - A network was the plan. On made-up counts a mean per hour and kind of day was nearer to the truth with 2, 4 and 8 weeks, and gave fewer wrong messages. Compare with something simple before training anything.
 - What people do (ways of walking, order of events) needs labelled tracks of real cameras: ROADMAP F67.
+
+## Plain RTSP for the player: what the relay has to hide (2027-01-02)
+
+ROADMAP F52, [docs/onvif-live/DESIGN.md](../onvif-live/DESIGN.md), OL-3, OL-4, TC-EXT-31.
+
+- The player compares header and codec names by case, stops at a codec it doesn't know, and needs `a=rtpmap` for static types. In `a=fmtp` it reads `(\S+)(?=;|$)`, which takes in the parameters that follow: a space behind each `;` ends it.
+- It connects again by itself after an error. With a wrong account that would be one more attempt each time, so the window stops the player as soon as the host tells a problem.
+- An RTSP server for hand checks that is not ours: `gir1.2-gst-rtsp-server-1.0` from apt with a few lines of Python, with Digest. MediaMTX could not be fetched here.

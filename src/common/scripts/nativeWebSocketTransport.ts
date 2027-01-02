@@ -120,7 +120,8 @@ class NativeWebSocketLike implements WebSocketLike {
   // answers a 401 Digest challenge on the upgrade request with it (see
   // wisenet-udp-host.ts's handleWsOpen). The RTSP /StreamingServer path
   // (createNativeTransportFactory below) never passes it.
-  constructor(url: string, private readonly auth?: NativeWebSocketAuth) {
+  // `onProblem`: for a plain RTSP address (rtsp://, the host's rtspOpen), why it ended.
+  constructor(url: string, private readonly auth?: NativeWebSocketAuth, private readonly onProblem?: (problem: string, detail: string) => void) {
     this.connectionId = 'nativeWs-' + (++connectionCounter) + '-' + Date.now();
     this.open(url);
   }
@@ -133,7 +134,7 @@ class NativeWebSocketLike implements WebSocketLike {
     }, WS_CONNECT_TIMEOUT_MS);
 
     try {
-      const openMessage: Record<string, unknown> = { command: 'wsOpen', connectionId: this.connectionId, url };
+      const openMessage: Record<string, unknown> = { command: url.startsWith('rtsp:') ? 'rtspOpen' : 'wsOpen', connectionId: this.connectionId, url };
       if (this.auth) {
         openMessage.username = this.auth.username;
         openMessage.password = this.auth.password;
@@ -164,6 +165,7 @@ class NativeWebSocketLike implements WebSocketLike {
       return;
     }
     if (message.type === 'wsError') {
+      this.onProblem?.(String(message.problem ?? 'failed'), String(message.message ?? ''));
       this.fail({ code: 1006, reason: message.message });
       return;
     }
@@ -252,6 +254,18 @@ export function createNativeTransportFactory(): (serverAddr: string) => unknown 
   }
 
   return (serverAddr: string) => new NativeTransport(serverAddr);
+}
+
+/** For a camera of another vendor (docs/onvif-live/): the host makes a plain RTSP connection
+ *  to `url` and signs in there. The address that the player asks for is not used. */
+export function createRtspTransportFactory(url: string, auth: NativeWebSocketAuth, onProblem: (problem: string, detail: string) => void): (serverAddr: string) => unknown {
+  class RtspTransport extends Transport { // in here for the same reason as above
+    createWebSocket(): WebSocketLike {
+      return new NativeWebSocketLike(url, auth, onProblem);
+    }
+  }
+
+  return (serverAddr: string) => new RtspTransport(serverAddr);
 }
 
 /** A plain WebSocketLike over the native host, for a caller that is not the

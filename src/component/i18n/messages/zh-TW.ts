@@ -445,7 +445,6 @@ export const zhTW: Record<MessageKey, string> = {
 
   'onvif.heading': '其他 ONVIF 裝置',
   'onvif.enabled': '同時搜尋其他廠商的攝影機 (ONVIF)',
-  'onvif.hint': '它們會顯示在裝置清單中，並附有 ONVIF 標記和開啟其網頁的按鈕。登入、影像和裝置檢查僅適用於 Wisenet 攝影機。每分鐘搜尋一次。',
   'onvif.found': '找到的裝置：{count}',
 
   'range.button': '搜尋 IP 範圍',
@@ -1041,4 +1040,18 @@ export const zhTW: Record<MessageKey, string> = {
   'usual.event': '分析:數量異常',
   'usual.more': '{what}:{count},多於平常({usual})',
   'usual.fewer': '{what}:{count},少於平常({usual})',
+
+  'onvif.hintLive': '它們顯示在裝置清單中,帶有 ONVIF 標記以及即時影像和網頁按鈕。其他功能(例如裝置檢查)僅適用於 Wisenet 攝影機。每分鐘搜尋一次。',
+  'onvifLive.open': '即時影像 (ONVIF)',
+  'onvifLive.hint': '透過 ONVIF 和 RTSP 觀看其他廠商攝影機的即時影像。帳號只傳送給此攝影機,關閉此視窗後即被忘記。與大多數此類攝影機一樣,影像未加密:請在可信任的網路中使用。',
+  'onvifLive.login': '登入並播放',
+  'onvifLive.stream': '串流',
+  'onvifLive.sound': '聲音',
+  'onvifLive.starting': '正在等待影像…',
+  'onvifLive.noPicture': '沒有畫面',
+  'onvifLive.failed': '影像失敗:{reason}',
+  'onvifLive.unsupported': '此攝影機沒有透過 ONVIF 提供影像串流。可能需要在其設定中啟用 ONVIF,並設定專用帳號。',
+  'onvifLive.basic': '此攝影機要求以不受保護的方式傳送密碼。密碼沒有傳送。',
+  'onvifLive.notFound': '攝影機沒有此串流。',
+  'onvifLive.noVideo': '此串流中沒有可在此播放的影像。',
 };

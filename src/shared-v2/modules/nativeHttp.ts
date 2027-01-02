@@ -10,6 +10,7 @@
 import type { Log } from '../../nodejs/outageLog';
 import type { RecordedFile } from './recording/recordedFiles';
 import type { HttpAnswer } from './deviceCheck';
+import type { OnvifProfile } from '../../chrome-extension/native-host/onvifMedia';
 import { OldHostError, type PortAnswer } from './networkTest';
 
 /** As the native host tells it (timeLapse.ts). `days`: with pictures, in order. */
@@ -51,6 +52,12 @@ export class NativeHttp {
       if (message.bodyEncoding !== 'base64') throw new OldHostError('no base64 body');
       return { status: Number(message.status), body: parts.join('') + String(message.body ?? '') };
     });
+  }
+
+  /** The streams of an ONVIF camera (docs/onvif-live/). */
+  onvifProfiles(url: string, username: string, password: string): Promise<{ profiles: OnvifProfile[] } | { problem: string; detail: string }> {
+    return this.send({ command: 'onvifProfiles', url, username, password }, 'onvifProfiles', ({ profiles, problem, message }) => (
+      Array.isArray(profiles) ? { profiles } : { problem: String(problem), detail: String(message ?? '') }));
   }
 
   /** Whether the TCP ports accept a connection. */

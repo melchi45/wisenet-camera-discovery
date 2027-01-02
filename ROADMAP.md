@@ -25,7 +25,7 @@ unusable does not wait.
 | **2. Watching several cameras** ✅ v1.5.21 | More from the views with several cameras | F42 the other layouts; F40 phase 4 (video analysis there); F12 alerts with the window closed | Not tried with real cameras |
 | **3. Seeing the state of a site** ✅ v1.5.22 | Read only, nothing is changed on a device | F13 status dashboard; F16 channels of a recorder, Live; F25 bandwidth per stream; F14 clock and sync type (since v1.5.0) | Not tried with real devices, F16 not with a real recorder |
 | **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ v1.5.23, its confirmation is for the others too; F23 video settings ✅ v1.5.23; F21 wizard; F18 backup and restore ✅ v1.5.23 for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
-| **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
+| **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras ✅ merged | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; a camera of another vendor to check F52 |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
 | **7. Running a site** ✅ v1.5.24 | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Built with stand-ins; not tried with real cameras. The owner runs F43 on real ones |
 | **8. Using recordings** ✅ v1.5.25 | Finding and passing on what was recorded | F46 recorded files; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual numbers of people and vehicles | Built with stand-ins; recordings of real cameras to judge F49, F50 and F63 |
@@ -372,8 +372,9 @@ Cameras placed on a picture of the building, colored by their state (F13); a cli
 
 ### F52. Live of other ONVIF cameras
 
-Cameras of other vendors are found over ONVIF (F8) and have a link to their web page only. Sign in, read the profiles and the stream address (`GetProfiles`, `GetStreamUri`), and play. Undecided: the way for the video, since the
-player speaks RTSP over the camera's own WebSocket, which others do not have: the native host would have to relay RTSP.
+Merged, for the release of stage 5 (`docs/onvif-live/`): sign in, read the streams over ONVIF and play one in a window of its own. The native host makes the RTSP connection and gives the player what it expects, so the player needed no change.
+
+Open: cameras of several vendors, a recording or the multi-camera view with them, a saved account (ONVIF tells no MAC address).
 
 ### F53. Installation checklist
 

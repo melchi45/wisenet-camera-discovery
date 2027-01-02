@@ -246,3 +246,4 @@ in them can mean an entry that is now in another file. Entries before 2026-12-26
 - [A callback that the bundler took out (2027-01-01)](docs/memory/build-and-tests.md#a-callback-that-the-bundler-took-out-2027-01-01)
 - [Outages: what silence means (2027-01-01)](docs/memory/discovery-and-native-host.md#outages-what-silence-means-2027-01-01)
 - [Usual times: what was not watched, and why no network (2027-01-02)](docs/memory/player-and-camera-features.md#usual-times-what-was-not-watched-and-why-no-network-2027-01-02)
+- [Plain RTSP for the player: what the relay has to hide (2027-01-02)](docs/memory/player-and-camera-features.md#plain-rtsp-for-the-player-what-the-relay-has-to-hide-2027-01-02)
