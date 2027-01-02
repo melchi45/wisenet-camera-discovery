@@ -45,12 +45,20 @@ export function renderOnvifStatus(): void {
   if (status.textContent !== text) status.textContent = text; // a live region
 }
 
+/** An older host doesn't tell it; then the usual place. */
+function serviceOf({ url, service }: any): string {
+  try {
+    if (new URL(service).origin === new URL(url).origin) return new URL(service).href;
+  } catch { /* none */ }
+  return `${url}onvif/device_service`;
+}
+
 /** Returns whether it is new or different: each device answers once a minute. */
 function addDevice(device: any): boolean {
   // The native host builds the address like this; a link to anything else is not made.
   if (typeof device?.ip !== 'string' || !/^https?:\/\/[\d.]+(:\d+)?\/$/.test(device.url)) return false;
   try { new URL(device.url); } catch { return false; } // a port above 65535
-  const told: OnvifDevice = { name: String(device.name ?? ''), model: String(device.model ?? ''), ip: device.ip, url: device.url };
+  const told: OnvifDevice = { name: String(device.name ?? ''), model: String(device.model ?? ''), ip: device.ip, url: device.url, service: serviceOf(device) };
   const isKnown = JSON.stringify(devices.get(told.ip)) === JSON.stringify(told);
   devices.set(told.ip, told);
   return !isKnown;
@@ -116,7 +124,7 @@ export function mountOnvifDiscoverySettings(containerId: string): void {
   input.id = 'settings_onvif_enabled';
   const hint = document.createElement('p');
   hint.className = 'sd-settings-hint';
-  translateElement(hint, 'onvif.hint');
+  translateElement(hint, 'onvif.hintLive');
   section.append(heading, makeCheckboxRow('onvif.enabled', input), hint);
   container.append(section);
 

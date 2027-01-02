@@ -721,7 +721,7 @@ test('TC-EXT-19: events of a chosen camera as desktop notifications, without a w
   }
 });
 
-test('TC-EXT-31: changed devices and camera events as messages to another program', async () => {
+test('TC-EXT-32: changed devices and camera events as messages to another program', async () => {
   test.setTimeout(120000);
   const MAC = '00:09:18:31:31:31';
   const SECRET = '/hook/secret-of-receiver';
@@ -2226,5 +2226,69 @@ test('TC-EXT-30: a time-lapse goes on without a window, and becomes a video', as
     server.close();
     server.closeAllConnections();
     fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('TC-EXT-31: live video of a camera of another vendor', async () => {
+  const { FakeOnvifCamera } = require('./fake-onvif-camera');
+  const other = await new FakeOnvifCamera({ ip: '127.0.0.31', clock: -86_400_000 }).start();
+  const page = await browser.openWindow();
+  try {
+    await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.set({ onvifDiscovery: true }));
+    const row = page.locator('.row-onvif', { hasText: '127.0.0.31' });
+    await expect.poll(async () => {
+      await page.evaluate(({ service }) => window.dispatchEvent(new CustomEvent('onvif-discover', { detail: { device: { name: 'Lobby', model: 'M', ip: '127.0.0.31', url: `${new URL(service).origin}/`, service } } })), { service: other.service });
+      return row.count();
+    }).toBe(1);
+    await row.locator('.row-connect').click();
+    const message = page.locator('#onvif_live_message');
+    const video = page.locator('#onvif_live_video video');
+    const sockets = () => other.sockets.size;
+    expect(other.asked).toEqual([]);
+
+    await page.locator('#onvif_live_username').fill(other.username);
+    await page.locator('#onvif_live_password').fill('wrong');
+    await page.locator('#onvif_live_login').click();
+    await expect(message).toHaveText('Login refused. It is not tried again.');
+    await page.waitForTimeout(1000);
+    expect([other.logins, sockets()]).toEqual([1, 0]);
+
+    // The first stream by itself; the picture is that of the camera.
+    await page.locator('#onvif_live_password').fill(other.password);
+    await page.locator('#onvif_live_password').press('Enter');
+    await expect(message).toHaveText('Main <b> · VP9 · 320×180 · 10 fps', { timeout: 20000 });
+    await expect.poll(() => video.evaluate((one: HTMLVideoElement) => one.currentTime)).toBeGreaterThan(2);
+    expect(await video.evaluate((one: HTMLVideoElement) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 36 });
+      const context = canvas.getContext('2d')!;
+      context.drawImage(one, 0, 0, 64, 36);
+      return new Set(Array.from(new Uint32Array(context.getImageData(0, 0, 64, 36).data.buffer), (pixel) => pixel & 0x00e0e0e0)).size;
+    })).toBeGreaterThan(8);
+    await expect(page.locator('rtsp-over-websocket:not(#onvif_live_player) video')).toHaveCount(0); // the page's own player is left alone
+
+    // Another stream, which the camera doesn't have. Stop ends the connection, and nothing connects again.
+    await page.locator('#onvif_live_stream').selectOption({ label: 'Missing · H264 · 640×360 · 10 fps' });
+    await expect(message).toHaveText('The camera does not have this stream.');
+    await page.locator('#onvif_live_stream').selectOption('0');
+    await expect(message).toHaveText('Main <b> · VP9 · 320×180 · 10 fps', { timeout: 20000 });
+    await page.locator('#onvif_live_stop').click();
+    await expect.poll(sockets).toBe(0);
+    const count = other.rtsp.length;
+    expect(other.rtsp[count - 1]).toMatch(/^TEARDOWN /);
+    await page.waitForTimeout(3000);
+    expect(other.rtsp.length).toBe(count);
+
+    // Closing forgets the account.
+    await page.locator('#onvif_live_play').click();
+    await expect.poll(sockets).toBe(1);
+    await page.keyboard.press('Escape');
+    await expect.poll(sockets).toBe(0);
+    await row.locator('.row-connect').click();
+    await expect(page.locator('#onvif_live_password')).toHaveValue('');
+    await expect(page.locator('#onvif_live_streams')).toBeHidden();
+  } finally {
+    await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.remove('onvifDiscovery'));
+    await page.close();
+    other.stop();
   }
 });

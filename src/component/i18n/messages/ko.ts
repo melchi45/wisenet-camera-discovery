@@ -447,7 +447,6 @@ export const ko: Record<MessageKey, string> = {
 
   'onvif.heading': '기타 ONVIF 장치',
   'onvif.enabled': '다른 제조사 카메라도 검색 (ONVIF)',
-  'onvif.hint': '장치 목록에 ONVIF 표시와 웹 페이지 버튼을 붙여 보여 줍니다. 로그인, 영상, 장치 점검은 Wisenet 카메라에서만 됩니다. 1분에 한 번 검색합니다.',
   'onvif.found': '찾은 장치: {count}',
 
   'range.button': 'IP 범위 검색',
@@ -1054,4 +1053,18 @@ export const ko: Record<MessageKey, string> = {
   'usual.event': '분석: 평소와 다른 수',
   'usual.more': '{what}: {count}, 평소({usual})보다 많음',
   'usual.fewer': '{what}: {count}, 평소({usual})보다 적음',
+
+  'onvif.hintLive': '장치 목록에 ONVIF 표시와 실시간 영상·웹 페이지 버튼을 붙여 보여 줍니다. 장치 점검 등 나머지 기능은 Wisenet 카메라에서만 됩니다. 1분에 한 번 검색합니다.',
+  'onvifLive.open': '실시간 영상 (ONVIF)',
+  'onvifLive.hint': '다른 회사 카메라의 실시간 영상을 ONVIF와 RTSP로 보여 줍니다. 계정은 이 카메라에만 보내며 이 창을 닫으면 잊습니다. 이런 카메라 대부분이 그렇듯 영상은 암호화되지 않으므로 믿을 수 있는 네트워크에서 사용하세요.',
+  'onvifLive.login': '로그인하고 재생',
+  'onvifLive.stream': '스트림',
+  'onvifLive.sound': '소리',
+  'onvifLive.starting': '영상을 기다리는 중…',
+  'onvifLive.noPicture': '화면 없음',
+  'onvifLive.failed': '영상 실패: {reason}',
+  'onvifLive.unsupported': '이 카메라는 ONVIF로 영상 스트림을 알려 주지 않습니다. 카메라 설정에서 전용 계정과 함께 ONVIF를 켜야 할 수 있습니다.',
+  'onvifLive.basic': '이 카메라는 암호를 보호 없이 요구합니다. 암호를 보내지 않았습니다.',
+  'onvifLive.notFound': '카메라에 이 스트림이 없습니다.',
+  'onvifLive.noVideo': '이 스트림에는 여기서 재생할 수 있는 영상이 없습니다.',
 };

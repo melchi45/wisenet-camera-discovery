@@ -445,7 +445,6 @@ export const id: Record<MessageKey, string> = {
 
   'onvif.heading': 'Perangkat ONVIF lain',
   'onvif.enabled': 'Cari juga kamera dari merek lain (ONVIF)',
-  'onvif.hint': 'Ditampilkan dalam daftar perangkat dengan tanda ONVIF dan tombol ke halaman webnya. Login, video, dan pemeriksaan perangkat hanya berfungsi dengan kamera Wisenet. Mencari sekali per menit.',
   'onvif.found': 'Perangkat ditemukan: {count}',
 
   'range.button': 'Cari rentang IP',
@@ -1052,4 +1051,18 @@ export const id: Record<MessageKey, string> = {
   'usual.event': 'Analisis: jumlah tidak biasa',
   'usual.more': '{what}: {count}, lebih dari biasanya ({usual})',
   'usual.fewer': '{what}: {count}, kurang dari biasanya ({usual})',
+
+  'onvif.hintLive': 'Ditampilkan di daftar perangkat dengan tanda ONVIF serta tombol untuk video langsung dan halaman webnya. Selebihnya, seperti pemeriksaan perangkat, hanya berfungsi dengan kamera Wisenet. Mencari sekali per menit.',
+  'onvifLive.open': 'Video langsung (ONVIF)',
+  'onvifLive.hint': 'Video langsung dari kamera merek lain, melalui ONVIF dan RTSP. Akun hanya dikirim ke kamera ini dan dilupakan saat jendela ini ditutup. Video tidak dienkripsi, seperti pada kebanyakan kamera semacam itu: gunakan di jaringan yang Anda percayai.',
+  'onvifLive.login': 'Masuk dan putar',
+  'onvifLive.stream': 'Aliran',
+  'onvifLive.sound': 'Suara',
+  'onvifLive.starting': 'Menunggu video…',
+  'onvifLive.noPicture': 'tidak ada gambar',
+  'onvifLive.failed': 'Video gagal: {reason}',
+  'onvifLive.unsupported': 'Kamera ini tidak memberitahukan aliran video melalui ONVIF. ONVIF mungkin harus diaktifkan di pengaturannya, dengan akun tersendiri.',
+  'onvifLive.basic': 'Kamera ini meminta kata sandi tanpa perlindungan. Kata sandi tidak dikirim.',
+  'onvifLive.notFound': 'Kamera tidak memiliki aliran ini.',
+  'onvifLive.noVideo': 'Aliran ini tidak berisi video yang dapat diputar di sini.',
 };

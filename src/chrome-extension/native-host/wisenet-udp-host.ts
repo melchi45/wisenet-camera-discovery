@@ -33,6 +33,10 @@
 //   { command: "accountDecrypt", requestId, mac, data }
 //     a device's account to encrypted text and back, with a key that stays on
 //     this computer -- see accountVault.ts and docs/saved-accounts/.
+//   { command: "onvifProfiles", requestId, url, username, password }
+//     answered by { type: "onvifProfiles", requestId, profiles } or with a problem, see onvifMedia.ts
+//   { command: "rtspOpen", connectionId, url, username, password }
+//     as wsOpen, for a plain rtsp:// address, see rtspRelay.ts
 //   { command: "wsOpen", connectionId, url }
 //     opens a WebSocket (ws:// or wss://) to the RTSP-over-WebSocket
 //     streaming server on the extension's behalf, also bypassing browser
@@ -124,11 +128,13 @@ import { evidenceKey } from './recordingEvidence';
 import { lapsesIn, listRecordings } from './recordingLibrary';
 import { EventWatch } from './eventWatch';
 import type { Account, Answer } from './cameraSession';
+import { OnvifError, readProfiles } from './onvifMedia';
+import { RtspRelay } from './rtspRelay';
 import { TimeLapse } from './timeLapse';
 import fs from 'fs';
 import { OutageLog, readLog } from '../../nodejs/outageLog';
 import { agentFolder, isAgentInstalled, sendToAgent, startAgent, stopAgent } from './agentProgram';
-import type { WebSocket as WsConnection, WebSocketServer } from 'ws';
+import type { WebSocket as WebSocketConnection, WebSocketServer } from 'ws';
 import type { DeviceSummary } from '../../nodejs/deviceSummary';
 import type { LocalServer } from '../../nodejs/localServerFile';
 import type { BroadcastResult, McpHttp } from './mcpHttp';
@@ -166,7 +172,7 @@ interface ProxyResponse {
 type ProxyResult = [err: Error, res: null] | [err: null, res: ProxyResponse];
 type ProxyCallback = (...result: ProxyResult) => void;
 
-type DiscoveryClient = WsConnection & { isAlive?: boolean };
+type DiscoveryClient = WebSocketConnection & { isAlive?: boolean };
 
 interface DiscoveryServerState {
   httpServer: HttpServer;
@@ -486,7 +492,9 @@ function handleHttpRequest(message: HostMessage) {
 // connection, so the protocol is connectionId-keyed rather than
 // requestId/one-shot: one wsOpen per active stream, followed by any number
 // of wsSend/wsMessage frames until a wsClose (from either side).
-const wsConnections = new Map<string, WsConnection>(); // connectionId -> ws.WebSocket
+/** A WebSocket, or a plain RTSP connection (rtspOpen). */
+type StreamConnection = Pick<WebSocketConnection, 'close' | 'terminate'> & { send(data: Buffer, options: { binary: boolean }): void };
+const wsConnections = new Map<string, StreamConnection>(); // by connectionId
 
 const WS_CONNECT_TIMEOUT_MS = 15000;
 
@@ -615,6 +623,47 @@ function handleWsOpen(message: HostMessage) {
   };
 
   connect(null);
+}
+
+/** What cameras of other vendors are asked with (docs/onvif-live/). */
+const loginTools = {
+  authorize: (method: string, uri: string, username: string, password: string, challenge: Record<string, string>, count: number) => buildDigestAuthHeader({ method, uri, username, password, challenge, count }),
+  parseChallenge: parseWWWAuthenticateDigest,
+};
+
+/** A stream as wsOpen's, but of a plain RTSP address: wsSend, wsClose and the messages are the same. */
+function handleRtspOpen({ connectionId, url, username, password }: HostMessage) {
+  if (!connectionId || wsConnections.has(connectionId)) return;
+  let parsed: URL | null = null;
+  try { parsed = new URL(url); } catch { /* told below */ }
+  if (parsed === null || parsed.protocol !== 'rtsp:' || !isAllowedProxyHost(parsed.hostname)) {
+    sendMessage({ type: 'wsError', connectionId, problem: 'failed', message: 'rtspOpen requires an rtsp:// address with a private, loopback or link-local IP address' });
+    return;
+  }
+  const relay = new RtspRelay({ url, username: String(username ?? ''), password: String(password ?? '') }, loginTools, {
+    onOpen: () => sendMessage({ type: 'wsOpen', connectionId }),
+    onData: (data) => sendMessage({ type: 'wsMessage', connectionId, data: data.toString('base64') }),
+    onEnd: (problem, detail) => {
+      wsConnections.delete(connectionId);
+      if (problem === null) sendMessage({ type: 'wsClose', connectionId, code: 1000, reason: '' });
+      else sendMessage({ type: 'wsError', connectionId, problem, message: detail });
+    },
+  });
+  wsConnections.set(connectionId, { send: (data) => relay.send(data), close: () => relay.close(), terminate: () => relay.close() });
+}
+
+async function handleOnvifProfiles({ requestId, url, username, password }: HostMessage) {
+  try {
+    const profiles = await readProfiles(url, String(username ?? ''), String(password ?? ''), {
+      ...loginTools,
+      post: (address, headers, body) => new Promise((resolve, reject) => {
+        performHttpRequest({ method: 'POST', url: address, headers, body, isQuiet: true }, (err, res) => { if (err) reject(err); else resolve(res); });
+      }),
+    });
+    sendMessage({ type: 'onvifProfiles', requestId, profiles });
+  } catch (error: any) {
+    sendMessage({ type: 'onvifProfiles', requestId, problem: error instanceof OnvifError ? error.problem : 'unsupported', message: String(error?.message ?? error) });
+  }
 }
 
 function handleWsSend(message: HostMessage) {
@@ -1234,6 +1283,12 @@ function handleMessage(message: HostMessage) {
       break;
     case 'tcpProbe':
       void handleTcpProbe(message);
+      break;
+    case 'onvifProfiles':
+      void handleOnvifProfiles(message);
+      break;
+    case 'rtspOpen':
+      handleRtspOpen(message);
       break;
     case 'wsOpen':
       handleWsOpen(message);

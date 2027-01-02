@@ -445,7 +445,6 @@ export const nl: Record<MessageKey, string> = {
 
   'onvif.heading': 'Andere ONVIF-apparaten',
   'onvif.enabled': 'Ook zoeken naar camera\'s van andere merken (ONVIF)',
-  'onvif.hint': 'Ze staan in de apparatenlijst met de markering ONVIF en een knop voor hun webpagina. Aanmelden, video en apparaten controleren werken alleen met Wisenet-camera\'s. Zoekt één keer per minuut.',
   'onvif.found': 'Gevonden apparaten: {count}',
 
   'range.button': 'IP-bereik doorzoeken',
@@ -1052,4 +1051,18 @@ export const nl: Record<MessageKey, string> = {
   'usual.event': 'Analyse: ongebruikelijk aantal',
   'usual.more': '{what}: {count}, meer dan gebruikelijk ({usual})',
   'usual.fewer': '{what}: {count}, minder dan gebruikelijk ({usual})',
+
+  'onvif.hintLive': 'Ze staan in de apparatenlijst met een ONVIF-markering en knoppen voor hun livevideo en hun webpagina. Al het andere, zoals apparaten controleren, werkt alleen met Wisenet-camera’s. Zoekt één keer per minuut.',
+  'onvifLive.open': 'Livevideo (ONVIF)',
+  'onvifLive.hint': 'Livevideo van een camera van een ander merk, via ONVIF en RTSP. Het account gaat alleen naar deze camera en wordt vergeten wanneer dit venster sluit. De video is niet versleuteld, zoals bij de meeste van zulke camera’s: gebruik dit in een netwerk dat u vertrouwt.',
+  'onvifLive.login': 'Aanmelden en afspelen',
+  'onvifLive.stream': 'Stream',
+  'onvifLive.sound': 'Geluid',
+  'onvifLive.starting': 'Wachten op de video…',
+  'onvifLive.noPicture': 'geen beeld',
+  'onvifLive.failed': 'De video is mislukt: {reason}',
+  'onvifLive.unsupported': 'Deze camera meldt geen videostream via ONVIF. Mogelijk moet ONVIF in de instellingen worden ingeschakeld, met een eigen account.',
+  'onvifLive.basic': 'Deze camera wil het wachtwoord onbeschermd. Het is niet verzonden.',
+  'onvifLive.notFound': 'De camera heeft deze stream niet.',
+  'onvifLive.noVideo': 'De stream heeft geen video die hier kan worden afgespeeld.',
 };

@@ -445,7 +445,6 @@ export const vi: Record<MessageKey, string> = {
 
   'onvif.heading': 'Thiết bị ONVIF khác',
   'onvif.enabled': 'Tìm cả camera của hãng khác (ONVIF)',
-  'onvif.hint': 'Chúng được hiển thị trong danh sách thiết bị với dấu ONVIF và nút mở trang web của camera. Đăng nhập, video và kiểm tra thiết bị chỉ hoạt động với camera Wisenet. Tìm mỗi phút một lần.',
   'onvif.found': 'Thiết bị tìm thấy: {count}',
 
   'range.button': 'Tìm trong dải IP',
@@ -1052,4 +1051,18 @@ export const vi: Record<MessageKey, string> = {
   'usual.event': 'Phân tích: số lượng khác thường',
   'usual.more': '{what}: {count}, nhiều hơn thường lệ ({usual})',
   'usual.fewer': '{what}: {count}, ít hơn thường lệ ({usual})',
+
+  'onvif.hintLive': 'Chúng có trong danh sách thiết bị với dấu ONVIF cùng nút xem video trực tiếp và trang web. Mọi chức năng khác, như kiểm tra thiết bị, chỉ hoạt động với camera Wisenet. Tìm mỗi phút một lần.',
+  'onvifLive.open': 'Video trực tiếp (ONVIF)',
+  'onvifLive.hint': 'Video trực tiếp của camera hãng khác, qua ONVIF và RTSP. Tài khoản chỉ được gửi tới camera này và bị quên khi đóng cửa sổ này. Video không được mã hóa, như với hầu hết các camera loại này: hãy dùng trong mạng mà bạn tin cậy.',
+  'onvifLive.login': 'Đăng nhập và phát',
+  'onvifLive.stream': 'Luồng',
+  'onvifLive.sound': 'Âm thanh',
+  'onvifLive.starting': 'Đang chờ video…',
+  'onvifLive.noPicture': 'không có hình',
+  'onvifLive.failed': 'Video thất bại: {reason}',
+  'onvifLive.unsupported': 'Camera này không cho biết luồng video nào qua ONVIF. Có thể cần bật ONVIF trong cài đặt của camera, với tài khoản riêng.',
+  'onvifLive.basic': 'Camera này đòi mật khẩu không được bảo vệ. Mật khẩu đã không được gửi.',
+  'onvifLive.notFound': 'Camera không có luồng này.',
+  'onvifLive.noVideo': 'Luồng không có video phát được ở đây.',
 };

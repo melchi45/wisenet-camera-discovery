@@ -15,9 +15,10 @@ const answer = ({ id = ID, types = 'dn:NetworkVideoTransmitter tds:Device', scop
   + `<d:ProbeMatch><d:Types>${types}</d:Types><d:Scopes MatchBy="">\n ${scopes}\n</d:Scopes><d:XAddrs>${addresses}</d:XAddrs></d:ProbeMatch></d:ProbeMatches></SOAP-ENV:Body></SOAP-ENV:Envelope>`);
 
 test('an answer: name, model and web page', () => {
-  assert.deepStrictEqual(parseProbeMatch(answer(), '10.0.0.9', ID), { name: 'Front door', model: 'M-100', ip: '10.0.0.9', url: 'http://10.0.0.9/' });
+  assert.deepStrictEqual(parseProbeMatch(answer(), '10.0.0.9', ID), { name: 'Front door', model: 'M-100', ip: '10.0.0.9', url: 'http://10.0.0.9/', service: 'http://10.0.0.9/onvif/device_service' });
   // Its other addresses, IPv6 for example, do not count; a port does.
   assert.strictEqual(parseProbeMatch(answer({ addresses: 'http://[fe80::1]/onvif https://10.0.0.9:8443/onvif' }), '10.0.0.9', ID).url, 'https://10.0.0.9:8443/');
+  assert.strictEqual(parseProbeMatch(answer({ addresses: 'http://[fe80::1]/onvif https://10.0.0.9:8443/onvif' }), '10.0.0.9', ID).service, 'https://10.0.0.9:8443/onvif');
   const plain = parseProbeMatch(answer({ scopes: 'onvif://www.onvif.org/name/100%', types: '' }), '10.0.0.9', ID);
   assert.deepStrictEqual([plain.name, plain.model], ['100%', '']);
 });
@@ -25,6 +26,7 @@ test('an answer: name, model and web page', () => {
 test('never a link to another address than the one that answered', () => {
   for (const addresses of ['http://evil.example/', 'javascript:alert(1)', 'http://10.0.0.9@evil.example/', 'http://user:pw@10.0.0.9/', '']) {
     assert.strictEqual(parseProbeMatch(answer({ addresses }), '10.0.0.9', ID).url, 'http://10.0.0.9/');
+    assert.strictEqual(new URL(parseProbeMatch(answer({ addresses }), '10.0.0.9', ID).service).host, '10.0.0.9');
   }
   assert.strictEqual(parseProbeMatch(answer({ scopes: 'onvif://www.onvif.org/name/a%0Ab%E2%80%AEc' }), '10.0.0.9', ID).name, 'a b c');
   assert.strictEqual(parseProbeMatch(answer({ scopes: 'onvif://www.onvif.org/name/' + 'x'.repeat(5000) }), '10.0.0.9', ID).name.length, 100);
@@ -47,5 +49,5 @@ test('asks a device and tells its answer', async (t) => {
   let discovery;
   t.after(() => { discovery.stop(); camera.close(); });
   const device = await new Promise((resolve) => { discovery = new OnvifDiscovery(resolve, '127.0.0.1', camera.address().port); });
-  assert.deepStrictEqual(device, { name: 'Front door', model: 'M-100', ip: '127.0.0.1', url: 'http://127.0.0.1/' });
+  assert.deepStrictEqual(device, { name: 'Front door', model: 'M-100', ip: '127.0.0.1', url: 'http://127.0.0.1/', service: 'http://127.0.0.1/onvif/device_service' });
 });

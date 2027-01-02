@@ -445,7 +445,6 @@ export const de: Record<MessageKey, string> = {
 
   'onvif.heading': 'Weitere ONVIF-Geräte',
   'onvif.enabled': 'Auch nach Kameras anderer Hersteller suchen (ONVIF)',
-  'onvif.hint': 'Sie erscheinen in der Geräteliste mit der Kennzeichnung ONVIF und einer Schaltfläche für ihre Webseite. Anmeldung, Video und Geräteprüfung funktionieren nur mit Wisenet-Kameras. Es wird einmal pro Minute gesucht.',
   'onvif.found': 'Gefundene Geräte: {count}',
 
   'range.button': 'IP-Bereich durchsuchen',
@@ -1052,4 +1051,18 @@ export const de: Record<MessageKey, string> = {
   'usual.event': 'Analyse: ungewöhnliche Anzahl',
   'usual.more': '{what}: {count}, mehr als üblich ({usual})',
   'usual.fewer': '{what}: {count}, weniger als üblich ({usual})',
+
+  'onvif.hintLive': 'Sie erscheinen in der Geräteliste mit der Kennzeichnung ONVIF und Schaltflächen für ihr Live-Video und ihre Webseite. Alles andere, etwa die Geräteprüfung, funktioniert nur mit Wisenet-Kameras. Es wird einmal pro Minute gesucht.',
+  'onvifLive.open': 'Live-Video (ONVIF)',
+  'onvifLive.hint': 'Live-Video einer Kamera eines anderen Herstellers über ONVIF und RTSP. Das Konto geht nur an diese Kamera und wird vergessen, wenn dieses Fenster geschlossen wird. Das Video ist wie bei den meisten solchen Kameras nicht verschlüsselt: Verwenden Sie es in einem Netz, dem Sie vertrauen.',
+  'onvifLive.login': 'Anmelden und abspielen',
+  'onvifLive.stream': 'Stream',
+  'onvifLive.sound': 'Ton',
+  'onvifLive.starting': 'Warten auf das Video…',
+  'onvifLive.noPicture': 'kein Bild',
+  'onvifLive.failed': 'Das Video ist fehlgeschlagen: {reason}',
+  'onvifLive.unsupported': 'Diese Kamera nennt über ONVIF keinen Videostream. ONVIF muss eventuell in ihren Einstellungen eingeschaltet werden, mit einem eigenen Konto.',
+  'onvifLive.basic': 'Diese Kamera will das Passwort ungeschützt. Es wurde nicht gesendet.',
+  'onvifLive.notFound': 'Die Kamera hat diesen Stream nicht.',
+  'onvifLive.noVideo': 'Der Stream hat kein Video, das hier abgespielt werden kann.',
 };

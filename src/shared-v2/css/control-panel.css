@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #usual_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #usual_modal, #onvif_live_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #usual_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #usual_modal, #onvif_live_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -1644,3 +1644,9 @@
 #usual_table td { background: linear-gradient(rgb(59 130 246 / 30%), rgb(59 130 246 / 30%)) no-repeat left / var(--share, 0%) 80%; }
 #usual_list { max-height: 30vh; overflow: auto; padding-left: 1.2em; }
 #usual_list li { margin: 4px 0; }
+
+/* docs/onvif-live/ */
+#onvif_live_streams[hidden], #onvif_live_video:empty { display: none; }
+#onvif_live_video { aspect-ratio: 16 / 9; max-height: 60vh; margin: 8px 0; background: #000; }
+#onvif_live_video rtsp-over-websocket { display: block; width: 100%; height: 100%; }
+#onvif_live_message[data-tone="bad"] { color: #d9534f; }

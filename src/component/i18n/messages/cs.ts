@@ -445,7 +445,6 @@ export const cs: Record<MessageKey, string> = {
 
   'onvif.heading': 'Další zařízení ONVIF',
   'onvif.enabled': 'Hledat také kamery jiných výrobců (ONVIF)',
-  'onvif.hint': 'Zobrazují se v seznamu zařízení se značkou ONVIF a tlačítkem pro jejich webovou stránku. Přihlášení, video a kontrola zařízení fungují jen s kamerami Wisenet. Hledá se jednou za minutu.',
   'onvif.found': 'Nalezená zařízení: {count}',
 
   'range.button': 'Prohledat rozsah IP',
@@ -1052,4 +1051,18 @@ export const cs: Record<MessageKey, string> = {
   'usual.event': 'Analýza: neobvyklý počet',
   'usual.more': '{what}: {count}, více než obvykle ({usual})',
   'usual.fewer': '{what}: {count}, méně než obvykle ({usual})',
+
+  'onvif.hintLive': 'V seznamu zařízení mají značku ONVIF a tlačítka pro živé video a webovou stránku. Vše ostatní, například kontrola zařízení, funguje jen s kamerami Wisenet. Vyhledává jednou za minutu.',
+  'onvifLive.open': 'Živé video (ONVIF)',
+  'onvifLive.hint': 'Živé video z kamery jiného výrobce přes ONVIF a RTSP. Účet se posílá jen této kameře a po zavření okna se zapomene. Video není šifrované, jako u většiny takových kamer: používejte ho v síti, které důvěřujete.',
+  'onvifLive.login': 'Přihlásit a přehrát',
+  'onvifLive.stream': 'Stream',
+  'onvifLive.sound': 'Zvuk',
+  'onvifLive.starting': 'Čeká se na video…',
+  'onvifLive.noPicture': 'žádný obraz',
+  'onvifLive.failed': 'Video selhalo: {reason}',
+  'onvifLive.unsupported': 'Tato kamera přes ONVIF neoznamuje žádný videostream. ONVIF je možná třeba zapnout v jejím nastavení, s vlastním účtem.',
+  'onvifLive.basic': 'Tato kamera chce heslo nechráněné. Nebylo odesláno.',
+  'onvifLive.notFound': 'Kamera tento stream nemá.',
+  'onvifLive.noVideo': 'Stream nemá video, které by zde šlo přehrát.',
 };

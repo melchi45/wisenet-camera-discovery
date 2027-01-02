@@ -25,6 +25,8 @@ export interface OnvifDevice {
   ip: string;
   /** Its web page: always on `ip`. */
   url: string;
+  /** Where it answers ONVIF requests: always on `ip`. */
+  service: string;
 }
 
 function buildProbe(id: string): Buffer {
@@ -54,14 +56,14 @@ function scopeValue(scopes: string[], kind: string): string {
   return text.replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').trim().slice(0, 100);
 }
 
-function webPage(ip: string, addresses: string[]): string {
+function addressesOn(ip: string, addresses: string[]): { url: string; service: string } {
   for (const address of addresses) {
     try {
-      const url = new URL(address);
-      if (url.hostname === ip && /^https?:$/.test(url.protocol)) return `${url.protocol}//${url.host}/`;
+      const { hostname, protocol, host, pathname } = new URL(address);
+      if (hostname === ip && /^https?:$/.test(protocol)) return { url: `${protocol}//${host}/`, service: `${protocol}//${host}${pathname === '/' ? '/onvif/device_service' : pathname}` };
     } catch { /* the next one */ }
   }
-  return `http://${ip}/`;
+  return { url: `http://${ip}/`, service: `http://${ip}/onvif/device_service` };
 }
 
 /** null: not an answer to `id`, or not of an ONVIF device (printers use WS-Discovery too). */
@@ -71,7 +73,7 @@ function parseProbeMatch(data: Buffer, ip: string, id: string): OnvifDevice | nu
   const scopes = elementText(xml, 'Scopes').split(/\s+/);
   if (!/NetworkVideoTransmitter/.test(elementText(xml, 'Types')) && !scopes.some((scope) => /^onvif:\/\/www\.onvif\.org\//i.test(scope))) return null;
   return {
-    name: scopeValue(scopes, 'name'), model: scopeValue(scopes, 'hardware'), ip, url: webPage(ip, elementText(xml, 'XAddrs').split(/\s+/)),
+    name: scopeValue(scopes, 'name'), model: scopeValue(scopes, 'hardware'), ip, ...addressesOn(ip, elementText(xml, 'XAddrs').split(/\s+/)),
   };
 }
 

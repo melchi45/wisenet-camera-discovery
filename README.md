@@ -265,6 +265,12 @@ Notes:
 Releases are git tags (`v*`), built and published by `.github/workflows/release.yml`. Planned
 items are in the [Planned (roadmap)](#planned-roadmap) table below, with details in [ROADMAP.md](ROADMAP.md).
 
+### Not released yet: stage 5, camera functions, recorders and AI
+
+Merged, for a later release.
+
+- **Live video of other vendors' cameras** (ROADMAP F52, [PR #223](https://github.com/melchi45/wisenet-camera-discovery/pull/223), extension only): a camera with the **ONVIF** mark in the discovery list has a button for its live video. Sign in with the camera's own account and choose a stream. H.264, H.265 (where the browser can) and JPEG, with sound. A wrong account is never tried again by itself, and is forgotten when the window closes. Checked with an RTSP server, not with a real camera yet. Needs `install-host` run again.
+
 ### Not released yet: stage 6, reaching more people
 
 Merged, for the next release.
@@ -761,7 +767,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | [F49](ROADMAP.md#f49-search-for-people-and-vehicles) | Feature | Playback | Search recordings for people and vehicles by time, zone and camera | Recordings of real cameras to try | ✅ Done, v1.5.25 ([PR #217](https://github.com/melchi45/wisenet-camera-discovery/pull/217), [PR #218](https://github.com/melchi45/wisenet-camera-discovery/pull/218)) |
 | [F50](ROADMAP.md#f50-copies-with-people-hidden) | Feature | Playback | Copies of recordings with people hidden, checked by the user before saving | Recordings of real cameras to try | ✅ Done, v1.5.25 ([PR #219](https://github.com/melchi45/wisenet-camera-discovery/pull/219)) |
 | [F51](ROADMAP.md#f51-floor-plan) | Feature | Monitoring | Floor plan with the cameras and their state | The direction a camera looks in | ✅ Done, v1.5.24 ([PR #212](https://github.com/melchi45/wisenet-camera-discovery/pull/212)) |
-| [F52](ROADMAP.md#f52-live-of-other-onvif-cameras) | Feature | Monitoring | Live of other vendors' ONVIF cameras | Relaying RTSP in the native host; a camera of another vendor | Proposed; stage 5 |
+| [F52](ROADMAP.md#f52-live-of-other-onvif-cameras) | Feature | Monitoring | Live of other vendors' ONVIF cameras | Cameras of several vendors to try | ✅ Merged ([PR #223](https://github.com/melchi45/wisenet-camera-discovery/pull/223)); stage 5 |
 | [F53](ROADMAP.md#f53-installation-checklist) | Feature | Installer | Installation checklist per camera, in the installation report | Own checklist items | ✅ Done, v1.5.24 ([PR #213](https://github.com/melchi45/wisenet-camera-discovery/pull/213)) |
 | [F54](ROADMAP.md#f54-pixel-density) | Feature | Installer | Pixel density: is it enough to identify a person or read a plate | Lens distortion | ✅ Done, v1.5.24 ([PR #215](https://github.com/melchi45/wisenet-camera-discovery/pull/215)) |
 | [F55](ROADMAP.md#f55-time-lapse) | Feature | Playback | Time-lapse from snapshots at set intervals | Channels of an NVR with a real one | ✅ Done, v1.5.25 ([PR #220](https://github.com/melchi45/wisenet-camera-discovery/pull/220)) |

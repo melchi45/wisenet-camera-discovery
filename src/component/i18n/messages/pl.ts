@@ -445,7 +445,6 @@ export const pl: Record<MessageKey, string> = {
 
   'onvif.heading': 'Inne urządzenia ONVIF',
   'onvif.enabled': 'Szukaj też kamer innych producentów (ONVIF)',
-  'onvif.hint': 'Są pokazywane na liście urządzeń z oznaczeniem ONVIF i przyciskiem do ich strony internetowej. Logowanie, wideo i sprawdzanie urządzeń działają tylko z kamerami Wisenet. Wyszukuje raz na minutę.',
   'onvif.found': 'Znalezione urządzenia: {count}',
 
   'range.button': 'Przeszukaj zakres IP',
@@ -1052,4 +1051,18 @@ export const pl: Record<MessageKey, string> = {
   'usual.event': 'Analiza: nietypowa liczba',
   'usual.more': '{what}: {count}, więcej niż zwykle ({usual})',
   'usual.fewer': '{what}: {count}, mniej niż zwykle ({usual})',
+
+  'onvif.hintLive': 'Są na liście urządzeń z oznaczeniem ONVIF oraz przyciskami obrazu na żywo i strony WWW. Wszystko inne, np. sprawdzanie urządzeń, działa tylko z kamerami Wisenet. Wyszukuje raz na minutę.',
+  'onvifLive.open': 'Obraz na żywo (ONVIF)',
+  'onvifLive.hint': 'Obraz na żywo z kamery innego producenta przez ONVIF i RTSP. Konto trafia tylko do tej kamery i jest zapominane po zamknięciu tego okna. Obraz nie jest szyfrowany, jak w większości takich kamer: używaj go w zaufanej sieci.',
+  'onvifLive.login': 'Zaloguj i odtwórz',
+  'onvifLive.stream': 'Strumień',
+  'onvifLive.sound': 'Dźwięk',
+  'onvifLive.starting': 'Oczekiwanie na obraz…',
+  'onvifLive.noPicture': 'brak obrazu',
+  'onvifLive.failed': 'Obraz nie powiódł się: {reason}',
+  'onvifLive.unsupported': 'Ta kamera nie podaje strumienia wideo przez ONVIF. Może trzeba włączyć ONVIF w jej ustawieniach, z osobnym kontem.',
+  'onvifLive.basic': 'Ta kamera chce hasła bez zabezpieczenia. Nie zostało wysłane.',
+  'onvifLive.notFound': 'Kamera nie ma tego strumienia.',
+  'onvifLive.noVideo': 'Strumień nie zawiera obrazu, który można tu odtworzyć.',
 };

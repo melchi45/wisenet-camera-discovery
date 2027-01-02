@@ -445,7 +445,6 @@ export const zhCN: Record<MessageKey, string> = {
 
   'onvif.heading': '其他 ONVIF 设备',
   'onvif.enabled': '同时搜索其他厂商的摄像机 (ONVIF)',
-  'onvif.hint': '它们显示在设备列表中，带有 ONVIF 标记和打开其网页的按钮。登录、视频和设备检查仅适用于 Wisenet 摄像机。每分钟搜索一次。',
   'onvif.found': '找到的设备：{count}',
 
   'range.button': '搜索 IP 范围',
@@ -1052,4 +1051,18 @@ export const zhCN: Record<MessageKey, string> = {
   'usual.event': '分析:数量异常',
   'usual.more': '{what}:{count},多于平常({usual})',
   'usual.fewer': '{what}:{count},少于平常({usual})',
+
+  'onvif.hintLive': '它们显示在设备列表中,带有 ONVIF 标记以及实时视频和网页按钮。其他功能(例如设备检查)仅适用于 Wisenet 摄像机。每分钟搜索一次。',
+  'onvifLive.open': '实时视频 (ONVIF)',
+  'onvifLive.hint': '通过 ONVIF 和 RTSP 观看其他厂商摄像机的实时视频。账户只发送给此摄像机,关闭此窗口后即被忘记。与大多数此类摄像机一样,视频未加密:请在可信任的网络中使用。',
+  'onvifLive.login': '登录并播放',
+  'onvifLive.stream': '码流',
+  'onvifLive.sound': '声音',
+  'onvifLive.starting': '正在等待视频…',
+  'onvifLive.noPicture': '没有画面',
+  'onvifLive.failed': '视频失败:{reason}',
+  'onvifLive.unsupported': '此摄像机没有通过 ONVIF 提供视频码流。可能需要在其设置中启用 ONVIF,并设置专用账户。',
+  'onvifLive.basic': '此摄像机要求以不受保护的方式发送密码。密码没有发送。',
+  'onvifLive.notFound': '摄像机没有此码流。',
+  'onvifLive.noVideo': '此码流中没有可在此播放的视频。',
 };

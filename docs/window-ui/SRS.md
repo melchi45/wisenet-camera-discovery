@@ -234,7 +234,8 @@
 | 3.90 | 2027-01-02 | Youngho Kim | The list of recordings has **Hide people…** (`#recordings_hide`, `#hide_panel`): see [`docs/recording/SRS.md`](../recording/SRS.md) FR-14 (ROADMAP F50). |
 | 3.91 | 2027-01-02 | Youngho Kim | **Time-lapse…** in the Tools tab (`#lapse_open`, `#lapse_modal`): see [`docs/time-lapse/SRS.md`](../time-lapse/SRS.md) (ROADMAP F55). Copies and time-lapses in the list of recordings have no **Analyze** button. |
 | 3.92 | 2027-01-02 | Youngho Kim | **Usual times…** in the Tools tab (`#analysis_usual`, `#usual_modal`): see [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-12 (ROADMAP F63). |
-| 3.93 | 2027-01-02 | Youngho Kim | Added FR-12.18: messages to another program (ROADMAP F33). |
+| 3.93 | 2027-01-02 | Youngho Kim | FR-2.19: an ONVIF device's row has a button for its live video, in a window of its own (ROADMAP F52, [`docs/onvif-live/`](../onvif-live/SRS.md)). |
+| 3.94 | 2027-01-02 | Youngho Kim | Added FR-12.18: messages to another program (ROADMAP F33). |
 
 ## Conventions
 
@@ -474,7 +475,7 @@
   - Shown in the table and in Star Topology (a diamond), sorted, searched (also by "ONVIF" and the model) and exported to CSV with the Wisenet
     cameras. An **ONVIF** badge marks them, with the model in its title. ONVIF tells no MAC address. Name and model are shown as text. The
     address is the one that the answer came from; an address inside the answer only gives the port and the scheme, when it is of the same IP address.
-  - **Nothing signs in to them**, because the account is the one for Wisenet cameras. A row has only the web page button; a click or double-click
+  - **Nothing signs in to them by itself**, because the account is the one for Wisenet cameras. A row has the button for its live video (since v3.93, [`docs/onvif-live/`](../onvif-live/SRS.md)) and the web page button; a click or double-click
     does nothing. Connect, Check devices, the tour, the multi-camera view, the report and the saved accounts never have them, and those buttons are
     disabled when the list shows nothing else.
   - The line below the list tells how many there are. The same answer again does not redraw the list, so the selected row stays.
@@ -2265,7 +2266,7 @@
 - **FR-12.17** (v3.77, extension only, and not when a store installed it): **New version.** At most once a day, 5 seconds after the window opened or while it is open, the page asks `api.github.com` for the latest release, without cookies or a referrer.
   A newer one shows `#update_button` in the header; its dialog has both versions, the steps, **Download** (the Windows zip on Windows), **What is new** and **Skip this version**. Without an answer it tries again after an hour and says nothing. Drafts, beta versions, releases
   without a file and links outside this repository are not offered. ⚙️ Settings → **Updates** switches it off (on by default), has **Check now** and tells the own version. Nothing is installed. A build from source has the version of `package.json` too (`scripts/build.js`), or it would always look old. Kept in `localStorage` `wisenet-update-check`.
-- **FR-12.18** (v3.93, extension only): **Messages to another program** (`#settings_webhook`, off by default, `chrome.storage.local` `webhook`), for example Home Assistant, Node-RED or n8n. The native host POSTs JSON to one address,
+- **FR-12.18** (v3.94, extension only): **Messages to another program** (`#settings_webhook`, off by default, `chrome.storage.local` `webhook`), for example Home Assistant, Node-RED or n8n. The native host POSTs JSON to one address,
   while the browser runs and automatic discovery is on, also without this window: **cameras that are added, disappear or change** (as FR-12.14) and **events of the cameras chosen for the [event alerts](../event-alerts/SRS.md)**, each of the two can be left out.
   Neither needs the desktop notifications to be on. **Also motion detection** counts here too; the limit of one a minute does not, as a switch needs every begin. Formats: [`src/nodejs/README.md`](../../src/nodejs/README.md#webhook-devices-added-and-gone).
   - The address is `http://` or `https://` without a user name or password; another one is not saved and the section says so. **Send a test** sends `{"type":"test"}` at once, and the line below tells whether the last message arrived, or the answer or error.

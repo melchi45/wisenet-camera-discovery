@@ -445,7 +445,6 @@ export const it: Record<MessageKey, string> = {
 
   'onvif.heading': 'Altri dispositivi ONVIF',
   'onvif.enabled': 'Cerca anche telecamere di altri produttori (ONVIF)',
-  'onvif.hint': 'Vengono mostrate nell\'elenco dei dispositivi con il contrassegno ONVIF e un pulsante per la loro pagina web. Accesso, video e controllo dei dispositivi funzionano solo con le telecamere Wisenet. Cerca una volta al minuto.',
   'onvif.found': 'Dispositivi trovati: {count}',
 
   'range.button': 'Cerca intervallo IP',
@@ -1052,4 +1051,18 @@ export const it: Record<MessageKey, string> = {
   'usual.event': 'Analisi: numero insolito',
   'usual.more': '{what}: {count}, più del solito ({usual})',
   'usual.fewer': '{what}: {count}, meno del solito ({usual})',
+
+  'onvif.hintLive': 'Compaiono nell’elenco dei dispositivi con il contrassegno ONVIF e i pulsanti per il video dal vivo e la pagina web. Tutto il resto, come il controllo dei dispositivi, funziona solo con le telecamere Wisenet. Cerca una volta al minuto.',
+  'onvifLive.open': 'Video dal vivo (ONVIF)',
+  'onvifLive.hint': 'Video dal vivo di una telecamera di un altro produttore, tramite ONVIF e RTSP. L’account va solo a questa telecamera e viene dimenticato alla chiusura di questa finestra. Il video non è cifrato, come con la maggior parte di queste telecamere: usalo in una rete di cui ti fidi.',
+  'onvifLive.login': 'Accedi e riproduci',
+  'onvifLive.stream': 'Flusso',
+  'onvifLive.sound': 'Audio',
+  'onvifLive.starting': 'In attesa del video…',
+  'onvifLive.noPicture': 'nessuna immagine',
+  'onvifLive.failed': 'Il video non è riuscito: {reason}',
+  'onvifLive.unsupported': 'Questa telecamera non indica alcun flusso video tramite ONVIF. Forse ONVIF va attivato nelle sue impostazioni, con un account proprio.',
+  'onvifLive.basic': 'Questa telecamera vuole la password non protetta. Non è stata inviata.',
+  'onvifLive.notFound': 'La telecamera non ha questo flusso.',
+  'onvifLive.noVideo': 'Il flusso non ha un video riproducibile qui.',
 };
