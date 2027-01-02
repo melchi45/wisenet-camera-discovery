@@ -21,6 +21,8 @@ import { classesToFind, RuleWatch } from './rules';
 import { rulesOf, selectedCamera, setupRulesPanel, syncRulesPanel } from './rulesPanel';
 import { endSeen, noteSeen, setKeepDays } from './seenStore';
 import { MAX_LOST_S, seenIn, Tracker } from './tracker';
+import { setupUsualDialog } from './usualDialog';
+import { endCounts, noteCounts, setCounting } from './usualStore';
 
 declare var IS_EXTENSION: boolean;
 
@@ -151,7 +153,10 @@ function followRules({ camera, time, copy }: NonNullable<typeof pending>, detect
   notePeople(copy, tracks, { camera, name: camera.replace(/\/1$/, ''), at: timeOf(player) });
   noteObjects(camera, tracks);
   const seen = seenIn(tracks);
-  if (isLive(player)) noteSeen(camera, seen.map(({ className }) => className)); // the time of Playback is another one
+  if (isLive(player)) { // the time of Playback is another one
+    noteSeen(camera, seen.map(({ className }) => className));
+    noteCounts(camera, tracks, settings.classes);
+  }
   watch.rules.update(tracks, time, settings.classes).forEach(reportRule);
   return seen;
 }
@@ -197,6 +202,7 @@ function stop(reason = ''): void {
   engine?.stop();
   engine = null;
   endSeen();
+  endCounts();
   window.clearTimeout(timer);
   dropPending();
   failure = reason;
@@ -250,13 +256,27 @@ function setupSeen(): void {
   };
   fill();
   onLocaleChanged(fill);
-  setKeepDays(settings.keepDays);
+  const apply = (): void => {
+    setKeepDays(settings.keepDays);
+    setCounting(settings.keepDays > 0, settings.unusual);
+  };
+  apply();
   keep.addEventListener('change', () => {
     changeSettings({ keepDays: Number(keep.value) });
-    setKeepDays(settings.keepDays);
+    apply();
   });
-  window.addEventListener('pagehide', endSeen);
-  byId('analysis_search').addEventListener('click', openSeenSearch);
+  window.addEventListener('pagehide', () => {
+    endSeen();
+    endCounts();
+  });
+  byId('analysis_search').addEventListener('click', () => openSeenSearch());
+  setupUsualDialog(() => settings.keepDays > 0, {
+    get: () => settings.unusual,
+    set: (unusual) => {
+      changeSettings({ unusual });
+      apply();
+    },
+  });
 }
 
 export function setupVideoAnalysis(): void {

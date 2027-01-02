@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #usual_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #usual_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -1636,3 +1636,11 @@
 #lapse_message { white-space: pre-line; }
 #lapse_message[data-tone="good"] { color: #3c9d5b; }
 #lapse_message[data-tone="bad"] { color: #d9534f; }
+
+/* docs/video-analysis/ FR-12: usual times. */
+#usual_known[hidden] { display: none; }
+#usual_message { white-space: pre-line; }
+#usual_table :is(th[scope="row"], td) { padding-block: 2px; font-variant-numeric: tabular-nums; }
+#usual_table td { background: linear-gradient(rgb(59 130 246 / 30%), rgb(59 130 246 / 30%)) no-repeat left / var(--share, 0%) 80%; }
+#usual_list { max-height: 30vh; overflow: auto; padding-left: 1.2em; }
+#usual_list li { margin: 4px 0; }

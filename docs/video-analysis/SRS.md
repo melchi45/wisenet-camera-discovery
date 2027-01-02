@@ -15,6 +15,7 @@ Tests: [TC.md](TC.md).
 | 1.6 | 2027-01-01 | Youngho Kim | FR-10: who looks alike on another camera, off at first (ROADMAP F60). FR-2 and FR-6 follow: until now comparing people between cameras was ruled out. |
 | 1.7 | 2027-01-02 | Youngho Kim | FR-11: search for when something was seen, off at first (ROADMAP F49). FR-6 follows. |
 | 1.8 | 2027-01-02 | Youngho Kim | FR-11: recordings can be analyzed for the search. |
+| 1.9 | 2027-01-02 | Youngho Kim | FR-12: what is usual at an hour, and what is not (ROADMAP F63). FR-6 follows. |
 
 The installer window connects to a camera and tells what is in its picture: people, vehicles, animals, bags. The user draws zones and
 lines, and gets an entry and a notice when a rule is met.
@@ -79,7 +80,7 @@ Rules, results and settings are the same for both.
 
 - Pictures are analyzed on this PC only. Nothing is sent anywhere. Nothing is downloaded, except a model of FR-8 or FR-10 when the user clicks **Download**.
 - With **Let AI apps read the results of the video analysis** on (off at first), counts, boxes and met rules go to the AI app and its provider, as text: [`docs/mcp-server.md`](../mcp-server.md#what-the-video-analysis-sees).
-- With FR-11 on, it is kept when people were where, as times and numbers, without pictures and without telling anyone apart.
+- With FR-11 on, it is kept when people were where, as times and numbers, without pictures and without telling anyone apart. So are the numbers of each hour (FR-12), for 90 days.
 - No picture is saved. With FR-10 on, small pictures of people stay in the memory of the window for at most an hour. An entry has text only. (Recording on a met rule has its own switch: [`docs/recording/`](../recording/SRS.md) FR-9.)
 - A text below the switch says this, that objects can be missed, and that watching people may need a notice or consent.
 
@@ -136,6 +137,18 @@ Rules, results and settings are the same for both.
   The video need not play or be visible, and the analysis of Live waits meanwhile. **Stop**, or closing the dialog, keeps what was seen until then. A recording that can't be played here can't be analyzed; the line names it, and the others go on.
 - **It finds only what the analysis saw**, live with the window open and visible, and not what it missed. At one picture a second a person who runs through the picture or over a line can be missed.
 - Kept in this browser only (IndexedDB `wisenet-seen`), by the PC's clock. Entries older than the chosen days are deleted once an hour while it is on, and when the window opens, also those of old recordings. **Off** keeps no more; what there is stays until **Forget all** in the list, which leaves the recordings.
+
+## FR-12: Usual times
+
+- While **Keep for the search** (FR-11) is on, the analysis of **Live**, also in the multi-camera view, counts people and vehicles (car, motorcycle, bus, truck) for each hour and camera: each followed object once. Analyzed recordings count too. It also
+  keeps **how long it watched**, so that an hour without anybody is not taken for one that nobody looked at. What is not looked for (FR-2) is not counted, not even as 0.
+- **Usual times…** in the Tools tab shows for a camera what is usual in each hour, for Monday to Friday and for Saturday and Sunday. An hour is known when it was watched for half of it on at least 4 days of its kind; before that it has "–".
+- Below the camera are the hours of the last 7 days that were not as usual, with the number and what is usual. **Search…** opens FR-11 for that hour.
+- **Tell when an hour is unusual** there (off at first): an entry in the event history, and a popup when those of ONVIF events are on. "More" is told as soon as there are more than usual for the whole hour, so one person where there is never anybody is told at once; "fewer" when
+  the hour is over. Once for each camera, hour and kind.
+- **It doesn't know why**: public holidays count as ordinary days, and after the analysis got another model, confidence, zoom or place the old numbers are not right any more. **Forget all** in the search begins anew. Somebody who leaves the picture and comes back counts twice, usually and today.
+- Only numbers, in this browser (IndexedDB `wisenet-counts`), for 90 days: longer than the search may be set to, as a week is not enough to know what is usual. **Off** counts no more; **Forget all** deletes them.
+- It tells numbers, not what people do: nobody is judged by how they walk or look.
 
 ## Not planned
 

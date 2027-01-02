@@ -233,6 +233,7 @@
 | 3.89 | 2027-01-02 | Youngho Kim | The list of recordings has **Analyze** and **Analyze for the search**: see [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-11. |
 | 3.90 | 2027-01-02 | Youngho Kim | The list of recordings has **Hide people…** (`#recordings_hide`, `#hide_panel`): see [`docs/recording/SRS.md`](../recording/SRS.md) FR-14 (ROADMAP F50). |
 | 3.91 | 2027-01-02 | Youngho Kim | **Time-lapse…** in the Tools tab (`#lapse_open`, `#lapse_modal`): see [`docs/time-lapse/SRS.md`](../time-lapse/SRS.md) (ROADMAP F55). Copies and time-lapses in the list of recordings have no **Analyze** button. |
+| 3.92 | 2027-01-02 | Youngho Kim | **Usual times…** in the Tools tab (`#analysis_usual`, `#usual_modal`): see [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-12 (ROADMAP F63). |
 
 ## Conventions
 

@@ -1101,6 +1101,24 @@ export const en = {
   'lapse.save': 'Save the video',
   'lapse.length': '{count} pictures · {time}',
   'lapse.skipped': 'Pictures that could not be read: {count}',
+
+  // Video analysis: usual times (docs/video-analysis/ FR-12)
+  'usual.open': 'Usual times…',
+  'usual.openTitle': 'How many people and vehicles are usual at each hour, and when it was different',
+  'usual.title': 'Usual times',
+  'usual.intro': 'Counted for each hour that the video analysis watched, in Live or in an analyzed recording, while "Keep for the search" is on. An hour is known after 4 days of its kind. Only numbers are kept, in this browser, for 90 days. Public holidays count as ordinary days. It can be wrong: do not rely on it for safety.',
+  'usual.tell': 'Tell when an hour is unusual',
+  'usual.off': 'Nothing is counted now: "Keep for the search" is off.',
+  'usual.noCamera': 'Nothing was counted yet.',
+  'usual.people': 'People',
+  'usual.vehicles': 'Vehicles',
+  'usual.list': 'Unusual in the last 7 days',
+  'usual.none': 'Nothing unusual',
+  'usual.perHour': 'Usual in an hour',
+  'usual.hour': 'Hour',
+  'usual.event': 'Analysis: unusual number',
+  'usual.more': '{what}: {count}, more than usual ({usual})',
+  'usual.fewer': '{what}: {count}, fewer than usual ({usual})',
 } as const;
 
 export type MessageKey = keyof typeof en;

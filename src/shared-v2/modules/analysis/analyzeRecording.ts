@@ -6,6 +6,7 @@ import { askEngine } from './askEngine';
 import { classesToFind, RuleWatch, type Rule } from './rules';
 import { SeenLog, type Seen } from './seenLog';
 import { seenIn, Tracker } from './tracker';
+import { CountLog, type Tally } from './usual';
 
 const STEP_S = 1;
 const SEEK_MS = 20_000;
@@ -30,10 +31,12 @@ function seek(video: HTMLVideoElement, second: number): Promise<void> {
 
 /** `video`: with its metadata. `start`: the PC's time of its first picture. Returns what it saw until it was done or `signal` was
  *  aborted, and up to which second. */
-export async function analyzeRecording(video: HTMLVideoElement, camera: string, start: number, settings: AnalysisSettings, rules: readonly Rule[], signal: AbortSignal, onProgress: (part: number) => void): Promise<{ seen: Seen[]; seconds: number }> {
+export async function analyzeRecording(video: HTMLVideoElement, camera: string, start: number, settings: AnalysisSettings, rules: readonly Rule[], signal: AbortSignal, onProgress: (part: number) => void): Promise<{ seen: Seen[]; counts: Tally[]; seconds: number }> {
   const found = new Map<string, Seen>();
   const keep = (entries: readonly Seen[]): void => entries.forEach((entry) => found.set(entry.id, entry));
   const [log, tracker, watch] = [new SeenLog(), new Tracker(), new RuleWatch(rules)];
+  const counts = new Map<string, Tally>();
+  const counter = new CountLog(`recording ${start}`);
   const classes = classesToFind(settings.classes, rules);
   const engine = await askEngine(settings);
   let second = 0;
@@ -45,6 +48,7 @@ export async function analyzeRecording(video: HTMLVideoElement, camera: string, 
       const at = start + second * 1000;
       const tracks = tracker.update(told.found, second, undefined, told.weak);
       keep(log.note(camera, seenIn(tracks).map(({ className }) => className), at));
+      counter.note(camera, tracks, settings.classes, at).written.forEach((tally) => counts.set(tally.id, tally));
       for (const { rule, detection } of watch.update(tracks, second, settings.classes)) log.rule(camera, detection.className, rule.name);
       onProgress(Math.min(1, (second + STEP_S) / video.duration));
     }
@@ -53,5 +57,6 @@ export async function analyzeRecording(video: HTMLVideoElement, camera: string, 
   }
   const seconds = Math.min(second, video.duration);
   keep(log.flush(start + seconds * 1000));
-  return { seen: [...found.values()], seconds };
+  counter.all().forEach((tally) => counts.set(tally.id, tally));
+  return { seen: [...found.values()], counts: [...counts.values()], seconds };
 }

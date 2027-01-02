@@ -13,6 +13,7 @@ Requirements: [SRS.md](SRS.md). **Phases 1, 2 and 4 are built**; parts marked wi
 | 1.5 | 2027-01-01 | Youngho Kim | FR-10: `people.ts`, `peopleSeen.ts`, `peopleWorker.ts`, `peopleDialog.ts`; `modelFile.ts` for both model rows. |
 | 1.6 | 2027-01-02 | Youngho Kim | FR-11: `seenLog.ts` (DOM-free), `seenStore.ts`, `../indexedStore.ts`, which the floor plans use too. |
 | 1.7 | 2027-01-02 | Youngho Kim | `analyzeRecording.ts`. |
+| 1.8 | 2027-01-02 | Youngho Kim | FR-12: `usual.ts` (DOM-free), `usualStore.ts`, `usualDialog.ts`. |
 
 ## Flow
 
@@ -174,3 +175,28 @@ chosen in the page. `recordingAt()` finds the recording by the name's time and t
 
 `analyzeRecording.ts` moves a `<video>` that is not in the page from second to second and waits for `seeked`, so the speed is that of the model and the decoder and not of playing: 35 s of 640x480 took 2 s here on the processor. It has an engine, a tracker and a
 `SeenLog` of its own, whose clock is the start in the file's name plus the place in the video. `replaceSeen()` first deletes what was known of that camera and time, in the same transaction.
+
+## Usual times (FR-12)
+
+| File | Does | DOM |
+|---|---|---|
+| `usual.ts` | `CountLog` counts tracks and watched time; `UsualTimes` tells what is usual; `judge()` what is not | no |
+| `usualStore.ts` | Keeps the numbers, computes what is usual once an hour, tells | yes |
+| `usualDialog.ts` | The dialog | yes |
+
+**Statistics, not a network.** ROADMAP F63 wanted a small network trained by `NN_Analysis`, and asked whether simple statistics do as well. Compared on made-up counts of an office door, a shop and a yard (Poisson with busier and quieter days, six runs each), a network with
+24 hidden units against the mean below, with the same limits:
+
+| Learned from | Error of what is usual, statistics / network | Wrong messages a week | Hours with three times as many found | One person in an empty hour found |
+|---|---|---|---|---|
+| 2 weeks | 0.50 / 1.00 | 0.6 / 2.5 | 34% / 39% | 89% / 100% |
+| 4 weeks | 0.40 / 0.75 | 0.5 / 1.3 | 29% / 32% | 90% / 99% |
+| 8 weeks | 0.32 / 0.55 | 0.3 / 0.8 | 27% / 29% | 89% / 98% |
+
+The network finds a little more because it is wrong more often. It would also need training on each PC for each camera. Three times as many in an hour that usually has three is often chance, so most of those are rightly not told. Real cameras may differ: nothing was compared with them.
+
+- **The mean** of an hour is over the same hour of the same kind of day, with the hours beside it at 15%, divided by the watched time. `judge()` takes a negative binomial, as counts vary more from day to day than by chance alone (`SPREAD`), and tells what is rarer than 0.2%; where hardly
+  anybody comes, 5%.
+- **An hour is not judged by itself**: it is left out of what is usual for it.
+- **Parts:** each window and each recording writes a part of its own for an hour, `<camera> <hour> <group> <source>`. They are added up, count and watched time alike, so one that was looked at twice (Live and its recording) has the same number per hour. A recording that is analyzed again replaces its part.
+- Each `Track` is one object of the tracker for as long as it lives, so a `WeakSet` of them tells which were counted, also when a new tracker begins again at 1.

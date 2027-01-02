@@ -28,14 +28,14 @@ unusable does not wait.
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; for F52 a camera of another vendor |
 | **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
 | **7. Running a site** ✅ v1.5.24 | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Built with stand-ins; not tried with real cameras. The owner runs F43 on real ones |
-| **8. Using recordings** (now) | Finding and passing on what was recorded | F46 recorded files ✅ merged, first, as the others need it; F49 search for people and vehicles ✅ merged; F50 copies with people hidden ✅ merged; F55 time-lapse ✅ merged; F63 unusual behavior, which learns from the kept results of F49 | Nothing to build them; recordings of real cameras to judge F49 and F50 |
+| **8. Using recordings** ✅ v1.5.25 | Finding and passing on what was recorded | F46 recorded files; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual numbers of people and vehicles | Built with stand-ins; recordings of real cameras to judge F49, F50 and F63 |
 | **9. Better video analysis** ✅ v1.5.23 | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras. F64 went to stage 10, F63 to stage 8 | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
 | **10. Asking an AI about the cameras** ✅ v1.5.23 | Type a request; the answer comes from the pictures and data of the cameras | F65 the prompt panel, with `NN_Analysis` on this PC (and F64, the C++ program behind it); F66 a choice of other AI services | Not tried with real services, on Windows, with CUDA or with real cameras |
 
 The numbers of the stages are not an order any more: 7 to 9 need no device to be built, so they can come before 5 and 6, and while stage 4
 waits for a test camera.
 
-Without a stage, until it is decided whether they are wanted: F35 (desktop app) and F41 phase 4 (recording with the window closed). Both make the PC program into something else.
+Without a stage, until it is decided whether they are wanted: F35 (desktop app) and F41 phase 4 (recording with the window closed), which make the PC program into something else, and F67 (ways of walking, order of events), which needs data of real cameras.
 
 ## Features
 
@@ -334,7 +334,7 @@ Undecided: thresholds, day and night, and how often a snapshot is taken.
 
 ### F46. Recorded files
 
-Merged, for the release of stage 8 (`docs/recording/` FR-12, FR-13).
+Done, v1.5.25 (`docs/recording/` FR-12, FR-13).
 
 A list of the recordings that this program made (F41), by camera and day, to play them, save a part, and check an evidence file (F31). The native host reads only its own list and the set folder.
 
@@ -352,14 +352,14 @@ Keeps when a camera stopped and began to answer (F13, F39), and makes a weekly o
 
 ### F49. Search for people and vehicles
 
-Merged, for the release of stage 8 (`docs/video-analysis/` FR-11), for Live and for recordings that were made without the analysis.
+Done, v1.5.25 (`docs/video-analysis/` FR-11), for Live and for recordings that were made without the analysis.
 
 Keeps what the video analysis (F40) found while it recorded: camera, time, class, zone or line. "When was someone here yesterday afternoon" lists the times, and a click plays the recording there (F46). On the PC,
 without pictures of people in the index and without telling who someone is.
 
 ### F50. Copies with people hidden
 
-Merged, for the release of stage 8 (`docs/recording/` FR-14), encoded on the PC with WebCodecs. Vehicles can be hidden as a whole; number plates alone are not found.
+Done, v1.5.25 (`docs/recording/` FR-14), encoded on the PC with WebCodecs. Vehicles can be hidden as a whole; number plates alone are not found.
 
 Saves a part of a recording as a copy in which people are blurred, to pass it on. The original and its evidence file (F31) stay as they are, and the copy says that it was changed. **The analysis misses people**, so the user
 looks through the result and adds areas by hand before it is saved.
@@ -389,7 +389,7 @@ The user marks something of a known size in the picture, such as a door, and see
 
 ### F55. Time-lapse
 
-Merged, for the release of stage 8 (`docs/time-lapse/`): the native host takes the pictures, also with the window closed, and the page makes the video with WebCodecs.
+Done, v1.5.25 (`docs/time-lapse/`): the native host takes the pictures, also with the window closed, and the page makes the video with WebCodecs.
 
 A snapshot at set intervals, for days or months, and a short video of them. For building sites.
 
@@ -482,14 +482,8 @@ Requested by the owner: hand the results to an AI app over MCP while it runs. **
 
 ### F63. Unusual behavior, with models from `NN_Analysis`
 
-The owner's [NN_Analysis](https://github.com/melchi45/NN_Analysis) is an engine that trains perceptrons and language models in C++ (with CUDA). It has no image layers, so it **can't find people in pictures**, but it can learn from what the analysis
-found:
-
-- **Unusual counts**: a small network learns how many people and vehicles are normal at each hour of the week, and tells what is not.
-- **Ways of walking**: from the points of a track: passes, waits, wanders, runs. Needs labelled tracks.
-- **Order of events**: its small GPT on codes such as "Gate enters, 14:00", to tell sequences that never came before.
-
-Trained there, a file of weights here; such small networks need no ONNX Runtime. First needed: the kept results of F49 as training data. Undecided: the file format, and whether simple statistics do the first one as well.
+Done, v1.5.25 (`docs/video-analysis/` FR-12), for **unusual counts**: how many people and vehicles are usual at each hour, and a message when it is different. With statistics and not with a network, which was compared and was worse with up to 8 weeks of numbers
+(DESIGN.md, "Usual times"). Open: numbers of real cameras; public holidays. Ways of walking and the order of events are F67.
 
 ### F64. A C++ program behind the extension (Edge and Chrome)
 
@@ -548,6 +542,15 @@ The same panel with a choice of who answers. What is possible (looked up on 2027
 - **Pictures of the cameras leave the PC.** So: off at first, a notice with the name of the service before the first picture, a small picture (1024 pixels at most), and the number of pictures is shown.
 - The key stays in the memory of the window. Requests that go on are only for `NN_Analysis`: each picture costs money elsewhere.
 - No service can be tested without a key; the tests use a stand-in.
+
+### F67. Ways of walking, and the order of events
+
+From F63. The owner's [NN_Analysis](https://github.com/melchi45/NN_Analysis) trains perceptrons and language models in C++ (with CUDA). It has no image layers, so it can't find people in pictures, but it can learn from what the analysis found:
+
+- **Ways of walking**: from the points of a track: passes, waits, wanders, runs. Needs labelled tracks of real cameras.
+- **Order of events**: its small GPT on codes such as "Gate enters, 14:00", to tell sequences that never came before. Needs months of events.
+
+Trained there, a file of weights here; such small networks need no ONNX Runtime. Undecided: whether it is wanted, as it judges people by how they move; the file format; and whether rules such as "stays longer than" (FR-3) do the first one as well.
 
 ## Maintenance
 
