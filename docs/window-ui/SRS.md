@@ -231,6 +231,7 @@
 | 3.87 | 2027-01-02 | Youngho Kim | The Tools tab has **Recordings…** (`#recordings_open`, `#recordings_modal`, extension only): see [`docs/recording/SRS.md`](../recording/SRS.md) FR-12 and FR-13 (ROADMAP F46). |
 | 3.88 | 2027-01-02 | Youngho Kim | The Tools tab has **Keep for the search** and **Search…** (`#analysis_keep`, `#analysis_search`): see [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-11 (ROADMAP F49). |
 | 3.89 | 2027-01-02 | Youngho Kim | The list of recordings has **Analyze** and **Analyze for the search**: see [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-11. |
+| 3.90 | 2027-01-02 | Youngho Kim | The list of recordings has **Hide people…** (`#recordings_hide`, `#hide_panel`): see [`docs/recording/SRS.md`](../recording/SRS.md) FR-14 (ROADMAP F50). |
 
 ## Conventions
 

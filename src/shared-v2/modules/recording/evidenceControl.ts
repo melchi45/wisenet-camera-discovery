@@ -7,6 +7,9 @@ import { checkEvidence, EVIDENCE_ENDING, fingerprintOf, openChosen, parseEvidenc
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
+/** In the evidence file of such a copy (FR-14). */
+export const PEOPLE_HIDDEN = 'people hidden';
+
 export type Shown = { text: () => string; tone: 'good' | 'bad' | '' };
 let shown: Shown = { text: () => '', tone: '' };
 /** Raised by each check: an older one does not write over a newer one. */
@@ -32,6 +35,7 @@ function detailsText(details: Record<string, unknown>): string {
     [t('device.serial'), String(details.serialNumber ?? '')], ['MAC', String(details.macAddress ?? '')],
     ...([['recording.from', 'startedAt'], ['recording.to', 'endedAt'], ['evidence.cameraTime', 'cameraTime'], ['evidence.rangeStart', 'rangeStart'], ['evidence.rangeEnd', 'rangeEnd']] as const).map(([key, name]): [string, string] => [t(key), timeText(String(details[name] ?? ''))]),
     [t('recordings.cutFrom'), String(details.cutFrom ?? '')],
+    [t('hide.changed'), details.changed === undefined ? '' : details.changed === PEOPLE_HIDDEN ? t('hide.mark') : String(details.changed)],
   ];
   return lines.filter(([, value]) => value !== '').map(([label, value]) => `${label}: ${value}`).join(' · ');
 }

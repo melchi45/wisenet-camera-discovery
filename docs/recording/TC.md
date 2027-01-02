@@ -14,6 +14,7 @@
 | 1.9 | 2027-01-01 | Youngho Kim | TC-EXT-21. |
 | 1.10 | 2027-01-02 | Youngho Kim | REC-12, REC-13, TC-EXT-28. |
 | 1.11 | 2027-01-02 | Youngho Kim | REC-14; TC-EXT-28 extended. |
+| 1.12 | 2027-01-02 | Youngho Kim | REC-15 to REC-17, TC-EXT-29. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -31,11 +32,15 @@
 | REC-12 | FR-12 | same; a manifest in `tests/extension/fixtures/vp9/` | Names, order, camera, day, the next one; segments of a manifest by time; changed manifests are refused |
 | REC-13 | FR-12 | same, `recordingLibrary.ts` | What is listed and what not (other files, links, replaced ones, a folder without manifest); ranges; wrong path, name, host, method and number; a link that came later |
 | REC-14 | FR-13 | same | Parts of a finished file, a cut-off one and MPEG-DASH: the same samples, from the key frame that is shown before, with sound at its place; the whole; a part of a part; what is read; stopped; damaged files |
+| REC-15 | FR-14 | same | Before, after and between; lost and found again; car and truck; the edge of the picture; whole pixels; drawn areas by time |
+| REC-16 | FR-14 | same | The init segment of a camera to a decoder configuration and back; VP9; sound kept or not; an unknown codec |
+| REC-17 | FR-14 | same | `_hidden` in names; no recording goes on with a copy, and the search does not find one |
 | TC-EXT-16 | FR-1, FR-2, FR-5, FR-7 to FR-10 | `tests/extension/extension.spec.ts` | Record and Stop with the real native host; pictures without a key frame; a window that closes while it records; an MPEG-DASH folder; set times; an old recording is deleted and an own file is not; a motion event with the video before it; an evidence file and its check, also of a changed video |
 | TC-EXT-17 | FR-6 | same | Three cameras, one down at first: two recorded, the third after 30 s by itself; locks; one finished file each; large picture and back; closing the view |
 | TC-EXT-18 | FR-11 | same | A range with a stand-in player: start and end again after the stop, normal speed, one file in spite of 1 minute per file and a pause, its name, evidence, not in the list; a stream that ends early |
 | TC-EXT-21 | FR-1 | same | The host's folder comes between choosing the field and typing: only the typed one is there; left empty, it is offered the next time |
 | TC-EXT-28 | FR-12 | same, with made-up VP9 recordings | Camera and day; an MP4 file plays, is moved and goes on with an MPEG-DASH one; evidence unchanged and changed; parts of both, which play and name their origin; read again during a check; a file that is no video; closed, the address is dead |
+| TC-EXT-29 | FR-14 | same, the real model | Needs a tick, again after a change; an area drawn by mouse; the recording unchanged; the copy is other there and the same elsewhere at three moments; its length, mark, name and evidence file |
 
 By hand on 2026-12-31: the player's `VideoTagPlayer` fed with H.264, H.265 and AAC from ffmpeg, recorded with and without sound, in several files, with a
 recording that never ended, and with late sound. ffmpeg decoded every file without an error; Chrome played the H.264 ones and could seek in them.
@@ -60,3 +65,6 @@ folder without an error, and each began with a key frame.
 - TNM-C2712TDR answered its H.265 profile with RTSP 503, so there was no video to record.
 
 Still open, by hand: a range of Playback, evidence files, set times and deleting with a real camera, events of a real camera, a met rule of the video analysis that starts a recording, four and nine cameras at once, sound from a real camera (AAC, G.711), an hour or more, a network folder, a minimized window.
+
+FR-14 by hand on 2027-01-02, with the built extension and the real model: a street picture with four people as VP9, as H.264 with B-pictures, and as H.264 with AAC sound. All three gave copies that ffmpeg decodes, with all pictures and the sound in its place. In the VP9 one the model
+found all four people, in the H.264 one not the one who is cut off by the edge of the picture: that one had to be drawn.

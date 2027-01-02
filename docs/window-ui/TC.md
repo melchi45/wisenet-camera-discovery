@@ -171,6 +171,7 @@
 | 3.38 | 2027-01-02 | Youngho Kim | REC-12 to REC-14 and TC-EXT-28, see [`docs/recording/TC.md`](../recording/TC.md). |
 | 3.39 | 2027-01-02 | Youngho Kim | VA-17 and VA-18, see [`docs/video-analysis/TC.md`](../video-analysis/TC.md). |
 | 3.40 | 2027-01-02 | Youngho Kim | VA-19, see [`docs/video-analysis/TC.md`](../video-analysis/TC.md). |
+| 3.41 | 2027-01-02 | Youngho Kim | REC-15 to REC-17 and TC-EXT-29, see [`docs/recording/TC.md`](../recording/TC.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 

@@ -1396,12 +1396,33 @@
           <span id="recordings_count"></span>
         </div>
         <p id="recordings_seen_hint" class="analysis-hint" data-i18n="seen.hint">What the video analysis saw in Live while "Keep for the search" was on, of the chosen day or the last 7 days. It can miss things. Without a recording of that time there is nothing to play.</p>
-        <video id="recordings_video" controls playsinline hidden></video>
+        <div id="recordings_view"><video id="recordings_video" controls playsinline hidden></video><canvas id="hide_canvas" hidden></canvas></div>
         <div id="recordings_part" class="event-history-toolbar" title="Saved as a new MP4 file in the folder of the Tools tab, without changing the picture. It can begin a little earlier, at the key frame before." data-i18n-title="recordings.partHint" hidden>
           <button type="button" id="recordings_from" data-i18n="recordings.from">Part: from here</button>
           <button type="button" id="recordings_to" data-i18n="recordings.to">To here</button>
           <span id="recordings_part_time"></span>
           <button type="button" id="recordings_save" data-i18n="recordings.save">Save this part</button>
+          <button type="button" id="recordings_hide" title="Makes a copy of the part in which people are hidden, to pass it on. The recording stays as it is." data-i18n-title="hide.buttonTitle" data-i18n="hide.button">Hide people…</button>
+        </div>
+        <div id="hide_panel" hidden>
+          <p id="hide_found" role="status"></p>
+          <p class="analysis-hint" data-i18n="hide.hint">The analysis misses people. Play the whole part, and draw an area over everybody who still shows. Somebody can also be known by clothes, a car or the place.</p>
+          <div class="event-history-toolbar">
+            <button type="button" id="hide_add" data-i18n="hide.add">Add an area</button>
+            <label><span data-i18n="hide.span">A new area holds</span> <select id="hide_span">
+              <option value="whole" data-i18n="hide.whole">in the whole part</option>
+              <option value="after" data-i18n="hide.after">from this moment on</option>
+              <option value="moment" data-i18n="hide.moment">2 seconds before and after this moment</option>
+            </select></label>
+            <button type="button" id="hide_undo"></button>
+            <label><input type="checkbox" id="hide_vehicles"> <span data-i18n="hide.vehicles">Hide vehicles too</span></label>
+            <label><input type="checkbox" id="hide_sound"> <span data-i18n="hide.sound">Keep the sound</span></label>
+          </div>
+          <div class="event-history-toolbar">
+            <label><input type="checkbox" id="hide_checked"> <span data-i18n="hide.checked">I looked through the whole part, and nobody shows</span></label>
+            <button type="button" id="hide_save" data-i18n="hide.save">Save the copy</button>
+            <button type="button" id="hide_cancel" data-i18n="hide.cancel">Cancel</button>
+          </div>
         </div>
         <button type="button" id="recordings_save_stop" data-i18n="player.stop" hidden>Stop</button>
         <div id="recordings_saved" class="dialog-message" role="status"></div>

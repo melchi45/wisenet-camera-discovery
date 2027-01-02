@@ -710,3 +710,57 @@ test('REC-14: a part has the same samples, from the key frame before it', async 
   for (const bad of [new Uint8Array(0), Uint8Array.from(Buffer.from('no video at all, only text')), finished.subarray(0, 100)]) await assert.rejects(from(bad), /./);
   await assert.rejects(save(await from(finished.slice()), 0, 1).then(async () => { const short = finished.slice(); const reader = await reading.openMp4(async (a, b) => (b - a > 20 && a > 0 && b < finished.length - append.length ? short.slice(a, a + 5) : short.slice(a, b))); await save(reader, 0, 2); }), /shorter/);
 });
+
+// ---- A copy with people hidden (FR-14) ----
+test('REC-15: what is hidden, and when', () => {
+  const { FoundAreas, drawnAt, pixelsOf } = load('shared-v2/modules/recording/hideAreas.ts');
+  const person = (x, more = {}) => ({ className: 'person', confidence: 0.5, x, y: 0.4, width: 0.1, height: 0.3, ...more });
+  const areas = new FoundAreas();
+  areas.add(2, [person(0.1)]);
+  areas.add(2.2, [person(0.12), person(0.7, { className: 'car' })]);
+  areas.add(2.4, [person(0.7, { className: 'truck' })]); // the person is lost once; the model changes its mind about the car
+  areas.add(3, [person(0.2)]);
+  assert.deepStrictEqual([areas.count('person'), areas.count('vehicle')], [1, 1]);
+  const at = (time, kinds = ['person']) => areas.at(time, kinds);
+  const holds = (area, { x, y, width, height }) => area.x <= x && area.y <= y && area.x + area.width >= x + width && area.y + area.height >= y + height;
+  assert.strictEqual(at(0.9).length, 0);
+  assert.ok(holds(at(1)[0], person(0.1))); // from a second before
+  assert.ok(holds(at(2)[0], person(0.1)) && at(2)[0].width > 0.12);
+  assert.ok(holds(at(2.6)[0], person(0.12)) && holds(at(2.6)[0], person(0.2))); // both places while it is lost
+  assert.ok(holds(at(4)[0], person(0.2)));
+  assert.strictEqual(at(4.1).length, 0);
+  assert.strictEqual(at(2.3, ['person', 'vehicle']).length, 2);
+  // Never beyond the picture.
+  const edge = new FoundAreas();
+  edge.add(0, [person(0.95, { y: 0, width: 0.05 })]);
+  const { x, y, width } = edge.at(0, ['person'])[0];
+  assert.ok(x < 0.95 && y === 0 && Math.abs(x + width - 1) < 1e-9);
+  assert.deepStrictEqual(pixelsOf({ x: 0.101, y: 0, width: 0.1, height: 1 }, 100, 50), { x: 10, y: 0, width: 11, height: 50 });
+  const drawn = [{ x: 0, y: 0, width: 1, height: 1, from: 2, to: 3 }];
+  assert.deepStrictEqual([1.9, 2, 3, 3.1].map((time) => drawnAt(drawn, time).length), [0, 1, 1, 0]);
+});
+
+test('REC-16: an init segment for WebCodecs and back', () => {
+  const { decoderConfigOf, initWith, timescaleOf } = load('shared-v2/modules/recording/videoCodec.ts');
+  const config = decoderConfigOf(REAL_INIT);
+  assert.match(config.codec, /^avc1\.[0-9a-f]{6}$/);
+  assert.ok(config.codedWidth > 0 && config.codedHeight > 0 && config.description[0] === 1);
+  assert.ok(timescaleOf(REAL_INIT) > 0);
+  const same = decoderConfigOf(initWith(REAL_INIT, config, false));
+  assert.deepStrictEqual({ ...same, description: [...same.description] }, { ...config, description: [...config.description] });
+  const vp9 = decoderConfigOf(initWith(REAL_INIT, { codec: 'vp09.00.51.08', codedWidth: 1280, codedHeight: 720 }, false));
+  assert.deepStrictEqual(vp9, { codec: 'vp09.00.51.08', codedWidth: 1280, codedHeight: 720 });
+  const traks = (init) => boxesOf(find(init, 'moov')).filter(({ name }) => name === 'trak').length;
+  assert.deepStrictEqual([true, false].map((sound) => traks(initWith(REAL_INIT, config, sound))), [traks(REAL_INIT), 1]);
+  assert.throws(() => initWith(REAL_INIT, { codec: 'av01.0.08M.08', codedWidth: 2, codedHeight: 2 }, false), /av01/);
+  assert.throws(() => decoderConfigOf(new Uint8Array(0)));
+});
+
+test('REC-17: the name of a copy with people hidden', () => {
+  const file = (id, name, more = {}) => ({ id, name, folder: '/r', isFolder: false, size: 1, changed: new Date(2027, 0, 1, 12).getTime(), hasEvidence: false, ...more });
+  const list = sorted([file('1', '10.0.0.1_ch1_20270101-100000.mp4'), file('2', '10.0.0.1_ch1_20270101-100500_hidden.mp4'), file('3', '10.0.0.1_ch1_20270101-100500_hidden-2.mp4'), file('4', '10.0.0.1_ch1_20270101-110000.mp4')]);
+  assert.deepStrictEqual(list.map(({ id, isHidden }) => [id, isHidden]), [['4', false], ['3', true], ['2', true], ['1', false]]);
+  assert.strictEqual(nextOf(list, list[3]).id, '4'); // a recording does not go on with a copy
+  const { recordingAt } = load('shared-v2/modules/recording/recordedFiles.ts');
+  assert.strictEqual(recordingAt(list, '10.0.0.1/1', new Date(2027, 0, 1, 10, 6).getTime()).recording.id, '1');
+});

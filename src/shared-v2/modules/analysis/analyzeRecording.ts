@@ -1,9 +1,8 @@
 // Video analysis of a recording (docs/video-analysis/ FR-11): looks at one picture of each
 // second, faster or slower than it plays, and gives what the search keeps.
 
-import { startEngine } from './analysisEngine';
 import type { AnalysisSettings } from './analysisSettings';
-import type { Detection } from './detections';
+import { askEngine } from './askEngine';
 import { classesToFind, RuleWatch, type Rule } from './rules';
 import { SeenLog, type Seen } from './seenLog';
 import { seenIn, Tracker } from './tracker';
@@ -36,33 +35,12 @@ export async function analyzeRecording(video: HTMLVideoElement, camera: string, 
   const keep = (entries: readonly Seen[]): void => entries.forEach((entry) => found.set(entry.id, entry));
   const [log, tracker, watch] = [new SeenLog(), new Tracker(), new RuleWatch(rules)];
   const classes = classesToFind(settings.classes, rules);
-  type Answer = { found: Detection[]; weak: Detection[] } | null;
-  let isReady = (): void => {};
-  let answer = (_: Answer): void => {};
-  let fail = (_: Error): void => {};
-  const ready = new Promise<void>((resolve, reject) => { isReady = resolve; fail = reject; });
-  ready.catch(() => {}); // told below
-  let failure: Error | null = null;
-  const engine = startEngine(settings, {
-    // Also after a change to the processor, which lost the picture.
-    onReady: () => { isReady(); answer(null); },
-    onDetections: (detections, weak) => answer({ found: detections, weak }),
-    onError: (reason) => { failure = new Error(reason); fail(failure); answer(null); },
-  });
+  const engine = await askEngine(settings);
   let second = 0;
   try {
-    await ready;
     for (; second < video.duration && !signal.aborted; second += STEP_S) {
       await seek(video, second);
-      let told: Answer = null;
-      for (let tries = 0; told === null && tries < 2; tries++) {
-        const picture = await createImageBitmap(video);
-        told = await new Promise<Answer>((resolve) => {
-          answer = resolve;
-          engine.analyze(picture, camera, classes, settings.minConfidence);
-        });
-        if (failure !== null) throw failure;
-      }
+      const told = await engine.detect(() => createImageBitmap(video), camera, classes, settings.minConfidence);
       if (told === null) continue;
       const at = start + second * 1000;
       const tracks = tracker.update(told.found, second, undefined, told.weak);

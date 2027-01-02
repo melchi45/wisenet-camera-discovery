@@ -15,9 +15,11 @@ import { searched, type Seen } from '../analysis/seenLog';
 import { forgetSeen, replaceSeen, seenBetween } from '../analysis/seenStore';
 import { storageIn } from './cameraRecording';
 import { parseDash, playDash } from './dashPlayer';
-import { checkRecording, type Shown } from './evidenceControl';
+import { checkRecording, PEOPLE_HIDDEN, type Shown } from './evidenceControl';
+import { CodecError, findToHide, saveHidden } from './hiddenCopy';
+import { closeHidePanel, hideChoice, setupHidePanel, showHidePanel } from './hidePanel';
 import { cameraOf, chosen, isBusy, nextOf, recordingAt, sorted, startOf, type Recorded } from './recordedFiles';
-import { fileNameOf } from './recorder';
+import { fileNameOf, type Recorder, type Storage } from './recorder';
 import { evidenceText, reasonOf, timeText } from './recordingControl';
 import { openDash, openMp4, type RecordingReader } from './recordingReader';
 import { savePart } from './savePart';
@@ -97,7 +99,7 @@ function rowOf(one: Recorded): HTMLTableRowElement {
   row.classList.toggle('playing', one.id === playing?.id);
   const isoTime = new Date(`${one.day}T${one.time}`);
   for (const text of [cameraText(one), Number.isNaN(isoTime.getTime()) ? `${one.day} ${one.time}` : isoTime.toLocaleString(getLocale()),
-    [one.size === null ? 'MPEG-DASH' : `${(one.size / 1e6).toFixed(1)} MB`, isBusy(one, listedAt) ? t('recordings.busy') : ''].filter((part) => part !== '').join(' · ')]) row.insertCell().textContent = text;
+    [one.size === null ? 'MPEG-DASH' : `${(one.size / 1e6).toFixed(1)} MB`, isBusy(one, listedAt) ? t('recordings.busy') : '', one.isHidden ? t('hide.mark') : ''].filter((part) => part !== '').join(' · ')]) row.insertCell().textContent = text;
   row.cells[0].title = `${one.folder}${one.folder.includes('\\') ? '\\' : '/'}${one.name}`;
   const isDone = analyzed.has(one.name);
   const analyze = button(t(isDone ? 'seen.analyzed' : 'seen.analyze'), () => startAnalysis([one]));
@@ -182,7 +184,7 @@ function render(): void {
 }
 
 /** Of those that are shown, without the ones that are done or still being recorded. */
-const toAnalyze = (): Recorded[] => filtered().filter((one) => !analyzed.has(one.name) && !isBusy(one, listedAt));
+const toAnalyze = (): Recorded[] => filtered().filter((one) => !one.isHidden && !analyzed.has(one.name) && !isBusy(one, listedAt));
 
 /** A recording in a <video> that nobody sees. */
 async function loadRecording(one: Recorded, signal: AbortSignal): Promise<HTMLVideoElement> {
@@ -252,7 +254,7 @@ function renderPart(): void {
   const { from, to } = part;
   byId('recordings_part_time').textContent = `${timeText(from)} – ${to === null ? '…' : timeText(to)}`;
   for (const id of ['recordings_from', 'recordings_to']) byId<HTMLButtonElement>(id).disabled = saving !== null;
-  byId<HTMLButtonElement>('recordings_save').disabled = saving !== null || to === null || to - from < MIN_PART_S;
+  for (const id of ['recordings_save', 'recordings_hide']) byId<HTMLButtonElement>(id).disabled = saving !== null || to === null || to - from < MIN_PART_S;
   byId('recordings_save_stop').hidden = saving === null;
 }
 
@@ -261,6 +263,7 @@ function stop(): void {
   dash = null;
   playing = null;
   part = { from: 0, to: null };
+  closeHidePanel();
   renderPart();
   const video = byId<HTMLVideoElement>('recordings_video');
   video.removeAttribute('src');
@@ -337,40 +340,83 @@ async function readerOf(one: Recorded): Promise<RecordingReader> {
   return openDash(manifest.tracks, load);
 }
 
-/** The clock of the file's name, `seconds` later. */
-const clockAt = ({ day, time }: Recorded, seconds: number): Date => new Date(new Date(`${day}T${time}`).getTime() + Math.floor(seconds) * 1000);
-
-async function save(one: Recorded, from: number, to: number, signal: AbortSignal): Promise<void> {
-  const host = http!;
-  const progress = (done: number): void => show({ text: () => t('recordings.saving', { percent: Math.floor(done * 100) }), tone: '' });
-  progress(0);
-  try {
-    const settings = JSON.parse(localStorage.getItem('wisenet-recording') ?? '{}');
-    const details = byId<HTMLInputElement>('recording_evidence').checked ? {
-      address: one.address, channel: one.channel, cutFrom: one.name, rangeStart: clockAt(one, from).toISOString(), rangeEnd: clockAt(one, to).toISOString(),
-      seconds: to - from, format: 'mp4', program: `Wisenet IP Installer ${chrome.runtime.getManifest().version}`,
-    } : null;
-    const folder = byId<HTMLInputElement>('recording_folder').value.trim() || String(settings.folder ?? '') || one.folder;
-    const recorder = await savePart(await readerOf(one), from, to, storageIn(host, folder, true), fileNameOf(one.address, one.channel, clockAt(one, from)), details, signal, progress);
-    const { failure, fileName, bytes, seconds, evidenceError } = recorder;
-    if (failure !== null) show({ text: () => reasonOf(failure), tone: 'bad' });
-    else if (recorder.files === 0) show({ text: () => t('recording.failed', { reason: '0 s' }), tone: 'bad' });
-    else show({ text: () => t('recordings.saved', { file: `${folder}${folder.includes('\\') ? '\\' : '/'}${fileName}`, time: timeText(seconds), size: (bytes / 1e6).toFixed(1) }) + evidenceText(evidenceError), tone: 'good' });
-  } catch (error) {
-    show({ text: () => t('recording.failed', { reason: String((error as Error)?.message ?? error) }), tone: 'bad' });
-  }
-}
-
-function startSaving(): void {
-  const { from, to } = part;
-  if (playing === null || to === null || saving !== null) return;
+/** Runs until it is done or stopped; one at a time. */
+function runJob(job: (signal: AbortSignal) => Promise<void>): void {
   const controller = new AbortController();
-  const done = save(playing, from, to, controller.signal).finally(() => {
+  const done = job(controller.signal).finally(() => {
     saving = null;
     renderPart();
   });
   saving = { controller, done };
   renderPart();
+}
+
+/** The clock of the file's name, `seconds` later. */
+const clockAt = ({ day, time }: Recorded, seconds: number): Date => new Date(new Date(`${day}T${time}`).getTime() + Math.floor(seconds) * 1000);
+
+/** Where a new file of `one` goes, what its evidence file says, and what became of it. */
+async function saveAs(one: Recorded, from: number, to: number, ending: string, more: object, write: (storage: Storage, name: string, details: object | null) => Promise<Recorder>): Promise<void> {
+  const host = http!;
+  const settings = JSON.parse(localStorage.getItem('wisenet-recording') ?? '{}');
+  const details = byId<HTMLInputElement>('recording_evidence').checked ? {
+    address: one.address, channel: one.channel, cutFrom: one.name, rangeStart: clockAt(one, from).toISOString(), rangeEnd: clockAt(one, to).toISOString(),
+    seconds: to - from, format: 'mp4', program: `Wisenet IP Installer ${chrome.runtime.getManifest().version}`, ...more,
+  } : null;
+  const folder = byId<HTMLInputElement>('recording_folder').value.trim() || String(settings.folder ?? '') || one.folder;
+  const { failure, fileName, bytes, seconds, files, evidenceError } = await write(storageIn(host, folder, true), fileNameOf(one.address, one.channel, clockAt(one, from)) + ending, details);
+  if (failure !== null) show({ text: () => reasonOf(failure), tone: 'bad' });
+  else if (files === 0) show({ text: () => t('recording.failed', { reason: '0 s' }), tone: 'bad' });
+  else show({ text: () => t('recordings.saved', { file: `${folder}${folder.includes('\\') ? '\\' : '/'}${fileName}`, time: timeText(seconds), size: (bytes / 1e6).toFixed(1) }) + evidenceText(evidenceError), tone: 'good' });
+}
+
+const percent = (key: 'recordings.saving' | 'hide.finding') => (done: number): void => show({ text: () => t(key, { percent: Math.floor(done * 100) }), tone: '' });
+
+function failed(error: unknown): void {
+  show({ text: () => (error instanceof CodecError ? t('hide.noCodec', { codec: error.message }) : t('recording.failed', { reason: String((error as Error)?.message ?? error) })), tone: 'bad' });
+}
+
+function startSaving(): void {
+  const { from, to } = part;
+  const one = playing;
+  if (one === null || to === null || saving !== null) return;
+  const progress = percent('recordings.saving');
+  progress(0);
+  runJob((signal) => saveAs(one, from, to, '', {}, async (storage, name, details) => savePart(await readerOf(one), from, to, storage, name, details, signal, progress)).catch(failed));
+}
+
+/** FR-14, first step: what the model finds is shown for a look through. */
+function startHiding(): void {
+  const { from, to } = part;
+  const one = playing;
+  if (one === null || to === null || saving !== null) return;
+  closeHidePanel();
+  byId<HTMLVideoElement>('recordings_video').pause();
+  const progress = percent('hide.finding');
+  progress(0);
+  runJob(async (signal) => {
+    pauseForView(true);
+    try {
+      const found = await findToHide(await readerOf(one), from, to, currentSettings(), signal, progress);
+      show({ text: () => '', tone: '' });
+      if (!signal.aborted && playing === one) showHidePanel(found, from, to);
+    } catch (error) {
+      failed(error);
+    } finally {
+      pauseForView(false);
+    }
+  });
+}
+
+/** Second step: the copy, with what the user chose. */
+function startCopy(): void {
+  const { from, to } = part;
+  const [one, choice] = [playing, hideChoice()];
+  if (one === null || to === null || choice === null || saving !== null) return;
+  closeHidePanel();
+  const progress = percent('recordings.saving');
+  progress(0);
+  runJob((signal) => saveAs(one, from, to, '_hidden', { changed: PEOPLE_HIDDEN, sound: choice.withSound }, async (storage, name, details) =>
+    saveHidden(await readerOf(one), from, to, storage, name, details, { ...choice, mark: t('hide.mark') }, signal, progress)).catch(failed));
 }
 
 async function read(): Promise<void> {
@@ -438,15 +484,19 @@ export function setupRecordings(): void {
   });
   byId('recordings_from').addEventListener('click', () => {
     const { currentTime } = byId<HTMLVideoElement>('recordings_video');
+    closeHidePanel(); // it is for the part as it was
     part = { from: currentTime, to: part.to !== null && part.to > currentTime ? part.to : null };
     renderPart();
   });
   byId('recordings_to').addEventListener('click', () => {
+    closeHidePanel();
     part.to = byId<HTMLVideoElement>('recordings_video').currentTime;
     renderPart();
   });
   byId('recordings_analyze').addEventListener('click', () => startAnalysis(toAnalyze()));
   byId('recordings_save').addEventListener('click', startSaving);
+  byId('recordings_hide').addEventListener('click', startHiding);
+  setupHidePanel(startCopy);
   byId('recordings_save_stop').addEventListener('click', () => saving?.controller.abort());
   byId('recordings_again').addEventListener('click', () => {
     if (saving !== null) return;

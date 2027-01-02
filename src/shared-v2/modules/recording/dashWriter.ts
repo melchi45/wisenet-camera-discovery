@@ -53,6 +53,10 @@ export function codecOf(entry: Box): string {
     enter(5);
     return `mp4a.40.${data[at] >> 3}`;
   }
+  if (entry.name === 'vp09') { // not of a camera, but a copy can be in it (FR-14)
+    const config = find(boxes, 'vpcC').content;
+    return `vp09.${[config[4], config[5], config[6] >> 4].map((one) => String(one).padStart(2, '0')).join('.')}`;
+  }
   // From the SPS, which the decoder reads, and not from the copy before it that the player fills in.
   if (entry.name.startsWith('avc')) {
     const sps = find(boxes, 'avcC').content.subarray(8);

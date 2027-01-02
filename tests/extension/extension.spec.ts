@@ -1917,3 +1917,89 @@ test('TC-EXT-28: recordings are listed, played and checked', async () => {
     fs.rmSync(folder, { recursive: true });
   }
 });
+
+test('TC-EXT-29: a copy of a part of a recording in which areas are hidden', async () => {
+  test.setTimeout(90000);
+  const page = await browser.openWindow();
+  const folder = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wisenet-hide-'));
+  const original = path.join(folder, '10.1.2.3_ch1_20270101-100000.mp4');
+  fs.copyFileSync(path.join(__dirname, 'fixtures', 'vp9', 'video.mp4'), original);
+  const old = new Date(Date.now() - 3600_000);
+  fs.utimesSync(original, old, old);
+  const before = fs.readFileSync(original);
+  try {
+    await page.locator('#control_tab_tools_button').click();
+    await page.locator('#recording_folder').fill(folder);
+    await page.locator('#recording_evidence').evaluate((one: HTMLInputElement) => { one.checked = true; });
+    await page.locator('#recordings_open').click();
+    const ours = page.locator('#recordings_table tbody tr', { hasText: '10.1.2.3' });
+    const video = page.locator('#recordings_video');
+    const saved = page.locator('#recordings_saved');
+    const panel = page.locator('#hide_panel');
+    const seek = async (second: number) => {
+      await video.evaluate((one: HTMLVideoElement, to) => new Promise<void>((resolve) => { one.pause(); one.addEventListener('seeked', () => resolve(), { once: true }); one.currentTime = to; }), second);
+    };
+    /** The left and the right half of the picture, without the mark at the bottom and the middle, where both meet. */
+    const halves = () => video.evaluate((one: HTMLVideoElement) => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: one.videoWidth, height: one.videoHeight });
+      const context = canvas.getContext('2d')!;
+      context.drawImage(one, 0, 0);
+      return [0.05, 0.6].map((from) => Array.from(context.getImageData(Math.round(canvas.width * from), 0, Math.round(canvas.width * 0.35), Math.round(canvas.height * 0.75)).data));
+    });
+    const difference = (a: number[], b: number[]) => a.reduce((sum, value, at) => sum + Math.abs(value - b[at]), 0) / a.length;
+    await ours.first().getByRole('button', { name: 'Play' }).click();
+    await expect.poll(() => video.evaluate((one: HTMLVideoElement) => one.readyState)).toBeGreaterThan(1);
+    await expect(page.locator('#recordings_hide')).toBeDisabled();
+    await seek(1.5);
+    await page.locator('#recordings_from').click();
+    await seek(3.5);
+    await page.locator('#recordings_to').click();
+
+    // The real model finds nobody in the test picture. An area is drawn for the whole part.
+    await page.locator('#recordings_hide').click();
+    await expect(panel).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('#hide_found')).toContainText('Found: 0 people');
+    await expect(page.locator('#hide_save')).toBeDisabled();
+    await page.locator('#hide_checked').check();
+    await page.locator('#hide_add').click();
+    await page.locator('#hide_canvas').scrollIntoViewIfNeeded();
+    const box = (await page.locator('#hide_canvas').boundingBox())!;
+    await page.mouse.move(box.x + 1, box.y + 1);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 1, { steps: 4 });
+    await page.mouse.up();
+    await expect(page.locator('#hide_undo')).toHaveText('Remove the last area (1)');
+    await expect(page.locator('#hide_save')).toBeDisabled(); // after a change one has to look again
+    await page.locator('#hide_checked').check();
+    await page.locator('#hide_save').click();
+    await expect(saved).toContainText(/Saved: .*10\.1\.2\.3_ch1_20270101-100001_hidden\.mp4 · 00:00:0[12] · /, { timeout: 30000 });
+    await expect(panel).toBeHidden();
+
+    // The recording is as it was; the copy plays, is hidden where it was drawn, and says so.
+    expect(fs.readFileSync(original).equals(before)).toBe(true);
+    const originals: number[][][] = [];
+    for (const second of [1.5, 2.4, 3.3]) {
+      await seek(second + 0.01);
+      originals.push(await halves());
+    }
+    await page.locator('#recordings_again').click();
+    await expect(ours).toHaveCount(2);
+    await expect(ours.first()).toContainText('People hidden');
+    await ours.first().getByRole('button', { name: 'Play' }).click();
+    await expect.poll(() => video.evaluate((one: HTMLVideoElement) => one.readyState)).toBeGreaterThan(1);
+    expect(await video.evaluate((one: HTMLVideoElement) => one.duration)).toBeCloseTo(2, 1);
+    for (const [i, second] of [0, 0.9, 1.8].entries()) {
+      await seek(second + 0.01);
+      const [left, right] = await halves();
+      expect(difference(left, originals[i][0])).toBeGreaterThan(12);
+      expect(difference(right, originals[i][1])).toBeLessThan(6);
+    }
+    await ours.first().getByRole('button', { name: 'Check evidence file' }).click();
+    await expect(page.locator('#recordings_message')).toContainText('Changed: People hidden');
+    await expect(page.locator('#recordings_message')).toContainText(`Cut from: ${path.basename(original)}`);
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('wisenet-recording'));
+    await page.close();
+    fs.rmSync(folder, { recursive: true });
+  }
+});

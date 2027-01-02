@@ -1055,6 +1055,28 @@ export const en = {
   'seen.analyzeTitle': 'Looks at one picture of each second of the shown recordings, so that Search finds people and vehicles in them',
   'seen.analyzing': 'Analyzing {n} of {count}: {file} … {percent}%',
   'seen.analyzedAll': 'Analyzed: {done} of {count} recordings. Found: {found}',
+
+  // Copies with people hidden (docs/recording/ FR-14)
+  'hide.button': 'Hide people…',
+  'hide.buttonTitle': 'Makes a copy of the part in which people are hidden, to pass it on. The recording stays as it is.',
+  'hide.finding': 'Looking for people… {percent}%',
+  'hide.found': 'Found: {people} people, {vehicles} vehicles.',
+  'hide.hint': 'The analysis misses people. Play the whole part, and draw an area over everybody who still shows. Somebody can also be known by clothes, a car or the place.',
+  'hide.vehicles': 'Hide vehicles too',
+  'hide.sound': 'Keep the sound',
+  'hide.span': 'A new area holds',
+  'hide.whole': 'in the whole part',
+  'hide.after': 'from this moment on',
+  'hide.moment': '2 seconds before and after this moment',
+  'hide.add': 'Add an area',
+  'hide.draw': 'Draw a rectangle on the picture.',
+  'hide.undo': 'Remove the last area ({count})',
+  'hide.checked': 'I looked through the whole part, and nobody shows',
+  'hide.save': 'Save the copy',
+  'hide.cancel': 'Cancel',
+  'hide.mark': 'People hidden',
+  'hide.changed': 'Changed',
+  'hide.noCodec': 'This browser can\'t decode or encode this video ({codec}).',
 } as const;
 
 export type MessageKey = keyof typeof en;
