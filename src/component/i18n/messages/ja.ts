@@ -445,7 +445,6 @@ export const ja: Record<MessageKey, string> = {
 
   'onvif.heading': 'その他の ONVIF 機器',
   'onvif.enabled': '他社製カメラも検索する (ONVIF)',
-  'onvif.hint': '機器の一覧に、ONVIF の印と Web ページを開くボタン付きで表示します。ログイン、映像、デバイス点検は Wisenet カメラでのみ使えます。1分に1回検索します。',
   'onvif.found': '見つかった機器: {count}',
 
   'range.button': 'IP 範囲を検索',
@@ -1041,4 +1040,18 @@ export const ja: Record<MessageKey, string> = {
   'usual.event': '分析: 普段と違う数',
   'usual.more': '{what}: {count}、普段 ({usual}) より多い',
   'usual.fewer': '{what}: {count}、普段 ({usual}) より少ない',
+
+  'onvif.hintLive': 'デバイスリストに ONVIF の印と、ライブ映像・Web ページのボタン付きで表示されます。デバイス点検などその他の機能は Wisenet カメラでのみ使えます。1分に1回検索します。',
+  'onvifLive.open': 'ライブ映像 (ONVIF)',
+  'onvifLive.hint': '他社製カメラのライブ映像を ONVIF と RTSP で表示します。アカウントはこのカメラにのみ送られ、このウィンドウを閉じると忘れられます。この種のカメラの多くと同じく映像は暗号化されないため、信頼できるネットワークで使ってください。',
+  'onvifLive.login': 'ログインして再生',
+  'onvifLive.stream': 'ストリーム',
+  'onvifLive.sound': '音声',
+  'onvifLive.starting': '映像を待っています…',
+  'onvifLive.noPicture': '映像なし',
+  'onvifLive.failed': '映像に失敗しました: {reason}',
+  'onvifLive.unsupported': 'このカメラは ONVIF で映像ストリームを返しません。カメラの設定で、専用アカウントとともに ONVIF を有効にする必要があるかもしれません。',
+  'onvifLive.basic': 'このカメラはパスワードを保護なしで要求しています。送信していません。',
+  'onvifLive.notFound': 'カメラにこのストリームはありません。',
+  'onvifLive.noVideo': 'ここで再生できる映像がストリームにありません。',
 };

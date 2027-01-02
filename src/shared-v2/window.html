@@ -1584,6 +1584,28 @@
       </div>
     </div>
 
+    <!-- docs/onvif-live/ (modules/onvifLiveDialog.ts), extension only. -->
+    <div id="onvif_live_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="onvif_live_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="onvif_live_title"></h2>
+        <p data-i18n="onvifLive.hint">Live video of a camera of another vendor, over ONVIF and RTSP. The account goes to this camera only, and is forgotten when this window closes. Video and account checks are not encrypted, as with most such cameras: use it in a network that you trust.</p>
+        <form id="onvif_live_form" class="event-history-toolbar">
+          <label><span data-i18n="connection.user">User</span> <input type="text" id="onvif_live_username" autocomplete="off" spellcheck="false"></label>
+          <label><span data-i18n="connection.password">Password</span> <input type="password" id="onvif_live_password" autocomplete="off"></label>
+          <button type="submit" id="onvif_live_login" data-i18n="onvifLive.login">Sign in and play</button>
+        </form>
+        <div id="onvif_live_streams" class="event-history-toolbar" hidden>
+          <label><span data-i18n="onvifLive.stream">Stream</span> <select id="onvif_live_stream"></select></label>
+          <button type="button" id="onvif_live_play" data-i18n="player.play">Play</button>
+          <button type="button" id="onvif_live_stop" data-i18n="player.stop">Stop</button>
+          <button type="button" id="onvif_live_sound" aria-pressed="false" data-i18n="onvifLive.sound">Sound</button>
+        </div>
+        <div id="onvif_live_message" class="dialog-message" role="status"></div>
+        <div id="onvif_live_video"></div>
+      </div>
+    </div>
+
     <!-- docs/video-analysis/ FR-12 (modules/analysis/usualDialog.ts), extension only. -->
     <div id="usual_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="usual_title">
       <div class="modal-content-popup">

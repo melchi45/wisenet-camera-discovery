@@ -15,7 +15,8 @@ grouping, search-filter, or `vis.Network` interaction behavior there; `docs/arch
 `docs/native-https-proxy/`.
 
 Cameras of other vendors (`modules/onvifDevices.ts`, SRS FR-2.19) are drawn in the list too, but never add them to
-`state.dataSet`: its actions sign in with the Wisenet account. Use `shownRows()` to draw or export, `visibleRows()` for anything that connects.
+`state.dataSet`: its actions sign in with the Wisenet account. Use `shownRows()` to draw or export, `visibleRows()` for anything that connects. Their live video has a window and a player of its own (`modules/onvifLiveDialog.ts`): read
+[`docs/onvif-live/`](onvif-live/) first. What differs between vendors belongs into the host's `rtspRelay.ts`, not into the player.
 
 ## Switches
 

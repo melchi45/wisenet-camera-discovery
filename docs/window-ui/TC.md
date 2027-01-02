@@ -174,6 +174,7 @@
 | 3.41 | 2027-01-02 | Youngho Kim | REC-15 to REC-17 and TC-EXT-29, see [`docs/recording/TC.md`](../recording/TC.md). |
 | 3.42 | 2027-01-02 | Youngho Kim | TL-1 to TL-5 and TC-EXT-30, see [`docs/time-lapse/TC.md`](../time-lapse/TC.md). |
 | 3.43 | 2027-01-02 | Youngho Kim | VA-20 and VA-21, see [`docs/video-analysis/TC.md`](../video-analysis/TC.md). |
+| 3.44 | 2027-01-02 | Youngho Kim | TC-136: the button for live video. OL-1 to OL-5 and TC-EXT-31: see [`docs/onvif-live/TC.md`](../onvif-live/TC.md). |
 | 2.41 | 2026-12-16 | Youngho Kim | TC-79j/k (FR-4.12.5, SRS v2.93): connection form layout and the `attention` status for an empty field. |
 | 2.100 | 2026-12-30 | Youngho Kim | Added TC-EXT-13 (native-https-proxy NFR-6, NFR-7): four HTTPS cameras, two native host processes. |
 

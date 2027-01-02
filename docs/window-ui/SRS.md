@@ -234,6 +234,7 @@
 | 3.90 | 2027-01-02 | Youngho Kim | The list of recordings has **Hide people…** (`#recordings_hide`, `#hide_panel`): see [`docs/recording/SRS.md`](../recording/SRS.md) FR-14 (ROADMAP F50). |
 | 3.91 | 2027-01-02 | Youngho Kim | **Time-lapse…** in the Tools tab (`#lapse_open`, `#lapse_modal`): see [`docs/time-lapse/SRS.md`](../time-lapse/SRS.md) (ROADMAP F55). Copies and time-lapses in the list of recordings have no **Analyze** button. |
 | 3.92 | 2027-01-02 | Youngho Kim | **Usual times…** in the Tools tab (`#analysis_usual`, `#usual_modal`): see [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-12 (ROADMAP F63). |
+| 3.93 | 2027-01-02 | Youngho Kim | FR-2.19: an ONVIF device's row has a button for its live video, in a window of its own (ROADMAP F52, [`docs/onvif-live/`](../onvif-live/SRS.md)). |
 
 ## Conventions
 
@@ -473,7 +474,7 @@
   - Shown in the table and in Star Topology (a diamond), sorted, searched (also by "ONVIF" and the model) and exported to CSV with the Wisenet
     cameras. An **ONVIF** badge marks them, with the model in its title. ONVIF tells no MAC address. Name and model are shown as text. The
     address is the one that the answer came from; an address inside the answer only gives the port and the scheme, when it is of the same IP address.
-  - **Nothing signs in to them**, because the account is the one for Wisenet cameras. A row has only the web page button; a click or double-click
+  - **Nothing signs in to them by itself**, because the account is the one for Wisenet cameras. A row has the button for its live video (since v3.93, [`docs/onvif-live/`](../onvif-live/SRS.md)) and the web page button; a click or double-click
     does nothing. Connect, Check devices, the tour, the multi-camera view, the report and the saved accounts never have them, and those buttons are
     disabled when the list shows nothing else.
   - The line below the list tells how many there are. The same answer again does not redraw the list, so the selected row stays.

@@ -445,7 +445,6 @@ export const fr: Record<MessageKey, string> = {
 
   'onvif.heading': 'Autres appareils ONVIF',
   'onvif.enabled': 'Rechercher aussi les caméras d\'autres fabricants (ONVIF)',
-  'onvif.hint': 'Elles apparaissent dans la liste des appareils avec la mention ONVIF et un bouton vers leur page web. La connexion, la vidéo et la vérification des appareils ne fonctionnent qu\'avec les caméras Wisenet. Recherche une fois par minute.',
   'onvif.found': 'Appareils trouvés : {count}',
 
   'range.button': 'Rechercher une plage IP',
@@ -1041,4 +1040,18 @@ export const fr: Record<MessageKey, string> = {
   'usual.event': 'Analyse : nombre inhabituel',
   'usual.more': '{what} : {count}, plus que d’habitude ({usual})',
   'usual.fewer': '{what} : {count}, moins que d’habitude ({usual})',
+
+  'onvif.hintLive': 'Elles apparaissent dans la liste des appareils avec la mention ONVIF et des boutons pour leur vidéo en direct et leur page web. Tout le reste, comme la vérification des appareils, fonctionne uniquement avec les caméras Wisenet. Recherche une fois par minute.',
+  'onvifLive.open': 'Vidéo en direct (ONVIF)',
+  'onvifLive.hint': 'Vidéo en direct d’une caméra d’un autre fabricant, par ONVIF et RTSP. Le compte est envoyé à cette caméra seulement et oublié à la fermeture de cette fenêtre. La vidéo n’est pas chiffrée, comme avec la plupart de ces caméras : utilisez-la dans un réseau de confiance.',
+  'onvifLive.login': 'Se connecter et lire',
+  'onvifLive.stream': 'Flux',
+  'onvifLive.sound': 'Son',
+  'onvifLive.starting': 'En attente de la vidéo…',
+  'onvifLive.noPicture': 'aucune image',
+  'onvifLive.failed': 'La vidéo a échoué : {reason}',
+  'onvifLive.unsupported': 'Cette caméra n’indique aucun flux vidéo par ONVIF. Il faut peut-être activer ONVIF dans ses réglages, avec un compte à part.',
+  'onvifLive.basic': 'Cette caméra demande le mot de passe sans protection. Il n’a pas été envoyé.',
+  'onvifLive.notFound': 'La caméra n’a pas ce flux.',
+  'onvifLive.noVideo': 'Le flux n’a pas de vidéo lisible ici.',
 };

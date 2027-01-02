@@ -484,7 +484,6 @@ export const en = {
   // FR-2.19: cameras of other vendors (ONVIF)
   'onvif.heading': 'Other ONVIF devices',
   'onvif.enabled': 'Also search for cameras of other vendors (ONVIF)',
-  'onvif.hint': 'They are shown in the device list with an ONVIF mark and a button for their web page. Signing in, video and Check devices work with Wisenet cameras only. Searches once a minute.',
   'onvif.found': 'Devices found: {count}',
 
   // FR-2.20: search of an IP range
@@ -1119,6 +1118,21 @@ export const en = {
   'usual.event': 'Analysis: unusual number',
   'usual.more': '{what}: {count}, more than usual ({usual})',
   'usual.fewer': '{what}: {count}, fewer than usual ({usual})',
+
+  // Live video of other vendors' cameras (docs/onvif-live/)
+  'onvif.hintLive': 'They are shown in the device list with an ONVIF mark and buttons for their live video and their web page. Everything else, such as Check devices, works with Wisenet cameras only. Searches once a minute.',
+  'onvifLive.open': 'Live video (ONVIF)',
+  'onvifLive.hint': 'Live video of a camera of another vendor, over ONVIF and RTSP. The account goes to this camera only, and is forgotten when this window closes. The video is not encrypted, as with most such cameras: use it in a network that you trust.',
+  'onvifLive.login': 'Sign in and play',
+  'onvifLive.stream': 'Stream',
+  'onvifLive.sound': 'Sound',
+  'onvifLive.starting': 'Waiting for the video…',
+  'onvifLive.noPicture': 'no picture',
+  'onvifLive.failed': 'The video failed: {reason}',
+  'onvifLive.unsupported': 'This camera tells no video stream over ONVIF. ONVIF may have to be switched on in its settings, with an account of its own.',
+  'onvifLive.basic': 'This camera wants the password unprotected. It was not sent.',
+  'onvifLive.notFound': 'The camera does not have this stream.',
+  'onvifLive.noVideo': 'The stream has no video that can be played here.',
 } as const;
 
 export type MessageKey = keyof typeof en;

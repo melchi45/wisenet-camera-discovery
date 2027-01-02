@@ -445,7 +445,6 @@ export const tr: Record<MessageKey, string> = {
 
   'onvif.heading': 'Diğer ONVIF cihazları',
   'onvif.enabled': 'Diğer üreticilerin kameralarını da ara (ONVIF)',
-  'onvif.hint': 'Cihaz listesinde ONVIF işareti ve web sayfaları için bir düğmeyle gösterilirler. Oturum açma, video ve cihaz denetimi yalnızca Wisenet kameralarla çalışır. Dakikada bir arar.',
   'onvif.found': 'Bulunan cihazlar: {count}',
 
   'range.button': 'IP aralığında ara',
@@ -1041,4 +1040,18 @@ export const tr: Record<MessageKey, string> = {
   'usual.event': 'Analiz: olağan dışı sayı',
   'usual.more': '{what}: {count}, olağandan ({usual}) fazla',
   'usual.fewer': '{what}: {count}, olağandan ({usual}) az',
+
+  'onvif.hintLive': 'Cihaz listesinde ONVIF işareti ve canlı video ile web sayfası düğmeleriyle gösterilir. Cihaz denetimi gibi diğer her şey yalnızca Wisenet kameralarla çalışır. Dakikada bir arar.',
+  'onvifLive.open': 'Canlı video (ONVIF)',
+  'onvifLive.hint': 'Başka bir üreticinin kamerasından ONVIF ve RTSP ile canlı video. Hesap yalnızca bu kameraya gönderilir ve bu pencere kapanınca unutulur. Bu tür kameraların çoğunda olduğu gibi video şifrelenmez: güvendiğiniz bir ağda kullanın.',
+  'onvifLive.login': 'Oturum aç ve oynat',
+  'onvifLive.stream': 'Akış',
+  'onvifLive.sound': 'Ses',
+  'onvifLive.starting': 'Video bekleniyor…',
+  'onvifLive.noPicture': 'görüntü yok',
+  'onvifLive.failed': 'Video başarısız: {reason}',
+  'onvifLive.unsupported': 'Bu kamera ONVIF üzerinden video akışı bildirmiyor. ONVIF\'in kamera ayarlarında, ayrı bir hesapla açılması gerekebilir.',
+  'onvifLive.basic': 'Bu kamera parolayı korumasız istiyor. Gönderilmedi.',
+  'onvifLive.notFound': 'Kamerada bu akış yok.',
+  'onvifLive.noVideo': 'Akışta burada oynatılabilecek video yok.',
 };
