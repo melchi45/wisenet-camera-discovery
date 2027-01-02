@@ -236,6 +236,7 @@
 | 2.119 | 2027-01-02 | Youngho Kim | `modules/timeLapse/`, see [`docs/time-lapse/DESIGN.md`](../time-lapse/DESIGN.md). |
 | 2.120 | 2027-01-02 | Youngho Kim | `analysis/usual.ts`, `usualStore.ts`, `usualDialog.ts`, see [`docs/video-analysis/DESIGN.md`](../video-analysis/DESIGN.md). |
 | 2.121 | 2027-01-02 | Youngho Kim | `onvifLiveDialog.ts`, see [`docs/onvif-live/DESIGN.md`](../onvif-live/DESIGN.md). |
+| 2.122 | 2027-01-02 | Youngho Kim | SRS.md v3.94 (FR-12.18): `modules/webhookSettings.ts`; `background.ts` decides what is sent, the native host sends it. |
 
 ## `src/shared-v2/` module structure
 

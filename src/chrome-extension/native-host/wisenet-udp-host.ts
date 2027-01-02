@@ -66,6 +66,9 @@
 //   { command: "outagesRead", requestId } / { command: "outagesClear", requestId }
 //   { command: "eventWatchSet", cameras: [{ mac, url, account }] }
 //     asks these cameras for their events from now on, see eventWatch.ts
+//   { command: "webhookSend", url, message, isTest }
+//     POSTs the message as JSON to this address, see sendToWebhook()
+//   { command: "webhookStop" }  drops what waits
 //   { command: "timeLapseSet", cameras: [{ mac, url, account, channel }], folder, seconds, from, to }
 //     takes pictures of these cameras from now on, see timeLapse.ts
 //   { command: "timeLapseList", requestId, folder }
@@ -99,6 +102,7 @@
 //   { type: "deviceChange", change }                 as in the MCP tool list_changes
 //   { type: "cameraEvent", mac, event: { name, channel } }   an event began
 //   { type: "eventWatchState", mac, state }          see WatchState in eventWatch.ts
+//   { type: "webhookResult", code }                 '' when the message arrived, "invalid" for an address that can't be used
 //   { type: "timeLapseState", mac, state, at, reason } see LapseState in timeLapse.ts
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
@@ -201,6 +205,7 @@ const { saveAnalysis, clearAnalysis } = require('../../nodejs/analysisResults');
 const { readSnapshots, saveSnapshot, clearSnapshots } = require('../../nodejs/deviceSnapshots');
 const { OnvifDiscovery } = require('../../nodejs/onvifDiscovery');
 const { forModel } = require('../../nodejs/mcpDevices');
+const { Webhook } = require('../../nodejs/webhook');
 const { dataFolder, writePrivate, writeLocalServer, removeLocalServer } = require('../../nodejs/localServerFile');
 const { isPrivateAddress, probePort } = require('../../nodejs/portTest');
 
@@ -1055,6 +1060,33 @@ const sessionTools = (base64: boolean) => ({
 });
 const eventWatch = new EventWatch({ ...sessionTools(false), tell: sendMessage });
 
+// Messages to another program (ROADMAP F33, window-ui SRS FR-12.18): background.ts
+// says what is sent, and to where with each message.
+let webhook: { url: string; sender: any } | null = null;
+
+function stopWebhook() {
+  webhook?.sender.stop();
+  webhook = null;
+}
+
+function sendToWebhook({ url, message, isTest }: HostMessage) {
+  if (message === null || typeof message !== 'object') return;
+  const onResult = (code: string) => sendMessage({ type: 'webhookResult', code });
+  try {
+    if (isTest === true) {
+      new Webhook(url, { retryDelaysMs: [], onResult }).send(message); // the user waits for the answer
+      return;
+    }
+    if (webhook?.url !== url) {
+      stopWebhook();
+      webhook = { url, sender: new Webhook(url, { onResult }) };
+    }
+    webhook!.sender.send(message);
+  } catch {
+    onResult('invalid');
+  }
+}
+
 // Time-lapse (ROADMAP F55, docs/time-lapse/).
 const timeLapse = new TimeLapse({ ...sessionTools(true), tell: sendMessage });
 
@@ -1294,6 +1326,12 @@ function handleMessage(message: HostMessage) {
       break;
     case 'eventWatchSet':
       eventWatch.set(message.cameras);
+      break;
+    case 'webhookSend':
+      sendToWebhook(message);
+      break;
+    case 'webhookStop':
+      stopWebhook();
       break;
     case 'timeLapseSet':
       timeLapse.set(message.cameras, message);

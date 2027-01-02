@@ -210,6 +210,7 @@ The list of recordings (`recordingsDialog.ts`) plays over HTTP from `recordingLi
 
 Desktop notifications of camera events without the window, extension only (`eventAlertSettings.ts`, `background.ts`, native host `eventWatch.ts`): read [`docs/event-alerts/`](event-alerts/) first.
 A refused account must never be tried again: the camera locks after some attempts.
+The same watch feeds the webhook (`webhookSettings.ts`, window-ui SRS FR-12.18), so it can run while the notifications are off.
 
 ## Time-lapse
 

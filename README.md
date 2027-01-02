@@ -271,6 +271,12 @@ Merged, for a later release.
 
 - **Live video of other vendors' cameras** (ROADMAP F52, [PR #223](https://github.com/melchi45/wisenet-camera-discovery/pull/223), extension only): a camera with the **ONVIF** mark in the discovery list has a button for its live video. Sign in with the camera's own account and choose a stream. H.264, H.265 (where the browser can) and JPEG, with sound. A wrong account is never tried again by itself, and is forgotten when the window closes. Checked with an RTSP server, not with a real camera yet. Needs `install-host` run again.
 
+### Not released yet: stage 6, reaching more people
+
+Merged, for the next release.
+
+- **Messages to another program** (ROADMAP F33, [PR #222](https://github.com/melchi45/wisenet-camera-discovery/pull/222), extension only, off by default): ⚙️ **Settings → Messages to another program** sends a JSON message to an address of yours (webhook), for example of Home Assistant, Node-RED or n8n, when a camera is added, disappears or changes, and when an event such as motion begins on a camera chosen under **Event alerts**. Also with the window closed while the browser runs, and without desktop notifications. **Send a test** tells whether it arrives. Run `install-host` again after updating. Camera events were tried with a stand-in only.
+
 ### v1.5.25 (2027-01-02)
 
 Stage 8 of the [release stages](ROADMAP.md#release-stages), using recordings. Run `install-host` again after updating. Built with stand-ins for the cameras; not tried with real ones yet.
@@ -742,7 +748,7 @@ events), *Integration* (use from other programs), *Common* (any direction) and *
 | F30 | Feature | Monitoring | Playback bookmarks with notes | — | ✅ Done, v1.4.0 ([PR #66](https://github.com/melchi45/wisenet-camera-discovery/pull/66)) |
 | F31 | Feature | Monitoring | Evidence export with hash and device/time details ([requirements](docs/recording/SRS.md)) | — | ✅ Done, v1.5.20 ([PR #176](https://github.com/melchi45/wisenet-camera-discovery/pull/176)) |
 | [F32](ROADMAP.md#f32-wider-local-api) | Feature | Integration | Wider local API: device status and events over the local WebSocket server | Message schema; access control | Proposed; stage 6 |
-| [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | Camera events; from the extension's native host; MQTT | 🔶 Discovery changes to a webhook, Node.js server, done, v1.5.3 ([PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)); rest proposed; stage 6 |
+| [F33](ROADMAP.md#f33-forward-events-and-discovery-changes) | Feature | Integration | Forward events and discovery changes to a webhook or MQTT | MQTT; results of the video analysis | 🔶 Webhook of the Node.js server, v1.5.3 ([PR #98](https://github.com/melchi45/wisenet-camera-discovery/pull/98)); of the extension, with camera events, merged ([PR #222](https://github.com/melchi45/wisenet-camera-discovery/pull/222)); MQTT proposed; stage 6 |
 | F34 | Feature | Integration | Command-line tool (`wisenet-discover`, `--json`/`--csv`) | — | ✅ Done, v1.4.0 ([PR #59](https://github.com/melchi45/wisenet-camera-discovery/pull/59)) |
 | [F35](ROADMAP.md#f35-desktop-app) | Feature | Common | Desktop app instead of extension + native host | D1 or this; fate of the extension and web demo | Proposed |
 | F36 | Feature | Monitoring | Several channels of one multi-sensor camera at once, from `attributes.cgi`'s `MaxChannel` | — | ✅ Done, v1.5.3 ([PR #103](https://github.com/melchi45/wisenet-camera-discovery/pull/103)); F38 replaces its dialog |

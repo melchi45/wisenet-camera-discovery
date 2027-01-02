@@ -62,6 +62,7 @@
 | 1.46 | 2027-01-02 | Youngho Kim | `recordingLibrary.ts` in the native host: command `recordingList` makes the list of recordings and answers with an address on 127.0.0.1 (`docs/recording/` FR-12), the only HTTP that the host serves besides the local discovery server. |
 | 1.47 | 2027-01-02 | Youngho Kim | Time-lapse (ROADMAP F55, [`docs/time-lapse/`](time-lapse/DESIGN.md)): `timeLapse.ts` in the native host, commands `timeLapseSet` and `timeLapseList`, message `timeLapseState`; `background.ts` starts it when `timeLapse` is on. `cameraSession.ts` is the Digest login that it shares with `eventWatch.ts`. `recordingLibrary.ts` lists `_hidden` and `_timelapse` copies and gives the pictures out. |
 | 1.48 | 2027-01-02 | Youngho Kim | Live video of other vendors' cameras (ROADMAP F52, [`docs/onvif-live/`](onvif-live/DESIGN.md)): `onvifMedia.ts` and `rtspRelay.ts` in the native host, commands `onvifProfiles` and `rtspOpen`; `createRtspTransportFactory()` in `src/common/scripts/nativeWebSocketTransport.ts`; `OnvifDevice` has `service`, the address for ONVIF requests. |
+| 1.49 | 2027-01-02 | Youngho Kim | The extension has a webhook too (ROADMAP F33, SRS.md FR-12.18): commands `webhookSend` and `webhookStop`, message `webhookResult`; the native host uses `nodejs/webhook.ts`, which now tells what became of a message. |
 
 ## Why this exists
 
@@ -282,7 +283,7 @@ The extension's `background.ts` (MV3 service worker) runs discovery continuously
   equally correct, and needs zero changes to `udpDiscovery.ts` itself.
 - `GET/POST /settings` (`{autoDiscoveryEnabled}`) — the nodejs-side equivalent of
   `chrome.storage.local`'s role for the toggle.
-- `WEBHOOK_URL` (environment only, ROADMAP F33; the extension has no counterpart): every answer goes through
+- `WEBHOOK_URL` (environment only, ROADMAP F33; the extension has a setting of its own, window-ui SRS FR-12.18): every answer goes through
   `noteDevice()` to `DeviceChanges`, and each background round without an error calls `roundFinished()`. Its changes are
   sent by `Webhook`. Rules and message format: [`src/nodejs/README.md`](../src/nodejs/README.md#webhook-devices-added-and-gone).
 - `WS /discover`: on connect, replays `knownDevices`, then runs one immediate round (mirrors

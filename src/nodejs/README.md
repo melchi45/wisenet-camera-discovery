@@ -204,7 +204,23 @@ appears, disappears, or gets another IP address or other settings, for example t
 - One message at a time, in order. No answer, a 5xx or a 429 is tried again after 1, 5 and 30 seconds. Redirects are not followed.
   Up to 1000 messages wait in memory; they are lost when the server stops.
 - The address can only be set here, not over `/settings`. The log shows its host only, as the path often has a secret token.
-- Camera events (motion, …) are not sent.
+- Camera events (motion, …) are not sent by this server.
+
+The browser extension sends the same messages (⚙️ Settings → **Messages to another program**), except that it compares as its
+desktop notifications do, and two more:
+
+```json
+{
+  "type": "camera.event",
+  "time": "2027-01-02T07:40:00.000Z",
+  "device": { "name": "XNV-8080R", "ip": "192.168.1.64", "mac": "00:09:18:AA:BB:CC" },
+  "event": { "name": "MotionDetection", "channel": 1 }
+}
+```
+
+- `event.name` is what the camera calls it, such as `MotionDetection`, `ObjectDetection.Person` or `AlarmInput.1`. `channel` is from 1,
+  or `null` for the device itself. Only the begin is sent.
+- `{"type": "test", "time": "…"}` is what **Send a test** sends.
 
 `ws` is a `devDependency` of this package specifically for this example —
 consumers who only `require('./udpDiscovery')` (or `require('./index')`)

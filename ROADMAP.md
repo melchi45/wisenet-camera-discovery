@@ -26,7 +26,7 @@ unusable does not wait.
 | **3. Seeing the state of a site** ✅ v1.5.22 | Read only, nothing is changed on a device | F13 status dashboard; F16 channels of a recorder, Live; F25 bandwidth per stream; F14 clock and sync type (since v1.5.0) | Not tried with real devices, F16 not with a real recorder |
 | **4. Setting up devices** (now) | Changes settings, each behind one confirmation flow | F1 network setup; F14 set the time ✅ v1.5.23, its confirmation is for the others too; F23 video settings ✅ v1.5.23; F21 wizard; F18 backup and restore ✅ v1.5.23 for time and video; F24 firmware; F27 certificates | A test camera that may be reconfigured |
 | **5. Camera functions, recorders and AI** | What only some devices can do or tell | F6 PTZ; F22 focus and zoom; F40 phase 3 and F17 (the camera's own AI); from stage 3: F13 uptime and recording now, F16 recordings of a recorder, F26 services and released firmware, F5 and F38 Playback of several cameras or channels; F52 Live of other ONVIF cameras ✅ merged | A PTZ camera, a motorized lens, a camera with AI analytics, an NVR, a device with several channels and recordings; for F26 a list of released firmware; a camera of another vendor to check F52 |
-| **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs; F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
+| **6. Reaching more people** | Installing and using it more easily | D1 installer; D2 store listing; D3 npm; F9 languages; F10 Firefox; F11 DPAPI or a master password; F32, F33 other programs (F33 webhook ✅ merged); F56 phase 2, updating with a button | Decisions of the owner; a certificate for D1; a signing key for F56 |
 | **7. Running a site** ✅ v1.5.24 | Keeping many cameras right, day by day | F56 phase 1, telling about a new version; F43 compatibility check, whose results help stages 2 to 5; F44 standard settings; F45 picture problems; F47 storage calculator; F48 outage history and reports; F51 floor plan; F53 installation checklist; F54 pixel density | Built with stand-ins; not tried with real cameras. The owner runs F43 on real ones |
 | **8. Using recordings** ✅ v1.5.25 | Finding and passing on what was recorded | F46 recorded files; F49 search for people and vehicles; F50 copies with people hidden; F55 time-lapse; F63 unusual numbers of people and vehicles | Built with stand-ins; recordings of real cameras to judge F49, F50 and F63 |
 | **9. Better video analysis** ✅ v1.5.23 | Faster, finds more, uses the graphics card, and tells others | In this order: F57 more found in crowds, and faster; F58 choice of the model; F59 graphics card; F61 results for AI apps; F60 the same person on several cameras. F64 went to stage 10, F63 to stage 8 | Built with a virtual camera; the owner's PC (NVIDIA RTX 2000 Ada) and cameras to measure |
@@ -213,10 +213,11 @@ origin/token checks).
 ### F33. Forward events and discovery changes
 
 Done: the Node.js example server POSTs added, gone and re-addressed devices to `WEBHOOK_URL`
-([src/nodejs/README.md](src/nodejs/README.md#webhook-devices-added-and-gone)). Open:
+([src/nodejs/README.md](src/nodejs/README.md#webhook-devices-added-and-gone)), and the extension sends
+the same and camera events (window-ui SRS FR-12.18, merged, for the release of stage 6). Open:
 
-- Camera events (needs F12's background reception).
-- The same from the extension's native host, and MQTT. Undecided: whether there is demand.
+- MQTT. Undecided: whether there is demand, as Home Assistant, Node-RED and n8n take webhooks.
+- Results of the video analysis (met rules) and outages, as messages too.
 
 ### F35. Desktop app
 

@@ -632,6 +632,17 @@ export const en = {
   'alerts.locked': 'Locked, not asked until the browser restarts',
   'alerts.unreadable': 'Saved account could not be read',
   'alerts.notFound': 'Not found yet',
+  'webhook.heading': 'Messages to another program',
+  'webhook.enabled': 'Send JSON messages to this address (webhook)',
+  'webhook.url': 'Address',
+  'webhook.test': 'Send a test',
+  'webhook.changes': 'Cameras that are added, disappear or change',
+  'webhook.events': 'Events of the cameras chosen under Event alerts',
+  'webhook.hint': 'For example for Home Assistant, Node-RED or n8n. Sent while the browser runs and automatic discovery is on, also without this window. The messages have names, addresses and events, no passwords. With http:// others in the network can read them.',
+  'webhook.invalid': 'Not an address that can be used. It begins with http:// or https:// and has no user name or password.',
+  'webhook.sending': 'Sending…',
+  'webhook.arrived': 'The last message arrived at {time}.',
+  'webhook.failed': 'The last message did not arrive at {time}: {problem}',
 
   // Device status (SRS FR-2.21)
   'site.button': 'Device status',
