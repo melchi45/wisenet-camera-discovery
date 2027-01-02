@@ -16,8 +16,9 @@ import { forgetSeen, replaceSeen, seenBetween } from '../analysis/seenStore';
 import { storageIn } from './cameraRecording';
 import { parseDash, playDash } from './dashPlayer';
 import { checkRecording, PEOPLE_HIDDEN, type Shown } from './evidenceControl';
-import { CodecError, findToHide, saveHidden } from './hiddenCopy';
+import { findToHide, saveHidden } from './hiddenCopy';
 import { closeHidePanel, hideChoice, setupHidePanel, showHidePanel } from './hidePanel';
+import { CodecError } from './pictureEncoder';
 import { cameraOf, chosen, isBusy, nextOf, recordingAt, sorted, startOf, type Recorded } from './recordedFiles';
 import { fileNameOf, type Recorder, type Storage } from './recorder';
 import { evidenceText, reasonOf, timeText } from './recordingControl';
@@ -99,12 +100,12 @@ function rowOf(one: Recorded): HTMLTableRowElement {
   row.classList.toggle('playing', one.id === playing?.id);
   const isoTime = new Date(`${one.day}T${one.time}`);
   for (const text of [cameraText(one), Number.isNaN(isoTime.getTime()) ? `${one.day} ${one.time}` : isoTime.toLocaleString(getLocale()),
-    [one.size === null ? 'MPEG-DASH' : `${(one.size / 1e6).toFixed(1)} MB`, isBusy(one, listedAt) ? t('recordings.busy') : '', one.isHidden ? t('hide.mark') : ''].filter((part) => part !== '').join(' · ')]) row.insertCell().textContent = text;
+    [one.size === null ? 'MPEG-DASH' : `${(one.size / 1e6).toFixed(1)} MB`, isBusy(one, listedAt) ? t('recordings.busy') : '', one.kind === 'hidden' ? t('hide.mark') : one.kind === 'timelapse' ? t('lapse.mark') : ''].filter((part) => part !== '').join(' · ')]) row.insertCell().textContent = text;
   row.cells[0].title = `${one.folder}${one.folder.includes('\\') ? '\\' : '/'}${one.name}`;
   const isDone = analyzed.has(one.name);
   const analyze = button(t(isDone ? 'seen.analyzed' : 'seen.analyze'), () => startAnalysis([one]));
   analyze.title = t('seen.analyzeTitle');
-  row.insertCell().append(button(t('player.play'), () => play(one)), analyze, ...(one.hasEvidence ? [button(t('recordings.check'), () => void check(one))] : []));
+  row.insertCell().append(button(t('player.play'), () => play(one)), ...(one.kind === '' ? [analyze] : []), ...(one.hasEvidence ? [button(t('recordings.check'), () => void check(one))] : []));
   return row;
 }
 
@@ -184,7 +185,7 @@ function render(): void {
 }
 
 /** Of those that are shown, without the ones that are done or still being recorded. */
-const toAnalyze = (): Recorded[] => filtered().filter((one) => !one.isHidden && !analyzed.has(one.name) && !isBusy(one, listedAt));
+const toAnalyze = (): Recorded[] => filtered().filter((one) => one.kind === '' && !analyzed.has(one.name) && !isBusy(one, listedAt));
 
 /** A recording in a <video> that nobody sees. */
 async function loadRecording(one: Recorded, signal: AbortSignal): Promise<HTMLVideoElement> {

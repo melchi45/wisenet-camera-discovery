@@ -155,6 +155,14 @@ socket.onHostMessage = function (message: any) {
     else onEventWatchState(message.mac, message.state);
     return;
   }
+  if (message && message.type === 'timeLapseState') {
+    onTimeLapseState(message);
+    return;
+  }
+  if (message && message.type === 'error' && message.message === 'unknown command: timeLapseSet') {
+    setTimeLapseStates({ host: { state: 'old' } });
+    return;
+  }
   if (message && message.type === 'error' && message.message === 'unknown command: eventWatchSet') {
     setEventAlertStates({ host: 'old' });
     return;
@@ -166,6 +174,9 @@ socket.onHostMessage = function (message: any) {
     isEventWatchOn = false;
     setEventAlertStates({});
     updateEventWatch();
+    isTimeLapseOn = false;
+    setTimeLapseStates({});
+    updateTimeLapse();
   }
 };
 
@@ -174,6 +185,7 @@ socket.onHostDisconnect = function () {
   originalSocketOnHostDisconnect.call(socket);
   applyLocalDiscoveryServerSetting(); // host gone -> 'waiting-for-host' (or 'off')
   setEventAlertStates({});
+  setTimeLapseStates({});
 };
 
 const originalSocketStart = socket.start;
@@ -194,6 +206,7 @@ socket.stop = function (...args: any[]) {
   // stdin end and takes the server with it.
   applyLocalDiscoveryServerSetting();
   setEventAlertStates({});
+  setTimeLapseStates({});
 };
 
 chrome.storage.onChanged.addListener(function (changes, areaName) {
@@ -328,19 +341,43 @@ function setEventAlertStates(states: Record<string, string>): void {
   void chrome.storage.session.set({ [EVENT_ALERT_STATE_KEY]: states });
 }
 
-/** The setting, the accounts and the addresses as they are now, to the host. */
-function updateEventWatch(): void {
-  chrome.storage.local.get({ [EVENT_ALERT_SETTING_KEY]: null, [SAVED_ACCOUNTS_KEY]: {} }, function (data) {
+/** Of these, the ones whose saved account can be used, and those of them that the discovery saw, for the host. */
+function withAccounts(macs: string[], max: number, callback: (usable: string[], found: { mac: string; url: string; account: string }[]) => void): void {
+  chrome.storage.local.get({ [SAVED_ACCOUNTS_KEY]: {} }, function (data) {
     chrome.storage.session.get({ [LOCKED_ACCOUNTS_KEY]: {} }, function (session) {
-      const setting = normalizeEventAlerts(data[EVENT_ALERT_SETTING_KEY]);
       const accounts: Record<string, any> = data[SAVED_ACCOUNTS_KEY] || {};
       const locked: Record<string, any> = session[LOCKED_ACCOUNTS_KEY] || {};
+      const usable = macs.filter(function (mac) { return accounts[mac] && accounts[mac].refused !== true && locked[mac] !== true; }).slice(0, max);
+      callback(usable, usable.filter(function (mac) { return devicesByMac[mac]; })
+        .map(function (mac) { return { mac: mac, url: devicesByMac[mac].url, account: accounts[mac].data }; }));
+    });
+  });
+}
+
+/** A wrong or locked account is not used again, by the page either (docs/saved-accounts/SRS.md FR-5). `account`: the one that was used. */
+function noteAccount(mac: string, state: string, account: string): void {
+  if (state === 'refused') {
+    chrome.storage.local.get({ [SAVED_ACCOUNTS_KEY]: {} }, function (data) {
+      const accounts = data[SAVED_ACCOUNTS_KEY];
+      if (!accounts[mac] || accounts[mac].data !== account) return; // another one was saved meanwhile
+      accounts[mac].refused = true;
+      void chrome.storage.local.set({ [SAVED_ACCOUNTS_KEY]: accounts });
+    });
+  } else if (state === 'locked') {
+    chrome.storage.session.get({ [LOCKED_ACCOUNTS_KEY]: {} }, function (data) {
+      void chrome.storage.session.set({ [LOCKED_ACCOUNTS_KEY]: Object.assign({}, data[LOCKED_ACCOUNTS_KEY], { [mac]: true }) });
+    });
+  }
+}
+
+/** The setting, the accounts and the addresses as they are now, to the host. */
+function updateEventWatch(): void {
+  chrome.storage.local.get({ [EVENT_ALERT_SETTING_KEY]: null }, function (data) {
+    const setting = normalizeEventAlerts(data[EVENT_ALERT_SETTING_KEY]);
+    withAccounts(setting.enabled ? setting.cameras : [], MAX_EVENT_CAMERAS, function (usable, found) {
       withMotion = setting.motion;
-      chosenEventCameras = setting.enabled
-        ? setting.cameras.filter(function (mac) { return accounts[mac] && accounts[mac].refused !== true && locked[mac] !== true; }).slice(0, MAX_EVENT_CAMERAS)
-        : [];
-      eventCameras = chosenEventCameras.filter(function (mac) { return devicesByMac[mac]; })
-        .map(function (mac) { return { mac: mac, url: devicesByMac[mac].url, account: accounts[mac].data }; });
+      chosenEventCameras = usable;
+      eventCameras = found;
       const states: Record<string, string> = {};
       eventCameras.forEach(function (camera) { if (eventAlertStates[camera.mac]) states[camera.mac] = eventAlertStates[camera.mac]; });
       if (Object.keys(states).length !== Object.keys(eventAlertStates).length) setEventAlertStates(states);
@@ -352,23 +389,11 @@ function updateEventWatch(): void {
   });
 }
 
-/** A wrong or locked account is not used again, by the page either (docs/saved-accounts/SRS.md FR-5). */
 function onEventWatchState(mac: string, state: string): void {
   const camera = eventCameras.find(function (one) { return one.mac === mac; });
   if (camera === undefined) return;
   setEventAlertStates(Object.assign({}, eventAlertStates, { [mac]: state }));
-  if (state === 'refused') {
-    chrome.storage.local.get({ [SAVED_ACCOUNTS_KEY]: {} }, function (data) {
-      const accounts = data[SAVED_ACCOUNTS_KEY];
-      if (!accounts[mac] || accounts[mac].data !== camera.account) return; // another one was saved meanwhile
-      accounts[mac].refused = true;
-      void chrome.storage.local.set({ [SAVED_ACCOUNTS_KEY]: accounts });
-    });
-  } else if (state === 'locked') {
-    chrome.storage.session.get({ [LOCKED_ACCOUNTS_KEY]: {} }, function (data) {
-      void chrome.storage.session.set({ [LOCKED_ACCOUNTS_KEY]: Object.assign({}, data[LOCKED_ACCOUNTS_KEY], { [mac]: true }) });
-    });
-  }
+  noteAccount(mac, state, camera.account);
 }
 
 function eventText(event: { name: string; channel: number | null }): string {
@@ -421,11 +446,13 @@ function rememberDeviceAddress(device: any): void {
   const isNew = devicesByMac[mac] === undefined || devicesByMac[mac].url !== url;
   devicesByMac[mac] = { name: String(device.DeviceName || ''), ip: String(device.IPAddress), url: url };
   if (isNew && chosenEventCameras.indexOf(mac) !== -1) updateEventWatch();
+  if (isNew && chosenLapseCameras.indexOf(mac) !== -1) updateTimeLapse();
 }
 
 // A chosen camera that was off, or got another address, is found by a new search.
 setInterval(function () {
-  const isMissing = chosenEventCameras.some(function (mac) { return devicesByMac[mac] === undefined || eventAlertStates[mac] === 'noAnswer'; });
+  const isMissing = chosenEventCameras.some(function (mac) { return devicesByMac[mac] === undefined || eventAlertStates[mac] === 'noAnswer'; })
+    || chosenLapseCameras.some(function (mac) { return devicesByMac[mac] === undefined || (timeLapseStates[mac] || {}).state === 'noAnswer'; });
   if (isMissing && socket.hostPort !== null) socket.broadcast();
 }, SEARCH_AGAIN_MS);
 
@@ -433,6 +460,62 @@ chrome.storage.onChanged.addListener(function (changes, areaName) {
   if ((areaName === 'local' && (EVENT_ALERT_SETTING_KEY in changes || SAVED_ACCOUNTS_KEY in changes))
     || (areaName === 'session' && LOCKED_ACCOUNTS_KEY in changes)) {
     updateEventWatch();
+  }
+});
+
+// --- Time-lapse with the window closed (docs/time-lapse/, opt-in) ---
+//
+// As the event alerts: the native host takes the pictures (timeLapse.ts) while this
+// service worker holds its port. Edited in the page (timeLapseDialog.ts).
+const TIME_LAPSE_SETTING_KEY = 'timeLapse';
+/** By MAC address what timeLapse.ts tells, for the page; `host: { state: 'old' }`. */
+const TIME_LAPSE_STATE_KEY = 'timeLapseStates';
+const MAX_LAPSE_CAMERAS = 16; // as timeLapse.ts
+
+interface LapseTold { state: string; /** Of the last picture. */ at?: number; reason?: string }
+let isTimeLapseOn = false;
+let timeLapseStates: Record<string, LapseTold> = {};
+let lapseCameras: { mac: string; url: string; account: string }[] = [];
+let chosenLapseCameras: string[] = [];
+
+function setTimeLapseStates(states: Record<string, LapseTold>): void {
+  timeLapseStates = states;
+  void chrome.storage.session.set({ [TIME_LAPSE_STATE_KEY]: states });
+}
+
+function updateTimeLapse(): void {
+  chrome.storage.local.get({ [TIME_LAPSE_SETTING_KEY]: null }, function (data) {
+    const setting = data[TIME_LAPSE_SETTING_KEY] && typeof data[TIME_LAPSE_SETTING_KEY] === 'object' ? data[TIME_LAPSE_SETTING_KEY] : {};
+    /** MAC address -> channel. */
+    const channels: Record<string, unknown> = setting.cameras && typeof setting.cameras === 'object' ? setting.cameras : {};
+    withAccounts(setting.enabled === true ? Object.keys(channels) : [], MAX_LAPSE_CAMERAS, function (usable, found) {
+      chosenLapseCameras = usable;
+      lapseCameras = found;
+      const states: Record<string, LapseTold> = {};
+      found.forEach(function (camera) { if (timeLapseStates[camera.mac]) states[camera.mac] = timeLapseStates[camera.mac]; });
+      if (Object.keys(states).length !== Object.keys(timeLapseStates).length) setTimeLapseStates(states);
+      const message = {
+        command: 'timeLapseSet', folder: setting.folder, seconds: setting.seconds, from: setting.from, to: setting.to,
+        cameras: found.map(function (camera) { return Object.assign({ channel: channels[camera.mac] }, camera); }),
+      };
+      if ((found.length > 0 || isTimeLapseOn) && postToNativeHost(message)) isTimeLapseOn = found.length > 0;
+    });
+  });
+}
+
+function onTimeLapseState(message: any): void {
+  const camera = lapseCameras.find(function (one) { return one.mac === message.mac; });
+  if (camera === undefined) return;
+  const before = timeLapseStates[message.mac];
+  const told: LapseTold = { state: message.state, at: message.at || (before && before.at), reason: message.reason };
+  setTimeLapseStates(Object.assign({}, timeLapseStates, { [message.mac]: told }));
+  noteAccount(message.mac, message.state, camera.account);
+}
+
+chrome.storage.onChanged.addListener(function (changes, areaName) {
+  if ((areaName === 'local' && (TIME_LAPSE_SETTING_KEY in changes || SAVED_ACCOUNTS_KEY in changes))
+    || (areaName === 'session' && LOCKED_ACCOUNTS_KEY in changes)) {
+    updateTimeLapse();
   }
 });
 

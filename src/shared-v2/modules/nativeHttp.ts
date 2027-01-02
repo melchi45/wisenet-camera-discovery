@@ -12,6 +12,9 @@ import type { RecordedFile } from './recording/recordedFiles';
 import type { HttpAnswer } from './deviceCheck';
 import { OldHostError, type PortAnswer } from './networkTest';
 
+/** As the native host tells it (timeLapse.ts). `days`: with pictures, in order. */
+export interface Lapse { id: string; mac: string; channel: number; folder: string; days: { day: string; count: number }[] }
+
 declare var chrome: any;
 declare var socket: any;
 
@@ -130,6 +133,11 @@ export class NativeHttp {
   async recordings(folder: string): Promise<{ url: string; recordings: RecordedFile[] }> {
     const url = await this.send({ command: 'recordingList', folder }, 'recordingDone', (message) => String(message.url));
     return { url, recordings: await (await fetch(`${url}list`)).json() };
+  }
+
+  /** Time-lapses in `folder` (docs/time-lapse/); below `url`, until close(), `<id>/<day>` has the names of the pictures, `<id>/<day>/<name>` one of them. */
+  timeLapses(folder: string): Promise<{ url: string; lapses: Lapse[] }> {
+    return this.send({ command: 'timeLapseList', folder }, 'recordingDone', ({ url, lapses }) => ({ url: String(url), lapses }));
   }
 
   /** Deletes old recordings that the host made in `folder`. 0: no such limit. */

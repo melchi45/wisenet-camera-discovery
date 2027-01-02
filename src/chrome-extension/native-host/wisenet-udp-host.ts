@@ -62,6 +62,10 @@
 //   { command: "outagesRead", requestId } / { command: "outagesClear", requestId }
 //   { command: "eventWatchSet", cameras: [{ mac, url, account }] }
 //     asks these cameras for their events from now on, see eventWatch.ts
+//   { command: "timeLapseSet", cameras: [{ mac, url, account, channel }], folder, seconds, from, to }
+//     takes pictures of these cameras from now on, see timeLapse.ts
+//   { command: "timeLapseList", requestId, folder }
+//     answered by { type: "recordingDone", requestId, url, lapses }
 //   { command: "discoveryServerStop" }
 //     stops it and disconnects every client.
 //
@@ -91,6 +95,7 @@
 //   { type: "deviceChange", change }                 as in the MCP tool list_changes
 //   { type: "cameraEvent", mac, event: { name, channel } }   an event began
 //   { type: "eventWatchState", mac, state }          see WatchState in eventWatch.ts
+//   { type: "timeLapseState", mac, state, at, reason } see LapseState in timeLapse.ts
 //   { type: "discoveryServerStopped" }               stopped on request
 //   { type: "discoveryServerError", code, message }  failed to listen
 //                                                    (e.g. code "EADDRINUSE")
@@ -112,8 +117,10 @@ import {
   cleanUpRecordings, closeRecording, closeRecordingFolder, defaultFolder, openRecording, openRecordingFolder, writeRecording, writeRecordingFile,
 } from './recordingFiles';
 import { evidenceKey } from './recordingEvidence';
-import { listRecordings } from './recordingLibrary';
+import { lapsesIn, listRecordings } from './recordingLibrary';
 import { EventWatch } from './eventWatch';
+import type { Account, Answer } from './cameraSession';
+import { TimeLapse } from './timeLapse';
 import fs from 'fs';
 import { OutageLog, readLog } from '../../nodejs/outageLog';
 import { agentFolder, isAgentInstalled, sendToAgent, startAgent, stopAgent } from './agentProgram';
@@ -989,15 +996,18 @@ function startChangeWatch() {
 }
 
 // Event alerts of the extension (ROADMAP F12, docs/event-alerts/).
-const eventWatch = new EventWatch({
-  get: (url, headers) => new Promise((resolve, reject) => {
-    performHttpRequest({ method: 'GET', url, headers, isQuiet: true }, (err, res) => { if (err) reject(err); else resolve(res); });
+const sessionTools = (base64: boolean) => ({
+  get: (url: string, headers: Record<string, string>): Promise<Answer> => new Promise((resolve, reject) => {
+    performHttpRequest({ method: 'GET', url, headers, base64, isQuiet: true }, (err, res) => { if (err) reject(err); else resolve(res); });
   }),
   decrypt: decryptAccount,
-  authorize: (uri, account, challenge, count) => buildDigestAuthHeader({ method: 'GET', uri, ...account, challenge, count }),
+  authorize: (uri: string, account: Account, challenge: Record<string, string>, count: number) => buildDigestAuthHeader({ method: 'GET', uri, ...account, challenge, count }),
   parseChallenge: parseWWWAuthenticateDigest,
-  tell: sendMessage,
 });
+const eventWatch = new EventWatch({ ...sessionTools(false), tell: sendMessage });
+
+// Time-lapse (ROADMAP F55, docs/time-lapse/).
+const timeLapse = new TimeLapse({ ...sessionTools(true), tell: sendMessage });
 
 function stopDiscoveryServer(notify: boolean) {
   const state = discoveryServer;
@@ -1140,6 +1150,7 @@ async function handleRecording({ command, requestId, id, folder, name, data, pat
                 : command === 'recordingCloseFolder' ? await closeRecordingFolder(id, details)
                   : command === 'recordingKey' ? { publicKey: evidenceKey() }
                     : command === 'recordingList' ? await listRecordings(folder)
+                      : command === 'timeLapseList' ? await lapsesIn(folder)
                     : await cleanUpRecordings(folder, days, gigabytes);
     sendMessage({ type: 'recordingDone', requestId, ...answer });
   } catch (err: any) {
@@ -1229,6 +1240,9 @@ function handleMessage(message: HostMessage) {
     case 'eventWatchSet':
       eventWatch.set(message.cameras);
       break;
+    case 'timeLapseSet':
+      timeLapse.set(message.cameras, message);
+      break;
     case 'discoveryServerStart':
       startDiscoveryServer(message);
       break;
@@ -1253,6 +1267,7 @@ function handleMessage(message: HostMessage) {
     case 'recordingCleanUp':
     case 'recordingKey':
     case 'recordingList':
+    case 'timeLapseList':
       void handleRecording(message);
       break;
     case 'agentCheck':
@@ -1298,6 +1313,7 @@ function runNativeMessaging() {
     stopDiscovery();
     stopDiscoveryServer(false);
     eventWatch.stop();
+    timeLapse.stop();
     stopAgent();
     wsConnections.forEach((ws) => {
       try { ws.terminate(); } catch (err: any) { /* already gone */ }

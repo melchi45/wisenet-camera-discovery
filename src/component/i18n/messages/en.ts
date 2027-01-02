@@ -1077,6 +1077,30 @@ export const en = {
   'hide.mark': 'People hidden',
   'hide.changed': 'Changed',
   'hide.noCodec': 'This browser can\'t decode or encode this video ({codec}).',
+
+  // Time-lapse (docs/time-lapse/)
+  'lapse.open': 'Time-lapse…',
+  'lapse.openTitle': 'A picture of chosen cameras at set intervals, also without this window, and a video of them',
+  'lapse.hint': 'Takes a picture of the chosen cameras at set intervals while the browser runs and automatic discovery is on, also without this window. The pictures are kept as JPEG files in the folder. This program never deletes them.',
+  'lapse.enabled': 'Take pictures',
+  'lapse.every': 'One every',
+  'lapse.hours': 'Only from – to',
+  'lapse.hoursTitle': 'The same time twice: the whole day',
+  'lapse.perDay': 'About {count} pictures a day for each camera',
+  'lapse.last': 'Last picture: {time}',
+  'lapse.waiting': 'Waiting for the set time of day',
+  'lapse.unsupported': 'Gives no picture',
+  'lapse.mark': 'Time-lapse',
+  'lapse.empty': 'No pictures in this folder yet.',
+  'lapse.pictures': 'Pictures',
+  'lapse.make': 'Make a video…',
+  'lapse.use': 'One picture of every',
+  'lapse.all': 'All pictures',
+  'lapse.speed': 'Pictures per second',
+  'lapse.time': 'Date and time in the picture',
+  'lapse.save': 'Save the video',
+  'lapse.length': '{count} pictures · {time}',
+  'lapse.skipped': 'Pictures that could not be read: {count}',
 } as const;
 
 export type MessageKey = keyof typeof en;

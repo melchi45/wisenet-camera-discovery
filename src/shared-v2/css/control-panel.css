@@ -516,14 +516,14 @@
 }
 
 /* FR-12.13: event history dialog. */
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .modal-content-popup {
   box-sizing: border-box;
   width: 92vw;
   max-width: 900px;
   margin: 5vh auto;
 }
 
-.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
+.modal-popup[role="dialog"]:is(#event_history_modal, #bookmark_modal, #saved_device_modal, #device_check_modal, #time_setting_modal, #video_setting_modal, #storage_calc_modal, #compat_modal, #standard_modal, #outage_modal, #plan_modal, #checklist_modal, #recordings_modal, #lapse_modal, #backup_setting_modal, #people_modal, #site_status_modal, #multi_view_modal, #ip_range_modal) .close-popup {
   border: 0;
   background: none;
   padding: 0 4px;
@@ -1622,3 +1622,17 @@
 #hide_canvas[hidden] { display: none; }
 #hide_canvas.drawing { cursor: crosshair; pointer-events: auto; touch-action: none; }
 #hide_found { margin: 6px 0; font-weight: 600; }
+
+/* docs/time-lapse/ */
+#lapse_folder { width: 22em; max-width: 100%; }
+#lapse_cameras { max-height: 25vh; overflow: auto; margin: 8px 0; }
+.lapse-camera { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 2px 0; }
+#lapse_cameras input[type="number"] { display: inline-block; width: 5em; }
+.lapse-camera [data-tone="good"] { color: #3c9d5b; }
+.lapse-camera [data-tone="bad"] { color: #d9534f; }
+#lapse_picture { display: block; max-width: 100%; max-height: 30vh; margin: 8px 0; }
+#lapse_make[hidden], #lapse_stop[hidden], #lapse_table[hidden] { display: none; }
+#lapse_length { align-self: center; font-variant-numeric: tabular-nums; }
+#lapse_message { white-space: pre-line; }
+#lapse_message[data-tone="good"] { color: #3c9d5b; }
+#lapse_message[data-tone="bad"] { color: #d9534f; }

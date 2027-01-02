@@ -15,6 +15,7 @@ Requirements: [SRS.md](SRS.md).
 | 1.8 | 2027-01-02 | Youngho Kim | The list of recordings. |
 | 1.9 | 2027-01-02 | Youngho Kim | Saving a part. |
 | 1.10 | 2027-01-02 | Youngho Kim | Copies with people hidden. |
+| 1.11 | 2027-01-02 | Youngho Kim | `pictureEncoder.ts` is split from `hiddenCopy.ts`, for the time-lapse. |
 
 ```mermaid
 flowchart LR
@@ -44,7 +45,8 @@ flowchart LR
 | `src/shared-v2/modules/recording/savePart.ts` | From the reader into `recorder.ts` | no |
 | `src/shared-v2/modules/recording/hideAreas.ts` | What is hidden when, from the boxes of the model and the areas of the user | no |
 | `src/shared-v2/modules/recording/videoCodec.ts` | Init segment to decoder configuration, and encoder configuration to init segment | no |
-| `src/shared-v2/modules/recording/hiddenCopy.ts` | Decodes, looks for people, changes the pictures, encodes | yes |
+| `src/shared-v2/modules/recording/hiddenCopy.ts` | Decodes, looks for people, changes the pictures | yes |
+| `src/shared-v2/modules/recording/pictureEncoder.ts` | Encodes pictures into a recorder; also for the [time-lapse](../time-lapse/DESIGN.md) | yes |
 | `src/shared-v2/modules/recording/hidePanel.ts` | Looking through and drawing, over the video | yes |
 | `src/shared-v2/modules/recording/recordingsDialog.ts` | The dialog | yes |
 | `src/chrome-extension/native-host/recordingFiles.ts` | Opens, appends, finishes | – |
