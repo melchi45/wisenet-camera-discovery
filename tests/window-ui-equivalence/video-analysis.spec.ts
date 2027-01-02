@@ -126,7 +126,7 @@ test('VA-3: boxes and counts for the video that plays', async ({ page }) => {
   await expect(boxes).toHaveCount(0);
   await page.getByRole('group', { name: 'What to look for' }).getByLabel('Person').check();
   await expect(boxes).toHaveCount(1);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toEqual({ classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.3, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wisenet-analysis')!))).toEqual({ classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.3, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0, unusual: false });
 
   // A stop takes the boxes away, also when an answer comes late; the next video brings them back.
   await page.evaluate(() => { (window as any).playState = 0; });
@@ -609,4 +609,59 @@ test('VA-19: recordings are analyzed for the search', async ({ page }) => {
   await expect(line).toContainText('Analyzed: 1 of 1 recordings. Found: 1');
   await page.locator('#recordings_show').selectOption('person');
   await expect(seen).toHaveCount(2);
+});
+
+test('VA-21: what is usual at an hour, and a person where there is never anybody', async ({ page }) => {
+  await openAsExtension(page);
+  await showVideo(page);
+  await page.evaluate(() => { (document.querySelector('rtsp-over-websocket') as any).hostname = '192.168.7.7'; });
+  const message = page.locator('#usual_message');
+  await page.locator('#analysis_usual').click();
+  await expect(message).toContainText('"Keep for the search" is off.');
+  await expect(message).toContainText('Nothing was counted yet.');
+  await expect(page.locator('#usual_known')).toBeHidden();
+  await expect(page.locator('#usual_tell')).not.toBeChecked();
+  await page.locator('#usual_tell').check();
+  await page.keyboard.press('Escape');
+
+  // Four weeks: nobody at any hour, 12 vehicles, and 90 of them in one hour two days ago.
+  const strange = await page.evaluate(() => new Promise<number>((resolve) => {
+    const camera = `192.168.7.7/${(document.querySelector('rtsp-over-websocket') as any).channel ?? 1}`;
+    const request = indexedDB.open('wisenet-counts', 1);
+    request.onsuccess = () => {
+      const transaction = request.result.transaction('counts', 'readwrite');
+      const hour = new Date().setMinutes(0, 0, 0);
+      const odd = hour - 48 * 3600_000;
+      for (let i = 1; i <= 28 * 24; i++) {
+        const from = hour - i * 3600_000;
+        for (const [group, count] of [['person', 0], ['vehicle', from === odd ? 90 : 12]] as const) transaction.objectStore('counts').put({ id: `${camera} ${from} ${group} live 1`, camera, group, from, watched: 3600_000, count });
+      }
+      transaction.oncomplete = () => { request.result.close(); resolve(new Date(odd).getHours()); };
+    };
+  }));
+  await page.locator('#analysis_keep').selectOption('7');
+  await page.locator('#analysis_enabled').check();
+  const toast = page.locator('.onvif-toast, [class*="toast"]').filter({ hasText: 'People: 1, more than usual (0)' }).first();
+  await expect(toast).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.locator('#analysis_enabled').uncheck();
+
+  await page.locator('#analysis_usual').click();
+  await expect(message).toHaveText('');
+  await expect(page.locator('#usual_table tbody tr')).toHaveCount(24);
+  await expect(page.locator('#usual_none')).toBeHidden(); // both groups are in the list
+  await page.locator('#usual_group').selectOption('vehicle');
+  await expect(page.locator('#usual_table tbody tr').nth((strange + 12) % 24).locator('td').first()).toHaveText('12');
+  const lines = page.locator('#usual_list li');
+  await expect(lines).toHaveCount(1); // the hour that goes on is not among them
+  await expect(lines).toContainText('Vehicles: 90, more than usual (12)');
+  await page.screenshot({ path: test.info().outputPath('usual.png') });
+  await lines.getByRole('button').click();
+  await expect(page.locator('#usual_modal')).toBeHidden();
+  await expect(page.locator('#recordings_after')).toHaveValue(`${String(strange).padStart(2, '0')}:00`);
+  page.once('dialog', (ask) => void ask.accept());
+  await page.locator('#recordings_forget').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#analysis_usual').click();
+  await expect(message).toHaveText('Nothing was counted yet.');
 });

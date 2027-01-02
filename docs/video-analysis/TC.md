@@ -11,6 +11,7 @@
 | 1.6 | 2027-01-01 | Youngho Kim | VA-15, VA-16, TC-EXT-23. |
 | 1.7 | 2027-01-02 | Youngho Kim | VA-17, VA-18; TC-EXT-28 plays from a found entry. |
 | 1.8 | 2027-01-02 | Youngho Kim | VA-19. |
+| 1.9 | 2027-01-02 | Youngho Kim | VA-20, VA-21. |
 
 | ID | For | Where | Checks |
 |---|---|---|---|
@@ -33,6 +34,8 @@
 | VA-17 | FR-11 | `tests/unit/video-analysis.test.js` | Visits: once only, a break, a rule, another camera's turn, the end; searching over midnight and what began before; the recording of a moment, not a part that was cut out later |
 | VA-18 | FR-11 | `video-analysis.spec.ts` | Off at first; kept, found by class and day; not recorded; kept after a reload, without a picture; forgotten |
 | VA-19 | FR-11 | `video-analysis.spec.ts`, a stand-in host with the VP9 recordings of `tests/extension/fixtures/`, a stand-in model | MP4 and MPEG-DASH; one that can't be played; one that is still being recorded; the times; again without doubles |
+| VA-20 | FR-12 | `tests/unit/video-analysis.test.js` | Each object once; a break is not watched; a new hour; what is not looked for; kinds of day; from how many days; an hour without itself; more, fewer, one where there is nobody; not before the hour is over |
+| VA-21 | FR-12 | `video-analysis.spec.ts` | Nothing at first; four weeks of numbers put into the browser: a popup for one person where there is never anybody; the table, the unusual hour and its search; forgotten |
 | TC-EXT-23 | FR-10 | `tests/extension/extension.spec.ts`, only with `ANALYSIS_PEOPLE=<folder>` | The real model in the extension, from a file or with `ANALYSIS_DOWNLOAD=1` from github.com; no request while it compares |
 | TC-EXT-15 | FR-1, FR-6 | `tests/extension/extension.spec.ts` | The real model runs in the extension; every file comes from the extension; no worker before the switch is on, and none after |
 

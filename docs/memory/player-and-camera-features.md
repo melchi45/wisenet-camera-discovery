@@ -941,3 +941,11 @@ ROADMAP F60, [docs/video-analysis/SRS.md](../video-analysis/SRS.md) FR-10, VA-15
 - A first measurement with 5 tracks said 40% and meant nothing. With 24 tracks, compared only with people who were in the picture at the same time (who are surely others), it was 83%.
 - Real pictures for TC-EXT-23: `ANALYSIS_PEOPLE=<folder with a.png, b.png and the model>`; CI skips it.
 - `rulesOf()` gave a new `[]` each time, and the multi-camera view compares it with `!==`: a camera without zones got a new tracker with every picture. Nothing showed it until somebody had to be followed there.
+
+## Usual times: what was not watched, and why no network (2027-01-02)
+
+ROADMAP F63, [docs/video-analysis/SRS.md](../video-analysis/SRS.md) FR-12, VA-20, VA-21.
+
+- The kept visits of F49 can't tell what is usual: an hour without a visit is either empty or was never looked at. So the watched time is kept beside each number. The same question came up for outages.
+- A network was the plan. On made-up counts a mean per hour and kind of day was nearer to the truth with 2, 4 and 8 weeks, and gave fewer wrong messages. Compare with something simple before training anything.
+- What people do (ways of walking, order of events) needs labelled tracks of real cameras: ROADMAP F67.

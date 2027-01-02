@@ -16,6 +16,7 @@ import { endSeen, noteSeen } from './seenStore';
 import { classesToFind, RuleWatch, type Rule } from './rules';
 import { rulesOf } from './rulesPanel';
 import { MAX_LOST_S, seenIn, Tracker } from './tracker';
+import { endCounts, noteCounts } from './usualStore';
 
 declare var IS_EXTENSION: boolean;
 
@@ -141,6 +142,7 @@ function follow(tile: AnalyzedTile, known: Watched, time: number, period: number
   const tracks = tracker.update(known.detections, time, bridged, weak);
   known.detections = seenIn(tracks);
   noteSeen(cameraOf(tile), known.detections.map(({ className }) => className));
+  noteCounts(cameraOf(tile), tracks, currentSettings().classes);
   notePeople(copy, tracks, { camera: cameraOf(tile), name: tile.name, at: new Date() });
   noteObjects(cameraOf(tile), tracks);
   for (const event of watch.update(tracks, time, currentSettings().classes)) {
@@ -194,6 +196,7 @@ function stop(reason = ''): void {
   if (engine !== null) {
     pauseForView(false);
     endSeen();
+    endCounts();
   }
   engine?.stop();
   engine = null;

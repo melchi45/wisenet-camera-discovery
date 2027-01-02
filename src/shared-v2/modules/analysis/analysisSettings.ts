@@ -27,9 +27,11 @@ export interface AnalysisSettings {
   people: boolean;
   /** FR-11: for how many days it is kept when something was seen; 0 for not. */
   keepDays: number;
+  /** FR-12: tell when an hour has more or fewer people or vehicles than usual. */
+  unusual: boolean;
 }
 
-const DEFAULTS: AnalysisSettings = { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0 };
+const DEFAULTS: AnalysisSettings = { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0, unusual: false };
 
 /** What doesn't fit is replaced by the default. */
 export function parseSettings(stored: string | null): AnalysisSettings {
@@ -44,6 +46,7 @@ export function parseSettings(stored: string | null): AnalysisSettings {
     detail: DETAILS.includes(told?.detail) ? told.detail : DEFAULTS.detail,
     people: told?.people === true,
     keepDays: (KEEP_DAYS as readonly number[]).includes(told?.keepDays) ? told.keepDays : DEFAULTS.keepDays,
+    unusual: told?.unusual === true,
   };
 }
 

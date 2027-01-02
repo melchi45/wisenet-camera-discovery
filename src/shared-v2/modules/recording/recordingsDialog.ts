@@ -13,6 +13,7 @@ import { analyzeRecording } from '../analysis/analyzeRecording';
 import { rulesOf } from '../analysis/rulesPanel';
 import { searched, type Seen } from '../analysis/seenLog';
 import { forgetSeen, replaceSeen, seenBetween } from '../analysis/seenStore';
+import { forgetCounts, putCounts } from '../analysis/usualStore';
 import { storageIn } from './cameraRecording';
 import { parseDash, playDash } from './dashPlayer';
 import { checkRecording, PEOPLE_HIDDEN, type Shown } from './evidenceControl';
@@ -59,6 +60,8 @@ let saving: { controller: AbortController; done: Promise<void> } | null = null;
 let run = 0;
 /** A line of its own: another recording can be played meanwhile. */
 let saved: Shown = { text: () => '', tone: '' };
+/** To choose as soon as it is in the list. */
+let wantedCamera = '';
 let analyzed = new Set<string>();
 let message: Shown = { text: () => '', tone: '' };
 
@@ -112,10 +115,12 @@ function rowOf(one: Recorded): HTMLTableRowElement {
 const isSearch = (): boolean => byId<HTMLSelectElement>('recordings_show').value !== 'recordings';
 
 /** "192.168.0.10/1", as the analysis names a camera. */
-function seenCamera({ camera }: Seen): Pick<Recorded, 'address' | 'channel'> {
+function seenCamera({ camera }: Pick<Seen, 'camera'>): Pick<Recorded, 'address' | 'channel'> {
   const at = camera.lastIndexOf('/');
   return { address: camera.slice(0, at), channel: camera.slice(at + 1) };
 }
+
+export const cameraName = (camera: string): string => cameraText(seenCamera({ camera }));
 
 function seenRow(one: Seen): HTMLTableRowElement {
   const row = document.createElement('tr');
@@ -165,10 +170,11 @@ function renderShow(): void {
 
 function render(): void {
   const select = byId<HTMLSelectElement>('recordings_camera');
-  const before = select.value;
+  const before = wantedCamera || select.value;
   const cameras = new Map([...list, ...(isSearch() ? seen.map(seenCamera) : [])].map((one) => [cameraOf(one), cameraText(one)]));
   select.replaceChildren(new Option(t('recordings.allCameras'), ''), ...[...cameras].sort((a, b) => a[1].localeCompare(b[1], undefined, { numeric: true })).map(([value, text]) => new Option(text, value)));
   select.value = cameras.has(before) ? before : '';
+  if (cameras.has(wantedCamera)) wantedCamera = '';
   for (const id of ['recordings_seen_table', 'recordings_times', 'recordings_forget', 'recordings_seen_hint']) byId(id).hidden = !isSearch();
   byId('recordings_table').hidden = isSearch();
   byId('recordings_analyze').hidden = isSearch();
@@ -216,8 +222,9 @@ async function analyze(chosenOnes: readonly Recorded[], signal: AbortSignal): Pr
       video = await loadRecording(one, end.signal);
       const camera = cameraOf(one);
       const from = startOf(one);
-      const { seen: entries, seconds } = await analyzeRecording(video, camera, from, currentSettings(), rulesOf(camera), signal, progress);
+      const { seen: entries, counts, seconds } = await analyzeRecording(video, camera, from, currentSettings(), rulesOf(camera), signal, progress);
       await replaceSeen(camera, from, from + seconds * 1000, entries);
+      putCounts(counts);
       count += entries.length;
       if (signal.aborted) break;
       done += 1;
@@ -448,12 +455,18 @@ function open(): void {
   void read();
 }
 
-/** From the video analysis: whatever it saw today. */
-export function openSeenSearch(): void {
-  const now = new Date();
+/** From the video analysis: whatever it saw today, or in the hour that begins at `at`. */
+export function openSeenSearch(wanted?: { camera: string; at: Date }): void {
+  const now = wanted?.at ?? new Date();
   renderShow();
   byId<HTMLSelectElement>('recordings_show').value = 'any';
   byId<HTMLInputElement>('recordings_day').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  if (wanted !== undefined) {
+    wantedCamera = wanted.camera;
+    const clock = (hour: number): string => `${String(hour % 24).padStart(2, '0')}:00`;
+    byId<HTMLInputElement>('recordings_after').value = clock(now.getHours());
+    byId<HTMLInputElement>('recordings_before').value = now.getHours() === 23 ? '' : clock(now.getHours() + 1);
+  }
   open();
 }
 
@@ -468,6 +481,7 @@ export function setupRecordings(): void {
     void (saving?.done ?? Promise.resolve()).finally(() => from?.close());
     list = [];
     seen = [];
+    wantedCamera = '';
     listedAt = 0;
     show({ text: () => '', tone: '' });
   });
@@ -480,7 +494,7 @@ export function setupRecordings(): void {
     if (window.confirm(t('seen.forgetAsk'))) {
       analyzed.clear();
       try { localStorage.removeItem(ANALYZED_KEY); } catch { /* storage blocked */ }
-      void forgetSeen().then(readSeen);
+      void Promise.all([forgetSeen(), forgetCounts()]).then(readSeen);
     }
   });
   byId('recordings_from').addEventListener('click', () => {
@@ -506,7 +520,8 @@ export function setupRecordings(): void {
     void readSeen();
     void read();
   });
-  for (const id of ['recordings_camera', 'recordings_after', 'recordings_before']) byId(id).addEventListener('change', render);
+  byId('recordings_camera').addEventListener('change', () => { wantedCamera = ''; render(); });
+  for (const id of ['recordings_after', 'recordings_before']) byId(id).addEventListener('change', render);
   for (const id of ['recordings_show', 'recordings_day']) byId(id).addEventListener('change', () => void readSeen());
   const video = byId<HTMLVideoElement>('recordings_video');
   video.addEventListener('error', () => { if (playing !== null && video.hasAttribute('src')) cantPlay(playing, video.error?.message); });

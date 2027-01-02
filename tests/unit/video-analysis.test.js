@@ -77,9 +77,9 @@ test('VA-1: only wanted classes above the confidence, one box per object', () =>
 
 test('VA-2: settings and pace', () => {
   const defaults = parseSettings(null);
-  assert.deepStrictEqual(defaults, { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0 });
+  assert.deepStrictEqual(defaults, { classes: ['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck'], minConfidence: 0.5, boxes: true, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0, unusual: false });
   for (const damaged of ['{', '5', '[]', '{"classes":"person","minConfidence":2,"boxes":"no"}']) assert.deepStrictEqual(parseSettings(damaged), defaults, damaged);
-  assert.deepStrictEqual(parseSettings('{"classes":["dog","tiger"],"minConfidence":0.7,"boxes":false}'), { classes: ['dog'], minConfidence: 0.7, boxes: false, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0 });
+  assert.deepStrictEqual(parseSettings('{"classes":["dog","tiger"],"minConfidence":0.7,"boxes":false}'), { classes: ['dog'], minConfidence: 0.7, boxes: false, model: 'nano', device: 'auto', detail: 'auto', people: false, keepDays: 0, unusual: false });
   assert.deepStrictEqual(parseSettings('{"classes":[]}').classes, []);
   assert.strictEqual(waitAfter(50), 150); // 5 a second
   assert.strictEqual(waitAfter(400), 400); // half of the time
@@ -361,4 +361,65 @@ test('VA-17: the recording of that moment', () => {
   assert.strictEqual(find(9, 59), null);
   assert.deepStrictEqual(find(12, 0), ['part', 6900]); // the dialog sees that it is shorter
   assert.strictEqual(recordingAt(list, '10.0.0.2/1', at(10, 6)), null);
+});
+
+const { CountLog, hourOf, isWeekend, judge, UsualTimes } = load('usual.ts');
+const object = (className, isSure = true) => ({ isSure, detection: { className } });
+
+test('VA-20: each object counts once, in the hour that was watched', () => {
+  const start = new Date(2027, 0, 4, 9, 59, 0).getTime();
+  const log = new CountLog('a');
+  const [person, car, wrong] = [object('person'), object('car'), object('person', false)];
+  const look = (seconds, tracks, classes = ['person', 'car']) => log.note('c/1', tracks, classes, start + seconds * 1000);
+  look(0, [person, wrong]);
+  look(1, [person, car, object('bicycle')]);
+  look(31, [person, car]); // nobody looked for 30 s
+  look(32, [person, car]);
+  const { written } = look(42, [person, car]); // written every 10 s
+  assert.deepStrictEqual(written.map(({ group, from, watched, count }) => [group, from, watched, count]), [['person', hourOf(start), 12000, 1], ['vehicle', hourOf(start), 12000, 1]]);
+  assert.deepStrictEqual(look(43, [person]).written, []);
+  const next = look(61, [person, object('person')]);
+  assert.deepStrictEqual(next.ended.map(({ group, count }) => [group, count]), [['person', 1], ['vehicle', 1]]);
+  assert.deepStrictEqual(log.now('c/1').map(({ group, from, count }) => [group, from, count]), [['person', start + 60000, 1], ['vehicle', start + 60000, 0]]);
+  // What is not looked for was not watched.
+  const other = new CountLog('b');
+  other.note('c/1', [car], ['person'], start);
+  assert.deepStrictEqual(other.all().map(({ group, count }) => [group, count]), [['person', 0]]);
+});
+
+/** Eight weeks: 10 people at 8 on working days, one in between, nobody at night. */
+function weeks(change = () => undefined) {
+  const tallies = [];
+  for (let day = 0; day < 56; day++) {
+    for (let hour = 0; hour < 24; hour++) {
+      const from = new Date(2027, 0, 4 + day, hour).getTime(); // a Monday
+      const usual = hour < 6 ? 0 : isWeekend(from) ? 1 : hour === 8 ? 10 : 2;
+      tallies.push({ id: String(from), camera: 'c/1', group: 'person', from, watched: 3600000, count: usual, ...change(day, hour) });
+    }
+  }
+  return tallies;
+}
+
+test('VA-20: what is usual, by kind of day, and from how many days', () => {
+  const times = new UsualTimes(weeks());
+  assert.ok(Math.abs(times.at('c/1', 'person', false, 8).rate - 8.1) < 0.5); // the hours beside it count a little
+  assert.strictEqual(times.at('c/1', 'person', false, 8).days, 40);
+  assert.ok(Math.abs(times.at('c/1', 'person', true, 8).rate - 1) < 0.1);
+  assert.ok(times.at('c/1', 'person', false, 3).rate < 0.02);
+  assert.deepStrictEqual([times.at('c/1', 'vehicle', false, 8), times.at('c/2', 'person', false, 8)], [null, null]);
+  const few = new UsualTimes(weeks().slice(0, 4 * 24));
+  assert.strictEqual(few.at('c/1', 'person', false, 8).days, 4);
+  assert.strictEqual(few.at('c/1', 'person', false, 8, new Date(2027, 0, 4, 8).getTime()), null); // without itself only 3
+  assert.strictEqual(new UsualTimes(weeks(() => ({ watched: 600000 }))).at('c/1', 'person', false, 8), null);
+});
+
+test('VA-20: what is unusual', () => {
+  assert.deepStrictEqual([judge(10, 10, 1, true), judge(18, 10, 1, true), judge(40, 10, 1, true), judge(0, 20, 1, true), judge(0, 2, 1, true)], [null, null, 'more', 'fewer', null]);
+  assert.deepStrictEqual([judge(0, 20, 0.5, false), judge(0, 20, 0.2, true)], [null, null]); // not over, or hardly watched
+  assert.deepStrictEqual([judge(1, 0.01, 0.1, false), judge(1, 0.14, 1, false), judge(1, 0.5, 1, false), judge(0, 0.01, 1, true)], ['more', null, null, null]);
+  const last = new Date(2027, 0, 4 + 56).getTime();
+  const times = new UsualTimes(weeks((day, hour) => (day === 53 && hour === 3 ? { count: 1 } : day === 52 && hour === 8 ? { count: 60 } : undefined)));
+  const found = times.unusual('c/1', last - 7 * 86400000, last);
+  assert.deepStrictEqual(found.map(({ hour, verdict }) => [new Date(hour.from).getDate(), new Date(hour.from).getHours(), hour.count, verdict]), [[26, 3, 1, 'more'], [25, 8, 60, 'more']]);
+  assert.deepStrictEqual(times.unusual('c/1', last - 7 * 86400000, new Date(2027, 1, 25, 8).getTime()), []);
 });

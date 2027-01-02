@@ -812,6 +812,7 @@
                       <select id="analysis_keep"></select>
                     </div>
                     <button type="button" id="analysis_search" aria-haspopup="dialog" title="When somebody or something was seen, and the recording of it" data-i18n-title="seen.searchTitle" data-i18n="seen.search">Search…</button>
+                    <button type="button" id="analysis_usual" aria-haspopup="dialog" title="How many people and vehicles are usual at each hour, and when it was different" data-i18n-title="usual.openTitle" data-i18n="usual.open">Usual times…</button>
                   </div>
                   <div id="analysis_classes" class="analysis-classes" role="group" aria-label="What to look for" data-i18n-aria-label="analysis.classes"></div>
                   <div id="analysis_state" class="analysis-state"></div>
@@ -1580,6 +1581,31 @@
           <div id="people_similar_list" class="person-list"></div>
         </section>
         <div id="people_list" class="person-list"></div>
+      </div>
+    </div>
+
+    <!-- docs/video-analysis/ FR-12 (modules/analysis/usualDialog.ts), extension only. -->
+    <div id="usual_modal" class="modal-popup" role="dialog" aria-modal="true" aria-labelledby="usual_title">
+      <div class="modal-content-popup">
+        <button type="button" class="close-popup" aria-label="Close" data-i18n-aria-label="history.close">&times;</button>
+        <h2 id="usual_title" data-i18n="usual.title">Usual times</h2>
+        <p data-i18n="usual.intro">Counted for each hour that the video analysis watched, in Live or in an analyzed recording, while "Keep for the search" is on. An hour is known after 4 days of its kind. Only numbers are kept, in this browser, for 90 days. Public holidays count as ordinary days. It can be wrong: do not rely on it for safety.</p>
+        <p><label><input type="checkbox" id="usual_tell"> <span data-i18n="usual.tell">Tell when an hour is unusual</span></label></p>
+        <div id="usual_message" class="dialog-message" role="status"></div>
+        <div id="usual_known" hidden>
+          <div class="event-history-toolbar">
+            <label><span data-i18n="recordings.camera">Camera</span> <select id="usual_camera"></select></label>
+            <label><span data-i18n="seen.what">What</span> <select id="usual_group"></select></label>
+          </div>
+          <h3 data-i18n="usual.list">Unusual in the last 7 days</h3>
+          <p id="usual_none" data-i18n="usual.none">Nothing unusual</p>
+          <ul id="usual_list"></ul>
+          <h3 data-i18n="usual.perHour">Usual in an hour</h3>
+          <table id="usual_table" class="dialog-table">
+            <thead><tr><th data-i18n="usual.hour">Hour</th><th id="usual_week"></th><th id="usual_weekend"></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
