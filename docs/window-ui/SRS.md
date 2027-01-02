@@ -234,6 +234,7 @@
 | 3.90 | 2027-01-02 | Youngho Kim | The list of recordings has **Hide people…** (`#recordings_hide`, `#hide_panel`): see [`docs/recording/SRS.md`](../recording/SRS.md) FR-14 (ROADMAP F50). |
 | 3.91 | 2027-01-02 | Youngho Kim | **Time-lapse…** in the Tools tab (`#lapse_open`, `#lapse_modal`): see [`docs/time-lapse/SRS.md`](../time-lapse/SRS.md) (ROADMAP F55). Copies and time-lapses in the list of recordings have no **Analyze** button. |
 | 3.92 | 2027-01-02 | Youngho Kim | **Usual times…** in the Tools tab (`#analysis_usual`, `#usual_modal`): see [`docs/video-analysis/SRS.md`](../video-analysis/SRS.md) FR-12 (ROADMAP F63). |
+| 3.93 | 2027-01-02 | Youngho Kim | Added FR-12.18: messages to another program (ROADMAP F33). |
 
 ## Conventions
 
@@ -2264,6 +2265,13 @@
 - **FR-12.17** (v3.77, extension only, and not when a store installed it): **New version.** At most once a day, 5 seconds after the window opened or while it is open, the page asks `api.github.com` for the latest release, without cookies or a referrer.
   A newer one shows `#update_button` in the header; its dialog has both versions, the steps, **Download** (the Windows zip on Windows), **What is new** and **Skip this version**. Without an answer it tries again after an hour and says nothing. Drafts, beta versions, releases
   without a file and links outside this repository are not offered. ⚙️ Settings → **Updates** switches it off (on by default), has **Check now** and tells the own version. Nothing is installed. A build from source has the version of `package.json` too (`scripts/build.js`), or it would always look old. Kept in `localStorage` `wisenet-update-check`.
+- **FR-12.18** (v3.93, extension only): **Messages to another program** (`#settings_webhook`, off by default, `chrome.storage.local` `webhook`), for example Home Assistant, Node-RED or n8n. The native host POSTs JSON to one address,
+  while the browser runs and automatic discovery is on, also without this window: **cameras that are added, disappear or change** (as FR-12.14) and **events of the cameras chosen for the [event alerts](../event-alerts/SRS.md)**, each of the two can be left out.
+  Neither needs the desktop notifications to be on. **Also motion detection** counts here too; the limit of one a minute does not, as a switch needs every begin. Formats: [`src/nodejs/README.md`](../../src/nodejs/README.md#webhook-devices-added-and-gone).
+  - The address is `http://` or `https://` without a user name or password; another one is not saved and the section says so. **Send a test** sends `{"type":"test"}` at once, and the line below tells whether the last message arrived, or the answer or error.
+  - In order, one at a time; tried again after 1, 5 and 30 seconds; no redirects. Up to 1000 wait in memory. Another address or switching it off drops them.
+  - The messages hold names, addresses and events, never a password or a picture. The address is kept as it is, with a token that it may have; it is not in any log. An HTTPS receiver needs a certificate that Node.js trusts.
+  - Not sent: results of the video analysis, and outages.
 - **FR-12.16** (v3.48, extension only): **Snapshots for AI apps** (`#settings_share_snapshots_enabled`, off by default, `chrome.storage.local`
   `shareDeviceSnapshots`), independent of FR-12.15. On, **Check devices** shows **For AI apps** (`#device_check_snapshot_ai`) beside Snapshot,
   usable only with Snapshot ticked and never ticked when the dialog opens. Only the pictures of a check with both ticked go to the native

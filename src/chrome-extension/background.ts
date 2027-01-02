@@ -155,6 +155,14 @@ socket.onHostMessage = function (message: any) {
     else onEventWatchState(message.mac, message.state);
     return;
   }
+  if (message && message.type === 'webhookResult') {
+    setWebhookState(String(message.code));
+    return;
+  }
+  if (message && message.type === 'error' && message.message === 'unknown command: webhookSend') {
+    setWebhookState('old');
+    return;
+  }
   if (message && message.type === 'timeLapseState') {
     onTimeLapseState(message);
     return;
@@ -169,7 +177,8 @@ socket.onHostMessage = function (message: any) {
   }
   originalSocketOnHostMessage.call(socket, message);
   if (message && message.type === 'started') {
-    startChangeWatchIfEnabled(); // a new host process, now able to search
+    isChangeWatchOn = false;
+    updateChangeWatch(); // a new host process, now able to search
     startOutageWatchIfEnabled();
     isEventWatchOn = false;
     setEventAlertStates({});
@@ -226,11 +235,16 @@ const CHANGE_NOTIFICATION_DELAY_MS = 1000;
 const CHANGE_NOTIFICATION_LINES = 4;
 const changeLines: string[] = [];
 
-function startChangeWatchIfEnabled(): void {
-  chrome.storage.local.get({ [CHANGE_NOTIFICATION_SETTING_KEY]: false }, function (data) {
-    if (data[CHANGE_NOTIFICATION_SETTING_KEY] === true) {
-      postToNativeHost({ command: 'changeWatchStart' });
-    }
+let isNotifyingChanges = false;
+let isChangeWatchOn = false;
+
+/** For the notifications, the webhook below, or both. */
+function updateChangeWatch(): void {
+  chrome.storage.local.get({ [CHANGE_NOTIFICATION_SETTING_KEY]: false, [WEBHOOK_SETTING_KEY]: null }, function (data) {
+    isNotifyingChanges = data[CHANGE_NOTIFICATION_SETTING_KEY] === true;
+    webhook = normalizeWebhook(data[WEBHOOK_SETTING_KEY]);
+    const isWanted = isNotifyingChanges || (webhook.enabled && webhook.changes);
+    if (isWanted !== isChangeWatchOn && postToNativeHost({ command: isWanted ? 'changeWatchStart' : 'changeWatchStop' })) isChangeWatchOn = isWanted;
   });
 }
 
@@ -263,6 +277,12 @@ function onDeviceChange(change: any): void {
   if (!change || !change.device) {
     return;
   }
+  if (webhook.enabled && webhook.changes) {
+    sendToWebhook(change);
+  }
+  if (!isNotifyingChanges) {
+    return;
+  }
   if (changeLines.length === 0) {
     setTimeout(showChangeNotification, CHANGE_NOTIFICATION_DELAY_MS);
   }
@@ -276,7 +296,52 @@ chrome.notifications.onClicked.addListener(function (id) {
 
 chrome.storage.onChanged.addListener(function (changes, areaName) {
   if (areaName === 'local' && CHANGE_NOTIFICATION_SETTING_KEY in changes) {
-    postToNativeHost({ command: changes[CHANGE_NOTIFICATION_SETTING_KEY].newValue === true ? 'changeWatchStart' : 'changeWatchStop' });
+    updateChangeWatch();
+  }
+});
+
+// --- Messages to another program (docs/window-ui/SRS.md FR-12.18, opt-in) ---
+//
+// Changed devices and events of the cameras chosen for the event alerts, POSTed
+// as JSON by the native host (src/nodejs/webhook.ts) while this service worker
+// holds its port. Edited in src/shared-v2/modules/webhookSettings.ts.
+const WEBHOOK_SETTING_KEY = 'webhook';
+/** `{ code, at }` of the last message; `code` is '' when it arrived. */
+const WEBHOOK_STATE_KEY = 'webhookState';
+/** Written by the settings to send one message now. */
+const WEBHOOK_TEST_KEY = 'webhookTest';
+
+interface WebhookSetting { enabled: boolean; url: string; changes: boolean; events: boolean }
+let webhook: WebhookSetting = { enabled: false, url: '', changes: true, events: true };
+
+function normalizeWebhook(raw: any): WebhookSetting {
+  const value = raw && typeof raw === 'object' ? raw : {};
+  const url = typeof value.url === 'string' ? value.url : '';
+  return { enabled: value.enabled === true && url !== '', url: url, changes: value.changes !== false, events: value.events !== false };
+}
+
+function setWebhookState(code: string): void {
+  void chrome.storage.session.set({ [WEBHOOK_STATE_KEY]: { code: code, at: Date.now() } });
+}
+
+function sendToWebhook(message: object, isTest?: boolean): void {
+  if (!postToNativeHost({ command: 'webhookSend', url: webhook.url, message: message, isTest: isTest === true })) setWebhookState('noHost');
+}
+
+chrome.storage.onChanged.addListener(function (changes, areaName) {
+  if (areaName === 'local' && WEBHOOK_SETTING_KEY in changes) {
+    const before = normalizeWebhook(changes[WEBHOOK_SETTING_KEY].oldValue);
+    const now = normalizeWebhook(changes[WEBHOOK_SETTING_KEY].newValue);
+    // Nothing to an older host, which does not know the command, unless it was used.
+    if (before.enabled && (!now.enabled || now.url !== before.url)) postToNativeHost({ command: 'webhookStop' });
+    if (now.url !== before.url) void chrome.storage.session.remove(WEBHOOK_STATE_KEY);
+    updateChangeWatch();
+    updateEventWatch();
+  } else if (areaName === 'session' && WEBHOOK_TEST_KEY in changes && changes[WEBHOOK_TEST_KEY].newValue) {
+    chrome.storage.local.get({ [WEBHOOK_SETTING_KEY]: null }, function (data) {
+      webhook = normalizeWebhook(data[WEBHOOK_SETTING_KEY]);
+      if (webhook.url !== '') sendToWebhook({ type: 'test', time: new Date().toISOString() }, true);
+    });
   }
 });
 
@@ -324,6 +389,7 @@ let eventAlertStates: Record<string, string> = {};
 let eventCameras: { mac: string; url: string; account: string }[] = [];
 let chosenEventCameras: string[] = [];
 let withMotion = true;
+let isNotifyingEvents = false;
 const lastEventAt: Record<string, number> = {};
 const eventLines: Record<string, string[]> = {};
 
@@ -372,9 +438,11 @@ function noteAccount(mac: string, state: string, account: string): void {
 
 /** The setting, the accounts and the addresses as they are now, to the host. */
 function updateEventWatch(): void {
-  chrome.storage.local.get({ [EVENT_ALERT_SETTING_KEY]: null }, function (data) {
+  chrome.storage.local.get({ [EVENT_ALERT_SETTING_KEY]: null, [WEBHOOK_SETTING_KEY]: null }, function (data) {
     const setting = normalizeEventAlerts(data[EVENT_ALERT_SETTING_KEY]);
-    withAccounts(setting.enabled ? setting.cameras : [], MAX_EVENT_CAMERAS, function (usable, found) {
+    webhook = normalizeWebhook(data[WEBHOOK_SETTING_KEY]);
+    isNotifyingEvents = setting.enabled;
+    withAccounts(setting.enabled || (webhook.enabled && webhook.events) ? setting.cameras : [], MAX_EVENT_CAMERAS, function (usable, found) {
       withMotion = setting.motion;
       chosenEventCameras = usable;
       eventCameras = found;
@@ -427,6 +495,11 @@ function showEventNotification(mac: string): void {
 function onCameraEvent(mac: string, event: { name: string; channel: number | null }): void {
   if (!eventCameras.some(function (camera) { return camera.mac === mac; })) return;
   if (event.name === 'MotionDetection' && !withMotion) return;
+  if (webhook.enabled && webhook.events) {
+    const { name, ip } = devicesByMac[mac];
+    sendToWebhook({ type: 'camera.event', time: new Date().toISOString(), device: { name: name, ip: ip, mac: mac }, event: event });
+  }
+  if (!isNotifyingEvents) return;
   const key = mac + '/' + event.channel + '/' + event.name;
   const now = Date.now();
   if (now - (lastEventAt[key] || 0) < SAME_EVENT_MS) return;

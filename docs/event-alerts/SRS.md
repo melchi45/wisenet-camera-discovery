@@ -3,6 +3,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-31 | Youngho Kim | First version (ROADMAP F12). |
+| 1.1 | 2027-01-02 | Youngho Kim | The chosen cameras can also be watched for a webhook (window-ui SRS FR-12.18), without notifications. |
 
 Extension only. Design: [DESIGN.md](DESIGN.md), tests: [TC.md](TC.md).
 
@@ -16,6 +17,7 @@ Extension only. Design: [DESIGN.md](DESIGN.md), tests: [TC.md](TC.md).
 - An event that begins: motion, person, vehicle and alarm input in the browser's language, any other with the camera's own name for it, with time and channel.
 - Not told: what was already on when the watch starts, outputs, and the state of the system (`SystemEvent`).
 - One desktop notification per camera; a new one takes the place of its last. The same event of the same channel at most once a minute. A click opens the window.
+- With **Messages to another program** on ([window-ui SRS](../window-ui/SRS.md) FR-12.18) each begin is also sent there, whether the notifications are on or off.
 - The events are not kept: the event history of the page has only what the page saw.
 
 ## FR-3: When

@@ -120,3 +120,22 @@ test('refuses an address it cannot use, without repeating it', () => {
     assert.throws(() => new Webhook(url), (error) => !/secret/.test(error.message), url);
   }
 });
+
+test('tells what became of each message, and nothing is sent after stopping', async (t) => {
+  const codes = [];
+  const { url, until } = await receiver(t, [200, 404, 500, 500]);
+  const webhook = new Webhook(url, { retryDelaysMs: [5], log: () => {}, onResult: (code) => codes.push(code) });
+  for (let n = 1; n <= 3; n++) webhook.send({ n });
+  assert.deepStrictEqual(await until(4), [1, 2, 3, 3]);
+  assert.deepStrictEqual(codes, ['', 'HTTP 404', 'HTTP 500']);
+
+  const other = await receiver(t, [500]);
+  const stopped = new Webhook(other.url, { retryDelaysMs: [20], log: () => {}, onResult: (code) => codes.push(code) });
+  stopped.send({ n: 1 });
+  stopped.send({ n: 2 });
+  for (let i = 0; i < 100 && other.got.length === 0; i++) await new Promise((resolve) => setTimeout(resolve, 2));
+  stopped.stop();
+  stopped.send({ n: 3 });
+  assert.deepStrictEqual(await other.until(1), [1]);
+  assert.strictEqual(codes.length, 3);
+});

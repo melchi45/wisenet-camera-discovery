@@ -55,7 +55,7 @@ function listed(): Listed[] {
 function stateOf(mac: string): MessageKey | null {
   if (savedAccounts.isRefused(mac)) return 'alerts.refused';
   if (savedAccounts.isLocked(mac)) return 'alerts.locked';
-  if (!alerts.enabled || !alerts.cameras.includes(mac)) return null;
+  if (!alerts.cameras.includes(mac) || (!alerts.enabled && states[mac] === undefined)) return null; // the webhook can need them, too
   return STATES[states[mac]] ?? 'alerts.notFound';
 }
 

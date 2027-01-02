@@ -5,7 +5,8 @@ const RETRY_DELAYS_MS = [1000, 5000, 30000];
 /** While the receiver is down; the oldest are dropped. */
 const MAX_WAITING = 1000;
 
-export type WebhookOptions = { retryDelaysMs?: number[]; timeoutMs?: number; log?: (message: string) => void };
+/** `onResult`: of each message, `''` when it arrived, else such as `HTTP 404` or `ECONNREFUSED`. */
+export type WebhookOptions = { retryDelaysMs?: number[]; timeoutMs?: number; log?: (message: string) => void; onResult?: (code: string) => void };
 
 /** Sends JSON messages to one address, in order, one at a time (ROADMAP F33). */
 class Webhook {
@@ -13,6 +14,7 @@ class Webhook {
   readonly origin: string;
   private readonly waiting: object[] = [];
   private sending = false;
+  private isStopped = false;
 
   /** Throws when `url` is not a usable http(s) address. */
   constructor(private readonly url: string, private readonly options: WebhookOptions = {}) {
@@ -27,7 +29,14 @@ class Webhook {
     this.origin = parsed.origin;
   }
 
+  /** Nothing is sent or tried again after it. */
+  stop(): void {
+    this.isStopped = true;
+    this.waiting.length = 0;
+  }
+
   send(message: object): void {
+    if (this.isStopped) return;
     this.waiting.push(message);
     if (this.waiting.length > MAX_WAITING) {
       this.waiting.shift();
@@ -50,17 +59,23 @@ class Webhook {
   private async deliver(message: object): Promise<void> {
     const delays = this.options.retryDelaysMs ?? RETRY_DELAYS_MS;
     for (let attempt = 0; ; attempt++) {
-      const { problem, again } = await this.post(message);
-      if (problem === '') return;
+      const { problem, code, again } = await this.post(message);
+      if (this.isStopped) return;
+      if (problem === '') {
+        this.options.onResult?.('');
+        return;
+      }
       if (!again || attempt >= delays.length) {
         this.log(`message not delivered: ${problem}`);
+        this.options.onResult?.(code);
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
+      if (this.isStopped) return;
     }
   }
 
-  private async post(message: object): Promise<{ problem: string; again: boolean }> {
+  private async post(message: object): Promise<{ problem: string; code: string; again: boolean }> {
     try {
       const response = await fetch(this.url, {
         method: 'POST',
@@ -70,10 +85,11 @@ class Webhook {
         signal: AbortSignal.timeout(this.options.timeoutMs ?? TIMEOUT_MS),
       });
       await response.body?.cancel();
-      if (response.ok) return { problem: '', again: false };
-      return { problem: `the receiver answered ${response.status}`, again: response.status >= 500 || response.status === 429 };
+      if (response.ok) return { problem: '', code: '', again: false };
+      return { problem: `the receiver answered ${response.status}`, code: `HTTP ${response.status}`, again: response.status >= 500 || response.status === 429 };
     } catch (error: any) {
-      return { problem: error.cause?.code ?? error.name, again: true };
+      const code = String(error.cause?.code ?? error.name);
+      return { problem: code, code, again: true };
     }
   }
 }

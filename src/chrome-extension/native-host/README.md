@@ -240,6 +240,7 @@ Extension → host:
 | `{ "command": "outagesRead", "requestId" }` / `{ "command": "outagesClear", "requestId" }` | `{ "type": "outages", "requestId", "log" }`: that history, or an empty one after it was deleted |
 | `{ "command": "eventWatchSet", "cameras": [{ "mac", "url", "account" }] }` | asks these cameras for their events every 3 seconds, see [docs/event-alerts/](../../../docs/event-alerts/DESIGN.md) |
 | `{ "command": "timeLapseSet", "cameras": [{ "mac", "url", "account", "channel" }], "folder", "seconds", "from", "to" }` | takes pictures of these cameras at set intervals, see [docs/time-lapse/](../../../docs/time-lapse/DESIGN.md) |
+| `{ "command": "webhookSend", "url", "message", "isTest" }`, `{ "command": "webhookStop" }` | POSTs the message as JSON to this address and answers `{ "type": "webhookResult", "code" }`, `""` when it arrived; stop drops what waits |
 | `{ "command": "timeLapseList", "requestId", "folder" }` | lists the pictures in the folder, answered by `recordingDone` with `url` and `lapses` |
 | `{ "command": "agentCheck" }` | `agentFound`: is the program of NN_Analysis installed, and in which folder it belongs |
 | `{ "command": "agentStart" }`, `{ "command": "agentSend", "data": "<one line>" }`, `{ "command": "agentStop" }` | starts that program and passes lines of the Model Context Protocol on, see [docs/ai-requests/](../../../docs/ai-requests/DESIGN.md). The place of the program is fixed: no message can name another |

@@ -721,6 +721,116 @@ test('TC-EXT-19: events of a chosen camera as desktop notifications, without a w
   }
 });
 
+test('TC-EXT-31: changed devices and camera events as messages to another program', async () => {
+  test.setTimeout(120000);
+  const MAC = '00:09:18:31:31:31';
+  const SECRET = '/hook/secret-of-receiver';
+  let status = 'Channel.0.MotionDetection=False\r\n';
+  let asked = 0;
+  const device = http.createServer((req, res) => {
+    if (!req.headers.authorization) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Digest realm="camera", nonce="abc", qop="auth"' });
+      res.end();
+      return;
+    }
+    if (req.url!.includes('eventstatus.cgi')) asked++;
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end(req.url!.includes('eventstatus.cgi') ? status : '{}');
+  });
+  const got: any[] = [];
+  let answer = 200;
+  const receiver = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      if (req.method === 'POST' && req.url === SECRET) got.push(JSON.parse(body));
+      res.writeHead(answer);
+      res.end();
+    });
+  });
+  await new Promise<void>((resolve) => device.listen(0, '127.0.0.31', resolve));
+  await new Promise<void>((resolve) => receiver.listen(0, '127.0.0.1', resolve));
+  const url = `http://127.0.0.1:${(receiver.address() as AddressInfo).port}${SECRET}`;
+  const before = { ip: camera.ip, mac: camera.mac, httpPort: camera.httpPort };
+  const ofCamera = (type: string) => got.filter((message) => message.type === type && message.device.mac.toUpperCase() === MAC);
+  await browser.worker.evaluate(() => {
+    const self = globalThis as any;
+    self.shownNow = 0;
+    const create = self.chrome.notifications.create.bind(self.chrome.notifications);
+    self.chrome.notifications.create = (...args: any[]) => { self.shownNow++; return create(...args); };
+  });
+  try {
+    Object.assign(camera, { ip: '127.0.0.31', mac: MAC, httpPort: (device.address() as AddressInfo).port });
+    const page = await browser.openWindow();
+    camera.announce();
+    await expect(page.locator('#datatable tbody tr', { hasText: '127.0.0.31' })).toBeVisible();
+    await openSettings(page);
+    const address = page.locator('#settings_webhook_url');
+    const line = page.locator('#settings_webhook_status');
+    await expect(page.locator('#settings_webhook_enabled')).toBeDisabled();
+    for (const wrong of ['ftp://127.0.0.1/', 'http://user:pw@127.0.0.1/', 'nonsense']) {
+      await address.fill(wrong);
+      await address.blur();
+      await expect(line).toContainText('Not an address that can be used.');
+      await expect(page.locator('#settings_webhook_test')).toBeDisabled();
+    }
+    expect(await browser.worker.evaluate(async () => (await (globalThis as any).chrome.storage.local.get('webhook')).webhook)).toBeUndefined();
+
+    await address.fill(url);
+    await address.blur();
+    await page.locator('#settings_webhook_test').click();
+    await expect(line).toContainText('The last message arrived at');
+    expect(got.map(({ type }) => type)).toEqual(['test']);
+    answer = 404;
+    await page.locator('#settings_webhook_test').click();
+    await expect(line).toContainText('did not arrive');
+    await expect(line).toContainText('HTTP 404');
+    answer = 200;
+    got.length = 0;
+
+    // The camera is chosen, and its notifications stay off.
+    const data = await page.evaluate((mac) => new Promise<string>((resolve) => {
+      const port = (globalThis as any).chrome.runtime.connectNative('com.wisenet.ipinstaller');
+      port.onMessage.addListener((message: any) => { if (message.type === 'accountEncrypted') { resolve(message.data); port.disconnect(); } });
+      port.postMessage({ command: 'accountEncrypt', requestId: '1', mac, username: 'viewer', password: 'secret' });
+    }), MAC);
+    await browser.worker.evaluate(([mac, text]) => (globalThis as any).chrome.storage.local.set({ savedAccounts: { [mac]: { data: text } } }), [MAC, data]);
+    const row = page.locator('#settings_alerts_cameras .sd-settings-row', { hasText: '127.0.0.31' });
+    await row.locator('input').check();
+    await page.waitForTimeout(1000);
+    expect(asked).toBe(0);
+    const searches = camera.requests;
+    await page.locator('#settings_webhook_enabled').check();
+    await expect(row).toContainText('Watching');
+    await page.close();
+
+    status = 'Channel.0.MotionDetection=True\r\n';
+    await expect.poll(() => ofCamera('camera.event').length, { timeout: 15000 }).toBe(1);
+    const [event] = ofCamera('camera.event');
+    expect(event).toEqual({ type: 'camera.event', time: expect.any(String), device: { name: 'XNV-TEST', ip: '127.0.0.31', mac: MAC }, event: { name: 'MotionDetection', channel: 1 } });
+
+    // Known after the first searches, then at another address.
+    await expect.poll(() => camera.requests, { timeout: 40000 }).toBeGreaterThanOrEqual(searches + 3);
+    await new Promise((resolve) => setTimeout(resolve, 6000));
+    const set = (webhook: any) => browser.worker.evaluate((value) => (globalThis as any).chrome.storage.local.set({ webhook: value }), webhook);
+    await set({ enabled: false, url });
+    camera.ip = '127.0.0.32';
+    await set({ enabled: true, url });
+    await expect.poll(() => ofCamera('device.addressChanged').length, { timeout: 20000 }).toBe(1);
+    expect(ofCamera('device.addressChanged')[0]).toMatchObject({ previousIp: '127.0.0.31', device: { ip: '127.0.0.32' } });
+    expect(JSON.stringify(got)).not.toContain('secret');
+    expect(await browser.worker.evaluate(() => (globalThis as any).shownNow)).toBe(0);
+  } finally {
+    await browser.worker.evaluate(() => (globalThis as any).chrome.storage.local.remove(['webhook', 'eventAlerts', 'savedAccounts']));
+    Object.assign(camera, before);
+    await browser.worker.evaluate(() => { for (const ip of ['127.0.0.31', '127.0.0.32']) delete (globalThis as any).socket.knownDevices[ip]; });
+    for (const server of [device, receiver]) {
+      server.close();
+      server.closeAllConnections();
+    }
+  }
+});
+
 /** The native host processes that run now, oldest first. */
 function hostProcesses(): number[] {
   return fs.readdirSync('/proc').filter((name) => /^\d+$/.test(name)).map(Number).filter((pid) => {
