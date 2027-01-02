@@ -138,7 +138,7 @@ export function mountWebhookSettings(containerId: string): void {
   });
 
   chrome.storage.local.get({ [SETTING_KEY]: null }, (data: any) => { load(data[SETTING_KEY]); show(); });
-  chrome.storage.session.get({ [STATE_KEY]: null }, (data: any) => { last = data[STATE_KEY]; show(); });
+  chrome.storage.session.get({ [STATE_KEY]: null }, (data: any) => { last = data[STATE_KEY] ?? null; show(); });
   chrome.storage.onChanged.addListener((changed: any, area: string) => {
     if (area === 'local' && SETTING_KEY in changed) load(changed[SETTING_KEY].newValue);
     else if (area === 'session' && STATE_KEY in changed) {
